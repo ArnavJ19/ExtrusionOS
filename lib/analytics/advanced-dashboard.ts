@@ -166,7 +166,7 @@ export type AdvancedAnalyticsSnapshot = {
 };
 
 export const SUPPORTED_ANALYTICS_VERSIONS = ["20261008", "20261020"] as const;
-const analyticsNumber = z.union([z.number(), z.string().min(1)]).pipe(z.coerce.number().finite());
+const analyticsNumber = z.union([z.number(), z.string().min(1)]).pipe(z.coerce.number<string | number>().finite());
 const advancedAnalyticsSnapshotSchema = z.object({
   kpis: z.object({
     bookedRevenueMtd: analyticsNumber,

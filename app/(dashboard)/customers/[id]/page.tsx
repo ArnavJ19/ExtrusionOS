@@ -16,6 +16,10 @@ import { CustomerHealthPanel } from "@/components/modules/autopilot-batch8/custo
 import { HEALTH_ROLES } from "@/lib/autopilot-batch8/commands";
 import { CustomerCreditPanel } from "@/components/modules/order-to-cash/credit";
 import { PackingSpecPanel } from "@/components/modules/dispatch-autopilot/packing";
+import { CustomerDeliveryHistory } from "@/components/modules/customers/customer-delivery-history";
+import { RelatedBillingRecords } from "@/components/modules/financials/related-billing-records";
+import type { DetailSearch } from "@/components/modules/shared/detail-record-pages";
+import { Suspense } from "react";
 
 function addQuoteWeight(weights: Map<string, number>, item: { quote_id?: string | null; billing_weight_kg?: number | string | null; total_weight_kg?: number | string | null }) {
   if (!item.quote_id) return;
@@ -23,9 +27,10 @@ function addQuoteWeight(weights: Map<string, number>, item: { quote_id?: string 
   weights.set(item.quote_id, (weights.get(item.quote_id) ?? 0) + (Number.isFinite(weight) ? weight : 0));
 }
 
-export default async function CustomerDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<{ commitment?: string }> }) {
+export default async function CustomerDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<DetailSearch> }) {
   const { id } = await params;
-  const selectedCommitment = (await searchParams)?.commitment;
+  const search = (await searchParams) ?? {};
+  const selectedCommitment = typeof search.commitment === "string" ? search.commitment : undefined;
   const context = await getSessionContext();
   const supabase = await createClient();
 
@@ -206,6 +211,12 @@ export default async function CustomerDetailPage({ params, searchParams }: { par
       {!context.dealerId && ["owner", "admin", "accounts", "sales_manager", "sales"].includes(context.role) ? <CustomerCreditPanel customerId={id} /> : null}
       {!context.dealerId && ["owner", "admin", "sales_manager", "dispatch_manager", "factory_manager", "quality", "production_manager"].includes(context.role) ? <PackingSpecPanel customerId={id} /> : null}
       {!context.dealerId && (HEALTH_ROLES as readonly string[]).includes(context.role) ? <CustomerHealthPanel customerId={id} /> : null}
+      <Suspense fallback={<p role="status">Loading invoice and receipt history...</p>}>
+        <RelatedBillingRecords kind="customer" id={id} search={search} />
+      </Suspense>
+      <Suspense fallback={<p role="status">Loading dispatch and support history...</p>}>
+        <CustomerDeliveryHistory customerId={id} search={search} />
+      </Suspense>
       {!context.dealerId ? <RelatedWorkPanel kind="customer" id={id} role={context.role} /> : null}
       {!context.dealerId ? <RecordHistory entityType="customer" entityId={id} /> : null}
     </div>

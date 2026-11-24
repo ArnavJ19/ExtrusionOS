@@ -16,11 +16,13 @@ import { fmtClock, fmtKg, fmtNum, type PushResult, type StationView } from "@/li
 import { ProposalCards } from "@/components/modules/autopilot/proposal-cards";
 import { WorkstationMode } from "@/components/ui/numeric-field";
 import { floorText, type FloorKey, type FloorLanguage, type FloorText } from "@/lib/i18n/floor";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 type Props = { companyId: string; userId: string; sessionId: string; today: string; onExpired: (message: string) => void; onRenewed: (expiresAt: string) => void; lang?: FloorLanguage };
 
 function Bar({ label, actual, target, unit, t }: { label: string; actual: number; target: number | null; unit: string; t: FloorText }) {
-  const share = target && target > 0 ? Math.min(100, Math.round(actual * 100 / target)) : null;
+  const share = target && target > 0 ? Math.min(100, roundHalfUp(actual * 100 / target)) : null;
   return <div className="min-w-0">
     <div className="flex items-baseline justify-between gap-2 text-sm"><span className="font-semibold">{label}</span>
       <span className="tabular-nums">{fmtNum(actual, 1)} / {target === null ? t("ps.noTarget") : `${fmtNum(target, 1)} ${unit}`}</span></div>

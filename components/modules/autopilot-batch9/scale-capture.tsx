@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BAUD_RATES, DEFAULT_SCALE, StabilityTracker, parseIndicatorLine, splitStream, type StableState } from "@/lib/devices/scale-protocol";
 import { floorText, type FloorLanguage } from "@/lib/i18n/floor";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 
 export type ScaleCaptureValue = { kg: number; raw: string; readings: number; indicator: string };
 type SerialPortLike = { open(options: { baudRate: number }): Promise<void>; close(): Promise<void>; readable: ReadableStream<Uint8Array> | null; getInfo?: () => { usbVendorId?: number; usbProductId?: number } };
@@ -112,7 +113,7 @@ export function ScaleCapture({ lang = "en", onCapture, disabled = false }: { lan
       <label className="text-sm font-semibold">{t("sc.baud")}<select className="mt-1 block min-h-11 rounded-xl border border-neutral-300 bg-white px-3" value={baud} onChange={e => setBaud(Number(e.target.value))}>{BAUD_RATES.map(b => <option key={b} value={b}>{b}</option>)}</select></label>
       <button type="button" disabled={disabled || supported !== true} className="min-h-11 rounded-xl bg-neutral-950 px-4 text-sm font-bold text-white disabled:opacity-50" onClick={() => void connect()}>{t("sc.connect")}</button>
     </div> : <div className="flex flex-wrap items-center justify-between gap-3">
-      <div aria-live="polite"><p className="text-3xl font-black tabular-nums">{state?.reading && Number.isFinite(state.reading.kg) ? `${state.reading.kg.toFixed(3)} kg` : "— kg"}</p>
+      <div aria-live="polite"><p className="text-3xl font-black tabular-nums">{state?.reading && Number.isFinite(state.reading.kg) ? `${formatFixedDecimal(state.reading.kg, 3)} kg` : "— kg"}</p>
         <p className={`text-sm font-semibold ${state?.stable ? "text-emerald-700" : "text-amber-800"}`}>{reason}</p></div>
       <button type="button" disabled={disabled || !state?.stable || state.settledKg === null} className="min-h-14 rounded-2xl bg-emerald-600 px-5 text-lg font-black text-white disabled:opacity-50"
         onClick={() => { if (state?.settledKg != null) onCapture({ kg: state.settledKg, raw: lastLine.current.slice(0, 80), readings: state.count, indicator: indicator.current.slice(0, 60) }); }}>{t("sc.capture")}</button>

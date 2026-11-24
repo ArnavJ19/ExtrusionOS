@@ -13,6 +13,8 @@ import { ErpControlPanel } from "@/components/modules/erp-control-panel";
 import { stockQcControls } from "@/lib/workflow/erp-control-panels";
 import { getReservationLedgerOptions, loadReservationLedgerPage, reservationSorts, reservationStatuses, type ReservationLedgerPage } from "@/lib/inventory/reservation-ledger";
 import { redirect } from "next/navigation";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 export default async function InventoryReservationsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const context = await getSessionContext();
@@ -72,7 +74,7 @@ export default async function InventoryReservationsPage({ searchParams }: { sear
 }
 
 function Quantity({ weight, length, pieces }: { weight: number; length: number | null; pieces: number | null }) {
-  return <div className="whitespace-nowrap tabular-nums"><p className="font-semibold">{formatWeight(weight)}</p><p className="mt-1 text-xs text-slate-500">{pieces === null ? "Pieces not captured" : `${pieces} pieces`}</p><p className="text-xs text-slate-500">{length === null ? "Metres not captured" : `${length.toFixed(3)} m`}</p></div>;
+  return <div className="whitespace-nowrap tabular-nums"><p className="font-semibold">{formatWeight(weight)}</p><p className="mt-1 text-xs text-slate-500">{pieces === null ? "Pieces not captured" : `${pieces} pieces`}</p><p className="text-xs text-slate-500">{length === null ? "Metres not captured" : `${formatFixedDecimal(length, 3)} m`}</p></div>;
 }
 
 function Metric({ label, value, detail }: { label: string; value: string; detail: string }) {

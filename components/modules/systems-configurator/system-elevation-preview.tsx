@@ -1,5 +1,7 @@
 import type { PanelLayout, SystemType } from "@/lib/systems-configurator/types";
 import { buildPreviewPanelRects, getSafePreviewGeometry, normalizePreviewPanels } from "@/lib/systems-configurator/preview-geometry";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 type SystemElevationPreviewProps = {
   realWidthMm: number;
@@ -90,7 +92,7 @@ export function SystemElevationPreview({ realWidthMm, realHeightMm, systemType, 
         <rect x={originX} y={originY} width={geometry.drawWidth} height={geometry.drawHeight} rx="6" fill="#d1d5db" stroke="#0f172a" strokeWidth="2" filter="url(#softFrameShadow)" />
         <rect x={innerX} y={innerY} width={innerWidth} height={innerHeight} rx="3" fill="#f1f5f9" stroke="#475569" strokeWidth="1.5" />
 
-        {isSliding ? Array.from({ length: Math.max(1, Math.round(safeNumber(trackCount, 1))) }).map((_, index) => {
+        {isSliding ? Array.from({ length: Math.max(1, roundHalfUp(safeNumber(trackCount, 1))) }).map((_, index) => {
           const y = innerY + innerHeight - 10 - index * 9;
           return <line key={`track-${index}`} x1={innerX + 8} y1={y} x2={innerX + innerWidth - 8} y2={y} stroke="#64748b" strokeWidth="2" opacity="0.5" />;
         }) : null}
@@ -125,8 +127,8 @@ export function SystemElevationPreview({ realWidthMm, realHeightMm, systemType, 
 
         {isDoor ? <rect x={originX} y={originY + geometry.drawHeight - frameThickness * 0.65} width={geometry.drawWidth} height={frameThickness * 0.65} fill="#64748b" opacity="0.9" /> : null}
 
-        <DimensionLine x1={originX} y1={dimensionY} x2={originX + geometry.drawWidth} y2={dimensionY} label={`${Math.round(widthMm)} mm`} horizontal />
-        <DimensionLine x1={dimensionX} y1={originY} x2={dimensionX} y2={originY + geometry.drawHeight} label={`${Math.round(heightMm)} mm`} />
+        <DimensionLine x1={originX} y1={dimensionY} x2={originX + geometry.drawWidth} y2={dimensionY} label={`${roundHalfUp(widthMm)} mm`} horizontal />
+        <DimensionLine x1={dimensionX} y1={originY} x2={dimensionX} y2={originY + geometry.drawHeight} label={`${roundHalfUp(heightMm)} mm`} />
 
         <text x="34" y="38" fontSize="16" fontWeight="900" fill="#0f172a">{designReference || "Elevation"}</text>
         <text x="34" y="60" fontSize="12" fontWeight="700" fill="#64748b">{titleize(normalizedSystemType)} · {titleize(viewDirection || "inside_view")}</text>

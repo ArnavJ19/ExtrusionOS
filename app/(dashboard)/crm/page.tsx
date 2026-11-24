@@ -12,6 +12,8 @@ import { LoadingState } from "@/components/ui/loading";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
 import { formatCompactCurrency, formatDate } from "@/lib/utils/format";
 import { AtRiskCustomers } from "@/components/modules/autopilot-batch8/customer-health";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 type Lead = {
   id: string;
@@ -143,7 +145,7 @@ export default function CrmPage() {
     if (!followupCutoffTime) return [];
     return activities.filter((item) => item.next_followup_date && new Date(item.next_followup_date).getTime() <= followupCutoffTime);
   }, [activities, followupCutoffTime]);
-  const quoteConversionRate = useMemo(() => opportunities.length ? Math.round((opportunities.filter((item) => ["won", "approved", "sampling"].includes(item.stage)).length / opportunities.length) * 100) : 0, [opportunities]);
+  const quoteConversionRate = useMemo(() => opportunities.length ? roundHalfUp((opportunities.filter((item) => ["won", "approved", "sampling"].includes(item.stage)).length / opportunities.length) * 100) : 0, [opportunities]);
 
   async function createLead(event: React.FormEvent) {
     event.preventDefault();

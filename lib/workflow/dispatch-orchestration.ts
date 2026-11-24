@@ -99,7 +99,7 @@ export const dispatchFactsSchema = z.object({
     sent_by_name: z.string().nullable(), can_mark: z.boolean() })).default([])
 });
 export type DispatchFacts = z.infer<typeof dispatchFactsSchema>;
-export const commQueueSchema = z.object({ view: z.string(), page: z.number(), page_size: z.number(), total: z.number(), can_send: z.boolean(), rows: z.array(z.record(z.unknown())) });
+export const commQueueSchema = z.object({ view: z.string(), page: z.number(), page_size: z.number(), total: z.number(), can_send: z.boolean(), rows: z.array(z.record(z.string(), z.unknown())) });
 
 const IST = "Asia/Kolkata";
 const day = (value: string | null, lang: "en" | "hi") => (value ? new Date(value).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { timeZone: IST, day: "numeric", month: "short", year: "numeric" }) : null);

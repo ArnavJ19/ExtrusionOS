@@ -34,12 +34,12 @@ export const ROLE_LABELS: Record<string, string> = {
 };
 
 const uuid = z.string().uuid();
-const whole = (message: string) => z.number({ invalid_type_error: message }).int(message);
+const whole = (message: string) => z.number({ error: message }).int(message);
 
 export const ruleInputSchema = z.object({
   command: z.literal("rules.save"), id: uuid, expected_updated_at: z.string().nullable().optional(),
   name: z.string().trim().min(3, "Name the rule (3 to 120 characters)").max(120, "Name the rule (3 to 120 characters)"),
-  event_type: z.enum(EVENT_KEYS, { errorMap: () => ({ message: "Choose a supported trigger event" }) }),
+  event_type: z.enum(EVENT_KEYS, { error: "Choose a supported trigger event" }),
   threshold: whole("Enter whole numbers for the threshold, look-back and due days"),
   lookback_days: whole("Enter whole numbers for the threshold, look-back and due days").min(0).max(90, "Look back at most 90 days").default(7),
   assignee_mode: z.enum(["role", "person"]), assignee_role: z.string().nullable(), assignee_user_id: uuid.nullable(),

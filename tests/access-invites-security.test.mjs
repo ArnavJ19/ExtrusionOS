@@ -11,7 +11,7 @@ test("invite creation does not expose raw token links outside email delivery", (
   assert.match(createInviteRoute, /sendInviteEmail\(\{[\s\S]*inviteLink[\s\S]*\}\)/);
   assert.doesNotMatch(createInviteRoute, /invite_link\s*:/);
   assert.doesNotMatch(createInviteRoute, /action_link:\s*inviteLink/);
-  assert.match(createInviteRoute, /action_link:\s*"\/settings\/access"/);
+  assert.match(createInviteRoute, /rpc\("record_invite_notification",\s*\{ p_invitation: inviteResult\.data\.id \}\)/);
   assert.match(createInviteRoute, /return NextResponse\.json\(\{ invite: inviteResult\.data, email: emailResult \}\)/);
 });
 

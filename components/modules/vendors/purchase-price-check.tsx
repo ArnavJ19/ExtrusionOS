@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { purchasePriceAction } from "@/lib/actions/purchase-lifecycle";
 import { fmtDay, inr } from "@/lib/order-to-cash/commands";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 type Hist = { rate: number; unit?: string; vendor: string; po_number: string; order_date: string; same_supplier?: boolean };
 export type PriceHistory = { last: Hist[]; same_supplier: Hist | null; reference_rate: number | null; variance_percent: number | null; threshold_percent?: number; flagged: boolean; basis: string };
@@ -36,7 +37,7 @@ export function PriceCheck({ description, unit, vendorId, rate, reason, onReason
     const timer = setTimeout(async () => {
       const r = Number(rate);
       const result = await purchasePriceAction("history", { description: text.slice(0, 240), unit, ...(vendorId ? { vendor_id: vendorId } : {}),
-        ...(rate.trim() !== "" && Number.isFinite(r) && r >= 0 ? { rate: Math.round(r * 100) / 100 } : {}) });
+        ...(rate.trim() !== "" && Number.isFinite(r) && r >= 0 ? { rate: roundHalfUp(r, 2) } : {}) });
       if (!live) return;
       if (!result.success) { setError(result.error); setData(null); flagRef.current(false); return; }
       const h = result.data as PriceHistory; setData(h); setError(null); flagRef.current(Boolean(h.flagged));

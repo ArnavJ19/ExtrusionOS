@@ -81,6 +81,10 @@ test("dispatch preview reconciles grouped sources and rejects stale or invalid q
   const result = f.review.buildDispatchReview(sources, ids.company, ids.order, [bundle, { ...bundle, bundle_number: "B-2" }]);
   assert.deepEqual(result.totals, { pieces: 4, metres: 24, gross: 42, tare: 2, net: 40 }); assert.equal(result.balances[0].kg, 60); assert.equal(result.balances[0].pieces, 6); assert.equal(result.balances[0].metres, 36);
   assert.throws(() => f.review.buildDispatchReview([{ ...sources[0], availableWeightKg: 19 }], ids.company, ids.order, [bundle])); assert.throws(() => f.review.buildDispatchReview(sources, ids.company, ids.order, [{ ...bundle, tare_weight_kg: "22" }]));
+  assert.throws(() => f.review.buildDispatchReview(sources, ids.company, ids.order, [{ ...bundle, tare_weight_kg: "" }]), /tare weight/);
+  const weighed = f.review.buildDispatchReview(sources, ids.company, ids.order, [{ ...bundle, gross_weight_kg: "21.0005", tare_weight_kg: "0" }]);
+  assert.equal(weighed.totals.net, 21.001);
+  assert.equal(weighed.balances[0].kg, 78.999);
 });
 
 test("dispatch order balance uses ordered physical quantities and complete packing history", async () => {

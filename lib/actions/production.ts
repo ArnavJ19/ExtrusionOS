@@ -11,6 +11,7 @@ import { isProductionOrderStageOpenForPlanning } from "@/lib/actions/production-
 import { productionJobSchema } from "@/lib/validations/schemas";
 import { isUsableProductionDieStatus } from "@/lib/workflow/production-dies";
 import { checkPlanningQuantity } from "@/lib/calculations/planning-quantity";
+import { productionLineActualsSchema } from "@/lib/workflow/production-line-output";
 
 const productionStatusSchema = productionJobSchema.shape.status;
 const completeProductionJobSchema = z.object({
@@ -26,7 +27,9 @@ const correctCompletedOutputSchema = z.object({
   actual_weight_kg: z.coerce.number().positive(),
   actual_pieces: z.coerce.number().int().nonnegative(),
   actual_meters: z.coerce.number().nonnegative(),
-  reason: z.string().trim().min(8).max(2000)
+  reason: z.string().trim().min(8).max(2000),
+  line_outputs: productionLineActualsSchema.optional(),
+  expected_version: z.iso.datetime({ offset: true }).optional()
 });
 const scheduleSlotStatusSchema = z.enum(["draft", "scheduled"]);
 const assignPressSchema = z.object({
@@ -277,7 +280,14 @@ export async function correctCompletedProductionOutputAction(input: z.input<type
     const parsed = correctCompletedOutputSchema.safeParse(input);
     if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Check corrected output and reason." };
     const supabase = await createClient();
-    const result = await supabase.rpc("correct_completed_production_output_atomic", {
+    const result = parsed.data.line_outputs ? await supabase.rpc("record_production_line_output", {
+      p_job_id: parsed.data.job_id,
+      p_lines: parsed.data.line_outputs,
+      p_scrap_lines: [],
+      p_remarks: parsed.data.reason,
+      p_correction: true,
+      p_expected_version: parsed.data.expected_version ?? null
+    }) : await supabase.rpc("correct_completed_production_output_atomic", {
       p_job_id: parsed.data.job_id,
       p_actual_weight_kg: parsed.data.actual_weight_kg,
       p_actual_pieces: parsed.data.actual_pieces,
@@ -289,6 +299,7 @@ export async function correctCompletedProductionOutputAction(input: z.input<type
     revalidatePath("/production/finishing");
     revalidatePath("/packaging");
     revalidatePath("/quality");
+    if (parsed.data.line_outputs) revalidatePath("/orders/[id]", "page");
     return { success: true, jobId: parsed.data.job_id };
   } catch (error) {
     return { success: false, error: getErrorMessage(error, "Could not correct completed output") };

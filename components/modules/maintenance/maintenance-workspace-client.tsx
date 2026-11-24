@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Calendar, CircleDot, Clock, DollarSign, Plus, X } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/browser";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { maintenanceBillUploadRules, validateUploadFile } from "@/lib/validations/uploads";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+import { formatCompactCurrency, formatCurrency } from "@/lib/utils/format";
+import { maintenanceChargePaise, maintenanceSpareAmount, maintenanceSpareThousandths } from "@/lib/calculations/maintenance-amounts";
+import { prepareMaintenanceBillAction, resolveMaintenanceBreakdownAction, reverseMaintenanceSpareUsageAction, saveMaintenanceRecordAction } from "@/lib/actions/maintenance";
+import { MaintenanceSpareReview } from "./maintenance-spare-review";
+
 
 type Schedule = {
   id: string;
@@ -98,15 +104,21 @@ type MachineOption = { id: string; machine_name: string | null; machine_code: st
 // Breakdown and schedule machine types use the maintenance vocabulary.
 const maintenanceMachineType = (type: string | null | undefined) => (type === "packing_station" ? "packing_equipment" : type && type !== "other" ? type : "other");
 
-export function MaintenanceWorkspaceClient() {
+export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }: { canReverseSpareUsage: boolean; breakdownId?: string }) {
   const supabase = createClient();
+  const savingRef = useRef(false);
+  const attempt = useRef<{ fingerprint: string; id: string; file: File | null; path: string | null } | null>(null);
 
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [tab, setTab] = useState<"schedules" | "breakdowns" | "spares">("schedules");
+  const [tab, setTab] = useState<"schedules" | "breakdowns" | "spares">(breakdownId ? "breakdowns" : "schedules");
   const [showForm, setShowForm] = useState(false);
   const [formMode, setFormMode] = useState<"schedule" | "breakdown">("schedule");
   const [selectedBreakdown, setSelectedBreakdown] = useState<Breakdown | null>(null);
+  const [reverseUsageId, setReverseUsageId] = useState<string | null>(null);
+  const [reverseReason, setReverseReason] = useState("");
+  const [reviewPart, setReviewPart] = useState<SparePart | null>(null);
   const [filterStatus, setFilterStatus] = useState("all");
 
   const [schedules, setSchedules] = useState<Schedule[]>([]);
@@ -125,22 +137,24 @@ export function MaintenanceWorkspaceClient() {
   const [bIssue, setBIssue] = useState("");
   const [bRootCause, setBRootCause] = useState("");
   const [bActionTaken, setBActionTaken] = useState("");
-  const [bCost, setBCost] = useState(0);
+  const [bCost, setBCost] = useState("");
   const [bVendor, setBVendor] = useState("");
   const [bBillNumber, setBBillNumber] = useState("");
   const [bBillFile, setBBillFile] = useState<File | null>(null);
   const [bSparePartId, setBSparePartId] = useState("");
-  const [bSpareQty, setBSpareQty] = useState(0);
+  const [bSpareQty, setBSpareQty] = useState("");
 
-  const loadData = async () => {
+  const loadData = async (openLinkedBreakdown = false) => {
     setLoading(true);
     setErrorMessage("");
 
+    const breakdownQuery = supabase.from("breakdown_logs").select("id,machine_id,machine_type,breakdown_date,start_time,end_time,downtime_minutes,issue_description,root_cause,action_taken,spare_parts_used,cost,status,reported_by,resolved_by,vendor_name,bill_number,bill_storage_bucket,bill_storage_path,bill_file_url");
+    const usageQuery = supabase.from("breakdown_spare_part_usage").select("id,breakdown_id,spare_part_id,quantity_used,amount,maintenance_spare_parts!fs_spare_usage_part_fk(part_code,part_name,unit)");
     const [schedulesResult, breakdownsResult, sparePartsResult, usageResult, machinesResult] = await Promise.all([
-      supabase.from("maintenance_schedules").select("*").order("next_due_date", { ascending: true }).limit(300),
-      supabase.from("breakdown_logs").select("*").order("breakdown_date", { ascending: false }).limit(300),
-      supabase.from("maintenance_spare_parts").select("*").order("part_name", { ascending: true }).limit(300),
-      supabase.from("breakdown_spare_part_usage").select("id, breakdown_id, spare_part_id, quantity_used, amount, maintenance_spare_parts(part_code, part_name, unit)").order("created_at", { ascending: false }).limit(1000),
+      supabase.from("maintenance_schedules").select("id,machine_id,machine_type,maintenance_type,description,frequency_type,next_due_date,assigned_to,status").order("next_due_date", { ascending: true }).limit(300),
+      (breakdownId ? breakdownQuery.eq("id", breakdownId) : breakdownQuery).order("breakdown_date", { ascending: false }).limit(300),
+      supabase.from("maintenance_spare_parts").select("id,part_code,part_name,machine_type,unit,current_stock,reorder_level,average_rate,location").eq("is_active", true).order("part_name", { ascending: true }).limit(300),
+      (breakdownId ? usageQuery.eq("breakdown_id", breakdownId) : usageQuery).order("created_at", { ascending: false }).limit(1000),
       supabase.from("machines").select("id, machine_name, machine_code, machine_type, status").order("machine_name", { ascending: true }).limit(300),
     ]);
     setMachines((machinesResult.data ?? []) as MachineOption[]);
@@ -181,8 +195,7 @@ export function MaintenanceWorkspaceClient() {
       })),
     );
 
-    setBreakdowns(
-      ((breakdownsResult.data ?? []) as any[]).map((row) => ({
+    const currentBreakdowns = ((breakdownsResult.data ?? []) as any[]).map((row) => ({
         id: String(row.id),
         machine_id: String(row.machine_id ?? ""),
         machine_type: String(row.machine_type ?? "other"),
@@ -204,8 +217,9 @@ export function MaintenanceWorkspaceClient() {
         bill_storage_path: row.bill_storage_path ?? null,
         bill_file_url: row.bill_file_url ?? null,
         usage: usageByBreakdown.get(String(row.id)) ?? [],
-      })),
-    );
+    }));
+    setBreakdowns(currentBreakdowns);
+    if (openLinkedBreakdown && breakdownId && currentBreakdowns.length) setSelectedBreakdown(currentBreakdowns[0]);
 
     setSpareParts(
       ((sparePartsResult.data ?? []) as any[]).map((row) => ({
@@ -225,19 +239,8 @@ export function MaintenanceWorkspaceClient() {
   };
 
   useEffect(() => {
-    loadData();
+    loadData(true);
   }, []);
-
-  const getCompanyContext = async () => {
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
-    if (userError || !user) throw new Error(userError?.message ?? "You must be logged in.");
-    const { data: appUser, error: appUserError } = await supabase.from("app_users").select("company_id").eq("id", user.id).single();
-    if (appUserError || !appUser?.company_id) throw new Error(appUserError?.message ?? "Company not found.");
-    return { companyId: String(appUser.company_id), userId: String(user.id) };
-  };
 
   const filteredSchedules = useMemo(() => schedules.filter((row) => filterStatus === "all" || row.status === filterStatus), [schedules, filterStatus]);
 
@@ -246,6 +249,8 @@ export function MaintenanceWorkspaceClient() {
   const totalDowntimeHours = breakdowns.reduce((sum, row) => sum + row.downtime_minutes, 0) / 60;
   const totalCost = breakdowns.reduce((sum, row) => sum + row.cost, 0);
   const lowSpareParts = spareParts.filter((part) => part.current_stock <= part.reorder_level).length;
+  const selectedPart = spareParts.find((part) => part.id === bSparePartId);
+  const expectedSpareAmount = selectedPart ? maintenanceSpareAmount(bSpareQty, selectedPart.average_rate) : null;
 
   const openScheduleForm = () => {
     setFormMode("schedule");
@@ -259,129 +264,104 @@ export function MaintenanceWorkspaceClient() {
     setErrorMessage("");
   };
 
-  const machineLabel = (id: string) => {
-    const machine = machines.find((row) => row.id === id);
-    return machine ? machine.machine_code || machine.machine_name || id : id;
-  };
-
-  const resolveBreakdown = async (breakdown: Breakdown) => {
-    setErrorMessage("");
-    const { error } = await supabase.from("breakdown_logs").update({ status: "resolved" }).eq("id", breakdown.id);
-    if (error) { setErrorMessage(error.message); return; }
-    setSelectedBreakdown(null);
-    await loadData();
-  };
-
-  const handleAddSchedule = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const runSave = async (operation: () => Promise<void>) => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
     setErrorMessage("");
     try {
-      const { companyId } = await getCompanyContext();
-      const payload = {
-        company_id: companyId,
-        machine_ref_id: fMachine,
-        machine_id: machineLabel(fMachine),
+      await operation();
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Could not save the maintenance change.");
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
+
+  const resolveBreakdown = (breakdown: Breakdown) => runSave(async () => {
+    const result = await resolveMaintenanceBreakdownAction(breakdown.id);
+    if (!result.success) throw Error(result.error);
+    setSelectedBreakdown(null);
+    await loadData();
+  });
+
+  const returnSpareUsage = (usage: string) => runSave(async () => {
+    const result = await reverseMaintenanceSpareUsageAction({ usage, reason: reverseReason });
+    if (!result.success) throw Error(result.error);
+    setReverseUsageId(null);
+    setReverseReason("");
+    setSelectedBreakdown(null);
+    await loadData();
+  });
+
+  const handleSave = (event: React.FormEvent) => {
+    event.preventDefault();
+    return runSave(async () => {
+      const common = {
+        machine_id: fMachine,
         machine_type: fMachineType,
-        maintenance_type: fMaintenanceType,
-        description: fDescription.trim(),
-        frequency_type: fFrequency,
-        next_due_date: fDueDate,
-        assigned_to: fAssignedTo.trim() || null,
-        status: "scheduled",
       };
-      const { error } = await supabase.from("maintenance_schedules").insert(payload);
-      if (error) throw error;
+      const details = formMode === "schedule" ? {
+        ...common, kind: "schedule", maintenance_type: fMaintenanceType, description: fDescription,
+        frequency: fFrequency, due_date: fDueDate, assigned_to: fAssignedTo,
+      } : {
+        ...common, kind: "breakdown", issue: bIssue, root_cause: bRootCause, action_taken: bActionTaken,
+        cost: bCost, vendor: bVendor, bill_number: bBillNumber, bill_path: null as string | null,
+        spare_id: bSparePartId || null, spare_quantity: bSpareQty,
+      };
+      const file = formMode === "breakdown" ? bBillFile : null;
+      if (formMode === "breakdown") {
+        const paise = maintenanceChargePaise(bCost);
+        const quantity = maintenanceSpareThousandths(bSpareQty);
+        if (paise === null) throw Error("Enter a valid, nonnegative external charge.");
+        if (quantity === null || (quantity > 0) !== Boolean(bSparePartId)) {
+          throw Error("Select a spare and enter a positive quantity with at most three decimal places.");
+        }
+        if (paise > 0 && !bBillNumber.trim() && !file) throw Error("Enter a bill number or upload the repair bill.");
+      }
+      const fingerprint = JSON.stringify(details);
+      if (!attempt.current || attempt.current.fingerprint !== fingerprint || attempt.current.file !== file) {
+        attempt.current = { fingerprint, id: crypto.randomUUID(), file, path: null };
+      }
+      const request = attempt.current;
+      if (file && !request.path) {
+        const validation = validateUploadFile(file, maintenanceBillUploadRules);
+        if (!validation.ok) throw Error(validation.error ?? "Select a valid maintenance bill.");
+        const prepared = await prepareMaintenanceBillAction({
+          request: request.id, name: file.name, size: file.size, type: file.type,
+        });
+        if (!prepared.success) throw Error(prepared.error);
+        const { error: uploadError } = await supabase.storage.from("maintenance-bills").upload(prepared.path, file, { upsert: false });
+        if (uploadError) throw Error(uploadError.message);
+        request.path = prepared.path;
+      }
+      if ("bill_path" in details) details.bill_path = request.path;
+      const result = await saveMaintenanceRecordAction({ ...details, request: request.id });
+      if (!result.success) throw Error(result.error);
+      attempt.current = null;
+      setTab(formMode === "schedule" ? "schedules" : "breakdowns");
       setShowForm(false);
       setFMachine("");
       setFDescription("");
       setFAssignedTo("");
-      await loadData();
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Could not save schedule.");
-    }
-  };
-
-  const handleAddBreakdown = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setErrorMessage("");
-    try {
-      const { companyId } = await getCompanyContext();
-
-      if (bCost > 0 && !bBillNumber.trim() && !bBillFile) {
-        throw new Error("Enter bill number or upload bill file when a charge is logged.");
-      }
-
-      const selectedPart = spareParts.find((part) => part.id === bSparePartId);
-      if (selectedPart && bSpareQty > selectedPart.current_stock) {
-        throw new Error(`Only ${selectedPart.current_stock} ${selectedPart.unit} available for ${selectedPart.part_name}.`);
-      }
-
-      let billStoragePath: string | null = null;
-      if (bBillFile) {
-        const validation = validateUploadFile(bBillFile, maintenanceBillUploadRules);
-        if (!validation.ok) throw new Error(validation.error ?? "Bill file is not allowed.");
-        const safeName = bBillFile.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-        billStoragePath = `${companyId}/breakdowns/${crypto.randomUUID()}-${safeName}`;
-        const { error: uploadError } = await supabase.storage.from("maintenance-bills").upload(billStoragePath, bBillFile, { upsert: false });
-        if (uploadError) throw uploadError;
-      }
-
-      const breakdownPayload = {
-        company_id: companyId,
-        machine_ref_id: fMachine,
-        machine_id: machineLabel(fMachine),
-        machine_type: fMachineType,
-        breakdown_date: getBusinessDateBoundaries().today,
-        start_time: new Date().toISOString(),
-        issue_description: bIssue.trim(),
-        root_cause: bRootCause.trim() || null,
-        action_taken: bActionTaken.trim() || null,
-        spare_parts_used: selectedPart && bSpareQty > 0 ? `${selectedPart.part_name} x ${bSpareQty}` : null,
-        cost: bCost,
-        status: "open",
-        reported_by: fAssignedTo.trim() || "Maintenance Team",
-        vendor_name: bVendor.trim() || null,
-        bill_number: bBillNumber.trim() || null,
-        bill_storage_bucket: billStoragePath ? "maintenance-bills" : null,
-        bill_storage_path: billStoragePath,
-      };
-
-      const { data: breakdownData, error: breakdownError } = await supabase.from("breakdown_logs").insert(breakdownPayload).select("id").single();
-      if (breakdownError || !breakdownData?.id) throw new Error(breakdownError?.message ?? "Could not save breakdown.");
-
-      if (selectedPart && bSpareQty > 0) {
-        const { error: usageError } = await supabase.from("breakdown_spare_part_usage").insert({
-          company_id: companyId,
-          breakdown_id: breakdownData.id,
-          spare_part_id: selectedPart.id,
-          quantity_used: bSpareQty,
-          notes: "Used during breakdown logging",
-        });
-        if (usageError) throw usageError;
-      }
-
-      setShowForm(false);
-      setFMachine("");
       setBIssue("");
       setBRootCause("");
       setBActionTaken("");
-      setBCost(0);
+      setBCost("");
       setBVendor("");
       setBBillNumber("");
       setBBillFile(null);
       setBSparePartId("");
-      setBSpareQty(0);
+      setBSpareQty("");
       await loadData();
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Could not save breakdown.");
-    }
+    });
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between">
-        <PageHeader title="Machine Maintenance" description="Schedules, breakdown logs, bill proof validation, and spare-part stock usage from live data." />
-        <div className="flex gap-2">
+      <PageHeader title="Machine Maintenance" description="Schedules, breakdown logs, bill proof validation, and spare-part stock usage from live data."
+        actions={!breakdownId ? <>
           <Button onClick={openBreakdownForm} className="gap-2 bg-orange text-white hover:bg-orange/90">
             <Plus className="h-4 w-4" />
             Log Breakdown
@@ -390,21 +370,20 @@ export function MaintenanceWorkspaceClient() {
             <Plus className="h-4 w-4" />
             Add Schedule
           </Button>
-        </div>
-      </div>
+        </> : null} />
 
-      {errorMessage ? <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{errorMessage}</div> : null}
+      {errorMessage && !showForm && !selectedBreakdown ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{errorMessage}</div> : null}
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
         <Metric label="Overdue" value={overdueCount.toString()} icon={AlertTriangle} />
         <Metric label="Open Breakdowns" value={openBreakdowns.toString()} icon={CircleDot} />
-        <Metric label="Downtime (hrs)" value={totalDowntimeHours.toFixed(1)} icon={Clock} />
-        <Metric label="Maint Cost" value={`INR ${(totalCost / 1000).toFixed(0)}K`} icon={DollarSign} />
+        <Metric label="Downtime (hrs)" value={formatFixedDecimal(totalDowntimeHours, 1)} icon={Clock} />
+        <Metric label="Maint Cost" value={formatCompactCurrency(totalCost)} icon={DollarSign} />
         <Metric label="Low Spares" value={lowSpareParts.toString()} icon={AlertTriangle} />
       </div>
 
-      <div className="w-fit rounded-xl bg-slate-100 p-1">
-        <div className="flex gap-1">
+      <div className="w-fit max-w-full rounded-xl bg-slate-100 p-1">
+        <div className="flex flex-wrap gap-1">
           {[
             { key: "schedules", label: "Maintenance Schedules", icon: Calendar },
             { key: "breakdowns", label: "Breakdown Log", icon: AlertTriangle },
@@ -502,8 +481,8 @@ export function MaintenanceWorkspaceClient() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-lg font-black text-red-600">{row.downtime_minutes > 0 ? `${(row.downtime_minutes / 60).toFixed(1)} hrs` : "Ongoing"}</p>
-                    <p className="text-xs text-slate-500">INR {row.cost.toLocaleString("en-IN")}</p>
+                    <p className="text-lg font-black text-red-600">{row.downtime_minutes > 0 ? `${formatFixedDecimal((row.downtime_minutes / 60), 1)} hrs` : "Ongoing"}</p>
+                    <p className="text-xs text-slate-500">{formatCurrency(row.cost)}</p>
                   </div>
                 </div>
                 <p className="text-xs text-slate-700">{row.issue_description}</p>
@@ -515,7 +494,7 @@ export function MaintenanceWorkspaceClient() {
         </div>
       ) : null}
 
-      {tab === "spares" ? (
+      {tab === "spares" ? (<>
         <Card>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
@@ -538,9 +517,12 @@ export function MaintenanceWorkspaceClient() {
                         <p className="text-xs font-semibold text-slate-500">{part.part_name}</p>
                       </td>
                       <td className="px-5 py-3 text-xs text-slate-700">{part.machine_type ? MACHINE_LABELS[part.machine_type] ?? part.machine_type : "-"}</td>
-                      <td className="px-5 py-3 text-xs font-black text-slate-900">{part.current_stock} {part.unit}</td>
+                      <td className="px-5 py-3 text-xs text-slate-900">
+                        <p className="font-black">{part.current_stock} {part.unit}</p>
+                        <button type="button" onClick={() => setReviewPart(part)} className="mt-1 font-medium underline">Check ledger</button>
+                      </td>
                       <td className="px-5 py-3 text-xs text-slate-600">{part.reorder_level} {part.unit}</td>
-                      <td className="px-5 py-3 text-xs font-semibold">INR {part.average_rate.toLocaleString("en-IN")}</td>
+                      <td className="px-5 py-3 text-xs font-semibold">{formatCurrency(part.average_rate)}</td>
                       <td className="px-5 py-3 text-xs text-slate-600">{part.location || "-"}</td>
                     </tr>
                   ))}
@@ -556,7 +538,9 @@ export function MaintenanceWorkspaceClient() {
             </div>
           </CardContent>
         </Card>
-      ) : null}
+        {reviewPart ? <MaintenanceSpareReview key={reviewPart.id} partId={reviewPart.id} name={reviewPart.part_name}
+          canReview={canReverseSpareUsage} onSaved={loadData} /> : null}
+      </>) : null}
 
       {selectedBreakdown ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={() => setSelectedBreakdown(null)}>
@@ -571,6 +555,7 @@ export function MaintenanceWorkspaceClient() {
               </button>
             </div>
             <div className="space-y-3 p-5 text-xs">
+              {errorMessage ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{errorMessage}</p> : null}
               <Field label="Issue" value={selectedBreakdown.issue_description} />
               <Field label="Root Cause" value={selectedBreakdown.root_cause || "-"} />
               <Field label="Action Taken" value={selectedBreakdown.action_taken || "-"} />
@@ -592,16 +577,31 @@ export function MaintenanceWorkspaceClient() {
               {selectedBreakdown.status !== "resolved" ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
                   The machine stays locked out (breakdown) until this is resolved and a manager signs it back into service on the machine page.
-                  <div className="mt-2"><Button type="button" onClick={() => resolveBreakdown(selectedBreakdown)}>Mark resolved</Button></div>
+                  <div className="mt-2"><Button type="button" disabled={saving} onClick={() => resolveBreakdown(selectedBreakdown)}>Mark resolved</Button></div>
                 </div>
               ) : null}
               {selectedBreakdown.usage.length ? (
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
                   <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Spare Usage</p>
                   {selectedBreakdown.usage.map((usage) => (
-                    <p key={usage.id} className="text-xs text-slate-700">
-                      {usage.part_code} - {usage.part_name}: {usage.quantity_used} {usage.unit} (INR {usage.amount.toLocaleString("en-IN")})
-                    </p>
+                    <div key={usage.id} className="space-y-2 text-xs text-slate-700">
+                      <p>{usage.part_code} - {usage.part_name}: {usage.quantity_used} {usage.unit} ({formatCurrency(usage.amount)})</p>
+                      {canReverseSpareUsage && reverseUsageId !== usage.id ? (
+                        <Button type="button" variant="secondary" disabled={saving} onClick={() => { setReverseUsageId(usage.id); setReverseReason(""); }}>Correct spare issue</Button>
+                      ) : null}
+                      {canReverseSpareUsage && reverseUsageId === usage.id ? (
+                        <div className="space-y-2 rounded-lg border border-slate-200 p-3">
+                          <p>This will restore {usage.quantity_used} {usage.unit} to {usage.part_name} and record a stock reversal.</p>
+                          <label className="block">Correction reason
+                            <textarea value={reverseReason} maxLength={2000} onChange={(event) => setReverseReason(event.target.value)} className="mt-1 block w-full rounded-md border border-slate-300 p-2" />
+                          </label>
+                          <div className="flex gap-2">
+                            <Button type="button" disabled={saving || reverseReason.trim().length < 10} onClick={() => returnSpareUsage(usage.id)}>Return to stock</Button>
+                            <Button type="button" variant="secondary" disabled={saving} onClick={() => setReverseUsageId(null)}>Cancel</Button>
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
                   ))}
                 </div>
               ) : null}
@@ -611,22 +611,23 @@ export function MaintenanceWorkspaceClient() {
       ) : null}
 
       {showForm ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={() => setShowForm(false)}>
-          <div className="w-full max-w-lg rounded-3xl bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={() => !saving && setShowForm(false)}>
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-center justify-between rounded-t-3xl bg-slate-900 p-5 text-white">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{formMode === "schedule" ? "New Schedule" : "Breakdown Log"}</p>
                 <p className="text-lg font-black">{formMode === "schedule" ? "Add Maintenance Task" : "Log Breakdown with Bill + Spares"}</p>
               </div>
-              <button onClick={() => setShowForm(false)} className="rounded-lg p-2 transition hover:bg-white/10">
+              <button type="button" disabled={saving} onClick={() => setShowForm(false)} className="rounded-lg p-2 transition hover:bg-white/10" aria-label="Close maintenance form">
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <form onSubmit={formMode === "schedule" ? handleAddSchedule : handleAddBreakdown} className="space-y-4 p-5">
+            <form onSubmit={handleSave} className="space-y-4 p-5">
+              {errorMessage ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{errorMessage}</p> : null}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">Machine</label>
-                  <select value={fMachine} onChange={(event) => { setFMachine(event.target.value); setFMachineType(maintenanceMachineType(machines.find((row) => row.id === event.target.value)?.machine_type)); }} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" required>
+                  <label htmlFor="maintenance-machine" className="mb-1 block text-xs font-bold text-slate-700">Machine</label>
+                  <select id="maintenance-machine" value={fMachine} onChange={(event) => { setFMachine(event.target.value); setFMachineType(maintenanceMachineType(machines.find((row) => row.id === event.target.value)?.machine_type)); }} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" required>
                     <option value="">Select machine</option>
                     {machines.map((machine) => <option key={machine.id} value={machine.id}>{machine.machine_name ?? machine.machine_code}{machine.status && machine.status !== "active" ? ` (${machine.status})` : ""}</option>)}
                   </select>
@@ -666,8 +667,9 @@ export function MaintenanceWorkspaceClient() {
                   </>
                 ) : null}
                 <div className="col-span-2">
-                  <label className="mb-1 block text-xs font-bold text-slate-700">{formMode === "schedule" ? "Description" : "Issue Description"}</label>
+                  <label htmlFor="maintenance-description" className="mb-1 block text-xs font-bold text-slate-700">{formMode === "schedule" ? "Description" : "Issue Description"}</label>
                   <input
+                    id="maintenance-description"
                     value={formMode === "schedule" ? fDescription : bIssue}
                     onChange={(event) => (formMode === "schedule" ? setFDescription(event.target.value) : setBIssue(event.target.value))}
                     className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
@@ -687,36 +689,37 @@ export function MaintenanceWorkspaceClient() {
                   </>
                 ) : null}
                 {formMode === "schedule" ? (
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-700">Due Date</label>
-                    <input type="date" value={fDueDate} onChange={(event) => setFDueDate(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" required />
+                  <div className="min-w-0">
+                    <label htmlFor="maintenance-due" className="mb-1 block text-xs font-bold text-slate-700">Due Date</label>
+                    <input id="maintenance-due" type="date" value={fDueDate} onChange={(event) => setFDueDate(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" required />
                   </div>
                 ) : null}
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">{formMode === "schedule" ? "Assigned To" : "Reported By"}</label>
-                  <input value={fAssignedTo} onChange={(event) => setFAssignedTo(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-                </div>
+                {formMode === "schedule" ? (
+                  <label className="block text-xs font-bold text-slate-700">Assigned To
+                    <input value={fAssignedTo} onChange={(event) => setFAssignedTo(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </label>
+                ) : null}
                 {formMode === "breakdown" ? (
                   <>
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-slate-700">External Charges</label>
-                      <input type="number" value={bCost} onChange={(event) => setBCost(Number(event.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                      <label htmlFor="maintenance-charge" className="mb-1 block text-xs font-bold text-slate-700">External Charges</label>
+                      <input id="maintenance-charge" type="text" inputMode="decimal" value={bCost} onChange={(event) => setBCost(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
                     </div>
                     <div>
                       <label className="mb-1 block text-xs font-bold text-slate-700">Vendor</label>
                       <input value={bVendor} onChange={(event) => setBVendor(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-slate-700">Bill Number</label>
-                      <input value={bBillNumber} onChange={(event) => setBBillNumber(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                      <label htmlFor="maintenance-bill-number" className="mb-1 block text-xs font-bold text-slate-700">Bill Number</label>
+                      <input id="maintenance-bill-number" value={bBillNumber} onChange={(event) => setBBillNumber(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="mb-1 block text-xs font-bold text-slate-700">Bill File</label>
                       <input type="file" onChange={(event) => setBBillFile(event.target.files?.[0] ?? null)} className="w-full rounded-lg border border-slate-200 bg-white p-2 text-xs" accept=".pdf,.png,.jpg,.jpeg,.webp" />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-slate-700">Spare Part Used</label>
-                      <select value={bSparePartId} onChange={(event) => setBSparePartId(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                      <label htmlFor="maintenance-spare" className="mb-1 block text-xs font-bold text-slate-700">Spare Part Used</label>
+                      <select id="maintenance-spare" value={bSparePartId} onChange={(event) => setBSparePartId(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
                         <option value="">No spare part</option>
                         {spareParts.map((part) => (
                           <option key={part.id} value={part.id}>
@@ -726,18 +729,19 @@ export function MaintenanceWorkspaceClient() {
                       </select>
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-slate-700">Quantity Used</label>
-                      <input type="number" step="0.001" value={bSpareQty} onChange={(event) => setBSpareQty(Number(event.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                      <label htmlFor="maintenance-spare-quantity" className="mb-1 block text-xs font-bold text-slate-700">Quantity Used</label>
+                      <input id="maintenance-spare-quantity" type="text" inputMode="decimal" value={bSpareQty} onChange={(event) => setBSpareQty(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                      {selectedPart && expectedSpareAmount !== null && expectedSpareAmount > 0 ? <p className="mt-1 text-xs text-slate-600">Spare value at current rate {formatCurrency(expectedSpareAmount)}</p> : null}
                     </div>
                   </>
                 ) : null}
               </div>
               <div className="flex justify-end gap-3">
-                <Button type="button" variant="secondary" onClick={() => setShowForm(false)}>
+                <Button type="button" variant="secondary" disabled={saving} onClick={() => setShowForm(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-slate-900 text-white hover:bg-slate-800">
-                  {formMode === "schedule" ? "Add Schedule" : "Log Breakdown"}
+                <Button type="submit" disabled={saving} className="bg-slate-900 text-white hover:bg-slate-800">
+                  {saving ? "Saving..." : formMode === "schedule" ? "Add Schedule" : "Log Breakdown"}
                 </Button>
               </div>
             </form>

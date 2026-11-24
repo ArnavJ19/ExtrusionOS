@@ -32,7 +32,7 @@ export async function assuranceAction(input: unknown): Promise<AssuranceResult> 
     }
     const data = parseAssuranceData(command, result.data);
     if (command === "commit") {
-      for (const path of ["/tasks/assurance", "/tasks", "/orders", "/production", "/dispatches", "/quality", "/vendors/purchasing", "/inventory", "/documents/intelligence"]) {
+      for (const path of ["/tasks/assurance", "/tasks", "/orders", "/production", "/dispatches", "/quality", "/vendors/purchasing", "/inventory", "/foundry", "/documents/intelligence"]) {
         try { revalidatePath(path); } catch { /* The database outcome remains authoritative. */ }
       }
     }

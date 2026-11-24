@@ -175,7 +175,7 @@ export type LifecycleCommand = z.input<typeof lifecycleCommandSchema>;
 
 export const lifecycleRowSchema = z.object({
   id: uuid, label: z.string(), status: z.string(), owner: z.string().nullable(), due_date: z.string().nullable(),
-  summary: z.string(), source_href: z.string().nullable(), details: z.record(z.unknown())
+  summary: z.string(), source_href: z.string().nullable(), details: z.record(z.string(), z.unknown())
 }).strict();
 export type LifecycleRow = z.infer<typeof lifecycleRowSchema>;
 export const lifecycleListSchema = z.object({ rows: z.array(lifecycleRowSchema).max(10), total_count: z.number().int().nonnegative(), as_of: z.string() }).strict();
@@ -186,7 +186,7 @@ export type LifecycleDetail = z.infer<typeof lifecycleDetailSchema>;
 export const lifecycleLookupSchema = z.array(z.object({ value: uuid, label: z.string(), context: z.string() }).strict()).max(20);
 export const lifecycleOutcomeSchema = z.object({
   request_id: uuid, state: z.enum(["prepared", "confirmed", "rejected", "abandoned", "not_recorded"]), fingerprint: z.string().regex(/^[0-9a-f]{32}$/),
-  expires_at: z.string(), action: z.string(), review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])) }).strict(),
+  expires_at: z.string(), action: z.string(), review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])) }).strict(),
   result: z.object({ label: z.string(), href: z.string().nullable(), message: z.string() }).strict().nullable()
 }).strict();
 export type LifecycleOutcome = z.infer<typeof lifecycleOutcomeSchema>;

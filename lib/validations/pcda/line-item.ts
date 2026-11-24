@@ -54,7 +54,7 @@ function nullableText(maxLength: number, fieldName: string) {
 function nullablePositiveNumber(fieldName: string) {
   return z
     .number({
-      invalid_type_error: `${fieldName} must be numeric`,
+      error: `${fieldName} must be numeric`,
     })
     .positive(`${fieldName} must be greater than zero`)
     .max(MAX_VALUE, `${fieldName} must be no greater than ${MAX_VALUE}`)
@@ -68,7 +68,7 @@ function nullablePositiveNumber(fieldName: string) {
 function nullableNonNegativeNumber(fieldName: string) {
   return z
     .number({
-      invalid_type_error: `${fieldName} must be numeric`,
+      error: `${fieldName} must be numeric`,
     })
     .nonnegative(`${fieldName} must be zero or greater`)
     .max(MAX_VALUE, `${fieldName} must be no greater than ${MAX_VALUE}`)
@@ -83,7 +83,7 @@ function nullableNonNegativeNumber(fieldName: string) {
 function nullablePositiveMoney(fieldName: string) {
   return z
     .number({
-      invalid_type_error: `${fieldName} must be numeric`,
+      error: `${fieldName} must be numeric`,
     })
     .positive(`${fieldName} must be greater than zero`)
     .max(MAX_VALUE, `${fieldName} must be no greater than ${MAX_VALUE}`)
@@ -101,7 +101,7 @@ function nullablePositiveMoney(fieldName: string) {
 function nullableSignedMoney(fieldName: string) {
   return z
     .number({
-      invalid_type_error: `${fieldName} must be numeric`,
+      error: `${fieldName} must be numeric`,
     })
     .min(-MAX_VALUE, `${fieldName} must be no less than -${MAX_VALUE}`)
     .max(MAX_VALUE, `${fieldName} must be no greater than ${MAX_VALUE}`)
@@ -119,7 +119,7 @@ function nullableSignedMoney(fieldName: string) {
 function nullableGst(fieldName: string) {
   return z
     .number({
-      invalid_type_error: `${fieldName} must be numeric`,
+      error: `${fieldName} must be numeric`,
     })
     .min(0, `${fieldName} must be zero or greater`)
     .max(100, `${fieldName} must be no greater than 100`)

@@ -1,17 +1,18 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, ExternalLink, RotateCcw, Truck, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AttachmentDropZone } from "@/components/ui/attachment-drop-zone";
+import { ConsequenceReview } from "@/components/ui/consequence-review";
 import { updateDeliveryStatusAction } from "@/lib/actions/dispatches";
-import { createClient } from "@/lib/supabase/browser";
-import { getSignedFileUrl, removeTenantFile, uploadTenantFile } from "@/lib/utils/files";
+import { useTechnicalDocumentAttachment } from "@/lib/hooks/use-technical-document-attachment";
+import { getSignedFileUrl } from "@/lib/utils/files";
 import { getErrorMessage } from "@/lib/utils/errors";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, formatWeight } from "@/lib/utils/format";
 import { labelize } from "@/types/app";
 
 type DeliveryStatus = "pending" | "dispatched" | "in_transit" | "delivered" | "delayed" | "damaged" | "returned";
@@ -47,9 +48,7 @@ const actionLabels: Record<DeliveryStatus, string> = {
 export function DispatchDeliveryWorkflow({
   dispatch,
   history,
-  canUpdate,
-  companyId,
-  userId
+  canUpdate
 }: {
   dispatch: {
     id: string;
@@ -59,56 +58,27 @@ export function DispatchDeliveryWorkflow({
     remarks: string | null;
     last_status_changed_at: string | null;
     delivered_at: string | null;
+    total_weight_kg?: number | null;
+    number_of_bundles?: number | null;
   };
   history: StatusHistory[];
   canUpdate: boolean;
-  companyId: string;
-  userId: string;
 }) {
   const router = useRouter();
-  const supabase = useMemo(() => createClient(), []);
   const [isPending, startTransition] = useTransition();
-  const [uploading, setUploading] = useState(false);
   const [proofUrl, setProofUrl] = useState(dispatch.proof_of_delivery_url ?? "");
   const [remarks, setRemarks] = useState(dispatch.remarks ?? "");
+  const [review, setReview] = useState<"delivered" | "damaged" | "returned" | null>(null);
 
-  async function uploadProof(file: File) {
-    setUploading(true);
-    let storagePath: string | null = null;
+  const { uploading, retryAvailable, upload, retry } = useTechnicalDocumentAttachment(path => {
+    setProofUrl(path);
+    toast.success("Proof of delivery uploaded. Confirm delivery when the receipt details are correct.");
+  });
 
-    try {
-      storagePath = await uploadTenantFile("documents", companyId, `dispatches/${dispatch.id}/proof-of-delivery`, file);
-      const { error } = await supabase.from("technical_documents").insert({
-        company_id: companyId,
-        document_type: "proof_of_delivery",
-        linked_entity_type: "dispatch",
-        linked_entity_id: dispatch.id,
-        file_name: file.name,
-        file_url: storagePath,
-        storage_bucket: "documents",
-        storage_path: storagePath,
-        mime_type: file.type || null,
-        uploaded_by: userId,
-        approval_status: "pending",
-        version_number: 1,
-        notes: remarks.trim() || null
-      });
-      if (error) throw error;
-
-      setProofUrl(storagePath);
-      toast.success("Proof of delivery uploaded. Confirm delivery when the receipt details are correct.");
-    } catch (error) {
-      if (storagePath) {
-        try {
-          await removeTenantFile("documents", storagePath);
-        } catch (cleanupError) {
-          console.error("Could not remove orphaned proof-of-delivery upload", cleanupError);
-        }
-      }
-      toast.error(getErrorMessage(error, "Proof-of-delivery upload failed"));
-    } finally {
-      setUploading(false);
-    }
+  function uploadProof(file: File) {
+    void upload(file, {
+      entityType: "dispatch", entityId: dispatch.id, documentType: "proof_of_delivery", notes: remarks,
+    });
   }
 
   async function openProof() {
@@ -126,22 +96,27 @@ export function DispatchDeliveryWorkflow({
       toast.error("Upload the proof of delivery before confirming delivery.");
       return;
     }
-    if (["delivered", "damaged", "returned"].includes(status)) {
-      const question = status === "delivered"
-        ? "Confirm customer delivery with this proof of delivery?"
-        : "Record this shipment as " + labelize(status).toLowerCase() + "?";
-      if (!window.confirm(question)) return;
-    }
-
-    startTransition(async () => {
-      const result = await updateDeliveryStatusAction(dispatch.id, status, proofUrl, remarks);
-      if (!result.success) {
-        toast.error(result.error);
+    if (status === "delivered" || status === "damaged" || status === "returned") {
+      if (status !== "delivered" && !remarks.trim()) {
+        toast.error("Enter the transport event reason before recording damage or return.");
         return;
       }
+      setReview(status);
+      return;
+    }
+    startTransition(async () => {
+      const result = await saveStatus(status);
+      if (!result.success) toast.error(result.error);
+    });
+  }
+
+  async function saveStatus(status: DeliveryStatus) {
+    const result = await updateDeliveryStatusAction(dispatch.id, status, proofUrl, remarks);
+    if (result.success) {
       toast.success(actionLabels[status]);
       router.refresh();
-    });
+    }
+    return result;
   }
 
   return (
@@ -167,6 +142,7 @@ export function DispatchDeliveryWorkflow({
               {uploading ? "Uploading..." : "Take photo or upload POD"}
               <input className="hidden" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void uploadProof(file); }} disabled={!canUpdate || isPending || uploading} />
             </label>
+            {retryAvailable ? <Button type="button" variant="secondary" disabled={!canUpdate || isPending || uploading} onClick={() => void retry()}>Retry proof upload</Button> : null}
             {proofUrl ? <Button type="button" variant="secondary" onClick={openProof} disabled={uploading}><ExternalLink className="h-4 w-4" />View proof</Button> : null}
           </div>
           <AttachmentDropZone className="hidden sm:block" onFile={uploadProof} busy={uploading} disabled={!canUpdate || isPending} accept="image/jpeg,image/png,image/webp,application/pdf"
@@ -201,6 +177,17 @@ export function DispatchDeliveryWorkflow({
         <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
           Returned shipments cannot be re-dispatched directly. Complete the return or credit workflow and create a replacement dispatch if required.
         </p>
+      ) : null}
+      {review ? (
+        <ConsequenceReview title={`Review ${labelize(review).toLowerCase()} status`} confirmLabel={`Record ${labelize(review).toLowerCase()} status`}
+          variant={review === "delivered" ? "primary" : "danger"}
+          onClose={() => setReview(null)} onConfirm={() => saveStatus(review)}>
+          <p>{dispatch.dispatch_number} moves from {labelize(dispatch.delivery_status).toLowerCase()} to {labelize(review).toLowerCase()}. The change is recorded in transport history.</p>
+          {dispatch.number_of_bundles != null && dispatch.total_weight_kg != null
+            ? <p>{dispatch.number_of_bundles} {dispatch.number_of_bundles === 1 ? "bundle" : "bundles"} weighing {formatWeight(dispatch.total_weight_kg)}.</p> : null}
+          {review === "delivered" ? <p>Delivery will be recorded with the attached proof.</p> : <p>Review the affected material in the return or credit workflow before making an inventory or invoice correction.</p>}
+          {remarks.trim() ? <p className="break-words"><strong>Remarks</strong> {remarks.trim()}</p> : null}
+        </ConsequenceReview>
       ) : null}
 
       <div className="mt-5 border-t border-slate-100 pt-4">

@@ -1,0 +1,16 @@
+.env*
+.git
+.worktrees
+.codex
+.agents
+.codebase-memory
+.kiro
+.vscode
+.next*
+node_modules
+audit-output
+docs/evidence
+test-results
+playwright-report
+*.log
+*.tsbuildinfo

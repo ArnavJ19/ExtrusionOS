@@ -50,14 +50,20 @@ const text = (min: number, max: number, label: string) => z.string().trim().min(
   .refine(value => !control.test(value), "Remove control characters");
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
 const decimals = (value: number, places: number) => Math.abs(value * 10 ** places - Math.round(value * 10 ** places)) < 1e-6;
-const amount = (min: number, max: number, label: string, places: number) => z.number({ invalid_type_error: `Enter ${label.toLowerCase()}` }).finite().min(min, `${label}: ${min} or more`).max(max, `${label}: at most ${max.toLocaleString("en-IN")}`)
+const amount = (min: number, max: number, label: string, places: number) => z.number({ error: `Enter ${label.toLowerCase()}` }).finite().min(min, `${label}: ${min} or more`).max(max, `${label}: at most ${max.toLocaleString("en-IN")}`)
   .refine(value => decimals(value, places), places === 0 ? `${label} must be a whole number` : `${label}: at most ${places} decimal place(s)`);
 const keysOf = <T extends Record<string, string>>(value: T) => Object.keys(value) as [keyof T & string, ...(keyof T & string)[]];
 const code = (label: string) => z.string().regex(/^[a-z0-9_]{3,30}$/, `${label}: use 3 to 30 lowercase letters, digits or underscores`);
 
 export const TRIGGER_KINDS = { invoice_overdue: "Invoice overdue", dispatch_overdue: "Dispatch still pending after its date", quote_expiring: "Sent quotation about to expire" } as const;
 export const PRIORITIES = { low: "Low", normal: "Normal", high: "High", urgent: "Urgent" } as const;
-export const MATERIAL_KINDS = { production_job: "Production job output", billet_batch: "Billet batch", other: "Other material" } as const;
+export const MATERIAL_KINDS = {
+  production_job: "Production job output",
+  cast_billet_lot: "Cast billet heat",
+  purchased_billet_lot: "Purchased billet lot",
+  billet_batch: "Legacy billet batch",
+  other: "Other material"
+} as const;
 export const LAB_OUTCOMES = { pass: "Pass", fail: "Fail", no_conclusion: "No conclusion" } as const;
 export const LAB_DECISIONS = { release: "Release", nonconformance: "Nonconformance", retest: "Retest" } as const;
 export const FINISH_TYPES = { mill_finish: "Mill finish", powder_coating: "Powder coating", anodizing: "Anodizing", anodized_silver: "Anodized silver", anodized_bronze: "Anodized bronze", anodized_black: "Anodized black",
@@ -90,6 +96,7 @@ export const specialistMutationSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("automation.simulate"), id: uuid }).strict(),
   z.object({ action: z.literal("automation.execute"), id: uuid, note }).strict(),
   z.object({ action: z.literal("lab.request"), sample_ref: text(2, 60, "Sample reference"), material_kind: z.enum(keysOf(MATERIAL_KINDS)), production_job_id: uuid.optional(), billet_batch_id: uuid.optional(),
+    canonical_foundry_batch_id: uuid.optional(), canonical_outsourced_batch_id: uuid.optional(),
     material_note: text(5, 200, "Material description").optional(), lab_vendor_id: uuid, tests: z.array(test).min(1, "Add a test").max(10, "At most ten tests"), promised_date: day,
     estimated_charge: amount(0, 100000000, "Estimated charge", 2).optional(), note }).strict(),
   z.object({ action: z.literal("lab.custody"), id: uuid, stage: z.enum(["dispatched", "received"]), reference: text(1, 60, "Reference"), note }).strict(),
@@ -161,6 +168,8 @@ export const specialistMutationSchema = z.discriminatedUnion("action", [
   if (value.action === "lab.request") {
     if ((value.material_kind === "production_job") !== Boolean(value.production_job_id)) issue("production_job_id", "Choose the production job");
     if ((value.material_kind === "billet_batch") !== Boolean(value.billet_batch_id)) issue("billet_batch_id", "Choose the billet batch");
+    if ((value.material_kind === "cast_billet_lot") !== Boolean(value.canonical_foundry_batch_id)) issue("canonical_foundry_batch_id", "Choose the exact cast heat");
+    if ((value.material_kind === "purchased_billet_lot") !== Boolean(value.canonical_outsourced_batch_id)) issue("canonical_outsourced_batch_id", "Choose the exact purchased lot");
     if (value.material_kind === "other" && !value.material_note) issue("material_note", "Describe the material being tested");
     if (new Set(value.tests.map(item => item.code)).size !== value.tests.length) issue("tests", "Each test is listed once");
   }
@@ -232,7 +241,7 @@ export function canUseSpecialistAction(role: string, action: SpecialistAction) {
   return canReadSpecialist(role, specialistMutationView(action)) && role !== "viewer" && ACTION_ROLES(action).includes(role);
 }
 
-export const SPECIALIST_LOOKUPS = ["employees", "customers", "quotes", "orders", "profiles", "vendors", "jobs", "billets", "order_items", "shade_refs", "finishing_jobs", "dies", "invoices", "payments", "credit_notes",
+export const SPECIALIST_LOOKUPS = ["employees", "customers", "quotes", "orders", "profiles", "vendors", "jobs", "billets", "cast_billet_lot", "purchased_billet_lot", "order_items", "shade_refs", "finishing_jobs", "dies", "invoices", "payments", "credit_notes",
   "stock_batches", "locations", "ovens", "recipes", "toll_receipts", "dispatches", "receipts", "vehicles"] as const;
 export type SpecialistLookupKind = typeof SPECIALIST_LOOKUPS[number];
 const page = z.number().int().min(1).max(100000).default(1);
@@ -249,7 +258,7 @@ export const specialistCommandSchema = z.discriminatedUnion("command", [
 export type SpecialistCommand = z.input<typeof specialistCommandSchema>;
 
 export const specialistRowSchema = z.object({
-  id: uuid, label: z.string(), status: z.string(), owner: z.string().nullable(), due_date: z.string().nullable(), summary: z.string(), source_href: z.string().nullable(), details: z.record(z.unknown())
+  id: uuid, label: z.string(), status: z.string(), owner: z.string().nullable(), due_date: z.string().nullable(), summary: z.string(), source_href: z.string().nullable(), details: z.record(z.string(), z.unknown())
 }).strict();
 export type SpecialistRow = z.infer<typeof specialistRowSchema>;
 export const specialistListSchema = z.object({ rows: z.array(specialistRowSchema).max(10), total_count: z.number().int().nonnegative(), as_of: z.string() }).strict();
@@ -261,7 +270,7 @@ export const specialistLookupSchema = z.array(z.object({ value: uuid, label: z.s
 export const specialistOutcomeSchema = z.object({
   request_id: uuid, state: z.enum(["prepared", "confirmed", "rejected", "abandoned", "not_recorded"]), fingerprint: z.string().regex(/^[0-9a-f]{32}$/),
   expires_at: z.string(), action: z.string(),
-  review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])) }).strict(),
+  review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])) }).strict(),
   result: z.object({ label: z.string(), href: z.string().nullable(), message: z.string() }).strict().nullable()
 }).strict();
 export type SpecialistOutcome = z.infer<typeof specialistOutcomeSchema>;

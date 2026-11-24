@@ -38,7 +38,7 @@ const rolePriorities: Partial<Record<UserRole, string[]>> = {
 };
 
 const groupByHref: Record<string, string> = {
-  "/dashboard": "Daily work", "/command-center": "Daily work", "/tasks": "Daily work",
+  "/dashboard": "Daily work", "/dashboard/kpis": "Daily work", "/command-center": "Daily work", "/tasks": "Daily work",
   "/customers": "Sales", "/crm": "Sales", "/quotes": "Sales", "/ai/quotation-assistant": "Sales", "/systems-configurator": "Sales", "/communications/whatsapp": "Sales", "/tenders": "Sales",
   "/orders": "Factory", "/production": "Factory", "/foundry": "Factory", "/packaging": "Factory", "/quality": "Factory", "/dies": "Factory", "/die-intelligence": "Factory", "/machines": "Factory", "/maintenance": "Factory", "/energy": "Factory",
   "/inventory": "Stock", "/profiles": "Stock", "/dealer-inventory": "Stock", "/vendors": "Stock", "/barcode": "Stock", "/scan": "Stock", "/mobile": "Stock", "/discrepancies": "Stock",

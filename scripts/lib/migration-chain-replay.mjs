@@ -1,4 +1,5 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { uuid_ossp } from "@electric-sql/pglite/contrib/uuid_ossp";
@@ -8,8 +9,10 @@ import { uuid_ossp } from "@electric-sql/pglite/contrib/uuid_ossp";
 const supabaseDir = new URL("../../supabase/", import.meta.url);
 export const baselineFiles = ["schema.sql", "rls.sql"];
 export const migrationFiles = () => readdirSync(new URL("migrations/", supabaseDir)).filter(name => name.endsWith(".sql")).sort();
+const migrationSource = file => readFileSync(new URL(file, supabaseDir), "utf8");
+const extensions = { pgcrypto, uuid_ossp };
 
-const platform = `
+export const platform = `
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create role supabase_admin; create role authenticator;
   grant usage on schema public to anon, authenticated, service_role;
@@ -17,6 +20,7 @@ const platform = `
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
   create schema auth; create schema storage; create schema extensions; create schema private;
+  grant usage on schema auth to anon, authenticated, service_role;
   create extension pgcrypto schema extensions; create extension "uuid-ossp" schema extensions;
   set search_path = "$user", public, extensions;
   create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb, raw_app_meta_data jsonb, created_at timestamptz default now());
@@ -44,15 +48,54 @@ const suspendSingleCompanyGuard = `do $$ begin
   end if;
 end $$;`;
 
-export async function replayMigrationChain({ stopOnFailure = true, syntheticCompanies = true } = {}) {
-  const db = new PGlite({ extensions: { pgcrypto, uuid_ossp } });
-  await db.exec(platform);
+function replayFingerprint(files) {
+  const hash = createHash("sha256").update(platform).update(suspendSingleCompanyGuard);
+  for (const file of files) hash.update(file).update("\0").update(migrationSource(file)).update("\0");
+  return hash.digest("hex");
+}
+
+export async function buildMigrationTestTemplate(path) {
   const files = [...baselineFiles, ...migrationFiles().map(name => `migrations/${name}`)];
+  const fingerprint = replayFingerprint(files);
+  const replay = await replayMigrationChain({ testTemplate: null });
+  try {
+    if (replay.failures.length) throw Error(JSON.stringify(replay.failures));
+    if (fingerprint !== replayFingerprint(replay.files)) throw Error("Migration source changed while preparing the test database.");
+    const archive = await replay.db.dumpDataDir("gzip");
+    writeFileSync(path, Buffer.from(await archive.arrayBuffer()), { flag: "wx" });
+    writeFileSync(`${path}.sha256`, fingerprint, { flag: "wx" });
+  } finally {
+    await replay.db.close();
+  }
+}
+
+export async function replayMigrationChain({
+  stopOnFailure = true, syntheticCompanies = true, throughMigration = null,
+  testTemplate = process.env.EXTRUSIONOS_TEST_MIGRATION_TEMPLATE
+} = {}) {
+  const migrations = migrationFiles();
+  if (throughMigration && !migrations.includes(throughMigration)) throw new Error(`Unknown replay boundary: ${throughMigration}`);
+  const files = [...baselineFiles, ...migrations.filter(name => !throughMigration || name <= throughMigration).map(name => `migrations/${name}`)];
+  if (testTemplate && stopOnFailure && syntheticCompanies && !throughMigration) {
+    if (readFileSync(`${testTemplate}.sha256`, "utf8") !== replayFingerprint(files)) {
+      throw Error("Migration source changed after preparing the test database. Restart this test run.");
+    }
+    const db = new PGlite({ extensions, loadDataDir: new Blob([readFileSync(testTemplate)]) });
+    try {
+      await db.exec('set search_path = "$user", public, extensions');
+      return { db, files, applied: files.length, failures: [] };
+    } catch (error) {
+      await db.close();
+      throw error;
+    }
+  }
+  const db = new PGlite({ extensions });
+  await db.exec(platform);
   const failures = [];
   let applied = 0;
   for (const file of files) {
     try {
-      await db.exec(readFileSync(new URL(file, supabaseDir), "utf8"));
+      await db.exec(migrationSource(file));
       applied++;
     } catch (error) {
       failures.push({ file, message: error.message, detail: error.detail });

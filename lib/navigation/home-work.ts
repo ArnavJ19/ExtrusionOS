@@ -179,6 +179,7 @@ export function moduleWorkHref(module: ModuleKey, hub: Hub, action: string) {
  */
 export function homeForHubNew(hub: Hub, action: string, params: Record<string, string | undefined>): string | null {
   if (HUB_CONFIGURATION_ACTIONS[hub].includes(action)) return null;
+  if (hub === "specialist" && action === "weigh.open" && purchaseReceiptWeighingPrefill(params)) return null;
   for (const kind of HOME_KIND_KEYS) {
     for (const start of HOME_STARTS[kind]) {
       if (start.hub !== hub || start.action !== action || !start.field) continue;
@@ -190,6 +191,12 @@ export function homeForHubNew(hub: Hub, action: string, params: Record<string, s
   // A record action without a record: open the module's records; the work starts from the chosen record's page.
   for (const kind of HOME_KIND_KEYS) if (HOME_STARTS[kind].some(start => start.hub === hub && start.action === action)) return `/${HOME_KINDS[kind].module}/database`;
   return null;
+}
+
+export function purchaseReceiptWeighingPrefill(params: Record<string, string | undefined>) {
+  if (params.movement_kind !== "purchase_receipt" || params.dispatch_id || !params.purchase_receipt_id
+    || !UUID.test(params.purchase_receipt_id)) return null;
+  return { movement_kind: "purchase_receipt", purchase_receipt_id: params.purchase_receipt_id };
 }
 
 export function parseWorkAction(value: string | undefined): { hub: Hub; action: string } | null {

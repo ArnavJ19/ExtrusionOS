@@ -2,6 +2,8 @@
 
 import { useMemo } from "react";
 import { labelize } from "@/types/app";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 /**
  * Clean, sophisticated palette — muted but distinct.
@@ -68,7 +70,7 @@ export function StatusDistributionChart({ data, total }: { data: BarData[]; tota
             </div>
             <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
               <span className="text-sm font-bold text-slate-900">{item.count}</span>
-              <span className="text-[10px] font-medium text-slate-400">({Math.round((item.count / total) * 100)}%)</span>
+              <span className="text-[10px] font-medium text-slate-400">({roundHalfUp((item.count / total) * 100)}%)</span>
             </div>
           </div>
         ))}

@@ -57,6 +57,41 @@ test("NOV-069: a quality decision is validated on the phone, reviewed, confirmed
   await expect(page.getByText(/350 awaiting quality decision/)).toBeVisible(); await noOverflow();
 });
 
+for (const width of [375, 1280]) {
+  test(`FS-109: stores releases individually weighed billets from the receipt at ${width}px`, async () => {
+    const f = fixture.f;
+    const decision = await f.apply({ action: "incoming.dispose", receipt_line_id: i.receiptLine, disposition: "accept",
+      quantity: 80.003, certificate_ref: "MTC-FS7", evidence: "Released synthetic heat certificate", note }, i.quality);
+    assert.equal(decision.state, "confirmed");
+    await page.setViewportSize({ width, height: 900 });
+    await as("inventory_manager", i.inventory);
+    await open("incoming", i.receiptLine);
+    const form = page.getByRole("heading", { name: "Release measured purchased billets" }).locator("..");
+    await form.getByLabel("Quality decision").selectOption({ label: await form.getByRole("option", { name: /MTC-FS7/ }).innerText() });
+    await form.getByLabel("Receipt lot label").fill("FS7-CHROMIUM");
+    await form.getByLabel("Supplier heat number").fill("FS7-HEAT");
+    await form.getByLabel("Alloy", { exact: true }).fill("6063");
+    await form.getByLabel("Billet temper").fill("T6");
+    await form.getByLabel("Nominal diameter (in)").fill("7");
+    await form.getByLabel("Measured diameter (mm)").fill("178");
+    await form.getByLabel("Billet length (mm)").fill("1000");
+    await form.getByLabel("Measured billet weights (kg)").fill("34.002\n46.0001");
+    await form.getByLabel(noteLabel).fill(note);
+    await form.getByRole("button", { name: "Review this action" }).click();
+    await expect(form.getByRole("alert")).toContainText("measured kg");
+    await form.getByLabel("Measured billet weights (kg)").fill("34.002\n46.001");
+    await form.getByRole("button", { name: "Review this action" }).click();
+    await expect(page.getByRole("heading", { name: "Review before confirming", exact: true })).toBeVisible();
+    await expect(page.getByText("80.003 kg", { exact: true })).toBeVisible();
+    assert.deepEqual(await f.asSystem("select id from outsourced_billet_batches"), []);
+    await confirm();
+    await expect(page.getByText("Supplier heat FS7-HEAT · certificate MTC-FS7")).toBeVisible();
+    assert.deepEqual(await f.asSystem("select measured_weight_kg::text weight from foundry_billets order by billet_number"),
+      [{ weight: "34.002" }, { weight: "46.001" }]);
+    await noOverflow();
+  });
+}
+
 test("NOV-062: the drawing file checksum is computed on the device and registered with the revision", async () => {
   await page.evaluate(id => window.mount({ role: "quality", userId: id, action: "drawing.register", fixed: {}, screen: "form" }), i.quality);
   await page.getByRole("combobox", { name: "Drawing" }).click(); await page.getByRole("option", { name: /DWG-NOV5-1/ }).click();

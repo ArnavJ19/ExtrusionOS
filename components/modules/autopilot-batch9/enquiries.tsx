@@ -12,6 +12,7 @@ import { ENQUIRY_STATUS, type EnquiryLine } from "@/lib/autopilot-batch9/command
 import { fmtWhen } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
 import { CustomerPicker, ProfilePicker } from "./pickers";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 type Note = { tone: "ok" | "error"; text: string } | null;
 const CONF: Record<string, string> = { high: "bg-emerald-50 text-emerald-900 border-emerald-200", medium: "bg-sky-50 text-sky-950 border-sky-200", low: "bg-amber-50 text-amber-950 border-amber-300" };
@@ -93,7 +94,7 @@ export function EnquiryRecord({ id, canQuote }: { id: string; canQuote: boolean 
     <Section title="Lines read from the message" description="Green lines were read with confidence. Blue lines need a glance; amber lines need you. Every value can still be changed on the quotation.">
       <ul className="space-y-2">{e.lines.map(l => <li key={l.seq} className={`rounded-xl border p-3 text-sm ${CONF[l.confidence]}`}>
         <div className="flex flex-wrap items-start justify-between gap-2"><p className="min-w-0 font-mono text-xs [overflow-wrap:anywhere]">{l.text}</p><span className="text-xs font-bold">{CONF_LABEL[l.confidence]}</span></div>
-        <p className="mt-1"><b>{l.profile_code ?? (l.code ? `${l.code} (unknown)` : "no code")}</b> · {l.length_m !== null ? `${Number(l.length_m.toFixed(3))} m${l.length_text ? ` (“${l.length_text}”)` : ""}` : "length not stated"} · {l.pieces !== null ? `${l.pieces} pcs` : l.kg !== null ? `${l.kg} kg` : "quantity not stated"} · {finishLabel(l.finish)}{l.shade ? ` ${l.shade}` : ""}{l.alloy ? ` · ${l.alloy}` : ""}</p>
+        <p className="mt-1"><b>{l.profile_code ?? (l.code ? `${l.code} (unknown)` : "no code")}</b> · {l.length_m !== null ? `${roundHalfUp(l.length_m, 3)} m${l.length_text ? ` (“${l.length_text}”)` : ""}` : "length not stated"} · {l.pieces !== null ? `${l.pieces} pcs` : l.kg !== null ? `${l.kg} kg` : "quantity not stated"} · {finishLabel(l.finish)}{l.shade ? ` ${l.shade}` : ""}{l.alloy ? ` · ${l.alloy}` : ""}</p>
         {l.issues.length ? <ul className="mt-1 list-disc pl-5 text-xs">{l.issues.map(i => <li key={i}>{i}</li>)}</ul> : null}
       </li>)}</ul>
       {draft ? e.unknown_codes.map(code => <MapCode key={code} enquiry={e} code={code} onDone={() => setKey(k => k + 1)} />) : null}

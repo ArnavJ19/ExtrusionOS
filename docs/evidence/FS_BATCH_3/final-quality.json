@@ -1,0 +1,417 @@
+{
+  "batch_number": 3,
+  "date": "2026-11-17",
+  "counts": {
+    "selected": 10,
+    "implemented": 0,
+    "partial": 10,
+    "blocked": 0,
+    "verified_existing": 0
+  },
+  "global": {
+    "IMPLEMENTED": 8,
+    "VERIFIED_EXISTING": 0,
+    "PARTIAL": 13,
+    "BLOCKED": 3,
+    "SUPERSEDED": 1,
+    "NOT_STARTED": 114,
+    "IN_PROGRESS": 0
+  },
+  "tests": {
+    "tests": 3476,
+    "passed": 3476,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "checks": [
+    {
+      "command": "npm run lint",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/lint-closeout.log",
+      "exit_code": 0,
+      "duration_ms": 174885,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run lint"
+      ]
+    },
+    {
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/typecheck-verified.log",
+      "exit_code": 0,
+      "duration_ms": 25554,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run typecheck"
+      ]
+    },
+    {
+      "command": "npm test",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/full-suite-final.log",
+      "exit_code": 0,
+      "duration_ms": 1352535,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd test"
+      ]
+    },
+    {
+      "command": "npm run test:replay",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/replay-release.log",
+      "exit_code": 0,
+      "duration_ms": 22643,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run test:replay"
+      ]
+    },
+    {
+      "command": "npm run test:postgres",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/postgres17-release.log",
+      "exit_code": 0,
+      "duration_ms": 301944,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run test:postgres"
+      ]
+    },
+    {
+      "command": "combined hosted-history SQL/RLS compatibility",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/compatibility-release.log",
+      "exit_code": 0,
+      "duration_ms": 29539,
+      "invoked_command": [
+        "node",
+        "--import",
+        "./scripts/fs-batch3-migration-overlay.mjs",
+        "--no-warnings",
+        "--experimental-strip-types",
+        "--test",
+        "--test-concurrency=2",
+        "tests/fs-batch3-sql.test.mjs",
+        "tests/fs-storage-matrix.test.mjs"
+      ]
+    },
+    {
+      "command": "npm run build -- --webpack",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/build-release.log",
+      "exit_code": 0,
+      "duration_ms": 153583,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run build -- --webpack"
+      ]
+    },
+    {
+      "command": "npm audit --audit-level=high --json",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/dependency-audit.log",
+      "exit_code": 0,
+      "duration_ms": 130272,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd audit --audit-level=high --json"
+      ]
+    },
+    {
+      "command": "git diff --check",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/diff-check-verified.log",
+      "exit_code": 0,
+      "duration_ms": 960,
+      "invoked_command": [
+        "C:\\Program Files\\Git\\cmd\\git.exe",
+        "diff",
+        "--check"
+      ]
+    },
+    {
+      "command": "npm run test:e2e:staging",
+      "status": "UNAVAILABLE",
+      "evidence": "docs/evidence/FS_BATCH_3/staging-gate.log",
+      "exit_code": 1,
+      "duration_ms": 10733,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run test:e2e:staging"
+      ]
+    },
+    {
+      "command": "npm run build",
+      "status": "FAIL_ENVIRONMENT",
+      "evidence": "docs/evidence/FS_BATCH_3/build-local.log",
+      "exit_code": 1,
+      "duration_ms": 5841,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run build"
+      ]
+    }
+  ],
+  "final_git": {
+    "scope": "FS batch 3 only; earlier hosted applications are recorded separately",
+    "head": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+    "branch": "codex/v1",
+    "worktree_dirty": true,
+    "committed": false,
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "hosted_migrations_applied": false,
+    "root_preserved": true,
+    "root_head_observed": "3232808401a26517eea71dca1048d7251f86f074",
+    "root_branch_observed": "feat/autopilot-batch-10",
+    "owned_postgres_stopped": true
+  },
+  "images": {
+    "verified_originals": 345,
+    "manifest": "docs/evidence/FS_BATCH_3/initial-state.json"
+  },
+  "files": [
+    {
+      "path": "app/(dashboard)/energy/page.tsx",
+      "sha256": "0663ea54ce5576b6f382a81f359e95cd5ecb3ae6fb7ad2d4adb7d951e1d71bfc"
+    },
+    {
+      "path": "app/(dashboard)/inventory/reconciliation/billets/loading.tsx",
+      "sha256": "3793b5eb90cd98cfa67eb6410a50fbb8381ad8780bde62260e5ca961265a73ed"
+    },
+    {
+      "path": "app/(dashboard)/inventory/reconciliation/billets/page.tsx",
+      "sha256": "99d549432d85cc67123f5f80e5659bf0c1c0a5cc32b07f4c4fba482e96d260d0"
+    },
+    {
+      "path": "app/(dashboard)/inventory/reconciliation/ledger/page.tsx",
+      "sha256": "382d012e8e8960af4753378ac934abbfd5f66f760d2974fd90cfc0f397579029"
+    },
+    {
+      "path": "app/(dashboard)/production/source-lines/loading.tsx",
+      "sha256": "e8f0fb889191a834425c7b867b0aca58734835a1014d433d83200b02b619823d"
+    },
+    {
+      "path": "app/(dashboard)/production/source-lines/page.tsx",
+      "sha256": "1ea9074ffc684ea1b5abe436d98213bff657de9a669df420307f4e08a8a184fa"
+    },
+    {
+      "path": "app/(dashboard)/settings/data-health/entities/loading.tsx",
+      "sha256": "f04b24a83411a16c5037b018c3fb1a7663b80eaa5308f5ecb29870c93493ca90"
+    },
+    {
+      "path": "app/(dashboard)/settings/data-health/entities/page.tsx",
+      "sha256": "e7bd3f2b724de0be5ddc58a95d9402021713fb9a8047b072f9686e69d16c6ed3"
+    },
+    {
+      "path": "app/(dashboard)/settings/data-health/page.tsx",
+      "sha256": "6f58b11ee4afec114e98b6499c31716e6a6bf8aea37167a8fcae4d41d5ecc9f9"
+    },
+    {
+      "path": "app/api/access/invites/accept/route.ts",
+      "sha256": "23eee8ab2c6889bed62389815cf33c65c9445f0e5c3daaa08b2eb765d304a637"
+    },
+    {
+      "path": "components/modules/dies/die-nitriding-form.tsx",
+      "sha256": "a3570cdfa42748bbdaf3df84b4de684337cf4a087cf9cb2e5eceb8c34eaf14df"
+    },
+    {
+      "path": "components/modules/production/job-line-evidence.tsx",
+      "sha256": "7999d45e12272f097e69f47c2b711be0c0118004d5fbb0f1a400013dc74d257f"
+    },
+    {
+      "path": "components/modules/settings/reference-validation.tsx",
+      "sha256": "b75013d5a12b528062e64c0ada0cf4c516776b06381c25d27b49ae5a8a056b9f"
+    },
+    {
+      "path": "components/modules/vendors/purchase-lifecycle.tsx",
+      "sha256": "afc4c4d48ab03d7762be8ca20552f054e5fdc843917cd0ff2abe2f59d7133a06"
+    },
+    {
+      "path": "lib/actions/fs-nitriding.ts",
+      "sha256": "51209f7247fa6385d2f7363fba643c456216aa0faf04c1d1f9fd383202b4dbac"
+    },
+    {
+      "path": "lib/actions/fs-reference-health.ts",
+      "sha256": "1d8e7c8b46390deca20aac0d617d008034e21c29a83fc856141991128119791c"
+    },
+    {
+      "path": "lib/calculations/energy-cost.ts",
+      "sha256": "8d4bead1a77179c867f75a528aed40cbffc98ce494a3c45490af14aa04deb987"
+    },
+    {
+      "path": "lib/entities/registry.ts",
+      "sha256": "a2de8895b4d750b31e40d21dadb5c32e2c07ae0f7a48c1234d36ac633a276990"
+    },
+    {
+      "path": "lib/operations/notification-actions.ts",
+      "sha256": "1791ee2d9f453f0f49a7edcabd49d84429e753298623db0fb304b8e6b502f121"
+    },
+    {
+      "path": "lib/validations/nitriding.ts",
+      "sha256": "eb929c69bf95c5aec3ad96b26f298c39773bd4a8e041de58f8680e34e085a4cb"
+    },
+    {
+      "path": "scripts/eslint/client-write-baseline.json",
+      "sha256": "53a976a3d1a43cebf88d0136465066301bc3c0398949bc14717f2ff4887f9334"
+    },
+    {
+      "path": "scripts/finalize-fs-batch3.mjs",
+      "sha256": "c6cdeccab2025ce6f09952d2be2f0ab783e2edc0b5c352b2ec8f8ffb8b24db41"
+    },
+    {
+      "path": "scripts/fs-batch3-evidence.mjs",
+      "sha256": "9bb919d92fa4cfa7338878ba82cdc8a6f9cb923458efa44e0bc9becc65146fa6"
+    },
+    {
+      "path": "scripts/fs-batch3-migration-overlay.mjs",
+      "sha256": "3b43e1e74adb9e36f52299864d0977d63a7b7943d332c2435bc3d1234f96d19a"
+    },
+    {
+      "path": "scripts/lib/fs-browser-fixture.mjs",
+      "sha256": "1fe9d60f81f27d54b4f80531aa214ef7141f5c38b1471d207fe833c9cf72c8e0"
+    },
+    {
+      "path": "scripts/lib/fs-storage-matrix.mjs",
+      "sha256": "68228931b142f4750492b03a76ee3fa3076445817c798db8ca8bc2791869fcd5"
+    },
+    {
+      "path": "scripts/replay-postgres-migrations.mjs",
+      "sha256": "4a2829500d39608b92a487a0421afdcb1a69e14bd84e6af7809602e8a7b9744a"
+    },
+    {
+      "path": "scripts/update-fs-batch3-progress.mjs",
+      "sha256": "109a42e571b3f0b1a4f7e4a91c2eab4946372c3af7c4a4cc868f55dc9ba9721e"
+    },
+    {
+      "path": "scripts/verify-fs-batch3-postgres.mjs",
+      "sha256": "4ac3bbf1f9b002623f9c1b99e47ba8a7cfcadf14e17397404b47e1f9ac6de353"
+    },
+    {
+      "path": "supabase/migrations/20261117110000_fs_credential_acceptance_and_nitriding.sql",
+      "sha256": "cd60f1aca15b70315e83edce509c3b00f521b98695d363789c6facce114c8a08"
+    },
+    {
+      "path": "supabase/migrations/20261117111000_fs_physical_billet_ledger.sql",
+      "sha256": "bee9696d4195e87bd4e854475492c6e5fd0b99f74dd2809a77bea68da22581a1"
+    },
+    {
+      "path": "supabase/migrations/20261117112000_fs_canonical_lot_and_job_sources.sql",
+      "sha256": "1f57f98275970c098cdc78b90ee668aa63dc4cf43d827ebaefef4ec8e60b3b20"
+    },
+    {
+      "path": "supabase/migrations/20261117113000_fs_reference_validation.sql",
+      "sha256": "b5e67a16b844a3a7b1a6c99a7737f2bca20bbac9fbef6746a2ac94a17926fb62"
+    },
+    {
+      "path": "supabase/migrations/20261117114000_fs_entity_reference_registry.sql",
+      "sha256": "0225b8bc0d0f40336277f48d9d689c904673ba1fae2c4c24eacf0cc37bda462f"
+    },
+    {
+      "path": "tests/fixtures/fs-storage-matrix.json",
+      "sha256": "20fb9d66916237378ddb7344ef4a166d3003dd6f441eaf00ad1855b137001c56"
+    },
+    {
+      "path": "tests/fs-batch3-browser.test.mjs",
+      "sha256": "9f1964da01f1cec228ba0b4bd3ffb0403c30176f26fdebe4d7ca2de2c1c1f930"
+    },
+    {
+      "path": "tests/fs-batch3-sql.test.mjs",
+      "sha256": "f3ab37bfd6f3daf3a6c80a2efa83c31a5391f1a3bcf4c3fcec362e092d6d2fab"
+    },
+    {
+      "path": "tests/fs-batch3.test.mjs",
+      "sha256": "7f80e9e2012295a0067fffa0336674890bdf7845ece8f515bfcf0a1152f04aca"
+    },
+    {
+      "path": "tests/fs-storage-matrix.test.mjs",
+      "sha256": "af2b87dcf58f48966da8a4bcb12e41f8b84496d278cd90aa4a86f994f27b064c"
+    },
+    {
+      "path": "tests/invite-acceptance-integrity.test.mjs",
+      "sha256": "2a17d092b254a036a214fa5b98d30d83a7a207c776924ee10f65c22b44494ff4"
+    }
+  ],
+  "file_inventory": {
+    "created": [
+      "app/(dashboard)/inventory/reconciliation/billets/loading.tsx",
+      "app/(dashboard)/inventory/reconciliation/billets/page.tsx",
+      "app/(dashboard)/production/source-lines/loading.tsx",
+      "app/(dashboard)/production/source-lines/page.tsx",
+      "app/(dashboard)/settings/data-health/entities/loading.tsx",
+      "app/(dashboard)/settings/data-health/entities/page.tsx",
+      "components/modules/settings/reference-validation.tsx",
+      "docs/implementation/FS_BATCH_3_PLAN.md",
+      "docs/implementation/FS_BATCH_3_REPORT.md",
+      "docs/implementation/FS_BATCH_3_RESULTS.json",
+      "lib/actions/fs-nitriding.ts",
+      "lib/actions/fs-reference-health.ts",
+      "lib/calculations/energy-cost.ts",
+      "lib/entities/registry.ts",
+      "lib/validations/nitriding.ts",
+      "scripts/finalize-fs-batch3.mjs",
+      "scripts/fs-batch3-evidence.mjs",
+      "scripts/fs-batch3-migration-overlay.mjs",
+      "scripts/lib/fs-storage-matrix.mjs",
+      "scripts/update-fs-batch3-progress.mjs",
+      "scripts/verify-fs-batch3-postgres.mjs",
+      "supabase/migrations/20261117110000_fs_credential_acceptance_and_nitriding.sql",
+      "supabase/migrations/20261117111000_fs_physical_billet_ledger.sql",
+      "supabase/migrations/20261117112000_fs_canonical_lot_and_job_sources.sql",
+      "supabase/migrations/20261117113000_fs_reference_validation.sql",
+      "supabase/migrations/20261117114000_fs_entity_reference_registry.sql",
+      "tests/fixtures/fs-storage-matrix.json",
+      "tests/fs-batch3-browser.test.mjs",
+      "tests/fs-batch3-sql.test.mjs",
+      "tests/fs-batch3.test.mjs",
+      "tests/fs-storage-matrix.test.mjs"
+    ],
+    "modified": [
+      "app/(dashboard)/energy/page.tsx",
+      "app/(dashboard)/inventory/reconciliation/ledger/page.tsx",
+      "app/(dashboard)/settings/data-health/page.tsx",
+      "app/api/access/invites/accept/route.ts",
+      "components/modules/dies/die-nitriding-form.tsx",
+      "components/modules/production/job-line-evidence.tsx",
+      "components/modules/vendors/purchase-lifecycle.tsx",
+      "docs/implementation/FS_IMPLEMENTATION_LOG.md",
+      "docs/implementation/FS_PROGRESS.json",
+      "lib/operations/notification-actions.ts",
+      "scripts/eslint/client-write-baseline.json",
+      "scripts/lib/fs-browser-fixture.mjs",
+      "scripts/replay-postgres-migrations.mjs",
+      "tests/invite-acceptance-integrity.test.mjs"
+    ],
+    "evidence_directory": "docs/evidence/FS_BATCH_3"
+  },
+  "hosted_metadata": "docs/evidence/FS_BATCH_3/hosted-read-only-metadata.json",
+  "hosted_writes": 0,
+  "limitations": [
+    "Ten selected parent recommendations remain PARTIAL; zero new full parent completions.",
+    "Default Turbopack CSS-worker build fails; final webpack production build passes.",
+    "Staging is disabled; hosted Auth/JWT/Storage-byte and real factory acceptance are not performed.",
+    "New server-rendered review pages and receipt link have build/source validation, not hosted UAT."
+  ]
+}

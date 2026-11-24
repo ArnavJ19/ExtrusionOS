@@ -1,0 +1,132 @@
+-- Executable schema/security assertions shared by CI and the local SQL suite.
+do $$ declare n integer; begin
+  if exists(select 1 from pg_class c join pg_namespace s on s.oid=c.relnamespace
+    where s.nspname='public' and c.relname in ('audit_logs','audit_logs_enterprise','receipt_allocation_audits','compliance_audit_records','automation_rules','automation_runs')
+    and (has_table_privilege('authenticated',c.oid,'insert') or has_table_privilege('authenticated',c.oid,'update') or has_table_privilege('authenticated',c.oid,'delete')
+      or has_table_privilege('anon',c.oid,'insert') or has_table_privilege('anon',c.oid,'update') or has_table_privilege('anon',c.oid,'delete'))) then
+    raise exception 'FS contract: a client can mutate trusted history or inert automation'; end if;
+  if exists(select p.proname from pg_proc p where p.pronamespace='public'::regnamespace and p.prokind='f'
+    and (has_function_privilege('authenticated',p.oid,'execute') or has_function_privilege('anon',p.oid,'execute')) group by p.proname having count(*)>1) then
+    raise exception 'FS contract: overloaded public RPCs are callable by authenticated'; end if;
+  if exists(select 1 from pg_proc p where p.pronamespace='public'::regnamespace and p.proname like '%\_legacy' escape '\'
+    and (has_function_privilege('authenticated',p.oid,'execute') or has_function_privilege('anon',p.oid,'execute'))) then
+    raise exception 'FS contract: a legacy function is callable'; end if;
+  if exists(select 1 from pg_proc p where p.pronamespace='public'::regnamespace
+    and (p.proname='submit_dealer_receipt_atomic_legacy'
+      or (p.proname='create_order_from_quote_with_dealer_workflow_atomic' and p.pronargs in (7,9)))) then
+    raise exception 'FS contract: an obsolete public RPC variant still exists'; end if;
+  if has_function_privilege('authenticated','private.post_dealer_receipt(uuid,uuid,uuid,text,jsonb,text,text,text)','execute')
+    or has_function_privilege('anon','private.post_dealer_receipt(uuid,uuid,uuid,text,jsonb,text,text,text)','execute') then
+    raise exception 'FS contract: a client can execute private receipt posting'; end if;
+  select count(*) into n from private.fs_reference_targets t join pg_constraint c on c.conname=t.constraint_name
+    and c.conrelid=('public.'||t.child_table)::regclass where c.contype='f' and c.confdeltype='r' and cardinality(c.conkey)=2;
+  if n<>19 or n<>(select count(*) from private.fs_reference_targets) then
+    raise exception 'FS contract: expected 19 company-scoped RESTRICT foreign keys, found %',n; end if;
+  if exists(select 1 from pg_class where oid in ('public.alloy_specifications'::regclass,'public.software_releases'::regclass) and not relrowsecurity) then
+    raise exception 'FS contract: a new business table has no RLS'; end if;
+end $$;
+
+do $$ begin
+  if exists(select 1 from pg_class where oid in ('public.maintenance_spare_stock_events'::regclass,
+    'public.maintenance_spare_counts'::regclass,'public.maintenance_spare_count_decisions'::regclass) and not relrowsecurity)
+    or has_table_privilege('authenticated','public.maintenance_spare_stock_events','insert,truncate')
+    or has_table_privilege('authenticated','public.maintenance_schedules','truncate')
+    or has_table_privilege('authenticated','public.breakdown_logs','truncate')
+    or has_table_privilege('authenticated','public.breakdown_spare_part_usage','truncate')
+    or has_table_privilege('authenticated','public.stock_movements','truncate')
+    or has_function_privilege('anon','public.save_maintenance_record(uuid,text,jsonb)','execute')
+    or has_function_privilege('anon','public.resolve_maintenance_breakdown(uuid)','execute')
+    or has_function_privilege('anon','public.reverse_maintenance_spare_usage(uuid,text)','execute')
+    or has_function_privilege('anon','public.submit_maintenance_spare_count(uuid,uuid,numeric,text)','execute')
+    or has_function_privilege('anon','public.decide_maintenance_spare_count(uuid,text,text)','execute') then
+    raise exception 'FS batch 5: maintenance ledger and gateway privilege contract failed';
+  end if;
+end $$;
+
+do $$ begin
+  if not (select relrowsecurity from pg_class where oid='public.technical_documents'::regclass)
+    or has_table_privilege('authenticated','public.technical_documents','insert,update,delete,truncate')
+    or has_table_privilege('anon','public.technical_documents','insert,update,delete,truncate')
+    or has_function_privilege('anon','public.technical_document_attachment(text,uuid,text,uuid,text,text,text)','execute')
+    or not has_function_privilege('authenticated','public.technical_document_attachment(text,uuid,text,uuid,text,text,text)','execute') then
+    raise exception 'FS batch 5: technical attachment gateway privilege contract failed';
+  end if;
+end $$;
+
+do $$ begin
+  if exists (
+    select 1 from pg_class c
+    where c.oid in ('public.energy_readings'::regclass,'public.energy_sources'::regclass)
+      and (not c.relrowsecurity or has_table_privilege('authenticated',c.oid,'insert,update,delete,truncate')
+        or has_table_privilege('anon',c.oid,'insert,update,delete,truncate'))
+  ) or has_function_privilege('anon','public.apply_energy_command(uuid,text,jsonb)','execute')
+    or not has_function_privilege('authenticated','public.apply_energy_command(uuid,text,jsonb)','execute') then
+    raise exception 'FS batch 5: energy gateway privilege contract failed';
+  end if;
+end $$;
+
+do $$ begin
+  if not (select relrowsecurity from pg_class where oid='public.profitability_alerts'::regclass)
+    or has_table_privilege('authenticated','public.profitability_alerts','insert,update,delete,truncate')
+    or has_table_privilege('anon','public.profitability_alerts','insert,update,delete,truncate')
+    or has_function_privilege('anon','public.acknowledge_profitability_alert(uuid)','execute')
+    or not has_function_privilege('authenticated','public.acknowledge_profitability_alert(uuid)','execute') then
+    raise exception 'FS batch 5: profitability acknowledgement privilege contract failed';
+  end if;
+end $$;
+
+do $$ begin
+  if exists (
+    select 1 from pg_class c
+    where c.oid in ('public.ai_interactions'::regclass,'public.quote_suggestions'::regclass,'public.whatsapp_templates'::regclass,
+      'public.message_campaigns'::regclass,'public.outbound_messages'::regclass,'public.saved_reports'::regclass)
+      and (not c.relrowsecurity or has_table_privilege('authenticated',c.oid,'insert,update,delete,truncate')
+        or has_table_privilege('anon',c.oid,'insert,update,delete,truncate'))
+  ) or exists (
+    select 1 from unnest(array['public.record_quotation_assistant_analysis(uuid,text,text,jsonb)',
+      'public.mark_quotation_suggestion(uuid,text,text)','public.save_whatsapp_record(uuid,text,jsonb)',
+      'public.save_report_configuration(uuid,jsonb)']) as commands(signature)
+    where has_function_privilege('anon',signature,'execute') or not has_function_privilege('authenticated',signature,'execute')
+  ) or has_table_privilege('authenticated','private.fs_commercial_requests','select,insert,update,delete,truncate') then
+    raise exception 'FS batch 5: quotation, WhatsApp and report command privilege contract failed';
+  end if;
+end $$;
+
+do $$ begin
+  if exists (
+    select 1 from pg_class c
+    where c.oid in ('public.aluminium_profiles'::regclass,'public.branches'::regclass,'public.technical_drawings'::regclass)
+      and (not c.relrowsecurity or has_table_privilege('authenticated',c.oid,'insert,update,delete,truncate')
+        or has_table_privilege('anon',c.oid,'insert,update,delete,truncate'))
+  ) or exists (
+    select 1 from unnest(array['public.create_catalog_records(uuid,text,jsonb,uuid)',
+      'public.technical_drawing_registration(text,uuid,jsonb)']) as commands(signature)
+    where has_function_privilege('anon',signature,'execute') or not has_function_privilege('authenticated',signature,'execute')
+  ) then
+    raise exception 'FS batch 5: catalog and drawing command privilege contract failed';
+  end if;
+end $$;
+
+do $$ begin
+  if exists (
+    select 1 from pg_class c
+    where c.oid in ('public.tasks'::regclass,'public.notifications'::regclass)
+      and (not c.relrowsecurity or has_table_privilege('authenticated',c.oid,'insert,update,delete,truncate')
+        or has_table_privilege('anon',c.oid,'insert,update,delete,truncate'))
+  ) or not has_table_privilege('service_role','public.notifications','insert') then
+    raise exception 'FS batch 6: manual work privilege contract failed';
+  end if;
+end $$;
+
+do $$ begin
+  if exists(select 1 from pg_constraint where contype='f' and confdeltype='c'
+    and confrelid in ('public.quotes'::regclass,'public.orders'::regclass,'public.production_jobs'::regclass,
+      'public.foundry_batches'::regclass,'public.dispatches'::regclass,'public.invoices'::regclass,'public.payments'::regclass)) then
+    raise exception 'FS-42: a business history relationship still cascades'; end if;
+  if exists(select 1 from pg_class where oid in ('public.payment_reversals'::regclass,'public.production_job_lines'::regclass,
+    'public.stock_ledger_accounts'::regclass,'public.stock_movements'::regclass,'public.staff_access_reviews'::regclass,
+    'public.billet_lot_identity_links'::regclass,'public.weighing_manual_approvals'::regclass) and not relrowsecurity) then
+    raise exception 'FS batch 2: a new business table has no RLS'; end if;
+  if exists(select 1 from pg_attribute where attrelid='public.invoice_items'::regclass and attname in ('packing_list_item_id','packing_dispatch_id') and attgenerated<>'s') then
+    raise exception 'FS-114: packed keys must derive from the canonical source fields'; end if;
+end $$;

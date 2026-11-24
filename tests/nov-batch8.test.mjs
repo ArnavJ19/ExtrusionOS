@@ -18,7 +18,7 @@ const schema = execution.executionMutationSchema;
 
 // Schema ------------------------------------------------------------------------------------------
 test("every execution action has exactly one validated shape and rejects unknown keys", () => {
-  const actions = schema._def.schema.options.map(option => option.shape.action.value);
+  const actions = schema.options.map(option => option.shape.action.value);
   assert.equal(actions.length, 39);
   assert.equal(new Set(actions).size, 39);
   for (const action of actions) assert.match(migration, new RegExp(`'${action.replace(".", "\\.")}'`), `${action} is known to the database`);
@@ -95,7 +95,7 @@ test("the stage, template and rule lists in TypeScript and SQL are identical", (
 
 test("roles: viewers and dealers never act, supervisors are separated from the floor, contact numbers follow dispatch and sales", () => {
   const { canReadExecution, canUseExecutionAction, EXECUTION_ROLES, CONTACT_ROLES } = execution;
-  for (const action of schema._def.schema.options.map(option => option.shape.action.value)) {
+  for (const action of schema.options.map(option => option.shape.action.value)) {
     assert.equal(canUseExecutionAction("viewer", action), false, `viewer ${action}`);
     assert.equal(canUseExecutionAction("dealer_admin", action), false);
     assert.equal(canUseExecutionAction("accounts", action) && !action.startsWith("message."), false, `accounts only prepares messages: ${action}`);

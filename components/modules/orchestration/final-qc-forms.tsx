@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { finalQcAction } from "@/lib/actions/orchestration";
 import { floorText, type FloorKey, type FloorLanguage } from "@/lib/i18n/floor";
 import { FINAL_QC_NUMBER_RESULTS, acceptableKg, belowSpec, collectResults, finalQcResultsSchema, type FinalQcCheck, type FinalQcJob } from "@/lib/workflow/final-qc";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 const NUMBER_LABELS: Record<(typeof FINAL_QC_NUMBER_RESULTS)[number], FloorKey> = {
@@ -16,7 +17,7 @@ const NUMBER_LABELS: Record<(typeof FINAL_QC_NUMBER_RESULTS)[number], FloorKey> 
   yield_strength_mpa: "fqc.form.yield", elongation_percent: "fqc.form.elongation", conductivity_ms_m: "fqc.form.conductivity"
 };
 type Check = FinalQcCheck;
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
+const round3 = (n: number) => roundHalfUp(n, 3);
 
 export function FinalQcForm({ job, lang = "en" }: { job: FinalQcJob; lang?: FloorLanguage }) {
   const router = useRouter();

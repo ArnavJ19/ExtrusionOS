@@ -36,7 +36,8 @@ export function canReadControl(role: string, view?: ControlView) {
   return roles ? roles.includes(role) : true;
 }
 
-const uuid = z.string().uuid("Choose a record from the search results");
+// Read models also use deterministic PostgreSQL UUIDs without RFC version bits.
+const uuid = z.string().guid("Choose a record from the search results");
 const note = z.string().trim().min(5, "Explain the action in at least 5 characters").max(500, "Keep the explanation within 500 characters")
   .refine(value => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value), "Remove control characters");
 const decimals = (places: number) => (value: number) => Math.abs(value * 10 ** places - Math.round(value * 10 ** places)) < 1e-6;
@@ -48,7 +49,7 @@ export const TASK_KIND_PATTERN = /^(handoff:(packaging|quality|dispatch|producti
 export const AUTHORITY_ROLES = { overdue_dispatch: ["admin", "accounts", "sales_manager"], low_margin_quote: ["admin", "sales_manager"] } as const;
 export const CUSTODY_CATEGORIES = { returned_unprocessed: "Returned unprocessed", process_loss: "Agreed process loss", lost_claimed: "Lost; claim with vendor" } as const;
 
-const limits = z.record(z.number().finite().nonnegative("Limits cannot be negative").max(1e12).refine(decimals(2), "Use at most two decimals for a limit"));
+const limits = z.record(z.string(), z.number().finite().nonnegative("Limits cannot be negative").max(1e12).refine(decimals(2), "Use at most two decimals for a limit"));
 export const controlMutationSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("facts.refresh"), job_id: uuid, note }).strict(),
   z.object({ action: z.literal("facts.keep"), job_id: uuid, note }).strict(),
@@ -109,7 +110,7 @@ export type ControlCommand = z.input<typeof controlCommandSchema>;
 
 export const controlRowSchema = z.object({
   id: uuid, label: z.string(), status: z.string(), owner: z.string().nullable(), due_date: z.string().nullable(),
-  summary: z.string(), source_href: z.string().nullable(), details: z.record(z.unknown())
+  summary: z.string(), source_href: z.string().nullable(), details: z.record(z.string(), z.unknown())
 }).strict();
 export type ControlRow = z.infer<typeof controlRowSchema>;
 export const controlListSchema = z.object({ rows: z.array(controlRowSchema).max(10), total_count: z.number().int().nonnegative(), as_of: z.string() }).strict();
@@ -120,7 +121,7 @@ export type ControlDetail = z.infer<typeof controlDetailSchema>;
 export const controlLookupSchema = z.array(z.object({ value: uuid, label: z.string(), context: z.string() }).strict()).max(20);
 export const controlOutcomeSchema = z.object({
   request_id: uuid, state: z.enum(["prepared", "confirmed", "rejected", "abandoned", "not_recorded"]), fingerprint: z.string().regex(/^[0-9a-f]{32}$/),
-  expires_at: z.string(), action: z.string(), review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])) }).strict(),
+  expires_at: z.string(), action: z.string(), review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])) }).strict(),
   result: z.object({ label: z.string(), href: z.string().nullable(), message: z.string() }).strict().nullable()
 }).strict();
 export type ControlOutcome = z.infer<typeof controlOutcomeSchema>;
@@ -143,7 +144,7 @@ export const LEDGER_STATUS = {
 export const ledgerSchema = z.object({
   order_id: uuid, as_of: z.string(), status: z.enum(Object.keys(LEDGER_STATUS) as [keyof typeof LEDGER_STATUS, ...(keyof typeof LEDGER_STATUS)[]]),
   line_count: z.number().int().nonnegative(), basis: z.string(), ordered_kg: qty, departed_kg: qty, packed_kg: qty, delivered_kg: qty,
-  sources: z.record(z.enum(["available", "unavailable"])),
+  sources: z.record(z.string(), z.enum(["available", "unavailable"])),
   unlinked: z.object({ packing_rows: z.number().int(), packing_kg: qty, returns: z.number().int(), returned_kg: qty, jobs: z.number().int(), held_jobs: z.number().int() }).strict(),
   lines: z.array(z.object({
     id: uuid, label: z.string(), ordered_kg: qty, from_stock_kg: qty, produced_kg: qty, planned_open_kg: qty, packed_kg: qty, departed_kg: qty,

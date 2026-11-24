@@ -10,8 +10,11 @@ const migration = readFileSync(
   "utf8",
 );
 
-test("company onboarding uses one database-owned transaction", () => {
-  assert.match(form, /rpc\("onboard_company_atomic"/);
+test("invitation-only application exposes no company bootstrap or public signup", () => {
+  assert.doesNotMatch(form, /rpc\("onboard_company_atomic"/);
+  assert.doesNotMatch(form, /auth\.signUp/);
+  const repair = readFileSync(join(root, "supabase", "migrations", "20261111200000_audit_integrity_repairs.sql"), "utf8");
+  assert.match(repair, /revoke all on function public\.onboard_company_atomic\(jsonb, jsonb\) from public, anon, authenticated/);
   assert.doesNotMatch(form, /from\("companies"\)\.insert/);
   assert.doesNotMatch(form, /from\("app_users"\)\.insert/);
   assert.doesNotMatch(form, /from\("company_settings"\)\.insert/);

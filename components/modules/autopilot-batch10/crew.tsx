@@ -7,6 +7,7 @@ import { useState } from "react";
 import { CREW_WORK, type CrewWork } from "@/lib/autopilot-batch10/commands";
 import { fmtDay, fmtWhen } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 type Note = { tone: "ok" | "error"; text: string } | null;
 type Member = { id: string; user_id: string; name: string; crew_role: CrewWork; method: string; signed_in_at: string; competent: boolean | null };
@@ -15,7 +16,7 @@ type ShiftCrew = { user_id: string; name: string; crew_role: CrewWork; method: s
 type ShiftRow = { machine_id: string; machine_name: string; shift_name: string; crew: ShiftCrew[]; pushes: number; billet_kg: number | null; jobs: { job_id: string; job_number: string | null }[] };
 const NOT_ATTENDANCE = "Press assignment only. This is not an attendance or payroll record.";
 const kg = (v: unknown) => (v === null || v === undefined ? "weight not known" : `${Number(v).toLocaleString("en-IN", { maximumFractionDigits: 1 })} kg pressed`);
-const hours = (minutes: number) => `${Math.floor(minutes / 60)} h ${Math.round(minutes % 60)} min`;
+const hours = (minutes: number) => `${Math.floor(minutes / 60)} h ${roundHalfUp(minutes % 60)} min`;
 const Flag = ({ value }: { value: boolean | null }) => value === false ? <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">No current competency to start production</span> : null;
 
 /** At the press station: sign in, see the crew, sign out; a supervisor adds or removes crew. */

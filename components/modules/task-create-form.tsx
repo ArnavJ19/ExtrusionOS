@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,23 +15,34 @@ export function TaskCreateForm({ context, users, dealers, redirectTo }: { contex
   const { today } = getBusinessDateBoundaries();
   const defaultDealerId = context.dealerId ?? dealers[0]?.id ?? "";
   const [saving, setSaving] = useState(false);
+  const inFlight = useRef(false);
+  const pending = useRef<{ signature: string; requestId: string } | null>(null);
   const [form, setForm] = useState({ title: "", description: "", assigned_to: "", due_date: today, priority: "normal", dealership_id: defaultDealerId });
   const visibleUsers = context.dealerId ? users.filter((user) => user.dealer_id === context.dealerId) : form.dealership_id ? users.filter((user) => user.dealer_id === form.dealership_id) : users.filter((user) => !user.dealer_id);
 
   async function createTask() {
+    if (inFlight.current) return;
+    const signature = JSON.stringify(form);
+    const requestId = pending.current?.signature === signature ? pending.current.requestId : crypto.randomUUID();
+    pending.current = { signature, requestId };
+    inFlight.current = true;
     setSaving(true);
-    const response = await fetch("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-    const payload = await response.json().catch(() => ({}));
-    setSaving(false);
-    if (!response.ok) return toast.error(payload.error ?? "Could not create task");
-    toast.success("Task created");
-    if (redirectTo) {
-      router.push(redirectTo);
+    try {
+      const response = await fetch("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, requestId }) });
+      const payload = await response.json();
+      if (!response.ok) return toast.error(payload.error ?? "Could not create task");
+      if (!payload.task?.id) throw new Error("Missing saved task ID");
+      pending.current = null;
+      toast.success("Task created");
+      if (redirectTo) router.push(redirectTo);
+      else setForm({ title: "", description: "", assigned_to: "", due_date: today, priority: "normal", dealership_id: defaultDealerId });
       router.refresh();
-      return;
+    } catch {
+      toast.error("Could not confirm the task. Retry the same details.");
+    } finally {
+      inFlight.current = false;
+      setSaving(false);
     }
-    setForm({ title: "", description: "", assigned_to: "", due_date: today, priority: "normal", dealership_id: defaultDealerId });
-    router.refresh();
   }
 
   return (

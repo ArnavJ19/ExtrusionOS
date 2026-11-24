@@ -8,11 +8,8 @@ const actions = readFileSync("lib/actions/quotes-orders.ts", "utf8");
 
 describe("server-owned order edits", () => {
   it("delegates generic order forms to the guarded server action", () => {
-    const guardedBranch = form.indexOf('if (moduleKey === "orders")');
-    const genericUpdate = form.indexOf('.from(config.table as any).update');
-    assert.ok(guardedBranch >= 0);
-    assert.ok(genericUpdate > guardedBranch);
-    assert.match(form, /saveOrderAction/);
+    assert.match(form, /if \(moduleKey === "orders"\) \{\s+const result = await saveOrderAction\(/);
+    assert.doesNotMatch(form, /\.from\(config\.table as any\)\.(insert|update)\(/);
   });
 
   it("does not expose order stage as an editable form field", () => {

@@ -12,6 +12,10 @@ import { LoadingState } from "@/components/ui/loading";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
 import { formatCompactCurrency } from "@/lib/utils/format";
 import { DIMENSIONS, marginPercent, parseProfitabilitySummary, sortGroups, type Dimension, type ProfitAlert, type ProfitabilityGroup, type ProfitabilitySummary } from "./data";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+import { acknowledgeProfitabilityAlertAction } from "@/lib/actions/profitability";
+
 
 const SEVERITY_COLORS: Record<string, { bg: string; text: string; border: string }> = {
   critical: { bg: "bg-red-50", text: "text-red-800", border: "border-red-200" },
@@ -19,8 +23,8 @@ const SEVERITY_COLORS: Record<string, { bg: string; text: string; border: string
   info: { bg: "bg-blue-50", text: "text-blue-800", border: "border-blue-200" },
 };
 
-function fmtPct(value: number | null) { return value === null ? "Unknown" : `${value.toFixed(1)}%`; }
-function fmtDays(value: number | null) { return value === null ? "No receipts" : `${Math.round(value)}d`; }
+function fmtPct(value: number | null) { return value === null ? "Unknown" : `${formatFixedDecimal(value, 1)}%`; }
+function fmtDays(value: number | null) { return value === null ? "No receipts" : `${roundHalfUp(value)}d`; }
 
 function SortIcon({ col, sortBy, sortDir }: { col: string; sortBy: string; sortDir: "asc" | "desc" }) {
   if (sortBy !== col) return null;
@@ -74,14 +78,16 @@ export default function ProfitabilityPage() {
 
   async function acknowledgeAlert(alertId: string) {
     setAckLoadingId(alertId);
-    const { error: updateError } = await supabase.from("profitability_alerts").update({ is_acknowledged: true }).eq("id", alertId);
-    if (updateError) {
-      setError(updateError.message);
+    setError("");
+    try {
+      const result = await acknowledgeProfitabilityAlertAction(alertId);
+      if (!result.success) return setError(result.error);
+      setAlerts(current => current.map(item => item.id === result.id ? { ...item, is_acknowledged: true } : item));
+    } catch {
+      setError("Could not confirm acknowledgement. Retry the same alert.");
+    } finally {
       setAckLoadingId(null);
-      return;
     }
-    setAlerts((current) => current.map((item) => item.id === alertId ? { ...item, is_acknowledged: true } : item));
-    setAckLoadingId(null);
   }
 
   return (
@@ -102,7 +108,7 @@ export default function ProfitabilityPage() {
           { label: "Total Cost (complete)", value: totals ? formatCompactCurrency(totals.totalCost) : "-", icon: BarChart3, color: "text-slate-600", accent: "bg-slate-50" },
           { label: "Gross Margin (complete)", value: totals ? formatCompactCurrency(totals.margin) : "-", icon: TrendingUp, color: "text-green-600", accent: "bg-green-50" },
           { label: "Margin %", value: fmtPct(totalMarginPct), icon: TrendingUp, color: (totalMarginPct ?? 0) >= 20 ? "text-green-600" : "text-amber-600", accent: (totalMarginPct ?? 0) >= 20 ? "bg-green-50" : "bg-amber-50" },
-          { label: "Total Weight", value: totals ? `${(totals.weightKg / 1000).toFixed(1)}T` : "-", icon: BarChart3, color: "text-indigo-600", accent: "bg-indigo-50" },
+          { label: "Total Weight", value: totals ? `${formatFixedDecimal((totals.weightKg / 1000), 1)}T` : "-", icon: BarChart3, color: "text-indigo-600", accent: "bg-indigo-50" },
           { label: "Avg Days to Settle", value: totals ? fmtDays(totals.avgPayDays) : "-", icon: TrendingDown, color: (totals?.avgPayDays ?? 0) > 60 ? "text-red-600" : "text-slate-600", accent: (totals?.avgPayDays ?? 0) > 60 ? "bg-red-50" : "bg-slate-50" },
           { label: "Scrap Loss", value: totals ? formatCompactCurrency(totals.scrapCost) : "-", icon: AlertTriangle, color: "text-red-600", accent: "bg-red-50" },
           { label: "Active Alerts", value: String(activeAlerts), icon: AlertTriangle, color: "text-amber-600", accent: "bg-amber-50" },
@@ -184,7 +190,7 @@ export default function ProfitabilityPage() {
                   {alert.is_acknowledged ? (
                     <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
                   ) : (
-                    <Button onClick={() => acknowledgeAlert(alert.id)} disabled={ackLoadingId === alert.id} variant="ghost">{ackLoadingId === alert.id ? "Saving..." : "Acknowledge"}</Button>
+                    <Button onClick={() => acknowledgeAlert(alert.id)} disabled={ackLoadingId !== null} variant="ghost">{ackLoadingId === alert.id ? "Saving..." : "Acknowledge"}</Button>
                   )}
                 </div>
               </div>

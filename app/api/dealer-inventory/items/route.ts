@@ -4,6 +4,9 @@ import { getSessionContext } from "@/lib/auth";
 import { logEnterpriseAuditEvent } from "@/lib/enterprise/audit";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 const schema = z.object({
   profile_id: z.string().uuid("Select a profile"),
@@ -42,7 +45,7 @@ export async function POST(request: Request) {
     if (sectionWeight > 0) {
       const expectedKg = totalMeters * sectionWeight;
       if (Math.abs(parsed.data.total_weight_kg - expectedKg) > expectedKg * 0.1) {
-        return NextResponse.json({ error: `Weight ${parsed.data.total_weight_kg} kg does not match ${parsed.data.quantity_pieces} pcs x ${parsed.data.piece_length_m} m x ${sectionWeight} kg/m = ${expectedKg.toFixed(3)} kg (10% tolerance).` }, { status: 400 });
+        return NextResponse.json({ error: `Weight ${parsed.data.total_weight_kg} kg does not match ${parsed.data.quantity_pieces} pcs x ${parsed.data.piece_length_m} m x ${sectionWeight} kg/m = ${formatFixedDecimal(expectedKg, 3)} kg (10% tolerance).` }, { status: 400 });
       }
     }
 
@@ -54,7 +57,7 @@ export async function POST(request: Request) {
         profile_id: parsed.data.profile_id,
         finish: parsed.data.finish,
         piece_length_m: parsed.data.piece_length_m,
-        length_m: Number(totalMeters.toFixed(3)),
+        length_m: roundHalfUp(totalMeters, 3),
         quantity_pieces: parsed.data.quantity_pieces,
         total_weight_kg: parsed.data.total_weight_kg,
         bundle_number: parsed.data.bundle_number || null,

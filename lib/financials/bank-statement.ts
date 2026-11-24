@@ -115,9 +115,22 @@ export function buildStatementRows(grid: string[][], headerIndex: number, mappin
     if (mapping.credit !== null || mapping.debit !== null) {
       credit = parseBankAmount(cell(mapping.credit)); debit = parseBankAmount(cell(mapping.debit));
     } else {
-      const amount = parseBankAmount(cell(mapping.amount)), marker = markerSide(cell(mapping.drcr));
-      if (marker === "unknown") { errors.push({ line_no: line, error: `Type "${cell(mapping.drcr)}" is neither credit nor debit` }); continue; }
-      const isDebit = marker === "debit" || (marker === null && (/dr\.?$/i.test(cell(mapping.amount)) || (amount !== null && amount < 0)));
+      const rawAmount = cell(mapping.amount);
+      const amount = parseBankAmount(rawAmount), marker = cell(mapping.drcr).toLowerCase();
+      const directions: Record<string, "credit" | "debit"> = {
+        cr: "credit", credit: "credit", deposit: "credit", deposits: "credit",
+        dr: "debit", debit: "debit", withdrawal: "debit", withdrawals: "debit"
+      };
+      const markerKey = marker.replace(/\.$/, "");
+      const explicit = Object.hasOwn(directions, markerKey) ? directions[markerKey] : undefined;
+      if (marker && !explicit) { errors.push({ line_no: line, error: `Unknown transaction direction "${marker}"` }); continue; }
+      const suffix = rawAmount.match(/\s*(cr|dr)\.?$/i)?.[1].toLowerCase();
+      const suffixDirection = suffix ? directions[suffix] : undefined;
+      if ((explicit && suffixDirection && explicit !== suffixDirection)
+        || (amount !== null && amount < 0 && (explicit === "credit" || suffixDirection === "credit"))) {
+        errors.push({ line_no: line, error: "Amount sign and transaction direction conflict" }); continue;
+      }
+      const isDebit = (explicit ?? suffixDirection) === "debit" || (amount !== null && amount < 0);
       credit = isDebit ? null : amount; debit = isDebit && amount !== null ? Math.abs(amount) : null;
     }
     if (Number.isNaN(credit) || Number.isNaN(debit)) { errors.push({ line_no: line, error: "Amount cannot be read" }); continue; }

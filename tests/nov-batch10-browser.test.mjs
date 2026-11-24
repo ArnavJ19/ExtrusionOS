@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { createNov10BrowserFixture } from "../scripts/lib/nov-batch10-browser-fixture.mjs";
 import { nids as i, day } from "../scripts/lib/nov-batch10-fixture.mjs";
 
 let fixture, browser, page, errors;
-const evidence = "docs/evidence/NOV_UPGRADES_BATCH_10";
+const evidence = join(process.env.EXTRUSIONOS_TEST_EVIDENCE_DIR || "docs/evidence", "NOV_UPGRADES_BATCH_10");
 test.before(async () => { fixture = await createNov10BrowserFixture(); browser = await chromium.launch({ headless: true }); mkdirSync(evidence, { recursive: true }); });
 test.after(async () => { await browser?.close(); await fixture?.close(); });
 test.beforeEach(async () => {
@@ -99,6 +100,46 @@ test("NOV-061: a sales user pastes a purchase order, reviews the server summary,
   await page.getByLabel("Reason or supporting evidence").fill(note);
   await review(); await confirm();
   assert.equal((await q("select state from po_intake_lines where intake_id=$1 and source_line=3", [id])).rows[0].state, "resolved");
+});
+
+test("FS-109: the laboratory form reviews the purchased lot and returns to the same live record", async () => {
+  const lot = fixture.f.nextId(), billet = fixture.f.nextId();
+  await fixture.f.seed(`insert into outsourced_billet_batches(id,company_id,batch_number,vendor_id,alloy,temper,billet_count,
+    billet_diameter_inch,billet_diameter_mm,billet_length_mm,weight_kg,status)
+    values($1,$2,'LAB-BROWSER-LOT',$3,'6063','T6',1,7,178,1000,65.670,'received')`, [lot, i.company, i.vendor]);
+  await fixture.f.seed(`insert into foundry_billets(id,company_id,outsourced_batch_id,source_type,billet_code,billet_number,billet_diameter_inch,
+    billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status)
+    values($1,$2,$3,'outsourced','LAB-BROWSER-PIECE',1,7,178,1000,'6063','T6',65.670,'cast')`, [billet, i.company, lot]);
+
+  for (const width of [375, 1280]) {
+    const sample = `BILLET-BROWSER-${width}`;
+    await page.setViewportSize({ width, height: 900 });
+    await as("quality", i.quality, { screen: "form", action: "lab.request", initial: {
+      material_kind: "purchased_billet_lot", canonical_outsourced_batch_id: lot
+    } });
+    await expect(page.getByRole("combobox", { name: "Purchased billet lot", exact: true })).toHaveValue("LAB-BROWSER-LOT");
+    await page.getByLabel("Sample reference (as labelled)", { exact: true }).fill(sample);
+    await choose("Laboratory", "Billet Metals");
+    await page.getByRole("button", { name: "Add an entry", exact: true }).click();
+    await page.getByLabel("Test code (e.g. tensile)", { exact: true }).fill("tensile");
+    await page.getByLabel("Method and revision", { exact: true }).fill("Synthetic tensile method rev 1");
+    await page.getByLabel("Promised result date", { exact: true }).fill(day(5));
+    await page.getByLabel("Reason or supporting evidence", { exact: true }).fill(note);
+    await review();
+    await expect(page.getByText("Purchased billet lot LAB-BROWSER-LOT", { exact: true })).toBeVisible();
+    await expect(page.getByText(/holds its future allocation, issue and use/)).toBeVisible();
+    await noOverflow();
+    await confirm();
+
+    const { rows } = await q("select id,billet_batch_id,canonical_outsourced_batch_id from lab_requests where company_id=$1 and sample_ref=$2", [i.company, sample]);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].canonical_outsourced_batch_id, lot);
+    assert.equal(rows[0].billet_batch_id, null);
+    await another();
+    await open("lab", rows[0].id);
+    await expect(page.getByRole("link", { name: "Open the source record", exact: true })).toHaveAttribute("href", `/foundry/outsourced-billets/${lot}`);
+    await noOverflow();
+  }
 });
 
 test("NOV-067: bundles are added one by one, the transfer is issued and a bundle is received from the record", async () => {

@@ -5,6 +5,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils/format";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 const STATUS_COLORS: Record<string, string> = {
   valid: "bg-green-100 text-green-800",
@@ -77,7 +79,7 @@ function readinessScore(standards: any[], calibrations: any[], audits: any[]) {
     calibrations.length ? calibrations.filter((item) => item.status === "valid").length / calibrations.length : 0,
     audits.length ? audits.filter((item) => ["completed", "closed"].includes(item.status)).length / audits.length : 0
   ];
-  return Math.round((parts.reduce((sum, part) => sum + part, 0) / parts.length) * 100);
+  return roundHalfUp((parts.reduce((sum, part) => sum + part, 0) / parts.length) * 100);
 }
 
 function SectionTitle({ title }: { title: string }) {

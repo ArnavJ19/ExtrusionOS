@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { turnaroundAction } from "@/lib/actions/turnaround";
 import { formatDate } from "@/lib/utils/format";
 import { ESCALATION_ROLES, WAIT_REASONS, formatMinutes, headlineState, taskKindLabel, type TurnaroundStatus, type WaitReason } from "@/lib/workflow/turnaround";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 const chipTone = { breached: "bg-red-100 text-red-800", missed: "bg-red-50 text-red-700", due_soon: "bg-amber-100 text-amber-900", on_track: "bg-emerald-100 text-emerald-800", met: "bg-emerald-50 text-emerald-700", none: "bg-slate-100 text-slate-600" } as const;
 const chipText = { breached: "Over target", missed: "Finished late", due_soon: "Near target", on_track: "Within target", met: "Met target", none: "No target" } as const;
@@ -93,7 +95,7 @@ export function TargetEditor({ existing }: { existing: Target[] }) {
   const [form, setForm] = useState(blank);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const toMinutes = (hours: string) => Math.round(Number(hours) * 60);
+  const toMinutes = (hours: string) => roundHalfUp(Number(hours) * 60);
 
   function load(target: Target) {
     setForm({ task_kind: target.task_kind, response_hours: target.response_minutes === null ? "" : String(target.response_minutes / 60), completion_hours: String(target.completion_minutes / 60), calendar: target.calendar, escalation_role: target.escalation_role, is_active: target.is_active });

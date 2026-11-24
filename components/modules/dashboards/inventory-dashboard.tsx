@@ -6,6 +6,8 @@ import { Boxes, AlertTriangle, PackageX, Layers, BarChart3, ShieldAlert } from "
 import { CardContent, CollapsibleCard, CardHeader } from "@/components/ui/card";
 import { StatCard, DonutChart, TaskCard } from "@/components/modules/dashboard-primitives";
 import { NumberTicker } from "@/components/ui/number-ticker";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 type InventoryRow = { id: string; item_code: string; item_name: string; item_category: string; current_stock: number; reorder_level: number; unit: string };
 
@@ -53,7 +55,7 @@ export function InventoryDashboard({
     });
 
     return Object.entries(riskMap).map(([category, stats]) => {
-      const pct = Math.round((stats.low / stats.total) * 100);
+      const pct = roundHalfUp((stats.low / stats.total) * 100);
       return {
         category,
         total: stats.total,
@@ -99,7 +101,7 @@ export function InventoryDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? Math.round((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
                     </div>
                   </div>
                 ))}

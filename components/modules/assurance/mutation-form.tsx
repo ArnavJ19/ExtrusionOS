@@ -28,6 +28,20 @@ export const ASSURANCE_ACTION_FORMS: Record<AssuranceAction, { title: string; fi
   "incoming.release": { title: "Release accepted kg to billet stock", fields: [kg, { key: "batch_number", label: "Billet batch number", max: 40, upper: true }, { key: "alloy", label: "Alloy", max: 20, upper: true, help: "For example 6063." },
     { key: "temper", label: "Billet temper", max: 10, upper: true, help: "For example F." }, { key: "diameter_mm", label: "Diameter (mm)", type: "number", step: "0.1", min: 20, max: 800, optional: true },
     { key: "heat_number", label: "Heat or cast number", max: 40, optional: true }] },
+  "incoming.release_physical": { title: "Release measured purchased billets", fields: [
+    { key: "receipt_acceptance_id", label: "Quality decision", options: {} },
+    { key: "receipt_lot_label", label: "Receipt lot label", max: 40, upper: true },
+    { key: "heat_number", label: "Supplier heat number", max: 40 },
+    { key: "alloy", label: "Alloy", max: 20, upper: true },
+    { key: "temper", label: "Billet temper", max: 10, upper: true },
+    { key: "diameter_inch", label: "Nominal diameter (in)", type: "number", step: "0.01", min: 0.01, max: 32 },
+    { key: "diameter_mm", label: "Measured diameter (mm)", type: "number", step: "0.01", min: 20, max: 800 },
+    { key: "length_mm", label: "Billet length (mm)", type: "number", step: "0.01", min: 0.01 },
+    { key: "billet_weights_kg", label: "Measured billet weights (kg)", type: "billet_weights", max: 20000,
+      help: "Enter one weight per line in the order you label the billets. The review sums these weights." },
+    { key: "weighbridge_reference", label: "Weighbridge slip reference", max: 120, optional: true,
+      help: "Required at your company's weighbridge threshold." }
+  ] },
   "incoming.reverse": { title: "Reverse this decision", fields: [] },
   "delivery.record": { title: "Record what the customer did", fields: [{ key: "disposition", label: "Disposition", options: DELIVERY_DISPOSITIONS }, kg, { key: "receiver_name", label: "Received or reported by", max: 120 }, evidence] },
   "delivery.resolve": { title: "Resolve this exception", fields: [{ key: "resolution", label: "Resolution", options: DELIVERY_RESOLUTIONS },
@@ -106,7 +120,10 @@ async function fileChecksum(file: File) {
   return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export function AssuranceMutationForm({ action, role, fixed = {}, initial = {}, title }: { action: AssuranceAction; role: string; fixed?: Record<string, unknown>; initial?: Record<string, string>; title?: string }) {
+export function AssuranceMutationForm({ action, role, fixed = {}, initial = {}, title, fieldOptions }: {
+  action: AssuranceAction; role: string; fixed?: Record<string, unknown>; initial?: Record<string, string>; title?: string;
+  fieldOptions?: Record<string, NonNullable<Field["options"]>>;
+}) {
   const descriptor = ASSURANCE_ACTION_FORMS[action];
   const id = useId();
   const { locked, review } = useAssuranceAction();
@@ -115,7 +132,9 @@ export function AssuranceMutationForm({ action, role, fixed = {}, initial = {}, 
   const [errorField, setErrorField] = useState<string | null>(null);
   const [hashing, setHashing] = useState(false);
   if (!canUseAssuranceAction(role, action)) return null;
-  const fields = [...descriptor.fields.filter(field => !(field.key in fixed)), { key: "note", label: "Reason or supporting evidence", type: "note" as const, max: 500 }];
+  const fields = [...descriptor.fields.filter(field => !(field.key in fixed)).map(field =>
+    fieldOptions?.[field.key] ? { ...field, options: fieldOptions[field.key] } : field),
+    { key: "note", label: "Reason or supporting evidence", type: "note" as const, max: 500 }];
   function update(field: string, value: string) { setValues(current => ({ ...current, [field]: value })); setError(""); setErrorField(null); }
   async function hash(file: File | undefined) {
     if (!file) return;
@@ -137,7 +156,7 @@ export function AssuranceMutationForm({ action, role, fixed = {}, initial = {}, 
   return <form className="space-y-4" onSubmit={event => { event.preventDefault(); void submit(); }}>
     <h3 className="font-bold text-slate-900">{title ?? descriptor.title}</h3>
     <fieldset disabled={locked || hashing} className="grid min-w-0 gap-4 sm:grid-cols-2">
-      {fields.map(field => <div key={field.key} className={`min-w-0 space-y-1 ${field.type === "note" || field.type === "changes" ? "sm:col-span-2" : ""}`}>
+      {fields.map(field => <div key={field.key} className={`min-w-0 space-y-1 ${field.type === "note" || field.type === "changes" || field.type === "billet_weights" ? "sm:col-span-2" : ""}`}>
         {field.type === "changes" ? <fieldset id={`${id}-changes`} tabIndex={-1} className="space-y-2" {...invalid("changes")}><legend className="form-label">{field.label}</legend>
           <div className="grid gap-3 sm:grid-cols-2">{Object.entries(CHANGE_FIELDS).map(([key, label]) => <label key={key} className="space-y-1"><span className="text-sm font-semibold">{label}</span>
             <input className="form-input" type={NUMERIC_CHANGES.has(key) ? "number" : "text"} inputMode={NUMERIC_CHANGES.has(key) ? "decimal" : undefined} step={key === "pieces_per_bundle" ? "1" : "0.001"}
@@ -150,7 +169,7 @@ export function AssuranceMutationForm({ action, role, fixed = {}, initial = {}, 
             <p className="break-all text-xs text-slate-600">{hashing ? "Reading the file…" : values.file_sha256 ? `Checksum ${values.file_sha256.slice(0, 16)}… for ${values.file_name}` : "No file chosen."}</p></>
           : field.options || field.type === "boolean" ? <select id={`${id}-${field.key}`} className="form-input" value={values[field.key] ?? ""} required={!field.optional} {...invalid(field.key)} onChange={event => update(field.key, event.target.value)}>
               <option value="" disabled={!field.optional}>{field.optional ? "Not applicable" : "Choose"}</option>{Object.entries(field.options ?? { true: "Yes", false: "No" }).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-          : field.type === "note" ? <textarea id={`${id}-${field.key}`} className="form-input min-h-24" value={values[field.key] ?? ""} maxLength={field.max ?? 500} required={!field.optional} {...invalid(field.key)} onChange={event => update(field.key, event.target.value)} />
+          : field.type === "note" || field.type === "billet_weights" ? <textarea id={`${id}-${field.key}`} className="form-input min-h-24" value={values[field.key] ?? ""} maxLength={field.max ?? 500} required={!field.optional} {...invalid(field.key)} onChange={event => update(field.key, event.target.value)} />
           : <input id={`${id}-${field.key}`} className="form-input" type={field.type === "instant" ? "datetime-local" : field.type === "date" ? "date" : field.type === "number" ? "number" : "text"} inputMode={field.type === "number" ? "decimal" : undefined}
               step={field.step} min={field.min} max={field.type === "number" ? field.max : undefined} maxLength={field.type === "number" || field.type === "date" || field.type === "instant" ? undefined : field.max ?? 160}
               value={values[field.key] ?? ""} required={!field.optional} {...invalid(field.key)} onChange={event => update(field.key, event.target.value)} />}

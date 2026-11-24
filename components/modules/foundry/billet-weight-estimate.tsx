@@ -2,6 +2,8 @@
 
 import { useId, useState } from "react";
 import { billetDimensionUnits, convertBilletDimension, estimateBilletGeometry, type BilletDimensionUnit } from "@/lib/calculations/billet-estimate";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 function capturedNumber(value: unknown) {
   if (value === null || value === undefined || value === "" || typeof value === "boolean") return null;
@@ -34,8 +36,8 @@ export function BilletWeightEstimate({ lengthMm, diameterMm, densityKgPerM3, cou
       <p className="mt-2 break-words">Length {display(length == null ? null : convertBilletDimension(length, "mm", unit))} {unit}; diameter {display(diameter == null ? null : convertBilletDimension(diameter, "mm", unit))} {unit}; count {display(billetCount)}.</p>
       {estimate.ok ? <>
         <dl className="mt-3 grid gap-3 sm:grid-cols-2" aria-live="polite">
-          <div><dt className="text-xs font-semibold">Estimated kg per billet</dt><dd className="text-xl font-black text-slate-950">{estimate.eachKg.toFixed(3)} kg</dd></div>
-          <div><dt className="text-xs font-semibold">Estimated batch kg</dt><dd className="text-xl font-black text-slate-950">{estimate.totalKg.toFixed(3)} kg</dd></div>
+          <div><dt className="text-xs font-semibold">Estimated kg per billet</dt><dd className="text-xl font-black text-slate-950">{formatFixedDecimal(estimate.eachKg, 3)} kg</dd></div>
+          <div><dt className="text-xs font-semibold">Estimated batch kg</dt><dd className="text-xl font-black text-slate-950">{formatFixedDecimal(estimate.totalKg, 3)} kg</dd></div>
         </dl>
         <details className="mt-3"><summary className="cursor-pointer font-semibold">Show calculation and precision</summary>
           <p className="mt-2 break-words">kg = pi x (diameter m / 2)^2 x length m x density kg/m3. Using diameter {display(estimate.diameterM)} m, length {display(estimate.lengthM)} m, and density {display(density)} kg/m3.</p>

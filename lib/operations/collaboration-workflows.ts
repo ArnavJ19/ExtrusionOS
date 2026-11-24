@@ -63,7 +63,7 @@ export function parseCollaborationData(value: unknown, command: CollaborationNam
   if (command.endsWith("people")) return paged(personRow).parse(value);
   if (command === "procedures.list") return paged(procedureRow).parse(value);
   if (command === "routines.list") return paged(routineRow).parse(value);
-  if (command === "procedures.load") return z.object({ record: procedureRow, ...paged(procedureEventRow).innerType().shape }).strict().superRefine((data, ctx) => {
+  if (command === "procedures.load") return z.object({ record: procedureRow, ...paged(procedureEventRow).shape }).strict().superRefine((data, ctx) => {
     if (data.total_count < data.rows.length || new Set(data.rows.map(entry => entry.id)).size !== data.rows.length) ctx.addIssue({ code: "custom", message: "Invalid history identities or count." });
   }).parse(value);
   if (command === "routines.load") return z.object({ record: routineRow, sources: routineSources, source_fingerprint: z.string().regex(/^[0-9a-f]{32}$/) }).strict().parse(value);

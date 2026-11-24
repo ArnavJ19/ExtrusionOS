@@ -6,6 +6,7 @@ import { ArrowDownToLine, CheckCircle2, Factory, PackageX, RotateCcw, Send } fro
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConsequenceReview } from "@/components/ui/consequence-review";
 import { retryRejectedFinishingJobAction, transitionFinishingJobAction } from "@/lib/actions/finishing";
 import { formatDate, formatWeight } from "@/lib/utils/format";
 import { labelize } from "@/types/app";
@@ -92,6 +93,7 @@ export function FinishingWorkflowBoard({
   const [remarks, setRemarks] = useState(initial?.remarks ?? "");
   const [retryDate, setRetryDate] = useState(localToday());
   const [retryRemarks, setRetryRemarks] = useState("");
+  const [review, setReview] = useState<"rejected" | "completed" | "retry" | null>(null);
 
   function selectJob(job: FinishingJob) {
     setSelectedId(job.id);
@@ -123,49 +125,45 @@ export function FinishingWorkflowBoard({
       toast.error("Record the rejection reason before rejecting finishing output.");
       return;
     }
-    if (nextStatus === "rejected" && !window.confirm("Reject this finishing job? Rejected jobs cannot be reopened.")) {
+    if (nextStatus === "rejected" || nextStatus === "completed") {
+      setReview(nextStatus);
       return;
     }
-    if (nextStatus === "completed" && !window.confirm("Complete finishing with the entered accepted and rejected weights?")) {
-      return;
-    }
-
     startTransition(async () => {
-      const result = await transitionFinishingJobAction({
-        job_id: selected.id,
-        status: nextStatus,
-        vendor_id: vendorId || null,
-        sent_date: sentDate || null,
-        received_date: receivedDate || null,
-        output_weight_kg: outputWeight ? Number(outputWeight) : null,
-        rejection_weight_kg: Number(rejectionWeight || 0),
-        remarks: remarks || null
-      });
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
-      toast.success(statusLabels[nextStatus]);
-      router.refresh();
+      const result = await saveTransition(selected.id, nextStatus);
+      if (!result.success) toast.error(result.error);
     });
   }
 
-  function retryRejectedJob() {
-    if (!selected || selected.status !== "rejected" || retryJob || selected.can_retry === false) return;
-    if (!window.confirm("Create one corrective finishing retry for the recoverable rejected weight?")) return;
-    startTransition(async () => {
-      const result = await retryRejectedFinishingJobAction({
-        rejected_job_id: selected.id,
-        planned_date: retryDate,
-        remarks: retryRemarks || null
-      });
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
+  async function saveTransition(jobId: string, nextStatus: NextStatus) {
+    const result = await transitionFinishingJobAction({
+      job_id: jobId,
+      status: nextStatus,
+      vendor_id: vendorId || null,
+      sent_date: sentDate || null,
+      received_date: receivedDate || null,
+      output_weight_kg: outputWeight ? Number(outputWeight) : null,
+      rejection_weight_kg: Number(rejectionWeight || 0),
+      remarks: remarks || null
+    });
+    if (result.success) {
+      toast.success(statusLabels[nextStatus]);
+      router.refresh();
+    }
+    return result;
+  }
+
+  async function retryRejectedJob(jobId: string) {
+    const result = await retryRejectedFinishingJobAction({
+      rejected_job_id: jobId,
+      planned_date: retryDate,
+      remarks: retryRemarks || null
+    });
+    if (result.success) {
       toast.success("Corrective finishing retry planned");
       router.refresh();
-    });
+    }
+    return result;
   }
 
   if (!visibleJobs.length) {
@@ -261,7 +259,7 @@ export function FinishingWorkflowBoard({
                       <span className="form-label">Corrective instruction</span>
                       <input className="form-input" value={retryRemarks} onChange={(event) => setRetryRemarks(event.target.value)} placeholder="Reprocess route, shade correction, vendor instruction" disabled={!canUpdate || isPending} />
                     </label>
-                    <Button type="button" variant="secondary" onClick={retryRejectedJob} disabled={!canUpdate || isPending || !retryDate}>
+                    <Button type="button" variant="secondary" onClick={() => setReview("retry")} disabled={!canUpdate || isPending || !retryDate}>
                       <RotateCcw className="h-4 w-4" /> {isPending ? "Planning..." : "Plan One Retry"}
                     </Button>
                   </div>
@@ -294,6 +292,27 @@ export function FinishingWorkflowBoard({
             ) : null}
           </div>
         </div>
+      ) : null}
+      {selected && review && review !== "retry" ? (
+        <ConsequenceReview title={review === "rejected" ? "Review finishing rejection" : "Review finishing completion"}
+          variant={review === "rejected" ? "danger" : "primary"}
+          confirmLabel={review === "rejected" ? "Confirm rejection" : "Confirm finishing completion"}
+          onClose={() => setReview(null)} onConfirm={() => saveTransition(selected.id, review)}>
+          <p>{review === "rejected" ? "The rejection closes this finishing job. Accepted material continues through quality release." : "This finishing job closes and the accepted output moves to quality release."}</p>
+          <dl className="grid grid-cols-2 gap-3">
+            <div><dt>Accepted weight</dt><dd className="font-bold">{formatWeight(Number(outputWeight || 0))}</dd></div>
+            <div><dt>Rejected weight</dt><dd className="font-bold">{formatWeight(Number(rejectionWeight || 0))}</dd></div>
+          </dl>
+          {review === "rejected" ? <p className="break-words"><strong>Reason</strong> {remarks.trim()}</p> : null}
+        </ConsequenceReview>
+      ) : null}
+      {selected && review === "retry" ? (
+        <ConsequenceReview title="Review corrective finishing retry" confirmLabel="Confirm retry plan"
+          onClose={() => setReview(null)} onConfirm={() => retryRejectedJob(selected.id)}>
+          <p>One new finishing job will be planned for {formatDate(retryDate)}. The original rejection stays in the record.</p>
+          {selected.remaining_rejected_kg != null ? <p>Recoverable rejected weight {formatWeight(selected.remaining_rejected_kg)}</p> : null}
+          {retryRemarks.trim() ? <p className="break-words">{retryRemarks.trim()}</p> : null}
+        </ConsequenceReview>
       ) : null}
     </div>
   );

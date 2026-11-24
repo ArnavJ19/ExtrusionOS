@@ -29,7 +29,7 @@ async function requestAppointment(patch = {}, actor = i.dispatchManager) {
 
 test("the TypeScript role mirrors match the database matrix for every role, view and action", async () => {
   const roles = [...EXECUTION_ROLES, "dealer_admin", "dealer_staff", "unknown"];
-  const actions = executionMutationSchema._def.schema.options.map(option => option.shape.action.value);
+  const actions = executionMutationSchema.options.map(option => option.shape.action.value);
   assert.equal(actions.length, 39);
   for (const role of roles) {
     assert.equal((await one("select private.execution_read_allowed($1,null) v", [role])).v, canReadExecution(role), `${role} read`);

@@ -1,0 +1,182 @@
+[
+  {
+    "file": "20261116090000_fs_audit_access_and_rpc_boundary.sql",
+    "version": "20261115170743",
+    "source_sha256": "5d82bf96aac570b167f96b3321ae1937e053bdf370fe92b93924e30428e3c8e3",
+    "observed_in_hosted_ledger": true
+  },
+  {
+    "file": "20261116091000_fs_approved_alloy_chemistry.sql",
+    "version": "20261115170822",
+    "source_sha256": "876a03af4faa0f3f8566f4f42c0b877f03e86d8581b9fe254d28cd75eee293ae",
+    "observed_in_hosted_ledger": true
+  },
+  {
+    "file": "20261116092000_fs_structural_reference_keys.sql",
+    "version": "20261115170827",
+    "source_sha256": "b658fe3954b9683dc01268343b0997885bb7de614d84f6b7c2422f992c1b775d",
+    "observed_in_hosted_ledger": true
+  },
+  {
+    "file": "20261116093000_fs_packaging_reconciliation.sql",
+    "version": "20261115170833",
+    "source_sha256": "9c0235f32bc4ef1274d91151c75f2894af51cc76926abf48b66380f4fe1a5866",
+    "observed_in_hosted_ledger": true
+  },
+  {
+    "file": "20261116094000_fs_release_evidence.sql",
+    "version": "20261115170901",
+    "source_sha256": "3e6b37933d931849f5f3f0e53cd8657222db822e3f9a9a08213bb524be46d6c3",
+    "observed_in_hosted_ledger": true
+  },
+  {
+    "file": "20261116095000_fs_retire_public_rpc_variants.sql",
+    "version": "20261115173008",
+    "source_sha256": "857a1b959498f1b0e34a6cd78c156834e15854d73af281be04f8fd5b586b9b33",
+    "observed_in_hosted_ledger": true
+  },
+  {
+    "file": "20261117090000_fs_history_integrity.sql",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"expired\",\"message\":\"This confirmation expired after 10 minutes. Call `apply_migration` again to get a new confirmation.\"}"
+        }
+      ],
+      "structuredContent": {
+        "status": "expired",
+        "message": "This confirmation expired after 10 minutes. Call `apply_migration` again to get a new confirmation.",
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "at": "2026-11-17T13:49:37.670Z"
+  },
+  {
+    "file": "20261117091000_fs_invoice_packed_keys.sql",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"success\":true}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "at": "2026-11-17T13:51:57.442Z"
+  },
+  {
+    "file": "20261117092000_fs_privileged_commands.sql",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"success\":true}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "at": "2026-11-17T13:52:05.124Z"
+  },
+  {
+    "file": "20261117093000_fs_production_line_keys.sql",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"success\":true}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "at": "2026-11-17T13:54:22.714Z"
+  },
+  {
+    "file": "20261117090000_fs_history_integrity.sql",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"success\":true}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "at": "2026-11-17T13:59:25.875Z"
+  },
+  {
+    "file": "20261117094000_fs_access_review_and_invitations.sql",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"success\":true}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "at": "2026-11-17T14:00:02.231Z"
+  },
+  {
+    "file": "20261117095000_fs_stock_ledger_capture.sql",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"success\":true}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "at": "2026-11-17T14:00:08.469Z"
+  },
+  {
+    "file": "20261117100000_fs_billet_identity_reconciliation.sql",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"success\":true}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "at": "2026-11-17T14:00:14.646Z"
+  },
+  {
+    "file": "20261117101000_fs_document_weighing_evidence.sql",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"success\":true}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "at": "2026-11-17T14:00:21.079Z"
+  },
+  {
+    "file": "20261116100000_autopilot_batch_9.sql",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"success\":true}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "at": "2026-11-17T14:03:34.066Z"
+  }
+]

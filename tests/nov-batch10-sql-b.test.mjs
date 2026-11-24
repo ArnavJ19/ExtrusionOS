@@ -199,7 +199,7 @@ test("NOV-065: the die position comes from linked finance records; recovery is m
   let pos = (await row("tooling", id, i.accounts)).details.position;
   assert.deepEqual([n(pos.contribution_due), n(pos.charged), n(pos.credited), n(pos.received), n(pos.recovered), n(pos.outstanding), n(pos.cap_remaining)], [45000, 45000, 5000, 20000, 5000, 20000, 3000]);
   // A reversed payment and a cancelled invoice stop counting; the allocations stay on record.
-  await f.db.query("update payments set reversed_at=now() where id=$1", [i.payTool]);
+  await f.asUser("select public.reverse_payment_atomic($1,'Synthetic duplicate payment corrected',$2)", [i.payTool,f.nextId()],i.accounts);
   pos = (await row("tooling", id, i.accounts)).details.position;
   assert.deepEqual([n(pos.received), n(pos.not_counted), n(pos.outstanding)], [0, 1, 40000]);
   const allocs = (await row("tooling", id, i.accounts)).details.allocations;

@@ -385,12 +385,21 @@ test("AP-007 opening balances post only when they equal the signed sheet, then l
   await f.call("ap_cutover", "sign_off_section", { section: "open_orders" }, i.owner);
   const order = await f.one("select count(*)::int c, max(requested_weight_kg)::float kg from orders where opening_cutover_id is not null");
   assert.deepEqual(order, { c: 1, kg: 1000 });
-  // An unused opening order can be reversed (its lines go with it) and loaded again.
+  // Reversal cancels the unused opening order and retains its lines and source evidence.
   await f.call("ap_cutover", "reverse_section", { section: "open_orders", reason: "Balance sheet had the wrong PO" }, i.owner);
-  assert.equal(await count("select count(*) c from orders where opening_cutover_id is not null"), 0);
+  assert.equal(await count("select count(*) c from orders where opening_cutover_id is not null and current_stage='cancelled'"), 1);
+  assert.equal(await count("select count(*) c from order_items where order_id in(select id from orders where opening_cutover_id is not null)"), 2);
+  assert.equal(await count("select count(*) c from cutover_reversal_records where section='open_orders' and jsonb_array_length(opening_evidence->'lines')=2"), 1);
+  await assert.rejects(() => asActor("delete from cutover_reversal_records",[],i.owner), /append-only/);
+  await assert.rejects(() => asActor("update cutover_reversal_records set reason='rewritten history'",[],i.owner), /append-only/);
   await f.call("ap_cutover", "load", { section: "open_orders", file_name: "orders.xlsx", file_sha256: "4".repeat(64), rows: [
     { row: 2, values: { customer: "Sharma Fabricators", order_ref: "PO-56", profile_code: "OM-2045", balance_kg: 1000 } }], control: { count: 1, quantity: 1000 } }, i.admin);
   await f.call("ap_cutover", "sign_off_section", { section: "open_orders" }, i.owner);
+  assert.equal(await count("select count(*) c from orders where opening_cutover_id is not null and current_stage<>'cancelled'"),1);
+  await f.call("ap_cutover","reverse_section",{section:"receivables",reason:"Synthetic original debtor sheet was corrected"},i.accounts);
+  assert.equal(await count("select count(*) c from invoices where opening_cutover_id is not null and status='cancelled'"),2);
+  await f.call("ap_cutover", "load", { section: "receivables", file_name: "debtors-corrected.xlsx", file_sha256: "f".repeat(64), rows: receivables, control: { count: 2, amount: 177000.5 } }, i.accounts);
+  await f.call("ap_cutover", "sign_off_section", { section: "receivables" }, i.accounts2);
   await f.call("ap_cutover", "load", { section: "die_custody", file_name: "dies.xlsx", file_sha256: "5".repeat(64), rows: [{ row: 2, values: { die_number: "D-2045-A", custodian: "Shree Nitriding Works", custody_status: "nitriding", since_date: istDay(-3) } }], control: { count: 1 } }, i.factory);
   await f.call("ap_cutover", "sign_off_section", { section: "die_custody" }, i.productionManager);
   assert.deepEqual(await f.one("select die_status, rack_location like 'With Shree Nitriding Works%' w from dies where id=$1", [i.die]), { die_status: "nitriding", w: true });

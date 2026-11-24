@@ -1,0 +1,26 @@
+{
+  "postgres_version": 170012,
+  "staff_roles_tested": 15,
+  "staff_identities_tested": 17,
+  "direct_audit_refusals": 204,
+  "anonymous_refused": true,
+  "foreign_specification_hidden": true,
+  "overlapping_backend_pids": [
+    41808,
+    27896
+  ],
+  "duplicate_submission_rows": 1,
+  "duplicate_submission_audits": 1,
+  "failed_chemistry_blocks_release": true,
+  "baselines_replayed": 2,
+  "migrations_replayed": 304,
+  "source_log": "docs/evidence/FS_BATCH_1/postgres17-complete.log",
+  "binary_source": "https://www.enterprisedb.com/download-postgresql-binaries",
+  "binary_archive_sha256": "A2CD8A774389347B70BE7748AC4A37EF43CB6EE539C5FC3E85AE264B15E4A04C",
+  "authentication_scope": "Actual PostgreSQL roles and JWT claim GUCs with platform test stand-ins; no Supabase Auth, PostgREST or Storage session acceptance.",
+  "cluster_stopped": true,
+  "production_changes": false,
+  "unreleased_heat_blocks_billet_use": true,
+  "heat_release_trigger_verified": true,
+  "billet_use_trigger_verified": true
+}

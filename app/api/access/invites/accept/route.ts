@@ -57,9 +57,10 @@ export async function POST(request: Request) {
     const userId = userResult.userId;
     createdAuthUserId = userId;
 
-    const claimResult = await admin.rpc("accept_invitation_atomic" as any, {
+    const claimResult = await admin.rpc("accept_invitation_credential_atomic" as any, {
       target_invitation_id: invite.id,
-      target_user_id: userId
+      target_user_id: userId,
+      expected_token_hash: tokenHash
     });
     const claim = claimResult.data as { status?: string } | null;
     if (claimResult.error || claim?.status !== "accepted") {
@@ -67,6 +68,10 @@ export async function POST(request: Request) {
       createdAuthUserId = null;
       const reason = claim?.status === "expired"
         ? "Invite has expired."
+        : claim?.status === "credential_changed"
+          ? "This invitation link was replaced. Open the latest invitation email."
+          : claim?.status === "invalid_identity"
+            ? "The new login does not match this invitation. Ask an owner to review the invitation."
         : claim?.status === "invalid_role"
           ? "The role assigned to this invite is no longer valid. Ask an owner to send a new invite."
           : claim?.status === "invalid_scope"
@@ -77,7 +82,7 @@ export async function POST(request: Request) {
       const suffix = cleanupError ? " No application access was activated, but the temporary login could not be removed automatically." : "";
       const status = claim?.status === "expired" || claim?.status === "invalid_role" || claim?.status === "invalid_scope"
         ? 400
-        : claim?.status === "already_accepted" || claim?.status === "not_pending"
+        : claim?.status === "already_accepted" || claim?.status === "not_pending" || claim?.status === "credential_changed" || claim?.status === "invalid_identity"
           ? 409
           : 500;
       return NextResponse.json({ error: `${reason}${suffix}` }, { status });

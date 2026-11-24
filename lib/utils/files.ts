@@ -3,6 +3,16 @@ import { getStorageObjectPath } from "@/lib/utils/storage-path";
 
 export { getStorageObjectPath } from "@/lib/utils/storage-path";
 
+/** Write the bytes to the private path reserved by the attachment command. */
+export async function uploadTenantFile(bucket: string, path: string, file: Blob) {
+  const supabase = createClient();
+  const { error } = await supabase.storage.from(bucket).upload(path, file, {
+    contentType: file.type || "application/octet-stream",
+    upsert: false,
+  });
+  if (error) throw error;
+}
+
 const maxUploadBytes = 10 * 1024 * 1024;
 const allowedMimeTypes = new Set([
   "application/pdf",
@@ -21,8 +31,8 @@ function assertSafeUpload(file: File) {
   if (file.type && !allowedMimeTypes.has(file.type)) throw new Error("Unsupported file type");
 }
 
-/** Upload a file and return its durable object path, never an expiring URL. */
-export async function uploadTenantFile(bucket: string, companyId: string, folder: string, file: File) {
+/** Upload to a company-scoped folder and return its durable object path (callers without a reserved attachment path). */
+export async function uploadCompanyFile(bucket: string, companyId: string, folder: string, file: File) {
   assertSafeUpload(file);
   const supabase = createClient();
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
@@ -30,14 +40,6 @@ export async function uploadTenantFile(bucket: string, companyId: string, folder
   const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: false });
   if (error) throw error;
   return path;
-}
-
-export async function removeTenantFile(bucket: string, pathOrUrl: string) {
-  const path = getStorageObjectPath(bucket, pathOrUrl);
-  if (!path) return;
-  const supabase = createClient();
-  const { error } = await supabase.storage.from(bucket).remove([path]);
-  if (error) throw error;
 }
 
 /**

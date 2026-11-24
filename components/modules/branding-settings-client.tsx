@@ -6,9 +6,7 @@ import { Paintbrush, Globe, FileText, MessageSquareText, Image as ImageIcon, Pal
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { createClient } from "@/lib/supabase/browser";
-import { getErrorMessage } from "@/lib/utils/errors";
-import { brandingSettingsSchema } from "@/lib/validations/schemas";
+import { saveCompanyConfigurationAction } from "@/lib/actions/company-configuration";
 
 type Props = {
   company: Record<string, any>;
@@ -24,9 +22,9 @@ const themes = [
 
 export function BrandingSettingsClient({ company, settings }: Props) {
   const [saving, setSaving] = useState(false);
-  const [companyForm, setCompanyForm] = useState({ id: company.id, logo_url: company.logo_url ?? "" });
+  const [companyForm, setCompanyForm] = useState({ logo_url: company.logo_url ?? "" });
+  const [savedLogo, setSavedLogo] = useState(companyForm.logo_url);
   const [form, setForm] = useState<Record<string, any>>({
-    id: settings?.id ?? null,
     brand_primary_color: settings?.brand_primary_color ?? "#F97316",
     brand_secondary_color: settings?.brand_secondary_color ?? "#1E293B",
     pdf_theme: settings?.pdf_theme ?? "industrial_classic",
@@ -38,37 +36,25 @@ export function BrandingSettingsClient({ company, settings }: Props) {
     footer_text: settings?.footer_text ?? ""
   });
 
-  const supabase = createClient();
-
   const previewStyle = useMemo(() => ({
     background: `linear-gradient(135deg, ${form.brand_secondary_color ?? "#1E293B"} 0%, #0f172a 56%, ${form.brand_primary_color ?? "#F97316"} 100%)`
   }), [form.brand_primary_color, form.brand_secondary_color]);
 
   async function save() {
-    const parsed = brandingSettingsSchema.safeParse({ company: companyForm, settings: form });
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Please check branding settings");
-
+    const logo = companyForm.logo_url;
     setSaving(true);
-    const [companyResult, settingsResult] = await Promise.all([
-      supabase.from("companies").update({ logo_url: parsed.data.company.logo_url }).eq("id", company.id),
-      supabase.from("company_settings").upsert({
-        id: parsed.data.settings.id,
-        company_id: company.id,
-        brand_primary_color: parsed.data.settings.brand_primary_color,
-        brand_secondary_color: parsed.data.settings.brand_secondary_color,
-        pdf_theme: parsed.data.settings.pdf_theme,
-        portal_logo_url: parsed.data.settings.portal_logo_url,
-        portal_banner_url: parsed.data.settings.portal_banner_url,
-        custom_domain: parsed.data.settings.custom_domain,
-        default_email_signature: parsed.data.settings.default_email_signature,
-        default_whatsapp_signature: parsed.data.settings.default_whatsapp_signature,
-        footer_text: parsed.data.settings.footer_text
-      })
-    ]);
-    setSaving(false);
-
-    if (companyResult.error || settingsResult.error) return toast.error(getErrorMessage(companyResult.error ?? settingsResult.error, "Could not save branding settings"));
-    toast.success("Branding settings saved");
+    try {
+      const result = await saveCompanyConfigurationAction({
+        section: "branding", company: companyForm, settings: form, updateLogo: logo !== savedLogo
+      });
+      if (!result.success) return toast.error(result.error);
+      setSavedLogo(logo);
+      toast.success("Branding settings saved");
+    } catch {
+      toast.error("Could not confirm the branding save. Reload before retrying.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   const inputField = (name: string, label: string, Icon?: ComponentType<{ className?: string }>) => (

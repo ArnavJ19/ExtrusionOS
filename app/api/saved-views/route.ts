@@ -5,7 +5,7 @@ import { clearDefaultViewAction, defaultViewAction, deleteViewAction, listViewsA
 // AP-092: the saved-view commands for the browser. Called with fetch so the shared database page never bundles server
 // code. Each command is validated by Zod in lib/actions/saved-views and again by public.ap_views, which takes the person
 // from the session.
-const bodySchema = z.object({ command: z.enum(["list", "default", "save", "set_default", "clear_default", "delete"]), payload: z.record(z.unknown()) }).strict();
+const bodySchema = z.object({ command: z.enum(["list", "default", "save", "set_default", "clear_default", "delete"]), payload: z.record(z.string(), z.unknown()) }).strict();
 
 export async function POST(request: Request) {
   let body: z.infer<typeof bodySchema>;

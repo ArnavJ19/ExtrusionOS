@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { approvalInboxAction } from "@/lib/actions/approval-inbox";
 import { formatCurrency, formatDate } from "@/lib/utils/format";
 import { DECISIONS, decisionEffect, sourceHref, type ApprovalItem, type Decision } from "@/lib/workflow/approval-inbox";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 const doneText: Record<Decision, string> = { approve: "Approved.", reject: "Rejected.", clarify: "Question sent. The request stays in the inbox." };
 
@@ -49,7 +51,7 @@ function ApprovalCard({ item, firstApprover = null }: { item: ApprovalItem; firs
         </div>
         <div className="text-right">
           <p className="text-lg font-black text-slate-900">{formatCurrency(item.amount)}</p>
-          {item.profit_percent !== null ? <p className={`text-xs font-bold ${item.low_margin ? "text-red-700" : "text-slate-600"}`}>Estimated profit {item.profit_percent.toFixed(1)}%</p> : null}
+          {item.profit_percent !== null ? <p className={`text-xs font-bold ${item.low_margin ? "text-red-700" : "text-slate-600"}`}>Estimated profit {formatFixedDecimal(item.profit_percent, 1)}%</p> : null}
         </div>
       </div>
       {item.last_clarification ? (

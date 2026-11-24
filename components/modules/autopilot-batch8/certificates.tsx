@@ -12,7 +12,7 @@ import { certificateFileUrlAction, readCertificateAction } from "@/lib/actions/a
 import { CERT_STATUS, MTC_CONFIRMERS, MTC_UPLOADERS, SPEC_RESULT } from "@/lib/autopilot-batch8/commands";
 import { checkChemistry, MTC_ELEMENTS } from "@/lib/calculations/alloy-composition";
 import { fmtDay, fmtWhen } from "@/lib/order-to-cash/commands";
-import { uploadTenantFile } from "@/lib/utils/files";
+import { uploadCompanyFile } from "@/lib/utils/files";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
 
 type Note = { tone: "ok" | "error"; text: string } | null;
@@ -46,7 +46,7 @@ export function CertificateUpload({ companyId, receiptLineId, billetBatchId }: {
     if (!["application/pdf", "image/png", "image/jpeg", "image/webp"].includes(mime)) { setMessage({ tone: "error", text: "Upload the certificate as a PDF, PNG, JPEG or WebP file." }); return; }
     setBusy(true); setMessage(null);
     try {
-      const path = await uploadTenantFile("documents", companyId, `billet-certificates/${receiptLineId ?? billetBatchId}`, file);
+      const path = await uploadCompanyFile("documents", companyId, `billet-certificates/${receiptLineId ?? billetBatchId}`, file);
       const out = await readCertificateAction({ ...payload, storage_path: path, file_name: file.name.slice(0, 200), mime_type: mime as "application/pdf", ...(pasted.trim() ? { pasted_text: pasted } : {}) });
       if (!out.success) { setMessage({ tone: "error", text: out.error }); setBusy(false); return; }
       router.push(`/quality/certificates/${out.data.id}`);

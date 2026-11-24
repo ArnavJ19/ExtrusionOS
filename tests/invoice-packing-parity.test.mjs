@@ -1,14 +1,28 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { buildInvoiceItems } from "../lib/pcda/invoice.ts";
 
-const invoiceBuilder = readFileSync(new URL("../lib/pcda/invoice.ts", import.meta.url), "utf8");
 const invoiceActions = readFileSync(new URL("../lib/actions/invoices.ts", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../supabase/migrations/20260718052000_invoice_packing_line_parity.sql", import.meta.url), "utf8");
 
 test("dispatch invoice calculation prefers packed net weight over inherited production weight", () => {
-  assert.match(invoiceBuilder, /line\.net_weight_kg \?\? line\.gross_weight_kg \?\? line\.actual_weight/);
-  assert.match(invoiceBuilder, /isDispatchLine && weightRateTotal > 0/);
+  const [item] = buildInvoiceItems([{
+    id: "packed-line",
+    dispatch_id: "dispatch",
+    order_item_id: "order-line",
+    net_weight_kg: "37.250",
+    gross_weight_kg: "38.500",
+    actual_weight: "80.000",
+    net_rate: "419.50",
+    final_line_value: "33560.00",
+  }], "invoice", "company");
+
+  assert.equal(item.source_line_id, "packed-line");
+  assert.equal(item.order_item_id, "order-line");
+  assert.equal(item.quantity, 37.25);
+  assert.equal(item.unit_rate, 419.50);
+  assert.equal(item.line_total, 15626.38);
 });
 
 test("invoice action fails closed when any packed line is unpriced", () => {

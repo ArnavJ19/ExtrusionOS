@@ -34,7 +34,7 @@ export const TASK_KIND_PATTERN = /^(handoff:(packaging|quality|dispatch|producti
 
 const uuid = z.string().uuid();
 const label = z.string().trim().min(3, "Describe the criterion (3 to 120 characters)").max(120, "Describe the criterion (3 to 120 characters)");
-const configSchema = z.record(z.unknown());
+const configSchema = z.record(z.string(), z.unknown());
 
 /** Mirrors private.criterion_config_problem. */
 export function configProblem(kind: string, config: Record<string, unknown>): string | null {
@@ -72,7 +72,7 @@ const withConfig = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict
 
 const commandSchemas = {
   "task.evaluate": z.object({ command: z.literal("task.evaluate"), task_id: uuid }).strict(),
-  "evidence.observe": z.object({ command: z.literal("evidence.observe"), task_id: uuid, criterion_id: uuid, value: z.number({ invalid_type_error: "Enter the observed value as a number" }).finite("Enter the observed value as a number"), note: z.string().trim().max(300).default("") }).strict(),
+  "evidence.observe": z.object({ command: z.literal("evidence.observe"), task_id: uuid, criterion_id: uuid, value: z.number({ error: "Enter the observed value as a number" }).finite("Enter the observed value as a number"), note: z.string().trim().max(300).default("") }).strict(),
   "evidence.sign_off": z.object({ command: z.literal("evidence.sign_off"), task_id: uuid, criterion_id: uuid, note: z.string().trim().max(300).default("") }).strict(),
   "criteria.add": withConfig({ command: z.literal("criteria.add"), task_id: uuid, id: uuid, kind: z.enum(KIND_KEYS), label, config: configSchema.default({}) }),
   "criteria.remove": z.object({ command: z.literal("criteria.remove"), task_id: uuid, criterion_id: uuid, reason: z.string().trim().min(3, "Record why the criterion is removed (3 to 300 characters)").max(300, "Record why the criterion is removed (3 to 300 characters)") }).strict(),
@@ -101,7 +101,7 @@ const num = z.union([z.number(), z.string()]).transform(Number);
 export const evaluationSchema = z.object({
   task_id: uuid, status: z.enum(["open", "in_progress", "completed", "cancelled"]), total: z.number().int(), unmet: z.number().int(), state: z.enum(["none", "met", "unmet"]),
   criteria: z.array(z.object({
-    id: uuid, seq: z.number().int(), kind: z.enum(KIND_KEYS), label: z.string(), config: z.record(z.unknown()), source_type: z.string().nullable(), source_id: uuid.nullable(),
+    id: uuid, seq: z.number().int(), kind: z.enum(KIND_KEYS), label: z.string(), config: z.record(z.string(), z.unknown()), source_type: z.string().nullable(), source_id: uuid.nullable(),
     met: z.boolean(), reason: z.string().nullable(), state: z.string().nullable(), from_template: z.boolean(),
     evidence: z.object({ value: num.nullable(), note: z.string().nullable(), recorded_by_name: z.string(), recorded_at: z.string() }).strict().nullable()
   }).strict()).max(20)
@@ -110,7 +110,7 @@ export type CriteriaEvaluation = z.infer<typeof evaluationSchema>;
 export type Criterion = CriteriaEvaluation["criteria"][number];
 
 export const templateListSchema = z.array(z.object({
-  id: uuid, task_kind: z.string(), seq: z.number().int(), kind: z.enum(KIND_KEYS), label: z.string(), config: z.record(z.unknown()), is_active: z.boolean(), updated_by: uuid, updated_at: z.string()
+  id: uuid, task_kind: z.string(), seq: z.number().int(), kind: z.enum(KIND_KEYS), label: z.string(), config: z.record(z.string(), z.unknown()), is_active: z.boolean(), updated_by: uuid, updated_at: z.string()
 }).strict());
 export type CriteriaTemplate = z.infer<typeof templateListSchema>[number];
 

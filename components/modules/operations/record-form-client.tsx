@@ -18,6 +18,8 @@ import { saveDispatchAction } from "@/lib/actions/dispatches";
 import { FINANCE_HELD_MESSAGE } from "@/lib/workflow/dispatch-orchestration";
 import { saveManualExpenseAction } from "@/lib/actions/expenses";
 import { saveFoundryBatchAction } from "@/lib/actions/foundry";
+import { getApprovedAlloySpecificationAction } from "@/lib/actions/fs-foundation";
+import type { ApprovedAlloySpecification } from "@/lib/quality/alloy-specifications";
 import { savePackagingJobAction } from "@/lib/actions/packaging";
 import { saveProductionJobAction } from "@/lib/actions/production";
 import { saveOrderAction } from "@/lib/actions/quotes-orders";
@@ -53,6 +55,9 @@ import { PlanningQuantityEntry } from "@/components/forms/planning-quantity-entr
 import { applyFieldSuggestions, focusFormField, formFieldId, formIssues, formSection, formValidationValues, markFieldOverride, stageRequirementIssues, type FieldProvenance, type FormIssue } from "@/lib/ui/form-workflow";
 import type { PlanningQuantityBasis } from "@/lib/calculations/planning-quantity";
 import { applyVisibleDefaults, defaultOriginText, personalDefaultKey, personalDefaultKeys, systemDateDefaults, tierOf } from "@/lib/forms/visible-defaults";
+import { complementaryBlendPercent } from "@/lib/calculations/expense-amounts";
+import { saveOperationalRecordAction } from "@/lib/actions/operational-records";
+
 
 type LookupOption = { value: string; label: string; profile_id?: string | null; die_status?: string | null;
   production_job_id?: string | null; status?: string | null; output_weight_kg?: number | string | null; received_date?: string | null; [key: string]: any };
@@ -143,6 +148,8 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
   const [selectedPackagingMaterials, setSelectedPackagingMaterials] = useState<{ id: string, material_id: string, quantity_required: number }[]>([]);
   const [materialsLoading, setMaterialsLoading] = useState(false);
   const [materialsLoadError, setMaterialsLoadError] = useState<string | null>(null);
+  const [approvedAlloys, setApprovedAlloys] = useState<Record<string, ApprovedAlloySpecification | null>>({});
+  const [alloySpecificationError, setAlloySpecificationError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveOutcomeUncertain, setSaveOutcomeUncertain] = useState(false);
@@ -493,12 +500,35 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
   }
 
   function defaultCompositionFor(alloy: string) {
-    return getStandardAlloyComposition(alloy)?.composition ?? {};
+    return getStandardAlloyComposition(alloy, approvedAlloys[alloy.trim().toUpperCase()])?.composition ?? {};
   }
 
   function sourceForAlloy(alloy: string) {
-    return getStandardAlloyComposition(alloy)?.source ?? "";
+    return getStandardAlloyComposition(alloy, approvedAlloys[alloy.trim().toUpperCase()])?.source ?? "";
   }
+
+  useEffect(() => {
+    if (moduleKey !== "foundry" || !form.alloy) return;
+    let cancelled = false;
+    const alloy = String(form.alloy);
+    setAlloySpecificationError(null);
+    getApprovedAlloySpecificationAction(alloy).then(result => {
+      if (cancelled) return;
+      if (!result.success) { setAlloySpecificationError(result.error); return; }
+      const specification = result.specification;
+      setApprovedAlloys(current => ({ ...current, [alloy.trim().toUpperCase()]: specification }));
+      if (!specification) { setAlloySpecificationError("No approved specification for this alloy. Heat release remains blocked until quality approves its standard."); return; }
+      setForm(current => {
+        if (String(current.alloy) !== alloy) return current;
+        const actual = current.alloy_composition_actual && Object.keys(current.alloy_composition_actual).length
+          ? current.alloy_composition_actual as AlloyComposition : specification.limits;
+        return { ...current, alloy_composition_default: specification.limits, alloy_composition_actual: actual,
+          alloy_composition_source: `${specification.source_reference}; revision ${specification.revision}`,
+          alloy_composition_altered: !compositionsMatch(specification.limits, actual) };
+      });
+    }).catch(() => { if (!cancelled) setAlloySpecificationError("The approved specification could not be loaded. Retry before relying on chemistry hints."); });
+    return () => { cancelled = true; };
+  }, [moduleKey, form.alloy]);
 
   function applyAlloyComposition(alloy: string, resetActual: boolean) {
     const defaultComposition = defaultCompositionFor(alloy);
@@ -807,13 +837,13 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
       return;
     }
     if (moduleKey === "foundry" && field.name === "scrap_percentage" && typeof value === "string") {
-      const scrapPercentage = Number(value || 0);
-      setForm((current) => ({ ...current, scrap_percentage: value, external_aluminium_percentage: Number.isFinite(scrapPercentage) ? Number(Math.max(0, 100 - scrapPercentage).toFixed(3)) : current.external_aluminium_percentage }));
+      const externalPercentage = complementaryBlendPercent(value);
+      setForm((current) => ({ ...current, scrap_percentage: value, external_aluminium_percentage: externalPercentage ?? current.external_aluminium_percentage }));
       return;
     }
     if (moduleKey === "foundry" && field.name === "external_aluminium_percentage" && typeof value === "string") {
-      const externalPercentage = Number(value || 0);
-      setForm((current) => ({ ...current, external_aluminium_percentage: value, scrap_percentage: Number.isFinite(externalPercentage) ? Number(Math.max(0, 100 - externalPercentage).toFixed(3)) : current.scrap_percentage }));
+      const scrapPercentage = complementaryBlendPercent(value);
+      setForm((current) => ({ ...current, external_aluminium_percentage: value, scrap_percentage: scrapPercentage ?? current.scrap_percentage }));
       return;
     }
     if (moduleKey === "foundry" && field.name === "alloy" && typeof value === "string") {
@@ -956,7 +986,6 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
         return showSaveFailure(`${config.uniqueLabel ?? config.uniqueField} already exists for this company. Use a unique code/number to avoid traceability issues.`);
       }
     }
-    let payload: Record<string, any> = { ...sanitized, company_id: context.companyId, created_by: context.userId };
     if (moduleKey === "production") {
       const result = await saveProductionJobAction({
         ...sanitized,
@@ -1004,7 +1033,7 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
       return;
     }
     if (moduleKey === "orders") {
-      const result = await saveOrderAction({ ...payload, editing_id: editing ? recordId : null, ...(confirmDuplicate ? { confirm_duplicate: { confirmed: true } } : {}) } as any);
+      const result = await saveOrderAction({ ...sanitized, editing_id: editing ? recordId : null, ...(confirmDuplicate ? { confirm_duplicate: { confirmed: true } } : {}) } as any);
       setSaving(false);
       if (hasDuplicates(result)) return warnDuplicates(result.duplicates, () => void submit(true), href => router.push(href));
       if (!result.success) return showSaveFailure(result.error);
@@ -1022,39 +1051,13 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
       router.refresh();
       return;
     }
-    if (moduleKey === "foundry_external_sources" || moduleKey === "foundry_scrap") {
-      // Purchase money and the vendor are owned by accounts; this form never writes them.
-      for (const key of ["vendor_id", "rate", "base_amount", "tax_amount", "freight_amount", "discount_amount", "total_amount", "invoice_number", "invoice_date", "due_date", "payment_status", "payment_method"]) delete payload[key];
-      payload = { ...payload, unit: payload.unit || "kg" };
-    }
-    if (moduleKey === "outsourced_billets") {
-      const qty = Number(payload.weight_kg ?? 0);
-      const rate = Number(payload.price_per_kg ?? 0);
-      const base = Number(payload.base_amount ?? 0) || Number(payload.total_price ?? 0) || Number((qty * rate).toFixed(2));
-      const total = Number(payload.total_price ?? 0) || Number((base + Number(payload.tax_amount ?? 0) + Number(payload.freight_amount ?? 0) - Number(payload.discount_amount ?? 0)).toFixed(2));
-      payload = { ...payload, unit: payload.unit || "kg", base_amount: base, total_price: total };
-    }
-    if (moduleKey === "packaging_material_purchases") {
-      const qty = Number(payload.quantity ?? 0);
-      const rate = Number(payload.rate ?? 0);
-      const base = Number(payload.base_amount ?? 0) || Number((qty * rate).toFixed(2));
-      const total = Number(payload.total_amount ?? 0) || Number((base + Number(payload.tax_amount ?? 0) + Number(payload.freight_amount ?? 0) - Number(payload.discount_amount ?? 0)).toFixed(2));
-      payload = { ...payload, base_amount: base, total_amount: total };
-    }
-    // Source availability is owned by furnace charges; never post it on edit (0 is a real balance).
-    if (moduleKey === "foundry_scrap" || moduleKey === "foundry_external_sources") {
-      if (editing) delete payload.available_weight_kg;
-      else payload.available_weight_kg = payload.weight_kg;
-    }
-    if (!editing && config.numberField) {
-      delete payload[config.numberField];
-    }
-    const result = editing
-      ? await supabase.from(config.table as any).update(payload).eq("id", recordId).eq("company_id", context.companyId).select("id").single()
-      : await supabase.from(config.table as any).insert(payload).select("id").single();
+    const observedStock = moduleKey === "packaging_materials" && editing && savedIdentity?.current_stock != null
+      ? Number(savedIdentity.current_stock)
+      : undefined;
+    const result = await saveOperationalRecordAction({ module: moduleKey, recordId, record: parsed.data, observedStock });
     setSaving(false);
-    if (result.error || !result.data) return showSaveFailure(getErrorMessage(result.error, "Could not save record"));
-    if (!editing) await recordRepeatLineage(String(result.data.id), payload);
+    if (!result.success) return showSaveFailure(result.error);
+    if (!editing) await recordRepeatLineage(result.data.id, sanitized);
     await formDraft.confirmed();
     toast.success(editing ? `${config.title} updated` : `${config.title} saved`);
     router.push(`${config.basePath}/${result.data.id}`);
@@ -1260,7 +1263,8 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <h3 className="text-sm font-black text-slate-950">Alloy Chemistry</h3>
-                  <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">Standard composition is loaded from the selected alloy. Edit ranges only when the heat chemistry differs from the standard.</p>
+                  <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">Limits come from the approved database specification. Ranges saved here are planning notes; measured chemistry and release are checked separately against the approved revision.</p>
+                  {alloySpecificationError ? <p role="alert" className="mt-2 text-sm font-semibold text-amber-800">{alloySpecificationError}</p> : null}
                   {form.alloy_composition_source ? <p className="mt-1 break-all text-xs font-semibold text-slate-500">Source: {form.alloy_composition_source}</p> : null}
                 </div>
                 <Button type="button" variant="secondary" className="px-3 py-1.5 text-xs" onClick={addChemistryRow}><Plus className="h-4 w-4" /> Add Element</Button>

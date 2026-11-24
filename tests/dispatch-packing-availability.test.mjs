@@ -31,6 +31,59 @@ const input=(weight=499,pieces=499,length=249.5)=>({order_id:f.b,dispatch_date:"
 const writes=()=>state.calls.filter(call=>call.name==="save_ready_dispatch_atomic");
 const packingQueries=()=>state.queries.filter(query=>query.table==="packing_list_items");
 
+test("shared job preparation subtracts exact line history and writes the real job and commercial line keys", async () => {
+  reset("production", { packingRows: 1 });
+  const lineA = id(14900), lineB = id(14901), allocationA = id(14902), allocationB = id(14903);
+  tables.production_job_lines = [
+    { company_id: f.company, allocation_id: allocationA, production_job_id: f.sourceB, order_item_id: lineA,
+      actual_quantity_kg: 800, actual_pieces: 800, actual_meters: 400, order_items: { item_description: "North lot" } },
+    { company_id: f.company, allocation_id: allocationB, production_job_id: f.sourceB, order_item_id: lineB,
+      actual_quantity_kg: 1200, actual_pieces: 1200, actual_meters: 600, order_items: { item_description: "South lot" } }
+  ];
+  tables.packing_list_items[0].order_item_id = lineB;
+  let released = true;
+  state.rpcOverride = (name, args) => {
+    if (name === "get_shared_dispatch_release") {
+      assert.deepEqual(args, { p_order_id: f.b });
+      return { data: [{ production_job_id: f.sourceB, released }], error: null };
+    }
+  };
+  const sources = await actions.getDispatchSourcesAction(f.b);
+  assert.equal(sources.success, true, JSON.stringify(sources));
+  assert.deepEqual(sources.sources.map(row => [row.id, row.availableWeightKg, row.availablePieces, row.exactProductionLine]), [
+    [allocationA, 800, 800, true], [allocationB, 1199, 1199, true]
+  ]);
+  const payload = input(1199, 1199, 599.5);
+  payload.bundles[0].source_line_id = allocationB;
+  const saved = await actions.saveDispatchAction(payload);
+  assert.equal(saved.success, true, JSON.stringify(saved));
+  const [packed] = writes()[0].args.p_items;
+  assert.equal(packed.source_line_id, f.sourceB);
+  assert.equal(packed.order_item_id, lineB);
+  assert.equal(packed.net_weight_kg, 1199);
+
+  released = false;
+  assert.deepEqual((await actions.getDispatchSourcesAction(f.b)).sources, []);
+  assert.equal((await actions.saveDispatchAction(payload)).success, false);
+  assert.equal(writes().length, 1);
+});
+
+test("three-decimal bundle measurements determine the exact dispatch header totals", async () => {
+  reset("production", { packingRows: 0 });
+  const payload = input();
+  payload.bundles = Array.from({ length: 4 }, (_, index) => ({
+    ...payload.bundles[0], bundle_number: `FS7-DECIMAL-${index}`, number_of_pieces: 2,
+    net_length_m: 1.0005, gross_weight_kg: 12.0005, tare_weight_kg: 1,
+  }));
+  const result = await actions.saveDispatchAction(payload);
+  assert.equal(result.success, true, JSON.stringify(result));
+  const [{ args }] = writes();
+  assert.equal(args.p_dispatch.total_weight_kg, 44.004);
+  assert.equal(args.p_dispatch.total_tare_weight_kg, 4);
+  assert.deepEqual(args.p_items.map(item => [item.gross_weight_kg, item.net_weight_kg, item.net_length_m]),
+    Array.from({ length: 4 }, () => [12.001, 11.001, 1.001]));
+});
+
 for(const family of ["dealer_stock","production"]){
   test(`${family}: all 1,501 packing rows are subtracted despite the API cap`,async()=>{
     reset(family);const result=await actions.getDispatchSourcesAction(f.b);assert.equal(result.success,true,JSON.stringify(result));

@@ -8,6 +8,9 @@ import { formatCompactCurrency, formatCurrency, formatDate, formatPercent } from
 import { labelize } from "@/types/app";
 import { AlertTriangle, CheckCircle2, IndianRupee, TrendingUp, Truck } from "lucide-react";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 function pctClass(value: number, goodAbove = 80) {
   if (value >= goodAbove) return "text-emerald-700 bg-emerald-50 border-emerald-200";
@@ -60,6 +63,7 @@ export default async function AnalyticsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Advanced Analytics"
+        actions={<Link href="/dashboard/kpis" className="rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold">Custom KPI dashboards</Link>}
         description={`Activity through ${analyticsAsOf} in Asia/Kolkata. Outstanding balances, order stages, inventory and tasks describe current state; they are not reconstructed historical balances.`}
       />
 
@@ -151,7 +155,7 @@ export default async function AnalyticsPage() {
                         <p className="font-bold text-rose-700">{formatCompactCurrency(row.expenseValue)}</p>
                         <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-rose-500" style={{ width: barWidth(row.expenseValue, maxTrendValue) }} /></div>
                       </td>
-                      <td className="py-3 font-bold text-slate-700">{Math.round(row.dispatchWeight).toLocaleString("en-IN")} kg</td>
+                      <td className="py-3 font-bold text-slate-700">{roundHalfUp(row.dispatchWeight).toLocaleString("en-IN")} kg</td>
                     </tr>
                   ))}
                 </tbody>
@@ -206,8 +210,8 @@ export default async function AnalyticsPage() {
         <Card>
           <CardContent>
             <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Production Against MTD Plan</p>
-            <p className="mt-2 text-2xl font-black text-slate-900">{Math.round(snapshot.kpis.productionActualKgMtd).toLocaleString("en-IN")} kg</p>
-            <p className="mt-1 text-xs text-slate-500">Plan through the as-of date: {Math.round(snapshot.kpis.productionPlannedKgMtd).toLocaleString("en-IN")} kg. Actual counts jobs completed through that date.</p>
+            <p className="mt-2 text-2xl font-black text-slate-900">{roundHalfUp(snapshot.kpis.productionActualKgMtd).toLocaleString("en-IN")} kg</p>
+            <p className="mt-1 text-xs text-slate-500">Plan through the as-of date: {roundHalfUp(snapshot.kpis.productionPlannedKgMtd).toLocaleString("en-IN")} kg. Actual counts jobs completed through that date.</p>
           </CardContent>
         </Card>
         <Card>

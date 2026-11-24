@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getBusinessDateBoundaries, resolveBusinessTimeZone } from "../lib/utils/business-date.ts";
 import { calculateIssuedBilletRecovery } from "../lib/command-center/metrics.ts";
-import { coreExportPlan, exportCoreTables } from "../lib/data-export/core-export.ts";
+import { coreExportPlan, exportCoreTables, moduleExportTables } from "../lib/data-export/core-export.ts";
 
 const root = process.cwd();
 const read = (path) => readFileSync(join(root, path), "utf8");
@@ -30,7 +30,8 @@ test("core data export isolates table failures and records a complete manifest",
 test("data center does not advertise an unsupported standalone purchase order export", () => {
   const component = read("components/modules/data-center-client.tsx");
   assert.doesNotMatch(component, /purchase_orders:\s*"purchase_orders"/);
-  assert.match(component, /manifest:\s*result\.manifest/);
+  assert.equal(Object.hasOwn(moduleExportTables, "purchase_orders"), false);
+  assert.match(component, /x-export-incomplete/);
   assert.match(component, /toast\.warning/);
 });
 

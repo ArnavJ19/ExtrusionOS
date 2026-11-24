@@ -16,7 +16,9 @@ test("default roles expose required RBAC permissions", () => {
   assert.equal(can("dealer_staff", "create", "dealer_orders"), true);
   assert.equal(can("dealer_staff", "read", "orders"), false);
   assert.equal(can("dealer_staff", "update", "inventory"), false);
-  assert.equal(can("admin", "read", "users"), false);
+  assert.equal(can("admin", "read", "users"), true);
+  assert.equal(can("admin", "update", "users"), true);
+  assert.equal(can("admin", "create", "users"), false);
   assert.equal(can("factory_manager", "update", "dealer_orders"), true);
   assert.equal(can("accounts", "update", "inventory"), false);
 });

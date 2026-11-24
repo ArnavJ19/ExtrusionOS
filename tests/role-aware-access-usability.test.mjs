@@ -8,6 +8,7 @@ import {
   getSearchResourceKeys,
 } from "../lib/auth/role-experience.ts";
 import { hasRouteAccess } from "../lib/auth/route-permissions.ts";
+import { manualNotificationSchema, manualTaskSchema } from "../lib/validations/enterprise-work.ts";
 
 const proxy = readFileSync(new URL("../proxy.ts", import.meta.url), "utf8");
 const auth = readFileSync(new URL("../lib/auth.ts", import.meta.url), "utf8");
@@ -92,14 +93,20 @@ test("notification and task badges match the records an operator can open", () =
   assert.match(readFileSync(new URL("../lib/i18n/floor.ts", import.meta.url), "utf8"), /"mt\.error": "Could not load assigned mobile tasks/);
 });
 
-test("enterprise access controls are owner-owned and blank assignments become broadcasts", () => {
-  for (const role of ["factory_manager", "inventory_manager", "dealer_admin", "dealer_staff"]) {
-    assert.match(enterpriseClient, new RegExp(`"${role}"`));
-  }
-  assert.match(enterpriseClient, /const canManageUsers = context\.role === "owner"/);
-  assert.match(enterpriseClient, /Only the company owner can manage workspace access/);
-  assert.match(enterpriseClient, /recipient_user_id: parsed\.data\.recipient_user_id \|\| null/);
-  assert.match(enterpriseClient, /assigned_to: parsed\.data\.assigned_to \|\| null/);
+test("enterprise access changes use the audited settings workflow", () => {
+  assert.match(enterpriseClient, /const canManageUsers = \["owner", "admin"\]\.includes\(context\.role\)/);
+  assert.match(enterpriseClient, /href="\/settings\/access"/);
+  assert.doesNotMatch(enterpriseClient, /from\("app_users"\)\.update/);
+  assert.match(enterpriseClient, /Access changes require a reason/);
+});
+
+test("manual work accepts blank recipients and validates explicit recipients and due dates", () => {
+  assert.equal(manualNotificationSchema.parse({ title: "Factory briefing", recipient_user_id: "" }).recipient_user_id, null);
+  const task = manualTaskSchema.parse({ title: "Review stock", assigned_to: "", due_date: "" });
+  assert.equal(task.assigned_to, null);
+  assert.equal(task.due_date, null);
+  assert.equal(manualTaskSchema.safeParse({ title: "Review stock", due_date: "2026-02-29" }).success, false);
+  assert.equal(manualNotificationSchema.safeParse({ title: "Factory briefing", recipient_user_id: "other" }).success, false);
 });
 
 test("factory and inventory managers can discover their permitted operational modules", () => {

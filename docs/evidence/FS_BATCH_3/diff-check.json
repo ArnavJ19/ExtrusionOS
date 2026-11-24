@@ -1,0 +1,10 @@
+{
+  "command": [
+    "git",
+    "diff",
+    "--check"
+  ],
+  "status": null,
+  "error": "spawn git ENOENT",
+  "duration_ms": 20
+}

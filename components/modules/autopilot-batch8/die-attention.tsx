@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { DieAttention, DieAttentionItem } from "@/lib/dies/intelligence";
 import { formatCurrency } from "@/lib/utils/format";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 
 function List({ title, items, empty }: { title: string; items: DieAttentionItem[]; empty: string }) {
   return <div className="min-w-0 rounded-xl border border-neutral-200 p-3">
@@ -47,13 +48,13 @@ export function DiePerformancePanel({ metric, showCost, fallbackScore, fallbackR
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
       {fact("Health", `${score}/100`)}
       {fact("Status", RECOMMENDATION[rec] ?? rec.replaceAll("_", " "))}
-      {fact("Rejection", metric?.rejection_rate === null || metric?.rejection_rate === undefined ? "Not captured" : `${Number(metric.rejection_rate).toFixed(1)}%`)}
+      {fact("Rejection", metric?.rejection_rate === null || metric?.rejection_rate === undefined ? "Not captured" : `${formatFixedDecimal(Number(metric.rejection_rate), 1)}%`)}
       {fact("Corrections", String(metric?.correction_count ?? 0))}
       {fact("Trials", String(metric?.trial_count ?? 0))}
       {fact("Open corrections", String(metric?.open_correction_count ?? 0))}
       {fact("Since nitriding", metric?.kg_since_nitriding === null || metric?.kg_since_nitriding === undefined ? "Not captured" : `${Number(metric.kg_since_nitriding).toLocaleString("en-IN", { maximumFractionDigits: 0 })} kg · ${metric.runs_since_nitriding ?? 0} runs · ${metric.billets_since_nitriding ?? 0} billets`)}
       {fact("Nitriding due", metric?.next_nitriding_due_date ?? "Not set")}
-      {fact("Rated life used", metric?.life_used_percent === null || metric?.life_used_percent === undefined ? "No rated life" : `${Number(metric.life_used_percent).toFixed(1)}%`)}
+      {fact("Rated life used", metric?.life_used_percent === null || metric?.life_used_percent === undefined ? "No rated life" : `${formatFixedDecimal(Number(metric.life_used_percent), 1)}%`)}
       {fact("Recovery trend", metric?.recovery_trend ? `${TREND[metric.recovery_trend] ?? metric.recovery_trend}${metric.recent_recovery_percent !== null && metric.recent_recovery_percent !== undefined && metric.previous_recovery_percent !== null && metric.previous_recovery_percent !== undefined ? ` (${metric.previous_recovery_percent}% → ${metric.recent_recovery_percent}%)` : ""}` : "Not captured")}
       {showCost ? fact("Die cost per kg", metric?.cost_per_kg === null || metric?.cost_per_kg === undefined ? "Not captured" : formatCurrency(Number(metric.cost_per_kg))) : null}
     </div>

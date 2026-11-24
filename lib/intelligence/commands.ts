@@ -18,7 +18,7 @@ export const DELAY_CAUSES = {
   transport: "Transport", quality: "Quality", capacity: "Press capacity", customer_request: "Customer request", other: "Other"
 } as const;
 export type DelayCause = keyof typeof DELAY_CAUSES;
-const cause = z.enum(Object.keys(DELAY_CAUSES) as [DelayCause, ...DelayCause[]], { errorMap: () => ({ message: "Choose the cause" }) });
+const cause = z.enum(Object.keys(DELAY_CAUSES) as [DelayCause, ...DelayCause[]], { error: "Choose the cause" });
 export const causeLabel = (value: string | null | undefined) => value === "not_recorded" || !value ? "Not recorded" : (DELAY_CAUSES as Record<string, string>)[value] ?? value;
 
 export const OTIF_READERS = ["owner", "admin", "sales_manager", "accounts", "factory_manager", "production_manager", "dispatch_manager"] as const;
@@ -40,8 +40,8 @@ export const exposureCommands = {
   position: none, trend: none, settings: none, snapshot_now: none,
   bookings: z.object({ page, status: z.enum(["open", "cancelled", "all"]).optional() }).strict(),
   book: z.object({ order_id: uuid, purchase_order_id: uuid.optional(), supplier_reference: text(2, 120, "Supplier reference"),
-    quantity_kg: z.number({ invalid_type_error: "Quantity must be a number" }).finite().min(0.001, "Quantity must be more than zero").max(100000000),
-    rate_per_kg: z.number({ invalid_type_error: "Rate must be a number" }).finite().min(1, "Rate must be at least ₹1").max(100000),
+    quantity_kg: z.number({ error: "Quantity must be a number" }).finite().min(0.001, "Quantity must be more than zero").max(100000000),
+    rate_per_kg: z.number({ error: "Rate must be a number" }).finite().min(1, "Rate must be at least ₹1").max(100000),
     booked_on: day.optional(), note: text(3, 300, "Note").optional() }).strict(),
   cancel_booking: z.object({ id: uuid, reason: text(5, 300, "Reason") }).strict(),
   set_terms: z.object({ order_id: uuid, basis: z.enum(["fixed", "price_linked"]), note: text(5, 300, "Note") }).strict(),
@@ -49,7 +49,7 @@ export const exposureCommands = {
 };
 
 export const ORDER_BOOK_ROLES = ["owner", "admin", "sales_manager", "accounts", "factory_manager"] as const;
-const percent = (label: string) => z.number({ invalid_type_error: `${label} must be a number` }).finite().min(0).max(100);
+const percent = (label: string) => z.number({ error: `${label} must be a number` }).finite().min(0).max(100);
 export const orderBookCommands = {
   overview: none,
   save_settings: z.object({ probability_unsent_percent: percent("Probability for unsent quotes").optional(), probability_sent_percent: percent("Probability for sent quotes").optional(),
@@ -90,7 +90,7 @@ export const DIE_DECIDERS = ["owner", "admin", "production_manager", "quality"] 
 
 export const PROMISE_ROLES = ["owner", "admin", "sales_manager", "sales", "factory_manager", "production_manager"] as const;
 export const promiseCommands = {
-  estimate: z.object({ profile_id: uuid, quantity_kg: z.number({ invalid_type_error: "Quantity must be a number" }).finite().min(1, "Enter the quantity in kg").max(10000000), finishing_type: text(2, 40, "Finish").optional() }).strict(),
+  estimate: z.object({ profile_id: uuid, quantity_kg: z.number({ error: "Quantity must be a number" }).finite().min(1, "Enter the quantity in kg").max(10000000), finishing_type: text(2, 40, "Finish").optional() }).strict(),
   reflow: none,
   reflow_preview: z.object({ breakdown_id: uuid }).strict(),
   reflow_apply: z.object({ breakdown_id: uuid, fingerprint: z.string().regex(/^[0-9a-f]{32}$/), reason: text(5, 300, "Reason") }).strict()

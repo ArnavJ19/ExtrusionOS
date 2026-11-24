@@ -33,6 +33,7 @@ test("internal quote and sensitive module routes fail closed by role", () => {
   assert.equal(hasRouteAccess("/documents", "accounts"), false);
   assert.equal(hasRouteAccess("/quality/inspection-1", "dispatch"), false);
   assert.equal(hasRouteAccess("/settings/enterprise", "admin"), true);
-  assert.equal(hasRouteAccess("/settings/access", "admin"), false);
+  assert.equal(hasRouteAccess("/settings/access", "admin"), true);
+  assert.equal(hasRouteAccess("/settings/access", "dealer_admin"), false);
   assert.equal(hasRouteAccess("/portal/orders", "sales"), false);
 });

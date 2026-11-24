@@ -7,12 +7,13 @@ import { useState } from "react";
 import { fmtDay } from "@/lib/order-to-cash/commands";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { Empty, Failure, Loading, Message, Pager, Section, apWrite, secondaryClass, useApRead } from "../order-to-cash/ui";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 type Week = { week_start: string; available_kg: number; booked_kg: number; free_kg: number; working_days: number; load_percent: number | null };
 export type CapacityView = { press_group: { basis: "profile" | "history" | "all"; machines: { id: string; name: string }[] }; configured: boolean; weeks: Week[]; unscheduled_kg: number;
   quantity_kg: number | null; earliest_week: string | null; finishing: string; finishing_lead_days: number | null; ready_by: string | null; beyond_horizon: boolean; note: string; profile_code?: string | null; profile_id?: string | null };
 type Note = { tone: "ok" | "error"; text: string } | null;
-const kg = (v: number | null | undefined) => v === null || v === undefined ? "—" : `${Math.round(Number(v)).toLocaleString("en-IN")} kg`;
+const kg = (v: number | null | undefined) => v === null || v === undefined ? "—" : `${roundHalfUp(Number(v)).toLocaleString("en-IN")} kg`;
 const BASIS: Record<string, string> = { profile: "presses named on the profile", history: "presses that ran this profile in the last year", all: "all active extrusion presses" };
 
 export function CapacityWeeks({ view }: { view: CapacityView }) {
@@ -57,7 +58,7 @@ export function QuoteCapacityPanel({ quoteId, canRecord }: { quoteId: string; ca
 export function ProfileCapacityHint({ profileId, quantityKg, finishingType }: { profileId: string | null; quantityKg: number | null; finishingType: string | null }) {
   // Debounced so typing a quantity does not query the press load on every keystroke.
   const kgNow = useDebounce(quantityKg, 600);
-  const payload = { ...(profileId ? { profile_id: profileId } : {}), ...(kgNow && kgNow > 0 ? { quantity_kg: Math.min(10000000, Math.round(kgNow * 1000) / 1000) } : {}), ...(finishingType && /^[a-z_]{2,40}$/.test(finishingType) ? { finishing_type: finishingType } : {}) };
+  const payload = { ...(profileId ? { profile_id: profileId } : {}), ...(kgNow && kgNow > 0 ? { quantity_kg: Math.min(10000000, roundHalfUp(kgNow, 3)) } : {}), ...(finishingType && /^[a-z_]{2,40}$/.test(finishingType) ? { finishing_type: finishingType } : {}) };
   const data = useApRead<CapacityView>("ap_capacity", "profile", payload, []);
   if (!profileId) return null;
   return <details className="rounded-xl border border-neutral-200 bg-white p-3 text-sm" open>

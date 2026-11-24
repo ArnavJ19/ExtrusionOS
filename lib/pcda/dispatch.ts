@@ -1,4 +1,6 @@
 import { buildProductionJobPcdaFields } from "./production.ts";
+import { measureDispatchBundle, summarizeDispatchBundles } from "../calculations/dispatch-measurements.ts";
+import { roundQuantity, roundWeight } from "../calculations/pcda/rounding.ts";
 
 export type DispatchSourceAllocation = {
   line: Record<string, any>;
@@ -169,7 +171,7 @@ export function buildPackingListItems(
       dispatch_id: dispatchId,
       profile_id: line.profile_id,
       source_record_id: line.order_id,
-      source_line_id: line.id,
+      source_line_id: line.production_job_id ?? line.id,
       order_item_id: line.order_item_id ?? null,
       quote_item_id: line.quote_item_id ?? null,
       finishing_type: line.finishing_type ?? null,
@@ -210,30 +212,17 @@ export function buildVerifiedPackingListItems(
     const line = sourceById.get(bundle.source_line_id);
     if (!line) throw new Error(`Bundle ${bundleNumber} does not select an available source for this order.`);
 
-    const grossWeightKg = Number(Number(bundle.gross_weight_kg).toFixed(3));
-    const tareWeightKg = Number(Number(bundle.tare_weight_kg).toFixed(3));
-    const numberOfPieces = Number(bundle.number_of_pieces);
-    const netLengthM = Number(Number(bundle.net_length_m).toFixed(3));
-    if (!Number.isFinite(grossWeightKg) || !Number.isFinite(tareWeightKg) || grossWeightKg <= tareWeightKg || tareWeightKg < 0) {
-      throw new Error(`Bundle ${bundleNumber} gross weight must be greater than its non-negative tare weight.`);
-    }
-    if (!Number.isInteger(numberOfPieces) || numberOfPieces <= 0) {
-      throw new Error(`Bundle ${bundleNumber} needs its actual positive piece count.`);
-    }
-    if (!Number.isFinite(netLengthM) || netLengthM <= 0) {
-      throw new Error(`Bundle ${bundleNumber} needs its actual positive length in metres.`);
-    }
-
-    const netWeightKg = Number((grossWeightKg - tareWeightKg).toFixed(3));
+    const measured = measureDispatchBundle(bundle);
+    const { number_of_pieces: numberOfPieces, net_length_m: netLengthM, net_weight_kg: netWeightKg } = measured;
     const sourcePiecesRemaining = Number(line.available_pieces ?? sourcePieceCount(line));
     const sourceLengthRemaining = Number(line.available_length_m ?? line.actual_meters ?? line.fulfilled_length_m ?? line.reserved_length_m ?? 0);
     if (!Number.isInteger(sourcePiecesRemaining) || sourcePiecesRemaining <= 0 || !Number.isFinite(sourceLengthRemaining) || sourceLengthRemaining <= 0) {
       throw new Error(`Source ${line.job_number ?? line.id} lacks exact remaining pieces and metres. Repair its stock provenance before dispatch.`);
     }
     const sourceId = String(line.id);
-    usedWeightBySource.set(sourceId, Number(((usedWeightBySource.get(sourceId) ?? 0) + netWeightKg).toFixed(3)));
+    usedWeightBySource.set(sourceId, roundWeight((usedWeightBySource.get(sourceId) ?? 0) + netWeightKg));
     usedPiecesBySource.set(sourceId, (usedPiecesBySource.get(sourceId) ?? 0) + numberOfPieces);
-    usedLengthBySource.set(sourceId, Number(((usedLengthBySource.get(sourceId) ?? 0) + netLengthM).toFixed(3)));
+    usedLengthBySource.set(sourceId, roundQuantity((usedLengthBySource.get(sourceId) ?? 0) + netLengthM));
 
     const sourceKind = line.source_kind === "dealer_stock"
       ? "dealer stock fulfillment"
@@ -245,7 +234,7 @@ export function buildVerifiedPackingListItems(
       company_id: companyId,
       profile_id: line.profile_id,
       source_record_id: line.order_id,
-      source_line_id: line.id,
+      source_line_id: line.production_job_id ?? line.id,
       order_item_id: line.order_item_id ?? null,
       quote_item_id: line.quote_item_id ?? null,
       finishing_type: line.finishing_type ?? null,
@@ -256,8 +245,8 @@ export function buildVerifiedPackingListItems(
       bundle_number: bundleNumber,
       number_of_pieces: numberOfPieces,
       net_length_m: netLengthM,
-      gross_weight_kg: grossWeightKg,
-      tare_weight_kg: tareWeightKg,
+      gross_weight_kg: measured.gross_weight_kg,
+      tare_weight_kg: measured.tare_weight_kg,
       net_weight_kg: netWeightKg,
       notes: `Operator verified from ${sourceKind} ${line.job_number ?? line.id}`
     };
@@ -266,7 +255,8 @@ export function buildVerifiedPackingListItems(
   for (const [sourceId, usedWeight] of usedWeightBySource) {
     const line = sourceById.get(sourceId)!;
     const availableWeight = sourceWeight(line);
-    if (usedWeight > availableWeight + 0.01) {
+    const exactLine = line.exact_production_line || Boolean(line.production_job_id);
+    if (usedWeight > availableWeight + (exactLine ? 0 : 0.01)) {
       throw new Error(`Selected bundles use ${usedWeight.toFixed(3)} kg from ${line.job_number ?? sourceId}, but only ${availableWeight.toFixed(3)} kg is available.`);
     }
     const availablePieces = Number(line.available_pieces ?? sourcePieceCount(line));
@@ -279,15 +269,16 @@ export function buildVerifiedPackingListItems(
     }
     const availableLengthM = Number(line.available_length_m ?? line.actual_meters ?? line.fulfilled_length_m ?? line.reserved_length_m ?? 0);
     const usedLengthM = usedLengthBySource.get(sourceId) ?? 0;
-    if (usedLengthM > availableLengthM + 0.001) {
+    if (usedLengthM > availableLengthM + (exactLine ? 0 : 0.001)) {
       throw new Error(`Selected bundles use ${usedLengthM.toFixed(3)} m from ${line.job_number ?? sourceId}, but only ${availableLengthM.toFixed(3)} m is available.`);
     }
   }
 
+  const totals = summarizeDispatchBundles(items);
   return {
     items,
-    totalNetWeightKg: Number(items.reduce((sum, item) => sum + item.net_weight_kg, 0).toFixed(3)),
-    totalTareWeightKg: Number(items.reduce((sum, item) => sum + item.tare_weight_kg, 0).toFixed(3)),
-    totalGrossWeightKg: Number(items.reduce((sum, item) => sum + item.gross_weight_kg, 0).toFixed(3))
+    totalNetWeightKg: totals.net,
+    totalTareWeightKg: totals.tare,
+    totalGrossWeightKg: totals.gross
   };
 }

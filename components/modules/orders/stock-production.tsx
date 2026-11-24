@@ -3,6 +3,8 @@ import {useEffect,useRef,useState} from "react";
 import {Button} from "@/components/ui/button";
 import {stockProductionAction} from "@/lib/actions/stock-production";
 import type {StockProductionResult} from "@/lib/workflow/stock-production";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 type Plan=Extract<StockProductionResult,{kind:"plan"}>;
 export function StockProduction({orderId}:{orderId:string}){
   const [lines,setLines]=useState<{id:string;label:string}[]>([]),[line,setLine]=useState(""),[linePage,setLinePage]=useState(1),[page,setPage]=useState(1);
@@ -23,7 +25,7 @@ export function StockProduction({orderId}:{orderId:string}){
       <p className="text-sm text-slate-600">Proposals do not reduce demand. Confirmed whole-piece allocations use the order weight basis; the physical stock weight is retained separately.</p>
       {plan.stock.map(batch=><article key={batch.id} className="min-w-0 space-y-2 rounded-xl border p-4"><h2 className="break-words font-bold">{batch.bundle_number||batch.id} / {batch.location||"Location not captured"}</h2><p>{batch.available.pieces} pcs / {batch.available.weight_kg} kg / {batch.available.length_m} m unreserved</p>
         {batch.reason?<p className="text-sm text-amber-800">{batch.reason}</p>:<><label className="block">Pieces to allocate<input aria-label={`Pieces from ${batch.bundle_number||batch.id}`} className="form-input mt-1" inputMode="numeric" value={pieces[batch.id]??""} disabled={pending||uncertain} onChange={e=>setPieces(v=>({...v,[batch.id]:e.target.value}))}/></label>
-          <p className="text-sm">Proposed coverage: {((Number(pieces[batch.id])||0)*plan.demand_kg_per_piece).toFixed(3)} kg on the order basis. Current quantities are checked again on confirmation.</p><Button type="button" disabled={pending||!pieces[batch.id]?.trim()} onClick={()=>allocate(batch)}>Confirm stock allocation</Button></>}
+          <p className="text-sm">Proposed coverage: {formatFixedDecimal(((Number(pieces[batch.id])||0)*plan.demand_kg_per_piece), 3)} kg on the order basis. Current quantities are checked again on confirmation.</p><Button type="button" disabled={pending||!pieces[batch.id]?.trim()} onClick={()=>allocate(batch)}>Confirm stock allocation</Button></>}
       </article>)}<div className="flex gap-3"><Button type="button" variant="ghost" disabled={page===1||pending||uncertain} onClick={()=>setPage(v=>v-1)}>Previous stock</Button><span>Page {page}</span><Button type="button" variant="ghost" disabled={plan.stock.length<10||pending||uncertain} onClick={()=>setPage(v=>v+1)}>Next stock</Button></div></>:line&&!message?<p role="status">Loading current requirements...</p>:null}
     {message?<p role="status" className="break-words text-sm">{message}</p>:null}<Button type="button" variant="secondary" disabled={!line||pending||uncertain} onClick={()=>setRetry(v=>v+1)}>Recheck requirements</Button>
   </section>;

@@ -13,6 +13,8 @@ import { getErrorMessage } from "@/lib/utils/errors";
 import { dispatchSchema } from "@/lib/validations/schemas";
 import { indexDispatchReadiness } from "@/lib/dispatches/readiness-index";
 import { duplicateGate, duplicateMessage, type DuplicateConfirmation, type DuplicateMatch } from "@/lib/order-to-cash/duplicates";
+import { roundQuantity, roundWeight } from "@/lib/calculations/pcda/rounding";
+import { measureDispatchBundle, summarizeDispatchBundles } from "@/lib/calculations/dispatch-measurements";
 
 const deliveryStatusSchema = dispatchSchema.shape.delivery_status;
 
@@ -77,23 +79,46 @@ async function loadDispatchSourceLines(
   const millJobs = jobs.filter((job: any) => String(job.finishing_type ?? "mill_finish") === "mill_finish");
   const jobIds = millJobs.map((job: any) => job.id);
   const finishedJobs = jobs.filter((job: any) => String(job.finishing_type ?? "mill_finish") !== "mill_finish");
+  type JobLine = {
+    allocation_id: string; production_job_id: string; order_item_id: string; actual_quantity_kg: number | null;
+    actual_pieces: number | null; actual_meters: number | null;
+    order_items?: { section_number?: string | null; item_description?: string | null } | null;
+  };
+  const allocationResult = jobIds.length ? await supabase.from("production_job_lines")
+    .select("allocation_id, production_job_id, order_item_id, actual_quantity_kg, actual_pieces, actual_meters, order_items(section_number, item_description)", { count: "exact" })
+    .eq("company_id", companyId).in("production_job_id", jobIds) : { data: [], count: 0, error: null };
+  if (allocationResult.error) throw allocationResult.error;
+  const allocations: JobLine[] = allocationResult.data ?? [];
+  if (allocations.length !== allocationResult.count) throw new Error("Production line output is incomplete. Refresh before preparing dispatch.");
+  const linesByJob = new Map<string, JobLine[]>();
+  for (const line of allocations) {
+    const lines = linesByJob.get(line.production_job_id) ?? [];
+    lines.push(line);
+    linesByJob.set(line.production_job_id, lines);
+  }
+  const sharedSources = new Map([...linesByJob].filter(([, lines]) => lines.length > 1)
+    .map(([id, lines]) => [id, new Map(lines.map(line => [line.order_item_id, line.allocation_id]))]));
 
-  const [qualityResult, packagingResult, packingTotals, consumptionTotals, finishingReadiness] = await Promise.all([
-    jobIds.length
-      ? supabase.from("quality_inspections").select("production_job_id, finishing_job_id, quantity_checked_kg, status").eq("company_id", companyId).in("production_job_id", jobIds)
+  const singleJobIds = jobIds.filter((id: string) => !sharedSources.has(id));
+  const [qualityResult, packagingResult, packingTotals, consumptionTotals, finishingReadiness, sharedRelease] = await Promise.all([
+    singleJobIds.length
+      ? supabase.from("quality_inspections").select("production_job_id, finishing_job_id, quantity_checked_kg, status, profile_id").eq("company_id", companyId).in("production_job_id", singleJobIds)
       : Promise.resolve({ data: [], error: null }),
-    jobIds.length
-      ? supabase.from("packaging_jobs").select("id, production_job_id, status, profile_weight_kg").eq("company_id", companyId).eq("order_id", orderId).in("production_job_id", jobIds)
+    singleJobIds.length
+      ? supabase.from("packaging_jobs").select("id, production_job_id, status, profile_weight_kg").eq("company_id", companyId).eq("order_id", orderId).in("production_job_id", singleJobIds)
       : Promise.resolve({ data: [], error: null }),
     jobs.length || (fulfillmentResult.data ?? []).length
-      ? loadDispatchPackingTotals(supabase, companyId, orderId, editingId)
+      ? loadDispatchPackingTotals(supabase, companyId, orderId, editingId, sharedSources)
       : Promise.resolve(new Map<string, {weightKg: number; lengthM: number; pieces: number}>()),
     loadReservationConsumptionTotals(supabase, (reservationResult.data ?? []).map((reservation: any) => String(reservation.id))),
-    loadFinishedProductionReadiness(supabase, companyId, orderId, finishedJobs)
+    loadFinishedProductionReadiness(supabase, companyId, orderId, finishedJobs),
+    sharedSources.size ? supabase.rpc("get_shared_dispatch_release", { p_order_id: orderId }) : { data: [], error: null },
   ]);
-  for (const result of [qualityResult, packagingResult]) {
+  for (const result of [qualityResult, packagingResult, sharedRelease]) {
     if (result.error) throw result.error;
   }
+  const sharedReadiness = z.array(z.object({ production_job_id: z.uuid(), released: z.boolean() })).parse(sharedRelease.data);
+  const releasedSharedJobs = new Set(sharedReadiness.filter(row => row.released).map(row => row.production_job_id));
 
   const packagingJobs = packagingResult.data ?? [];
   const packagingIds = packagingJobs.map((job: any) => job.id);
@@ -147,6 +172,25 @@ async function loadDispatchSourceLines(
       return [];
     }
 
+    if (sharedSources.has(job.id)) {
+      if (!releasedSharedJobs.has(job.id)) {
+        blockers.push(`${job.job_number} needs release and completed packaging for the whole shared run before its lines can ship.`);
+        return [];
+      }
+      return (linesByJob.get(job.id) ?? []).flatMap((line, index) => {
+        const used = packingTotals.get(line.allocation_id);
+        const lineWeight = roundWeight(Number(line.actual_quantity_kg ?? 0) - (used?.weightKg ?? 0));
+        const linePieces = Number(line.actual_pieces ?? 0) - (used?.pieces ?? 0);
+        const lineMetres = roundQuantity(Number(line.actual_meters ?? 0) - (used?.lengthM ?? 0));
+        if (lineWeight <= 0 || linePieces <= 0 || lineMetres <= 0) return [];
+        const number = line.order_items?.section_number || index + 1;
+        const label = line.order_items?.item_description;
+        return [{ ...job, id: line.allocation_id, production_job_id: job.id, order_item_id: line.order_item_id,
+          source_kind: "production", job_number: `${job.job_number} / Line ${number}${label ? ` - ${label}` : ""}`,
+          available_weight_kg: lineWeight, available_pieces: linePieces, available_length_m: lineMetres }];
+      });
+    }
+
     const finishType = String(job.finishing_type ?? "mill_finish");
     let releasedWeight: number;
     if (finishType !== "mill_finish") {
@@ -156,14 +200,11 @@ async function loadDispatchSourceLines(
         return [];
       }
     } else {
-      const approvedWeight = qualityRequired
-        ? readiness.approvedByJobKg.get(job.id) ?? 0
-        : actualWeight;
+      const approvedWeight = qualityRequired ? readiness.approvedByJobKg.get(job.id) ?? 0 : actualWeight;
       if (approvedWeight <= 0) {
         blockers.push(`${job.job_number ?? "Production job"} has no QC-released quantity.`);
         return [];
       }
-      // Only completed packaging with issued material releases weight, capped by the kg it packed.
       const packagedWeight = readiness.packagedByJobKg.get(job.id) ?? 0;
       if (packagedWeight <= 0) {
         blockers.push(`${job.job_number ?? "Production job"} is waiting for completed packaging with issued material.`);
@@ -240,7 +281,8 @@ export async function getDispatchSourcesAction(orderId: string, editingId?: stri
           stockBatchLabel: batch?.bundle_number ? `${batch.bundle_number}${batch.location ? ` - ${batch.location}` : ""}` : null,
           availableWeightKg,
           availablePieces,
-          availableLengthM
+          availableLengthM,
+          ...(line.production_job_id ? { exactProductionLine: true } : {})
         };
       })
     };
@@ -258,16 +300,12 @@ export async function saveDispatchAction(input: SaveDispatchInput): Promise<Disp
     if (!input.bundles?.length) {
       return { success: false, error: "Scan or enter every physical bundle before recording the dispatch." };
     }
-    const measured = input.bundles.reduce((totals, bundle) => {
-      const gross = Number(bundle.gross_weight_kg ?? 0);
-      const tare = Number(bundle.tare_weight_kg ?? 0);
-      return { net: totals.net + gross - tare, tare: totals.tare + tare };
-    }, { net: 0, tare: 0 });
+    const measured = summarizeDispatchBundles(input.bundles);
     const parsed = dispatchSchema.safeParse({
       ...input,
       number_of_bundles: input.bundles.length,
-      total_weight_kg: Number(measured.net.toFixed(3)),
-      bundle_tare_weights_kg: input.bundles.map((bundle) => bundle.tare_weight_kg).join("\n")
+      total_weight_kg: measured.net,
+      bundle_tare_weights_kg: input.bundles.map((bundle) => measureDispatchBundle(bundle).tare_weight_kg).join("\n")
     });
     if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Please check dispatch details." };
 
@@ -282,10 +320,9 @@ export async function saveDispatchAction(input: SaveDispatchInput): Promise<Disp
     if (editingId && !currentDispatchResult.data) return { success: false, error: "Dispatch not found for this company." };
 
     const currentDispatch = currentDispatchResult.data;
-    const totalTareWeightKg = Number(measured.tare.toFixed(3));
     const payload = {
       ...parsed.data,
-      total_tare_weight_kg: totalTareWeightKg,
+      total_tare_weight_kg: measured.tare,
       transporter_name: parsed.data.transporter_name || null,
       vehicle_number: parsed.data.vehicle_number || null,
       driver_name: parsed.data.driver_name || null,
@@ -349,6 +386,9 @@ export async function updateDeliveryStatusAction(
     if (!parsedDispatchId.success) return { success: false, error: "Invalid dispatch." };
     const parsedStatus = deliveryStatusSchema.safeParse(status);
     if (!parsedStatus.success) return { success: false, error: "Invalid delivery status." };
+    if ((parsedStatus.data === "damaged" || parsedStatus.data === "returned") && !remarks?.trim()) {
+      return { success: false, error: "Enter the transport event reason before recording damage or return." };
+    }
     const proofPath = proofOfDeliveryUrl?.trim() || "";
     const expectedProofPrefix = `${context.companyId}/dispatches/${parsedDispatchId.data}/proof-of-delivery/`;
     if (proofPath && !proofPath.startsWith(expectedProofPrefix)) {

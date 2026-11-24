@@ -18,6 +18,8 @@ import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatWeight } from "@/lib/utils/format";
+import { DispatchPackingPanel } from "@/components/modules/dispatches/dispatch-packing-panel";
+import { manifestPage } from "@/lib/dispatches/manifest";
 import { getReservationLedgerOptions, loadDispatchReservationLedgerPage, type DispatchReservationLedgerPage } from "@/lib/inventory/reservation-ledger";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -26,6 +28,10 @@ import { RelatedWorkPanel } from "@/components/modules/home-work/related-work-pa
 import { CopySummaryButton } from "@/components/modules/dispatch-autopilot/share";
 import { FreightPanel } from "@/components/modules/dispatch-autopilot/freight";
 import { FREIGHT_ROLES, canInternalSummary, canSummarise } from "@/lib/dispatch-autopilot/commands";
+import { DocumentWeighingPanel } from "@/components/modules/dispatches/document-weighing-panel";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+import { Suspense } from "react";
+
 
 export default async function DispatchDetailPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -46,8 +52,11 @@ export default async function DispatchDetailPage({ params, searchParams }: {
     {!context.dealerId ? <WorkRequirementsPanel companyId={context.companyId} role={context.role} stage="dispatch" source={{ type: "dispatch", id }} /> : null}
     {!context.dealerId && canFollow(context.role, "dispatch") ? <RecordFollow entityType="dispatch" entityId={id} /> : null}
     <div id="delivery-history"><DispatchDeliveryPanel dispatchId={id} canUpdate={canUpdate} /></div>
-    <DispatchPackingPanel dispatchId={id} />
+    <Suspense fallback={<p role="status">Loading the bundle manifest...</p>}>
+      <DispatchPackingPanel dispatchId={id} page={manifestPage(query.manifestPage)} selectedBundle={query.bundle} reservationPage={reservationPage} />
+    </Suspense>
     {!context.dealerId && (WEIGHT_POLICY_DISPATCH_ROLES as readonly string[]).includes(context.role) ? <DispatchWeightsPanel dispatchId={id} /> : null}
+    <DocumentWeighingPanel kind="dispatch" id={id} />
     <DispatchReservationPanel dispatchId={id} page={reservationPage} />
     <DispatchControlsPanel dispatchId={id} />
     <DispatchCreditNotePanel dispatchId={id} />
@@ -102,7 +111,7 @@ async function DispatchDeliveryPanel({ dispatchId, canUpdate }: { dispatchId: st
   const [dispatchResult, historyResult] = await Promise.all([
     supabase
       .from("dispatches")
-      .select("id, dispatch_number, delivery_status, proof_of_delivery_url, remarks, last_status_changed_at, delivered_at")
+      .select("id, dispatch_number, delivery_status, proof_of_delivery_url, remarks, last_status_changed_at, delivered_at, total_weight_kg, number_of_bundles")
       .eq("company_id", context.companyId)
       .eq("id", dispatchId)
       .maybeSingle(),
@@ -121,36 +130,7 @@ async function DispatchDeliveryPanel({ dispatchId, canUpdate }: { dispatchId: st
       dispatch={dispatchResult.data as any}
       history={(historyResult.data ?? []) as any}
       canUpdate={canUpdate}
-      companyId={context.companyId}
-      userId={context.userId}
     />
-  );
-}
-
-async function DispatchPackingPanel({ dispatchId }: { dispatchId: string }) {
-  const context = await getSessionContext();
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("packing_list_items")
-    .select("id, bundle_number, number_of_pieces, gross_weight_kg, tare_weight_kg, net_weight_kg, source_kind, reservation_id, profile_stock_batch_id, aluminium_profiles(profile_code, profile_name), stock_batch:profile_stock_batches(bundle_number, location)")
-    .eq("company_id", context.companyId)
-    .eq("dispatch_id", dispatchId)
-    .order("bundle_number", { ascending: true });
-  if (error || !data?.length) return null;
-
-  const grossWeight = data.reduce((sum: number, row: any) => sum + Number(row.gross_weight_kg ?? 0), 0);
-  const tareWeight = data.reduce((sum: number, row: any) => sum + Number(row.tare_weight_kg ?? 0), 0);
-  const netWeight = data.reduce((sum: number, row: any) => sum + Number(row.net_weight_kg ?? 0), 0);
-  return (
-    <Card className="border-slate-200 shadow-sm">
-      <CardHeader><h2 className="section-title">Physical Bundle Manifest</h2></CardHeader>
-      <CardContent className="space-y-4">
-        <p className="text-sm font-medium text-slate-500">{data.length} traceable bundles: {formatWeight(grossWeight)} gross, {formatWeight(tareWeight)} tare, and {formatWeight(netWeight)} net aluminium.</p>
-        <div className="overflow-x-auto rounded-2xl border border-slate-200">
-          <table className="industrial-table min-w-[980px]"><thead><tr><th>Bundle</th><th>Profile</th><th>Source</th><th>Stock Batch</th><th className="text-right">Pieces</th><th className="text-right">Gross</th><th className="text-right">Tare</th><th className="text-right">Net</th></tr></thead><tbody>{data.map((row: any) => <tr key={row.id}><td className="font-black text-slate-950">{row.bundle_number}</td><td>{row.aluminium_profiles?.profile_code ?? "Profile"}<p className="text-xs font-semibold text-slate-500">{row.aluminium_profiles?.profile_name ?? ""}</p></td><td><Badge value={row.source_kind ?? "legacy"} />{row.reservation_id ? <p className="mt-1 text-xs font-semibold text-slate-500">Reservation linked</p> : null}</td><td>{row.stock_batch?.bundle_number ?? "-"}<p className="text-xs font-semibold text-slate-500">{row.stock_batch?.location ?? ""}</p></td><td className="text-right font-semibold tabular-nums">{Number(row.number_of_pieces ?? 0).toLocaleString("en-IN")}</td><td className="text-right font-semibold tabular-nums">{formatWeight(row.gross_weight_kg)}</td><td className="text-right font-semibold tabular-nums">{formatWeight(row.tare_weight_kg)}</td><td className="text-right font-black tabular-nums text-slate-950">{formatWeight(row.net_weight_kg)}</td></tr>)}</tbody></table>
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -215,7 +195,7 @@ async function DispatchReservationPanel({ dispatchId, page }: { dispatchId: stri
 function DispatchReservationQuantity({ weight, length, pieces }: { weight: number; length: number | null; pieces: number | null }) {
   return <div className="whitespace-nowrap tabular-nums"><p className="font-semibold">{formatWeight(weight)}</p>
     <p className="mt-1 text-xs text-slate-500">{pieces === null ? "Pieces not captured" : `${pieces.toLocaleString("en-IN")} pieces`}</p>
-    <p className="text-xs text-slate-500">{length === null ? "Metres not captured" : `${length.toFixed(3)} m`}</p></div>;
+    <p className="text-xs text-slate-500">{length === null ? "Metres not captured" : `${formatFixedDecimal(length, 3)} m`}</p></div>;
 }
 
 function DispatchReservationMetric({ label, value, detail }: { label: string; value: string; detail: string }) {

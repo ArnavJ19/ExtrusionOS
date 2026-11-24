@@ -1,0 +1,11 @@
+{
+  "command": [
+    "powershell",
+    "-NoProfile",
+    "-Command",
+    "npm.cmd run test:postgres"
+  ],
+  "status": 0,
+  "signal": null,
+  "duration_ms": 301944
+}

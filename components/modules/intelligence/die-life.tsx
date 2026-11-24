@@ -8,7 +8,7 @@ import { fmtDay, inr } from "@/lib/order-to-cash/commands";
 import { DIE_DEFECTS } from "@/lib/intelligence/commands";
 import { kgText, pct } from "@/lib/intelligence/format";
 import { correctionPhotoUrlAction } from "@/lib/actions/intelligence";
-import { uploadTenantFile } from "@/lib/utils/files";
+import { uploadCompanyFile } from "@/lib/utils/files";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, buttonClass, fsWrite, inputClass, secondaryClass, useFsRead, type Note } from "./shared";
 
 export type DieLoopRights = { companyId: string; canReport: boolean; canCorrect: boolean; canDecide: boolean };
@@ -115,7 +115,7 @@ function PhotoLink({ stepId }: { stepId: string }) {
 }
 
 async function uploadPhoto(companyId: string, dieId: string, file: File | null) {
-  return file ? uploadTenantFile("documents", companyId, `die-corrections/${dieId}`, file) : undefined;
+  return file ? uploadCompanyFile("documents", companyId, `die-corrections/${dieId}`, file) : undefined;
 }
 
 function ReportDefect({ dieId, companyId, setMessage, done }: { dieId: string; companyId: string; setMessage: (m: Note) => void; done: (t: string) => void }) {

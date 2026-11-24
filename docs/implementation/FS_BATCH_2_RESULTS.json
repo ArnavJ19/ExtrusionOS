@@ -1,0 +1,442 @@
+{
+  "batch_number": 2,
+  "report": "docs/implementation/FS_BATCH_2_REPORT.md",
+  "items": {
+    "FS-06": {
+      "status": "PARTIAL",
+      "implementation_evidence": [
+        "Owner-scoped invitation revoke/resend rotates the server-only token, validates origin, expires old credentials, audits the reason and reports provider delivery failure separately.",
+        "Quarterly access review stores an immutable complete roster/invitation snapshot and hash; serialized roster changes invalidate stale signatures. The real owner review page pages staff and invitations ten at a time.",
+        "Canonical access administration replaces the enterprise direct staff editor; unsupported custom-role creation returns an explicit conflict."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117094000_fs_access_review_and_invitations.sql",
+        "lib/actions/fs-access-lifecycle.ts",
+        "components/modules/settings/access-lifecycle.tsx",
+        "app/(dashboard)/settings/access/page.tsx",
+        "app/(dashboard)/settings/access/review/page.tsx",
+        "components/modules/access-control-client.tsx",
+        "app/api/access/roles/route.ts",
+        "components/modules/enterprise-foundation-client.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch2-actions.test.mjs",
+        "tests/fs-batch2-sql.test.mjs",
+        "tests/fs-batch2-browser.test.mjs"
+      ],
+      "blockers": [
+        "Provider-wide session revocation, MFA reset and complete hosted lifecycle acceptance remain unfinished. Email failure behavior is tested with a mock; no live invitation was sent."
+      ],
+      "acceptance_status": "LOCAL_LIFECYCLE_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-08": {
+      "status": "PARTIAL",
+      "implementation_evidence": [
+        "Append-only stock_movements captures the existing central inventory movement atomically, retaining company, unit, source, actor and location dimensions.",
+        "Opening balance is explicitly an unsigned observed projection. Drift aborts the source transaction and appears in the paginated reconciliation screen; physical stock is never invented."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117095000_fs_stock_ledger_capture.sql",
+        "app/(dashboard)/inventory/reconciliation/ledger/page.tsx",
+        "app/(dashboard)/inventory/reconciliation/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch2-sql.test.mjs",
+        "scripts/verify-fs-batch2-postgres.mjs"
+      ],
+      "blockers": [
+        "The ledger covers central inventory, not every material model. All-material writer retirement, signed physical openings and a complete nightly reconciliation remain. FS-119 is not counted separately."
+      ],
+      "acceptance_status": "LOCAL_CENTRAL_INVENTORY_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-42": {
+      "status": "IMPLEMENTED",
+      "implementation_evidence": [
+        "Every cascading foreign key to quotes, orders, production jobs, foundry batches, dispatches, invoices or payments is replaced with RESTRICT; protected business parents also refuse hard deletion.",
+        "Payments retain their economic facts. The canonical idempotent reversal appends an immutable payment_reversals fact; application roles cannot update/delete receipts or ledgers.",
+        "Cutover reversal now cancels opening orders/invoices, retains order lines and archives the original section/import evidence instead of deleting business history. Reposting excludes canceled opening orders.",
+        "Actual-role mutation refusals, privileged delete refusal, canonical receipt reversal, opening-order reversal/reload and receivable reversal/reload pass. Existing audit immutability from FS-90 is retained."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117090000_fs_history_integrity.sql",
+        "tests/autopilot-batch1-sql.test.mjs",
+        "tests/nov-batch10-sql-b.test.mjs",
+        "scripts/lib/nov-batch10-fixture.mjs",
+        "tests/fs-batch2-sql.test.mjs",
+        "sql/fs-schema-contracts.sql"
+      ],
+      "tests": [
+        "tests/fs-batch2-sql.test.mjs",
+        "tests/autopilot-batch1-sql.test.mjs",
+        "tests/nov-batch10-sql-b.test.mjs",
+        "scripts/verify-fs-batch2-postgres.mjs"
+      ],
+      "blockers": [],
+      "acceptance_status": "IMPLEMENTED_AND_VERIFIED_LOCALLY_HOSTED_APPLY_AND_UAT_NOT_PERFORMED"
+    },
+    "FS-43": {
+      "status": "PARTIAL",
+      "implementation_evidence": [
+        "A declarative matrix drives real authenticated PostgreSQL role execution: 15 roles plus inactive and foreign identities, 1,054 denied DML cells, 68 RPC checks and 68 seeded row-visibility checks.",
+        "The existing native PostgreSQL CI runner invokes the new harness. Anonymous access, idempotent two-backend die submission and serialized laboratory/allocation behavior are exercised."
+      ],
+      "modified_files": [
+        "tests/fixtures/fs-permission-matrix.json",
+        "scripts/lib/fs-permission-matrix.mjs",
+        "scripts/verify-fs-batch2-postgres.mjs",
+        "scripts/replay-postgres-migrations.mjs",
+        "tests/fs-batch2-sql.test.mjs",
+        "sql/fs-schema-contracts.sql"
+      ],
+      "tests": [
+        "npm run test:postgres",
+        "tests/fs-batch2-sql.test.mjs"
+      ],
+      "blockers": [
+        "Coverage is staged across 21 sensitive tables and four read RPCs. It is not every table/RPC/bucket. Hosted sign-in/JWT and executable Storage bucket coverage remain unavailable or incomplete."
+      ],
+      "acceptance_status": "REAL_ROLE_CRITICAL_MATRIX_VERIFIED_FULL_MATRIX_INCOMPLETE"
+    },
+    "FS-89": {
+      "status": "PARTIAL",
+      "implementation_evidence": [
+        "Die creation uses a validated server action and JWT-derived, audited, idempotent database command. Identity spoofing, invalid classifications and cross-company source IDs are refused.",
+        "Module flags use an audited compare-and-set command. Direct die/flag/role/role-permission writes are revoked; the enterprise direct staff editor is replaced by canonical access navigation.",
+        "An ESLint boundary detects direct and aliased client table mutations. An exact legacy baseline inventories 32 remaining calls in 16 client files and does not grant new exceptions."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117092000_fs_privileged_commands.sql",
+        "lib/actions/die-actions.ts",
+        "lib/actions/fs-module-access.ts",
+        "components/modules/dies/die-form-client.tsx",
+        "components/modules/enterprise-foundation-client.tsx",
+        "scripts/eslint/fs-boundaries.mjs",
+        "scripts/eslint/client-write-baseline.json",
+        "scripts/generate-fs-client-write-baseline.mjs",
+        "eslint.config.mjs"
+      ],
+      "tests": [
+        "tests/fs-batch2-actions.test.mjs",
+        "tests/fs-batch2-sql.test.mjs",
+        "tests/fs-arithmetic-boundaries.test.mjs",
+        "scripts/verify-fs-batch2-postgres.mjs"
+      ],
+      "blockers": [
+        "Migrate the 32 grandfathered table-write calls and complete Storage/upload boundary coverage before declaring every browser write retired."
+      ],
+      "acceptance_status": "PRIVILEGED_WRITE_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-109": {
+      "status": "PARTIAL",
+      "implementation_evidence": [
+        "Immutable company-scoped identity links reconcile a legacy lot to one real counted foundry/purchased lot only after exact alloy, temper, geometry, total/available kg and purchased supplier/certificate checks.",
+        "Mapped legacy quantities freeze. Linked incoming/laboratory holds reach physical allocation and issue; laboratory changes and physical allocation serialize on the same lock.",
+        "A paginated reconciliation page and searched lot selector create a real audited link without creating billets or moving metal. Phone/desktop browser tests verify the complete mapping action."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117100000_fs_billet_identity_reconciliation.sql",
+        "lib/actions/fs-source-integrity.ts",
+        "components/modules/inventory/billet-identity-map.tsx",
+        "app/(dashboard)/inventory/billet-reconciliation/page.tsx",
+        "app/(dashboard)/inventory/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch2-sql.test.mjs",
+        "tests/fs-batch2-actions.test.mjs",
+        "tests/fs-batch2-browser.test.mjs",
+        "scripts/verify-fs-batch2-postgres.mjs"
+      ],
+      "blockers": [
+        "Retire or migrate all remaining legacy producers/readers after authoritative lot reconciliation. Incomplete historical geometry/supplier/certificate evidence cannot be inferred; descendant recall remains separate work."
+      ],
+      "acceptance_status": "EXPAND_MAP_AND_HOLD_PROPAGATION_VERIFIED_CONTRACT_PENDING"
+    },
+    "FS-113": {
+      "status": "PARTIAL",
+      "implementation_evidence": [
+        "Company/order/profile/source-line composite keys and a trusted production_job_lines projection preserve the existing single-line job contract and exact split planning.",
+        "The existing commitment guard continues to own remaining-quantity arithmetic. Unchanged historical source links do not block scheduling/notes; new identity or quantity changes require a valid source.",
+        "Job detail shows the actual line evidence; new links/changes audit their prior source and planned kg."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117093000_fs_production_line_keys.sql",
+        "components/modules/production/job-line-evidence.tsx",
+        "app/(dashboard)/production/[id]/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch2-sql.test.mjs",
+        "tests/nov-batch8-sql.test.mjs"
+      ],
+      "blockers": [
+        "Several order lines per job and complete output/stock/packing attribution are not exposed. Reconcile unresolved historical source IDs before full constraint validation."
+      ],
+      "acceptance_status": "SINGLE_SOURCE_KEY_AND_SPLIT_STAGE_VERIFIED_MULTI_LINE_PENDING"
+    },
+    "FS-114": {
+      "status": "IMPLEMENTED",
+      "implementation_evidence": [
+        "Stored generated packed-line/dispatch keys derive from the canonical goods source IDs. Real composite company/dispatch/packed-row and invoice/dispatch foreign keys preserve charge lines and reject mismatches.",
+        "Existing database packing parity, exact-once coverage, one-active-invoice and immutable packing triggers enforce quantity/rate/bundle coverage; these rules are reused rather than duplicated.",
+        "Invoice detail shows packed-source links and explicit historical/error states. A paginated health RPC reports unresolved old links; clean history validates without firing historical invoice updates.",
+        "Canonical creation proves 25 kg x INR 300 = INR 7,500, exact generated keys, overbilling refusal and protected packed history."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117091000_fs_invoice_packed_keys.sql",
+        "app/(dashboard)/invoices/[id]/page.tsx",
+        "tests/nov-batch5-sql.test.mjs",
+        "tests/fs-batch2-sql.test.mjs",
+        "sql/fs-schema-contracts.sql"
+      ],
+      "tests": [
+        "tests/fs-batch2-sql.test.mjs",
+        "tests/nov-batch5-sql.test.mjs",
+        "npm run test:postgres"
+      ],
+      "blockers": [],
+      "acceptance_status": "IMPLEMENTED_AND_VERIFIED_LOCALLY_HOSTED_RECONCILIATION_AND_UAT_NOT_PERFORMED"
+    },
+    "FS-115": {
+      "status": "PARTIAL",
+      "implementation_evidence": [
+        "Current sessions already have real dispatch/receipt keys. A new read model derives current vehicle-load evidence through those keys; manual readings require independent manager approval bound to the exact readings, quantities, calibration and vehicle hash.",
+        "Finalized readings/evidence are immutable and stale approvals cannot finalize changed evidence. Dispatch detail mounts the approval workflow and a purchase-receipt evidence route is available.",
+        "Vehicle-load net includes packaging and is not written over the separately measured packed metal or partial receipt quantities."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117101000_fs_document_weighing_evidence.sql",
+        "lib/actions/fs-source-integrity.ts",
+        "components/modules/dispatches/document-weighing-panel.tsx",
+        "components/modules/dispatches/manual-weighing-approval.tsx",
+        "app/(dashboard)/dispatches/[id]/page.tsx",
+        "app/(dashboard)/inventory/weighing/[kind]/[id]/page.tsx",
+        "tests/nov-batch10-sql-c.test.mjs"
+      ],
+      "tests": [
+        "tests/fs-batch2-sql.test.mjs",
+        "tests/fs-batch2-actions.test.mjs",
+        "tests/fs-batch2-browser.test.mjs",
+        "tests/nov-batch10-sql-c.test.mjs"
+      ],
+      "blockers": [
+        "Complete purchase UI entry links, scrap-sale integration and the approved document-weight basis/manual fallback contract. Physical device and hosted acceptance are not performed."
+      ],
+      "acceptance_status": "LINKED_DISPATCH_AND_MANUAL_APPROVAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-133": {
+      "status": "PARTIAL",
+      "implementation_evidence": [
+        "Shared half-up rounding matches positive/negative PostgreSQL NUMERIC ties; a finite-aware display formatter replaces 180 UI rounding/formatting expressions without rewriting surrounding dirty source.",
+        "Expense and complementary blend arithmetic move into the calculation library. ESLint blocks new Math.round/toFixed in app/components and verifies mutation-boundary detection separately.",
+        "Independent arithmetic verifies 12.5 x 245.2 = 3,065; adding 551.70 tax and 100 freight less 16.70 discount totals 3,700."
+      ],
+      "modified_files": [
+        "app/(dashboard)/analytics/page.tsx",
+        "app/(dashboard)/command-center/page.tsx",
+        "app/(dashboard)/compliance/page.tsx",
+        "app/(dashboard)/crm/page.tsx",
+        "app/(dashboard)/customers/projects/[id]/page.tsx",
+        "app/(dashboard)/dealer-orders/quote-orders/[id]/page.tsx",
+        "app/(dashboard)/dispatches/[id]/page.tsx",
+        "app/(dashboard)/energy/page.tsx",
+        "app/(dashboard)/exports/page.tsx",
+        "app/(dashboard)/inventory/reservations/page.tsx",
+        "app/(dashboard)/inventory/stock-balances/[id]/page.tsx",
+        "app/(dashboard)/orders/[id]/page.tsx",
+        "app/(dashboard)/orders/page.tsx",
+        "app/(dashboard)/profitability/page.tsx",
+        "app/(dashboard)/systems-configurator/projects/[id]/bom/page.tsx",
+        "app/(dashboard)/systems-configurator/projects/[id]/cutting-list/page.tsx",
+        "app/(dashboard)/systems-configurator/projects/[id]/glass-list/page.tsx",
+        "app/(dashboard)/systems-configurator/projects/[id]/optimization/page.tsx",
+        "app/(dashboard)/systems-configurator/projects/[id]/page.tsx",
+        "app/(dashboard)/systems-configurator/projects/[id]/quote/page.tsx",
+        "app/(dashboard)/systems-configurator/reports/page.tsx",
+        "app/(dashboard)/vendors/purchasing/database/page.tsx",
+        "app/api/dealer-inventory/items/route.ts",
+        "components/forms/planning-quantity-entry.tsx",
+        "components/modules/command-center-client.tsx",
+        "components/modules/dashboard-client.tsx",
+        "components/modules/dashboard-primitives.tsx",
+        "components/modules/dashboards/dispatches-dashboard.tsx",
+        "components/modules/dashboards/inventory-dashboard.tsx",
+        "components/modules/dashboards/orders-dashboard.tsx",
+        "components/modules/dashboards/production-dashboard.tsx",
+        "components/modules/dashboards/quotes-dashboard.tsx",
+        "components/modules/dashboards/togglable-bar-chart.tsx",
+        "components/modules/die-intelligence-client.tsx",
+        "components/modules/dispatch-form-client.tsx",
+        "components/modules/dispatches/physical-bundles.tsx",
+        "components/modules/dispatches/vehicle-loads.tsx",
+        "components/modules/financials/financial-workflow-review.tsx",
+        "components/modules/financials/payment-form-client.tsx",
+        "components/modules/foundry/billet-weight-estimate.tsx",
+        "components/modules/maintenance/maintenance-workspace-client.tsx",
+        "components/modules/operations/record-form-client.tsx",
+        "components/modules/order-to-cash/cash.tsx",
+        "components/modules/orders/stock-production.tsx",
+        "components/modules/press/floor-client.tsx",
+        "components/modules/press/press-station.tsx",
+        "components/modules/production-output-workflow.tsx",
+        "components/modules/production/machine-usage.tsx",
+        "components/modules/quotes-client.tsx",
+        "components/modules/systems-configurator/configurator-form.tsx",
+        "components/modules/systems-configurator/system-elevation-preview.tsx",
+        "components/modules/tasks/approval-inbox.tsx",
+        "components/modules/tasks/turnaround.tsx",
+        "components/modules/vendors/purchase-lifecycle.tsx",
+        "components/status-board/status-charts.tsx",
+        "components/ui/number-ticker.tsx",
+        "eslint.config.mjs",
+        "lib/calculations/expense-amounts.ts",
+        "lib/calculations/pcda/rounding.ts",
+        "lib/utils/fixed-decimal.ts",
+        "scripts/migrate-fs-rounding.mjs",
+        "tests/fs-arithmetic-boundaries.test.mjs"
+      ],
+      "tests": [
+        "tests/fs-arithmetic-boundaries.test.mjs",
+        "tests/fs-batch2-sql.test.mjs",
+        "npm run lint",
+        "npm test"
+      ],
+      "blockers": [
+        "A complete review/extraction of remaining inline GST, recovery and KPI arithmetic and consolidation of every monetary formatter remain. Existing expense zero-as-auto sentinel is preserved and needs an explicit amount-basis contract."
+      ],
+      "acceptance_status": "ROUNDING_BOUNDARY_AND_EXPENSE_EXTRACTION_VERIFIED_PARENT_INCOMPLETE"
+    }
+  },
+  "next_batch": [
+    {
+      "id": "FS-89",
+      "why": "Complete the 32 inventoried browser writes and upload boundaries before dependent refactors.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-06",
+      "why": "Finish session/MFA lifecycle semantics against a supported provider contract and dedicated staging.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-109",
+      "why": "Reconcile real lot evidence and retire remaining duplicate billet producers/readers before downstream quality consolidation.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-08",
+      "why": "Extend central capture to every material writer, then reconcile signed physical openings.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-43",
+      "why": "Broaden the actual-role matrix to every table/RPC and execute Storage/JWT coverage.",
+      "prerequisites": [
+        "FS-90"
+      ]
+    },
+    {
+      "id": "FS-113",
+      "why": "Finish historical source reconciliation and many-line output attribution through existing consumers.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-115",
+      "why": "Finish purchase/scrap navigation and approved document-weight semantics without conflating vehicle load and metal.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-116",
+      "why": "Resolve the remaining maintenance parent and important soft references after reconciling newer root work.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-117",
+      "why": "Introduce constrained type/id registry coverage for remaining polymorphic links before connection-health reporting.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-133",
+      "why": "Complete the remaining financial/recovery/KPI arithmetic and formatter inventory using shared contracts.",
+      "prerequisites": []
+    }
+  ],
+  "quality_gates": [
+    {
+      "command": "npm run lint",
+      "status": "PASS",
+      "errors": 0,
+      "preexisting_warnings": 5,
+      "evidence": "docs/evidence/FS_BATCH_2/lint-final.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_2/typecheck-final.log"
+    },
+    {
+      "command": "npm test",
+      "status": "PASS",
+      "tests": 3458,
+      "passed": 3458,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "evidence": "docs/evidence/FS_BATCH_2/full-tests-final.log"
+    },
+    {
+      "command": "npm run build",
+      "status": "PASS",
+      "configuration": "Synthetic local Supabase public URL/key; default Next.js build.",
+      "evidence": "docs/evidence/FS_BATCH_2/build-final.log"
+    },
+    {
+      "command": "npm run test:replay",
+      "status": "PASS",
+      "files_replayed": 314,
+      "baselines": 2,
+      "migrations": 312,
+      "evidence": "docs/evidence/FS_BATCH_2/replay-final.log",
+      "note": "Native final replay also verified the later compatibility edits."
+    },
+    {
+      "command": "npm run test:postgres",
+      "status": "PASS",
+      "postgres_version": "17.12",
+      "files_replayed": 314,
+      "staff_roles": 15,
+      "staff_identities": 17,
+      "direct_mutation_refusals": 1054,
+      "rpc_role_checks": 68,
+      "row_visibility_checks": 68,
+      "concurrent_backends": 2,
+      "laboratory_allocation_serialization": true,
+      "evidence": "docs/evidence/FS_BATCH_2/postgres17-native-final.log"
+    },
+    {
+      "command": "node --no-warnings --experimental-strip-types --test --test-concurrency=2 tests/fs-batch2-browser.test.mjs tests/fs-batch2-actions.test.mjs",
+      "status": "PASS",
+      "tests": 12,
+      "browser_tests": 8,
+      "action_tests": 4,
+      "widths": [
+        375,
+        1280
+      ],
+      "evidence": "docs/evidence/FS_BATCH_2/browser-actions-final.log",
+      "note": "Real React/action/SQL with a synthetic session adapter; email provider is mocked."
+    },
+    {
+      "command": "npm audit --audit-level=high",
+      "status": "PASS",
+      "high": 0,
+      "critical": 0,
+      "moderate": 7,
+      "evidence": "docs/evidence/FS_BATCH_2/dependency-audit.log"
+    },
+    {
+      "command": "npm run test:e2e:staging",
+      "status": "UNAVAILABLE",
+      "evidence": "docs/evidence/FS_BATCH_2/staging-gate.log",
+      "note": "Dedicated staging is disabled/unconfigured; no mutation or test was redirected to production."
+    }
+  ]
+}

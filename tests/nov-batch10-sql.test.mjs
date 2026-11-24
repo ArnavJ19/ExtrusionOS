@@ -23,12 +23,12 @@ const idOf = result => result.result.href.split("/").pop();
 
 test("the TypeScript role and shape mirrors match the database for every role, view and action", async () => {
   const roles = [...SPECIALIST_ROLES, "dealer_admin", "dealer_staff", "unknown"];
-  const actions = specialistMutationSchema._def.schema.options.map(option => option.shape.action.value);
+  const actions = specialistMutationSchema.options.map(option => option.shape.action.value);
   assert.equal(actions.length, 63);
   const spec = (await one("select private.specialist_spec() v")).v;
   assert.deepEqual(Object.keys(spec).sort(), [...actions].sort(), "every action has a database shape");
   for (const action of actions) {
-    const shape = specialistMutationSchema._def.schema.options.find(option => option.shape.action.value === action).shape;
+    const shape = specialistMutationSchema.options.find(option => option.shape.action.value === action).shape;
     const keys = Object.keys(shape).filter(key => key !== "action" && key !== "note");
     assert.deepEqual([...spec[action][0], ...spec[action][1]].sort(), keys.sort(), `${action} keys`);
     assert.equal(spec[action][2], NOTELESS_ACTIONS.includes(action), `${action} noteless`);

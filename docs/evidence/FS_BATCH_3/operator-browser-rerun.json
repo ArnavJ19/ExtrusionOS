@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "--no-warnings",
+    "--experimental-strip-types",
+    "--test",
+    "tests/operator-workflows-browser.test.mjs"
+  ],
+  "status": 0,
+  "signal": null,
+  "duration_ms": 26305
+}

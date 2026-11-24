@@ -46,6 +46,21 @@ function Facts({ details }: { details: Record<string, unknown> }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4"><h2 className="font-bold">{title}</h2>{children}</section>;
 }
+function IncomingBilletReleases({ value }: { value: unknown }) {
+  const rows = list<{ batch_number: string; kg: number; at: string; physical_lot?: string | null; physical_href?: string | null; receipt_lot_label?: string | null; supplier_heat?: string | null; certificate_ref?: string | null }>(value);
+  if (!rows.length) return null;
+  return <Section title="Released billet batches"><ul className="space-y-2 text-sm">{rows.map(row => <li key={row.batch_number}>
+    <p>{row.receipt_lot_label ?? row.batch_number} · {readable(row.kg)} kg · {readable(row.at)}</p>
+    {row.supplier_heat && row.certificate_ref ? <p className="break-words">Supplier heat {row.supplier_heat} · certificate {row.certificate_ref}</p> : null}
+    {row.physical_href && row.physical_lot ? <Link className="font-semibold underline" href={row.physical_href}>Physical lot {row.physical_lot}</Link>
+      : <p>{row.physical_lot ? `Physical lot ${row.physical_lot}` : "Physical lot needs reconciliation."}</p>}
+  </li>)}</ul></Section>;
+}
+
+type IncomingDecision = {
+  id: string; disposition: string; quantity: number; certificate_ref: string | null; evidence: string;
+  by: string; role: string; at: string; reversed: boolean; reverse_note: string | null; billet_releasable?: number | null;
+};
 function ActionDisclosure({ children, open }: { children: ReactElement<{ action: AssuranceAction; role: string; title?: string }>; open?: boolean }) {
   if (!canUseAssuranceAction(children.props.role, children.props.action)) return null;
   return <details open={open} className="rounded-2xl border border-slate-200 bg-white p-4"><summary className="cursor-pointer py-2 text-sm font-bold text-slate-700">{children.props.title ?? ASSURANCE_ACTION_FORMS[children.props.action].title}</summary><div className="mt-3">{children}</div></details>;
@@ -54,6 +69,9 @@ function ActionDisclosure({ children, open }: { children: ReactElement<{ action:
 export function AssuranceRecord({ view, detail, context }: { view: AssuranceView; detail: AssuranceDetail; context: SessionContext }) {
   const { row } = detail; const d = row.details; const role = context.role;
   const action = (name: AssuranceAction, fixed: Record<string, unknown>, open = false, title?: string) => <ActionDisclosure open={open}><AssuranceMutationForm action={name} role={role} fixed={fixed} title={title} /></ActionDisclosure>;
+  const incomingDecisions = view === "incoming" ? list<IncomingDecision>(d.dispositions) : [];
+  const certificates = Object.fromEntries(incomingDecisions.filter(item => num(item.billet_releasable) > 0)
+    .map(item => [item.id, `${item.certificate_ref} · ${readable(item.billet_releasable)} kg available · ${readable(item.at)}`]));
   return <div className="space-y-5">
     <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="break-words text-xl font-bold">{row.label}</h2><Badge value={row.status} /></div>
@@ -87,15 +105,20 @@ export function AssuranceRecord({ view, detail, context }: { view: AssuranceView
     </> : null}
 
     {view === "incoming" ? <>
-      <Section title="Quality decisions">{list<{ id: string; disposition: string; quantity: number; certificate_ref: string | null; evidence: string; by: string; role: string; at: string; reversed: boolean; reverse_note: string | null }>(d.dispositions).length
-        ? <ul className="space-y-3">{list<{ id: string; disposition: string; quantity: number; certificate_ref: string | null; evidence: string; by: string; role: string; at: string; reversed: boolean; reverse_note: string | null }>(d.dispositions).map(item => <li key={item.id} className="rounded-xl bg-slate-50 p-3 text-sm">
+      <Section title="Quality decisions">{incomingDecisions.length
+        ? <ul className="space-y-3">{incomingDecisions.map(item => <li key={item.id} className="rounded-xl bg-slate-50 p-3 text-sm">
           <p className="font-bold">{readable(item.disposition)} · {readable(item.quantity)} {String(d.unit)}{item.reversed ? " · reversed" : ""}</p><p className="break-words">{item.evidence}{item.certificate_ref ? ` · certificate ${item.certificate_ref}` : ""}</p>
           <p className="text-xs text-slate-500">{item.by} ({readable(item.role)}) · {readable(item.at)}{item.reverse_note ? ` · reversed: ${item.reverse_note}` : ""}</p>
           {!item.reversed && item.disposition !== "returned" ? action("incoming.reverse", { id: item.id }) : null}</li>)}</ul> : <p className="text-sm text-slate-600">No quality decision yet. Received material is not usable until it is accepted and released.</p>}</Section>
-      {list<{ batch_number: string; kg: number; at: string }>(d.releases).length ? <Section title="Released billet batches"><ul className="space-y-1 text-sm">{list<{ batch_number: string; kg: number; at: string }>(d.releases).map(item => <li key={item.batch_number}>{item.batch_number} · {readable(item.kg)} kg · {readable(item.at)}</li>)}</ul></Section> : null}
+      <IncomingBilletReleases value={d.releases} />
       <div className="space-y-4">
         {num(d.pending_qc) > 0 ? action("incoming.dispose", { receipt_line_id: row.id }, true) : null}
-        {num(d.releasable) > 0 ? action("incoming.release", { receipt_line_id: row.id }, true) : null}
+        {num(d.releasable) > 0 && canUseAssuranceAction(role, "incoming.release_physical") ? (
+          Object.keys(certificates).length ? <ActionDisclosure open>
+            <AssuranceMutationForm action="incoming.release_physical" role={role} fixed={{ receipt_line_id: row.id }}
+              fieldOptions={{ receipt_acceptance_id: certificates }} />
+          </ActionDisclosure> : <p className="text-sm text-slate-600">Confirm a current Quality decision with a mill test certificate and reconcile any earlier releases before posting purchased billets.</p>
+        ) : null}
         {num(d.awaiting_return) > 0 ? action("incoming.return", { receipt_line_id: row.id }) : null}
       </div>
     </> : null}
