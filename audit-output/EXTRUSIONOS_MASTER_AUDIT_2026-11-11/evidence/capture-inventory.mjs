@@ -81,7 +81,7 @@ const routes = files.filter((file) => /^app\/(?:.*\/)?(?:page|route)\.[jt]sx?$/.
   const routeParts = parts.filter((part) => !part.startsWith('(') && !part.startsWith('@'));
   const route = `/${routeParts.join('/')}`;
   const surface = routeParts[0] === 'api' ? 'api' : parts[0] === '(auth)' ? 'auth' : routeParts[0] === 'portal' ? 'portal' : 'app';
-  const module = surface === 'api' ? `api/${routeParts[1] ?? 'root'}` : surface === 'auth' ? 'auth' : routeParts[0] ?? 'home';
+  const moduleName = surface === 'api' ? `api/${routeParts[1] ?? 'root'}` : surface === 'auth' ? 'auth' : routeParts[0] ?? 'home';
   const reachable = new Set();
   const expand = (path, depth) => {
     if (reachable.has(path) || depth > 3) return;
@@ -91,7 +91,7 @@ const routes = files.filter((file) => /^app\/(?:.*\/)?(?:page|route)\.[jt]sx?$/.
   expand(file, 0);
   const body = readFileSync(join(root, file), 'utf8');
   return {
-    route, file, surface, module,
+    route, file, surface, module: moduleName,
     methods: surface === 'api' ? sorted([...body.matchAll(/export\s+(?:async\s+)?function\s+(GET|POST|PATCH|PUT|DELETE|HEAD|OPTIONS)\b/g)].map((match) => match[1])) : [],
     components: sorted([...reachable].filter((path) => path.startsWith('components/'))),
     services: sorted([...reachable].filter((path) => path.startsWith('lib/'))),

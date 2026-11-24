@@ -5,6 +5,8 @@ import { ArrowRight, Check, ChevronDown, Wrench } from "lucide-react";
 import { NumberTicker, CompactTicker } from "@/components/ui/number-ticker";
 import { cn } from "@/lib/utils/cn";
 import type { LucideIcon } from "lucide-react";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 /* ── Stat Card ────────────────────────────────────────────── */
 
@@ -78,7 +80,7 @@ export function ProgressItem({ icon: Icon, label, value, total, color }: { icon:
     <div className="grid grid-cols-[32px_1fr_auto] items-center gap-3">
       <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-50 text-neutral-500 ring-1 ring-neutral-100"><Icon className="h-4 w-4" /></span>
       <div>
-        <div className="h-2 rounded-full bg-neutral-100"><div className={cn("h-full rounded-full", color)} style={{ width: `${Math.min(100, Math.round((value / Math.max(total, 1)) * 100))}%` }} /></div>
+        <div className="h-2 rounded-full bg-neutral-100"><div className={cn("h-full rounded-full", color)} style={{ width: `${Math.min(100, roundHalfUp((value / Math.max(total, 1)) * 100))}%` }} /></div>
         <p className="mt-1 text-xs font-medium text-neutral-500">{label}</p>
       </div>
       <p className="text-sm font-bold text-neutral-950"><NumberTicker value={value} duration={600} /></p>

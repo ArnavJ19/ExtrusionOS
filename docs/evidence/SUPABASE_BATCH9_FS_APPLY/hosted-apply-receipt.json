@@ -1,0 +1,476 @@
+{
+  "verified_client_date": "2026-11-17",
+  "project": {
+    "name": "AlExMS",
+    "id": "pkawmdxtmsdgigsehcmb"
+  },
+  "status": "ALL_REQUESTED_MIGRATIONS_APPLIED",
+  "requested_count": 15,
+  "fs_foundation_count": 6,
+  "fs_batch2_count": 8,
+  "autopilot_batch9_count": 1,
+  "ledger_count": 303,
+  "migrations": [
+    {
+      "file": "20261116090000_fs_audit_access_and_rpc_boundary.sql",
+      "sha256": "5d82bf96aac570b167f96b3321ae1937e053bdf370fe92b93924e30428e3c8e3",
+      "migration": {
+        "version": "20261115170743",
+        "name": "fs_audit_access_and_rpc_boundary"
+      }
+    },
+    {
+      "file": "20261116091000_fs_approved_alloy_chemistry.sql",
+      "sha256": "876a03af4faa0f3f8566f4f42c0b877f03e86d8581b9fe254d28cd75eee293ae",
+      "migration": {
+        "version": "20261115170822",
+        "name": "fs_approved_alloy_chemistry"
+      }
+    },
+    {
+      "file": "20261116092000_fs_structural_reference_keys.sql",
+      "sha256": "b658fe3954b9683dc01268343b0997885bb7de614d84f6b7c2422f992c1b775d",
+      "migration": {
+        "version": "20261115170827",
+        "name": "fs_structural_reference_keys"
+      }
+    },
+    {
+      "file": "20261116093000_fs_packaging_reconciliation.sql",
+      "sha256": "9c0235f32bc4ef1274d91151c75f2894af51cc76926abf48b66380f4fe1a5866",
+      "migration": {
+        "version": "20261115170833",
+        "name": "fs_packaging_reconciliation"
+      }
+    },
+    {
+      "file": "20261116094000_fs_release_evidence.sql",
+      "sha256": "3e6b37933d931849f5f3f0e53cd8657222db822e3f9a9a08213bb524be46d6c3",
+      "migration": {
+        "version": "20261115170901",
+        "name": "fs_release_evidence"
+      }
+    },
+    {
+      "file": "20261116095000_fs_retire_public_rpc_variants.sql",
+      "sha256": "857a1b959498f1b0e34a6cd78c156834e15854d73af281be04f8fd5b586b9b33",
+      "migration": {
+        "version": "20261115173008",
+        "name": "fs_retire_public_rpc_variants"
+      }
+    },
+    {
+      "file": "20261117090000_fs_history_integrity.sql",
+      "sha256": "dd8b6d666b4046cd8968621b3b5b47029fdad0bc1b6180bc2065bd2d606b7044",
+      "migration": {
+        "version": "20261117135923",
+        "name": "fs_history_integrity"
+      }
+    },
+    {
+      "file": "20261117091000_fs_invoice_packed_keys.sql",
+      "sha256": "a5f5103502c7f58d4455a8266dc36afdeca02df7c0b3bd86b8fdb9541f9ff470",
+      "migration": {
+        "version": "20261117135156",
+        "name": "fs_invoice_packed_keys"
+      }
+    },
+    {
+      "file": "20261117092000_fs_privileged_commands.sql",
+      "sha256": "9116389bc688c46b1c47331af80ceebc440084d811ab7eba775d5b8de2c53a79",
+      "migration": {
+        "version": "20261117135204",
+        "name": "fs_privileged_commands"
+      }
+    },
+    {
+      "file": "20261117093000_fs_production_line_keys.sql",
+      "sha256": "d2cbfa810ef8767a119b30c6fa65a34cd228df1062a2d086691f434984b40dd8",
+      "migration": {
+        "version": "20261117135422",
+        "name": "fs_production_line_keys"
+      }
+    },
+    {
+      "file": "20261117094000_fs_access_review_and_invitations.sql",
+      "sha256": "c6eaaa41aafdb6c737107b359e1ffffb0ddd62c659a19082aec793cc44982960",
+      "migration": {
+        "version": "20261117140001",
+        "name": "fs_access_review_and_invitations"
+      }
+    },
+    {
+      "file": "20261117095000_fs_stock_ledger_capture.sql",
+      "sha256": "1072bc42c708439cc8aa5afc46b9a83597f7cc0680f29832316d2f847a439c2a",
+      "migration": {
+        "version": "20261117140008",
+        "name": "fs_stock_ledger_capture"
+      }
+    },
+    {
+      "file": "20261117100000_fs_billet_identity_reconciliation.sql",
+      "sha256": "b1c7e5c38987033196e1de6b8a494d3161475a13c44384fe19bd98b119281e6d",
+      "migration": {
+        "version": "20261117140014",
+        "name": "fs_billet_identity_reconciliation"
+      }
+    },
+    {
+      "file": "20261117101000_fs_document_weighing_evidence.sql",
+      "sha256": "731f02ef5855aae7225846e65b2b8417e2be91066ebcdb0dd7340b5d1eb3447b",
+      "migration": {
+        "version": "20261117140020",
+        "name": "fs_document_weighing_evidence"
+      }
+    },
+    {
+      "file": "20261116100000_autopilot_batch_9.sql",
+      "sha256": "3f1c2a0e737bf18622845303ac262bc1155c1a463fb741fd76ffd7384fc2fdd6",
+      "migration": {
+        "version": "20261117140332",
+        "name": "autopilot_batch_9"
+      }
+    }
+  ],
+  "verification": {
+    "function_definitions": 99,
+    "body_hash_matches": 97,
+    "cutover_token_equivalent": 2,
+    "public_tables": 32,
+    "schema": {
+      "public_tables": [
+        {
+          "rls": true,
+          "table": "alloy_specifications",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "billet_lot_identity_links",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "bundle_weight_captures",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "cash_fixed_expenses",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "cash_forecast_settings",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "cash_forecast_snapshots",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "cash_one_offs",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "customer_weight_tolerances",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "cutover_reversal_records",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "enquiry_code_mappings",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "payment_reversals",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "production_job_lines",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "profile_drawing_reads",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "quote_enquiries",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "rate_cards",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "register_capture_rows",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "register_captures",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "register_templates",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "scrap_grades",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "scrap_invoice_counters",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "scrap_offers",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "scrap_sale_allocations",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "scrap_sale_receipts",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "scrap_sales",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "software_releases",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "staff_access_reviews",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "stock_ledger_accounts",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "stock_movements",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "user_language_preferences",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "weighing_manual_approvals",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "weight_debit_note_counters",
+          "anon_write": false,
+          "authenticated_write": false
+        },
+        {
+          "rls": true,
+          "table": "weight_difference_notes",
+          "anon_write": false,
+          "authenticated_write": false
+        }
+      ],
+      "business_cascade_fks": 0,
+      "packed_generated_keys": [
+        {
+          "column": "packing_dispatch_id",
+          "generation": "s"
+        },
+        {
+          "column": "packing_list_item_id",
+          "generation": "s"
+        }
+      ],
+      "receipt_delete_allowed": false,
+      "receipt_update_allowed": false,
+      "audit_client_write_grants": 0,
+      "direct_die_insert_allowed": false,
+      "fs_unvalidated_constraints": 1,
+      "current_specification_count": 0,
+      "retired_receipt_alias_absent": true
+    },
+    "unvalidated_constraints": [
+      {
+        "relation": "foundry_chemistry_tests",
+        "conname": "fs_chemistry_specification_fk",
+        "contype": "f",
+        "definition": "FOREIGN KEY (company_id, specification_id) REFERENCES alloy_specifications(company_id, id) ON DELETE RESTRICT NOT VALID"
+      }
+    ],
+    "chemistry_existing_rows": 0,
+    "chemistry_orphan_links": 0,
+    "hosted_browser_acceptance": false,
+    "physical_acceptance": false,
+    "scheduling": {
+      "registered_jobs": [
+        {
+          "job_key": "cash.forecast_snapshot",
+          "schedule": "nightly"
+        },
+        {
+          "job_key": "stock.arrival_reservations",
+          "schedule": "hourly"
+        }
+      ],
+      "existing_cron_schedules_active": true,
+      "scheduled_execution_observed": false
+    },
+    "function_comparison_summary": "function-verification-summary.json"
+  },
+  "security_advisors": [
+    {
+      "name": "rls_enabled_no_policy",
+      "level": "INFO",
+      "count": 116,
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+    },
+    {
+      "name": "security_definer_view",
+      "level": "ERROR",
+      "count": 23,
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0010_security_definer_view"
+    },
+    {
+      "name": "anon_security_definer_function_executable",
+      "level": "WARN",
+      "count": 1,
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable"
+    },
+    {
+      "name": "authenticated_security_definer_function_executable",
+      "level": "WARN",
+      "count": 239,
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable"
+    },
+    {
+      "name": "auth_leaked_password_protection",
+      "level": "WARN",
+      "count": 1,
+      "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+    }
+  ],
+  "scope_note": "Only Autopilot Batch 9 and the fourteen FS foundation/batch-2 migrations were applied. Later Autopilot and FS batch migrations are outside this receipt. Feature PARTIAL statuses are not promoted by a hosted schema apply.",
+  "frontend_deployed": false,
+  "git_committed": false,
+  "git_pushed": false,
+  "repository_checks": {
+    "focused_combined_sql": {
+      "status": "PASS",
+      "passed": 49,
+      "failed": 0,
+      "evidence": "fs-before-batch9-tests-verified.log"
+    },
+    "lint": {
+      "status": "PASS",
+      "errors": 0,
+      "warnings": 5,
+      "evidence": "lint.log"
+    },
+    "verification_tools_lint": {
+      "status": "PASS",
+      "evidence": "verification-tools-lint.log"
+    },
+    "typecheck": {
+      "status": "PASS",
+      "note": "Earlier check passed before the later shared nitriding schema state seen by the build.",
+      "evidence": "typecheck.log"
+    },
+    "build": {
+      "status": "FAIL",
+      "file": "lib/validations/nitriding.ts",
+      "line": 4,
+      "note": "Concurrent, unrelated untracked file; not modified by this operation.",
+      "evidence": "build.log"
+    },
+    "full_tests": {
+      "status": "PASS",
+      "tests": 3475,
+      "passed": 3475,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "evidence": "full-tests.log"
+    },
+    "current_typecheck": {
+      "status": "PASS",
+      "exit_code": 0,
+      "evidence": "typecheck-current.log",
+      "note": "Final standalone typecheck passed; the earlier build attempt remains recorded as failed. No successful build repeat is claimed."
+    }
+  },
+  "preserved_evidence": {
+    "verified_original_files": 345,
+    "restored_test_generated_changes": 141,
+    "evidence": "preserved-evidence.log",
+    "manifest": "C:/Users/arnav/.codex/visualizations/2026/11/15/01a1ded1-0211-76e3-9593-2f02aa54e51f/fs-batch2/hosted-apply-test-evidence/original-evidence.json"
+  },
+  "final_ledger_recheck": {
+    "client_date": "2026-11-17",
+    "requested_found": 15,
+    "ledger_entries": 303,
+    "batch9_version": "20261117140332"
+  },
+  "verification_complete": true
+}

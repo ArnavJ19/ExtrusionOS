@@ -57,6 +57,7 @@ type RoleRule = {
 };
 
 const roleRules: RoleRule[] = [
+  { prefix: "/dashboard/kpis", roles: ["owner", "admin", "sales_manager", "production_manager", "factory_manager", "inventory_manager", "dispatch_manager", "accounts", "quality"] },
   { prefix: "/dispatches/loads", roles: ["owner", "admin", "factory_manager", "dispatch_manager", "dispatch", "production_manager", "production", "sales_manager", "sales"] },
   { prefix: "/vendors/purchasing", roles: ["owner", "admin", "accounts", "inventory_manager"] },
   { prefix: "/tasks/changes", roles: ["owner", "admin", "sales_manager", "production_manager", "factory_manager", "inventory_manager", "dispatch_manager", "quality", "accounts"] },
@@ -76,7 +77,7 @@ const roleRules: RoleRule[] = [
   { prefix: "/payments/bank", roles: ["owner", "admin", "accounts"] },
   { prefix: "/payments/reminders", roles: ["owner", "admin", "accounts"] },
   { prefix: "/settings/data/duplicates", roles: ["owner", "admin", "accounts", "sales_manager"] },
-  { prefix: "/settings/access", roles: ["owner"] },
+  { prefix: "/settings/access", roles: ["owner", "admin"] },
   // AP-007: stores, accounts and the plant head load and sign off their own opening sections.
   { prefix: "/settings/data/cutover", roles: ["owner", "admin", "accounts", "inventory_manager", "factory_manager", "production_manager", "sales_manager"] },
   { prefix: "/settings", roles: ["owner", "admin"] },
@@ -113,8 +114,9 @@ const roleRules: RoleRule[] = [
   { prefix: "/orders", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer"] },
   { prefix: "/production/handover", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "dispatch_manager", "viewer"] },
   { prefix: "/production", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "viewer"] },
-  { prefix: "/foundry", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "viewer"] },
+  { prefix: "/foundry", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "viewer"] },
   { prefix: "/packaging", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "viewer"] },
+  { prefix: "/quality/alloy-specifications", roles: ["owner", "admin", "quality", "factory_manager", "production_manager", "production", "inventory_manager"] },
   { prefix: "/quality", roles: ["owner", "admin", "production_manager", "quality", "viewer"] },
   { prefix: "/inventory/stock-balances", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "inventory_manager", "dispatch_manager", "dispatch", "dealer_admin", "dealer_staff"] },
   { prefix: "/inventory", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "inventory_manager", "viewer", "dealer_admin", "dealer_staff"] },

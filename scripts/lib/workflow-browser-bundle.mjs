@@ -7,6 +7,7 @@ export async function buildWorkflowBrowserBundle() {
   const order = { id: ids.order, order_number: "ORD-100", current_stage: "packing", customer_name: customer.customer_name, company_name: customer.company_name };
   const source = { id: ids.source, sourceKind: "production", sourceLabel: "JOB-100 / packaging released", profileId: ids.profile, profileLabel: "AL-101 Window section", stockBatchId: null, stockBatchLabel: null, availableWeightKg: 1000, availablePieces: 100, availableLengthM: 600 };
   const aliases = {
+    "@/lib/actions/autopilot": `export async function autopilotAction(){return {success:false,error:"Validity operations use the dedicated order-to-cash acceptance fixture"}}`,
     "@/lib/supabase/browser": `
       const profile=${JSON.stringify(profile)},customer=${JSON.stringify(customer)},order=${JSON.stringify(order)};
       export function createClient(){return {from(table){let single=false;const filters=[];const q={select(){return q},eq(key,value){filters.push([key,value]);return q},neq(){return q},is(){return q},order(){return q},limit(){return q},or(){return q},ilike(){return q},in(){return q},maybeSingle(){single=true;return q},then(resolve,reject){let data=table==="aluminium_profiles"?[profile]:table==="customers"?[customer]:table==="orders_authorized"?[order]:[];if(table==="company_settings_authorized")data={default_quote_validity_days:15,default_gst_percent:18,default_margin_percent:10,default_conversion_charge_per_kg:30,minimum_margin_percent:8};else if(single)data=data[0]??null;return Promise.resolve({data,error:null}).then(resolve,reject)}};return q}};}
@@ -44,6 +45,7 @@ export async function buildWorkflowBrowserBundle() {
     document.querySelectorAll("[data-workflow-screen]").forEach(button=>button.addEventListener("click",()=>window.renderWorkflow(button.dataset.workflowScreen)));
   ` }, bundle: true, write: false, platform: "browser", format: "iife", jsx: "automatic", plugins: [{ name: "workflow-fixture-boundaries", setup(api) {
     api.onResolve({ filter: /^(?:@\/lib\/(?:auth|supabase\/(?:browser|server)|reports\/pcda\/(?:readiness|templates)|actions\/(?:quotes-orders|costing-rates|profile-technical-options|transaction-evidence|subscriptions|exception-requests|repeat-quote|in-task-customers|instant-search|order-stage-age|dispatches|dispatch-order-balance|downstream-context|physical-bundles))|@\/components\/modules\/shared\/pcda-line-report-controls|@\/components\/modules\/home-work\/related-work-panel|next\/(?:navigation|link)|sonner)$/ }, ({ path }) => ({ path, namespace: "fixture" }));
+    api.onResolve({ filter: /^@\/lib\/actions\/autopilot$/ }, ({ path }) => ({ path, namespace: "fixture" }));
     api.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => ({ contents: aliases[path], loader: "tsx", resolveDir: process.cwd() }));
   } }] });
   return bundle.outputFiles[0].text;

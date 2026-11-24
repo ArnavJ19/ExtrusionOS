@@ -70,7 +70,7 @@ export const policyListSchema = z.array(policySchema);
 
 export const restrictionSchema = z.object({
   entity_type: z.enum(["quote", "order"]), reference: z.string().nullable(), restricted: z.boolean(), reason: z.string(), policy_active: z.boolean(), blocker: z.string().nullable(),
-  exposure: nullableNum, detail: z.record(z.unknown()), can_request: z.boolean(),
+  exposure: nullableNum, detail: z.record(z.string(), z.unknown()), can_request: z.boolean(),
   requests: z.array(z.object({
     id: uuid, status: z.enum(STATUSES), weight_kg: nullableNum, requested_by_name: z.string(), requested_at: z.string(), decided_by_name: z.string().nullable(),
     decision_note: z.string().nullable(), expires_at: z.string().nullable(), covers_current: z.boolean()
@@ -80,10 +80,10 @@ export type Restriction = z.infer<typeof restrictionSchema>;
 
 export const requestListSchema = z.object({
   rows: z.array(z.object({
-    id: uuid, exception_type: z.enum(TYPE_KEYS), entity_type: z.enum(["quote", "order"]), entity_id: uuid, reference: z.string(), detail: z.record(z.unknown()), reason: z.string(),
+    id: uuid, exception_type: z.enum(TYPE_KEYS), entity_type: z.enum(["quote", "order"]), entity_id: uuid, reference: z.string(), detail: z.record(z.string(), z.unknown()), reason: z.string(),
     return_path: z.string(), requested_by_name: z.string(), requested_at: z.string(), status: z.enum(STATUSES), decided_by_name: z.string().nullable(), decided_at: z.string().nullable(),
     weight_kg: nullableNum, decision_note: z.string().nullable(), expires_at: z.string().nullable(), first_used_at: z.string().nullable(), version: z.string(), current: z.boolean(),
-    blocker: z.string().nullable(), current_detail: z.record(z.unknown()).nullable()
+    blocker: z.string().nullable(), current_detail: z.record(z.string(), z.unknown()).nullable()
   }).strict()).max(10),
   total_count: z.number().int().nonnegative()
 }).strict();

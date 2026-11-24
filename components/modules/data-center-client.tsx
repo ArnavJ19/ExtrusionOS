@@ -7,11 +7,10 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { createClient } from "@/lib/supabase/browser";
+import { useRouter } from "next/navigation";
+import { dataCenterAction } from "@/lib/actions/fs-foundation";
 import { formatDate } from "@/lib/utils/format";
-import { recordsToCsv } from "@/lib/utils/csv";
-import { dataRetentionSettingsSchema } from "@/lib/validations/schemas";
-import { coreExportPlan, exportCoreTables } from "@/lib/data-export/core-export";
+import { moduleExportTables as moduleTables } from "@/lib/data-export/core-export";
 
 type DeletedRecord = { table: string; id: string; label: string; deleted_at: string | null };
 type ExportJob = { id: string; module_name: string; status: string; created_at: string; completed_at: string | null; error_message: string | null };
@@ -26,27 +25,9 @@ type Props = {
   deletedRecords: DeletedRecord[];
 };
 
-const moduleTables: Record<string, string> = {
-  customers: "customers",
-  profiles: "aluminium_profiles",
-  dies: "dies",
-  quotes: "quotes",
-  orders: "orders",
-  dispatches: "dispatches",
-  invoices: "invoices",
-  payments: "payments",
-  inventory: "inventory_items",
-  production_jobs: "production_jobs",
-  quality_inspections: "quality_inspections",
-  vendors: "vendors",
-  documents: "documents"
-};
 
-const EXPORT_PAGE_SIZE = 1000;
-const MAX_EXPORT_ROWS_PER_TABLE = 10_000;
-
-export function DataCenterClient({ companyId, userId, retention, exportJobs, activityLogs, deletedRecords }: Props) {
-  const supabase = createClient();
+export function DataCenterClient({ retention, exportJobs, activityLogs, deletedRecords }: Props) {
+  const router = useRouter();
   const [retentionForm, setRetentionForm] = useState({
     soft_delete_retention_days: retention?.soft_delete_retention_days ?? 90,
     export_retention_days: retention?.export_retention_days ?? 180,
@@ -54,7 +35,7 @@ export function DataCenterClient({ companyId, userId, retention, exportJobs, act
     auto_purge_enabled: false
   });
   const [deleted, setDeleted] = useState(deletedRecords);
-  const [logs, setLogs] = useState(activityLogs);
+  const logs = activityLogs;
 
   const deletedByTable = useMemo(() => {
     const map: Record<string, number> = {};
@@ -73,122 +54,38 @@ export function DataCenterClient({ companyId, userId, retention, exportJobs, act
     URL.revokeObjectURL(url);
   }
 
-  function toCsv(rows: Record<string, unknown>[]) {
-    if (!rows.length) return "";
-    const headers = Object.keys(rows[0]);
-    return recordsToCsv(headers, rows);
-  }
-
-  async function writeAudit(action: string, entityType: string, metadata: Record<string, any>) {
-    const insert = await supabase.from("audit_logs").insert({
-      company_id: companyId,
-      actor_id: userId,
-      action,
-      entity_type: entityType,
-      metadata_json: metadata
-    }).select("id, action, entity_type, metadata_json, created_at").single();
-    if (!insert.error && insert.data) setLogs((current) => [insert.data as ActivityLog, ...current]);
-  }
-
-  async function fetchExportRows(table: string, columns = "*") {
-    const rows: Record<string, unknown>[] = [];
-    while (rows.length < MAX_EXPORT_ROWS_PER_TABLE) {
-      const pageSize = Math.min(EXPORT_PAGE_SIZE, MAX_EXPORT_ROWS_PER_TABLE - rows.length);
-      const result = await supabase
-        .from(table)
-        .select(columns)
-        .eq("company_id", companyId)
-        .range(rows.length, rows.length + pageSize - 1);
-      if (result.error) throw new Error(`${table}: ${result.error.message || "export query failed"}`);
-      const page = (result.data ?? []) as unknown as Record<string, unknown>[];
-      rows.push(...page);
-      if (page.length < pageSize) return rows;
-    }
-
-    const overflow = await supabase
-      .from(table)
-      .select("id")
-      .eq("company_id", companyId)
-      .range(MAX_EXPORT_ROWS_PER_TABLE, MAX_EXPORT_ROWS_PER_TABLE);
-    if (overflow.error) throw new Error(`${table}: ${overflow.error.message || "export size check failed"}`);
-    if (overflow.data?.length) {
-      throw new Error(`${table} exceeds the ${MAX_EXPORT_ROWS_PER_TABLE.toLocaleString()} row safety limit. Export it through a managed database backup.`);
-    }
-    return rows;
-  }
-
-  async function exportCompanyData() {
+  async function downloadExport(input: { kind: "core" } | { kind: "documents" } | { kind: "module"; module: string }) {
     try {
-      const result = await exportCoreTables(coreExportPlan, fetchExportRows);
-      const payload = {
-        exported_at: new Date().toISOString(),
-        company_id: companyId,
-        scope: "core_operational_tables",
-        row_limit_per_table: MAX_EXPORT_ROWS_PER_TABLE,
-        manifest: result.manifest,
-        data: result.data,
-      };
-
-      downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `core-company-data-${new Date().toISOString().slice(0, 10)}.json`);
-      await writeAudit("export_company_data", "backup", {
-        mode: "json",
-        successful: result.manifest.successful.map((entry) => entry.table),
-        skipped: result.manifest.skipped.map((entry) => entry.table),
-        errors: result.manifest.errors.map((entry) => entry.table),
-      });
-      if (result.manifest.errors.length || result.manifest.skipped.length) {
-        toast.warning(`Export downloaded with ${result.manifest.errors.length} error(s) and ${result.manifest.skipped.length} skipped module(s). Review the manifest.`);
-      } else {
-        toast.success("Core company data export downloaded");
-      }
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Export failed");
-    }
+      const response = await fetch("/api/data-center/export", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
+      if (!response.ok) { const result = await response.json(); throw new Error(result.error ?? "Export failed"); }
+      const file = input.kind === "core" ? "core-company-data.json" : input.kind === "documents" ? "document-index.csv" : input.module + ".csv";
+      downloadBlob(await response.blob(), file);
+      if (response.headers.get("x-export-incomplete") === "true") toast.warning("Export downloaded with skipped or unavailable tables. Review its manifest before using it.");
+      else toast.success("Export downloaded");
+      router.refresh();
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Export failed"); }
   }
-
-  async function exportModuleCsv(moduleName: string) {
-    const table = moduleTables[moduleName];
-    if (!table) return;
-    try {
-      const rows = await fetchExportRows(table);
-      const csv = toCsv(rows);
-      downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), `${moduleName}-${new Date().toISOString().slice(0, 10)}.csv`);
-      await writeAudit("export_module_csv", moduleName, { table, rows: rows.length });
-      toast.success(`${moduleName} CSV downloaded`);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not export module CSV");
-    }
-  }
-
-  async function exportDocumentIndex() {
-    try {
-      const rows = await fetchExportRows("documents", "id, document_type, file_name, file_url, related_entity_type, related_entity_id, created_at");
-      const csv = toCsv(rows);
-      downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), `document-index-${new Date().toISOString().slice(0, 10)}.csv`);
-      await writeAudit("export_document_index", "documents", { rows: rows.length });
-      toast.success("Document index downloaded");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not download document index");
-    }
-  }
+  const exportCompanyData = () => downloadExport({ kind: "core" });
+  const exportModuleCsv = (module: string) => downloadExport({ kind: "module", module });
+  const exportDocumentIndex = () => downloadExport({ kind: "documents" });
 
   async function saveRetentionSettings() {
-    const parsed = dataRetentionSettingsSchema.safeParse({ ...retentionForm, auto_purge_enabled: false });
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Invalid retention settings");
-    const result = await supabase.from("data_retention_settings").upsert({ company_id: companyId, ...parsed.data }).select().single();
-    if (result.error) return toast.error(result.error.message || "Could not save retention settings");
-    await writeAudit("update_retention", "data_retention_settings", parsed.data);
-    toast.success("Retention settings saved");
+    try {
+      const result = await dataCenterAction({ command: "retention", ...retentionForm });
+      if (!result.success) return toast.error(result.error);
+      toast.success("Retention settings saved");
+      router.refresh();
+    } catch { toast.error("Could not save retention settings. Please retry."); }
   }
 
   async function restoreRecord(record: DeletedRecord) {
-    const patch: Record<string, unknown> = { deleted_at: null, deleted_by: null };
-    if (["customers", "aluminium_profiles"].includes(record.table)) patch.is_active = true;
-    const result = await supabase.from(record.table).update(patch).eq("id", record.id).eq("company_id", companyId);
-    if (result.error) return toast.error(result.error.message || "Could not restore record");
-    setDeleted((current) => current.filter((item) => !(item.table === record.table && item.id === record.id)));
-    await writeAudit("restore_record", record.table, { id: record.id, label: record.label });
-    toast.success("Record restored");
+    try {
+      const result = await dataCenterAction({ command: "restore", table: record.table, id: record.id });
+      if (!result.success) return toast.error(result.error);
+      setDeleted(current => current.filter(item => !(item.table === record.table && item.id === record.id)));
+      toast.success("Record restored");
+      router.refresh();
+    } catch { toast.error("Could not restore the record. Please retry."); }
   }
 
   return (

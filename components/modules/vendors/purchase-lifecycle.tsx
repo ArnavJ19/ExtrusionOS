@@ -13,6 +13,8 @@ import {
   type PurchaseLifecycleResult,
   type SupplierDocumentProposal
 } from "@/lib/workflow/purchase-lifecycle";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 type Dashboard = Extract<PurchaseLifecycleResult, { kind: "dashboard" }>;
 type DocumentState = {
@@ -69,7 +71,7 @@ function ReceiptBalances({ line }: { line: OrderView["lines"][number] }) {
   const balance = purchaseReceiptBalances(line);
   return <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
     <p>Still to arrive: {balance.remaining_delivery} {line.unit}; still to accept: {balance.remaining_acceptance} {line.unit}.</p>
-    <p className="mt-1">Received base value: INR {balance.received_base_value.toFixed(2)}; accepted base value: INR {balance.accepted_base_value.toFixed(2)}.</p>
+    <p className="mt-1">Received base value: INR {formatFixedDecimal(balance.received_base_value, 2)}; accepted base value: INR {formatFixedDecimal(balance.accepted_base_value, 2)}.</p>
     <p className="mt-1 text-xs text-slate-500">At the agreed PO rate, before GST, freight and discount. Rejected and held portions remain unaccepted. No inventory is posted.</p>
   </div>;
 }
@@ -99,6 +101,7 @@ export function PurchaseLifecycle({
   const [expectedDiscount, setExpectedDiscount] = useState("0");
   const [orderLines, setOrderLines] = useState<OrderLineDraft[]>([{ description: "", specification: "", unit: "kg", quantity: "", rate: "", gst: "18" }]);
   const [receiptOrderId, setReceiptOrderId] = useState("");
+  const [lastReceiptId, setLastReceiptId] = useState<string | null>(null);
   const [receiptLineId, setReceiptLineId] = useState("");
   const [receiptDate, setReceiptDate] = useState(kolkataToday());
   const [receiptReference, setReceiptReference] = useState("");
@@ -234,6 +237,7 @@ export function PurchaseLifecycle({
     };
     const completed = async (result: PurchaseLifecycleResult) => {
       if (result.kind !== "receipt_recorded") return;
+      setLastReceiptId(result.id);
       setReceiptOrderId("");
       setNotice("Receipt saved. Accepted quantities are available for invoice matching; no stock has been posted.");
       await reload();
@@ -494,8 +498,8 @@ export function PurchaseLifecycle({
       <p className={`font-bold ${match.matched ? "text-emerald-700" : "text-amber-800"}`}>{match.matched ? "Matched" : "On hold"}</p>
       {match.exceptions.length ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">{match.exceptions.map((exception) => <li key={exception}>{exception}</li>)}</ul> : null}
       <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-        <p>Expected freight: INR {match.expected.freight_amount.toFixed(2)}</p><p>Billed freight: INR {match.actual.freight_amount.toFixed(2)}</p>
-        <p>Expected tax: INR {match.expected.tax_amount.toFixed(2)}</p><p>Billed tax: INR {match.actual.tax_amount.toFixed(2)}</p>
+        <p>Expected freight: INR {formatFixedDecimal(match.expected.freight_amount, 2)}</p><p>Billed freight: INR {formatFixedDecimal(match.actual.freight_amount, 2)}</p>
+        <p>Expected tax: INR {formatFixedDecimal(match.expected.tax_amount, 2)}</p><p>Billed tax: INR {formatFixedDecimal(match.actual.tax_amount, 2)}</p>
       </div>
       {match.lines.map((line, index) => <p className="mt-2 text-sm text-slate-700" key={`${line.description}-${index}`}>
         {line.description}: received accepted {line.accepted_received} {line.unit}, previously billed {line.previously_billed} {line.unit}, this bill {line.quantity} {line.unit}.
@@ -568,6 +572,7 @@ export function PurchaseLifecycle({
       </aside>
     </section> : null}
 
+    {lastReceiptId ? <p className="rounded-xl border border-cyan-200 bg-cyan-50 p-4 text-sm"><Link className="font-bold underline" href={`/inventory/weighing/purchase_receipt/${lastReceiptId}`}>Review weighbridge evidence for the saved receipt</Link></p> : null}
     {workspace === "overview" ? <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Open work / latest 10</p><h2 className="mt-1 text-2xl font-extrabold text-slate-950">Purchase orders</h2></div><button type="button" onClick={reload} disabled={busy} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700">Refresh</button></div>
       {!dashboard?.orders.length ? <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-sm text-slate-600">No purchase orders have been recorded yet.</p> : <div className="grid gap-4 lg:grid-cols-2">{dashboard.orders.map((order) => <article key={order.id} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -675,7 +680,7 @@ export function PurchaseLifecycle({
       <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Financial control</p><h2 className="mt-1 text-2xl font-extrabold text-slate-950">Supplier bills</h2><p className="mt-1 text-sm text-slate-600">Drafts show unresolved quantity, rate, tax, freight, or total differences. A posted bill links to the expense approval and payment workflow.</p></div>
       {!dashboard?.bills.length ? <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-sm text-slate-600">No supplier bills have been recorded.</p> : <div className="grid gap-4 lg:grid-cols-2">{dashboard.bills.map((bill) => <article key={bill.id} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-slate-500">{bill.po_number} / {bill.invoice_date}</p><h3 className="mt-1 text-lg font-extrabold text-slate-950">{bill.vendor_name}</h3><p className="text-sm text-slate-700">Invoice {bill.invoice_number}</p></div><span className={`rounded-full px-3 py-1 text-xs font-bold ${bill.match_status === "matched" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>{bill.status} / {bill.match_status}</span></div>
-        <p className="mt-3 font-mono text-sm text-slate-700">INR {bill.total_amount.toFixed(2)}</p>
+        <p className="mt-3 font-mono text-sm text-slate-700">INR {formatFixedDecimal(bill.total_amount, 2)}</p>
         {renderMatch(bill.match_snapshot)}
         <button type="button" onClick={() => openBill(bill.id)} className="mt-3 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700">Open bill</button>
         {bill.expense_ledger_id ? <p className="mt-3 text-xs text-slate-600">Expense ledger entry {bill.expense_ledger_id} is pending finance approval.</p> : null}

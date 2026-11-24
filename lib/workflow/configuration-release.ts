@@ -21,9 +21,9 @@ export type ConfigurationReleaseActionInput = z.input<typeof configurationReleas
 export const configurationReleaseSourceSchema = z.object({
   kind: z.literal("release_source"),
   configuration_id: uuid,
-  input_snapshot: z.record(z.unknown()),
+  input_snapshot: z.record(z.string(), z.unknown()),
   input_fingerprint: fingerprint,
-  rules_snapshot: z.record(z.unknown()),
+  rules_snapshot: z.record(z.string(), z.unknown()),
   rules_fingerprint: fingerprint,
   rules_revision: z.coerce.number().int().nonnegative(),
   output_revision: z.coerce.number().int().nonnegative()

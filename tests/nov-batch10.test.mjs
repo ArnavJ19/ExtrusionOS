@@ -58,7 +58,7 @@ test("schemas refuse inconsistent combinations before a request is sent", () => 
   bad({ action: "intake.ready", id, note: "ok" }, /at least 5 characters/);
   bad({ action: "intake.ready", id, note: "Has a\u0007 bell" }, /control characters/);
   // A noteless action never carries a note.
-  for (const action of NOTELESS_ACTIONS) assert.equal("note" in specialistMutationSchema._def.schema.options.find(option => option.shape.action.value === action).shape, false, action);
+  for (const action of NOTELESS_ACTIONS) assert.equal("note" in specialistMutationSchema.options.find(option => option.shape.action.value === action).shape, false, action);
   assert.equal(specialistCommandSchema.safeParse({ command: "list", view: "intake", page: 0 }).success, false);
   assert.equal(specialistCommandSchema.safeParse({ command: "lookup", kind: "secrets" }).success, false);
 });
@@ -96,16 +96,14 @@ test("the form builder keeps lines in pasted text, converts rows, lists, sets an
   assert.equal(normalizeRegistration("mh-12 ab 1234"), "MH12AB1234");
 });
 
-test("the hub is linked from Tasks, the action is server-only and the legacy builder labels simulations honestly", () => {
+test("the hub is linked from Tasks, the action is server-only and the legacy builder is retired", () => {
   assert.match(readFileSync("app/(dashboard)/tasks/layout.tsx", "utf8"), /\/tasks\/specialist/);
   const action = readFileSync("lib/actions/specialist.ts", "utf8");
   assert.match(action, /^"use server";/);
   assert.doesNotMatch(action, /SERVICE_ROLE/);
   assert.match(action, /startsWith\("NOV: "\)/, "only intentional database messages are shown");
-  const legacy = readFileSync("components/modules/automation-client.tsx", "utf8");
-  assert.match(legacy, /Simulate \(nothing is executed\)/);
-  assert.match(legacy, /Simulated · nothing executed/);
-  assert.doesNotMatch(legacy, /Automation run logged/);
+  const legacyPage = readFileSync("app/(dashboard)/automation/page.tsx", "utf8");
+  assert.match(legacyPage, /Rules saved in the former builder have no server executor/);
   const migration = readFileSync("supabase/migrations/20261103800000_november_specialist.sql", "utf8");
   assert.doesNotMatch(migration, /drop table|drop column|truncate/i, "additive migration");
   assert.match(migration, /check \(status in \('available','reserved','dispatched','rejected','scrap','transformed','in_transit'\)\)/, "the stock status check is only widened");

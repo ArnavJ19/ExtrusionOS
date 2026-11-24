@@ -11,7 +11,7 @@ export default async function AccessPage() {
   const context = await getSessionContext();
   if (!can(context.role, "read", "users")) redirect("/dashboard");
   const supabase = await createClient();
-  await supabase.rpc("seed_default_roles_for_company" as any, { target_company_id: context.companyId });
+  const seedResult = context.role === "owner" ? await supabase.rpc("ensure_staff_default_roles") : { error: null };
 
   let usersQuery = supabase.from("app_users").select("id, full_name, email, phone, role, is_active, status, department, sales_region, dealers(dealer_name)").eq("company_id", context.companyId).order("updated_at", { ascending: false }).limit(100);
   let invitesQuery = supabase.from("invitations").select("id, full_name, email, status, expires_at, dealers(dealer_name)").eq("company_id", context.companyId).order("created_at", { ascending: false }).limit(50);
@@ -29,13 +29,13 @@ export default async function AccessPage() {
     invitesQuery,
     dealersQuery
   ]);
-  const errors = [users, roles, invites, dealers].map((result) => result.error ? getErrorMessage(result.error) : "").filter(Boolean);
+  const errors = [seedResult, users, roles, invites, dealers].map((result) => result.error ? getErrorMessage(result.error) : "").filter(Boolean);
 
   return (
     <div>
       <PageHeader title="Users & Roles" description="Invite employees and dealer users, assign roles, and review the permission matrix for backend-enforced access control." />
       <QueryErrorNotice messages={errors} />
-      <AccessControlClient users={users.data ?? []} roles={roles.data ?? []} invites={invites.data ?? []} dealers={dealers.data ?? []} />
+      <AccessControlClient users={users.data ?? []} roles={roles.data ?? []} invites={invites.data ?? []} dealers={dealers.data ?? []} actorId={context.userId} actorRole={context.role} />
     </div>
   );
 }

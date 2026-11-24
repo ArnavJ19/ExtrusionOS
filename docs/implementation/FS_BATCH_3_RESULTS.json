@@ -1,0 +1,471 @@
+{
+  "batch_number": 3,
+  "date": "2026-11-17",
+  "initial_commit": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+  "initial_root_commit": "71a17b1bce853707f62106ae71128080b9f5eb8f",
+  "report": "docs/implementation/FS_BATCH_3_REPORT.md",
+  "counts": {
+    "selected": 10,
+    "implemented": 0,
+    "partial": 10,
+    "blocked": 0,
+    "verified_existing": 0
+  },
+  "items": {
+    "FS-06": {
+      "status": "PARTIAL",
+      "gap": "Invitation activation previously checked an ID after reading a token outside its transaction; a concurrent resend could rotate the credential before activation.",
+      "implementation_evidence": [
+        "Credential-bound acceptance locks against access review/resend, rechecks the exact hash, email identity and expiry, and records one database-authored activation audit. The service-role API cannot call the old token-free helper.",
+        "Native PostgreSQL proves that acceptance waits for an uncommitted resend and rejects the old credential; the new credential activates once. Actual Auth-provider creation and cleanup remain a separate acceptance boundary."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117110000_fs_credential_acceptance_and_nitriding.sql",
+        "app/api/access/invites/accept/route.ts",
+        "tests/invite-acceptance-integrity.test.mjs"
+      ],
+      "tests": [
+        "tests/fs-batch3-sql.test.mjs",
+        "scripts/verify-fs-batch3-postgres.mjs"
+      ],
+      "blockers": [
+        "Provider-wide session revocation, MFA reset and hosted signed-in lifecycle acceptance remain unfinished. No live invitation or Auth change was made."
+      ],
+      "acceptance_status": "CREDENTIAL_ROTATION_RACE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-08": {
+      "status": "PARTIAL",
+      "gap": "The shared ledger captured central inventory but no physical billet-store movements.",
+      "implementation_evidence": [
+        "The existing stock_ledger_accounts and stock_movements now capture physical billet receipts, issues, returns and measured-weight corrections using immutable source events. Allocations do not consume metal; unchanged writes do not duplicate movements.",
+        "Opening snapshots remain unsigned observations. Recorded versus measured weight is visible, billet ownership remains unverified, and a searchable ten-row reconciliation page compares the physical projection with ledger quantities. No billet count or company ownership is inferred."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117111000_fs_physical_billet_ledger.sql",
+        "app/(dashboard)/inventory/reconciliation/billets/page.tsx",
+        "app/(dashboard)/inventory/reconciliation/billets/loading.tsx",
+        "app/(dashboard)/inventory/reconciliation/ledger/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch3-sql.test.mjs",
+        "npm run test:postgres",
+        "npm run test:replay"
+      ],
+      "blockers": [
+        "All-material authority, remaining balance writers, issued WIP accounting, verified custody/location, signed physical openings and nightly all-material reconciliation remain. FS-119 is not a separate completion."
+      ],
+      "acceptance_status": "PHYSICAL_BILLET_STORES_CAPTURE_VERIFIED_ALL_MATERIAL_PARENT_INCOMPLETE"
+    },
+    "FS-43": {
+      "status": "PARTIAL",
+      "gap": "The existing permission matrix did not execute declared Storage-bucket outcomes.",
+      "implementation_evidence": [
+        "A declarative Storage matrix executes 306 read/insert/update/delete and cross-folder checks for 15 roles plus inactive and foreign identities on documents, technical-drawings and maintenance-bills.",
+        "The same harness runs against PGlite and native PostgreSQL 17 with Storage API-equivalent SQL grants so RLS, not absent privilege, determines each outcome. The existing CI PostgreSQL entry point also runs the new harness and credential/nitriding concurrency checks."
+      ],
+      "modified_files": [
+        "tests/fixtures/fs-storage-matrix.json",
+        "scripts/lib/fs-storage-matrix.mjs",
+        "tests/fs-storage-matrix.test.mjs",
+        "scripts/verify-fs-batch3-postgres.mjs",
+        "scripts/replay-postgres-migrations.mjs"
+      ],
+      "tests": [
+        "tests/fs-storage-matrix.test.mjs",
+        "npm run test:postgres"
+      ],
+      "blockers": [
+        "This covers three private buckets and critical commands, not every table, RPC or bucket. Hosted sign-in, JWTs and Storage byte uploads remain unverified."
+      ],
+      "acceptance_status": "EXECUTABLE_STORAGE_AND_NEW_COMMAND_MATRIX_VERIFIED_FULL_COVERAGE_INCOMPLETE"
+    },
+    "FS-89": {
+      "status": "PARTIAL",
+      "gap": "The die nitriding form posted caller-supplied company/actor and loosely coerced measurements directly from the browser.",
+      "implementation_evidence": [
+        "Nitriding now uses a shared Zod contract, server authorization and a database command deriving company and actor, validating source/status/measurements and atomically auditing its result. Direct nitriding table mutations are revoked.",
+        "Payload-bound retry keys and an in-flight form guard prevent duplicate records. Blank measurements stay null and measured zero stays zero. Native simultaneous requests produce one record and one audit; real forms pass phone/desktop validation and save checks.",
+        "The exact legacy-write baseline falls from 32 calls in 16 files to 31 calls in 15 files; no exception is added."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117110000_fs_credential_acceptance_and_nitriding.sql",
+        "lib/validations/nitriding.ts",
+        "lib/actions/fs-nitriding.ts",
+        "components/modules/dies/die-nitriding-form.tsx",
+        "scripts/eslint/client-write-baseline.json",
+        "scripts/lib/fs-browser-fixture.mjs"
+      ],
+      "tests": [
+        "tests/fs-batch3.test.mjs",
+        "tests/fs-batch3-sql.test.mjs",
+        "tests/fs-batch3-browser.test.mjs",
+        "scripts/verify-fs-batch3-postgres.mjs"
+      ],
+      "blockers": [
+        "31 grandfathered client table writes and complete upload/Storage boundaries remain. This is one retired writer, not all browser writes."
+      ],
+      "acceptance_status": "NITRIDING_SERVER_BOUNDARY_AND_CONCURRENT_RETRY_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-109": {
+      "status": "PARTIAL",
+      "gap": "Reviewed legacy billet identities were not concrete physical-lot keys on laboratory and incoming release consumers.",
+      "implementation_evidence": [
+        "Laboratory requests and incoming releases gain company-scoped RESTRICT keys to canonical foundry/purchased lots. Exact existing identity links backfill these keys; new mappings propagate them and subsequent consumer writes derive them.",
+        "Forged physical IDs and reassignment of established source history are refused. Mapping does not create billets, release a hold or change metal quantities. Unmapped legacy records retain their unresolved state.",
+        "The public reconciliation command locks consumer rows before the shared quality key and legacy/physical sources. Its original audited implementation is private and cannot be invoked directly by application roles. Native overlapping mapping and laboratory edits both commit without a deadlock."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117112000_fs_canonical_lot_and_job_sources.sql"
+      ],
+      "tests": [
+        "tests/fs-batch3-sql.test.mjs",
+        "scripts/verify-fs-batch2-postgres.mjs",
+        "npm run test:postgres"
+      ],
+      "blockers": [
+        "Legacy lot producers/readers and balance contracts still need authoritative reconciliation and retirement. Aggregate kg cannot supply missing physical count, geometry, certificate or custody evidence."
+      ],
+      "acceptance_status": "CANONICAL_CONSUMER_KEY_EXPANSION_VERIFIED_LEGACY_RETIREMENT_PENDING"
+    },
+    "FS-113": {
+      "status": "PARTIAL",
+      "gap": "An order-line source could be reassigned after physical issue/output/inspection history; unresolved jobs had no central review list.",
+      "implementation_evidence": [
+        "A database guard preserves source company/order/profile/line identity once a job has physical or inspection history. Unchanged genealogy permits ordinary remarks/scheduling changes.",
+        "A management-only searchable/sortable ten-row source-health page links unresolved jobs to their actual orders and is reachable from the job evidence panel. Multiple-line output attribution is not falsely exposed."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117112000_fs_canonical_lot_and_job_sources.sql",
+        "app/(dashboard)/production/source-lines/page.tsx",
+        "app/(dashboard)/production/source-lines/loading.tsx",
+        "components/modules/production/job-line-evidence.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch3-sql.test.mjs",
+        "npm run test:postgres"
+      ],
+      "blockers": [
+        "Several order lines per job, downstream actual/output/stock/packing attribution and reviewed historical source correction remain."
+      ],
+      "acceptance_status": "STARTED_JOB_GENEALOGY_PROTECTED_MULTI_LINE_PARENT_INCOMPLETE"
+    },
+    "FS-115": {
+      "status": "PARTIAL",
+      "gap": "The real purchase-receipt save flow provided no entry link to its existing weighing-evidence route.",
+      "implementation_evidence": [
+        "After an actual receipt save, purchasing now links the returned receipt ID to its company-scoped weighing evidence and independent manual-approval workflow. Vehicle-load net is not substituted for packed metal or partial receipt quantities."
+      ],
+      "modified_files": [
+        "components/modules/vendors/purchase-lifecycle.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch2-sql.test.mjs",
+        "tests/fs-batch2-browser.test.mjs",
+        "npm run build -- --webpack"
+      ],
+      "blockers": [
+        "Full historical receipt navigation, scrap-sale integration, approved document-weight/manual-fallback basis and actual instrument/hosted acceptance remain. The new receipt link has build validation; it is not a signed-in purchase acceptance claim."
+      ],
+      "acceptance_status": "RECEIPT_SAVE_TO_WEIGHING_NAVIGATION_WIRED_PARENT_INCOMPLETE"
+    },
+    "FS-116": {
+      "status": "PARTIAL",
+      "gap": "Reconciled NOT VALID keys had no audited, allowlisted application operation to validate their clean history.",
+      "implementation_evidence": [
+        "Owner/admin validation checks only the existing structural-reference allowlist, validates clean constraints, retains pending ones and atomically records the actor and reason. It never deletes or nulls history or guesses the maintenance parent.",
+        "The data-health page mounts an evidence form with explicit success/failure and remaining mapping feedback. Actual-role negative tests and phone/desktop browser execution verify the workflow."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117113000_fs_reference_validation.sql",
+        "lib/actions/fs-reference-health.ts",
+        "components/modules/settings/reference-validation.tsx",
+        "app/(dashboard)/settings/data-health/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch3.test.mjs",
+        "tests/fs-batch3-sql.test.mjs",
+        "tests/fs-batch3-browser.test.mjs"
+      ],
+      "blockers": [
+        "expense_ledger.maintenance_record_id still has no authoritative canonical parent. Hosted orphans require reviewed reconciliation before validation."
+      ],
+      "acceptance_status": "CLEAN_REFERENCE_VALIDATION_WORKFLOW_VERIFIED_PARENT_MAPPING_PENDING"
+    },
+    "FS-117": {
+      "status": "PARTIAL",
+      "gap": "Core polymorphic links had independently spelt types and no database-backed central registry.",
+      "implementation_evidence": [
+        "A sealed entity_types table and shared TypeScript registry cover 17 core types with canonical aliases, labels and safe local routes. Tasks/notifications normalize registered aliases and validate same-company, non-deleted source existence at transaction end, preserving BEFORE-source notifications.",
+        "Notification links reuse the helper while retaining current authorization/source revalidation. An owner/admin paginated review reports valid, missing and unregistered links without mutating historical evidence. SQL and TypeScript entries are compared by executable tests."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261117114000_fs_entity_reference_registry.sql",
+        "lib/entities/registry.ts",
+        "lib/operations/notification-actions.ts",
+        "app/(dashboard)/settings/data-health/entities/page.tsx",
+        "app/(dashboard)/settings/data-health/entities/loading.tsx",
+        "app/(dashboard)/settings/data-health/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch3.test.mjs",
+        "tests/fs-batch3-sql.test.mjs",
+        "tests/operator-workflows-browser.test.mjs",
+        "scripts/verify-fs-batch3-postgres.mjs"
+      ],
+      "blockers": [
+        "All remaining polymorphic types/consumers and strict retirement of unregistered legacy names are unfinished. This stage intentionally reports unsupported domains rather than guessing or blocking unrelated existing workflows."
+      ],
+      "acceptance_status": "CORE_REGISTRY_AND_COMMIT_TIME_SOURCE_CHECKS_VERIFIED_FULL_COVERAGE_PENDING"
+    },
+    "FS-133": {
+      "status": "PARTIAL",
+      "gap": "Energy entry, rate edits, previews and summaries repeated cost arithmetic and converted absent production into plausible zero cost/kg.",
+      "implementation_evidence": [
+        "Energy consumption costing and per-kg rates now use shared half-up monetary calculations and a finite-aware four-decimal rate helper. Entry, edits, preview and loaded rows use that path, and currency display uses the common formatter.",
+        "Independent cases check 125 x 7.84 = 980 and 980 / 400 = 2.45, the 1.005 monetary tie, actual zero, missing production, negative/non-finite input and overflow."
+      ],
+      "modified_files": [
+        "lib/calculations/energy-cost.ts",
+        "app/(dashboard)/energy/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch3.test.mjs",
+        "tests/fs-arithmetic-boundaries.test.mjs",
+        "npm run lint",
+        "npm run typecheck"
+      ],
+      "blockers": [
+        "Complete extraction of remaining financial/recovery/KPI formulas, all formatter consolidation and explicit expense amount-basis contracts remain. The legacy energy module still has grandfathered client writes."
+      ],
+      "acceptance_status": "ENERGY_COST_FORMULA_AND_MISSING_BASIS_VERIFIED_PARENT_INCOMPLETE"
+    }
+  },
+  "next_candidates": [
+    {
+      "id": "FS-89",
+      "why": "Retire the 31 remaining exact client writes and upload boundaries before dependent form refactors.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-06",
+      "why": "Complete provider session/MFA semantics and authenticated lifecycle acceptance.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-109",
+      "why": "Reconcile canonical lot evidence and retire duplicate producers/readers before quality consolidation.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-08",
+      "why": "Complete all-material posting authority, physical custody, signed openings and reconciliation.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-43",
+      "why": "Expand real-role coverage to all remaining tables/RPCs/buckets and hosted Auth/Storage.",
+      "prerequisites": [
+        "FS-90"
+      ]
+    },
+    {
+      "id": "FS-113",
+      "why": "Implement many-line production with complete downstream attribution and historical reconciliation.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-115",
+      "why": "Finish approved document-weight semantics and scrap integration without conflating load and metal.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-116",
+      "why": "Resolve the authoritative maintenance parent and reconcile remaining historical orphans.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-117",
+      "why": "Register and migrate every remaining polymorphic consumer before connection-health automation.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-133",
+      "why": "Finish financial/recovery/KPI formula extraction and formatter consolidation.",
+      "prerequisites": []
+    }
+  ],
+  "quality_report": "docs/evidence/FS_BATCH_3/final-quality.json",
+  "status_counts": {
+    "IMPLEMENTED": 8,
+    "VERIFIED_EXISTING": 0,
+    "PARTIAL": 13,
+    "BLOCKED": 3,
+    "SUPERSEDED": 1,
+    "NOT_STARTED": 114,
+    "IN_PROGRESS": 0
+  },
+  "final_git": {
+    "scope": "FS batch 3 only; earlier hosted applications are recorded separately",
+    "head": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+    "branch": "codex/v1",
+    "worktree_dirty": true,
+    "committed": false,
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "hosted_migrations_applied": false,
+    "root_preserved": true,
+    "root_head_observed": "3232808401a26517eea71dca1048d7251f86f074",
+    "root_branch_observed": "feat/autopilot-batch-10",
+    "owned_postgres_stopped": true
+  },
+  "quality_gates": [
+    {
+      "command": "npm run lint",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/lint-closeout.log",
+      "exit_code": 0,
+      "duration_ms": 174885,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run lint"
+      ]
+    },
+    {
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/typecheck-verified.log",
+      "exit_code": 0,
+      "duration_ms": 25554,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run typecheck"
+      ]
+    },
+    {
+      "command": "npm test",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/full-suite-final.log",
+      "exit_code": 0,
+      "duration_ms": 1352535,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd test"
+      ]
+    },
+    {
+      "command": "npm run test:replay",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/replay-release.log",
+      "exit_code": 0,
+      "duration_ms": 22643,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run test:replay"
+      ]
+    },
+    {
+      "command": "npm run test:postgres",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/postgres17-release.log",
+      "exit_code": 0,
+      "duration_ms": 301944,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run test:postgres"
+      ]
+    },
+    {
+      "command": "combined hosted-history SQL/RLS compatibility",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/compatibility-release.log",
+      "exit_code": 0,
+      "duration_ms": 29539,
+      "invoked_command": [
+        "node",
+        "--import",
+        "./scripts/fs-batch3-migration-overlay.mjs",
+        "--no-warnings",
+        "--experimental-strip-types",
+        "--test",
+        "--test-concurrency=2",
+        "tests/fs-batch3-sql.test.mjs",
+        "tests/fs-storage-matrix.test.mjs"
+      ]
+    },
+    {
+      "command": "npm run build -- --webpack",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/build-release.log",
+      "exit_code": 0,
+      "duration_ms": 153583,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run build -- --webpack"
+      ]
+    },
+    {
+      "command": "npm audit --audit-level=high --json",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/dependency-audit.log",
+      "exit_code": 0,
+      "duration_ms": 130272,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd audit --audit-level=high --json"
+      ]
+    },
+    {
+      "command": "git diff --check",
+      "status": "PASS",
+      "evidence": "docs/evidence/FS_BATCH_3/diff-check-verified.log",
+      "exit_code": 0,
+      "duration_ms": 960,
+      "invoked_command": [
+        "C:\\Program Files\\Git\\cmd\\git.exe",
+        "diff",
+        "--check"
+      ]
+    },
+    {
+      "command": "npm run test:e2e:staging",
+      "status": "UNAVAILABLE",
+      "evidence": "docs/evidence/FS_BATCH_3/staging-gate.log",
+      "exit_code": 1,
+      "duration_ms": 10733,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run test:e2e:staging"
+      ]
+    },
+    {
+      "command": "npm run build",
+      "status": "FAIL_ENVIRONMENT",
+      "evidence": "docs/evidence/FS_BATCH_3/build-local.log",
+      "exit_code": 1,
+      "duration_ms": 5841,
+      "invoked_command": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "npm.cmd run build"
+      ]
+    }
+  ]
+}

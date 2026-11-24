@@ -34,21 +34,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }).select("*").single();
     if (result.error || !result.data) return NextResponse.json({ error: getErrorMessage(result.error, "Could not add comment") }, { status: 500 });
 
-    await supabase.from("notifications").insert({
-      company_id: context.companyId,
-      dealer_id: order.data.dealer_id,
-      recipient_role: context.dealerId ? "factory_manager" : "dealer_admin",
-      notification_type: "dealer_order_comment",
-      severity: "info",
-      title: `New comment on ${order.data.order_number}`,
-      body: parsed.data.comment_text.slice(0, 240),
-      related_entity_type: "dealer_order",
-      related_entity_id: id,
-      entity_reference: order.data.order_number,
-      action_link: `/dealer-orders/${id}`,
-      created_by: context.userId
-    });
-
     await logEnterpriseAuditEvent(supabase, {
       companyId: context.companyId,
       actorUserId: context.userId,
@@ -60,7 +45,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       entityType: "dealer_order",
       entityId: id,
       entityReferenceNumber: order.data.order_number,
-      newValue: { visibility: parsed.data.visibility, comment: parsed.data.comment_text },
+      newValue: { visibility: parsed.data.visibility, comment_id: result.data.id },
       changeSummary: `Comment added on ${order.data.order_number}`
     });
 

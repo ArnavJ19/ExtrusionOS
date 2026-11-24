@@ -8,6 +8,7 @@ const packingRow = z.object({
   company_id: z.string().uuid(),
   dispatch_id: z.string().uuid(),
   source_line_id: z.string().uuid(),
+  order_item_id: z.string().uuid().nullable().optional(),
   net_weight_kg: amount,
   net_length_m: amount,
   number_of_pieces: amount.refine(Number.isSafeInteger, "Invalid packing piece count"),
@@ -16,16 +17,18 @@ const packingRow = z.object({
 type PackingTotals = {weightKg: number; lengthM: number; pieces: number};
 
 export async function loadDispatchPackingTotals(
-  client: Pick<SupabaseClient, "from">, companyId: string, orderId: string, editingId: string | null
+  client: Pick<SupabaseClient, "from">, companyId: string, orderId: string, editingId: string | null,
+  sharedSources?: ReadonlyMap<string, ReadonlyMap<string, string>>
 ): Promise<Map<string, PackingTotals>> {
   const totals = new Map<string, {weightMilliKg: number; lengthMilliM: number; pieces: number}>();
   const pageSize = 200;
   let expected: number | null = null;
   let previousId = "";
+  const lineColumn = sharedSources?.size ? "order_item_id, " : "";
   for (let offset = 0; ;) {
     // The inner relationship avoids enumerating a potentially capped dispatch-ID list.
     let query = client.from("packing_list_items")
-      .select("id, company_id, dispatch_id, source_line_id, net_weight_kg, number_of_pieces, net_length_m, dispatches!inner(company_id, order_id)", {count: "exact"})
+      .select(`id, company_id, dispatch_id, source_line_id, ${lineColumn}net_weight_kg, number_of_pieces, net_length_m, dispatches!inner(company_id, order_id)`, {count: "exact"})
       .eq("company_id", companyId).eq("dispatches.company_id", companyId).eq("dispatches.order_id", orderId)
       .order("id", {ascending: true}).range(offset, offset + pageSize - 1);
     if (editingId) query = query.neq("dispatch_id", editingId);
@@ -50,14 +53,17 @@ export async function loadDispatchPackingTotals(
         throw new Error("Packing history has conflicting source identities. Refresh before preparing dispatch.");
       }
       previousId = row.id;
-      const used = totals.get(row.source_line_id) ?? {weightMilliKg: 0, lengthMilliM: 0, pieces: 0};
+      const shared = sharedSources?.get(row.source_line_id);
+      const sourceId = shared ? shared.get(row.order_item_id ?? "") : row.source_line_id;
+      if (!sourceId) throw new Error("A bundle from shared production has no verified order-line allocation. Review its manifest before dispatch.");
+      const used = totals.get(sourceId) ?? {weightMilliKg: 0, lengthMilliM: 0, pieces: 0};
       used.weightMilliKg += Math.round(row.net_weight_kg * 1000);
       used.lengthMilliM += Math.round(row.net_length_m * 1000);
       used.pieces += row.number_of_pieces;
       if (![used.weightMilliKg, used.lengthMilliM, used.pieces].every(Number.isSafeInteger)) {
         throw new Error("Packing history quantities exceed the supported range. Review them before dispatch.");
       }
-      totals.set(row.source_line_id, used);
+      totals.set(sourceId, used);
     }
     offset += result.data.length;
     if (offset === count) break;

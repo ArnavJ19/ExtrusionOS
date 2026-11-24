@@ -4,6 +4,7 @@
  */
 
 import { TECHNICAL_LINE_ITEM_FIELDS } from "./field-map.ts";
+import { amountFromQuantityAndRate } from "../calculations/expense-amounts.ts";
 
 // Internal cost/margin/supplier fields must never be copied onto invoice_items: an invoice
 // is a customer billing document, and any invoice PDF/portal doing select("*") would leak them.
@@ -44,13 +45,14 @@ export function buildInvoiceItems(
     );
     const rate = Number(line.net_rate ?? line.price_per_kg ?? line.unit_rate ?? 0);
     const sourceLineTotal = Number(line.final_line_value ?? line.line_total_before_gst ?? line.line_total ?? 0);
-    const weightRateTotal = weight > 0 && rate > 0 ? Math.round(weight * rate * 100) / 100 : 0;
+    const hasWeightRate = Number.isFinite(weight) && weight > 0 && Number.isFinite(rate) && rate > 0;
+    const weightRateTotal = hasWeightRate ? amountFromQuantityAndRate(weight, rate) : 0;
 
     item.quantity = weight > 0 ? weight : Number(line.order_quantity ?? line.quantity ?? 0);
     item.unit_rate = rate > 0 ? rate : null;
     // A packing line can represent only part of the original order line. Billing
     // its copied final_line_value would charge the full order once per dispatch.
-    item.line_total = isDispatchLine && weightRateTotal > 0
+    item.line_total = isDispatchLine && hasWeightRate
       ? weightRateTotal
       : sourceLineTotal > 0
         ? sourceLineTotal

@@ -11,7 +11,11 @@ export const indianPhone = z.string().trim().optional().nullable().refine((value
 }, "Enter a valid Indian phone number").transform((value) => value || null);
 // AP-038: format, state code and check digit (lib/validations/gstin.ts mirrors the database check).
 export const gstNumber = z.string().trim().optional().nullable()
-  .refine((value) => !value || checkGstin(value).valid, (value) => ({ message: value ? (checkGstin(value) as { message?: string }).message ?? "Enter a valid GSTIN" : "Enter a valid GSTIN" }))
+  .superRefine((value, ctx) => {
+    if (!value) return;
+    const result = checkGstin(value);
+    if (!result.valid) ctx.addIssue({ code: "custom", message: result.message ?? "Enter a valid GSTIN" });
+  })
   .transform((value) => value ? normalizeGstin(value) : null);
 /** Registered parties need a valid GSTIN; a party without one is recorded as unregistered by an explicit choice. */
 export const gstRegistration = z.union([z.enum(["registered", "unregistered"]), z.literal("")]).optional().nullable().transform((value) => value || null);

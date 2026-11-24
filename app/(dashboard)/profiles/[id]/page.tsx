@@ -16,6 +16,9 @@ import { GenerateReportButton } from "@/components/modules/shared/generate-repor
 import { ReportDownloadList } from "@/components/modules/shared/report-download-list";
 import { RevisionHistory } from "@/components/modules/shared/revision-history";
 import { RelatedWorkPanel } from "@/components/modules/home-work/related-work-panel";
+import { ProfileRelatedRecords } from "@/components/modules/profiles/profile-related-records";
+import type { DetailSearch } from "@/components/modules/shared/detail-record-pages";
+import { Suspense } from "react";
 
 function DetailItem({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -26,8 +29,9 @@ function DetailItem({ label, value }: { label: string; value: React.ReactNode })
   );
 }
 
-export default async function ProfileDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProfileDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<DetailSearch> }) {
   const { id } = await params;
+  const search = (await searchParams) ?? {};
   const context = await getSessionContext();
   if (!can(context.role, "read", "profiles")) redirect("/dashboard");
 
@@ -239,6 +243,9 @@ export default async function ProfileDetailPage({ params }: { params: Promise<{ 
         </Card>
       )}
 
+      <Suspense fallback={<p role="status">Loading related profile records...</p>}>
+        <ProfileRelatedRecords profileId={id} profileCode={profile.profile_code} search={search} />
+      </Suspense>
       <ErpControlPanel title="Specification change control" actions={profileSpecControls(context, id)} />
 
       {/* Production Routing */}
@@ -249,7 +256,7 @@ export default async function ProfileDetailPage({ params }: { params: Promise<{ 
 
       {/* Document Upload & Report Generation */}
       {can(context.role, "update", "profiles") && (
-        <TechnicalDocumentUpload context={context} entityType="profile" entityId={id} />
+        <TechnicalDocumentUpload entityType="profile" entityId={id} />
       )}
 
       <div className="flex gap-3">

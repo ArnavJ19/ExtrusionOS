@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
@@ -11,7 +12,7 @@ import { getErrorMessage } from "@/lib/utils/errors";
 export async function POST(request: Request) {
   try {
     const context = await getSessionContext();
-    if (!can(context.role, "create", "ai_assistant")) {
+    if (context.dealerId || !can(context.role, "create", "ai_assistant")) {
       return NextResponse.json({ error: "You do not have permission to use the quotation assistant." }, { status: 403 });
     }
     const supabase = await createClient();
@@ -23,6 +24,17 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = quotationAssistantSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid assistant request" }, { status: 400 });
+    const command = {
+      p_request: parsed.data.request_id ?? randomUUID(),
+      p_source_type: parsed.data.source_type,
+      p_input_digest: createHash("sha256").update(parsed.data.input_text, "utf8").digest("hex"),
+    };
+    if (parsed.data.request_id) {
+      const existing = await supabase.rpc("record_quotation_assistant_analysis", { ...command, p_output: null });
+      if (existing.error?.code === "23514") return NextResponse.json({ error: existing.error.message }, { status: 409 });
+      if (existing.error) throw existing.error;
+      if (existing.data) return NextResponse.json(existing.data);
+    }
 
     const settingsResult = await supabase
       .from("company_settings_authorized")
@@ -82,35 +94,11 @@ export async function POST(request: Request) {
       output.externalAiBlocked = true;
     }
 
-    const interactionStatus = output.externalAi?.status === "failed"
-      ? "failed"
-      : output.externalAi?.status === "skipped"
-        ? "external_blocked"
-        : "completed";
-
-    const interactionResult = await supabase.from("ai_interactions").insert({
-      company_id: context.companyId,
-      user_id: context.userId,
-      interaction_type: "quotation_assist",
-      input_text: output.redactedInputText,
-      output_json: output,
-      status: interactionStatus
-    }).select().single();
-    if (interactionResult.error) throw interactionResult.error;
-
-    const suggestionResult = await supabase.from("quote_suggestions").insert({
-      company_id: context.companyId,
-      customer_id: output.matchedCustomer?.id ?? null,
-      suggested_by: context.userId,
-      source_type: parsed.data.source_type,
-      source_text: output.redactedInputText,
-      suggestion_json: output,
-      confidence_score: output.confidenceScore,
-      status: "draft"
-    }).select().single();
-    if (suggestionResult.error) throw suggestionResult.error;
-
-    return NextResponse.json({ output, interaction: interactionResult.data, suggestion: suggestionResult.data });
+    const saved = await supabase.rpc("record_quotation_assistant_analysis", { ...command, p_output: output });
+    if (saved.error?.code === "23514") return NextResponse.json({ error: saved.error.message }, { status: 409 });
+    if (saved.error) throw saved.error;
+    if (!saved.data) throw new Error("Could not confirm the quotation analysis. Retry the same request.");
+    return NextResponse.json(saved.data);
   } catch (error) {
     return NextResponse.json({ error: getErrorMessage(error, "Quotation assistant failed") }, { status: 500 });
   }

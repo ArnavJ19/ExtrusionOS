@@ -6,6 +6,8 @@ import { ConfiguratorOutputNav } from "@/components/modules/systems-configurator
 import { createClient } from "@/lib/supabase/server";
 import { getSystemsConfiguratorContext } from "@/lib/systems-configurator/access";
 import { labelize } from "@/types/app";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 export default async function SystemCuttingListPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,14 +22,14 @@ export default async function SystemCuttingListPage({ params }: { params: Promis
     <div className="space-y-6">
       <Header id={id} />
       <ConfiguratorOutputNav projectId={id} active="cutting" />
-      <div className="grid gap-3 md:grid-cols-3"><Metric label="Cut Groups" value={String(rows.length)} /><Metric label="Total Length" value={`${totalLength.toFixed(3)} m`} /><Metric label="Total Weight" value={`${totalWeight.toFixed(3)} kg`} highlight /></div>
+      <div className="grid gap-3 md:grid-cols-3"><Metric label="Cut Groups" value={String(rows.length)} /><Metric label="Total Length" value={`${formatFixedDecimal(totalLength, 3)} m`} /><Metric label="Total Weight" value={`${formatFixedDecimal(totalWeight, 3)} kg`} highlight /></div>
       <Card className="overflow-hidden border-slate-200 shadow-sm">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[920px] text-sm">
               <thead className="sticky top-0 border-b border-slate-200 bg-slate-50 text-left text-xs font-black uppercase tracking-[0.12em] text-slate-500"><tr><th className="px-4 py-3">Profile Code</th><th className="px-4 py-3">Component</th><th className="px-4 py-3 text-right">Cut Length mm</th><th className="px-4 py-3 text-right">Qty</th><th className="px-4 py-3 text-right">Total m</th><th className="px-4 py-3 text-right">Kg/m</th><th className="px-4 py-3 text-right">Weight kg</th><th className="px-4 py-3">Calculation Explanation</th></tr></thead>
               <tbody className="divide-y divide-slate-100">
-                {rows.map((cut: any) => <tr key={cut.id} className="hover:bg-orange/5"><td className="px-4 py-3 font-black text-slate-950">{cut.profile_code}<p className="text-xs font-semibold text-slate-500">{cut.profile_name}</p></td><td className="px-4 py-3 font-semibold text-slate-700">{labelize(cut.component_role)}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{Number(cut.cut_length_mm ?? 0).toFixed(0)}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{cut.quantity}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{Number(cut.total_length_m ?? 0).toFixed(3)}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{Number(cut.section_weight_kg_per_m ?? 0).toFixed(3)}</td><td className="px-4 py-3 text-right font-black tabular-nums text-slate-950">{Number(cut.total_weight_kg ?? 0).toFixed(3)}</td><td className="max-w-[360px] px-4 py-3 text-xs font-bold leading-5 text-slate-500">{cut.remarks || `${cut.angle_left}/${cut.angle_right}`}</td></tr>)}
+                {rows.map((cut: any) => <tr key={cut.id} className="hover:bg-orange/5"><td className="px-4 py-3 font-black text-slate-950">{cut.profile_code}<p className="text-xs font-semibold text-slate-500">{cut.profile_name}</p></td><td className="px-4 py-3 font-semibold text-slate-700">{labelize(cut.component_role)}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{formatFixedDecimal(Number(cut.cut_length_mm ?? 0), 0)}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{cut.quantity}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{formatFixedDecimal(Number(cut.total_length_m ?? 0), 3)}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{formatFixedDecimal(Number(cut.section_weight_kg_per_m ?? 0), 3)}</td><td className="px-4 py-3 text-right font-black tabular-nums text-slate-950">{formatFixedDecimal(Number(cut.total_weight_kg ?? 0), 3)}</td><td className="max-w-[360px] px-4 py-3 text-xs font-bold leading-5 text-slate-500">{cut.remarks || `${cut.angle_left}/${cut.angle_right}`}</td></tr>)}
                 {!rows.length ? <EmptyRow colSpan={8} id={id} label="No cutting list yet." /> : null}
               </tbody>
             </table>

@@ -26,8 +26,8 @@ async function only(table, trigger) { await f.db.exec(`alter table public.${tabl
 
 test("the TypeScript role mirrors match the database matrix for every role, view and action", async () => {
   const roles = [...ASSURANCE_ROLES, "dealer_admin", "dealer_staff"];
-  const actions = assuranceMutationSchema._def.schema.options.map(option => option.shape.action.value);
-  assert.equal(actions.length, 38);
+  const actions = assuranceMutationSchema.options.map(option => option.shape.action.value);
+  assert.equal(actions.length, 39);
   for (const role of roles) {
     for (const view of Object.keys(ASSURANCE_VIEWS)) assert.equal((await one("select private.assurance_read_allowed($1,$2) v", [role, view])).v, canReadAssurance(role, view), `${role} read ${view}`);
     for (const action of actions) assert.equal((await one("select private.assurance_action_allowed($1,$2) v", [role, action])).v, canUseAssuranceAction(role, action), `${role} ${action}`);
@@ -463,7 +463,7 @@ test("NOV-038: a credited return closes only after receipt, disposition and a ma
   await assert.rejects(() => f.prepare({ action: "return.close", id, note }, i.salesManager), /120 kg is still owed/);
   const invoice = f.nextId(), credit = f.nextId(), invoiceItem = f.nextId();
   await f.seed("insert into invoices(id,company_id,customer_id,order_id,dispatch_id,invoice_number,status) values($1,$2,$3,$4,$5,'INV-NOV5','sent')", [invoice, i.company, i.customer, i.order, i.dispatch1]);
-  await f.seed("insert into invoice_items(id,company_id,invoice_id,order_item_id,quantity,unit_rate,line_total) values($1,$2,$3,$4,500,300,150000)", [invoiceItem, i.company, invoice, i.line1]);
+  await f.seed("insert into invoice_items(id,company_id,invoice_id,order_item_id,source_line_id,source_record_id,quantity,unit_rate,line_total) values($1,$2,$3,$4,$5,$6,200,300,60000)", [invoiceItem, i.company, invoice, i.line1,i.bundle2,i.dispatch1]);
   await f.seed("insert into credit_notes(id,company_id,invoice_id,dispatch_id,credit_note_number,reason,subtotal,tax_total,grand_total,status,idempotency_key) values($1,$2,$3,$4,'CN-NOV5','Return',36000,6480,42480,'issued',$5)", [credit, i.company, invoice, i.dispatch1, f.nextId()]);
   await f.seed("insert into credit_note_packing_lines(company_id,credit_note_id,packing_list_item_id,invoice_item_id,quantity_kg,unit_rate,line_total,gst_percent,tax_amount) values($1,$2,$3,$4,120,300,36000,18,6480)", [i.company, credit, i.bundle2, invoiceItem]);
   await assert.rejects(() => f.prepare({ action: "return.link", id, link_type: "replacement_dispatch", target_id: i.dispatch2, quantity_kg: 120, note }, i.salesManager), /not replacement/);

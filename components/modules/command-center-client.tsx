@@ -11,6 +11,8 @@ import {
   TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Info,
   ArrowRight, Factory, IndianRupee, Bell, Sparkles,
 } from "lucide-react";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 type Metrics = {
   monthlyQuoteValue: number; monthlyQuoteCount: number;
@@ -354,7 +356,7 @@ function HeroCard({ label, rawValue, sub, growth, dark, alert, isPercent, emptyL
         {growth !== undefined && growth !== 0 && (
           <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-black ${growth > 0 ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
             {growth > 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-            {Math.abs(growth).toFixed(0)}%
+            {formatFixedDecimal(Math.abs(growth), 0)}%
           </span>
         )}
       </div>

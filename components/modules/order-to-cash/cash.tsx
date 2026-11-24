@@ -3,11 +3,13 @@
 // AP-084: the morning reminder queue (prepared by the system; a person copies or opens WhatsApp, then marks it sent or
 // skips with a reason; nothing is sent automatically). AP-058: receipts allocated oldest first (invoices named in the
 // narration first), with any excess kept on account and applied later.
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PAYMENT_METHODS, REMINDER_CHANNELS, fmtDay, fmtWhen, inr, newKey, whatsappLink, type PaymentMethod, type ReminderChannel } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "./ui";
+import { calculateReceiptAllocation } from "@/lib/calculations/receipt-allocation";
+
 
 type Reminder = { id: string; customer_id: string; customer: string; reminder_date: string; invoices: Array<{ invoice_id: string; invoice_number: string; due_date: string; balance: number; days: number }>;
   total_due: number; worst_days: number; message: string; phone: string | null; status: string; copied_at: string | null; sent_via: string | null; sent_at: string | null; sent_by: string | null; skip_reason: string | null };
@@ -77,23 +79,23 @@ export function ReceiptAllocationPanel({ today }: { today: string }) {
   const [proposal, setProposal] = useState<Proposal | null>(null); const [amounts, setAmounts] = useState<Record<string, string>>({});
   const [key, setKey] = useState(newKey()); const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
-  const received = Number(amount);
-  const allocated = useMemo(() => Object.values(amounts).reduce((s, v) => s + (Number(v) || 0), 0), [amounts]);
-  const onAccount = Math.round((received - allocated) * 100) / 100;
+  const allocation = calculateReceiptAllocation(amount, amounts);
   async function propose() {
-    if (!customer || !(received > 0)) return setMessage({ tone: "error", text: "Choose the customer and enter the amount received." });
-    const out = await apWrite<Proposal>("ap_cash", "propose", { customer_id: customer, amount: received, ...(narration.trim() ? { narration: narration.trim() } : {}) }, setMessage);
+    if (!customer) return setMessage({ tone: "error", text: "Choose the customer." });
+    const receipt = calculateReceiptAllocation(amount, {});
+    if (!receipt.success) return setMessage({ tone: "error", text: receipt.error });
+    const out = await apWrite<Proposal>("ap_cash", "propose", { customer_id: customer, amount: receipt.received, ...(narration.trim() ? { narration: narration.trim() } : {}) }, setMessage);
     if (!out) return;
     setMessage(null); setProposal(out); setKey(newKey());
     setAmounts(Object.fromEntries(out.allocations.map(a => [a.invoice_id, String(a.amount)])));
   }
   async function post() {
-    if (!proposal || onAccount < 0) return;
+    if (!proposal || !allocation.success || busy) return;
     setBusy(true);
-    const out = await apWrite<{ allocated: number; on_account: number; replayed: boolean }>("ap_cash", "post", { key, customer_id: customer, amount: received, payment_date: date, payment_method: method,
+    const out = await apWrite<{ allocated: number; on_account: number; replayed: boolean }>("ap_cash", "post", { key, customer_id: customer, amount: allocation.received, payment_date: date, payment_method: method,
       ...(reference.trim() ? { reference_number: reference.trim() } : {}), ...(narration.trim() ? { notes: narration.trim().slice(0, 300) } : {}),
-      allocations: Object.entries(amounts).filter(([, v]) => Number(v) > 0).map(([invoice_id, v]) => ({ invoice_id, amount: Math.round(Number(v) * 100) / 100 })),
-      on_account: Math.max(onAccount, 0), proposed: proposal as unknown as Record<string, unknown> }, setMessage);
+      allocations: allocation.allocations,
+      on_account: allocation.onAccount, proposed: proposal as unknown as Record<string, unknown> }, setMessage);
     setBusy(false);
     if (!out) return;
     setMessage({ tone: "ok", text: `${out.replayed ? "Already recorded" : "Recorded"}: ${inr(out.allocated)} against invoices${out.on_account > 0 ? `, ${inr(out.on_account)} on account` : ""}.` });
@@ -114,8 +116,9 @@ export function ReceiptAllocationPanel({ today }: { today: string }) {
         <span className="min-w-0 flex-1">{a.invoice_number} · due {fmtDay(a.due_date)} · balance {inr(a.balance_due)} {a.basis === "named" ? <Pill value="exact" label="named" /> : null}</span>
         <input aria-label={`Amount for ${a.invoice_number}`} inputMode="decimal" value={amounts[a.invoice_id] ?? ""} onChange={e => setAmounts({ ...amounts, [a.invoice_id]: e.target.value })} className={`${inputClass} w-32 text-right`} /></li>)}</ul>
         : <Empty>{proposal.customer} has no open invoice: the whole amount goes on account.</Empty>}
-      <p className={`text-sm font-semibold ${onAccount < 0 ? "text-rose-800" : ""}`}>Allocated {inr(allocated)} · on account {inr(Math.max(onAccount, 0))}{onAccount < 0 ? " · allocations are more than the amount received" : ""}</p>
-      <button type="button" disabled={busy || onAccount < 0} onClick={post} className={buttonClass}>{busy ? "Recording…" : "Record receipt"}</button>
+      {allocation.success ? <p className="text-sm font-semibold">Allocated {inr(allocation.allocated)} · on account {inr(allocation.onAccount)}</p>
+        : <p role="alert" className="text-sm font-semibold text-rose-800">{allocation.error}</p>}
+      <button type="button" disabled={busy || !allocation.success} onClick={post} className={buttonClass}>{busy ? "Recording…" : "Record receipt"}</button>
     </div> : null}
     <Message value={message} />
     <OnAccountList reloadKey={key} />

@@ -97,7 +97,7 @@ export function SpecialistRecord({ view, detail, context }: { view: SpecialistVi
     if (["requested", "dispatched", "at_lab", "partial"].includes(status)) { add({ action: "lab.revise", label: "Record a revised date", fixed: { id: row.id } }); add({ action: "lab.stop", label: "Lost or cancelled", fixed: { id: row.id } }); }
     if (status === "reported") add({ action: "lab.review", label: "Record the quality decision", fixed: { id: row.id } });
     const order = record(d.affected_order);
-    body = <><Section title="Request"><Facts entries={[["Sample", d.sample_ref], ["Material", d.job_number ? `Job ${d.job_number}` : d.billet_batch ? `Billet batch ${d.billet_batch}` : d.material_note], ["Laboratory", d.lab], ["Promised", d.promised_date],
+    body = <><Section title="Request"><Facts entries={[["Sample", d.sample_ref], ["Material", d.job_number ? `Job ${d.job_number}` : d.billet_batch ? `Billet batch ${d.billet_batch}` : d.physical_lot ?? d.material_note], ["Reconciled physical lot", d.billet_batch ? d.physical_lot : null], ["Laboratory", d.lab], ["Promised", d.promised_date],
       ["Revised date", d.revised_date ?? "Not revised"], ["Estimated charge", d.estimated_charge === null ? "Not stated" : MONEY(d.estimated_charge)], ["Dispatched", d.dispatched_at], ["Consignment", d.dispatch_ref], ["Laboratory acknowledged", d.lab_received_at],
       ["Retest of", d.retest_of], ["Order waiting", order.order_number ? `${order.order_number} (${readable(order.stage)}, due ${readable(order.expected_dispatch_date)})` : "None traced"]]} />
       {row.status === "overdue" ? <Notes items={["The promised date has passed without every result."]} /> : null}</Section>

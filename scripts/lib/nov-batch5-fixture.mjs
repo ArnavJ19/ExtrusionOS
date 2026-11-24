@@ -114,8 +114,15 @@ export async function createNov5Fixture() {
   }
   /** Seeds an additional source row without running source-side workflow triggers. */
   async function seed(sql, parameters = []) {
-    await db.exec("set local session_replication_role = replica");
-    try { return (await db.query(sql, parameters)).rows; } finally { await db.exec("set local session_replication_role = origin"); }
+    await db.exec("savepoint nov5_seed; set local session_replication_role = replica");
+    try {
+      const result = await db.query(sql, parameters);
+      await db.exec("set local session_replication_role = origin; release savepoint nov5_seed");
+      return result.rows;
+    } catch (error) {
+      await db.exec("rollback to savepoint nov5_seed; release savepoint nov5_seed");
+      throw error;
+    }
   }
   const command = async (name, payload, actor = ids.owner) => (await asUser("select public.assurance_command($1,$2) data", [name, payload], actor))[0].data;
   const prepare = (mutation, actor = ids.owner, request_id = nextId()) => command("preview", { mutation, request_id }, actor);

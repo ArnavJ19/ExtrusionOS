@@ -1,20 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { validateTechnicalAttachment } from "../lib/validations/uploads.ts";
 
 const workflow = readFileSync("components/modules/dispatch-delivery-workflow.tsx", "utf8");
-const page = readFileSync("app/(dashboard)/dispatches/[id]/page.tsx", "utf8");
 const action = readFileSync("lib/actions/dispatches.ts", "utf8");
-const migration = readFileSync("supabase/migrations/20260718054000_dispatch_proof_upload.sql", "utf8");
 
 test("dispatch users can capture private POD evidence from the delivery workflow", () => {
   assert.match(workflow, /capture="environment"/);
-  assert.match(workflow, /uploadTenantFile\("documents", companyId, `dispatches\/\$\{dispatch\.id\}\/proof-of-delivery`/);
-  assert.match(workflow, /document_type: "proof_of_delivery"/);
-  assert.match(workflow, /linked_entity_type: "dispatch"/);
+  assert.match(workflow, /useTechnicalDocumentAttachment/);
+  assert.match(workflow, /entityType: "dispatch".*documentType: "proof_of_delivery"/);
   assert.match(workflow, /getSignedFileUrl\("documents", proofUrl\.trim\(\)\)/);
-  assert.match(page, /companyId=\{context\.companyId\}/);
-  assert.match(page, /userId=\{context\.userId\}/);
 });
 
 test("server rejects cross-company or cross-dispatch storage paths", () => {
@@ -22,9 +18,10 @@ test("server rejects cross-company or cross-dispatch storage paths", () => {
   assert.match(action, /Proof of delivery must be the private file stored for this company and dispatch/);
 });
 
-test("RLS grants dispatch roles only dispatch-scoped POD inserts", () => {
-  assert.match(migration, /linked_entity_type = 'dispatch'/);
-  assert.match(migration, /document_type = 'proof_of_delivery'/);
-  assert.match(migration, /\(storage\.foldername\(name\)\)\[2\] = 'dispatches'/);
-  assert.match(migration, /'dispatch_manager', 'dispatch'/);
+test("POD accepts a photo or PDF and checks its size and declared file type", () => {
+  assert.deepEqual(validateTechnicalAttachment({ name: "Signed.PDF", size: 120 }, true),
+    { mimeType: "application/pdf", error: null });
+  assert.match(validateTechnicalAttachment({ name: "drawing.dxf", size: 130 }, true).error, /must be one of/i);
+  assert.match(validateTechnicalAttachment({ name: "receipt.jpg", size: 150, type: "image/png" }, true).error, /does not match/i);
+  assert.match(validateTechnicalAttachment({ name: "receipt.pdf", size: 10 * 1024 * 1024 + 1 }, true).error, /10 MB/i);
 });

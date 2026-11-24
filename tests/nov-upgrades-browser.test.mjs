@@ -148,7 +148,12 @@ test("NOV-083/084/085: real edit form keeps identity and values, uses one save, 
   await page.evaluate(() => { const button = [...document.querySelectorAll("button")].find((item) => item.textContent === "Update record"); button.click(); button.click(); });
   await expect.poll(() => page.evaluate(() => window.writes.length)).toBe(1);
   await expect.poll(() => page.evaluate(() => window.navigations.length)).toBe(1);
-  assert.equal(await page.evaluate(() => window.writes[0].write.notes), "My retained unsaved entries");
+  const request = await page.evaluate(() => window.writes[0]);
+  assert.equal(request.module, "customers");
+  assert.equal(request.recordId, "10000000-0000-4000-8000-000000000001");
+  assert.equal(request.record.notes, "My retained unsaved entries");
+  assert.equal("company_id" in request.record, false);
+  assert.equal(await page.evaluate(() => window.fromCalls.filter(call => call.write).length), 0);
 });
 
 test("NOV-084: switching records or company cannot retain the previous record identity or unsaved text", async () => {
@@ -173,6 +178,7 @@ test("NOV-085: a lost save response prevents blind duplicate submission and reta
   await expect(page.getByRole("link", { name: "Check saved records", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Check saved records", exact: true })).toHaveAttribute("target", "_blank");
   assert.equal(await page.evaluate(() => window.writes.length), 1);
+  assert.equal(await page.evaluate(() => window.fromCalls.filter(call => call.write).length), 0);
   await expect(page.getByRole("textbox", { name: /Customer name/ })).toHaveValue("Factory Contact 1");
 });
 

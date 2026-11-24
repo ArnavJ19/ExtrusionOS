@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createNov7ActionsFixture, ids, n7 } from "../scripts/lib/nov-batch7-actions-fixture.mjs";
+
+test("Packaging metadata preserves current stock and deliberate changes compare the observed balance", async () => {
+  const { actions, state } = createNov7ActionsFixture("../../lib/actions/operational-records.ts");
+  const material = n7(90);
+  const record = { material_name: "Stretch film", material_type: "stretch_film", unit: "m", current_stock: 10,
+    reorder_level: 3, calculation_method: "per_profile_meter", consumption_rate: 2,
+    company_id: ids.otherCompany, created_by: ids.production };
+  const saved = { id: material, company_id: ids.company, created_by: ids.owner, current_stock: 15 };
+  state.tableHandler = call => {
+    assert.equal(call.table, "packaging_materials");
+    if (call.filters.some(([, field, value]) => saved[field] !== value)) return { data: null, error: null };
+    Object.assign(saved, call.update);
+    return { data: { id: saved.id }, error: null };
+  };
+
+  const edit = (stock, observedStock) => actions.saveOperationalRecordAction({ module: "packaging_materials",
+    recordId: material, record: { ...record, current_stock: stock }, observedStock });
+  assert.equal((await edit(10, 10)).success, true);
+  assert.equal(saved.current_stock, 15);
+  assert.equal(saved.company_id, ids.company);
+  assert.equal(saved.created_by, ids.owner);
+  assert.equal("current_stock" in state.calls[0].update, false);
+
+  const stale = await edit(12, 10);
+  assert.equal(stale.success, false);
+  assert.match(stale.error, /stock changed since you opened this form/i);
+  assert.equal(saved.current_stock, 15);
+  assert.ok(state.calls[1].filters.some(([, field, value]) => field === "current_stock" && value === 10));
+  assert.equal((await edit(12, 15)).success, true);
+  assert.equal(saved.current_stock, 12);
+
+  state.context.role = "viewer";
+  const rejected = await edit(5, 12);
+  assert.equal(rejected.success, false);
+  assert.equal(state.calls.length, 3);
+});
+
+test("The legacy operations saver cannot bypass the dedicated order action", async () => {
+  const { actions, state } = createNov7ActionsFixture("../../lib/actions/operational-records.ts");
+  const response = await actions.saveOperationalRecordAction({ module: "orders", recordId: n7(91), record: { current_stage: "closed" } });
+  assert.equal(response.success, false);
+  assert.equal(state.calls.length, 0);
+});

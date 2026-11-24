@@ -8,6 +8,8 @@ import { readDispatchPreparationSources,type DispatchPreparationSource } from "@
 import { physicalBundleTag,type PhysicalBundle } from "@/lib/workflow/physical-bundles";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { parseBundleObservationText } from "@/lib/workflow/mobile-bundle-task";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 export function PreparedBundlePicker({orderId,onPick}:{orderId:string;onPick:(bundle:PhysicalBundle)=>void}){
   const [page,setPage]=useState(1),[search,setSearch]=useState(""),[retry,setRetry]=useState(0);
@@ -56,7 +58,7 @@ export function PhysicalBundleCapture({orderId}:{orderId:string}){
       <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">{[
         ["Actual pieces",pieces,setPieces,"numeric"],["Actual metres",length,setLength,"decimal"],["Gross kg",gross,setGross,"decimal"],["Tare kg",tare,setTare,"decimal"],
       ].map(([label,value,setter,mode])=><label key={String(label)} className="block space-y-1">{String(label)}<input aria-label={String(label)} className="form-input min-h-12" inputMode={mode as "numeric"|"decimal"} value={String(value)} onChange={e=>(setter as (s:string)=>void)(e.target.value)} /></label>)}</div>
-      <p aria-live="polite" className="rounded-2xl bg-slate-900 p-4 text-lg font-bold text-white">Net weight: {gross.trim()&&tare.trim()&&Number.isFinite(net)&&net>0?`${net.toFixed(3)} kg`:"Enter valid gross and tare observations"}</p>
+      <p aria-live="polite" className="rounded-2xl bg-slate-900 p-4 text-lg font-bold text-white">Net weight: {gross.trim()&&tare.trim()&&Number.isFinite(net)&&net>0?`${formatFixedDecimal(net, 3)} kg`:"Enter valid gross and tare observations"}</p>
       <Button type="button" className="min-h-12 w-full" disabled={!source||!pieces.trim()||!length.trim()||!gross.trim()||!tare.trim()} onClick={save}>{pending?"Recording observations...":"Record measured bundle"}</Button>
     </fieldset>
     {message?<p role="status" className="break-words rounded-xl border p-3 text-sm">{message}</p>:null}

@@ -1,0 +1,1231 @@
+{
+  "batch_number": 5,
+  "date": "2026-11-19",
+  "initial_commit": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+  "initial_root_commit": "5fbfae8b44cf65b24566b8570e63384c40cd6798",
+  "report": "docs/implementation/FS_BATCH_5_REPORT.md",
+  "counts": {
+    "selected": 10,
+    "implemented": 1,
+    "partial": 9,
+    "blocked": 0,
+    "verified_existing": 0
+  },
+  "global_status": {
+    "IMPLEMENTED": 9,
+    "VERIFIED_EXISTING": 5,
+    "PARTIAL": 18,
+    "BLOCKED": 3,
+    "SUPERSEDED": 1,
+    "NOT_STARTED": 103,
+    "IN_PROGRESS": 0
+  },
+  "items": {
+    "FS-03": {
+      "gap": "One failed advisory check could stop later application checks from reporting, and the branch does not require the release gate.",
+      "implementation_evidence": [
+        "The PR workflow runs application checks, dependency audit, three test layers, and PostgreSQL 17 as independent jobs. The aggregate Release gate requires every job to pass."
+      ],
+      "modified_files": [
+        ".github/workflows/fs-quality.yml",
+        "package.json",
+        "scripts/run-test-layer.mjs"
+      ],
+      "tests": [
+        "npm run lint",
+        "npm run typecheck",
+        "npm run build",
+        "npm test",
+        "npm run test:replay",
+        "npm run test:postgres",
+        "npm audit --audit-level=high"
+      ],
+      "blockers": [
+        "GitHub read-only checks found no required status checks on main. The workflow is in the development worktree. The development dependency audit reports 14 high and 6 moderate findings."
+      ],
+      "status": "PARTIAL",
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-08": {
+      "gap": "Maintenance spares had a separate stock balance and breakdown logging could post a breakdown without its spare issue.",
+      "implementation_evidence": [
+        "Maintenance spare use, returns, and independently approved physical counts post signed quantities to the existing stock ledger. Count evidence records the observed ledger, projection, unit and movement count. A stale count is refused. Provisional openings preserve the inherited balances."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118124600_fs_batch5_maintenance_stock_ledger.sql",
+        "supabase/migrations/20261119150600_fs_batch5_spare_count_reconciliation.sql",
+        "components/modules/maintenance/maintenance-spare-review.tsx",
+        "lib/actions/maintenance.ts"
+      ],
+      "tests": [
+        "tests/fs-batch5-sql.test.mjs",
+        "tests/fs-batch5-browser.test.mjs",
+        "scripts/verify-fs-batch5-postgres.mjs",
+        "stale-count.log"
+      ],
+      "blockers": [
+        "Complete material, custody, and ownership coverage plus signed openings and whole-plant reconciliation."
+      ],
+      "status": "PARTIAL",
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-43": {
+      "gap": "The executable role matrix omitted maintenance writes, spare ledger reads, and physical count decisions.",
+      "implementation_evidence": [
+        "The fixture matrix covers direct mutation refusals and RPC role rules for maintenance records and the new append-only spare evidence. Local schema checks also cover anonymous access, RLS and TRUNCATE privileges.",
+        "The role matrix now covers direct technical-document mutations and the registration gateway for technical users and dispatch roles. Replay and the focused browser tests cover missing uploads, different owners and inconsistent file types.",
+        "Expanded the executable role matrix and schema contract for energy readings, energy sources and profitability alerts. Added gateway validation for the operations and finance roles and retained tenant-scoped read policies.",
+        "The same matrix now covers direct mutations and command permissions for quotation artifacts, WhatsApp and saved reports. The focused cases exercise the report's private, company and owner-only visibility and verify direct write refusal and foreign-company isolation.",
+        "The role matrix now covers profile, branch and drawing writes and the two new commands. The drawing replay checks the acting uploader, link scope and private object metadata."
+      ],
+      "modified_files": [
+        "tests/fixtures/fs-permission-matrix.json",
+        "scripts/lib/fs-permission-matrix.mjs",
+        "scripts/verify-fs-batch2-postgres.mjs",
+        "sql/fs-schema-contracts.sql",
+        "supabase/migrations/20261119150700_fs_batch5_technical_attachment_commands.sql",
+        "supabase/migrations/20261119150800_fs_batch5_energy_commands.sql",
+        "supabase/migrations/20261119150900_fs_batch5_profitability_acknowledgement.sql",
+        "scripts/verify-fs-batch5-postgres.mjs",
+        "supabase/migrations/20261119151000_fs_batch5_commercial_commands.sql",
+        "supabase/migrations/20261119151100_fs_batch5_saved_reports.sql",
+        "supabase/migrations/20261120153000_fs_batch5_catalog_ownership.sql",
+        "supabase/migrations/20261120153100_fs_batch5_drawing_registration.sql",
+        "tests/fs-batch2-sql.test.mjs",
+        "tests/role-aware-sensitive-rls.test.mjs"
+      ],
+      "tests": [
+        "tests/fs-batch2-sql.test.mjs",
+        "tests/fs-batch5-sql.test.mjs",
+        "npm run test:postgres",
+        "tests/fs-batch5-attachment-sql.test.mjs",
+        "tests/fs-batch5-attachments-browser.test.mjs",
+        "tests/fs-batch5-energy-sql.test.mjs",
+        "tests/fs-batch5-energy-browser.test.mjs",
+        "tests/fs-batch5-profitability-sql.test.mjs",
+        "tests/fs-batch5-profitability-browser.test.mjs",
+        "tests/fs-batch5-communications-sql.test.mjs",
+        "tests/fs-batch5-saved-reports-sql.test.mjs",
+        "tests/fs-batch5-communications-browser.test.mjs",
+        "tests/fs-batch5-catalog-sql.test.mjs",
+        "tests/fs-batch5-catalog-browser.test.mjs"
+      ],
+      "blockers": [
+        "Remaining table/RPC/bucket operations, portal-customer coverage, and hosted Auth and Storage API acceptance."
+      ],
+      "status": "PARTIAL",
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-89": {
+      "gap": "Maintenance and attachment metadata wrote directly to client tables. A failed spare issue could leave a posted breakdown and an ambiguous attachment response could leave unconfirmed evidence.",
+      "implementation_evidence": [
+        "Maintenance schedules, breakdowns, resolve and spare correction go through session-scoped actions and authenticated SQL. The database uses derived identity, validates optional bill ownership, and commits the breakdown, expense and stock together. Four browser DML calls were removed.",
+        "Die and profile attachments and dispatch proof now register through an audited command that checks the private object, source and current actor. A lost confirmation reuses the original upload and record ID. The retired automation editor's three writes are removed. The inventory falls to 18 calls across nine files.",
+        "Five energy client mutations and the profitability acknowledgement now use audited server commands. Meter entry and its expense post together. Existing source units determine the reading, rates compare with the displayed value, approval lock stays authoritative, and retries retain one write. The lint inventory contains 12 writes across seven files.",
+        "The quotation API posts the analysis and draft together, recovers the committed result before recalculation, and guards status changes against the displayed status. WhatsApp templates and paused campaigns and manual logs use audited commands. Report definitions validate fields, filters, grouping and dates under existing visibility rules. Five additional browser mutations are retired.",
+        "Profile and branch creation and both CSV imports use audited catalog commands. The import keeps records and job completion in one transaction and restores the same result on retry. Drawing registration checks the source and private file before allocating a number. Four direct browser writes remain across two files."
+      ],
+      "modified_files": [
+        "lib/validations/maintenance.ts",
+        "lib/actions/maintenance.ts",
+        "components/modules/maintenance/maintenance-workspace-client.tsx",
+        "supabase/migrations/20261118124500_fs_batch5_maintenance_commands.sql",
+        "scripts/eslint/client-write-baseline.json",
+        "supabase/migrations/20261119150700_fs_batch5_technical_attachment_commands.sql",
+        "lib/actions/technical-document-attachments.ts",
+        "lib/hooks/use-technical-document-attachment.ts",
+        "lib/validations/uploads.ts",
+        "lib/utils/files.ts",
+        "components/modules/shared/technical-document-upload.tsx",
+        "components/modules/dispatch-delivery-workflow.tsx",
+        "components/modules/automation-client.tsx",
+        "app/(dashboard)/profiles/[id]/page.tsx",
+        "app/(dashboard)/dies/[id]/page.tsx",
+        "app/(dashboard)/dispatches/[id]/page.tsx",
+        "scripts/run-local-reservation-invoice-acceptance.mjs",
+        "scripts/lib/fs-browser-fixture.mjs",
+        "supabase/migrations/20261119150800_fs_batch5_energy_commands.sql",
+        "supabase/migrations/20261119150900_fs_batch5_profitability_acknowledgement.sql",
+        "app/(dashboard)/energy/page.tsx",
+        "app/(dashboard)/profitability/page.tsx",
+        "lib/actions/energy.ts",
+        "lib/actions/profitability.ts",
+        "lib/validations/energy.ts",
+        "supabase/migrations/20261119151000_fs_batch5_commercial_commands.sql",
+        "supabase/migrations/20261119151100_fs_batch5_saved_reports.sql",
+        "app/(dashboard)/ai/quotation-assistant/page.tsx",
+        "app/api/ai/quotation-assistant/route.ts",
+        "app/(dashboard)/communications/whatsapp/page.tsx",
+        "components/modules/report-builder-client.tsx",
+        "lib/actions/commercial-records.ts",
+        "lib/validations/commercial-records.ts",
+        "lib/validations/schemas.ts",
+        "lib/reports/report-builder.ts",
+        "supabase/migrations/20261120153000_fs_batch5_catalog_ownership.sql",
+        "supabase/migrations/20261120153100_fs_batch5_drawing_registration.sql",
+        "lib/actions/catalog-records.ts",
+        "lib/actions/technical-drawings.ts",
+        "components/modules/profiles/profile-form-client.tsx",
+        "components/modules/enterprise-foundation-client.tsx",
+        "app/api/enterprise/data-exchange/route.ts",
+        "app/(dashboard)/documents/intelligence/page.tsx",
+        "scripts/run-local-allocation-acceptance.mjs",
+        "scripts/lib/nov-batch7-actions-fixture.mjs",
+        "scripts/verify-fs-batch3-postgres.mjs",
+        "tests/autopilot-batch3-sql.test.mjs",
+        "tests/fs-batch5-catalog-sql.test.mjs",
+        "tests/fs-batch5-catalog-browser.test.mjs"
+      ],
+      "tests": [
+        "tests/fs-batch5-sql.test.mjs",
+        "tests/fs-batch5-browser.test.mjs",
+        "scripts/verify-fs-batch5-postgres.mjs",
+        "tests/fs-batch5-attachment-sql.test.mjs",
+        "tests/fs-batch5-attachments-browser.test.mjs",
+        "tests/dispatch-pod-upload.test.mjs",
+        "tests/document-storage-email.test.mjs",
+        "tests/known-limitations-regression.test.mjs",
+        "tests/nov-batch10.test.mjs",
+        "tests/role-aware-sensitive-rls.test.mjs",
+        "tests/fs-batch5-energy-sql.test.mjs",
+        "tests/fs-batch5-energy-browser.test.mjs",
+        "tests/fs-batch5-profitability-sql.test.mjs",
+        "tests/fs-batch5-profitability-browser.test.mjs",
+        "tests/fs-batch5-communications-sql.test.mjs",
+        "tests/fs-batch5-saved-reports-sql.test.mjs",
+        "tests/fs-batch5-communications-browser.test.mjs",
+        "tests/report-builder-practicality.test.mjs",
+        "tests/autopilot-batch3-sql.test.mjs",
+        "tests/fs-batch5-catalog-sql.test.mjs",
+        "tests/fs-batch5-catalog-browser.test.mjs"
+      ],
+      "blockers": [
+        "Four direct calls remain across enterprise task and notification creation and the shared operations form. Storage API uploads and abandoned-object handling still require acceptance. Release each new owner command with the updated screens and API."
+      ],
+      "status": "PARTIAL",
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-108": {
+      "gap": "The suite replayed the full SQL history in multiple test files and CI had one combined test command.",
+      "implementation_evidence": [
+        "CI runs three separate layers. Each database-capable run creates one fingerprinted PGlite template. Fixtures restore independent copies and a separate full replay still reads every migration.",
+        "The NOV specialist browser file can write screenshots outside the synced checkout, so OneDrive cannot block the assertion run by locking those known paths."
+      ],
+      "modified_files": [
+        "scripts/run-test-layer.mjs",
+        "scripts/lib/test-layers.mjs",
+        "scripts/lib/migration-chain-replay.mjs",
+        "scripts/replay-migration-chain.mjs",
+        ".github/workflows/fs-quality.yml",
+        "package.json",
+        "tests/nov-batch10-browser.test.mjs"
+      ],
+      "tests": [
+        "tests/fs-batch5-replay.test.mjs",
+        "tests/fs-batch5-unit.test.mjs",
+        "npm test",
+        "npm run test:replay",
+        "tests/nov-batch10-browser.test.mjs"
+      ],
+      "blockers": [
+        "Replace inherited source-text assertions with behavior where needed and complete real-role independent-session coverage for allocation, production completion, and dispatch."
+      ],
+      "status": "PARTIAL",
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-109": {
+      "gap": "Purchased physical source IDs could be changed and linked laboratory requests could be removed from a reconciled lot.",
+      "implementation_evidence": [
+        "The database freezes the purchased billet source and retains lab requests for reviewed mappings under the lock already shared with issue and allocation. Existing lot-release checks continue to block held metal."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118124700_fs_batch5_production_source_integrity.sql"
+      ],
+      "tests": [
+        "tests/fs-batch3-sql.test.mjs",
+        "scripts/verify-fs-batch2-postgres.mjs",
+        "scripts/verify-fs-batch3-postgres.mjs"
+      ],
+      "blockers": [
+        "Review real physical and legacy lot identity evidence, repoint remaining producers and consumers, and retire the duplicate billet model only after reconciliation."
+      ],
+      "status": "PARTIAL",
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-113": {
+      "gap": "Jobs were checked when committed, but a later order-line change could make the total weight exceed the line.",
+      "implementation_evidence": [
+        "The commitment guard and order-line updates share the same total for active planned work, completed actuals, and credited stock policy. A line cannot shrink below its committed quantity. Split jobs retain their original keyed quantities."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118124700_fs_batch5_production_source_integrity.sql"
+      ],
+      "tests": [
+        "tests/fs-batch2-sql.test.mjs",
+        "tests/fs-batch3-sql.test.mjs"
+      ],
+      "blockers": [
+        "Multi-line output attribution across produced stock and packing, plus reviewed repair of unresolved historical jobs."
+      ],
+      "status": "PARTIAL",
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-116": {
+      "gap": "The prior constraints omitted the maintenance expense pointer and did not enforce the company-scoped spare usage ancestry.",
+      "implementation_evidence": [
+        "Both canonical breakdown expense references and spare usage now use company-scoped RESTRICT keys. A legacy expense ID is accepted only when it agrees with the recorded breakdown source. Historical unresolved rows remain visible. Read-only AlExMS metadata showed 15 validated earlier targets and zero unresolved maintenance pointers."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118124600_fs_batch5_maintenance_stock_ledger.sql",
+        "supabase/migrations/20261119150500_fs_batch5_maintenance_expense_references.sql",
+        "app/(dashboard)/settings/data-health/page.tsx",
+        "components/modules/operations/record-detail-client.tsx",
+        "lib/actions/fs-reference-health.ts",
+        "sql/fs-schema-contracts.sql"
+      ],
+      "tests": [
+        "tests/fs-foundation-sql.test.mjs",
+        "tests/fs-batch3-sql.test.mjs",
+        "tests/fs-batch5-sql.test.mjs",
+        "npm run test:postgres"
+      ],
+      "blockers": [
+        "Deploy with the owning application and confirm the live reference report after applying the migration."
+      ],
+      "status": "IMPLEMENTED",
+      "acceptance_status": "LOCAL_DATABASE_ACCEPTANCE_PASSED_HOSTED_RELEASE_PENDING"
+    },
+    "FS-117": {
+      "gap": "The registry omitted machine, breakdown and company targets, and had no source validation on document records.",
+      "implementation_evidence": [
+        "The existing SQL and TypeScript registry now resolves company, machine and breakdown targets. Documents and technical documents validate registered links at commit without changing stored type aliases. Data Health includes these sources. Permitted finance and notification links open the real breakdown detail.",
+        "Registered payment records in the database and TypeScript registries and included outbound message sources in Data Health. New manual log links and the quotation assistant's stored customer, profile and prior-quote references are checked under the same company.",
+        "Technical drawings with an entity ID now use the shared source registry on registration and appear in Data Health."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118124800_fs_batch5_maintenance_entity_links.sql",
+        "lib/entities/registry.ts",
+        "lib/operations/notification-actions.ts",
+        "app/(dashboard)/maintenance/breakdowns/[id]/page.tsx",
+        "app/(dashboard)/settings/data-health/entities/page.tsx",
+        "supabase/migrations/20261119151000_fs_batch5_commercial_commands.sql",
+        "supabase/migrations/20261120153100_fs_batch5_drawing_registration.sql"
+      ],
+      "tests": [
+        "tests/fs-batch3-sql.test.mjs",
+        "tests/fs-batch5-browser.test.mjs",
+        "tests/fs-batch5-communications-sql.test.mjs",
+        "tests/fs-batch5-communications-browser.test.mjs",
+        "tests/fs-batch5-catalog-sql.test.mjs"
+      ],
+      "blockers": [
+        "Review remaining polymorphic producers, access-checked links, unmigrated type aliases and the nightly stale-link check."
+      ],
+      "status": "PARTIAL",
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-133": {
+      "gap": "Maintenance previews and expense posting did not share the same paise and spare quantity contract.",
+      "implementation_evidence": [
+        "The shared fixed-decimal parser handles maintenance and receipt input. Spare values are computed in integer minor units and displayed through the shared INR formatter. SQL values, external charge rounding, and count precision have independent expected results.",
+        "Energy preview uses fixed-decimal meter values. PostgreSQL derives the persisted consumption, rounded rupee amount and four-decimal cost per kg from the same contract. Missing production stays null and approved spend remains locked."
+      ],
+      "modified_files": [
+        "lib/calculations/fixed-amount.ts",
+        "lib/calculations/maintenance-amounts.ts",
+        "lib/calculations/receipt-allocation.ts",
+        "lib/actions/maintenance.ts",
+        "components/modules/maintenance/maintenance-workspace-client.tsx",
+        "supabase/migrations/20261119150800_fs_batch5_energy_commands.sql",
+        "lib/calculations/energy-cost.ts",
+        "lib/validations/energy.ts",
+        "app/(dashboard)/energy/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch5-unit.test.mjs",
+        "tests/fs-batch5-sql.test.mjs",
+        "tests/fs-batch4.test.mjs",
+        "tests/fs-batch5-energy-sql.test.mjs",
+        "tests/fs-batch5-energy-browser.test.mjs",
+        "tests/known-limitations-regression.test.mjs",
+        "tests/expense-ledger-integrity.test.mjs"
+      ],
+      "blockers": [
+        "Complete the remaining recovery, finance, costing and KPI formula inventory and verify equivalent reports and documents."
+      ],
+      "status": "PARTIAL",
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    }
+  },
+  "migrations": [
+    "20261118124500_fs_batch5_maintenance_commands.sql",
+    "20261118124600_fs_batch5_maintenance_stock_ledger.sql",
+    "20261118124700_fs_batch5_production_source_integrity.sql",
+    "20261118124800_fs_batch5_maintenance_entity_links.sql",
+    "20261119150500_fs_batch5_maintenance_expense_references.sql",
+    "20261119150600_fs_batch5_spare_count_reconciliation.sql",
+    "20261119150700_fs_batch5_technical_attachment_commands.sql",
+    "20261119150800_fs_batch5_energy_commands.sql",
+    "20261119150900_fs_batch5_profitability_acknowledgement.sql",
+    "20261119151000_fs_batch5_commercial_commands.sql",
+    "20261119151100_fs_batch5_saved_reports.sql",
+    "20261120153000_fs_batch5_catalog_ownership.sql",
+    "20261120153100_fs_batch5_drawing_registration.sql"
+  ],
+  "quality_gates": [
+    {
+      "command": "Initial focused regression baseline",
+      "status": "PASS",
+      "checks": 18
+    },
+    {
+      "command": "Initial PowerShell npm test",
+      "status": "INTERRUPTED",
+      "reason": "Windows process shutdown interrupted test subprocesses before a suite result.",
+      "evidence": "full-suite.log"
+    },
+    {
+      "command": "Managed sandbox test launching",
+      "status": "UNAVAILABLE",
+      "reason": "Node test runner and esbuild subprocesses returned EPERM until the local verification was approved.",
+      "evidence": "resume-focused.log"
+    },
+    {
+      "command": "Focused in-process test repeat",
+      "status": "PASS",
+      "checks": 42,
+      "evidence": "resume-in-process.log"
+    },
+    {
+      "command": "Root Phase 4 focused unit and SQL checks",
+      "status": "PASS",
+      "checks": 22
+    },
+    {
+      "command": "Combined Phase 4 history and local Batch 5 behavior",
+      "status": "PASS",
+      "baselines": 2,
+      "migrations": 342,
+      "checks": 17,
+      "evidence": "combined-verified.log"
+    },
+    {
+      "command": "npm run test:postgres",
+      "status": "PASS",
+      "postgres": "17.12",
+      "baselines": 2,
+      "migrations": 327,
+      "identities": 17,
+      "denied_direct_writes": 1530,
+      "read_rpc_role_checks": 153,
+      "write_rpc_role_checks": 85,
+      "storage_role_checks": 306,
+      "evidence": "native-final.log"
+    },
+    {
+      "command": "Offsetting issue and return invalidate a pending spare count",
+      "status": "PASS",
+      "evidence": "stale-count.log"
+    },
+    {
+      "command": "PGlite test template benchmark",
+      "status": "PASS",
+      "template_preparation_ms": 28522,
+      "full_replay_ms": [
+        19983,
+        18762
+      ],
+      "clone_ms": [
+        5251,
+        5321
+      ],
+      "evidence": "template-timing.log"
+    },
+    {
+      "command": "Hosted read-only reference census",
+      "status": "PASS",
+      "hosted_postgres": "17.6",
+      "previous_reference_targets": 15,
+      "unvalidated_targets": 0,
+      "legacy_maintenance_refs": 0,
+      "orphan_spare_uses": 0
+    },
+    {
+      "command": "GitHub required status checks and branch rules",
+      "status": "EXTERNAL_CONFIGURATION_PENDING",
+      "reason": "Read-only responses showed no branch protection or applicable rules on main."
+    },
+    {
+      "command": "npm audit --audit-level=high",
+      "status": "FAIL_PREEXISTING_DEVELOPMENT_ADVISORIES",
+      "high": 14,
+      "moderate": 6,
+      "evidence": "npm-audit.json"
+    },
+    {
+      "command": "npm audit --omit=dev --audit-level=high",
+      "status": "PASS",
+      "total": 0,
+      "evidence": "npm-audit-production.json"
+    },
+    {
+      "command": "Signed-in staging E2E",
+      "status": "UNAVAILABLE",
+      "reason": "Staging E2E is disabled.",
+      "evidence": "staging-final.log"
+    },
+    {
+      "command": "Focused final counter and amount checks",
+      "status": "PASS",
+      "checks": 3,
+      "evidence": "batch5-counters-local.log"
+    },
+    {
+      "command": "Dependent foundation and prior-batch SQL checks",
+      "status": "PASS",
+      "checks": 21,
+      "evidence": "dependent-sql.log"
+    },
+    {
+      "command": "Batch 5 maintenance browser checks included in npm test",
+      "status": "PASS",
+      "viewport_widths": [
+        375,
+        1280
+      ],
+      "checks": 2,
+      "evidence": "full-suite-final.log"
+    },
+    {
+      "command": "npm test",
+      "status": "FAIL_SCREENSHOT_WRITE_PASSED_IN_ISOLATION",
+      "checks": 3492,
+      "passed": 3491,
+      "failed": 1,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit_code": 1,
+      "duration_ms": 1187942.6581,
+      "failure": "The NOV batch 10 specialist browser case hit Windows UNKNOWN opening treatment-013-phone.png in the OneDrive worktree. The other 3,491 checks passed.",
+      "evidence": "full-suite-final.log"
+    },
+    {
+      "command": "Focused NOV batch 10 browser file rerun outside OneDrive",
+      "status": "PASS",
+      "checks": 6,
+      "passed": 6,
+      "screenshots": 21,
+      "exit_code": 0,
+      "evidence": "nov10-browser-rerun.log"
+    },
+    {
+      "command": "npm run lint",
+      "status": "PASS",
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 6,
+      "evidence": "verified-lint.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "exit_code": 0,
+      "evidence": "verified-typecheck.log"
+    },
+    {
+      "command": "npm run build",
+      "status": "PASS",
+      "exit_code": 0,
+      "bundler": "Turbopack",
+      "static_pages_generated": 266,
+      "evidence": "verified-build.log"
+    },
+    {
+      "command": "npm run test:replay",
+      "status": "PASS",
+      "exit_code": 0,
+      "baselines": 2,
+      "migrations": 327,
+      "files_applied": 329,
+      "failures": 0,
+      "evidence": "verified-replay.log"
+    },
+    {
+      "command": "Attachment and retired automation focused regression",
+      "status": "PASS",
+      "checks": 55,
+      "failed": 0,
+      "evidence": "attachment-focused-verified.log"
+    },
+    {
+      "command": "Expanded npm run test:postgres",
+      "status": "PASS",
+      "exit_code": 0,
+      "postgres": "17.12",
+      "baselines": 2,
+      "migrations": 328,
+      "identities": 17,
+      "denied_direct_writes": 1581,
+      "write_rpc_role_checks": 119,
+      "storage_role_checks": 306,
+      "simultaneous_attachment_submissions": 2,
+      "registered_attachments": 1,
+      "attachment_audits": 1,
+      "evidence": "attachment-native.log"
+    },
+    {
+      "command": "Expanded combined-history replay and attachment behavior",
+      "status": "PASS",
+      "exit_code": 0,
+      "baselines": 2,
+      "migrations": 343,
+      "checks": 11,
+      "evidence": "attachment-combined.log"
+    },
+    {
+      "command": "Expanded npm test before final CAD alignment",
+      "status": "SUPERSEDED_SOURCE_CHANGED_DURING_RUN",
+      "exit_code": 1,
+      "checks": 3495,
+      "passed": 3314,
+      "failed": 181,
+      "reason": "The old role-matrix fixture count failed before it was corrected. Once the CAD migration changed, the runner refused the earlier schema template. The settled source is under a separate full run.",
+      "evidence": "attachment-full-suite.log"
+    },
+    {
+      "command": "Settled attachment, role matrix and automation regression",
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": 47,
+      "evidence": "attachment-cad-focused.log"
+    },
+    {
+      "command": "Settled combined-history replay and attachment behavior",
+      "status": "PASS",
+      "exit_code": 0,
+      "baselines": 2,
+      "migrations": 343,
+      "checks": 11,
+      "evidence": "attachment-cad-combined.log"
+    },
+    {
+      "command": "Settled npm run test:postgres",
+      "status": "PASS",
+      "exit_code": 0,
+      "postgres": "17.12",
+      "baselines": 2,
+      "migrations": 328,
+      "identities": 17,
+      "denied_direct_writes": 1581,
+      "write_rpc_role_checks": 119,
+      "storage_role_checks": 306,
+      "simultaneous_attachment_submissions": 2,
+      "registered_attachments": 1,
+      "attachment_audits": 1,
+      "cad_bucket_media_types_verified": true,
+      "evidence": "attachment-cad-native.log"
+    },
+    {
+      "command": "Full npm test against settled source",
+      "status": "PASS",
+      "source_sha256": "0eff5dd957333b3a95da421daed30ba0d10294609ad62bd7e2c63bb7611faab9",
+      "evidence": "sealed-full-suite.log",
+      "exit_code": 0,
+      "test_files": 379,
+      "checks": 3495,
+      "passed": 3495,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "duration_ms": 1113115.7766,
+      "source_files_verified": 2043,
+      "source_changes_during_run": 0,
+      "source_manifest_before": "attachment-source-sealed.json",
+      "source_manifest_after": "attachment-source-sealed-after.json"
+    },
+    {
+      "command": "Settled npm run lint",
+      "status": "PASS",
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 6,
+      "evidence": "attachment-verified-lint.log"
+    },
+    {
+      "command": "Settled npm run typecheck",
+      "status": "PASS",
+      "exit_code": 0,
+      "evidence": "attachment-verified-typecheck.log"
+    },
+    {
+      "command": "Settled npm run build",
+      "status": "PASS",
+      "exit_code": 0,
+      "bundler": "Turbopack",
+      "static_pages_generated": 266,
+      "evidence": "attachment-verified-build.log"
+    },
+    {
+      "command": "Settled npm run test:replay",
+      "status": "PASS",
+      "exit_code": 0,
+      "baselines": 2,
+      "migrations": 328,
+      "files_applied": 330,
+      "failures": 0,
+      "evidence": "attachment-verified-replay.log"
+    },
+    {
+      "command": "Energy regression baseline",
+      "status": "EXPECTED_NEW_GATEWAY_ABSENT",
+      "checks": 26,
+      "passed": 25,
+      "failed": 1,
+      "reason": "The previous schema had no energy gateway.",
+      "evidence": "energy-baseline.log"
+    },
+    {
+      "command": "Profitability acknowledgement baseline",
+      "status": "EXPECTED_NEW_GATEWAY_ABSENT",
+      "checks": 1,
+      "failed": 1,
+      "reason": "The previous schema had no profitability gateway.",
+      "evidence": "profitability-ack-baseline.log"
+    },
+    {
+      "command": "Energy and profitability focused regression",
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": 43,
+      "failed": 0,
+      "evidence": "operations-write-focused.log"
+    },
+    {
+      "command": "Energy and profitability combined migration history",
+      "status": "PASS",
+      "exit_code": 0,
+      "baselines": 2,
+      "migrations": 345,
+      "checks": 4,
+      "evidence": "operations-write-combined.log"
+    },
+    {
+      "command": "Pre-correction project lint",
+      "status": "FAIL_FIXED_DECLARATION_ORDER",
+      "exit_code": 1,
+      "errors": 1,
+      "warnings": 5,
+      "evidence": "operations-write-lint.log"
+    },
+    {
+      "command": "Pre-correction full test attempt",
+      "status": "INTERRUPTED_FOR_LINT_FIX",
+      "exit_code": 1,
+      "reason": "Stopped the task-owned run at 240 top-level checks to fix React compiler lint before testing the settled source.",
+      "evidence": "operations-write-full-suite.log"
+    },
+    {
+      "command": "Changed-file lint after declaration move",
+      "status": "PASS",
+      "exit_code": 0,
+      "evidence": "operations-focused-lint-rerun.log"
+    },
+    {
+      "command": "Energy and profitability npm run test:postgres",
+      "status": "PASS",
+      "exit_code": 0,
+      "postgres": "17.12",
+      "baselines": 2,
+      "migrations": 330,
+      "identities": 17,
+      "denied_direct_writes": 1734,
+      "write_rpc_role_checks": 153,
+      "storage_role_checks": 306,
+      "simultaneous_energy_submissions": 2,
+      "energy_readings": 1,
+      "energy_expenses": 1,
+      "energy_reading_audits": 1,
+      "profitability_acknowledgement_audits": 1,
+      "evidence": "operations-write-native.log"
+    },
+    {
+      "command": "Energy and profitability final npm test",
+      "status": "PASS",
+      "source_sha256": "7fba5e7d50e56497496e850a104da197e0c9cf5b57b5b79555ebd4866685c0f2",
+      "evidence": "operations-final-full-suite.log",
+      "exit_code": 0,
+      "test_files": 383,
+      "checks": 3500,
+      "passed": 3500,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "duration_ms": 963145.3112,
+      "source_files_verified": 2052,
+      "source_changes_during_run": 0,
+      "source_manifest_before": "attachment-source-operations-final.json",
+      "source_manifest_after": "attachment-source-operations-final-after.json",
+      "exit_record": "operations-final-test-exits.json",
+      "specialist_screenshots": 21,
+      "specialist_screenshot_directory": "operations-final-browser-evidence/NOV_UPGRADES_BATCH_10"
+    },
+    {
+      "command": "Energy and profitability final npm run lint",
+      "status": "PASS",
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 5,
+      "evidence": "operations-final-lint.log",
+      "exit_record": "operations-final-application-exits.json"
+    },
+    {
+      "command": "Energy and profitability final npm run typecheck",
+      "status": "PASS",
+      "exit_code": 0,
+      "evidence": "operations-final-typecheck.log",
+      "exit_record": "operations-final-application-exits.json"
+    },
+    {
+      "command": "Energy and profitability final npm run build",
+      "status": "PASS",
+      "exit_code": 0,
+      "bundler": "Turbopack",
+      "static_pages_generated": 266,
+      "evidence": "operations-final-build.log",
+      "exit_record": "operations-final-application-exits.json"
+    },
+    {
+      "command": "Energy and profitability final npm run test:replay",
+      "status": "PASS",
+      "exit_code": 0,
+      "baselines": 2,
+      "migrations": 330,
+      "files": 332,
+      "passed": 332,
+      "failed": 0,
+      "evidence": "operations-final-replay.log",
+      "exit_record": "operations-final-application-exits.json"
+    },
+    {
+      "command": "Commercial command baseline",
+      "status": "EXPECTED_NEW_GATEWAYS_ABSENT",
+      "checks": 3,
+      "failed": 3,
+      "evidence": [
+        "communications-sql-baseline.log",
+        "saved-reports-baseline.log"
+      ]
+    },
+    {
+      "command": "First quotation and WhatsApp browser run",
+      "status": "FAIL_FIXED_CAMPAIGN_LABEL",
+      "exit_code": 1,
+      "evidence": "communications-browser.log"
+    },
+    {
+      "command": "Quotation and WhatsApp browser rerun",
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": 3,
+      "evidence": "communications-browser-rerun.log"
+    },
+    {
+      "command": "Initial expanded commercial suite",
+      "status": "FAIL_REPLACED_OBSOLETE_CLIENT_CREATOR_ASSERTION",
+      "exit_code": 1,
+      "checks": 60,
+      "passed": 59,
+      "failed": 1,
+      "evidence": "commercial-focused.log"
+    },
+    {
+      "command": "Final focused commercial regression",
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": 59,
+      "passed": 59,
+      "failed": 0,
+      "evidence": "commercial-final-focused.log"
+    },
+    {
+      "command": "Commercial final application gates",
+      "status": "INTERRUPTED_BY_USER_PAUSE",
+      "top_level_checks_recorded": 2186,
+      "exit_record": null,
+      "source_sha256": "598ec09a843d10429c3b494e9f4a41fec7404e2011399b91df327599a43c7788",
+      "source_manifest_before": "commercial-source-before.json",
+      "source_manifest_after": "commercial-source-pause-observed.json",
+      "evidence": "commercial-final-full-suite.log"
+    },
+    {
+      "command": "Catalog command baseline",
+      "status": "EXPECTED_NEW_GATEWAYS_ABSENT",
+      "checks": 2,
+      "failed": 2,
+      "evidence": "catalog-baseline.log"
+    },
+    {
+      "command": "Initial catalog SQL run with the new migrations",
+      "status": "FAIL_FIXED_TEST_YEAR_ALIAS",
+      "checks": 2,
+      "passed": 1,
+      "failed": 1,
+      "exit_code": 1,
+      "evidence": "catalog-sql-first.log"
+    },
+    {
+      "command": "First catalog and drawing browser run",
+      "status": "FAIL_FIXED_BLANK_OPTIONAL_PROFILE_MEASUREMENTS",
+      "exit_code": 1,
+      "checks": 5,
+      "passed": 3,
+      "failed": 2,
+      "evidence": "catalog-browser-first.log"
+    },
+    {
+      "command": "Focused catalog and drawing PGlite and browser regression",
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": 7,
+      "passed": 7,
+      "failed": 0,
+      "evidence": [
+        "catalog-sql-second.log",
+        "catalog-browser-final.log"
+      ]
+    },
+    {
+      "command": "Catalog and commercial combined migration history",
+      "status": "PASS",
+      "exit_code": 0,
+      "baselines": 2,
+      "migrations": 349,
+      "checks": 5,
+      "passed": 5,
+      "failed": 0,
+      "evidence": "catalog-combined.log"
+    },
+    {
+      "command": "Catalog and drawing final application gates",
+      "status": "FAIL_CORRECTED_HSN_FIXTURE",
+      "checks": 3513,
+      "passed": 3512,
+      "failed": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "exit_code": 1,
+      "first_failure": "AP-037 used the retired direct profile insertion grant",
+      "source_sha256": "249228d9d62b3315e9de62e15dab65abdf961222a9906a5cdc7c1ecd583b70fc",
+      "source_files": 2077,
+      "source_manifest_before": "catalog-source-before.json",
+      "source_manifest_after": "catalog-source-after.json",
+      "adjusted_fixture_after_its_test_ran": "tests/autopilot-batch3-sql.test.mjs",
+      "exit_record": "catalog-final-full-suite-exit.json",
+      "evidence": "catalog-final-full-suite.log"
+    },
+    {
+      "command": "Catalog and drawing lint, build, typecheck and PGlite replay",
+      "status": "PASS",
+      "lint_exit_code": 0,
+      "lint_warnings": 5,
+      "build_exit_code": 0,
+      "static_pages": 266,
+      "typecheck_exit_code": 0,
+      "replay_exit_code": 0,
+      "replayed_files": 336,
+      "evidence": "catalog-final-application-exits.json"
+    },
+    {
+      "command": "Catalog and drawing native PostgreSQL 17.12",
+      "status": "PASS",
+      "exit_code": 0,
+      "baselines": 2,
+      "migrations": 334,
+      "identities": 17,
+      "direct_mutation_refusals": 2193,
+      "write_input_and_role_checks": 289,
+      "storage_policy_checks": 306,
+      "overlapping_profile_import_attempts": 2,
+      "completed_catalog_import_jobs": 1,
+      "overlapping_branch_attempts": 2,
+      "distinct_drawing_numbers": 2,
+      "drawing_audits": 2,
+      "cluster_stopped": true,
+      "evidence": "catalog-native.log",
+      "exit_record": "catalog-native-exit.json"
+    },
+    {
+      "command": "Catalog and drawing signed-in staging",
+      "status": "UNAVAILABLE_DISABLED",
+      "exit_code": 1,
+      "evidence": "catalog-final-test-e2e-staging.log"
+    },
+    {
+      "command": "Autopilot Batch 3 HSN file after migrating its fixture to the catalog command",
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": 25,
+      "passed": 25,
+      "failed": 0,
+      "evidence": "catalog-hsn-regression.log",
+      "exit_record": "catalog-hsn-regression-exit.json"
+    },
+    {
+      "command": "Catalog lint after updating the HSN fixture",
+      "status": "PASS",
+      "warnings": 5,
+      "exit_code": 0,
+      "evidence": "catalog-retry-lint.log",
+      "exit_record": "catalog-retry-lint-exit.json"
+    },
+    {
+      "command": "Corrected catalog and drawing full application suite",
+      "status": "PASS",
+      "exit_code": 0,
+      "test_files": 388,
+      "top_level_checks": 2607,
+      "checks": 3513,
+      "passed": 3513,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "duration_ms": 1150011.8786,
+      "source_sha256": "f985cb8e59cf508c40c158971303d63fc1a95bde0eb9eed220c82c861b8545f6",
+      "source_files": 2077,
+      "source_manifest_before": "catalog-retry-source-before.json",
+      "source_manifest_after": "catalog-retry-source-after.json",
+      "source_changes_during_run": 0,
+      "specialist_screenshots_outside_onedrive": 21,
+      "evidence": "catalog-retry-full-suite.log",
+      "exit_record": "catalog-retry-full-suite-exit.json"
+    },
+    {
+      "command": "Dedicated local Supabase Auth and Storage API availability",
+      "status": "UNAVAILABLE_LOCAL_DOCKER_ENGINE",
+      "exit_code": 1,
+      "reason": "Docker Desktop Linux engine named pipe was unavailable."
+    }
+  ],
+  "quality_evidence": "C:/Users/arnav/.codex/visualizations/2026/11/18/01a1eecb-b155-78f2-8d59-bb5d2e140dfa/fs-batch5",
+  "migration_sha256": {
+    "20261118124500_fs_batch5_maintenance_commands.sql": "de06ebfa6a196ec007bca3f5f7fdb4e17bfdda22f790a34f0437018f9ee8c22c",
+    "20261118124600_fs_batch5_maintenance_stock_ledger.sql": "5bcd7397b569fc6d8cc46e19053895bbc4ac82928be312d440c80fd39ff36f35",
+    "20261118124700_fs_batch5_production_source_integrity.sql": "5d78c001cfaffe34a2f31c74ad38994f92b5e88b2ea94ab9184d5e9b2fdf11d6",
+    "20261118124800_fs_batch5_maintenance_entity_links.sql": "fccd2982d16e7edb9f15cfd4cda59b5b199a67dc67e49c13d50f25c2344a90da",
+    "20261119150500_fs_batch5_maintenance_expense_references.sql": "121f2b107b1cabca7ef61f2f19c40a622df762e68146522cc57fd46102df7393",
+    "20261119150600_fs_batch5_spare_count_reconciliation.sql": "059eb50a161f17ce62946f184ddf0a71b9ea1f704714f8c91926afde94ea863b",
+    "20261119150700_fs_batch5_technical_attachment_commands.sql": "23de4e85ad94d07ff193877416b982def4e1ff33ebfd67be0ac3691a9342dec9",
+    "20261119150800_fs_batch5_energy_commands.sql": "7fdc6d82f3bcfaa350b44a9640df938ac1581a58e73374fb166aff60aa7ea3bc",
+    "20261119150900_fs_batch5_profitability_acknowledgement.sql": "0d85d5340794163099224c58d69f12592e5e5b5deed61fa40d1af6e2d7cdb548",
+    "20261119151000_fs_batch5_commercial_commands.sql": "270e367a90ccb56f60ea5ddd7e545c36e8a57970d911460988c986260ac912db",
+    "20261119151100_fs_batch5_saved_reports.sql": "99eb05c18b467b53d3e5ce09703a049b4e16c6ad47c2761c9a4366932d6a087c",
+    "20261120153000_fs_batch5_catalog_ownership.sql": "95226cbd21c200c588e677dec5e58bdab6d4937798e570640882f91636d873d2",
+    "20261120153100_fs_batch5_drawing_registration.sql": "f628e256510f34147c82bf8795e61d488b202e367311915fd127d0e9369d84cf"
+  },
+  "catalog_and_drawing_stage": {
+    "date": "2026-11-20",
+    "development_head": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+    "root_head": "1e0a193cef6f728fb1a153d6fe660df601f13477",
+    "retired_browser_writes_this_stage": 3,
+    "remaining_browser_writes": 4,
+    "remaining_browser_files": 2,
+    "hosted_catalog": {"mode":"READ_ONLY", "postgres":"17.6", "private_bucket":"technical-drawings", "file_size_limit_bytes":10485760, "allows_dwg_or_dxf":false},
+    "commercial_pause_artifact_recovery": {"verified":765, "restored":125, "preserved_conflicts":0, "errors":0, "evidence":"commercial-pause-evidence-restoration.json"},
+    "catalog_artifact_restoration": {"verified":765, "restored":127, "unchanged":638, "preserved_conflicts":0, "errors":0, "evidence":"catalog-evidence-restoration.json"},
+    "release_status": "LOCAL_ONLY"
+  },
+  "hosted_operational_writer_catalog": {
+    "scope": "AlExMS read-only catalog",
+    "postgres_version": "17.6",
+    "reading_precision": "numeric(12,2)",
+    "rate_precision": "numeric(10,2)",
+    "per_kg_precision": "numeric(8,4)",
+    "source_unique_constraint": true,
+    "expense_sync_trigger_present": true,
+    "audit_trigger_present": true,
+    "energy_gateway_hosted": false,
+    "profitability_gateway_hosted": false
+  },
+  "hosted_attachment_catalog": {
+    "scope": "Read-only AlExMS PostgreSQL 17.6 catalog and aggregate count",
+    "private_bucket": true,
+    "size_limit_bytes": 10485760,
+    "storage_owner_and_owner_id_present": true,
+    "storage_filename_and_extension_present": true,
+    "objects": 0,
+    "configured_cad_media_types": [],
+    "local_media_types_added": ["image/vnd.dxf", "image/vnd.dwg"],
+    "attachment_gateway_hosted": false
+  },
+  "artifact_restoration": {
+    "status": "PASS",
+    "verified": 765,
+    "restored": 135,
+    "preserved_conflicts": 0,
+    "errors": 0,
+    "evidence": "final-evidence-restoration.json"
+  },
+  "settled_artifact_restoration": {
+    "status": "PASS",
+    "verified": 765,
+    "restored": 123,
+    "preserved_conflicts": 0,
+    "errors": 0,
+    "evidence": "sealed-evidence-restoration.json"
+  },
+  "operations_artifact_restoration": {
+    "status": "PASS",
+    "verified": 765,
+    "restored": 121,
+    "preserved_conflicts": 0,
+    "errors": 0,
+    "evidence": "operations-evidence-restoration.json"
+  },
+  "final_git": {
+    "scope": "FABLE Batch 5",
+    "head": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+    "branch": null,
+    "intended_branch": "codex/v1",
+    "detached": true,
+    "worktree_dirty": true,
+    "committed": false,
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "hosted_migrations_applied": false,
+    "root_head_observed": "5fbfae8b44cf65b24566b8570e63384c40cd6798",
+    "root_branch_observed": "feat/autopilot-batch-10",
+    "root_head_at_closeout": "a9bbaa1e266acfa8e738e847dcdf70de382bc105",
+    "root_branch_at_closeout": "fix/finance-reporting-review",
+    "root_preserved": true,
+    "owned_postgres_stopped": true
+  },
+  "existing_root_reconciliation": [
+    {
+      "id": "FS-16",
+      "status": "VERIFIED_EXISTING",
+      "reference": "0ad63a52d38b09e6ca487a03f3756f94a3c8019e"
+    },
+    {
+      "id": "FS-26",
+      "status": "PARTIAL",
+      "reference": "0ad63a52d38b09e6ca487a03f3756f94a3c8019e"
+    },
+    {
+      "id": "FS-27",
+      "status": "PARTIAL",
+      "reference": "3232808401a26517eea71dca1048d7251f86f074"
+    },
+    {
+      "id": "FS-36",
+      "status": "VERIFIED_EXISTING",
+      "reference": "0ad63a52d38b09e6ca487a03f3756f94a3c8019e"
+    },
+    {
+      "id": "FS-38",
+      "status": "PARTIAL",
+      "reference": "0ad63a52d38b09e6ca487a03f3756f94a3c8019e"
+    },
+    {
+      "id": "FS-54",
+      "status": "VERIFIED_EXISTING",
+      "reference": "0ad63a52d38b09e6ca487a03f3756f94a3c8019e"
+    },
+    {
+      "id": "FS-68",
+      "status": "PARTIAL",
+      "reference": "3232808401a26517eea71dca1048d7251f86f074"
+    },
+    {
+      "id": "FS-71",
+      "status": "VERIFIED_EXISTING",
+      "reference": "3232808401a26517eea71dca1048d7251f86f074"
+    },
+    {
+      "id": "FS-72",
+      "status": "PARTIAL",
+      "reference": "3232808401a26517eea71dca1048d7251f86f074"
+    },
+    {
+      "id": "FS-73",
+      "status": "VERIFIED_EXISTING",
+      "reference": "3232808401a26517eea71dca1048d7251f86f074"
+    }
+  ],
+  "next_candidates": [
+    {
+      "id": "FS-89",
+      "why": "Move the enterprise task and notification writers with their shared consumers. Reconcile the operations form with root's foundry receiving work before moving its last two writers.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-109",
+      "why": "Reconcile verified purchase and heat identities, then migrate the remaining billet consumers.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-08",
+      "why": "Extend the signed movement model to remaining material and custody workflows once opening balances and ownership evidence are supplied.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-43",
+      "why": "Extend actual-role positive and negative cases to the remaining sensitive tables, RPCs and buckets.",
+      "prerequisites": [
+        "FS-90"
+      ]
+    },
+    {
+      "id": "FS-113",
+      "why": "Model allocation and output by order line together so packed stock inherits a defensible line source.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-117",
+      "why": "Validate remaining supported document, activity and event links using the shared registry.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-133",
+      "why": "Reconcile the remaining quote, costing, recovery and reporting arithmetic against the database and documents.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-108",
+      "why": "Add independent-session coverage for allocation, completion and dispatch, and replace inherited text-only tests with behavior.",
+      "prerequisites": [
+        "FS-03"
+      ]
+    },
+    {
+      "id": "FS-06",
+      "why": "Complete owner session revocation and MFA reset once provider operations and a test tenant are available.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-03",
+      "why": "Resolve the high development advisory findings and require the released PR gate on main once GitHub configuration is authorized.",
+      "prerequisites": []
+    }
+  ],
+  "hosted_commercial_writer_catalog": {
+    "scope": "AlExMS read-only catalog",
+    "postgres_version": "17.6",
+    "targets": [
+      "ai_interactions",
+      "quote_suggestions",
+      "whatsapp_templates",
+      "message_campaigns",
+      "outbound_messages",
+      "saved_reports"
+    ],
+    "target_rls_enabled": true,
+    "existing_authenticated_table_mutation_grants": true,
+    "existing_audit_triggers": [
+      "audit_ai_interactions",
+      "audit_quote_suggestions"
+    ],
+    "supported_report_sources": 17,
+    "commands_hosted": false
+  }
+}

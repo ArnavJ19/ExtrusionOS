@@ -11,6 +11,8 @@ import {
 } from "@/lib/actions/factory-planning";
 import { factoryVehicleLoadWeight, type FactoryVehicleLoadSnapshot } from "@/lib/workflow/factory-planning";
 import { formatWeight } from "@/lib/utils/format";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 type Bundle = FactoryVehicleLoadSnapshot["bundles"][number];
 
@@ -201,7 +203,7 @@ export function VehicleLoads({ initialSnapshot, initialError, canConfigure }: {
                 <td className="p-3"><strong className="text-slate-950">{bundle.order_number}</strong><p className="mt-1 text-xs text-slate-600">{bundle.customer_name ?? "Customer unavailable"}</p><p className="mt-1 text-[11px] text-slate-500">{bundle.party_basis}</p></td>
                 <td className="p-3"><strong>{bundle.bundle_number}</strong><p className="mt-1 text-xs text-slate-500">Profile {bundle.profile_id.slice(0, 8)} · source {bundle.source_kind}</p></td>
                 <td className="p-3 text-xs text-slate-700">{bundle.destination ?? "Destination not recorded"}<p className="mt-1 text-slate-500">{bundle.source_document_quote_id ? `Quote ${bundle.source_document_quote_id.slice(0, 8)} · revision ${bundle.source_document_revision}` : "No quote revision snapshot"}</p></td>
-                <td className="p-3 whitespace-nowrap text-xs font-semibold text-slate-700">{formatWeight(bundle.net_weight_kg)}<p>{bundle.number_of_pieces} pcs · {bundle.net_length_m.toFixed(3)} m</p></td>
+                <td className="p-3 whitespace-nowrap text-xs font-semibold text-slate-700">{formatWeight(bundle.net_weight_kg)}<p>{bundle.number_of_pieces} pcs · {formatFixedDecimal(bundle.net_length_m, 3)} m</p></td>
               </tr>)}
               {!snapshot.bundles.length ? <tr><td colSpan={5} className="p-5 text-center text-sm text-slate-500">No eligible measured bundles match this search.</td></tr> : null}</tbody>
             </table>

@@ -3,6 +3,12 @@ export type CoreExportPlanItem = {
   skipReason?: string;
 };
 
+export const moduleExportTables: Record<string, string> = {
+  customers: "customers", profiles: "aluminium_profiles", dies: "dies", quotes: "quotes", orders: "orders",
+  dispatches: "dispatches", invoices: "invoices", payments: "payments", inventory: "inventory_items",
+  production_jobs: "production_jobs", quality_inspections: "quality_inspections", vendors: "vendors", documents: "documents"
+};
+
 export type CoreExportManifest = {
   successful: { table: string; rows: number }[];
   skipped: { table: string; reason: string }[];

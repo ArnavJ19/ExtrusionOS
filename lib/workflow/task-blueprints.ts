@@ -83,7 +83,7 @@ export const blueprintsListSchema = z.object({ rows: z.array(z.object({
 }).strict()).max(10), total_count: z.number().int().nonnegative() }).strict();
 export const blueprintLoadSchema = z.object({
   blueprint: blueprintSchema,
-  revisions: z.array(z.object({ revision: z.number().int(), note: z.string(), saved_by_name: z.string(), saved_at: z.string(), snapshot: z.record(z.unknown()) }).strict()).max(10),
+  revisions: z.array(z.object({ revision: z.number().int(), note: z.string(), saved_by_name: z.string(), saved_at: z.string(), snapshot: z.record(z.string(), z.unknown()) }).strict()).max(10),
   total_count: z.number().int()
 }).strict();
 export const taskBlueprintSchema = z.union([

@@ -8,6 +8,8 @@ import { calculateIssuedBilletRecovery } from "@/lib/command-center/metrics";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 export default async function CommandCenterPage() {
   const context = await getSessionContext();
@@ -239,28 +241,28 @@ export default async function CommandCenterPage() {
   // Build insights
   const insights: { text: string; severity: "info" | "warning" | "critical" | "success" }[] = [];
 
-  if (revenueGrowth > 10) insights.push({ text: `Revenue grew ${revenueGrowth.toFixed(0)}% compared to last month. Strong momentum.`, severity: "success" });
-  else if (revenueGrowth < -10) insights.push({ text: `Revenue declined ${Math.abs(revenueGrowth).toFixed(0)}% compared to last month. Review pipeline.`, severity: "warning" });
+  if (revenueGrowth > 10) insights.push({ text: `Revenue grew ${formatFixedDecimal(revenueGrowth, 0)}% compared to last month. Strong momentum.`, severity: "success" });
+  else if (revenueGrowth < -10) insights.push({ text: `Revenue declined ${formatFixedDecimal(Math.abs(revenueGrowth), 0)}% compared to last month. Review pipeline.`, severity: "warning" });
 
-  if (totalReceivableValue > monthlyOrderValue * 0.5) insights.push({ text: `Receivables (₹${(totalReceivableValue / 100000).toFixed(1)}L) exceed 50% of monthly revenue. Follow up urgently.`, severity: "critical" });
+  if (totalReceivableValue > monthlyOrderValue * 0.5) insights.push({ text: `Receivables (₹${formatFixedDecimal((totalReceivableValue / 100000), 1)}L) exceed 50% of monthly revenue. Follow up urgently.`, severity: "critical" });
 
-  if (recovery.percent !== null && recovery.percent < 85) insights.push({ text: `Recovery rate ${recovery.percent.toFixed(1)}% is below 85% target. Investigate billet quality and die condition.`, severity: "warning" });
-  else if (recovery.percent !== null && recovery.percent >= 90) insights.push({ text: `Recovery rate ${recovery.percent.toFixed(1)}% — excellent yield performance this month.`, severity: "success" });
+  if (recovery.percent !== null && recovery.percent < 85) insights.push({ text: `Recovery rate ${formatFixedDecimal(recovery.percent, 1)}% is below 85% target. Investigate billet quality and die condition.`, severity: "warning" });
+  else if (recovery.percent !== null && recovery.percent >= 90) insights.push({ text: `Recovery rate ${formatFixedDecimal(recovery.percent, 1)}% — excellent yield performance this month.`, severity: "success" });
   else if (recovery.missingJobCount > 0) insights.push({ text: `Recovery is not captured: ${recovery.missingJobCount} completed production job(s) have no issued billet input.`, severity: "warning" });
 
   if (lowStockFiltered.length > 3) insights.push({ text: `${lowStockFiltered.length} inventory items below reorder level. Check billet and packing material stock.`, severity: "warning" });
 
   if ((delayedOrders.data ?? []).length > 0) insights.push({ text: `${(delayedOrders.data ?? []).length} orders past expected dispatch date. Production or finishing delay likely.`, severity: "critical" });
 
-  if (quoteConversionRate > 0 && quoteConversionRate < 20) insights.push({ text: `Quote conversion rate is ${quoteConversionRate.toFixed(0)}% this month. Below 20% indicates pricing or follow-up issues.`, severity: "warning" });
-  else if (quoteConversionRate >= 40) insights.push({ text: `Quote conversion rate ${quoteConversionRate.toFixed(0)}% — strong closing performance.`, severity: "success" });
+  if (quoteConversionRate > 0 && quoteConversionRate < 20) insights.push({ text: `Quote conversion rate is ${formatFixedDecimal(quoteConversionRate, 0)}% this month. Below 20% indicates pricing or follow-up issues.`, severity: "warning" });
+  else if (quoteConversionRate >= 40) insights.push({ text: `Quote conversion rate ${formatFixedDecimal(quoteConversionRate, 0)}% — strong closing performance.`, severity: "success" });
 
   if ((dieCorrectionCount.count ?? 0) > 2) insights.push({ text: `${dieCorrectionCount.count} dies in correction queue. This may bottleneck production scheduling.`, severity: "warning" });
 
   if ((qualityHolds.count ?? 0) > 0) insights.push({ text: `${qualityHolds.count} quality holds pending. Resolve before dispatch to prevent customer complaints.`, severity: "critical" });
 
   if (topCustomersList.length > 0) {
-    insights.push({ text: `Top customer this month: ${topCustomersList[0].name} with ₹${(topCustomersList[0].value / 100000).toFixed(1)}L in orders.`, severity: "info" });
+    insights.push({ text: `Top customer this month: ${topCustomersList[0].name} with ₹${formatFixedDecimal((topCustomersList[0].value / 100000), 1)}L in orders.`, severity: "info" });
   }
 
   const queryErrors = [

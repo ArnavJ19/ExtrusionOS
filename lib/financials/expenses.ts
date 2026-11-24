@@ -151,11 +151,11 @@ const optionalText = z.string().trim().max(2000).optional().nullable().transform
 const optionalUuid = z.union([z.string().uuid(), z.literal(""), z.null()]).optional().transform((value) => value || null);
 const optionalDate = z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date"), z.literal(""), z.null()]).optional()
   .transform((value) => value || null);
-const money = (label: string) => z.coerce.number({ invalid_type_error: `${label} must be a number` })
+const money = (label: string) => z.coerce.number({ error: `${label} must be a number` })
   .finite(`${label} must be a finite number`).nonnegative(`${label} cannot be negative`).default(0);
 
 export const manualExpenseInputSchema = z.object({
-  expense_category: z.enum(expenseCategories, { errorMap: () => ({ message: "Select a valid expense category" }) }),
+  expense_category: z.enum(expenseCategories, { error: "Select a valid expense category" }),
   expense_subcategory: optionalText,
   vendor_id: optionalUuid,
   description: z.string().trim().min(3, "Enter an expense description").max(2000),
@@ -168,7 +168,7 @@ export const manualExpenseInputSchema = z.object({
   discount_amount: money("Discount amount"),
   total_amount: z.union([z.coerce.number().finite(), z.literal(""), z.null()]).optional()
     .transform((value) => (value === "" || value == null ? null : Number(value))),
-  currency: z.literal("INR", { errorMap: () => ({ message: "Expenses are recorded in INR. Convert the bill to INR at the booked rate." }) }).default("INR"),
+  currency: z.literal("INR", { error: "Expenses are recorded in INR. Convert the bill to INR at the booked rate." }).default("INR"),
   payment_method: optionalText,
   invoice_number: optionalText,
   invoice_date: optionalDate,
@@ -195,7 +195,7 @@ export const expensePaymentInputSchema = z.object({
   expense_id: z.string().uuid("Select an approved expense"),
   amount_paid: z.coerce.number().finite("Enter a valid amount").positive("Amount must be greater than zero"),
   payment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Payment date is required"),
-  payment_method: z.enum(supplierPaymentMethods, { errorMap: () => ({ message: "Select a valid payment method" }) }),
+  payment_method: z.enum(supplierPaymentMethods, { error: "Select a valid payment method" }),
   bank_account: optionalText,
   reference_number: optionalText,
   notes: optionalText,

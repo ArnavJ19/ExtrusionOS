@@ -8,7 +8,7 @@ export function formValidationValues(moduleKey: string, values: Record<string, u
   return next;
 }
 
-export function formIssues(issues: readonly { path: (string | number)[]; message: string }[], fields: readonly Field[]): FormIssue[] {
+export function formIssues(issues: readonly { path: PropertyKey[]; message: string }[], fields: readonly Field[]): FormIssue[] {
   const labels = new Map(fields.map((field) => [field.name, field.label]));
   const seen = new Set<string>();
   return issues.flatMap((issue) => {

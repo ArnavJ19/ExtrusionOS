@@ -1,0 +1,1334 @@
+{
+  "captured_before_first_full_suite": true,
+  "backup_root": "C:\\Users\\arnav\\.codex\\visualizations\\2026\\11\\14\\01a1dbbe-4059-7ee0-94df-394ea559f79f\\fs-batch-1-original-evidence",
+  "file_count": 331,
+  "restoration_status": "VERIFIED_RESTORED_ALL_331_ORIGINAL_CHECKSUMS",
+  "restored_file_count": 131,
+  "regenerated_copy_root": "C:/Users/arnav/.codex/visualizations/2026/11/14/01a1dbbe-4059-7ee0-94df-394ea559f79f/fs-batch-1-regenerated-evidence",
+  "files": [
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/calendar-1280.png",
+      "sha256": "1B2A55C8D090D54E73AB5B8BFB859883B37A5D17CF212F2BC5860873819C4338"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/calendar-375.png",
+      "sha256": "6A3054412CF0586D8E4A9418483F4A2B50C02445DBC8858F3E952AFFE00669B4"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/cutover-1280.png",
+      "sha256": "09186BF012388A37EF41FBDDF19250263613DBF4C970ABED71F0651D99AAA018"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/cutover-375.png",
+      "sha256": "C846BDFA65ECB6B7CE0E0E72FF0CF28D8DF6B607C2DE80D836C37CE2687319B3"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/import-1280.png",
+      "sha256": "0E823A8BA720FE710CD4B96A3BEC0C606BF961A802207163474E13F2CC186351"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/import-375.png",
+      "sha256": "4313EC3CCB75F0319260D204D2312284CF6416972EE8E90BCDBE4B9FBE3787FB"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/jobs-1280.png",
+      "sha256": "319198247B16BF042908128CDC64ADB30FAA4F7098F8B7B9789A20A0474CAC64"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/jobs-375.png",
+      "sha256": "0ABCA8E85A38B4DEE63DD14A9ACC040BFE97A76A5F4D25613CF5B1CEFB773319"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/navigation-1280.png",
+      "sha256": "2597BF0F32B1E307AF0DA41686453D77B72CCBCBCADDA7F0EF1B1989DFA9739F"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/navigation-375.png",
+      "sha256": "195FE4477CF2CA3AF8D75804EB9C26F8CDFC0E22FE3AE968B848FE5BAB6FFCAD"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/numbering-1280.png",
+      "sha256": "0F538E353F491088C5E04C759AC49BB1532ECE7DAC0D7A12395FD075370E2BA2"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/numbering-375.png",
+      "sha256": "B4BBD8743EDB95054B15C39837BCAF68D6FC3CA90EFF08D6D2E5997EC1AEEF0D"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/periods-1280.png",
+      "sha256": "E6FF7FC8B177C4E26C096D58D1BD72D40A5924F234AF6A18BCDEB76970D920EF"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/periods-375.png",
+      "sha256": "0B11303CDDE3A4AB07FC3C09D7A00B76D67EA70B4CE7FE8A11F438DC98151C4A"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/proposals-1280.png",
+      "sha256": "FDA1F6D37A24ED14C02DD05C7CE75CFDFC5FE70F02A221BAA018D1E4E735DF3F"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_1/proposals-375.png",
+      "sha256": "FAADA2BD933D7A3C08629C88DDF74053096CB255AC76E4C9B203E470B6972E98"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/die-service-1280.png",
+      "sha256": "090BBE8C7173E53FA9496223B00C046F4EA0BD2925585FAF396B7805FBC485B7"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/die-service-375.png",
+      "sha256": "4943A0BA36A9E49E7ED7074A34088AA2923A02FBA75F13FC8BA2693CA9FCFAA4"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/floor-1280.png",
+      "sha256": "73FE7B76D23D14CE3BC9E5A8762460A332CE48EEEE6742C77545308DDEE06D66"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/floor-375.png",
+      "sha256": "EF000B102E2498C4881984638D06D0FBBD41A693D1B6295961108A00B8F9049E"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/job-panel-1280.png",
+      "sha256": "D331026BE9D929139D215BE7BF92C5A1E14A0609C9E7CB7E83D20CAD0EF11176"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/job-panel-375.png",
+      "sha256": "91071FB095E9FD01EA7B25FBDBFF433821D684DFB6A78BAA3FD93473A59B1783"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/keypad-375.png",
+      "sha256": "F9211BB725FF610D87086883B6C154F0E8E4D6F0AA5BA7C28C35C71991CF2336"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/pm-1280.png",
+      "sha256": "C2C3E8CA79D6E17880061DD7CFB926E32BB02BD77BE4BF4866EDB51BF0745E5D"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/pm-375.png",
+      "sha256": "AED5BAB811DD97F22EBAB029754AFB7A91EA3568DEEF8881BEDDC5C75F8AD599"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/sample-record-1280.png",
+      "sha256": "849257DE26D343703D2D6F22D8EE777B970521BD316DE5E4E5A649ED2E646635"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/sample-record-375.png",
+      "sha256": "BB4FBA688819319558C5ABA1055119C05CB1D6BB2BB45E63DE021136D4E744A6"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/samples-1280.png",
+      "sha256": "5C7F2628DC9ABAE3BFCD43CB4353840576AB39FC4A6C71BB629E3280E26E6B9F"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/samples-375.png",
+      "sha256": "F5E46471E69EFB0C106DF79E42344A9D72AE14A345F060D14B7386F5976C80E2"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/scrap-standards-1280.png",
+      "sha256": "6BCA8EABDB428D664B941C8518B816EF5BF2026A2D4613FA3434D36D9B8F4B13"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/scrap-standards-375.png",
+      "sha256": "4450F3E1DFE6D3DFC50519FF62FF10FF0A8211B6DCCB6BBC2F43811076C90AEE"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/station-close-1280.png",
+      "sha256": "3CE1D3696149FD8388BB336D3ED9FDC7CF98137A0334F89111C6CD4164DEC418"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/station-close-375.png",
+      "sha256": "3B95994F284D13600EE8FB7F5811640AB187F64F1468AF1D49394916E321D0D7"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/station-idle-1280.png",
+      "sha256": "BA8DC7F3DC592B7F600CBC65EF2928AC49D083AA0444BB5D79FAE9F7C7A070AA"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_2/station-idle-375.png",
+      "sha256": "6CCB8BEB8FA14BD54F572D8F831F1D59946D4352FC75C8342F1F1C36E5A72F78"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/audit-desktop.png",
+      "sha256": "F746BEF1C1E73231CEB3C937634A042601045CD84F2FDF5CCDC737C4F63F9335"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/audit-phone.png",
+      "sha256": "2FE8E608C5C29002E8CD0511899AB5D261D7D671744EEFD6EE5C98C87E2D9D75"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/bank-matches-desktop.png",
+      "sha256": "372FBE61538E28FF0F4AAF44C0A4B5877C9335DD324D8ADBD12ED70331A3B802"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/bank-matches-phone.png",
+      "sha256": "4A07F1AC35179DEB177550B23E1EEC53FB0062A324331001B0205AA32CB7C2C1"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/credit-holds-desktop.png",
+      "sha256": "78B9D4DD36F217C7C649766259BDD7692E3CBA03D7FCBA2A97D067606BECD58E"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/credit-holds-phone.png",
+      "sha256": "5C55A32560BDDBBC92CF33DF67912118854D205A9042D20FC713AB350FA57931"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/customer-credit-desktop.png",
+      "sha256": "778B798CA745FF75D366C09C289980A0E944906EE3BB83C4172770D5910C6758"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/customer-credit-phone.png",
+      "sha256": "03CEB270F27AF8293BD6B56F14C8FE57D36AF41B96AF8A0CF6F28448AC52F0AB"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/draft-jobs-desktop.png",
+      "sha256": "3699602A333244DBA29903E9C709C2CFB87E9B743DF5F3667728720E6333C730"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/draft-jobs-phone.png",
+      "sha256": "D638BAF0B5B9650D49B1058CF96B8E1D2AF8EDB0467B050CC25F6BA26307C0DE"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/gst-rule-desktop.png",
+      "sha256": "7DEB235DCE2C15EF6B52F43C089D80F045FF06A7EDA0E33B10EB351E2A78D62D"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/gst-rule-phone.png",
+      "sha256": "78204EA5237924692F57B6C4DF9495E9865B670CA04EF55EF72A26E1A29AA022"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/invoice-drafts-desktop.png",
+      "sha256": "F23EC25EA5592279515543E2A2345DA1D3A4CBDB19B81B18FD59A7DBF9C8BACA"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/invoice-drafts-phone.png",
+      "sha256": "A454AA86B987FCB890BB1CBBCFD3922A194F1240097C4D700A1ACD9B1F941D6A"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/quote-validity-desktop.png",
+      "sha256": "B381441C645A43BA57C23E7189794F4A121B8A410F7A77DA5ACB7A2728DEE983"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/quote-validity-phone.png",
+      "sha256": "D108512891E6315185E3796F95287605838B2930A8A170527A761D118DB719E0"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/receive-money-desktop.png",
+      "sha256": "29899D2398C142FA94ACD571F2B75D51AB091835FE729063F05A2216070DB84E"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/receive-money-phone.png",
+      "sha256": "0A91D7DF59521F14CE7EEA8AE8C1917E638DABC0B5431E7AF3C432A2360E1E61"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/reminders-desktop.png",
+      "sha256": "BDD1DA0DF9F2356FE79C608B1C02667FFD49A219A74094E7D3F30A17EDA3D3C6"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/reminders-phone.png",
+      "sha256": "B982B21E7AF453842F9DB9C2236EA2E4DBD6696C5DA2AC7580A2E75D038F67DD"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/unbilled-desktop.png",
+      "sha256": "3FFEFDA5EB2174F867179559D7ABC1A5BD25402C841D5EB18ABFA721A6144BE3"
+    },
+    {
+      "path": "docs/evidence/AUTOPILOT_BATCH_3/unbilled-phone.png",
+      "sha256": "372A1339F667A858501655EE0F494382EB697821D420FE718D14C44BAA95B5A8"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/1440-ready.png",
+      "sha256": "017105C6CE0F42CC92BD16641CBD497B90940EE12F94E9EEA57B532157E64CC4"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/1440-recorded.png",
+      "sha256": "6079F01B850C5F0B8808E1D2D6CF0FA94D4B86889CD16571810E7F10F968E09A"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/1440-unavailable.png",
+      "sha256": "2E9161C12941FBE8FE657BC6682DED904DF6341CEFC52B299CCAB72DFC66CEE0"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/1440-unconfirmed.png",
+      "sha256": "860F8B01E4E80B36F446416D77B2CF1F3B44EA2922ADE74D466052D228DE3055"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/320-ready.png",
+      "sha256": "494322C8C2E0E2EB617FBA7D35857CC8CCB322C475C97A2B9DBBC4EB4018C8C1"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/320-recorded.png",
+      "sha256": "5E99D2D1DE4F9EC694B9261CEBDD1FC61AEB3ED2EB43231C6F0228BD7291E42D"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/320-unavailable.png",
+      "sha256": "F84342EB3D1687BEABF87F43CF3B8E93C8E0AAACB39481E029C13E844681D056"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/320-unconfirmed.png",
+      "sha256": "B9E9E99C62184C67B6441268949BDD51B26E3934912B75C71197F51F3AD5FE5E"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/390-ready.png",
+      "sha256": "E142859B9DEE2E6EF54B66F79981D96A864A85146085960380733DB36C3F0D55"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/390-recorded.png",
+      "sha256": "B7EB5108C804278693DA22D8E75E5839F7DA568109C5A9C7C27C2E4CA69DECAE"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/390-unavailable.png",
+      "sha256": "82FA065337CC9A4D81F55BF995DBAEE58F6761FA0C6DA5DFDBD31B19AECBB059"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/390-unconfirmed.png",
+      "sha256": "843EC34DB85EB09A63F666E30B45A412B7615087370F35F6A583233F2FF04EEA"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/820-ready.png",
+      "sha256": "A000C912E39152886A7FA665E83EF3D23D2BFDA993009C86C75094DAFCE095F9"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/820-recorded.png",
+      "sha256": "D161E466E0904F688DB48FC67DF4BC6A62D3D7C13D842534F4976B5561E4362E"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/820-unavailable.png",
+      "sha256": "03C825E3528C2C4252F424FC2EF11F649B7A55FBE13E8A8F26AE644A1F0BB1F7"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R23/responsive/820-unconfirmed.png",
+      "sha256": "72FE3C8CF37FBFF2F76E92A2AC556A14C2DB709CB350DDE0056CEF5275DFBFE3"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/1440-first-page.png",
+      "sha256": "167C83011749236C57F209ECE0EA53E46938DF735BB4842CDE0165692BBEFF35"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/1440-global-search.png",
+      "sha256": "73623469ECEAE68EC7D952F02DF0F55768B71B1F7089FBB577E9B0837931AE74"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/1440-last-page.png",
+      "sha256": "41D9E79068E4246D026BCEC0EE4994FBDA58C3A2591110E45A22F48C66491931"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/1440-unavailable.png",
+      "sha256": "CB843331B62D6DE1EB5E3C526DEC08E9B7F9F084676B3BDD4FAA559FB55AE8A1"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/320-first-page.png",
+      "sha256": "8060666217E8CE6C01D53B046F580987B642B468687B4E18F46D509F0B20D0EF"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/320-global-search.png",
+      "sha256": "DDF7471C5C440D1341D400D0181B91DCD69DC3C1F84C40A0A6F964795E6EEB61"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/320-last-page.png",
+      "sha256": "9BEF9D3295A8525BEAD0A82F948F992FBAC11FDDB33AD5582722CA0E7E74CB4B"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/320-unavailable.png",
+      "sha256": "1BB1F0EC63A783D0D4B8B840F166E47BCE526F49D1FE700F095AF900982A1354"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/390-first-page.png",
+      "sha256": "729EBDADCAEF32F1FFCA4776CC85E9EDDE2964D802C9DC75F10DC7493C274F92"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/390-global-search.png",
+      "sha256": "24DE5F065650A9C07E03A7C4C9BB0C6FE1C0FAFAD2B7EE7AF6F369D94CA40A49"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/390-last-page.png",
+      "sha256": "E448081805E98DBDEF27126FE45062B1D6A5F2AEA2516CCC95B1C189353B9386"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/390-unavailable.png",
+      "sha256": "7A4C6EA4AB6C19E4C7903264D03F3655D05A3EEF716EB2BA6968A284445EC4CC"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/820-first-page.png",
+      "sha256": "A27C562BF82B0AD732F596F0722FB93DB64F0CE95E7AA0C09E66F882D84504F1"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/820-global-search.png",
+      "sha256": "18C9369AAC790F447888784F6A5DF94C6B9332284F8673F471D43F4C3DE20F50"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/820-last-page.png",
+      "sha256": "28CD62BDB66A3B0909D5313F0ABD196D50D0C52309DFF5004ED69C64A033C770"
+    },
+    {
+      "path": "docs/evidence/BUGS_MEGA_2026-10-20/R24/responsive/820-unavailable.png",
+      "sha256": "D92E6F48048072A72B949B327B20DF660469404B886748BA7EFF04A9B521878D"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f15-resolved-source-1280.png",
+      "sha256": "3BBE6B91730B1560AD2E9ADF9CD5DA800D8B6643B0EBC2AF0F81DCD3373505FE"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f15-resolved-source-375.png",
+      "sha256": "A12328659E89E7F5CB0E30E60DA556F35642981B38C4F5D072271EDDB7B95AF3"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f15-source-unavailable-1280.png",
+      "sha256": "5D4A4DCBF53EDCE5E9EC940B1395C2FF04BC9D5CC8F42AF9082F2549D5603290"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f15-source-unavailable-375.png",
+      "sha256": "FCF2620C0F8A3F6F90CE2C08EBB40E4BC1665ED08D8C8241956DBE6011058ACE"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f22-ambiguous-code-1280.png",
+      "sha256": "A8DDEBD342169AB6213D88BE3604D26D9A63943F31F8211599699F7BBFF8C6A0"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f22-ambiguous-code-375.png",
+      "sha256": "3E22BD73AF774122DB722BD8B9F18BCA6F1A3848D968F6B87D6322ECE5320296"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f23-unmatched-preview-1280.png",
+      "sha256": "CED05528456182BBD3B4054F3669F493798741C64A6AA23348C94473513D33C2"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f23-unmatched-preview-375.png",
+      "sha256": "C3818C29E99B018AB0D00FFC7D0AC2897A8463A23F2955199A5238C71ECACA2E"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f32-recorded-move-1280.png",
+      "sha256": "8C0CFBF03635293B74B7D0B2902E5156865BBC3AED558B14653C7CC7BAC6E76D"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f32-recorded-move-375.png",
+      "sha256": "69E845E669F4E011C948D014ED73CD74196A50B43FF5E5E26A3A13C02351500D"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f33-uncertain-retry-1280.png",
+      "sha256": "80ADF1D2DEEEAA4BAC6465392F59047AD7AABE613E671265090894687ABCBAD3"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f33-uncertain-retry-375.png",
+      "sha256": "2EB757283F65804363BE2FA8B29CA7F3E171FE8EAFC35C4C79F6F019B9ED71DB"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f4-order-return-1280.png",
+      "sha256": "58C7508DB63D6C78199CB93285DF947D3B8125A95EBDF0A3486DB3AC9B985EC9"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f4-order-return-375.png",
+      "sha256": "C4C79102F78822A89C00F18EC108C4B0F6456D0B40FC84D5221193870D573A51"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f41-long-identifier-1280.png",
+      "sha256": "DF47E671FAAA8A315C4C75C8766570F6838AC7F735FEC37EA64012D18808D890"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f41-long-identifier-375.png",
+      "sha256": "D70C26CEA441C5403887C13695A78D75BF13345C6214A4894E336CC08B6C4344"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f42-accounts-defaults-1280.png",
+      "sha256": "31325CAC30AC060F5650B06FE92023E9DAAD5EE9F5396A5E78F688775B27626C"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f42-dispatch-defaults-1280.png",
+      "sha256": "2C2A23A6D0115000142BB64BA89F31411D46B4634E190A0A45C5EDC5C67D9A3B"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f42-persisted-controls-1280.png",
+      "sha256": "75D6E5ACB2022286C0A65F7419B55812E1F3D8A5182F3923C729C9497FEDC103"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f42-phone-controls-375.png",
+      "sha256": "C3589C5FB05D6F2FF91C7116CFF1A4095DEDBCD584BB15B64AE60737E05A98BB"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f47-retained-deadline-1280.png",
+      "sha256": "079A59EBE937982F60D3221E79544FC76FD233AC9444C2EDA6A73FA00A3E343F"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f47-retained-deadline-375.png",
+      "sha256": "681B3075059E89AF787A948B764FF84277EEFE88C83FD407975312FD9DE654D0"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f50-failed-refresh-1280.png",
+      "sha256": "D0075FC71D76DBD8B0607F6853120E4B9DE0592A75C76FD5B5C4E8CB2007A412"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f50-failed-refresh-375.png",
+      "sha256": "41D6AFD63C71D6375FA199D77D715FE0E77C74711B2C65D1D8F71C0190ADD758"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f50-old-observation-1280.png",
+      "sha256": "60E841DD9AE5FE55A8BB76EE471064C3AE24E8BE77AD885520E65E3718C6DB9E"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f50-old-observation-375.png",
+      "sha256": "9B2D269A474459FFBF6E7A3DDBD49EC2DA020751D295130261B98500E1C334D9"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f6-order-1280.png",
+      "sha256": "308D0CE68C09EE2E850CD09E64D1DA5CBAA07362015D432FEF3E682E178A65C1"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f6-order-375.png",
+      "sha256": "4DF4183A3224F9C9920588DF2699633C22737FAC781F32B05550B6D8EA322791"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f83-theoretical-1280.png",
+      "sha256": "EE735A68D2223C8883B995C3271095012EDB65FEF54F6AE43E83D9C145AAB8F7"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f83-theoretical-375.png",
+      "sha256": "AD565E4B4FEF432A84A222F64CB00A0DA2C249773200659971756842A48E9315"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f84-finishing-1280.png",
+      "sha256": "8AA3666A3E7BB3D4D73131F04778F4791859DE978294D20766458950AD373079"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f84-finishing-375.png",
+      "sha256": "D81225045B4C58DA0165F037BAD60145ED49B090B9549791346A96B82BC51A2B"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f84-missing-perimeter-1280.png",
+      "sha256": "19695271B8DC97E169FE9475599A7E670853F3ABFDAB5BAEAE10943B77D96DAB"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f84-missing-perimeter-375.png",
+      "sha256": "3C3B081B4AAF836A9857E6B72932D066AA49C2D27BDD773860E9B1E790A1EDC4"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f89-billets-1280.png",
+      "sha256": "9D27A63CDF6EABE17647AE9FBF97D423C1D530C91D1C2E515CD4D5FA811F18AE"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f89-billets-375.png",
+      "sha256": "81E39A84DAC8CA44E10F0AC7F0CA7A62FE2CA7A6797F506CCA2DE6A91A9DCB9A"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f89-physical-commercial-review-1280.png",
+      "sha256": "BD39BABB4083942BEF256EDE8A7D43341A6B43C38AC745A013C18BB2D35DCA3D"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f89-physical-commercial-review-375.png",
+      "sha256": "B165C70558C9BEEC179FBC427F4BC505FA4627FDCC2937F3146C27FD48F28DD0"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f90-geometry-1280.png",
+      "sha256": "4343AD62EF1ECC2970646CA74FCBA8527DECA49B023BC37DA874A6851EF66B8A"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f90-geometry-375.png",
+      "sha256": "DDC927AF23AC29F37D385AE53247506190B8AF71BE9ABE40562DA8C111B836C1"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f91-missing-input-1280.png",
+      "sha256": "26D299BC1FBB7160B1503C133767E1BABB37F95BA10E7760A1BF22F1B3EC44F7"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f91-missing-input-375.png",
+      "sha256": "F25D7304A7FA5B29674A0D43A7FACD1917D0FF1D96FB95D1AAEBB5057142798A"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f91-performance-1280.png",
+      "sha256": "5F19E5CCED37E70C256D9277C6049C15E514206038D2FC8880C572F077ABF35E"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f91-performance-375.png",
+      "sha256": "60711EFBE4143B62C6524165BE8454C15CAED667566ACC6A17652FFCE10021EB"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f92-completion-preview-1280.png",
+      "sha256": "CA6422EBA78C1E5DA639BC8EC3C156A5A9DD57D780CE652AE46AF09C8F496E06"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f92-completion-preview-375.png",
+      "sha256": "663B36D6E7819EA4183B9C6E9EB08F8941C4866BEB4B1259B87C151B3F771433"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f92-reversed-1280.png",
+      "sha256": "512731D174A89167623DA6F305CB84161B49768C6B5049AD237E1868DA5B89AD"
+    },
+    {
+      "path": "docs/evidence/EOS_UNCHECKED_ACCEPTANCE_2026-10-29/f92-reversed-375.png",
+      "sha256": "7ECC9116566742606E5DFB638FDDEA9EE7D41C087615B1D5AE67CAADDDE0FF68"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_3/customer-requirement-phone.png",
+      "sha256": "79EF4107AE8D5614748AB29E3CD57F187833BB460843B92BBE3ECEE6F554F254"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_3/execution-rules-desktop.png",
+      "sha256": "3D844EE03F9B62B6D03926C3D4ABB0DCF2EA9FFB690655560717C7783EE5A623"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_3/guided-phone.png",
+      "sha256": "6774C5FC3D0C727CC71221F305078D131D0267C45C30B2BF8783FA8067997B91"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_4/commercial-review-phone.png",
+      "sha256": "90B6345A6CBD134C9BA0F7A84AC1DC7B97D61E275854067EC8093D4107CEA456"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_4/customer-site-phone.png",
+      "sha256": "09C46EC44AFEF80C836F6AA18BECE25498FAFF56456802EF01960F1DC74193DA"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_4/quote-conflict-phone.png",
+      "sha256": "78FD7F8936EAA4455AAECF695591ACCDB141CA9B859390ADA69CF5E294648BB8"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_4/supplier-comparison-desktop.png",
+      "sha256": "8B8B700C79D5DFE7F68A4280AB17CD0394CE498691245A3DC62E3080937071C5"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_4/supplier-offer-phone.png",
+      "sha256": "3F22A239E9C94EF50ACF7A4FABF42F8E6F91B6DEF9BACC965DEFDAB1E698FB6B"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_5/bundle-capture-desktop.png",
+      "sha256": "566C5BE7726113E2D7EFB80EE27CD83A78A32C206907B11FF87A2726B5BD1FE2"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_5/bundle-capture-phone.png",
+      "sha256": "F8976CE80CE296861A5775A052BD4826FC0937F66FB4865DECDA33C046933435"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_5/cutting-plan-desktop.png",
+      "sha256": "FF910A5662C3CEAAEFDE3D4FE4A097CEA789B6DC0B809120D9A81449062F1E26"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_5/invoice-message-phone.png",
+      "sha256": "E766CB654D47960163DA492CC65F25F4AF54F749FB696D60887E6ECB94A66A4C"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_5/machine-review-phone.png",
+      "sha256": "F58A6CEF7D90216AA4FDE73C02F0C86BA7C6191CD27B2C7C54575A41403A6E6E"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_5/stock-plan-phone.png",
+      "sha256": "7C6625A397AF7597C1E3F2BBDDF11EF41ACD12FC84E8DFC189840A8C4CC59E1B"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_5/workstation-desktop.png",
+      "sha256": "33FEE374DD3F7F5C6C39241940557CA41173450AF25AC1C261D2BCAFEEC771AD"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/configuration-release-desktop.png",
+      "sha256": "F0D1C795130044E957BF10BC728437D2A1D57A2E5102ABF665E7FCDB22DA5340"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/configuration-release-phone.png",
+      "sha256": "D19E012A10D6F61362027550C1BAD34B8763EFBBE40C4AC762967ACD9218AB90"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/connected-return-desktop.png",
+      "sha256": "35BF98AB81568C9BA1708C5B5080B89E7B2A89C6C2A8DCB42E7E1234D3B37157"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/connected-return-phone.png",
+      "sha256": "69639FFC42045644ADE1002074330B1AAB560AE7D3FD22B1463A9C63EEEC2A34"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/customer-portal-desktop.png",
+      "sha256": "3AB3BFC814C3279F13EE837B1667EE2B8CBFD35D911116883281DF839F328E66"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/customer-portal-phone.png",
+      "sha256": "74922FEA22030F639F78E1990A86F35F9A884ABD537FA553F872C960B518658E"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/factory-capacity-desktop.png",
+      "sha256": "96145483DA76EF7A9D335159FDE92F0EF06883D274CC07170BB6F552FC0580E8"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/factory-capacity-phone.png",
+      "sha256": "BE704AB19515012C3D0810BD6E5C1EE34778A97137B5693356EF22544398E30F"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/invoice-eligibility-desktop.png",
+      "sha256": "DEDB6D3AFBFB5B41B43D3E1E25B4E4FC49F6141BDBA2DD5671D5CB5015511E1F"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/invoice-eligibility-phone.png",
+      "sha256": "85D6EE4FD85B9C86B31C855F33C8AE684A7655161D70304D439093A23F49AE3C"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/partial-order-desktop.png",
+      "sha256": "3B82C1C5AA47C427FC653C7661525CA3FB548F499E62DD8794BB94D5AEA2C0B2"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/partial-order-phone.png",
+      "sha256": "C3D71986F89ADFF8603A6082342E376582CCBD9CC438163B9710A65030763D3C"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/practice-desktop.png",
+      "sha256": "1C8CDDBADB146D9CE2CF26305F994356666C84A33C27CB774121FC8F65D945DE"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/practice-phone.png",
+      "sha256": "B504C2627CA71CB86B3C887BCD544294FBAB394723BBD068B1F0ADA451D03A67"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/purchase-entry-desktop.png",
+      "sha256": "8EB47E48A444F78307230E802EDDD49B5B197A423204CF6327C9B19241F0736C"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/purchase-entry-phone.png",
+      "sha256": "10F32C3797A6120AA6905F4A3F0738B042541C2228945CA7CF34FFD6B928E7DC"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/purchase-receiving-desktop.png",
+      "sha256": "4C9735F504DAB272FCE8DD7DCB5B93D6F0B8B0237C3E5DDD13F94644E34EDB65"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/purchase-receiving-phone.png",
+      "sha256": "A98F4584D13303D7F977148B060E23BB4014BF62DF3997B5BF862041E8C4CA98"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/source-reconciliation-desktop.png",
+      "sha256": "8AFDD4C93E54825BC8417D8B43817C2ECDA1FDE7695DC6F7583EC24D6B28129C"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/source-reconciliation-phone.png",
+      "sha256": "061B9B8A768E4A54374A81C65E21EBB04652C34C0424F5316609A3BC5D639F8F"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/supplier-bill-review-desktop.png",
+      "sha256": "6C88B612642AD75C9EEACEAACEE8BBD6D736C801C18641E6E329592D42BA174E"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/supplier-bill-review-phone.png",
+      "sha256": "38173B08FD4B5B81E879B8925FC01D0FFD3E9DE81BEDE501AC1CFDFD465EDA5E"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/vehicle-loads-desktop.png",
+      "sha256": "56FBD0E23102A2C3DC8FC29E78191EABC1A3D7D65A9C1820189CAF22F6877E5A"
+    },
+    {
+      "path": "docs/evidence/EOS_UPGRADE_BATCH_6/vehicle-loads-phone.png",
+      "sha256": "DE6A9733A2EEA5F081797110BFADF7F28EEBF6FC7DD9A4D0497AEB73C3081D3B"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_1/database-desktop-enlarged.png",
+      "sha256": "9BEB0E165121EF4C09740E99A4ED1DAAD22326481EA82313F5868E4D904D4708"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_1/database-phone.png",
+      "sha256": "EC4F243433F4214FA47535327F188CDF4333FA737B66CC48E6FDFDCBF8303515"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_1/form-phone.png",
+      "sha256": "D9348460DBEFC6C7CF9713854237390B7B198154416C6DFB87EE9769899C34D2"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_1/selector-phone.png",
+      "sha256": "E3385CD53DBEC527F91053A2A2CF88D8AC511D556D47D8441B8017D7C1AF9336"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/agreements-008-phone.png",
+      "sha256": "D0A9BFAEF8033721138F93B71B23CA31CAEE13872A1B2D0FC5781156F2DF7912"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/agreements-desktop.png",
+      "sha256": "38D87B03201C3A90AF3430E5ECFB05B953E14171B0D010347B98BE620EF9DF5F"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/automation-001-phone.png",
+      "sha256": "1B4FE4A73D86E47627440A10AD37E95D78BBED5BCD2ED72291C26AFE0CF19428"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/automation-003-phone.png",
+      "sha256": "2E3C5559F5674B3705353132851E9ABDE3263A7D7F4B26FEE04318B49ED2F960"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/intake-000-phone.png",
+      "sha256": "1BEBC2EF63AF174650E3CDB0B4AE502C5A4D4AEBDE0D4E04C8D7AB6AA3B21A75"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/intake-desktop.png",
+      "sha256": "90BC67BBDA33F9006BAD25F7CD1FB224BD4A2910AB99C19E484E87D18223D961"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/intake-review-phone.png",
+      "sha256": "A1CFE8B8AE68E41F3E3532AC2EA837737242FBF7D968C4085DEDF5F544E8EE01"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/lab-004-phone.png",
+      "sha256": "5F25F0F4BCC6CE7C7EA44BB695124F79ACA20BCCE7652A8EF50CD65B376E8B6E"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/shades-005-phone.png",
+      "sha256": "01BE3936B2795E1DF227E36BAD4892A8B146D78BCBC60863A75D21C9FDF04ED9"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/shades-007-phone.png",
+      "sha256": "BD070D10559C1782C25203B5AEB6E8559CC8EFCD8A48E3550B44E283BFEB7B9D"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/tolling-016-phone.png",
+      "sha256": "71D967E8244DC63CDD8F489F48042A2CD968CDE14D564FE918654D8C0DE3E294"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/tolling-501-phone.png",
+      "sha256": "4354953093BF894D722C0FF5F43DD52B367358D37A478629C5AFCD59C236B9C4"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/tooling-010-phone.png",
+      "sha256": "31A98B727937AC11539336BD23BF7CDBC4B1F52AD4CD6A8D9B0635D0B69E1218"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/transfer-receive-review-phone.png",
+      "sha256": "8C0F68BD1F7051A3C3BC130E645E96E5B3DE9024F8217696A2661FD8AAA83BEF"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/transfers-012-phone.png",
+      "sha256": "0C1147D58BD6B23627B43E1C7A6E45A25E5B6091BE4DA6E9ACD06B81430DF8C1"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/treatment-013-phone.png",
+      "sha256": "2A182D4596999F045A1F6BC9411CC4D44660E66CEAA1340FDC1EADE2DEEECCB8"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/treatment-015-phone.png",
+      "sha256": "76C5044D3C302D7AE24E83F416A4FB04E8197B37D4321A194A681BDCF63B7970"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/treatment-deviation-refused-phone.png",
+      "sha256": "F04FCD21A49E50B27E3B8C51F2A5EC74C607396873E3342C598ABA170FF67203"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/weighing-019-phone.png",
+      "sha256": "289FABD4E4B8F528E3B1DC636BB29B4CD412DAD3324F19499F268460E04708BF"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/weighing-desktop.png",
+      "sha256": "66CB55D271AB4BDC45462A74F42C57E5830F5CC285542B03F01CE6C93159BCF4"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_10/weighing-pair-review-phone.png",
+      "sha256": "994D360889ACA64F94A3160A52FD6B2569C94231529A0ECB5AC538F7EDEEDACF"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_2/inspection-enlarged-desktop.png",
+      "sha256": "8523C980EA84FF64219C99467AD0C2DFC285BCE706AAC7AB9E650FBC0CFDF78B"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_2/inspection-phone-confirmed.png",
+      "sha256": "0A09DAA250727F48A9812AF58A7E1E8AE3779A288193BCAD05E17DD5536E004A"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_2/validation-phone.png",
+      "sha256": "EA8E128DAC8BA96166090724ECEFF76B5A353188BA3DBB66ABD9420FC36D09AA"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_3/collection-confirmed-phone.png",
+      "sha256": "8FB6C11D3DA779ABB293C00F253848B0E4BB7D699CBD66483822DB40FFBC0B1A"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_3/coordinator-confirmed-phone.png",
+      "sha256": "AED23D22AEE5853D41495652BE2FBAA6A3983645762DCC52B0767343060FA2F3"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_3/correction-desktop-enlarged.png",
+      "sha256": "F86E0C40E39CB84F68B3FC319CFAD6BC69FAD41B6A62599DED37781449F8CAD2"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_3/priority-review-phone.png",
+      "sha256": "01EAE7EAFBFE861734FB3D4B60372A4455F4E16C3F15B01A10DE70425F9B26C5"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_4/custody-record-phone.png",
+      "sha256": "25547C9534AE6BD693A528EDB472C71A7FA28DD1CF72B5A8588885557BBFEBB1"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_4/draft-recovery-phone.png",
+      "sha256": "F7EEEB6B19CBA155D65A93558E4454468FB2D7AF7EBF06B4A91A908B8CFBDE1C"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_4/ledger-phone.png",
+      "sha256": "22FEDF2847F48901A3309379171B45C305BF687018EC867BBD1C082F1CCBA830"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_4/wip-observe-review-phone.png",
+      "sha256": "EE26044AA61EEFDCFFF9FD90A6C74C27EC876BD2877397F41F709D25A635720D"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_5/capacity-record-phone.png",
+      "sha256": "3EA1704B126C3990D76DEF14E9A1956638BC038DAEF6980473D6626BC24A3D88"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_5/incoming-review-phone.png",
+      "sha256": "C12A03D56C36BB87B6C56D2472C1D428B5D5A7F6520E2F049D8FB9CD38BEF4FF"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_5/packs-record-phone.png",
+      "sha256": "62B5F6A9D1E030967A83C6FEB01798556717C4E1B45736C51B2DA3D6A6653D1C"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_5/revisions-record-phone.png",
+      "sha256": "19A038DF0718D68B1492780AA2BB27650411C70AE50D83E094BE54BA7ED7C2C5"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_6/closure-record-phone.png",
+      "sha256": "2A8AF8C8A1558D1BA359C4FE66C37FCBF648AB9AEF2CF1AEC3D7F1D7DC740FE0"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_6/closure-review-phone.png",
+      "sha256": "7F1787D53D1FCA509515362C33C13DC734D2252411D82534C95588F7E4B37D2B"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_6/journeys-record-phone.png",
+      "sha256": "BAFEDA6B36FBB07011600457A9C1743CEFBCD29409B6502731FB134E2D341B4D"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_6/label-printed-phone.png",
+      "sha256": "3B3ABB4D8FA5CE4DB5501D4B6FD12D5997ED96692B9766143049BA411992348C"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_6/promise-review-phone.png",
+      "sha256": "84A43FB51043A6E17983C1B8AD04324DE7B02149771CCED6BDCAC4AD58C14914"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_6/promises-record-phone.png",
+      "sha256": "05F0ECD070C0AC75F3CC4EA8334DC12A4223368A8699B3E193F9952A997A3340"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_6/trace-record-phone.png",
+      "sha256": "404DB9B5EAB36ACF058273281E224C38D22367534D7B2DE0893E4B29CF3F5611"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_7/bundle-paste-phone.png",
+      "sha256": "81A115BFFC26DD298028800F704ECA2FB4340DB416C6426269326D4591FFEB2F"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_7/dies-record-phone.png",
+      "sha256": "BB87EF6F34F348FB902B871FE211700BBE56ABF5C74FDB6AE64EEE012FD1FA00"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_7/global-find-phone.png",
+      "sha256": "BF27DD9DEED9CD5AE4412A35974B285F89141BB0EC0F29804830A9A01159612C"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_7/outcomes-record-phone.png",
+      "sha256": "CFAC66BE20BEA186EFF00C417822F2E3D1ADE14EDAD7B8F73CF22BDD4B7F7D91"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_7/problems-record-phone.png",
+      "sha256": "423CC0D9D5E9FC2C61FEE0D0A2B2A3234217EC6C22A487706F7D27947CE46540"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_7/record-preview-phone.png",
+      "sha256": "88B8F1C46AE4C5370411042ACBA36F788E3CBA50519C555252B7AFBF9781BD8C"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_7/scan-result-phone.png",
+      "sha256": "1CEC2728FCEC47822B5DD2DA6CAC3C3F02EC98BC5D856BF327CD8571C1E22E0E"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_7/suggestion-review-phone.png",
+      "sha256": "FFFD09188021B19DA4600285914C580B37DB077D555A0B6A93120E4D7CD863E2"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_7/suggestions-record-phone.png",
+      "sha256": "0A0EFF429C4862314B3134A39215AEF5EF49080F363F0F288D54C56B38F931F3"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_7/thresholds-record-phone.png",
+      "sha256": "A43C4F6F2FD9E7B5C1786048802FFF8EED2611D6A7C5A5D03146E237114CAF1B"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/appointment-review-phone.png",
+      "sha256": "52C101BAEA97D4FDA9AA7A0252210933DF4C1D877EBDAF4BE4E5C62ECEE6B195"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/appointments-record-phone.png",
+      "sha256": "B8A0E7487DD22C1F15569A69ED1C2C46F7988E732B0A5242D6550D177FB91602"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/assignments-record-phone.png",
+      "sha256": "3F366CEF7D563B875D90F82A5BA9AA530DCDF4E0225C7745A609FF4D2F72D5EE"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/gate_passes-record-phone.png",
+      "sha256": "98CFD8E04D027AF2BAE57FB89D6403173C3202142D7AD623A948147F27420C1A"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/load-review-phone.png",
+      "sha256": "B50ECCF7D1CE3525C0D04A61331D87A581829D48CD386E24BC5528787FFA1CAB"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/loads-record-phone.png",
+      "sha256": "6A4E269EA51B8602FDAC3FC9811D650DAF2D5B432A2088AAA2DA46DF28FCED66"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/messages-record-phone.png",
+      "sha256": "3ED3C093898DA2050605B01D860C2257D7C58B161376B1803C21E1E0CFEC9C8E"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/progress-strip-phone.png",
+      "sha256": "063A6A1B9059BB37A8CF507B5262B6E46F3B280FEF2CBB342B8A017364FF7B54"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/queue-outcome-phone.png",
+      "sha256": "D8DD74ECC719C3C05D5E081C5A7393B94CFED0EA825E7F83A50C1645F6A8AAF8"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/queue-review-phone.png",
+      "sha256": "316B7F694F1B4F9A72823FBF8B7B1B3A04169520E64791920474969D25328F84"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/routes-record-phone.png",
+      "sha256": "69BE1D21A4AE6CB6B6BAF6028FF5E5BC8EF1F29625D56330C56EDDCF25B5743A"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/rules-record-phone.png",
+      "sha256": "21EC037166C0FC0ADB7FF0C76C55953C4083685F537F520FB70A3FABBE53FD64"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/windows-record-phone.png",
+      "sha256": "A8C4CA4D7886881727D75327A276D645E060F1FCC434FFD818A3E426AE31A490"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_8/wip-record-phone.png",
+      "sha256": "96C2BDC6C1B483ADEA172C80D042CA7869D948B7609FCCC879858A8342950F87"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/claim-review-phone.png",
+      "sha256": "2F75936E5D4A5EE3EE0044863C12F78F9410D3AC577DE2845963C973EF25DF95"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/claims-record-phone.png",
+      "sha256": "B66F1F1D69EE06F4F77EEAEEECBECC318A5A149502DC74856C097EF571D951A5"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/cohorts-record-phone.png",
+      "sha256": "EB80C30B121DC465B57C5CEAC89CE27D3C48B0A26257A324272DAF33CEE83AD6"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/density-touch-phone.png",
+      "sha256": "9E23CCCC505B4F68103EBC1A178787C0FF647B30578E4662A7A85038CCA42BCE"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/outcomes-record-phone.png",
+      "sha256": "5E29BDAEF7E1E9FC0A2638DBDB9CFA4F41B683340AE5491590EFD4C5B10EFA72"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/price-review-phone.png",
+      "sha256": "5C2E27D37A69EA956BCA82D83606EEF8D82B2CB6AC0C60039EC6F442FEDB5070"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/pricing-calculation-phone.png",
+      "sha256": "9C3B3069B47231034E354D19B9B21BDC85E112F56B05805B0685DAB2B2AC018A"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/pricing-record-phone.png",
+      "sha256": "BB7B15B70DB03CBA0044002003DFB2E6C9699AFAA1FF4D34384C2C6728B7E486"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/profitability-record-phone.png",
+      "sha256": "FC6D0CDB7BCC86DB7D88A4555DBEF43248AA68EB6EB894963DCF8E15533169F6"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/reliability-record-phone.png",
+      "sha256": "E8EFD1EBB67BCD439480546A0E46F7634CB63B2CE89DC332751652B3A271120F"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/remnant-review-phone.png",
+      "sha256": "F3ED750EA68A20084800400CCA2B5140B9E7B4308F7592B5542E64D11F6F97D4"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/remnants-record-phone.png",
+      "sha256": "71A4EC71AC1ED1A7085B34F6EA4D49384B088B78298935F1B46BF480EE93A883"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/rule-review-phone.png",
+      "sha256": "1D6F7138C25F8FD00E825E0EE0E3D5EE5040C572788B0DD21B6786C8A2F9786C"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/runs-record-phone.png",
+      "sha256": "A6E96A8FB20C67A6A93AC76D9E0989A9F78C608209590112357E67412F12373E"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/scenario-review-phone.png",
+      "sha256": "8409D6C6593D00DB4EB031F34411AD41A82C165439EA471D454127F1210CC133"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/scenarios-record-phone.png",
+      "sha256": "48BA050991C646C92C01E86C3473489572A9458E67A0BED0FE915926A47318C6"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/transfer-result-phone.png",
+      "sha256": "E56946D97997468E388BD38B639144B2571483A561B9088B2A2E915AE819C7BC"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/transfers-batch-phone.png",
+      "sha256": "926A79B9CFE01D26392D45C1BC30E9191249AA853871564A1E2E3B8143FAF50B"
+    },
+    {
+      "path": "docs/evidence/NOV_UPGRADES_BATCH_9/transfers-record-phone.png",
+      "sha256": "B11980F4CFB491B90343B42AAEC2C3407F1DB8568B7906E73BCF5C1EF9AAF354"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/feature-01/my-work-final-1280.jpg",
+      "sha256": "B18E1A7DB1CB001AA59EFE25448EBF9867331A93441174AB134F01A36C9AEFA9"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/feature-01/my-work-final-375.jpg",
+      "sha256": "0836DE1C5FA5F6DE63B69A5A3CE6E99903739DFC9DD8404A8DB57B86386D5A35"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/feature-01/my-work-final-768.jpg",
+      "sha256": "86F3223908B0615B1F01924031C19B776AF097404A67195FD68759F48ABC5CFA"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/feature-01/my-work-job-workflow.jpg",
+      "sha256": "F7DD6DBE617A93FCB1E5D89E0A1AF904616624FE7D2196FD48B2C64982256EBF"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/feature-01/my-work-mobile-team.jpg",
+      "sha256": "2BAAA0F184F7568E555046CDF6F7CE0589EEBD98D5E01B38BF9EDA79539025DD"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/in-task-customer/address-phone.jpg",
+      "sha256": "9C33C018B0C6B0FB4197CC4E042312410FD1048078836768276DFD22E47D32B8"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/in-task-customer/desktop.jpg",
+      "sha256": "467EE70AD52D0BE78033310E8BA5C0249CF458843A917E207AF217AF49325002"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/in-task-customer/duplicate-review-phone.jpg",
+      "sha256": "687AD43F4B263D50A325E6BD3B0C9B28D29282C2D21C6EA107428C0935E632BC"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/in-task-customer/duplicates-desktop.jpg",
+      "sha256": "B6105365FC81C0A42D7D5B67B9941B5098BC070B88E1CFBFF0287111D89A536A"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/in-task-customer/retry-tablet.jpg",
+      "sha256": "F8B5ADBF9D9E6FDD3D8661CFC84444A87F2EC8E53A93C75FA939FACE84CA6127"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/in-task-customer/selected-phone.jpg",
+      "sha256": "517F5DED50F3C776C00902202052858D80080D4A455A846A500EE3FC63255594"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/usability/upgrade-columns-accounts.jpg",
+      "sha256": "E272CC2BEA3E4C7071CB291A612A97E7A02BFEA1C778CC0147C66B9D2DF49282"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/usability/upgrade-keyboard-draft-saved.jpg",
+      "sha256": "57122E852CB928C364BCA28D720D6A6C609465D434F498AF878A23621C4E9B16"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/usability/upgrade-navigation-accounts-phone.jpg",
+      "sha256": "45903FC279841D4082D0ED0FADEFD3127C91FC9E075B5C21E97085BF2719968E"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/usability/upgrade-navigation-dispatch-phone.jpg",
+      "sha256": "51DE50FE986D592267A254BFF4537A69470AA85923D067842CDFE3B25785EDD8"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/usability/upgrade-navigation-phone.jpg",
+      "sha256": "6BDD2DD7E52A9D8FC4058C2F13CC2885248C8C42054BE1858D0781F285C1069C"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/usability/upgrade-navigation-production-phone.jpg",
+      "sha256": "92536F7474A492F85EB9186E9685284633822B7E1817467475CBCC15141C962A"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/usability/upgrade-profile-enlarged.jpg",
+      "sha256": "A84864C3787F21471574F4A8229EBA43ED3278E2FA3D2995A1855CA6D7C5CCF6"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/usability/upgrade-profile-similar-b.jpg",
+      "sha256": "3519083BE07560E76400C2F6799E16F78B04F8742F8FB73C0FEA56259119062C"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/usability/upgrade-profile-unapproved.jpg",
+      "sha256": "40ADE8265EC1AEA57380131BCF956C5CA12853453955FEF7F25C8EE026B2D57E"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-dispatch-desktop.jpg",
+      "sha256": "9442A7ABFB65259DE2A6268520BF8E7B0D3A202A8ACB5B0CD50E3EA9384054EA"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-dispatch-phone-confirm.jpg",
+      "sha256": "24E8718430ADC0F25333D9DCCA876BE3B70FD3D6E4589BB9F6690053F2587436"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-dispatch-phone.jpg",
+      "sha256": "3BD2A7EDCB45216A184C44741FD5CAB883EAF6CE4C5264B729CC9166A42E5A85"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-help-desktop.jpg",
+      "sha256": "239504372C675B0B0765ADABC9967A785FBCE980087ADFCC12B12DD592728807"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-help-phone.jpg",
+      "sha256": "C32623BFABEA98503334CA9980F0D8F2C4EBACAE6E726723C1D2F822221AFA94"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-quote-detail-desktop.jpg",
+      "sha256": "17FC68218C68992F9CE1699CDF77C44DEEAE6B5A7561F18979153140BEA29970"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-quote-detail-phone.jpg",
+      "sha256": "E3A6724ED4D0449BA4F70FE0ABD87CBCE08A6A104B2BD53F10DAE9F5328014D1"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-quote-help-desktop.jpg",
+      "sha256": "E6A776499DB054C8BEFA8F04D08D42D5E7A18464B415D4D64466CFC1B210E1D3"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-quote-help-phone.jpg",
+      "sha256": "94B5376CC864C463CF47FEFE2A78C03681043AF82066605401092775B20A8DF9"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-repeat-desktop.jpg",
+      "sha256": "457732968E9282076FFEB56896263EDC2ECDA54DF9C3DDD91FF11188C36EA008"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-repeat-phone.jpg",
+      "sha256": "79D1102226B94A617863D945F7BC26F80FB30105276AF46DD5850C753929288D"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-search-desktop.jpg",
+      "sha256": "2DADB194E4656C79162D754245EBE69B38D833AABDC0A8B6D3D0D9A9D72F51BD"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-search-phone.jpg",
+      "sha256": "2525C68B6D9E9ADF14B1BC789D40683CEB97A881016F3672E34F86E1F3911B37"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-stage-desktop.jpg",
+      "sha256": "96BF8BEB8D41CA08A0ED96A450DBE0EFBCAD9BAD61EEDE4EBD43A6D69B4A3107"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_2026-10-21/workflow-upgrades/workflow-stage-phone.jpg",
+      "sha256": "0B23FDA3678C6EECCBB2580E57648C1AE39D82C9E06F4B4E97E8FA73697C6323"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/canonical-length-quotation.png",
+      "sha256": "1A0B70D8AEFC9EC0D7597729F8B6052DB2E63CD533E0A21BC71B8F65CC9A74FB"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/discussion-desktop.jpg",
+      "sha256": "67906A864DD8916D50DE676A7BDEA30F3365EA7E1503F19D62CD471791A56A45"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/discussion-phone.jpg",
+      "sha256": "3773390D5611AE0E41CCF1E8A997C71784F125E6C6650676F3AD82402646BB41"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/owners-desktop.jpg",
+      "sha256": "3A4C5B7AAEAE644EF912CAB6D9420D059CA4D55ED925B4873894D0E5D65C45E3"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/owners-phone.jpg",
+      "sha256": "2ABBE24895E672F0B2F9B533059AD8DE646462805A079AF12A917FA508EDCE63"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/ownership-change-desktop.jpg",
+      "sha256": "CCFB4FCB75B0A1C2149556355107A5B6E50301648670260C5721E159DAE1AD8B"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/ownership-history-phone.jpg",
+      "sha256": "A588D02E136003445EFE52A1E9633961FB3EAF236B676891FF34A53B77E2B514"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/procedure-create-phone.jpg",
+      "sha256": "DC2A4E27F0EBE9695279B6E75C75D47CFBA073D8405145FB8FB12785D5A5277B"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/procedure-desktop.jpg",
+      "sha256": "F25FD708A639AD48A6D229821A083AA711690D1DCC77588C755AAD7B4B12C5D9"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/quote-quantity-desktop.jpg",
+      "sha256": "5B74BD93561D616879E087A1DF8484A506C4E9B8F706653AEDFB173270DDD222"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/quote-units-desktop.jpg",
+      "sha256": "8DB2AD60C6E516F0240AB2DB5C90342FFBAEEC01B05A06E5881A91076DF6D299"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/quote-units-phone.jpg",
+      "sha256": "5A41FE8B5DC507E368177ABFC5081E73A0F5BDB621D3772D22C784C7617B0F5E"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/routine-completed-phone.jpg",
+      "sha256": "0ED96FADB4F7A28C333F0D13A93FF0013E75C281C6629BC2E52D6773B2815D94"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/routine-desktop.jpg",
+      "sha256": "CFC575B77CE7F50C9BB1EA7978BDE14706ACB67903F6594F02A84238012DFDB9"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/routine-observations-phone.jpg",
+      "sha256": "0460B0C22DF70DAD03F558D97D18BCF0E3059B72978B8584EDE3D7101D2C5ED4"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_COLLABORATION_2026-10-22/routine-phone.jpg",
+      "sha256": "7BE348AD9AFBFE4945A62BBEEFD8391D643E1DBC3F76FCFFF63BF7006BB7E4FC"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/billet-plan-desktop.png",
+      "sha256": "99E7E064B74B2B72667483749924AE37F8DF83DC7612F3C7EF21349DBB335B8D"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/billet-plan-phone.png",
+      "sha256": "9258AC09A1B2924F13050E91E42BB2DC28419C0832BA53740B93FCFDC6CFADCF"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/completion-preview-desktop.png",
+      "sha256": "C8183FEF698DB19C229A7F7B4474F0A1241DA199F2AEC5C178F4D0601114E27F"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/completion-preview-phone.png",
+      "sha256": "8442C1AEDEDE4CAABCE4F901E990174F069600593DF1D2A99C13133FF72F71DF"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/finishing-area-desktop.png",
+      "sha256": "DAD3A18CD6ABA6F18042EEB7D5F3AA541C79F500212212D87456BB3CFD8C9CB7"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/finishing-area-phone.png",
+      "sha256": "EF15AD124634C3C5A74CF663F2E4EA0CD5A590997F7480BE0EF8F821C669701E"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/order-progress-desktop.png",
+      "sha256": "094CB55D4818A38A26171832A9EC8959D9E6AF6EE5DE9FB32B8DC4B4B4376F0A"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/order-progress-phone.png",
+      "sha256": "F9DDA6398619A81EB0BCE8AF2A3A5BAB98526B742808699BB859CE0154717CB9"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/panel-input-exception-desktop.png",
+      "sha256": "F8B7E28567F9BB240DB073E188410AE2BFB44F469DBC2169371BC87D424330EC"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/panel-input-exception-phone.png",
+      "sha256": "E6C1A7E5B29EA6BB1DF30D1432433BC993A45C28564DCD268AD772657EAABEDA"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/panel-reversed-desktop.png",
+      "sha256": "765D26B1E3A8E33623A88310AC78C83F019C69CD33B462325C5C315B2F509F10"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/panel-reversed-phone.png",
+      "sha256": "F66E9748ECDF304C2ED3A2BB18032BB1377F1BD56951BA86E7529C76E9F4B664"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/panel-unaccounted-desktop.png",
+      "sha256": "2070B213601D9987C21EFA6CBCA691AA895CAB9F6E599CD3C5FD38906F54FF91"
+    },
+    {
+      "path": "docs/evidence/UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22/panel-unaccounted-phone.png",
+      "sha256": "B91248BB31E2BA19116E97E16B694939C510C3ABECC57DB56C107F87BA6FCEDB"
+    }
+  ]
+}

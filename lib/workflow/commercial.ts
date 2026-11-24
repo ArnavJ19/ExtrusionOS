@@ -44,7 +44,8 @@ export function canReadCommercial(role: string, view?: CommercialView) {
   return view ? VIEW_ROLES[view].includes(role) : true;
 }
 
-const uuid = z.string().uuid("Choose a record from the search results");
+// Read models also use deterministic PostgreSQL UUIDs without RFC version bits.
+const uuid = z.string().guid("Choose a record from the search results");
 const control = /[\u0000-\u001f\u007f]/;
 const note = z.string().trim().min(5, "Explain the action in at least 5 characters").max(500, "Keep the explanation within 500 characters").refine(value => !control.test(value), "Remove control characters");
 const text = (min: number, max: number, label: string) => z.string().trim().min(min, `${label} needs at least ${min} characters`).max(max, `Keep ${label.toLowerCase()} within ${max} characters`)
@@ -52,7 +53,7 @@ const text = (min: number, max: number, label: string) => z.string().trim().min(
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
 const whole = (min: number, max: number, label: string) => z.number().int(`${label} must be a whole number`).min(min, `${label}: ${min} or more`).max(max, `${label}: at most ${max}`);
 const decimals = (value: number, places: number) => Math.abs(value * 10 ** places - Math.round(value * 10 ** places)) < 1e-6;
-const amount = (min: number, max: number, label: string, places: number) => z.number({ invalid_type_error: `Enter ${label.toLowerCase()}` }).finite().min(min, `${label}: ${min} or more`).max(max, `${label}: at most ${max.toLocaleString("en-IN")}`)
+const amount = (min: number, max: number, label: string, places: number) => z.number({ error: `Enter ${label.toLowerCase()}` }).finite().min(min, `${label}: ${min} or more`).max(max, `${label}: at most ${max.toLocaleString("en-IN")}`)
   .refine(value => decimals(value, places), `${label}: at most ${places} decimal place(s)`);
 const keysOf = <T extends Record<string, string>>(value: T) => Object.keys(value) as [keyof T & string, ...(keyof T & string)[]];
 
@@ -208,7 +209,7 @@ export const commercialCommandSchema = z.discriminatedUnion("command", [
 export type CommercialCommand = z.input<typeof commercialCommandSchema>;
 
 export const commercialRowSchema = z.object({
-  id: uuid, label: z.string(), status: z.string(), owner: z.string().nullable(), due_date: z.string().nullable(), summary: z.string(), source_href: z.string().nullable(), details: z.record(z.unknown())
+  id: uuid, label: z.string(), status: z.string(), owner: z.string().nullable(), due_date: z.string().nullable(), summary: z.string(), source_href: z.string().nullable(), details: z.record(z.string(), z.unknown())
 }).strict();
 export type CommercialRow = z.infer<typeof commercialRowSchema>;
 export const commercialListSchema = z.object({ rows: z.array(commercialRowSchema).max(10), total_count: z.number().int().nonnegative(), as_of: z.string() }).strict();
@@ -220,7 +221,7 @@ export const commercialLookupSchema = z.array(z.object({ value: uuid, label: z.s
 export const commercialOutcomeSchema = z.object({
   request_id: uuid, state: z.enum(["prepared", "confirmed", "rejected", "abandoned", "not_recorded"]), fingerprint: z.string().regex(/^[0-9a-f]{32}$/),
   expires_at: z.string(), action: z.string(),
-  review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])) }).strict(),
+  review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])) }).strict(),
   result: z.object({ label: z.string(), href: z.string().nullable(), message: z.string() }).strict().nullable()
 }).strict();
 export type CommercialOutcome = z.infer<typeof commercialOutcomeSchema>;

@@ -1,78 +1,38 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Upload } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { createClient } from "@/lib/supabase/browser";
-import { removeTenantFile, uploadTenantFile } from "@/lib/utils/files";
-import { getErrorMessage } from "@/lib/utils/errors";
-import type { SessionContext } from "@/types/app";
-
-const DOCUMENT_TYPES = [
-  "die_drawing", "profile_drawing", "cad_file", "dxf_file", "dwg_file",
-  "trial_report", "nitriding_certificate", "die_correction_report",
-  "die_inspection_certificate", "material_test_certificate",
-  "chemical_composition_certificate", "quality_inspection_report",
-  "customer_approval_document", "production_route_sheet",
-  "costing_sheet", "technical_data_sheet", "compliance_certificate", "other"
-];
+import { Button } from "@/components/ui/button";
+import { useTechnicalDocumentAttachment } from "@/lib/hooks/use-technical-document-attachment";
+import { technicalDocumentTypes } from "@/lib/validations/uploads";
 
 type Props = {
-  context: SessionContext;
-  entityType: string;
+  entityType: "die" | "profile";
   entityId: string;
   onUploaded?: () => void;
 };
 
-export function TechnicalDocumentUpload({ context, entityType, entityId, onUploaded }: Props) {
-  const supabase = useMemo(() => createClient(), []);
-  const [uploading, setUploading] = useState(false);
+export function TechnicalDocumentUpload({ entityType, entityId, onUploaded }: Props) {
+  const router = useRouter();
+  const documentTypeLabel = useId();
   const [docType, setDocType] = useState("other");
   const [notes, setNotes] = useState("");
 
-  async function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
+  const { uploading, retryAvailable, upload, retry } = useTechnicalDocumentAttachment((_, fileName) => {
+    toast.success(`Document "${fileName}" uploaded`);
+    setNotes("");
+    onUploaded?.();
+    router.refresh();
+  });
 
-    let storagePath: string | null = null;
-    try {
-      storagePath = await uploadTenantFile("documents", context.companyId, `${entityType}/${entityId}`, file);
-
-      const { error } = await supabase.from("technical_documents").insert({
-        company_id: context.companyId,
-        document_type: docType,
-        linked_entity_type: entityType,
-        linked_entity_id: entityId,
-        file_name: file.name,
-        file_url: storagePath,
-        storage_bucket: "documents",
-        storage_path: storagePath,
-        mime_type: file.type || null,
-        uploaded_by: context.userId,
-        approval_status: "pending",
-        version_number: 1,
-        notes: notes || null
-      });
-
-      if (error) {
-        try {
-          await removeTenantFile("documents", storagePath);
-        } catch (cleanupError) {
-          console.error("Could not remove orphaned technical document", cleanupError);
-        }
-        throw error;
-      }
-      toast.success(`Document "${file.name}" uploaded`);
-      setNotes("");
-      onUploaded?.();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Upload failed"));
-    } finally {
-      setUploading(false);
-      event.target.value = "";
-    }
+  function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const { currentTarget } = event;
+    const file = currentTarget.files?.[0];
+    currentTarget.value = "";
+    if (file) void upload(file, { entityType, entityId, documentType: docType, notes });
   }
 
   return (
@@ -81,9 +41,9 @@ export function TechnicalDocumentUpload({ context, entityType, entityId, onUploa
       <CardContent className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block space-y-1.5">
-            <span className="form-label">Document type</span>
-            <select className="form-input" value={docType} onChange={(e) => setDocType(e.target.value)}>
-              {DOCUMENT_TYPES.map((t) => <option key={t} value={t}>{t.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</option>)}
+            <span id={documentTypeLabel} className="form-label">Document type</span>
+            <select aria-labelledby={documentTypeLabel} className="form-input" value={docType} onChange={(e) => setDocType(e.target.value)}>
+              {technicalDocumentTypes.map((t) => <option key={t} value={t}>{t.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</option>)}
             </select>
           </label>
           <label className="block space-y-1.5">
@@ -96,6 +56,7 @@ export function TechnicalDocumentUpload({ context, entityType, entityId, onUploa
           <span className="text-sm font-bold text-slate-600">{uploading ? "Uploading..." : "Click to select file (PDF, Image, DXF, DWG — max 10 MB)"}</span>
           <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.dxf,.dwg,.csv,.xlsx" onChange={handleUpload} disabled={uploading} />
         </label>
+        {retryAvailable ? <Button type="button" variant="secondary" disabled={uploading} onClick={() => void retry()}>Retry attachment</Button> : null}
       </CardContent>
     </Card>
   );

@@ -12,11 +12,13 @@ import { IDLE_REASONS, enqueueTap, readTapQueue, tapQueueKey, type IdleReason, t
 import { fmtClock, fmtKg, fmtNum, type PushResult, type StationView } from "@/lib/press/types";
 import { ProposalCards } from "@/components/modules/autopilot/proposal-cards";
 import { WorkstationMode } from "@/components/ui/numeric-field";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 type Props = { companyId: string; userId: string; sessionId: string; today: string; onExpired: (message: string) => void; onRenewed: (expiresAt: string) => void };
 
 function Bar({ label, actual, target, unit }: { label: string; actual: number; target: number | null; unit: string }) {
-  const share = target && target > 0 ? Math.min(100, Math.round(actual * 100 / target)) : null;
+  const share = target && target > 0 ? Math.min(100, roundHalfUp(actual * 100 / target)) : null;
   return <div className="min-w-0">
     <div className="flex items-baseline justify-between gap-2 text-sm"><span className="font-semibold">{label}</span>
       <span className="tabular-nums">{fmtNum(actual, 1)} / {target === null ? "no target" : `${fmtNum(target, 1)} ${unit}`}</span></div>

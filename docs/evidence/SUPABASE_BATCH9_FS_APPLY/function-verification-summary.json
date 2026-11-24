@@ -1,0 +1,10 @@
+{
+  "actual_definitions": 99,
+  "body_hash_matches": 97,
+  "formatting_differences": [
+    "private.ap_cutover_post(p_company uuid, p_actor uuid, p_plan cutover_plans, p_section cutover_sections)",
+    "public.ap_cutover(p_command text, p_payload jsonb)"
+  ],
+  "token_equivalent_cutover_bodies": 2,
+  "all_verified": true
+}

@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "--no-warnings",
+    "--experimental-strip-types",
+    "--test",
+    "--test-concurrency=1",
+    "tests/in-task-customer-browser.test.mjs",
+    "tests/nov-batch7-customer-codes-browser.test.mjs"
+  ],
+  "status": 0,
+  "signal": null,
+  "duration_ms": 18190
+}

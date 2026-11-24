@@ -45,7 +45,7 @@ export function draftPayload(definition: DraftDefinition, values: Record<string,
 const envelopeSchema = z.object({
   format: z.literal("eos-form-draft"), schemaVersion: z.number().int().positive(), workflow: z.string(), id: z.string().uuid(), revision: z.string().uuid(),
   companyId: z.string().uuid(), userId: z.string().uuid(), savedAt: z.number().finite(),
-  payload: z.record(z.union([z.string().max(4000), z.number().finite(), z.boolean()]))
+  payload: z.record(z.string(), z.union([z.string().max(4000), z.number().finite(), z.boolean()]))
 }).strict();
 export type FormDraftEnvelope = z.infer<typeof envelopeSchema>;
 export type DraftReadResult = { state: "none" } | { state: "available"; draft: FormDraftEnvelope } | { state: "discarded"; reason: "expired" | "other_scope" | "older_format" | "unreadable" };

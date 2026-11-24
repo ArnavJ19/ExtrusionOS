@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Building2, ClipboardList, Database, Flag, History, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
@@ -10,13 +10,17 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
-import { createClient } from "@/lib/supabase/browser";
-import { branchSchema, dataExchangeJobSchema, featureFlagSchema, notificationSchema, taskSchema, userManagementSchema } from "@/lib/validations/schemas";
-import { branchTypes, dataExchangeJobTypes, enterpriseModules, enterpriseTaskPriorities, enterpriseTaskStatuses, labelize, notificationSeverities, type SessionContext, type UserRole } from "@/types/app";
+import { branchSchema, dataExchangeJobSchema, featureFlagSchema } from "@/lib/validations/schemas";
+import { manualNotificationSchema, manualTaskSchema } from "@/lib/validations/enterprise-work";
+import { branchTypes, dataExchangeJobTypes, enterpriseModules, enterpriseTaskPriorities, enterpriseTaskStatuses, labelize, notificationSeverities, type SessionContext } from "@/types/app";
 import { formatDate } from "@/lib/utils/format";
+import { createCatalogRecordAction } from "@/lib/actions/catalog-records";
+import { setModuleAccessAction } from "@/lib/actions/fs-module-access";
+import { saveEnterpriseWorkAction } from "@/lib/actions/enterprise-work";
 
-const userRoles: UserRole[] = ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer", "dealer_admin", "dealer_staff"];
 const exchangeModules = ["customers", "aluminium_profiles", "vendors", "inventory_items", "branches"];
+const emptyTask = { title: "", description: "", priority: "normal", status: "open", assigned_to: "", due_date: "" };
+const emptyNotification = { recipient_user_id: "", severity: "info", title: "", body: "" };
 
 type Props = {
   context: SessionContext;
@@ -33,17 +37,20 @@ type Props = {
 };
 
 export function EnterpriseFoundationClient({ context, initialFlags, initialBranches, plans, subscriptions, initialNotifications, initialTasks, auditLogs, exchangeJobs, users, queryErrors }: Props) {
-  const supabase = useMemo(() => createClient(), []);
   const [flags, setFlags] = useState(initialFlags);
   const [branches, setBranches] = useState(initialBranches);
   const [notifications, setNotifications] = useState(initialNotifications);
   const [tasks, setTasks] = useState(initialTasks);
   const [exchangeJobRows, setExchangeJobRows] = useState(exchangeJobs);
-  const [userRows, setUserRows] = useState(users);
+  const userRows = users;
   const [saving, setSaving] = useState(false);
+  const pendingBranch = useRef<{ requestId: string; signature: string } | null>(null);
+  const pendingImport = useRef<{ requestId: string; signature: string } | null>(null);
   const [branchForm, setBranchForm] = useState({ branch_name: "", branch_type: "factory", address: "", city: "", state: "", pincode: "", phone: "", manager_name: "", is_active: true });
-  const [taskForm, setTaskForm] = useState({ task_type: "general", title: "", description: "", priority: "normal", status: "open", assigned_to: "", due_date: "", related_entity_type: "", related_entity_id: "" });
-  const [notificationForm, setNotificationForm] = useState({ recipient_user_id: "", notification_type: "system", severity: "info", title: "", body: "", related_entity_type: "", related_entity_id: "", is_read: false });
+  const pendingWork = useRef<Partial<Record<"task" | "notification", { requestId: string; signature: string }>>>({});
+  const workInFlight = useRef(false);
+  const [taskForm, setTaskForm] = useState(emptyTask);
+  const [notificationForm, setNotificationForm] = useState(emptyNotification);
   const [exchangeForm, setExchangeForm] = useState({ job_type: "export", module_name: "customers", status: "queued", file_url: "", error_message: "" });
   const [csvText, setCsvText] = useState("");
 
@@ -51,7 +58,7 @@ export function EnterpriseFoundationClient({ context, initialFlags, initialBranc
   const activeSubscription = subscriptions[0];
   const input = "form-input";
   const userOptions = userRows.filter((user) => user.is_active).map((user) => ({ value: user.id, label: user.full_name || user.email || user.role }));
-  const canManageUsers = context.role === "owner";
+  const canManageUsers = ["owner", "admin"].includes(context.role);
 
   async function toggleModule(moduleName: string) {
     const existing = flags.find((flag) => flag.module_name === moduleName);
@@ -60,114 +67,110 @@ export function EnterpriseFoundationClient({ context, initialFlags, initialBranc
     if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Invalid module flag");
 
     setSaving(true);
-    const { data, error } = await supabase.from("feature_flags").upsert({
-      id: existing?.id,
-      company_id: context.companyId,
-      module_name: parsed.data.module_name,
-      is_enabled: parsed.data.is_enabled,
-      config_json: parsed.data.config_json,
-      enabled_by: nextEnabled ? context.userId : existing?.enabled_by ?? null,
-      enabled_at: nextEnabled ? new Date().toISOString() : existing?.enabled_at ?? null
-    }).select().single();
+    const result = await setModuleAccessAction({ module: parsed.data.module_name, enabled: nextEnabled, expected: Boolean(existing?.is_enabled) });
     setSaving(false);
-    if (error) return toast.error(error.message);
+    if (!result.success) return toast.error(result.error);
+    const data = result.data;
     setFlags((current) => [...current.filter((flag) => flag.module_name !== moduleName), data].sort((a, b) => String(a.module_name).localeCompare(String(b.module_name))));
     toast.success(`${labelize(moduleName)} ${nextEnabled ? "enabled" : "disabled"}`);
   }
 
   async function saveBranch() {
+    if (saving) return;
     const parsed = branchSchema.safeParse(branchForm);
     if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Check branch details");
     setSaving(true);
-    const { data, error } = await supabase.from("branches").insert({ ...parsed.data, company_id: context.companyId }).select().single();
-    setSaving(false);
-    if (error) return toast.error(error.message);
-    setBranches((current) => [data, ...current]);
-    setBranchForm({ branch_name: "", branch_type: "factory", address: "", city: "", state: "", pincode: "", phone: "", manager_name: "", is_active: true });
-    toast.success("Branch saved");
-  }
-
-  async function updateUser(user: Record<string, any>, patch: Record<string, any>) {
-    if (!canManageUsers) return toast.error("Only the company owner can manage workspace access.");
-    if (user.id === context.userId) return toast.error("You cannot change your own role or active status.");
-
-    const next = { role: patch.role ?? user.role, branch_id: patch.branch_id ?? user.branch_id ?? "", is_active: patch.is_active ?? user.is_active };
-    const parsed = userManagementSchema.safeParse(next);
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Check user settings");
-
-    const payload: Record<string, any> = {
-      role: parsed.data.role,
-      branch_id: parsed.data.branch_id || null,
-      is_active: parsed.data.is_active
-    };
-    if (parsed.data.role !== user.role) {
-      payload.role_changed_by = context.userId;
-      payload.role_changed_at = new Date().toISOString();
+    try {
+      const signature = JSON.stringify(parsed.data);
+      if (pendingBranch.current?.signature !== signature) {
+        pendingBranch.current = { requestId: crypto.randomUUID(), signature };
+      }
+      const result = await createCatalogRecordAction({
+        kind: "branch", requestId: pendingBranch.current.requestId, record: parsed.data,
+      });
+      if (!result.success) return toast.error(result.error);
+      setBranches((current) => [result.data, ...current.filter((branch) => branch.id !== result.data.id)]);
+      pendingBranch.current = null;
+      setBranchForm({ branch_name: "", branch_type: "factory", address: "", city: "", state: "", pincode: "", phone: "", manager_name: "", is_active: true });
+      toast.success("Branch saved");
+    } catch {
+      toast.error("Could not confirm the branch. Retry the same details.");
+    } finally {
+      setSaving(false);
     }
-    if (!parsed.data.is_active && user.is_active) {
-      payload.deactivated_by = context.userId;
-      payload.deactivated_at = new Date().toISOString();
+  }
+
+  async function saveWork(kind: "task" | "notification") {
+    if (saving || workInFlight.current) return;
+    const parsed = kind === "task" ? manualTaskSchema.safeParse(taskForm) : manualNotificationSchema.safeParse(notificationForm);
+    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Check the record details.");
+    const signature = JSON.stringify(parsed.data);
+    const pending = pendingWork.current[kind];
+    const requestId = pending?.signature === signature ? pending.requestId : crypto.randomUUID();
+    pendingWork.current[kind] = { requestId, signature };
+    workInFlight.current = true;
+    setSaving(true);
+    try {
+      const result = await saveEnterpriseWorkAction({ kind, requestId, record: parsed.data });
+      if (!result.success) return toast.error(result.error);
+      const { data } = result;
+      delete pendingWork.current[kind];
+      if ("assigned_to" in data) {
+        const assignee = userRows.find((user) => user.id === data.assigned_to);
+        setTasks((current) => [{ ...data, app_users: assignee }, ...current.filter((task) => task.id !== data.id)]);
+        setTaskForm(emptyTask);
+        toast.success("Task created");
+      } else {
+        setNotifications((current) => [data, ...current.filter((item) => item.id !== data.id)]);
+        setNotificationForm(emptyNotification);
+        toast.success("Notification published in the app");
+      }
+    } catch {
+      toast.error("Could not confirm the save. Retry the same details.");
+    } finally {
+      workInFlight.current = false;
+      setSaving(false);
     }
-    if (parsed.data.is_active && !user.is_active) {
-      payload.deactivated_by = null;
-      payload.deactivated_at = null;
-    }
-
-    setSaving(true);
-    const { data, error } = await supabase.from("app_users").update(payload).eq("id", user.id).eq("company_id", context.companyId).select("id, full_name, email, role, is_active, branch_id").single();
-    setSaving(false);
-    if (error) return toast.error(error.message);
-    setUserRows((current) => current.map((row) => row.id === user.id ? data : row));
-    toast.success("User updated");
   }
 
-  async function saveTask() {
-    const parsed = taskSchema.safeParse(taskForm);
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Check task details");
-    setSaving(true);
-    const { data, error } = await supabase.from("tasks").insert({ ...parsed.data, assigned_to: parsed.data.assigned_to || null, related_entity_id: parsed.data.related_entity_id || null, company_id: context.companyId, created_by: context.userId }).select().single();
-    setSaving(false);
-    if (error) return toast.error(error.message);
-    setTasks((current) => [data, ...current]);
-    setTaskForm({ task_type: "general", title: "", description: "", priority: "normal", status: "open", assigned_to: "", due_date: "", related_entity_type: "", related_entity_id: "" });
-    toast.success("Task created");
-  }
-
-  async function saveNotification() {
-    const parsed = notificationSchema.safeParse(notificationForm);
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Check notification details");
-    setSaving(true);
-    const { data, error } = await supabase.from("notifications").insert({ ...parsed.data, recipient_user_id: parsed.data.recipient_user_id || null, related_entity_id: parsed.data.related_entity_id || null, company_id: context.companyId, created_by: context.userId }).select().single();
-    setSaving(false);
-    if (error) return toast.error(error.message);
-    setNotifications((current) => [data, ...current]);
-    setNotificationForm({ recipient_user_id: "", notification_type: "system", severity: "info", title: "", body: "", related_entity_type: "", related_entity_id: "", is_read: false });
-    toast.success("Notification queued");
-  }
+  const saveTask = () => saveWork("task");
+  const saveNotification = () => saveWork("notification");
 
   async function saveExchangeJob() {
+    if (saving) return;
     const parsed = dataExchangeJobSchema.safeParse(exchangeForm);
     if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Check import/export details");
-    setSaving(true);
-    const response = await fetch("/api/enterprise/data-exchange", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...parsed.data, csv: csvText })
-    });
-    const result = await response.json();
-    setSaving(false);
-    if (!response.ok) return toast.error(result.error ?? "Data exchange failed");
-    if (result.job) setExchangeJobRows((current) => [result.job, ...current]);
-    if (result.csv) {
-      const blob = new Blob([result.csv], { type: "text/csv;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = result.filename ?? `${parsed.data.module_name}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
+    const catalogImport = parsed.data.job_type === "import" && ["aluminium_profiles", "branches"].includes(parsed.data.module_name);
+    const signature = JSON.stringify([parsed.data.module_name, csvText.trim()]);
+    if (catalogImport && pendingImport.current?.signature !== signature) {
+      pendingImport.current = { requestId: crypto.randomUUID(), signature };
     }
-    toast.success(result.message ?? "Data exchange completed");
+    setSaving(true);
+    try {
+      const response = await fetch("/api/enterprise/data-exchange", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...parsed.data, csv: csvText, requestId: catalogImport ? pendingImport.current?.requestId : undefined })
+      });
+      const result = await response.json();
+      if (result.job) setExchangeJobRows((current) => [result.job, ...current.filter((job) => job.id !== result.job.id)]);
+      if (catalogImport && (response.ok || ["failed", "cancelled"].includes(result.job?.status))) pendingImport.current = null;
+      if (!response.ok) return toast.error(result.error ?? "Data exchange failed");
+      if (result.csv) {
+        const blob = new Blob([result.csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = result.filename ?? `${parsed.data.module_name}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+      toast.success(result.message ?? "Data exchange completed");
+    } catch {
+      toast.error(catalogImport ? "Could not confirm the import. Retry the same CSV." : "Could not confirm the data exchange job.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -192,7 +195,7 @@ export function EnterpriseFoundationClient({ context, initialFlags, initialBranc
         <Card><CardHeader><h2 className="section-title flex items-center gap-2"><Users className="h-5 w-5 text-orange" /> Workspace access</h2></CardHeader><CardContent className="space-y-4"><p className="text-sm font-medium leading-6 text-slate-600">User invitations, pending invite status, roles, and access controls are managed in one secure workflow.</p>{canManageUsers ? <Link href="/settings/access" className="inline-flex items-center justify-center rounded-xl bg-charcoal px-4 py-2.5 text-sm font-bold text-white transition hover:bg-charcoal/90">Open Access Management</Link> : <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600">Company owner access is required to invite users or change roles.</p>}</CardContent></Card>
       </div>
 
-      <Card><CardHeader><h2 className="section-title flex items-center gap-2"><Users className="h-5 w-5 text-orange" /> User directory</h2><p className="mt-1 text-sm font-medium text-slate-500">{canManageUsers ? "Change roles, branch assignments, and access status." : "User access is read-only for administrators; the company owner manages roles and status."}</p></CardHeader><CardContent>{userRows.length ? <div className="overflow-x-auto"><table className="industrial-table min-w-[900px]"><thead><tr><th>User</th><th>Role</th><th>Branch</th><th>Status</th><th>Actions</th></tr></thead><tbody>{userRows.map((user) => <tr key={user.id}><td><p className="font-black text-slate-950">{user.full_name || user.email || "User"}</p><p className="text-xs font-medium text-slate-500">{user.email}</p></td><td><select className={input} value={user.role} disabled={saving || !canManageUsers || user.id === context.userId} onChange={(event) => updateUser(user, { role: event.target.value })}>{userRoles.map((role) => <option key={role} value={role}>{labelize(role)}</option>)}</select></td><td><select className={input} value={user.branch_id ?? ""} disabled={saving || !canManageUsers} onChange={(event) => updateUser(user, { branch_id: event.target.value })}><option value="">No branch</option>{branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.branch_name}</option>)}</select></td><td><Badge value={user.is_active ? "active" : "inactive"} /></td><td><Button variant="ghost" disabled={saving || !canManageUsers || user.id === context.userId} onClick={() => updateUser(user, { is_active: !user.is_active })}>{user.is_active ? "Deactivate" : "Reactivate"}</Button></td></tr>)}</tbody></table></div> : <EmptyState title="No users found" description="Users appear after they join this company workspace." />}</CardContent></Card>
+      <Card><CardHeader><h2 className="section-title flex items-center gap-2"><Users className="h-5 w-5 text-orange" /> User directory</h2><p className="mt-1 text-sm font-medium text-slate-500">Review staff here. Access changes require a reason in the audited access workflow.</p></CardHeader><CardContent>{userRows.length ? <div className="overflow-x-auto"><table className="industrial-table min-w-[760px]"><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Access</th></tr></thead><tbody>{userRows.map((user) => <tr key={user.id}><td><p className="font-black text-slate-950">{user.full_name || user.email || "User"}</p><p className="text-xs text-slate-500">{user.email}</p></td><td>{labelize(user.role)}</td><td><Badge value={user.is_active ? "active" : "inactive"} /></td><td>{canManageUsers ? <Link className="font-bold underline" href="/settings/access">Review access change</Link> : "Owner or admin only"}</td></tr>)}</tbody></table></div> : <EmptyState title="No users found" description="Users appear after they join this company workspace." />}</CardContent></Card>
 
       <div className="grid gap-6 xl:grid-cols-[420px_1fr]">
         <Card><CardHeader><h2 className="section-title">Branches, plants and warehouses</h2></CardHeader><CardContent className="space-y-3"><input className={input} placeholder="Branch name" value={branchForm.branch_name} onChange={(event) => setBranchForm({ ...branchForm, branch_name: event.target.value })} /><select className={input} value={branchForm.branch_type} onChange={(event) => setBranchForm({ ...branchForm, branch_type: event.target.value })}>{branchTypes.map((type) => <option key={type} value={type}>{labelize(type)}</option>)}</select><div className="grid gap-3 sm:grid-cols-2"><input className={input} placeholder="City" value={branchForm.city} onChange={(event) => setBranchForm({ ...branchForm, city: event.target.value })} /><input className={input} placeholder="State" value={branchForm.state} onChange={(event) => setBranchForm({ ...branchForm, state: event.target.value })} /></div><input className={input} placeholder="Phone" value={branchForm.phone} onChange={(event) => setBranchForm({ ...branchForm, phone: event.target.value })} /><input className={input} placeholder="Manager name" value={branchForm.manager_name} onChange={(event) => setBranchForm({ ...branchForm, manager_name: event.target.value })} /><textarea className={`${input} min-h-20`} placeholder="Address" value={branchForm.address} onChange={(event) => setBranchForm({ ...branchForm, address: event.target.value })} /><Button disabled={saving} onClick={saveBranch}>Save branch</Button></CardContent></Card>

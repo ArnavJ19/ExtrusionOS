@@ -39,11 +39,18 @@ import { OrderFulfilmentLedger } from "@/components/modules/orders/fulfilment-le
 import { RelatedWorkPanel } from "@/components/modules/home-work/related-work-panel";
 import { OrderCreditPanel } from "@/components/modules/order-to-cash/credit";
 import { OrderDraftJobsPanel } from "@/components/modules/order-to-cash/draft-jobs";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+import { ProductionHandoffPanel } from "@/components/modules/production/production-handoff-panel";
+import { RelatedBillingRecords } from "@/components/modules/financials/related-billing-records";
+import type { DetailSearch } from "@/components/modules/shared/detail-record-pages";
+import { Suspense } from "react";
+
 
 const ORDER_JOB_LIMIT = 200;
 
-export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function OrderDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<DetailSearch> }) {
   const { id } = await params;
+  const search = (await searchParams) ?? {};
   const context = await getSessionContext();
   const supabase = await createClient();
 
@@ -139,7 +146,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   let dispatchProgress: ReturnType<typeof buildDispatchProgress> = { status: "unavailable" };
   if (showProgress) {
     const [jobsResult, stockResult] = await Promise.all([supabase.from("production_jobs")
-      .select("id, job_number, status, source_line_id, planned_quantity_kg, actual_quantity_kg")
+      .select("id, job_number, status, source_line_id, planned_quantity_kg, actual_quantity_kg, production_job_lines(order_item_id, planned_quantity_kg, actual_quantity_kg)")
       .eq("company_id", context.companyId).eq("order_id", order.id)
       .order("created_at", { ascending: true }).limit(ORDER_JOB_LIMIT + 1),
       supabase.rpc("order_stock_coverage",{p_order_id:order.id})]);
@@ -192,6 +199,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <ErpControlPanel title="Delivery closure" actions={deliveryControls} />
       <OrderResponsibility orderId={order.id} context={context} />
       <OrderFulfilmentLedger orderId={order.id} context={context} />
+      <Suspense fallback={<p role="status">Loading invoices and receipts...</p>}>
+        <RelatedBillingRecords kind="order" id={order.id} search={search} />
+      </Suspense>
+      <Suspense fallback={<p role="status">Loading production handoffs...</p>}>
+        <ProductionHandoffPanel scope={{ kind: "order", id: order.id }} search={search} />
+      </Suspense>
       {!context.dealerId && !context.role.startsWith("dealer") && canReadExecution(context.role) ? <OrderProgressStrip orderId={order.id} /> : null}
       {!context.dealerId && !context.role.startsWith("dealer") && canReadExecution(context.role, "appointments") ? <nav aria-label="Execution planning for this order" className="flex flex-wrap gap-2">
         {canUseExecutionAction(context.role, "appointment.request") ? <Link href={`/tasks/execution/new?action=appointment.request&order_id=${order.id}`} className="inline-flex min-h-11 items-center rounded-xl border bg-white px-4 py-2 text-sm font-bold">Request a delivery appointment</Link> : null}
@@ -310,7 +323,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                     </thead>
                     <tbody>
                       {items.map((item: any) => (
-                        <tr key={item.id} className="hover:bg-slate-50/50">
+                        <tr key={item.id} id={`line-${item.id}`} className="scroll-mt-20 hover:bg-slate-50/50">
                           <td className="font-medium text-slate-900">
                             {item.section_code || item.aluminium_profiles?.profile_code || "-"}
                             <p className="text-xs font-normal text-slate-500">
@@ -446,7 +459,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                           <td className="max-w-[220px] text-xs font-semibold text-slate-600">{row.quote_items?.item_description || (row.quote_item_id ? `Linked ${String(row.quote_item_id).slice(0, 8)}` : "Legacy line")}</td>
                           {canSeeValue ? <td className="text-right font-semibold tabular-nums">{row.unit_rate ? `${formatCurrency(row.unit_rate)}/kg` : "-"}</td> : null}
                           <td className="text-right font-black tabular-nums text-slate-950">{formatWeight(row.fulfilled_weight_kg)}</td>
-                          <td className="text-right font-semibold tabular-nums">{Number(row.fulfilled_length_m ?? 0).toFixed(3)}</td>
+                          <td className="text-right font-semibold tabular-nums">{formatFixedDecimal(Number(row.fulfilled_length_m ?? 0), 3)}</td>
                           <td>{formatDate(row.created_at)}</td>
                           <td className="max-w-[260px] text-xs font-semibold leading-5 text-slate-500">{row.notes || "-"}</td>
                         </tr>
@@ -454,7 +467,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                       <tr className="bg-slate-50 font-black text-slate-950">
                         <td colSpan={canSeeValue ? 5 : 4}>Total dealer stock deducted</td>
                         <td className="text-right tabular-nums">{formatWeight(dealerLedgerWeight)}</td>
-                        <td className="text-right tabular-nums">{dealerLedgerLength.toFixed(3)}</td>
+                        <td className="text-right tabular-nums">{formatFixedDecimal(dealerLedgerLength, 3)}</td>
                         <td colSpan={2} />
                       </tr>
                     </tbody>

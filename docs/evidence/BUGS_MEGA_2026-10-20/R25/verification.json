@@ -1,0 +1,1148 @@
+{
+  "date": "2026-10-20",
+  "timezone": "Asia/Kolkata",
+  "checkpoint": {
+    "verified_at_utc": "2026-10-20 09:45:50.215653+00",
+    "verified_at_ist": "2026-10-20 15:15:50 IST",
+    "ledger_count": 86,
+    "latest_migration": "20261020092500",
+    "allocator_body_md5": "b67a901487c6ff8cc10db9d3c8511694",
+    "final_lint_exit_code": 0,
+    "final_typecheck_exit_code": 0,
+    "source_committed": false,
+    "main_fast_forwarded": false,
+    "application_deployed": false,
+    "local_staging": "Docker startup blocked at docker-secrets-engine/engine.sock; no local Supabase stack created",
+    "docker_runtime_backup": "C:/Users/arnav/AppData/Local/Docker/run.pre-extrusionos-a00-20261020",
+    "report": "docs/BUGS_MEGA_CHECKPOINT_2026-10-20.md"
+  },
+  "project_id": "pkawmdxtmsdgigsehcmb",
+  "plugin": "Supabase",
+  "migration": {
+    "file": "20261020090729_priority_billet_allocation_integrity.sql",
+    "application": {
+      "success": true
+    },
+    "ledger": {
+      "version": "20261020092500",
+      "name": "20261020090729_priority_billet_allocation_integrity"
+    },
+    "body_matches_source": true,
+    "source_md5": "b67a901487c6ff8cc10db9d3c8511694",
+    "anonymous_execute": false,
+    "authenticated_execute": false
+  },
+  "R24": {
+    "already_applied_at_intake": true,
+    "ledger": {
+      "version": "20261020085531",
+      "name": "manual_billet_allocation_options"
+    },
+    "reader_result": [
+      {
+        "billets_checked": 48,
+        "valid_scoped_pages": 48
+      }
+    ],
+    "negative_controls": [
+      {
+        "anonymous_and_missing_identity_rejected": true
+      }
+    ]
+  },
+  "before": [
+    {
+      "captured_at": "2026-10-20 09:12:53.613859+00",
+      "orders": 10,
+      "billets": 48,
+      "billet_kg": "13711.728",
+      "requirements": 3,
+      "payments": 0,
+      "invoices": 0,
+      "ledger_count": 85
+    }
+  ],
+  "after": [
+    {
+      "captured_at": "2026-10-20 09:25:34.114112+00",
+      "orders": 10,
+      "billets": 48,
+      "billet_kg": "13711.728",
+      "requirements": 3,
+      "payments": 0,
+      "invoices": 0,
+      "ledger_count": 86,
+      "latest_migration": {
+        "name": "20261020090729_priority_billet_allocation_integrity",
+        "version": "20261020092500"
+      },
+      "public_tables_without_rls": 0
+    }
+  ],
+  "catalog": {
+    "public_tables": 175,
+    "public_tables_without_rls": 0,
+    "public_private_functions": 294,
+    "public_private_views": 23,
+    "policies": 600
+  },
+  "local_inventory": {
+    "files": 182,
+    "distinct_versions": 170
+  },
+  "hosted_ledger_rows": 86,
+  "static_comparison": {
+    "recent_october_files": 29,
+    "missing_objects": [],
+    "different_final_function_bodies": []
+  },
+  "hosted_runtime": [
+    {
+      "allocator_runtime": "passed"
+    }
+  ],
+  "rollback_digests": {
+    "before": [
+      {
+        "relation": "billets",
+        "digest": "1686bd6cc0b6f65d4287bce235e184af"
+      },
+      {
+        "relation": "orders",
+        "digest": "b9b3fb9bd53808fa36857522c60d38cf"
+      },
+      {
+        "relation": "requirements",
+        "digest": "d3dc0d56ed937e7d981f3329b9c90aa8"
+      },
+      {
+        "relation": "notifications",
+        "digest": "69874dcd97552b290b93113dea6cebd8"
+      }
+    ],
+    "after": [
+      {
+        "relation": "billets",
+        "digest": "1686bd6cc0b6f65d4287bce235e184af"
+      },
+      {
+        "relation": "orders",
+        "digest": "b9b3fb9bd53808fa36857522c60d38cf"
+      },
+      {
+        "relation": "requirements",
+        "digest": "d3dc0d56ed937e7d981f3329b9c90aa8"
+      },
+      {
+        "relation": "notifications",
+        "digest": "69874dcd97552b290b93113dea6cebd8"
+      }
+    ],
+    "comparison": [
+      {
+        "relation": "billets",
+        "unchanged": true
+      },
+      {
+        "relation": "orders",
+        "unchanged": true
+      },
+      {
+        "relation": "requirements",
+        "unchanged": true
+      },
+      {
+        "relation": "notifications",
+        "unchanged": true
+      }
+    ]
+  },
+  "historical_queries": [
+    {
+      "file": "audit-billet-allocation-links.sql",
+      "part": 1,
+      "result": [
+        {
+          "issue_count": 0
+        }
+      ]
+    },
+    {
+      "file": "audit-billet-allocation-links.sql",
+      "part": 2,
+      "result": [
+        {
+          "issue_count": 0
+        }
+      ]
+    },
+    {
+      "file": "audit-direct-order-lines.sql",
+      "part": 1,
+      "result": [
+        {
+          "issue_count": 0
+        }
+      ]
+    },
+    {
+      "file": "audit-credit-settlement-conflicts.sql",
+      "part": 1,
+      "result": [
+        {
+          "issue_count": 0
+        }
+      ]
+    },
+    {
+      "file": "audit-order-cancellation-stock.sql",
+      "part": 1,
+      "result": [
+        {
+          "issue_count": 0
+        }
+      ]
+    },
+    {
+      "file": "audit-finishing-accepted-dispositions.sql",
+      "part": 1,
+      "result": [
+        {
+          "issue_count": 0
+        }
+      ]
+    },
+    {
+      "file": "audit-packaging-material-evidence.sql",
+      "part": 1,
+      "result": [
+        {
+          "issue_count": 0
+        }
+      ]
+    }
+  ],
+  "deployment_preflight": [
+    {
+      "group": 1,
+      "result": [
+        {
+          "name": "complete_production_job_atomic",
+          "signature": "complete_production_job_atomic(uuid,numeric,integer,numeric,numeric,text)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "correct_completed_production_output_atomic",
+          "signature": "correct_completed_production_output_atomic(uuid,numeric,integer,numeric,text)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "create_direct_order_atomic",
+          "signature": "create_direct_order_atomic(jsonb,jsonb,uuid)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "generate_system_quote_atomic",
+          "signature": "generate_system_quote_atomic(uuid)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "get_advanced_analytics_snapshot",
+          "signature": "get_advanced_analytics_snapshot(date,integer)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "get_dashboard_snapshot",
+          "signature": "get_dashboard_snapshot(date)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "get_dealer_quote_stock_availability",
+          "signature": "get_dealer_quote_stock_availability(uuid)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "get_dispatch_reservation_ledger_page",
+          "signature": "get_dispatch_reservation_ledger_page(uuid,integer)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "get_finished_production_readiness",
+          "signature": "get_finished_production_readiness(uuid)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "get_finishing_workload",
+          "signature": "get_finishing_workload(uuid,uuid,uuid,text,text,text,text,integer)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "get_invoice_source_options",
+          "signature": "get_invoice_source_options(text,text,uuid,uuid,uuid)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "get_manual_billet_allocation_options",
+          "signature": "get_manual_billet_allocation_options(uuid,text,integer)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "get_operation_database_page",
+          "signature": "get_operation_database_page(text,text,jsonb,text,text,integer,date,date)",
+          "security_definer": false,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "get_profile_stock_consumption_totals",
+          "signature": "get_profile_stock_consumption_totals(uuid[])",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "get_profile_stock_reservation_ledger_page",
+          "signature": "get_profile_stock_reservation_ledger_page(integer,text,text,text,text)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "handoff_system_configuration_to_production_atomic",
+          "signature": "handoff_system_configuration_to_production_atomic(uuid,jsonb,text)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "issue_dispatch_return_credit_note_atomic",
+          "signature": "issue_dispatch_return_credit_note_atomic(uuid,text,uuid)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "list_open_quality_rework_inspections",
+          "signature": "list_open_quality_rework_inspections(integer,integer)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "resolve_quality_rework_atomic",
+          "signature": "resolve_quality_rework_atomic(uuid,numeric,numeric,text,text)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "reverse_credit_note_atomic",
+          "signature": "reverse_credit_note_atomic(uuid,text)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "save_order_atomic",
+          "signature": "save_order_atomic(uuid,jsonb)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "save_ready_dispatch_atomic",
+          "signature": "save_ready_dispatch_atomic(uuid,jsonb,jsonb)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "save_system_configuration_atomic",
+          "signature": "save_system_configuration_atomic(uuid,text,timestamp with time zone,jsonb,jsonb)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        },
+        {
+          "name": "submit_dealer_receipt_atomic",
+          "signature": "submit_dealer_receipt_atomic(uuid,uuid,uuid,text,jsonb,text,text,text)",
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false
+        }
+      ]
+    },
+    {
+      "group": 2,
+      "result": [
+        {
+          "relation": "invoices",
+          "name": "supplier_snapshot",
+          "present": true
+        },
+        {
+          "relation": "invoices",
+          "name": "customer_snapshot",
+          "present": true
+        },
+        {
+          "relation": "quotes",
+          "name": "system_configuration_id",
+          "present": true
+        },
+        {
+          "relation": "quote_items",
+          "name": "configuration_cut_snapshot",
+          "present": true
+        },
+        {
+          "relation": "order_items",
+          "name": "configuration_cut_snapshot",
+          "present": true
+        },
+        {
+          "relation": "dispatches",
+          "name": "actual_dispatched_at",
+          "present": true
+        },
+        {
+          "relation": "packing_list_items",
+          "name": "net_length_m",
+          "present": true
+        },
+        {
+          "relation": "profile_stock_reservations",
+          "name": "reserved_pieces",
+          "present": true
+        },
+        {
+          "relation": "packaging_jobs",
+          "name": "finishing_job_id",
+          "present": true
+        },
+        {
+          "relation": "finishing_accepted_outputs",
+          "name": "receipt_kind",
+          "present": true
+        },
+        {
+          "relation": "profile_stock_reservations",
+          "name": "initial_reserved_weight_kg",
+          "present": true
+        },
+        {
+          "relation": "profile_stock_reservations",
+          "name": "initial_reserved_length_m",
+          "present": true
+        },
+        {
+          "relation": "profile_stock_reservations",
+          "name": "initial_reserved_pieces",
+          "present": true
+        },
+        {
+          "relation": "profile_stock_consumptions",
+          "name": "consumed_pieces",
+          "present": true
+        }
+      ]
+    },
+    {
+      "group": 3,
+      "result": [
+        {
+          "tablename": "customers",
+          "policyname": "customers_access_delete",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "DELETE",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text])))",
+          "with_check": null
+        },
+        {
+          "tablename": "customers",
+          "policyname": "customers_access_insert",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "INSERT",
+          "qual": null,
+          "with_check": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])))"
+        },
+        {
+          "tablename": "customers",
+          "policyname": "customers_access_read",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "SELECT",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'accounts'::text, 'production_manager'::text, 'factory_manager'::text, 'dispatch_manager'::text, 'dispatch'::text, 'inventory_manager'::text, 'quality'::text, 'viewer'::text])) OR (((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.company_id = customers.company_id) AND (q.customer_id = customers.id) AND (q.dealer_id = private.get_current_user_dealer_id()))))) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.company_id = customers.company_id) AND (o.customer_id = customers.id) AND (o.dealer_id = private.get_current_user_dealer_id()))))))))",
+          "with_check": null
+        },
+        {
+          "tablename": "customers",
+          "policyname": "customers_access_update",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "UPDATE",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])))",
+          "with_check": "((company_id = private.get_current_user_company_id()) AND (private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])))"
+        },
+        {
+          "tablename": "order_items",
+          "policyname": "order_items_access_delete",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "DELETE",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])) AND (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND (o.company_id = order_items.company_id)))))",
+          "with_check": null
+        },
+        {
+          "tablename": "order_items",
+          "policyname": "order_items_access_insert",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "INSERT",
+          "qual": null,
+          "with_check": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND (o.company_id = order_items.company_id) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'production_manager'::text, 'factory_manager'::text])) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (o.dealer_id = private.get_current_user_dealer_id())))))))"
+        },
+        {
+          "tablename": "order_items",
+          "policyname": "order_items_access_read",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "SELECT",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND (o.company_id = order_items.company_id) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'production_manager'::text, 'production'::text, 'factory_manager'::text, 'dispatch_manager'::text, 'dispatch'::text, 'inventory_manager'::text, 'accounts'::text, 'quality'::text, 'viewer'::text])) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (o.dealer_id = private.get_current_user_dealer_id())))))))",
+          "with_check": null
+        },
+        {
+          "tablename": "order_items",
+          "policyname": "order_items_access_update",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "UPDATE",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND (o.company_id = order_items.company_id) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'production_manager'::text, 'factory_manager'::text, 'dispatch_manager'::text, 'dispatch'::text, 'inventory_manager'::text])) OR ((private.get_current_user_role() = 'dealer_admin'::text) AND (o.dealer_id = private.get_current_user_dealer_id())))))))",
+          "with_check": "((company_id = private.get_current_user_company_id()) AND (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND (o.company_id = order_items.company_id) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'production_manager'::text, 'factory_manager'::text, 'dispatch_manager'::text, 'dispatch'::text, 'inventory_manager'::text])) OR ((private.get_current_user_role() = 'dealer_admin'::text) AND (o.dealer_id = private.get_current_user_dealer_id())))))))"
+        },
+        {
+          "tablename": "orders",
+          "policyname": "orders_access_delete",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "DELETE",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text])))",
+          "with_check": null
+        },
+        {
+          "tablename": "orders",
+          "policyname": "orders_access_insert",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "INSERT",
+          "qual": null,
+          "with_check": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (dealer_id = private.get_current_user_dealer_id()))))"
+        },
+        {
+          "tablename": "orders",
+          "policyname": "orders_access_read",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "SELECT",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'production_manager'::text, 'production'::text, 'factory_manager'::text, 'dispatch_manager'::text, 'dispatch'::text, 'inventory_manager'::text, 'accounts'::text, 'quality'::text, 'viewer'::text])) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (dealer_id = private.get_current_user_dealer_id()))))",
+          "with_check": null
+        },
+        {
+          "tablename": "orders",
+          "policyname": "orders_access_update",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "UPDATE",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'production_manager'::text, 'factory_manager'::text, 'dispatch_manager'::text, 'dispatch'::text])) OR (private.get_current_user_role() = 'inventory_manager'::text) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (dealer_id = private.get_current_user_dealer_id()))))",
+          "with_check": "((company_id = private.get_current_user_company_id()) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'production_manager'::text, 'factory_manager'::text, 'dispatch_manager'::text, 'dispatch'::text, 'inventory_manager'::text])) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (dealer_id = private.get_current_user_dealer_id()))))"
+        },
+        {
+          "tablename": "profile_stock_reservations",
+          "policyname": "profile_stock_reservations_access_insert",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "INSERT",
+          "qual": null,
+          "with_check": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'production_manager'::text, 'factory_manager'::text, 'inventory_manager'::text])))"
+        },
+        {
+          "tablename": "profile_stock_reservations",
+          "policyname": "profile_stock_reservations_access_read",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "SELECT",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'production_manager'::text, 'production'::text, 'factory_manager'::text, 'inventory_manager'::text, 'dispatch_manager'::text, 'dispatch'::text])))",
+          "with_check": null
+        },
+        {
+          "tablename": "profile_stock_reservations",
+          "policyname": "profile_stock_reservations_access_update",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "UPDATE",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'factory_manager'::text, 'inventory_manager'::text])))",
+          "with_check": "((company_id = private.get_current_user_company_id()) AND (private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'factory_manager'::text, 'inventory_manager'::text])))"
+        },
+        {
+          "tablename": "quote_items",
+          "policyname": "quote_items_access_delete",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "DELETE",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = quote_items.quote_id) AND (q.company_id = quote_items.company_id) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])) OR ((private.get_current_user_role() = 'dealer_admin'::text) AND (q.dealer_id = private.get_current_user_dealer_id())))))))",
+          "with_check": null
+        },
+        {
+          "tablename": "quote_items",
+          "policyname": "quote_items_access_insert",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "INSERT",
+          "qual": null,
+          "with_check": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = quote_items.quote_id) AND (q.company_id = quote_items.company_id) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (q.dealer_id = private.get_current_user_dealer_id())))))))"
+        },
+        {
+          "tablename": "quote_items",
+          "policyname": "quote_items_access_read",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "SELECT",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = quote_items.quote_id) AND (q.company_id = quote_items.company_id) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'accounts'::text, 'viewer'::text])) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (q.dealer_id = private.get_current_user_dealer_id())))))))",
+          "with_check": null
+        },
+        {
+          "tablename": "quote_items",
+          "policyname": "quote_items_access_update",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "UPDATE",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = quote_items.quote_id) AND (q.company_id = quote_items.company_id) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])) OR ((private.get_current_user_role() = 'dealer_admin'::text) AND (q.dealer_id = private.get_current_user_dealer_id())))))))",
+          "with_check": "((company_id = private.get_current_user_company_id()) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = quote_items.quote_id) AND (q.company_id = quote_items.company_id) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])) OR ((private.get_current_user_role() = 'dealer_admin'::text) AND (q.dealer_id = private.get_current_user_dealer_id())))))))"
+        },
+        {
+          "tablename": "quotes",
+          "policyname": "quotes_access_delete",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "DELETE",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND (private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text])))",
+          "with_check": null
+        },
+        {
+          "tablename": "quotes",
+          "policyname": "quotes_access_insert",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "INSERT",
+          "qual": null,
+          "with_check": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (dealer_id = private.get_current_user_dealer_id()))))"
+        },
+        {
+          "tablename": "quotes",
+          "policyname": "quotes_access_read",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "SELECT",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'accounts'::text, 'viewer'::text])) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (dealer_id = private.get_current_user_dealer_id()))))",
+          "with_check": null
+        },
+        {
+          "tablename": "quotes",
+          "policyname": "quotes_access_update",
+          "permissive": "PERMISSIVE",
+          "roles": "{public}",
+          "cmd": "UPDATE",
+          "qual": "((auth.uid() IS NOT NULL) AND (company_id = private.get_current_user_company_id()) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (dealer_id = private.get_current_user_dealer_id()))))",
+          "with_check": "((company_id = private.get_current_user_company_id()) AND ((private.get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text])) OR ((private.get_current_user_role() = ANY (ARRAY['dealer_admin'::text, 'dealer_staff'::text])) AND (dealer_id = private.get_current_user_dealer_id()))))"
+        },
+        {
+          "tablename": "system_configurations",
+          "policyname": "astra_delete",
+          "permissive": "PERMISSIVE",
+          "roles": "{authenticated}",
+          "cmd": "DELETE",
+          "qual": "((company_id = get_current_user_company_id()) AND (get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text])))",
+          "with_check": null
+        },
+        {
+          "tablename": "system_configurations",
+          "policyname": "astra_insert",
+          "permissive": "PERMISSIVE",
+          "roles": "{authenticated}",
+          "cmd": "INSERT",
+          "qual": null,
+          "with_check": "((company_id = get_current_user_company_id()) AND (get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text])))"
+        },
+        {
+          "tablename": "system_configurations",
+          "policyname": "astra_read",
+          "permissive": "PERMISSIVE",
+          "roles": "{authenticated}",
+          "cmd": "SELECT",
+          "qual": "((company_id = get_current_user_company_id()) AND (get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'production_manager'::text, 'production'::text, 'factory_manager'::text, 'inventory_manager'::text, 'viewer'::text])))",
+          "with_check": null
+        },
+        {
+          "tablename": "system_configurations",
+          "policyname": "astra_update",
+          "permissive": "PERMISSIVE",
+          "roles": "{authenticated}",
+          "cmd": "UPDATE",
+          "qual": "((company_id = get_current_user_company_id()) AND (get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text])))",
+          "with_check": "((company_id = get_current_user_company_id()) AND (get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text])))"
+        },
+        {
+          "tablename": "system_material_summary",
+          "policyname": "astra_delete",
+          "permissive": "PERMISSIVE",
+          "roles": "{authenticated}",
+          "cmd": "DELETE",
+          "qual": "((company_id = get_current_user_company_id()) AND (get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text])))",
+          "with_check": null
+        },
+        {
+          "tablename": "system_material_summary",
+          "policyname": "astra_insert",
+          "permissive": "PERMISSIVE",
+          "roles": "{authenticated}",
+          "cmd": "INSERT",
+          "qual": null,
+          "with_check": "((company_id = get_current_user_company_id()) AND (get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text])))"
+        },
+        {
+          "tablename": "system_material_summary",
+          "policyname": "astra_read",
+          "permissive": "PERMISSIVE",
+          "roles": "{authenticated}",
+          "cmd": "SELECT",
+          "qual": "((company_id = get_current_user_company_id()) AND (get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text, 'sales'::text, 'production_manager'::text, 'production'::text, 'factory_manager'::text, 'inventory_manager'::text, 'viewer'::text])))",
+          "with_check": null
+        },
+        {
+          "tablename": "system_material_summary",
+          "policyname": "astra_update",
+          "permissive": "PERMISSIVE",
+          "roles": "{authenticated}",
+          "cmd": "UPDATE",
+          "qual": "((company_id = get_current_user_company_id()) AND (get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text])))",
+          "with_check": "((company_id = get_current_user_company_id()) AND (get_current_user_role() = ANY (ARRAY['owner'::text, 'admin'::text, 'sales_manager'::text])))"
+        }
+      ]
+    },
+    {
+      "group": 4,
+      "result": [
+        {
+          "migration_ledger_present": true
+        }
+      ]
+    },
+    {
+      "group": 5,
+      "result": [
+        {
+          "present": true,
+          "security_definer": true,
+          "proconfig": [
+            "search_path=public, private"
+          ],
+          "definition_md5": "b67a901487c6ff8cc10db9d3c8511694",
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "profile_helper_present": true
+        }
+      ]
+    },
+    {
+      "group": 6,
+      "result": [
+        {
+          "signature": "private.invoice_dispatch_is_billable(uuid,uuid,uuid)",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "attached": null
+        },
+        {
+          "signature": "private.save_invoice_atomic(uuid,jsonb,jsonb,boolean)",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "attached": null
+        },
+        {
+          "signature": "private.replace_invoice_items_atomic(uuid,jsonb)",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "attached": null
+        },
+        {
+          "signature": "public.validate_invoice_dispatch_billable()",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "attached": true
+        }
+      ]
+    },
+    {
+      "group": 7,
+      "result": [
+        {
+          "relation": "orders",
+          "name": "credit_dealer_stock_on_order_cancel_trigger",
+          "attached": true,
+          "enabled": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false
+        },
+        {
+          "relation": "profile_stock_reservations",
+          "name": "aa_guard_cancelled_order_reservations",
+          "attached": true,
+          "enabled": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false
+        }
+      ]
+    },
+    {
+      "group": 8,
+      "result": [
+        {
+          "relation": "order_items",
+          "name": "zy_guard_direct_order_line_snapshots",
+          "attached": true,
+          "enabled": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "request_rls": true,
+          "request_read": false,
+          "request_write": false
+        },
+        {
+          "relation": "orders",
+          "name": "zy_guard_direct_order_snapshots",
+          "attached": true,
+          "enabled": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "request_rls": true,
+          "request_read": false,
+          "request_write": false
+        }
+      ]
+    },
+    {
+      "group": 9,
+      "result": [
+        {
+          "relation": "credit_notes",
+          "name": "credit_notes_settlement_exclusivity",
+          "attached": true,
+          "enabled": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false
+        },
+        {
+          "relation": "payments",
+          "name": "payments_credit_settlement_exclusivity",
+          "attached": true,
+          "enabled": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false
+        }
+      ]
+    },
+    {
+      "group": 10,
+      "result": [
+        {
+          "signature": "private.guard_terminal_finishing_evidence()",
+          "present": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "2cad00f0be617add370ab6d881a95c59",
+          "update_delete_guard_attached": true
+        },
+        {
+          "signature": "private.transition_finishing_job_atomic(uuid,text,uuid,date,date,numeric,numeric,text)",
+          "present": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "72601fd437ea4258212de767642ce34c",
+          "update_delete_guard_attached": null
+        }
+      ]
+    },
+    {
+      "group": 11,
+      "result": [
+        {
+          "relation": "finishing_jobs",
+          "name": "aa_guard_finishing_material_lineage",
+          "attached": true,
+          "tgenabled": "O",
+          "event_mask": 21,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "e71fb882e0772ac753919b2016f64ed5"
+        },
+        {
+          "relation": "finishing_jobs",
+          "name": "route_completed_finishing_to_packaging",
+          "attached": true,
+          "tgenabled": "O",
+          "event_mask": 21,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "a70222f3e87a186fb88a5ea199539d5f"
+        },
+        {
+          "relation": "packaging_jobs",
+          "name": "zz_guard_packaging_finishing_source",
+          "attached": true,
+          "tgenabled": "O",
+          "event_mask": 23,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "ea1c6616e1eb20763a1ac1e3bcee37f8"
+        }
+      ]
+    },
+    {
+      "group": 12,
+      "result": [
+        {
+          "signature": "private.assert_finishing_material_lineage(uuid,uuid)",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "02b526fd71ca7743e6976be35d63e5aa"
+        },
+        {
+          "signature": "private.finishing_accepted_output_kg(uuid,uuid,uuid)",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "f6b86a819fd997b68e8904e69b615e7b"
+        },
+        {
+          "signature": "private.finishing_dispatch_ready_kg(uuid,uuid,uuid,boolean)",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "2f0d6df697ae0a97b229130a5af007b4"
+        },
+        {
+          "signature": "public.get_finished_production_readiness(uuid)",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": true,
+          "anonymous_execute": false,
+          "definition_md5": "fab3039003353daa51d193300cf48ed9"
+        },
+        {
+          "signature": "public.validate_quality_production_link()",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "ccb75fe329e43ccada66fd1cbd09a417"
+        },
+        {
+          "signature": "private.save_packaging_job_atomic(uuid,jsonb,jsonb)",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "a960279fd44afc1ab969b05d9bac8a4f"
+        },
+        {
+          "signature": "private.assert_dispatch_ready(uuid)",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "9b7188c5cb551f71f7ec14fccc455e6a"
+        },
+        {
+          "signature": "public.refresh_packaging_job_material()",
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "4690a6fcee519053a91081b58e1ff3a0"
+        },
+        {
+          "signature": "public.validate_completed_packaging_materials()",
+          "present": true,
+          "security_definer": false,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "426a14699563f1fb8a3666d333ce5d26"
+        }
+      ]
+    },
+    {
+      "group": 13,
+      "result": [
+        {
+          "relation": "packaging_jobs",
+          "name": "guard_packaging_evidence_delete",
+          "attached": true,
+          "tgenabled": "O",
+          "event_mask": 11,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "2fc689070f7047cdf75f54f0ff751792"
+        },
+        {
+          "relation": "packaging_material_movements",
+          "name": "guard_packaging_material_movement_evidence",
+          "attached": true,
+          "tgenabled": "O",
+          "event_mask": 27,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "9628abe7adc6f75bab178f2ec9e810a8"
+        }
+      ]
+    },
+    {
+      "group": 14,
+      "result": [
+        {
+          "ledger_rls": true,
+          "authenticated_read": true,
+          "authenticated_insert": false,
+          "authenticated_column_insert": false,
+          "authenticated_update": false,
+          "authenticated_column_update": false,
+          "authenticated_delete": false,
+          "anonymous_insert": false
+        }
+      ]
+    },
+    {
+      "group": 15,
+      "result": [
+        {
+          "present": true,
+          "security_definer": true,
+          "volatility": "s",
+          "authenticated_execute": true,
+          "anonymous_execute": false,
+          "definition_md5": "7f2002f5cffb8b72b6c098183f8c702d"
+        }
+      ]
+    },
+    {
+      "group": 16,
+      "result": [
+        {
+          "present": true,
+          "security_definer": true,
+          "authenticated_execute": false,
+          "anonymous_execute": false,
+          "definition_md5": "3f3e7c4dcb7c9536108f92b5f2fdd6fe"
+        }
+      ]
+    }
+  ],
+  "preflight_failures": [],
+  "local_checks": {
+    "new_sql": 44,
+    "focused": 165,
+    "panel": 30,
+    "full_tests": 1725,
+    "suites": 76,
+    "failures": 0,
+    "skips": 0,
+    "cancellations": 0,
+    "lint": "passed",
+    "typecheck": "passed",
+    "build": "passed",
+    "pages": 154,
+    "empty_catalog_replay": "R24 and R25 passed"
+  },
+  "advisors": {
+    "counts_unchanged": true,
+    "security": [
+      {
+        "name": "rls_enabled_no_policy",
+        "count": 1,
+        "level": "INFO",
+        "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+      },
+      {
+        "name": "security_definer_view",
+        "count": 22,
+        "level": "ERROR",
+        "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0010_security_definer_view"
+      },
+      {
+        "name": "authenticated_security_definer_function_executable",
+        "count": 57,
+        "level": "WARN",
+        "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable"
+      },
+      {
+        "name": "auth_leaked_password_protection",
+        "count": 1,
+        "level": "WARN",
+        "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+      }
+    ]
+  },
+  "boundaries": [
+    "SQL role claims are synthetic, not real signed-in JWT acceptance",
+    "PGlite catalog replay is not full historical staging replay",
+    "Dedicated staging configuration is absent; no staging pass",
+    "No physical inventory or measured mass adequacy attestation",
+    "No application deployment"
+  ]
+}

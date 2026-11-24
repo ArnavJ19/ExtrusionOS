@@ -7,6 +7,8 @@ import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
 import { redirect } from "next/navigation";
 import { OrderToCashLinks } from "@/components/modules/home-work/module-workflows";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 export default async function OrdersPage() {
   const context = await getSessionContext();
@@ -34,7 +36,7 @@ export default async function OrdersPage() {
   // Avg days to dispatch (from active orders with expected_dispatch_date)
   const withDispatch = activeOrders.filter((r: any) => r.order_date && r.expected_dispatch_date);
   const avgDays = withDispatch.length > 0
-    ? Math.round(withDispatch.reduce((sum: number, r: any) => sum + Math.max(0, (new Date(r.expected_dispatch_date).getTime() - new Date(r.order_date).getTime()) / 86400000), 0) / withDispatch.length)
+    ? roundHalfUp(withDispatch.reduce((sum: number, r: any) => sum + Math.max(0, (new Date(r.expected_dispatch_date).getTime() - new Date(r.order_date).getTime()) / 86400000), 0) / withDispatch.length)
     : 0;
 
   // Stage breakdown

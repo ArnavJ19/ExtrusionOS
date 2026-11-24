@@ -1,0 +1,992 @@
+[
+  {
+    "schema": "private",
+    "name": "ap9_arrival_job",
+    "args": "p_company uuid, p_run uuid",
+    "body_md5": "a4ee4113f3b6056af9247819deac736e",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_capture_json",
+    "args": "x register_captures",
+    "body_md5": "12f1edd2419bc24e65e58edf8a1300a6",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_capture_rows_save",
+    "args": "p_company uuid, p_capture register_captures, p_rows jsonb",
+    "body_md5": "664e669d9d34db10db14b0a99eacead1",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_card_json",
+    "args": "x rate_cards, p_internal boolean",
+    "body_md5": "be9c08f4371e1abbb7c4c4f304dc2e76",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_card_make",
+    "args": "p_company uuid, p_actor uuid, p_customer uuid, p_day date, p_valid integer, p_expect text",
+    "body_md5": "bc456c011865a6a999e0d145481071d2",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_cash_forecast",
+    "args": "p_company uuid, p_weeks integer",
+    "body_md5": "92f89faaf74b5c8ac7884997901f067f",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_cash_items",
+    "args": "p_company uuid, p_from date, p_weeks integer",
+    "body_md5": "bba1a5c42b2e8369d35bb3b6eba63517",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_cash_snapshot_job",
+    "args": "p_company uuid, p_run uuid",
+    "body_md5": "4e1225aa6992120664c753e0dac370a7",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_code_key",
+    "args": "p text",
+    "body_md5": "f14a85838011d7c2600279dd2501d85c",
+    "definer": false,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_customer_delay",
+    "args": "p_company uuid, p_customer uuid",
+    "body_md5": "aa58ef7afaa4c08b707206fd434c976e",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_density",
+    "args": "p_company uuid, p_alloy text",
+    "body_md5": "95c87f374e6ef4b8e6644406cea41e3a",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_enquiry_json",
+    "args": "e quote_enquiries",
+    "body_md5": "6d805c6aecfaaba63c84d5ab65e2fd1a",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_enquiry_lines",
+    "args": "p_company uuid, p_lines jsonb",
+    "body_md5": "0b80f5ba2493de0b9fedaea10f99ed71",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_finish_label",
+    "args": "p text",
+    "body_md5": "e6f0cb3f8e2a0969b90f02149a83e339",
+    "definer": false,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_geometry_apply",
+    "args": "p_company uuid, p_actor uuid, p_role text, p_proposal proposals, p_payload jsonb",
+    "body_md5": "16d9aab62f1bab2ad41fc2224e83da78",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_int",
+    "args": "p_payload jsonb, p_key text, p_label text, p_min integer, p_max integer",
+    "body_md5": "d6fb3e0c43cf9e64dd708020c0beef16",
+    "definer": false,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_invoice_weight",
+    "args": "p_company uuid, p_invoice uuid",
+    "body_md5": "a4bb8daead2fe1539a64691ebc6ca29e",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_note_json",
+    "args": "n weight_difference_notes",
+    "body_md5": "c12e1d9ff699456ba5dd3d3ea8773d5f",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_propose_reservations",
+    "args": "p_company uuid, p_batch uuid, p_run uuid",
+    "body_md5": "2743eb397c4a7e24c709b57b4f5bcd8f",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_rate_lines",
+    "args": "p_company uuid, p_customer uuid, p_day date",
+    "body_md5": "988f5f8685daf5ea68301993398a55f9",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_read_json",
+    "args": "x profile_drawing_reads, p_svg boolean",
+    "body_md5": "e7eeeaa7708221221b75eed560441c18",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_reservation_apply",
+    "args": "p_company uuid, p_actor uuid, p_role text, p_proposal proposals, p_payload jsonb",
+    "body_md5": "5c9c7013ce16a27934a480448a0b044d",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_reservation_candidates",
+    "args": "p_company uuid, p_batch uuid",
+    "body_md5": "ca45f34ac7995aef441ec19208d58829",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_resolve_code",
+    "args": "p_company uuid, p_customer uuid, p_key text",
+    "body_md5": "cc2457ac8463274ddb866779f5669558",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_sale_allocation_lot",
+    "args": "",
+    "body_md5": "6b66d297daa94b66d408d8ad0cc5a2d5",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_sale_json",
+    "args": "s scrap_sales",
+    "body_md5": "ffb4b8c536bef8ceefceac40603fbe1f",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_scrap_grade",
+    "args": "p_company uuid, p_category text, p_type text",
+    "body_md5": "dc023d86bd3d982a78f15d0043425c96",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_scrap_seed",
+    "args": "p_company uuid",
+    "body_md5": "6202797d1588b0dd874244d9d15fa4cc",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_scrap_stock",
+    "args": "p_company uuid",
+    "body_md5": "f0139d54b369e990ed3d2f15943e191e",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_shift_window",
+    "args": "p_company uuid, p_machine uuid, p_day date, p_shift text",
+    "body_md5": "92260576d9e4623ed21aa3286290ad84",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_stock_arrival_trigger",
+    "args": "",
+    "body_md5": "bcd22aaae4a18fdf143d88f1e050953d",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_tapped",
+    "args": "p_company uuid, p_job uuid, p_from timestamp with time zone, p_to timestamp with time zone",
+    "body_md5": "92fbcef89d53949a7507b63c61d37811",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap9_terms_days",
+    "args": "p text",
+    "body_md5": "5362aeed79e167660f7df1af87c3853a",
+    "definer": false,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap_cutover_post",
+    "args": "p_company uuid, p_actor uuid, p_plan cutover_plans, p_section cutover_sections",
+    "body_md5": "8963a9e9ef2d4682da61b293fa3da7bc",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap_job_execute",
+    "args": "p_company uuid, p_job text, p_run uuid",
+    "body_md5": "f3e6cc4a446809f9ff4418323401e398",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap_job_registry",
+    "args": "",
+    "body_md5": "5d26095f3ce536161925d27b393c92cd",
+    "definer": false,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap_proposal_apply",
+    "args": "p_company uuid, p_actor uuid, p_role text, p_proposal proposals, p_payload jsonb",
+    "body_md5": "7c28a429999f5a2dd239167c3b28933c",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap_proposal_editable",
+    "args": "p_type text",
+    "body_md5": "3bbac06c6dd42c969139a2381e1e4e18",
+    "definer": false,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "ap_proposal_versions",
+    "args": "p_company uuid, p_type text, p_target text",
+    "body_md5": "16020bbdb40598f604f775cc4585c67d",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "approve_foundry_chemistry_test",
+    "args": "p_test_id uuid",
+    "body_md5": "39c11c05e95ceb2de7f2ce3f9502fd5d",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_access_snapshot",
+    "args": "p_company uuid",
+    "body_md5": "b3154603640b022fe60ef3d2b2663d3d",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_applied_migration",
+    "args": "",
+    "body_md5": "3eeab923224e5e5b99c235d41d9dd9a6",
+    "definer": true,
+    "config": [
+      "search_path=pg_catalog"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_batch_chemistry_releasable",
+    "args": "p_batch uuid, p_company uuid",
+    "body_md5": "410a2c83631b790eda6e86300c60a19f",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_capture_inventory_movement",
+    "args": "",
+    "body_md5": "ff5aa51f0a70b84bf96d9f9f12a5f452",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_chemistry_result",
+    "args": "p_limits jsonb, p_composition jsonb",
+    "body_md5": "e785518b3be6f275a8a8611e54614df0",
+    "definer": false,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_freeze_mapped_billet_balance",
+    "args": "",
+    "body_md5": "394fb9790d689ba7b87389ac26f6c232",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_guard_alloy_specification",
+    "args": "",
+    "body_md5": "44915b518f1145b6a35db039fd3f24d1",
+    "definer": false,
+    "config": [
+      "search_path=pg_catalog"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_guard_billet_chemistry",
+    "args": "",
+    "body_md5": "1396f506a09e1406968139c050d120a6",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_guard_chemistry_history",
+    "args": "",
+    "body_md5": "782af521d7991cf17a2cf82d430ef80a",
+    "definer": false,
+    "config": [
+      "search_path=pg_catalog"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_guard_die_identity",
+    "args": "",
+    "body_md5": "1fe9babfffb8cf8e8688b6b96f78666d",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_guard_manual_weighing_finalization",
+    "args": "",
+    "body_md5": "613ab8f8d1bf57a843087e09ca346937",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_guard_unmapped_maintenance_reference",
+    "args": "",
+    "body_md5": "7f405cb78cf8947571a7bbd3480129d7",
+    "definer": false,
+    "config": [
+      "search_path=pg_catalog"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_immutable_ledger",
+    "args": "",
+    "body_md5": "cafbdfc2360367f63758a416f99504aa",
+    "definer": false,
+    "config": [
+      "search_path=pg_catalog"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_immutable_payment_facts",
+    "args": "",
+    "body_md5": "5da6cdca85f5ca98d1287a058ef503ce",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_inventory_delta",
+    "args": "p_type text, p_quantity numeric",
+    "body_md5": "c358033dd866efc7185fb4b02d3df536",
+    "definer": false,
+    "config": [
+      "search_path=pg_catalog"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_linked_billet_lab_gate",
+    "args": "",
+    "body_md5": "4ed183350aa73fdee650bd4219408ddf",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_refuse_business_delete",
+    "args": "",
+    "body_md5": "41b6a2b54012ebe261ae5310b03f0461",
+    "definer": false,
+    "config": [
+      "search_path=pg_catalog"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_serialize_access_change",
+    "args": "",
+    "body_md5": "0505ba9ff67b110e9355388cd28cafeb",
+    "definer": false,
+    "config": [
+      "search_path=pg_catalog"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_serialize_billet_laboratory_change",
+    "args": "",
+    "body_md5": "fb7db1a431b72092680b1283aa7e9422",
+    "definer": false,
+    "config": [
+      "search_path=pg_catalog"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_sync_job_line",
+    "args": "",
+    "body_md5": "dffe49a3947171b731c36baaf67aee75",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_valid_alloy_limits",
+    "args": "p jsonb",
+    "body_md5": "c87787aeb4ac782e1923e53854f747cd",
+    "definer": false,
+    "config": [
+      "search_path=pg_catalog"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_validate_job_line",
+    "args": "",
+    "body_md5": "a1ef75512a51896e4ecc94c3d2666803",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "fs_weighing_evidence_hash",
+    "args": "s weighing_sessions",
+    "body_md5": "9ab4aad4f1431390c0c7462dd0fc7fcc",
+    "definer": false,
+    "config": [
+      "search_path=pg_catalog"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "guard_foundry_batch_release",
+    "args": "",
+    "body_md5": "d02ca3b1460a89a6b88d6171ecdf2a40",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "post_dealer_receipt",
+    "args": "p_shipment_id uuid, p_dealer_id uuid, p_dealer_order_id uuid, p_notes text, p_lines jsonb, p_ip_address text, p_user_agent text, p_device_session_id text",
+    "body_md5": "ecbf92e4f5c9dd728f0b91c79a565fc3",
+    "definer": true,
+    "config": [
+      "search_path=public"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "project_packaging_consumption",
+    "args": "",
+    "body_md5": "78df4dceed8618d2741adca2eb8c076d",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "private",
+    "name": "record_foundry_chemistry_test",
+    "args": "p_batch_id uuid, p_sample_stage text, p_composition jsonb, p_result text, p_spectrometer_reference text, p_notes text",
+    "body_md5": "070be251ce615ef396b916b2fde67b1a",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "ap_cash_forecast",
+    "args": "p_command text, p_payload jsonb",
+    "body_md5": "d5eb9a6e1d78eb0d0958dfe9a04c26ae",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "ap_cutover",
+    "args": "p_command text, p_payload jsonb",
+    "body_md5": "3406af88b4f2c64b65d6a88cf831d40f",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "ap_enquiry",
+    "args": "p_command text, p_payload jsonb",
+    "body_md5": "7f31607d9dee546213385d456ccaf6b6",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "ap_geometry",
+    "args": "p_command text, p_payload jsonb",
+    "body_md5": "bd45e7895761b4bd5542187982cc7d3e",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "ap_language",
+    "args": "p_command text, p_payload jsonb",
+    "body_md5": "6f99e4f4328b33cf5a3b09ec9fc220dc",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "ap_rate_card",
+    "args": "p_command text, p_payload jsonb",
+    "body_md5": "4f83299ab6cf3b62589a9934f59b3b07",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "ap_register",
+    "args": "p_command text, p_payload jsonb",
+    "body_md5": "c5b75e6d9e9c84875cad55c186bf21c3",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "ap_scale",
+    "args": "p_command text, p_payload jsonb",
+    "body_md5": "d92104f9df5a0c1fd5ecf89e07b83c90",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "ap_scrap_sale",
+    "args": "p_command text, p_payload jsonb",
+    "body_md5": "e7d709ac11edc1de54382d9253d53394",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "ap_weight_note",
+    "args": "p_command text, p_payload jsonb",
+    "body_md5": "497870a1f161c76af5ddd8e33e5b7c48",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "approve_alloy_specification",
+    "args": "p_id uuid",
+    "body_md5": "0639bd9b114eb7e78a3bbde174523af0",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "approve_manual_weighing",
+    "args": "p_session uuid, p_expected_hash text, p_reason text",
+    "body_md5": "874cbfa0faf2d0d80e4d456c15a47ad5",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "create_alloy_specification",
+    "args": "p_alloy text, p_source_reference text, p_limits jsonb",
+    "body_md5": "394f912f7efdd666bd96249549b2a88c",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "create_die_atomic",
+    "args": "p_request uuid, p_payload jsonb",
+    "body_md5": "0b88fe751194d9c40deca25143016ffb",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "data_center_command",
+    "args": "p_command text, p_payload jsonb",
+    "body_md5": "b6aa3cae199686c40fb67a3b42d3a2ba",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "ensure_staff_default_roles",
+    "args": "",
+    "body_md5": "0978a1ab26cc819d053697fe8702fbd9",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "get_billet_identity_reconciliation",
+    "args": "p_page integer, p_search text",
+    "body_md5": "25c41bee8415166bf973b4e99a3ab667",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "get_document_weighing_evidence",
+    "args": "p_kind text, p_id uuid",
+    "body_md5": "ebf3bc2f9179cb89551245004001f414",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "get_fs_invoice_link_health",
+    "args": "p_page integer, p_search text",
+    "body_md5": "62ba3a1583c3e60df1248e4284692316",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "get_fs_reference_health",
+    "args": "",
+    "body_md5": "c99873af84b602b63fe6d22043e99bc2",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "get_packaging_reconciliation",
+    "args": "p_page integer, p_search text",
+    "body_md5": "041d8d44a57a00a3128b88f853837e18",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "get_software_release_state",
+    "args": "",
+    "body_md5": "4cec9400f89158e721c91bc165de1f47",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "get_staff_access_review",
+    "args": "",
+    "body_md5": "7e9919bfd7f744f6ef1d421996ee91d3",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "get_staff_access_review_page",
+    "args": "p_page integer",
+    "body_md5": "2e74fa5a3e7883ff433b060448a3ad9b",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "get_stock_ledger_reconciliation",
+    "args": "p_page integer, p_search text",
+    "body_md5": "adcb7efe6ed44ecc2cde50f6d429ec59",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "manage_staff_access",
+    "args": "p_user_id uuid, p_action text, p_role text, p_reason text",
+    "body_md5": "fe4f9f36b09f4e110988f3960b9e3033",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "manage_staff_invitation",
+    "args": "p_id uuid, p_action text, p_reason text, p_token_hash text, p_expires_at timestamp with time zone",
+    "body_md5": "05b0242e1bd1313a380551b0fcfd5ea3",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "reconcile_billet_lot_identity",
+    "args": "p_legacy uuid, p_foundry uuid, p_outsourced uuid, p_reason text",
+    "body_md5": "e7dfb6265420d75149455bfc96aa8cf9",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "record_approved_foundry_chemistry",
+    "args": "p_batch_id uuid, p_specification_id uuid, p_request_id uuid, p_sample_stage text, p_composition jsonb, p_reference text, p_notes text",
+    "body_md5": "75dcfba92e3f395a23178a85719507b1",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "record_software_release",
+    "args": "p_commit text, p_deployment text, p_expected_migration text, p_note text",
+    "body_md5": "11b4d729d049b0fc1f0ec4a269b118cf",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "set_feature_flag",
+    "args": "p_module text, p_enabled boolean, p_expected boolean",
+    "body_md5": "c2080c0893b843ccf4c2ad7a1e326968",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  },
+  {
+    "schema": "public",
+    "name": "sign_staff_access_review",
+    "args": "p_request uuid, p_expected_hash text, p_note text",
+    "body_md5": "07791b0b05205e76603099664b3ddd3b",
+    "definer": true,
+    "config": [
+      "search_path=public, private"
+    ]
+  }
+]

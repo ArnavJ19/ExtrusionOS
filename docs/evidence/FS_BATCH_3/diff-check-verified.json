@@ -1,0 +1,10 @@
+{
+  "command": [
+    "C:\\Program Files\\Git\\cmd\\git.exe",
+    "diff",
+    "--check"
+  ],
+  "status": 0,
+  "signal": null,
+  "duration_ms": 960
+}

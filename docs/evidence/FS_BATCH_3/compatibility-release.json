@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "--import",
+    "./scripts/fs-batch3-migration-overlay.mjs",
+    "--no-warnings",
+    "--experimental-strip-types",
+    "--test",
+    "--test-concurrency=2",
+    "tests/fs-batch3-sql.test.mjs",
+    "tests/fs-storage-matrix.test.mjs"
+  ],
+  "status": 0,
+  "signal": null,
+  "duration_ms": 29539
+}

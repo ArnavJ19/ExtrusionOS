@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
-import { createClient } from "@/lib/supabase/browser";
+import { markQuotationSuggestionAction } from "@/lib/actions/commercial-records";
 import { formatCompactCurrency } from "@/lib/utils/format";
+import type { QuoteSuggestionStatus } from "@/types/app";
 
 type AssistantOutput = {
   confidenceScore: number;
@@ -33,21 +34,25 @@ type AssistantOutput = {
 
 type AssistantResponse = {
   output: AssistantOutput;
-  suggestion: { id: string; status: string };
+  suggestion: { id: string; status: QuoteSuggestionStatus };
   interaction: { id: string };
 };
 
 export default function QuotationAssistantPage() {
-  const supabase = createClient();
   const [inputText, setInputText] = useState("");
   const [sourceType, setSourceType] = useState("natural_language");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [response, setResponse] = useState<AssistantResponse | null>(null);
   const [savingStatus, setSavingStatus] = useState(false);
+  const analysisRequests = useRef(new Map<string, string>());
 
   async function analyze() {
-    if (!inputText.trim()) return;
+    const input = inputText.trim();
+    if (!input || loading || savingStatus) return;
+    const fingerprint = JSON.stringify([input, sourceType]);
+    const requestId = analysisRequests.current.get(fingerprint) ?? crypto.randomUUID();
+    analysisRequests.current.set(fingerprint, requestId);
     setLoading(true);
     setError("");
     setResponse(null);
@@ -55,33 +60,41 @@ export default function QuotationAssistantPage() {
       const result = await fetch("/api/ai/quotation-assistant", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ input_text: inputText.trim(), source_type: sourceType })
+        body: JSON.stringify({ input_text: input, source_type: sourceType, request_id: requestId })
       });
       const json = await result.json();
       if (!result.ok) {
         setError(json?.error || "Failed to analyze request");
-        setLoading(false);
         return;
       }
+      analysisRequests.current.delete(fingerprint);
       setResponse(json as AssistantResponse);
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Failed to analyze request");
+    } catch {
+      setError("Could not confirm the analysis. Try again with the same request.");
     } finally {
       setLoading(false);
     }
   }
 
   async function markSuggestion(status: "accepted" | "rejected") {
-    if (!response?.suggestion?.id) return;
+    const suggestion = response?.suggestion;
+    if (!suggestion || suggestion.status === "converted_to_quote" || loading || savingStatus) return;
     setSavingStatus(true);
-    const { error: updateError } = await supabase.from("quote_suggestions").update({ status }).eq("id", response.suggestion.id);
-    if (updateError) {
-      setError(updateError.message);
+    setError("");
+    try {
+      const result = await markQuotationSuggestionAction({ id: suggestion.id, expected: suggestion.status, status });
+      if (!result.success) setError(result.error);
+      const savedStatus = result.success ? result.status : "currentStatus" in result ? result.currentStatus : undefined;
+      if (savedStatus) {
+        setResponse(current => current?.suggestion.id === suggestion.id
+          ? { ...current, suggestion: { ...current.suggestion, status: savedStatus } }
+          : current);
+      }
+    } catch {
+      setError("Could not confirm the suggestion status. Try the same choice again.");
+    } finally {
       setSavingStatus(false);
-      return;
     }
-    setResponse({ ...response, suggestion: { ...response.suggestion, status } });
-    setSavingStatus(false);
   }
 
   return (
@@ -103,7 +116,7 @@ export default function QuotationAssistantPage() {
               <span className="form-label">Message text</span>
               <textarea value={inputText} onChange={(event) => setInputText(event.target.value)} className="form-input min-h-48" placeholder="Need 500 kg black powder coated 2-track sliding profiles for ABC Fabricators, delivery next week." />
             </label>
-            <Button onClick={analyze} disabled={loading || !inputText.trim()}>{loading ? "Analyzing..." : "Analyze and Save Suggestion"}</Button>
+            <Button onClick={analyze} disabled={loading || savingStatus || !inputText.trim()}>{loading ? "Analyzing..." : "Analyze and Save Suggestion"}</Button>
           </CardContent>
         </Card>
 
@@ -164,8 +177,10 @@ export default function QuotationAssistantPage() {
                 ) : null}
 
                 <div className="flex flex-wrap gap-2">
-                  <Button disabled={savingStatus} onClick={() => markSuggestion("accepted")}>{savingStatus ? "Saving..." : "Mark Accepted"}</Button>
-                  <Button disabled={savingStatus} variant="secondary" onClick={() => markSuggestion("rejected")}>Mark Rejected</Button>
+                  {response.suggestion.status !== "converted_to_quote" ? <>
+                    <Button disabled={savingStatus || response.suggestion.status === "accepted"} onClick={() => markSuggestion("accepted")}>{savingStatus ? "Saving..." : "Mark Accepted"}</Button>
+                    <Button disabled={savingStatus || response.suggestion.status === "rejected"} variant="secondary" onClick={() => markSuggestion("rejected")}>Mark Rejected</Button>
+                  </> : null}
                   <Link href="/quotes/new" className="inline-flex rounded-xl px-3 py-2 text-sm font-bold text-slate-700 hover:bg-orange/10 hover:text-orange">
                     Open Quotes Module
                   </Link>

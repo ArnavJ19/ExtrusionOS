@@ -1,112 +1,13 @@
-export type AlloyElementRange = {
-  min?: number;
-  max?: number;
-};
-
+export type AlloyElementRange = { min?: number; max?: number };
 export type AlloyComposition = Record<string, AlloyElementRange>;
 
-export const alloyCompositionSources = {
-  wikipedia6063: "https://en.wikipedia.org/wiki/6063_aluminium_alloy",
-  wikipedia6061: "https://en.wikipedia.org/wiki/6061_aluminium_alloy",
-  wikipedia6082: "https://en.wikipedia.org/wiki/6082_aluminium_alloy",
-  wikipedia6005: "https://en.wikipedia.org/wiki/6005_aluminium_alloy",
-  wikipedia1050: "https://en.wikipedia.org/wiki/1050_aluminium_alloy",
-  wikipedia1060: "https://en.wikipedia.org/wiki/1060_aluminium_alloy"
-} as const;
-
-export const standardAlloyCompositions: Record<string, { source: string; composition: AlloyComposition }> = {
-  "6063": {
-    source: alloyCompositionSources.wikipedia6063,
-    composition: {
-      Al: { min: 97.5, max: 99.35 },
-      Mg: { min: 0.45, max: 0.9 },
-      Si: { min: 0.2, max: 0.6 },
-      Fe: { min: 0, max: 0.35 },
-      Cr: { min: 0, max: 0.1 },
-      Cu: { min: 0, max: 0.1 },
-      Mn: { min: 0, max: 0.1 },
-      Ti: { min: 0, max: 0.1 },
-      Zn: { min: 0, max: 0.1 },
-      OthersTotal: { min: 0, max: 0.15 }
-    }
-  },
-  "6061": {
-    source: alloyCompositionSources.wikipedia6061,
-    composition: {
-      Al: { min: 95.85, max: 98.56 },
-      Mg: { min: 0.8, max: 1.2 },
-      Si: { min: 0.4, max: 0.8 },
-      Fe: { min: 0, max: 0.7 },
-      Cu: { min: 0.15, max: 0.4 },
-      Cr: { min: 0.04, max: 0.35 },
-      Zn: { min: 0, max: 0.25 },
-      Ti: { min: 0, max: 0.15 },
-      Mn: { min: 0, max: 0.15 },
-      OthersTotal: { min: 0, max: 0.15 }
-    }
-  },
-  "6082": {
-    source: alloyCompositionSources.wikipedia6082,
-    composition: {
-      Al: { min: 95.2, max: 98.3 },
-      Cr: { min: 0, max: 0.25 },
-      Cu: { min: 0, max: 0.1 },
-      Fe: { min: 0, max: 0.5 },
-      Mg: { min: 0.6, max: 1.2 },
-      Mn: { min: 0.4, max: 1.0 },
-      Si: { min: 0.7, max: 1.3 },
-      Ti: { min: 0, max: 0.1 },
-      Zn: { min: 0, max: 0.2 },
-      OthersTotal: { min: 0, max: 0.15 }
-    }
-  },
-  "6005": {
-    source: alloyCompositionSources.wikipedia6005,
-    composition: {
-      Al: { min: 97.5, max: 99.0 },
-      Cr: { min: 0, max: 0.1 },
-      Cu: { min: 0, max: 0.1 },
-      Fe: { min: 0, max: 0.35 },
-      Mg: { min: 0.4, max: 0.6 },
-      Mn: { min: 0, max: 0.1 },
-      Si: { min: 0.6, max: 0.9 },
-      Ti: { min: 0, max: 0.1 },
-      Zn: { min: 0, max: 0.1 },
-      OthersTotal: { min: 0, max: 0.15 }
-    }
-  },
-  "1050": {
-    source: alloyCompositionSources.wikipedia1050,
-    composition: {
-      Al: { min: 99.5 },
-      Cu: { min: 0, max: 0.05 },
-      Fe: { min: 0, max: 0.4 },
-      Mg: { min: 0, max: 0.05 },
-      Mn: { min: 0, max: 0.05 },
-      Si: { min: 0, max: 0.25 },
-      Ti: { min: 0, max: 0.03 },
-      V: { min: 0, max: 0.05 },
-      Zn: { min: 0, max: 0.05 }
-    }
-  },
-  "1060": {
-    source: alloyCompositionSources.wikipedia1060,
-    composition: {
-      Al: { min: 99.6 },
-      Cu: { min: 0, max: 0.05 },
-      Fe: { min: 0, max: 0.35 },
-      Mg: { min: 0, max: 0.03 },
-      Mn: { min: 0, max: 0.03 },
-      Si: { min: 0, max: 0.25 },
-      Ti: { min: 0, max: 0.03 },
-      V: { min: 0, max: 0.05 },
-      Zn: { min: 0, max: 0.05 }
-    }
-  }
-};
-
-export function getStandardAlloyComposition(alloy: string) {
-  return standardAlloyCompositions[alloy] ?? null;
+// Only a database-approved specification may supply default limits. Historical
+// batch ranges remain display snapshots and never authorize chemistry release.
+export function getStandardAlloyComposition(alloy: string, specification?: {
+  alloy: string; status: string; source_reference: string; limits: AlloyComposition;
+} | null): { source: string; composition: AlloyComposition } | null {
+  if (!specification || specification.status !== "approved" || specification.alloy !== alloy.trim().toUpperCase()) return null;
+  return { source: specification.source_reference, composition: specification.limits };
 }
 
 export function compositionToEditableRows(composition: AlloyComposition) {

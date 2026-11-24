@@ -5,9 +5,11 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatWeight } from "@/lib/utils/format";
 import { balanceExplanationSchema, canExplainStock, exclusionText, withdrawalText } from "@/lib/inventory/stock-balance";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const metres = (value: number) => `${value.toFixed(3)} m`;
+const metres = (value: number) => `${formatFixedDecimal(value, 3)} m`;
 const signed = (value: number, format: (v: number) => string) => (value > 0 ? `+${format(value)}` : value < 0 ? `−${format(-value)}` : format(0));
 
 // UPGRADE_EOS feature 51: one batch's available balance expanded into the records behind it.

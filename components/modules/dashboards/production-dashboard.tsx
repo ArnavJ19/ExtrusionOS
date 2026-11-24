@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { StatCard, DonutChart, ProgressItem, TaskCard, MiniMetric } from "@/components/modules/dashboard-primitives";
 import { TogglableBarChart } from "./togglable-bar-chart";
 import { formatDate, formatWeight } from "@/lib/utils/format";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 type JobRow = { id: string; job_number: string; status: string; planned_date?: string; planned_quantity_kg: number; actual_quantity_kg?: number; machine?: { machine_name?: string }; order?: { order_number?: string; customers?: { customer_name?: string; company_name?: string } }; profile?: { profile_code?: string } };
 
@@ -66,7 +68,7 @@ export function ProductionDashboard({
     return Object.entries(shareMap).map(([name, weight]) => ({
       name,
       weight,
-      pct: Math.round((weight / safeTotalWeight) * 100),
+      pct: roundHalfUp((weight / safeTotalWeight) * 100),
     })).sort((a, b) => b.weight - a.weight);
   }, [allJobs]);
 
@@ -78,8 +80,8 @@ export function ProductionDashboard({
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={Factory} label="Total Jobs" rawValue={totalJobs} change={`${monthlyCount} this month`} comparison="Active production jobs" tone="blue" />
         <StatCard icon={CalendarDays} label="Today's Floor" rawValue={todayJobCount} change="Live" comparison="Jobs scheduled for today" tone="purple" />
-        <StatCard icon={Weight} label="Planned Qty" rawValue={Math.round(plannedQuantityKg)} change="kg" comparison="Total planned quantity" tone="yellow" />
-        <StatCard icon={CheckCircle2} label="Completed (MTD)" rawValue={completedMtdCount} change={`${Math.round(monthlyCompletedKg).toLocaleString("en-IN")} kg`} comparison="Jobs completed this month" tone="green" />
+        <StatCard icon={Weight} label="Planned Qty" rawValue={roundHalfUp(plannedQuantityKg)} change="kg" comparison="Total planned quantity" tone="yellow" />
+        <StatCard icon={CheckCircle2} label="Completed (MTD)" rawValue={completedMtdCount} change={`${roundHalfUp(monthlyCompletedKg).toLocaleString("en-IN")} kg`} comparison="Jobs completed this month" tone="green" />
       </div>
 
       {/* Main Charts Row */}
@@ -113,7 +115,7 @@ export function ProductionDashboard({
                   key={item.name}
                   icon={Cog}
                   label={item.name}
-                  value={Math.round(item.weight)}
+                  value={roundHalfUp(item.weight)}
                   total={machineTotalWeight}
                   color="bg-teal-600"
                 />
@@ -148,7 +150,7 @@ export function ProductionDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? Math.round((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
                     </div>
                   </div>
                 ))}
@@ -171,9 +173,9 @@ export function ProductionDashboard({
           <CardContent>
             <div className="grid gap-4 sm:grid-cols-2 py-2">
               <MiniMetric label="Monthly Jobs" value={monthlyCount} />
-              <MiniMetric label="Monthly Output" value={`${Math.round(monthlyCompletedKg).toLocaleString("en-IN")} kg`} />
+              <MiniMetric label="Monthly Output" value={`${roundHalfUp(monthlyCompletedKg).toLocaleString("en-IN")} kg`} />
               <MiniMetric label="Today's Jobs" value={todayJobCount} />
-              <MiniMetric label="Planned Qty" value={`${Math.round(plannedQuantityKg).toLocaleString("en-IN")} kg`} />
+              <MiniMetric label="Planned Qty" value={`${roundHalfUp(plannedQuantityKg).toLocaleString("en-IN")} kg`} />
             </div>
           </CardContent>
         </CollapsibleCard>

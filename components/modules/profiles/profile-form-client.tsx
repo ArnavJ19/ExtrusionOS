@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import { LoadingState } from "@/components/ui/loading";
 import { profileSchema } from "@/lib/validations/schemas";
 import { createClient } from "@/lib/supabase/browser";
 import { getErrorMessage } from "@/lib/utils/errors";
+import { createCatalogRecordAction } from "@/lib/actions/catalog-records";
 import { updateProfileWithVersioning } from "@/lib/actions/die-actions";
 import type { SessionContext } from "@/types/app";
 import { emptyProfileForm, type ProfileFormValues } from "./types";
@@ -26,6 +27,7 @@ export function ProfileFormClient({ context, profileId }: { context: SessionCont
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const pendingCreate = useRef<{ requestId: string; signature: string } | null>(null);
   const editing = Boolean(profileId);
 
   function update(key: string, value: any) {
@@ -69,42 +71,35 @@ export function ProfileFormClient({ context, profileId }: { context: SessionCont
   }, [profileId]);
 
   async function submit() {
+    if (saving) return;
     const parsed = profileSchema.safeParse(form);
     if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Please check profile details");
     setSaving(true);
-
-    // Duplicate check on profile_code
-    let dupReq = supabase.from("aluminium_profiles").select("id", { count: "exact", head: true }).eq("company_id", context.companyId).eq("profile_code", parsed.data.profile_code);
-    if (editing && profileId) dupReq = dupReq.neq("id", profileId);
-    const dup = await dupReq;
-    if (dup.error) { setSaving(false); return toast.error(getErrorMessage(dup.error)); }
-    if ((dup.count ?? 0) > 0) { setSaving(false); return toast.error("Profile code already exists. Use a unique code for traceability."); }
-
-    const payload = {
-      ...parsed.data,
-      primary_die_id: parsed.data.primary_die_id || null,
-      backup_die_id: parsed.data.backup_die_id || null,
-      company_id: context.companyId,
-      created_by: context.userId
-    };
-
-    let resultId: string | undefined;
-
-    if (editing && profileId) {
-      // Use versioned server action for edits
-      const versionResult = await updateProfileWithVersioning(profileId, payload);
-      if (!versionResult.success) { setSaving(false); return toast.error(versionResult.error ?? "Could not save profile"); }
-      resultId = profileId;
-    } else {
-      const result = await supabase.from("aluminium_profiles").insert(payload).select("id").single();
-      if (result.error || !result.data) { setSaving(false); return toast.error(getErrorMessage(result.error, "Could not save profile")); }
-      resultId = result.data.id;
+    try {
+      let resultId = profileId;
+      if (profileId) {
+        const result = await updateProfileWithVersioning(profileId, parsed.data);
+        if (!result.success) return toast.error(result.error ?? "Could not save profile");
+      } else {
+        const signature = JSON.stringify(parsed.data);
+        if (pendingCreate.current?.signature !== signature) {
+          pendingCreate.current = { requestId: crypto.randomUUID(), signature };
+        }
+        const result = await createCatalogRecordAction({
+          kind: "profile", requestId: pendingCreate.current.requestId, record: parsed.data,
+        });
+        if (!result.success) return toast.error(result.error);
+        resultId = result.data.id;
+        pendingCreate.current = null;
+      }
+      toast.success(editing ? "Profile updated" : "Profile added");
+      router.push(`/profiles/${resultId}`);
+      router.refresh();
+    } catch {
+      toast.error("Could not confirm the profile. Retry the same details.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
-
-    toast.success(editing ? "Profile updated" : "Profile added");
-    router.push(`/profiles/${resultId}`);
-    router.refresh();
   }
 
   if (loading) return <LoadingState title={editing ? "Loading profile" : "Preparing profile form"} description="Fetching dies and profile data." />;

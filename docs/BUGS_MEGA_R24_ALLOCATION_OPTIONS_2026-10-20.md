@@ -4,7 +4,9 @@ Date: 20 October 2026 (Asia/Kolkata). Base: `12874da`; work branch: `codex/bugs-
 
 ## Outcome and activation status
 
-**OPEN: the local read/UI candidate is verified and has not been applied to Supabase.** R23's lifecycle fix remains covered; A00/R22 and the broader authenticated, concurrency, historical and physical-inventory gates remain open.
+**Current follow-up, 20 October: the reader is applied and verified on Supabase.** Ledger `20261020085531` / `manual_billet_allocation_options` was already present at the start of the later continuation. Its exact body and grants match this source. Authenticated SQL-role checks return valid company-scoped, ten-row-bounded pages for all 48 existing billets; anonymous and missing-identity calls reject. The later complete suite passes 1,725 tests / 76 suites. Complete signed-in, independent-session, historical/physical and operator acceptance remains open. See [the continuation report](BUGS_MEGA_R25_AUTO_ALLOCATION_2026-10-20.md).
+
+**Historical handoff:** the sections below describe the original verified, unapplied candidate and its evidence before consolidation and later hosted activation. R23's lifecycle fix remains covered; A00/R22 and the broader acceptance gates are not closed by activation alone.
 
 The R23 lookup could offer orders that the actual allocation writer rejected, omit valid normalized material, repeat an order for each matching profile and lose later records at the REST row cap. Six actual-panel/SQL reproductions fail against that source. The candidate keeps the existing allocation/reallocation writers and adds one read-only endpoint with paired UI support.
 

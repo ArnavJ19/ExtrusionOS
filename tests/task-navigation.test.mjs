@@ -79,5 +79,7 @@ test("duplicate routes are removed without losing distinct destinations", () => 
 test("route access honors exact path segment boundaries", () => {
   assert.equal(hasRouteAccess("/settings/access", "owner"), true);
   assert.equal(hasRouteAccess("/orders-extra", "owner"), false);
-  assert.equal(hasRouteAccess("/settings/access", "admin"), false);
+  assert.equal(hasRouteAccess("/settings/access", "admin"), true);
+  assert.equal(hasRouteAccess("/quality/alloy-specifications", "production"), true);
+  assert.equal(hasRouteAccess("/quality/alloy-specifications-extra", "production"), false);
 });

@@ -65,8 +65,11 @@ test("AP-037 an invoice without a place of supply takes the derived state; a dif
 test("AP-037 HSN defaults by item type: new profiles take the confirmed code and accounts can fill the blanks", async () => {
   await f.db.query("update aluminium_profiles set hsn_code=null where id=$1", [i.profile]);
   await confirmRule();
-  await f.asUser("insert into aluminium_profiles(id,company_id,profile_code,profile_name,section_weight_kg_per_m,alloy,temper) values($1,$2,'OM-NEW','New section',1.1,'6063','T6')", [nid(3200), i.company], i.owner);
-  assert.equal((await f.one("select hsn_code from aluminium_profiles where id=$1", [nid(3200)])).hsn_code, "7604");
+  const [{ records }] = await f.asUser("select public.create_catalog_records($1,'profile',$2) records", [nid(3200), JSON.stringify([{
+    profile_code: "OM-NEW", profile_name: "New section", application_category: "other",
+    section_weight_kg_per_m: 1.1, alloy: "6063", temper: "T6",
+  }])], i.owner);
+  assert.equal((await f.one("select hsn_code from aluminium_profiles where id=$1", [records[0].id])).hsn_code, "7604");
   const applied = await billing("hsn_apply");
   assert.equal(applied.profiles_updated, 1);
   await assert.rejects(() => billing("gst_confirm", { hsn_profile: "760" }), /4, 6 or 8 digits/);

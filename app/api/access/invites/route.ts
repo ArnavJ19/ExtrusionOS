@@ -75,19 +75,8 @@ export async function POST(request: Request) {
       inviteLink,
       expiresAt
     });
-    await supabase.from("notifications").insert({
-      company_id: context.companyId,
-      notification_type: "invite_sent",
-      severity: "info",
-      title: "User invite sent",
-      body: emailResult.success ? `${parsed.data.full_name} was invited to ExtrusionOS and the email provider accepted the message.` : `${parsed.data.full_name} was invited, but email delivery is not configured: ${emailResult.error}`,
-      related_entity_type: "invitation",
-      related_entity_id: inviteResult.data.id,
-      created_by: context.userId,
-      dealer_id: parsed.data.dealer_id ?? null,
-      action_link: "/settings/access",
-      entity_reference: parsed.data.email
-    });
+    const notice = await supabase.rpc("record_invite_notification", { p_invitation: inviteResult.data.id });
+    if (notice.error) console.error("Invitation saved but the in-app notice could not be recorded.", notice.error.code);
 
     await logEnterpriseAuditEvent(supabase, {
       companyId: context.companyId,

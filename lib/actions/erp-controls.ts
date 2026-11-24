@@ -6,6 +6,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { canRunErpControl, type ErpControlKey } from "@/lib/workflow/erp-control-roles";
+import { saveCompanyConfigurationAction } from "@/lib/actions/company-configuration";
 
 // Server entry point for the audited ERP workflows added by the EXOS-AUD remediation.
 // Every action calls a SECURITY DEFINER RPC that re-checks the role and company; the
@@ -216,24 +217,7 @@ export async function runErpControlAction(key: ErpControlKey, input: Record<stri
   }
 }
 
-const companyControlsSchema = z.object({
-  delivery_completion_tolerance_percent: z.coerce.number().min(0).max(10),
-  metal_receipt_max_kg: z.coerce.number().positive(),
-  metal_receipt_weighbridge_threshold_kg: z.coerce.number().positive()
-}).refine((value) => value.metal_receipt_weighbridge_threshold_kg <= value.metal_receipt_max_kg, { message: "The weighbridge threshold cannot exceed the receipt limit." });
-
 export async function saveCompanyControlSettingsAction(input: Record<string, unknown>): Promise<ErpControlResult> {
-  try {
-    const context = await getSessionContext();
-    if (!["owner", "admin"].includes(context.role)) return { success: false, error: "Only an owner or admin can change these controls." };
-    const parsed = companyControlsSchema.safeParse(input);
-    if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Check the control values." };
-    const supabase = await createClient();
-    const { error } = await supabase.from("company_settings").update(parsed.data as any).eq("company_id", context.companyId);
-    if (error) throw error;
-    revalidatePath("/settings");
-    return { success: true, id: null };
-  } catch (error) {
-    return { success: false, error: getErrorMessage(error, "Could not save the controls.") };
-  }
+  const result = await saveCompanyConfigurationAction({ section: "controls", settings: input });
+  return result.success ? { success: true, id: null } : result;
 }

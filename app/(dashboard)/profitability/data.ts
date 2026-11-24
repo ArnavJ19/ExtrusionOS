@@ -19,7 +19,7 @@ export type Dimension = typeof DIMENSIONS[number];
 // included; rows with any unknown cost component are counted as incomplete and excluded
 // from cost and margin instead of being costed at zero (RPT-08). Pay days come from the
 // settling receipt of paid invoices; open invoices are reported as outstanding age (RPT-09).
-const amount = z.union([z.number(), z.string()]).pipe(z.coerce.number().finite());
+const amount = z.union([z.number(), z.string()]).pipe(z.coerce.number<string | number>().finite());
 const optionalAmount = z.union([z.number(), z.string(), z.null()]).transform((value) => (value === null ? null : Number(value)))
   .refine((value) => value === null || Number.isFinite(value));
 

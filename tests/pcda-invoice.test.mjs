@@ -3,6 +3,15 @@ import assert from "node:assert/strict";
 
 import { buildInvoiceItems } from "../lib/pcda/invoice.ts";
 
+it("rounds a packed line at the exact paise boundary without reusing the full order line amount", () => {
+  const [halfPaise, tinyLine] = buildInvoiceItems([
+    { dispatch_id: "dispatch-1", net_weight_kg: "1.005", net_rate: "1.00", final_line_value: 700 },
+    { dispatch_id: "dispatch-1", net_weight_kg: "0.001", net_rate: "0.01", final_line_value: 700 },
+  ], "invoice-1", "company-1");
+  assert.equal(halfPaise.line_total, 1.01);
+  assert.equal(tinyLine.line_total, 0);
+});
+
 describe("Invoice item PCDA propagation", () => {
   const companyId = "comp-1";
   const invoiceId = "inv-1";

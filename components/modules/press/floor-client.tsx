@@ -9,6 +9,8 @@ import { autopilotAction } from "@/lib/actions/autopilot";
 import { IDLE_REASONS, formatMinutes, idleReasonLabel, type IdleReason } from "@/lib/press/press-floor";
 import { fmtClock, fmtKg, fmtNum, fmtTime, type ShiftActual, type ShiftTarget } from "@/lib/press/types";
 import { ProposalCards } from "@/components/modules/autopilot/proposal-cards";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 type Press = { machine_id: string; name: string; running: { id: string; job_number: string | null }[] | null; target: ShiftTarget | null; actual: ShiftActual | null;
   last_push_at: string | null; idle_gap_minutes: number; today: { idle_minutes: number; explained_minutes: number }; unexplained_open: number; die_changes_week: { count: number; avg_minutes: number | null } };
@@ -33,7 +35,7 @@ function Pager({ page, total, onPage, label }: { page: number; total: number; on
 function PressCard({ press, now }: { press: Press; now: number }) {
   const t = press.target, a = press.actual;
   const idleFor = press.last_push_at && press.running?.length ? Math.floor((now - Date.parse(press.last_push_at)) / 60000) : null;
-  const pct = (actual: number | undefined, target: number | null | undefined) => (target && actual !== undefined ? Math.round(actual * 100 / target) : null);
+  const pct = (actual: number | undefined, target: number | null | undefined) => (target && actual !== undefined ? roundHalfUp(actual * 100 / target) : null);
   return <li className="min-w-0 rounded-2xl border border-neutral-200 p-4">
     <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-bold [overflow-wrap:anywhere]">{press.name}</p>
       {idleFor !== null && idleFor >= press.idle_gap_minutes ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">Idle {formatMinutes(idleFor)}</span>

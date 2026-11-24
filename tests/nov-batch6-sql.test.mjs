@@ -25,7 +25,7 @@ const keys = record => record.details.items.map(item => item.key.split(":")[0]);
 
 test("the TypeScript role mirrors match the database matrix for every role, view and action", async () => {
   const roles = [...LIFECYCLE_ROLES, "dealer_admin", "dealer_staff"];
-  const actions = lifecycleMutationSchema._def.schema.options.map(option => option.shape.action.value);
+  const actions = lifecycleMutationSchema.options.map(option => option.shape.action.value);
   assert.equal(actions.length, 28);
   for (const role of roles) {
     assert.equal((await one("select private.lifecycle_read_allowed($1,null) v", [role])).v, canReadLifecycle(role), `${role} read`);

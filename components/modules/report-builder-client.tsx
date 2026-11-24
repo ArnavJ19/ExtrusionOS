@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BarChart3, CalendarRange, Database, Eye, Filter, Save, Shield } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
@@ -8,13 +8,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/browser";
-import { savedReportSchema } from "@/lib/validations/schemas";
+import { saveReportConfigurationAction } from "@/lib/actions/commercial-records";
 import { formatDate } from "@/lib/utils/format";
 import { recordsToCsv } from "@/lib/utils/csv";
 import { browserFontLoader } from "@/lib/pdf/unicode-text";
 import { loadLogoInBrowser } from "@/lib/pdf/logo";
 import { buildReportBuilderPdf } from "@/lib/reports/report-builder-pdf";
-import { computeReportTotals, deriveReportRow, reportFieldMap, reportImplicitFilters, reportSelectFields, reportSourceDateFieldMap, reportSourceTableMap } from "@/lib/reports/report-builder";
+import { computeReportTotals, deriveReportRow, reportFieldMap, reportFilterOperators as filterOperatorsFor, reportImplicitFilters, reportQueryFields, reportSelectFields, reportSourceDateFieldMap, reportSourceTableMap } from "@/lib/reports/report-builder";
 
 type SavedReportRow = {
   id: string;
@@ -30,12 +30,6 @@ const fieldMap = reportFieldMap;
 const dataSources = Object.keys(fieldMap);
 const sourceTableMap = reportSourceTableMap;
 const sourceDateFieldMap = reportSourceDateFieldMap;
-
-function filterOperatorsFor(field: string) {
-  const numeric = /(amount|weight|quantity|stock|level|rate|count|percent|pieces|total)/.test(field);
-  const dated = field.endsWith("_date") || field.endsWith("_at");
-  return numeric || dated ? ["equals", "gt", "lt", "between"] : ["equals", "contains"];
-}
 
 function nextIsoDate(dateValue: string) {
   const date = new Date(`${dateValue}T00:00:00Z`);
@@ -121,16 +115,18 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
   const [reportName, setReportName] = useState("Monthly Quote Conversion");
   const [reports, setReports] = useState(initialReports);
   const [saving, setSaving] = useState(false);
+  const savedReportRequests = useRef(new Map<string, string>());
 
   const supabase = createClient();
   const sourceFields = useMemo(() => fieldMap[source] ?? [], [source]);
+  const queryFields = reportQueryFields(source);
 
   function toggleField(field: string) {
     setSelectedFields((current) => current.includes(field) ? current.filter((item) => item !== field) : [...current, field]);
   }
 
   function addFilter() {
-    setFilters((current) => [...current, { field: sourceFields[0] ?? "created_at", operator: "equals", value: "" }]);
+    setFilters((current) => [...current, { field: queryFields[0] ?? "created_at", operator: "equals", value: "" }]);
   }
 
   function updateFilter(index: number, key: "field" | "operator" | "value", value: string) {
@@ -151,45 +147,22 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
       date_range: { from: rangeFrom || null, to: rangeTo || null },
       visibility
     };
-    const parsed = savedReportSchema.safeParse(payload);
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Invalid report configuration");
-    const allowedFields = new Set(fieldMap[parsed.data.data_source] ?? []);
-    if (parsed.data.selected_fields.some((field) => !allowedFields.has(field))) {
-      return toast.error("One or more selected fields do not belong to this data source.");
-    }
-    if (parsed.data.grouping && !allowedFields.has(parsed.data.grouping)) {
-      return toast.error("The grouping field does not belong to this data source.");
-    }
-    for (const filter of parsed.data.filters) {
-      if (!allowedFields.has(filter.field)) return toast.error("A filter field does not belong to this data source.");
-      if (!filterOperatorsFor(filter.field).includes(filter.operator)) return toast.error(`The ${filter.operator} operator is not valid for ${filter.field}.`);
-      if (filter.operator === "between" && filter.value.split("|").filter(Boolean).length !== 2) {
-        return toast.error("Between filters require two values separated by |, for example 2026-07-01|2026-07-31.");
-      }
-    }
-    if (parsed.data.visibility === "owner_only" && !["owner", "admin"].includes(role)) {
-      return toast.error("Only owners and administrators can create owner-only reports.");
-    }
-
+    if (saving) return;
+    const signature = JSON.stringify(payload);
+    const requestId = savedReportRequests.current.get(signature) ?? crypto.randomUUID();
+    savedReportRequests.current.set(signature, requestId);
     setSaving(true);
-    const result = await supabase.from("saved_reports").insert({
-      company_id: companyId,
-      created_by: (await supabase.auth.getUser()).data.user?.id,
-      report_name: parsed.data.report_name,
-      data_source: parsed.data.data_source,
-      visibility: parsed.data.visibility,
-      config_json: {
-        selected_fields: parsed.data.selected_fields,
-        filters: parsed.data.filters,
-        grouping: parsed.data.grouping,
-        date_range: parsed.data.date_range
-      }
-    }).select().single();
-    setSaving(false);
-
-    if (result.error) return toast.error(result.error.message || "Could not save report");
-    setReports((current) => [result.data as SavedReportRow, ...current]);
-    toast.success("Report saved");
+    try {
+      const result = await saveReportConfigurationAction({ requestId, report: payload });
+      if (!result.success) return toast.error(result.error);
+      savedReportRequests.current.delete(signature);
+      setReports((current) => [result.data, ...current.filter(report => report.id !== result.data.id)]);
+      toast.success("Report saved");
+    } catch {
+      toast.error("Could not confirm the saved report. Retry the same details.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function fetchReportRows(report: SavedReportRow) {
@@ -400,7 +373,7 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
               <div className="space-y-2">
                 {filters.map((item, index) => (
                   <div key={`filter-${index}`} className="grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[1fr_140px_1fr_auto]">
-                    <select className="form-input" value={item.field} onChange={(event) => updateFilter(index, "field", event.target.value)}>{sourceFields.map((field) => <option key={field} value={field}>{field}</option>)}</select>
+                    <select className="form-input" value={item.field} onChange={(event) => updateFilter(index, "field", event.target.value)}>{queryFields.map((field) => <option key={field} value={field}>{field}</option>)}</select>
                     <select className="form-input" value={item.operator} onChange={(event) => updateFilter(index, "operator", event.target.value)}>{filterOperatorsFor(item.field).map((operator) => <option key={operator} value={operator}>{operator}</option>)}</select>
                     <input className="form-input" value={item.value} onChange={(event) => updateFilter(index, "value", event.target.value)} placeholder={item.operator === "between" ? "start|end" : "value"} />
                     <Button variant="ghost" onClick={() => removeFilter(index)}>Remove</Button>
@@ -410,7 +383,7 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="block space-y-1.5"><span className="form-label">Grouping</span><select className="form-input" value={grouping} onChange={(event) => setGrouping(event.target.value)}><option value="">No grouping</option>{sourceFields.map((field) => <option key={field} value={field}>{field}</option>)}</select></label>
+              <label className="block space-y-1.5"><span className="form-label">Grouping</span><select className="form-input" value={grouping} onChange={(event) => setGrouping(event.target.value)}><option value="">No grouping</option>{queryFields.map((field) => <option key={field} value={field}>{field}</option>)}</select></label>
               <label className="block space-y-1.5"><span className="form-label inline-flex items-center gap-2"><Eye className="h-4 w-4 text-orange" /> Visibility</span><select className="form-input" value={visibility} onChange={(event) => setVisibility(event.target.value as "private" | "company" | "owner_only")}><option value="private">private</option><option value="company">company</option>{["owner", "admin"].includes(role) ? <option value="owner_only">owner_only</option> : null}</select></label>
             </div>
 

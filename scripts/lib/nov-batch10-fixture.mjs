@@ -55,7 +55,7 @@ export async function createNov10Fixture() {
   await invoice(ids.invTool, "INV-NOV10-DIE", ids.order, null, 50000);
   await invoice(ids.invRec, "INV-NOV10-REC", ids.order, ids.dispatch1, 120000);
   await db.query("insert into invoices(id,company_id,customer_id,order_id,invoice_number,invoice_date,subtotal,tax_total,grand_total,status) values($1,$2,$3,$4,'INV-NOV10-OTHER',current_date,1000,180,1180,'generated')", [ids.invOther, ids.company, ids.customer2, ids.orderNoPhone]);
-  await db.query("insert into payments(id,company_id,invoice_id,payment_date,amount,payment_method,reference_number,payment_status) values($1,$2,$3,current_date,20000,'bank_transfer','UTR-NOV10','CONFIRMED')", [ids.payTool, ids.company, ids.invTool]);
+  await db.query("insert into payments(id,company_id,invoice_id,payment_date,amount,payment_method,reference_number,payment_status) values($1,$2,$3,current_date,20000,'bank_transfer','UTR-NOV10','PAID')", [ids.payTool, ids.company, ids.invTool]);
   await db.query("insert into credit_notes(id,company_id,invoice_id,dispatch_id,credit_note_number,reason,subtotal,tax_total,grand_total,status,idempotency_key) values($1,$2,$3,$4,'CN-NOV10',$5,5000,900,5900,'issued',gen_random_uuid())",
     [ids.cnTool, ids.company, ids.invTool, ids.dispatch1, "Die charge correction"]);
 

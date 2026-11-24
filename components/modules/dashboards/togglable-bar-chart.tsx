@@ -3,6 +3,9 @@
 import React, { useMemo, useState } from "react";
 import { Maximize2, X, Calendar, BarChart3 } from "lucide-react";
 import { formatCompactCurrency, formatCurrency } from "@/lib/utils/format";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 type DataPoint = { date: string; value: number };
 
@@ -90,8 +93,8 @@ export function TogglableBarChart({ data, title, subtitle, valueType, color = "#
     }
     if (valueType === "weight") {
       return compact 
-        ? `${(val / 1000).toFixed(1)} MT` 
-        : `${Math.round(val).toLocaleString("en-IN")} kg`;
+        ? `${formatFixedDecimal((val / 1000), 1)} MT`
+        : `${roundHalfUp(val).toLocaleString("en-IN")} kg`;
     }
     return val.toLocaleString("en-IN");
   };
