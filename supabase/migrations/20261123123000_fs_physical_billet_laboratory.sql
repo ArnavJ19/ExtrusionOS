@@ -347,10 +347,11 @@ begin
             where sr.company_id=p_company and sr.receipt_line_id=l.id)$new$)
   ) as fragments(target,original,replacement) loop
     definition:=replace(pg_get_functiondef(item.target),E'\r\n',E'\n');
-    if (length(definition)-length(replace(definition,item.original,'')))<>length(item.original) then
+    -- Fragments carry the checkout's line endings; compare them in the same LF form as the definition.
+    if (length(definition)-length(replace(definition,replace(item.original,E'\r\n',E'\n'),'')))<>length(replace(item.original,E'\r\n',E'\n')) then
       raise exception 'Unexpected definition for % at %',item.target,left(item.original,100);
     end if;
-    updated:=replace(definition,item.original,item.replacement);
+    updated:=replace(definition,replace(item.original,E'\r\n',E'\n'),replace(item.replacement,E'\r\n',E'\n'));
     execute updated;
   end loop;
 end $patch$;

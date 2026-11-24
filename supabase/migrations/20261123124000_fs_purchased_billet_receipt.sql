@@ -368,10 +368,11 @@ begin
     elsif p_type='billet_batch' then return query select 'receipt_line',$new$)
   ) as fragments(target,original,replacement) loop
     definition:=replace(pg_get_functiondef(item.target),E'\r\n',E'\n');
-    if length(definition)-length(replace(definition,item.original,''))<>length(item.original) then
+    -- Fragments carry the checkout's line endings; compare them in the same LF form as the definition.
+    if length(definition)-length(replace(definition,replace(item.original,E'\r\n',E'\n'),''))<>length(replace(item.original,E'\r\n',E'\n')) then
       raise exception 'Unexpected definition for % at %',item.target,left(item.original,100);
     end if;
-    execute replace(definition,item.original,item.replacement);
+    execute replace(definition,replace(item.original,E'\r\n',E'\n'),replace(item.replacement,E'\r\n',E'\n'));
   end loop;
 end $patch$;
 

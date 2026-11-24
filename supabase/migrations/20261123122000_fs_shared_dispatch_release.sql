@@ -4,10 +4,14 @@ set local lock_timeout = '5s';
 -- Keep the existing eight integer digits and preserve all historical weights.
 -- A three-decimal press output needs a QC disposition at the same precision.
 drop trigger validate_quality_production_link on public.quality_inspections;
+-- The FS-16 die-health trigger also names this column; recreate it unchanged around the type change.
+drop trigger if exists fs_die_health_inspections on public.quality_inspections;
 alter table public.quality_inspections alter column quantity_checked_kg type numeric(11,3);
 create trigger validate_quality_production_link before insert or update of company_id, production_job_id, finishing_job_id,
   profile_id, status, quantity_checked_kg, inspector_name, surface_finish_ok, resolution_id on public.quality_inspections
   for each row execute function public.validate_quality_production_link();
+create trigger fs_die_health_inspections after insert or update of status, quantity_checked_kg, production_job_id or delete on public.quality_inspections
+  for each row execute function private.fs_die_health_from_inspection();
 
 create or replace function private.fs_shared_job_released(p_job public.production_jobs) returns boolean
 language sql stable set search_path = pg_catalog as $$
