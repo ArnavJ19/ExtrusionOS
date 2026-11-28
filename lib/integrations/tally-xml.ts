@@ -63,7 +63,7 @@ export function voucherEntries(voucher: TallyVoucher, book: LedgerBook, issues: 
       ? [{ name: voucher.number, type: "On Account" as const, amount: r2(voucher.amount) }]
       : ((d.allocations ?? []) as { invoice_number: string; amount: number }[]).map(a => ({ name: a.invoice_number, type: "Agst Ref" as const, amount: r2(a.amount) }));
     const account = tds ? "tds_receivable" : cash ? "cash" : "bank";
-    entries.push({ ledger: need(issues, voucher, book.account(account), TALLY_LEDGER_KINDS[account]), amount: -r2(voucher.amount) });
+    entries.push({ ledger: need(issues, voucher, book.account(account), tds ? "TDS receivable" : account), amount: -r2(voucher.amount) });
     entries.push({ ledger: party, amount: r2(voucher.amount), bills });
     if (d.status === "partially_reversed") issues.push({ voucher: `Receipt ${voucher.number}`, message: "Part of this receipt was reversed; enter it in Tally by hand after review." });
   } else if (voucher.kind === "purchase") {

@@ -13,6 +13,12 @@ FS-21, FS-25, FS-28, FS-49, FS-73, and FS-76 from `FABLE_SUGEGSTIONS.md`. The in
 
 The screenshots use synthetic records. Chromium exercised the application components and server actions against a replayed PostgreSQL-compatible database with the application's role checks.
 
+## Local verification
+
+- Replayed 329 SQL files on the combined history.
+- Passed 77 finance and adjacent workflow checks, including Chromium at 1280 px and 375 px, and all eight Tally export unit checks.
+- Passed TypeScript and lint. Lint reported two existing navigation warnings.
+
 ## External configuration
 
 Invoice payment uses the merchant UPI ID and payee name configured in Payments → Bank statement. `FINANCE_PAY_LINK_ORIGIN` and a server-side `FINANCE_PAY_LINK_SECRET` of at least 32 characters enable an HTTPS payment link that reads the current outstanding amount. The UPI QR uses the same invoice reference for receipt matching.
