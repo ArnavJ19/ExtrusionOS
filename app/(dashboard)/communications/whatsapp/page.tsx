@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import { PageHeader } from "@/components/layout/page-header";
@@ -195,7 +197,8 @@ export default function WhatsAppAutomationPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="WhatsApp Communications" description="Manage real templates, paused campaign trigger drafts, and outbound communication logs linked to ERP entities." />
+      <PageHeader title="WhatsApp Communications" description="Manage real templates, paused campaign trigger drafts, and outbound communication logs linked to ERP entities."
+        actions={<Link href="/communications/business" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold">WhatsApp Business (automatic messages)</Link>} />
       <QueryErrorNotice messages={error ? [error] : []} />
 
       <div className="border-b border-slate-200">

@@ -21,6 +21,7 @@ export const protectedPrefixes = [
   "/discrepancies",
   "/documents",
   "/energy",
+  "/events",
   "/expenses",
   "/exports",
   "/foundry",
@@ -58,6 +59,13 @@ type RoleRule = {
 };
 
 const roleRules: RoleRule[] = [
+  // Events and communication (FS-13/48/78/86/127; roles mirror lib/comms/commands.ts and public.fs_comms).
+  { prefix: "/events", roles: ["owner", "admin", "factory_manager"] },
+  { prefix: "/notifications/review", roles: ["owner", "admin"] },
+  { prefix: "/notifications/preferences", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales", "accounts", "viewer"] },
+  { prefix: "/notifications/deliveries", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales", "accounts", "viewer"] },
+  { prefix: "/communications/business", roles: ["owner", "admin", "sales_manager", "sales", "accounts"] },
+  { prefix: "/reports/scheduled", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales", "accounts", "viewer"] },
   // FABLE_SUGGESTIONS Phase 4 screens (roles mirror lib/intelligence/commands; each database gateway re-checks them).
   { prefix: "/insights/otif", roles: ["owner", "admin", "sales_manager", "accounts", "factory_manager", "production_manager", "dispatch_manager"] },
   { prefix: "/insights/order-book", roles: ["owner", "admin", "sales_manager", "accounts", "factory_manager"] },

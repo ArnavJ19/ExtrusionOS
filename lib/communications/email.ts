@@ -3,6 +3,8 @@ export type EmailPayload = {
   subject: string;
   text: string;
   html?: string;
+  /** Base64 file contents (FS-78 scheduled Excel reports); passed to Resend or the webhook as-is. */
+  attachments?: { filename: string; content: string }[];
 };
 
 export type EmailResult =

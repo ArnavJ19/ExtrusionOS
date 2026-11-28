@@ -1,0 +1,24 @@
+import { NextResponse } from "next/server";
+import { isAuthorizedCronRequest } from "@/lib/jobs/cron-auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { deliverAll } from "@/lib/communications/delivery-server";
+
+// FS-127: the delivery worker. The database decides what goes to whom (public.fs_comms_worker 'tick' every two
+// minutes by pg_cron); this route sends what is leased to it by push, email and WhatsApp and records each result.
+// Called by private.fs_comms_poke through pg_net when the operator has set it up, by the daily Vercel cron as a
+// backstop, and never by a browser: it needs "Authorization: Bearer $CRON_SECRET".
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+export async function GET(request: Request) {
+  if (!isAuthorizedCronRequest(request.headers.get("authorization"), process.env.CRON_SECRET)) {
+    return NextResponse.json({ error: "Not authorised" }, { status: 401 });
+  }
+  try {
+    const summary = await deliverAll(createAdminClient());
+    return NextResponse.json({ sent: summary.sent, failed: summary.failed, skipped: summary.skipped, channels: summary.channels, errors: summary.errors.length },
+      { status: summary.errors.length ? 207 : 200 });
+  } catch {
+    return NextResponse.json({ error: "The delivery worker is not configured on this deployment" }, { status: 500 });
+  }
+}

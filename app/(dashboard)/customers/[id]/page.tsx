@@ -16,6 +16,8 @@ import { CustomerHealthPanel } from "@/components/modules/autopilot-batch8/custo
 import { HEALTH_ROLES } from "@/lib/autopilot-batch8/commands";
 import { CustomerCreditPanel } from "@/components/modules/order-to-cash/credit";
 import { PackingSpecPanel } from "@/components/modules/dispatch-autopilot/packing";
+import { CustomerWhatsAppPanel } from "@/components/modules/comms/whatsapp";
+import { WHATSAPP_ROLES } from "@/lib/comms/commands";
 
 function addQuoteWeight(weights: Map<string, number>, item: { quote_id?: string | null; billing_weight_kg?: number | string | null; total_weight_kg?: number | string | null }) {
   if (!item.quote_id) return;
@@ -206,6 +208,8 @@ export default async function CustomerDetailPage({ params, searchParams }: { par
       {!context.dealerId && ["owner", "admin", "accounts", "sales_manager", "sales"].includes(context.role) ? <CustomerCreditPanel customerId={id} /> : null}
       {!context.dealerId && ["owner", "admin", "sales_manager", "dispatch_manager", "factory_manager", "quality", "production_manager"].includes(context.role) ? <PackingSpecPanel customerId={id} /> : null}
       {!context.dealerId && (HEALTH_ROLES as readonly string[]).includes(context.role) ? <CustomerHealthPanel customerId={id} /> : null}
+      {/* FS-48: WhatsApp consent (how the customer agreed) and the conversation. */}
+      {!context.dealerId && (WHATSAPP_ROLES as readonly string[]).includes(context.role) ? <CustomerWhatsAppPanel customerId={id} /> : null}
       {!context.dealerId ? <RelatedWorkPanel kind="customer" id={id} role={context.role} /> : null}
       {!context.dealerId ? <RecordHistory entityType="customer" entityId={id} /> : null}
     </div>

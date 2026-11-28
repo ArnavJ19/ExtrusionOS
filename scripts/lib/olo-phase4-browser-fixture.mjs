@@ -41,7 +41,7 @@ export async function createOloPhase4BrowserFixture() {
     "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++},push:href=>window.navigations.push(href),replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';",
     "@/lib/actions/orchestration": proxy(ORCH),
     "@/lib/actions/dispatches": proxy(DISP),
-    "@/lib/actions/notifications": "export const markNotificationReadAction=async()=>({success:true});",
+    "@/lib/actions/notifications": "export const markNotificationReadAction=async()=>({success:true});export const acknowledgeNotificationAction=async()=>({success:true});",
     "@/components/ui/undo-toast": "export const offerUndo=()=>{};export const recordUndo=()=>{};"
   };
   const entry = `

@@ -35,7 +35,7 @@ export async function createOloPhase5BrowserFixture() {
     "next/link": "import React from 'react';export default function Link({href,children,onClick,prefetch,...props}){return <a href={href} onClick={event=>{event.preventDefault();onClick?.(event);window.navigations.push(href)}} {...props}>{children}</a>}",
     "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++;window.remount?.()},push:href=>window.navigations.push(href),replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';",
     "@/lib/actions/orchestration": proxy(ORCH),
-    "@/lib/actions/notifications": "export const markNotificationReadAction=async()=>({success:true});",
+    "@/lib/actions/notifications": "export const markNotificationReadAction=async()=>({success:true});export const acknowledgeNotificationAction=async()=>({success:true});",
     "@/components/ui/undo-toast": "export const offerUndo=()=>{};export const recordUndo=()=>{};"
   };
   const entry = `
