@@ -5,6 +5,7 @@ import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { redirect } from "next/navigation";
 import { VendorMsmeTerms } from "@/components/modules/autopilot-operations/operations";
+import { VendorPaymentLedger } from "@/components/modules/finance/purchasing";
 
 export default async function VendorDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -14,6 +15,6 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
     <RecordDetailClient moduleKey="vendors" context={context} recordId={id} canEdit={can(context.role, "update", "vendors")} />
     {!context.dealerId ? <RelatedWorkPanel kind="vendor" id={id} role={context.role} /> : null}
     {!context.dealerId ? <RecordHistory entityType="vendor" entityId={id} /> : null}
-    {!context.dealerId && ["owner", "admin", "accounts"].includes(context.role) ? <VendorMsmeTerms vendorId={id} /> : null}
+    {!context.dealerId && ["owner", "admin", "accounts"].includes(context.role) ? <><VendorPaymentLedger vendorId={id} /><VendorMsmeTerms vendorId={id} /></> : null}
   </div>;
 }

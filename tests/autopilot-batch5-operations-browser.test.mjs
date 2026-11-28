@@ -66,7 +66,7 @@ for (const width of [375,1280]) {
   test(`AP-085 close is blocked, then an exception can be requested at ${width}px`, async () => {
     const v = await open(width,"close-checklist",i.owner); await expect(v.page.getByText(/blocking item\(s\)/)).toBeVisible();
     await v.page.getByLabel("Reason or approval note").fill("Tally export is pending a reviewed reconciliation");
-    await v.page.getByRole("button",{name:"Close checked month"}).click(); await expect(v.page.getByRole("alert")).toContainText("blockers");
+    await expect(v.page.getByRole("button",{name:"Close checked month"})).toBeDisabled();
     await v.page.getByRole("button",{name:"Request close exception"}).click(); await expect(v.page.getByRole("status").filter({hasText:"Exception requested"})).toBeVisible();
     await v.done("close-checklist");
   });

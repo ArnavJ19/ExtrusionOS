@@ -10,6 +10,8 @@ import { companyLogo, loadCompanyLogo } from "@/lib/pdf/logo-loader-node";
 import { qrRuns } from "@/lib/pdf/qr-modules";
 import { buildQrPayloadV2 } from "@/lib/qr/payload";
 import { getErrorMessage } from "@/lib/utils/errors";
+import { invoicePaymentLink } from "@/lib/financials/payment-link";
+import { invoiceUpiUri, type InvoicePayee } from "@/lib/financials/upi";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 export type PdfContext = { companyId: string; userId: string; role: string };
@@ -31,10 +33,17 @@ export async function loadInvoicePdf(supabase: Client, ctx: PdfContext, id: stri
   const label = String(invoice.data.invoice_number ?? "Invoice");
   if (!invoice.data.supplier_snapshot || !invoice.data.customer_snapshot) return fail(409, "This legacy invoice predates party snapshots. Use its original issued document; current master details cannot verify the historical invoice.", label);
   // AP-082: an IRN recorded from the IRP prints with its signed QR. Readable only to finance roles; others get the invoice without it.
-  const irnRead = await supabase.from("invoice_irns").select("irn,ack_no,ack_date,signed_qr").eq("company_id", ctx.companyId).eq("invoice_id", id).maybeSingle();
+  const [irnRead, paymentRead, logo] = await Promise.all([
+    supabase.from("invoice_irns").select("irn,ack_no,ack_date,signed_qr").eq("company_id", ctx.companyId).eq("invoice_id", id).maybeSingle(),
+    supabase.rpc("fs_invoice_payment_details", { p_invoice: id }),
+    companyLogo(supabase, ctx.companyId),
+  ]);
   const irn = irnRead.data ? { irn: irnRead.data.irn as string, ack_no: irnRead.data.ack_no as string, ack_date: irnRead.data.ack_date as string, qr: qrRuns(irnRead.data.signed_qr as string, "L") } : null;
   try {
-    const bytes = await buildInvoicePdf({ company: invoice.data.supplier_snapshot, customer: invoice.data.customer_snapshot, invoice: invoice.data, items: items.data ?? [], logo: await companyLogo(supabase, ctx.companyId), irn });
+    const payee = (paymentRead.data as InvoicePayee[] | null)?.[0];
+    const uri = payee ? invoiceUpiUri(payee) : null;
+    const payment = payee && uri ? { uri: invoicePaymentLink(id) ?? uri, upiId: payee.upi_id, qr: qrRuns(uri, "M") } : null;
+    const bytes = await buildInvoicePdf({ company: invoice.data.supplier_snapshot, customer: invoice.data.customer_snapshot, invoice: invoice.data, items: items.data ?? [], logo, irn, payment });
     return { ok: true, bytes, filename: `invoice-${id}.pdf`, label };
   } catch {
     return fail(409, "Complete invoice supply states and line HSN codes before generating the PDF.", label);

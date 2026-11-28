@@ -13,7 +13,7 @@ import { saveDispatchAction } from "@/lib/actions/dispatches";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import type { DuplicateConfirmation, DuplicateMatch } from "@/lib/order-to-cash/duplicates";
 import { EWAY_SCHEMA_VERSION, buildEwayExport, type EwayIssue, type EwaySource } from "@/lib/compliance/eway-bill";
-import { buildTallyExport, type TallyIssue, type TallyMapping, type TallyVoucher } from "@/lib/integrations/tally-xml";
+import { buildTallyExport, TALLY_VOUCHER_KINDS, type TallyIssue, type TallyMapping, type TallyVoucher } from "@/lib/integrations/tally-xml";
 import { DISPATCH_FLOOR_ROLES, EWAY_ROLES } from "@/lib/dispatch-autopilot/commands";
 
 type Result<T> = { success: true; data: T } | { success: false; error: string; duplicates?: DuplicateMatch[] };
@@ -99,7 +99,7 @@ export async function exportEwayAction(dispatchIds: string[]): Promise<Result<Ew
 
 export type TallyExportResult = { xml: string; filename: string; exported: number; issues: TallyIssue[]; byKind: Record<string, number> };
 const tallyInput = z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  kinds: z.array(z.enum(["sales", "receipt", "on_account", "purchase", "credit_note"])).max(5).optional() }).strict();
+  kinds: z.array(z.enum(TALLY_VOUCHER_KINDS)).max(TALLY_VOUCHER_KINDS.length).optional() }).strict();
 
 /** AP-083: builds the Tally import XML for the period's unexported vouchers and marks each exported voucher once. */
 export async function exportTallyAction(input: z.input<typeof tallyInput>): Promise<Result<TallyExportResult>> {
@@ -114,7 +114,8 @@ export async function exportTallyAction(input: z.input<typeof tallyInput>): Prom
     const byKind = built.exported.reduce<Record<string, number>>((acc, v) => { acc[v.kind] = (acc[v.kind] ?? 0) + 1; return acc; }, {});
     if (!built.exported.length) return { success: true, data: { xml: "", filename: "", exported: 0, issues: built.issues, byKind } };
     const sha = createHash("sha256").update(built.xml).digest("hex");
-    const recorded = await supabase.rpc("ap_tally", { p_command: "record_export", p_payload: { ...parsed, file_sha256: sha, vouchers: built.exported.map(v => ({ kind: v.kind, id: v.id })) } });
+    const recorded = await supabase.rpc("ap_tally", { p_command: "record_export", p_payload: { ...parsed, file_sha256: sha,
+      vouchers: built.exported.map(v => ({ kind: v.kind, id: v.id, source_version: v.source_version })) } });
     if (recorded.error) return { success: false, error: dbMessage(recorded.error, "The export could not be recorded; the file was not issued.") };
     try { revalidatePath("/invoices/tally"); } catch { /* outcome stands */ }
     return { success: true, data: { xml: built.xml, filename: `tally-vouchers-${parsed.from}-to-${parsed.to}.xml`, exported: built.exported.length, issues: built.issues, byKind } };

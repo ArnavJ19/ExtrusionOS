@@ -3,14 +3,15 @@
 // balances and has its ledgers, and writes one Tally "Import Data / Vouchers" envelope. In Tally XML a debit is a
 // negative amount with ISDEEMEDPOSITIVE=Yes; a credit is positive with ISDEEMEDPOSITIVE=No.
 
-export type TallyVoucherKind = "sales" | "receipt" | "on_account" | "purchase" | "credit_note";
-export type TallyVoucher = { kind: TallyVoucherKind; id: string; number: string; date: string; amount: number; party_id: string | null; party: string | null; data: Record<string, any> };
+export const TALLY_VOUCHER_KINDS = ["sales", "receipt", "on_account", "purchase", "credit_note", "payment"] as const;
+export type TallyVoucherKind = typeof TALLY_VOUCHER_KINDS[number];
+export type TallyVoucher = { kind: TallyVoucherKind; id: string; number: string; date: string; amount: number; party_id: string | null; party: string | null; data: Record<string, any>; source_version?: string };
 export type TallyMapping = { kind: string; entity_id: string | null; gst_rate: number | null; supply: "local" | "interstate" | null; ledger_name: string };
-export type TallyEntry = { ledger: string; amount: number; bills?: { name: string; type: "Agst Ref" | "On Account"; amount: number }[] };
+export type TallyEntry = { ledger: string; amount: number; bills?: { name: string; type: "New Ref" | "Agst Ref" | "On Account"; amount: number }[] };
 export type TallyIssue = { voucher: string; message: string };
 
-export const TALLY_VOUCHER_LABELS: Record<TallyVoucherKind, string> = { sales: "Sales", receipt: "Receipt", on_account: "Receipt (on account)", purchase: "Purchase", credit_note: "Credit Note" };
-const VCHTYPE: Record<TallyVoucherKind, string> = { sales: "Sales", receipt: "Receipt", on_account: "Receipt", purchase: "Purchase", credit_note: "Credit Note" };
+export const TALLY_VOUCHER_LABELS: Record<TallyVoucherKind, string> = { sales: "Sales", receipt: "Receipt", on_account: "Receipt (on account)", purchase: "Purchase", credit_note: "Credit Note", payment: "Supplier payment" };
+const VCHTYPE: Record<TallyVoucherKind, string> = { sales: "Sales", receipt: "Receipt", on_account: "Receipt", purchase: "Purchase", credit_note: "Credit Note", payment: "Payment" };
 
 const r2 = (value: number) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 export function xmlEscape(value: string) {
@@ -44,7 +45,7 @@ export function voucherEntries(voucher: TallyVoucher, book: LedgerBook, issues: 
   const entries: TallyEntry[] = [];
   if (voucher.kind === "sales") {
     const party = need(issues, voucher, book.party("customer", voucher.party_id, voucher.party), "customer");
-    entries.push({ ledger: party, amount: -r2(voucher.amount), bills: [{ name: voucher.number, type: "Agst Ref", amount: -r2(voucher.amount) }] });
+    entries.push({ ledger: party, amount: -r2(voucher.amount), bills: [{ name: voucher.number, type: "New Ref", amount: -r2(voucher.amount) }] });
     // Item lines by GST rate; an invoice whose lines do not add up to its taxable value (or has none) uses one line.
     let lines = (d.lines ?? []) as { rate: number | null; taxable: number }[];
     if (Math.abs(lines.reduce((sum, line) => sum + Number(line.taxable), 0) - Number(d.subtotal ?? 0)) > 1) lines = [{ rate: lines.length === 1 ? lines[0].rate : null, taxable: Number(d.subtotal ?? 0) }];
@@ -61,12 +62,13 @@ export function voucherEntries(voucher: TallyVoucher, book: LedgerBook, issues: 
     const bills = voucher.kind === "on_account"
       ? [{ name: voucher.number, type: "On Account" as const, amount: r2(voucher.amount) }]
       : ((d.allocations ?? []) as { invoice_number: string; amount: number }[]).map(a => ({ name: a.invoice_number, type: "Agst Ref" as const, amount: r2(a.amount) }));
-    entries.push({ ledger: need(issues, voucher, book.account(tds ? "tds_receivable" : cash ? "cash" : "bank"), tds ? "TDS receivable" : cash ? "cash" : "bank"), amount: -r2(voucher.amount) });
+    const account = tds ? "tds_receivable" : cash ? "cash" : "bank";
+    entries.push({ ledger: need(issues, voucher, book.account(account), TALLY_LEDGER_KINDS[account]), amount: -r2(voucher.amount) });
     entries.push({ ledger: party, amount: r2(voucher.amount), bills });
     if (d.status === "partially_reversed") issues.push({ voucher: `Receipt ${voucher.number}`, message: "Part of this receipt was reversed; enter it in Tally by hand after review." });
   } else if (voucher.kind === "purchase") {
     const party = need(issues, voucher, book.party("vendor", voucher.party_id, voucher.party), "supplier");
-    entries.push({ ledger: party, amount: r2(voucher.amount), bills: [{ name: voucher.number, type: "Agst Ref", amount: r2(voucher.amount) }] });
+    entries.push({ ledger: party, amount: r2(voucher.amount), bills: [{ name: voucher.number, type: "New Ref", amount: r2(voucher.amount) }] });
     entries.push({ ledger: need(issues, voucher, book.trade("purchase", null, local ? "local" : "interstate"), `purchase (${local ? "local" : "interstate"})`), amount: -r2(d.taxable) });
     const tax = r2(d.tax);
     if (tax > 0 && local) {
@@ -76,6 +78,11 @@ export function voucherEntries(voucher: TallyVoucher, book: LedgerBook, issues: 
     } else if (tax > 0) entries.push({ ledger: need(issues, voucher, book.account("input_igst"), "input IGST"), amount: -tax });
     if (Number(d.freight) > 0) entries.push({ ledger: need(issues, voucher, book.account("freight_inward"), "freight inward"), amount: -r2(d.freight) });
     if (Number(d.discount) > 0) entries.push({ ledger: need(issues, voucher, book.account("discount_received"), "discount received"), amount: r2(d.discount) });
+  } else if (voucher.kind === "payment") {
+    const account = d.method === "cash" ? "cash" : "bank";
+    const party = need(issues, voucher, book.party("vendor", voucher.party_id, voucher.party), "supplier");
+    entries.push({ ledger: party, amount: -r2(voucher.amount), bills: [{ name: String(d.invoice_number), type: "Agst Ref", amount: -r2(voucher.amount) }] });
+    entries.push({ ledger: need(issues, voucher, book.account(account), account), amount: r2(voucher.amount) });
   } else if (voucher.kind === "credit_note") {
     const party = need(issues, voucher, book.party("customer", voucher.party_id, voucher.party), "customer");
     entries.push({ ledger: party, amount: r2(voucher.amount), bills: [{ name: String(d.invoice_number ?? voucher.number), type: "Agst Ref", amount: r2(voucher.amount) }] });
@@ -106,8 +113,8 @@ function voucherXml(voucher: TallyVoucher, entries: TallyEntry[]) {
     const bills = (entry.bills ?? []).map(bill => `<BILLALLOCATIONS.LIST><NAME>${xmlEscape(bill.name)}</NAME><BILLTYPE>${bill.type}</BILLTYPE><AMOUNT>${amount(bill.amount)}</AMOUNT></BILLALLOCATIONS.LIST>`).join("");
     return `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${xmlEscape(entry.ledger)}</LEDGERNAME><ISDEEMEDPOSITIVE>${entry.amount < 0 ? "Yes" : "No"}</ISDEEMEDPOSITIVE><AMOUNT>${amount(entry.amount)}</AMOUNT>${bills}</ALLLEDGERENTRIES.LIST>`;
   }).join("");
-  return `<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="exos-${voucher.kind}-${voucher.id}" VCHTYPE="${type}" ACTION="Create" OBJVIEW="Accounting Voucher View">`
-    + `<DATE>${tallyDate(voucher.date)}</DATE><VOUCHERTYPENAME>${type}</VOUCHERTYPENAME><VOUCHERNUMBER>${xmlEscape(voucher.number)}</VOUCHERNUMBER>`
+  return `<TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="exos-${voucher.kind}-${xmlEscape(voucher.id)}" VCHTYPE="${type}" ACTION="Create" OBJVIEW="Accounting Voucher View">`
+    + `<GUID>${xmlEscape(voucher.id)}</GUID><DATE>${tallyDate(voucher.date)}</DATE><VOUCHERTYPENAME>${type}</VOUCHERTYPENAME><VOUCHERNUMBER>${xmlEscape(voucher.number)}</VOUCHERNUMBER>`
     + `<REFERENCE>${xmlEscape(voucher.number)}</REFERENCE><PARTYLEDGERNAME>${xmlEscape(party)}</PARTYLEDGERNAME><PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW>`
     + `<NARRATION>${xmlEscape(`ExtrusionOS ${TALLY_VOUCHER_LABELS[voucher.kind]} ${voucher.number}`)}</NARRATION>${lines}</VOUCHER></TALLYMESSAGE>`;
 }
@@ -134,6 +141,7 @@ export function buildTallyExport(companyName: string, vouchers: TallyVoucher[], 
 
 export const TALLY_LEDGER_KINDS = {
   customer: "Customer (party)", vendor: "Supplier (party)", sales: "Sales", purchase: "Purchase", output_cgst: "Output CGST", output_sgst: "Output SGST", output_igst: "Output IGST",
-  input_cgst: "Input CGST", input_sgst: "Input SGST", input_igst: "Input IGST", round_off: "Round off", bank: "Bank", cash: "Cash", tds_receivable: "TDS receivable", freight_inward: "Freight inward", discount_received: "Discount received"
+  input_cgst: "Input CGST", input_sgst: "Input SGST", input_igst: "Input IGST", round_off: "Round off", bank: "Bank", cash: "Cash",
+  tds_receivable: "TDS receivable", freight_inward: "Freight inward", discount_received: "Discount received"
 } as const;
 export type TallyLedgerKind = keyof typeof TALLY_LEDGER_KINDS;

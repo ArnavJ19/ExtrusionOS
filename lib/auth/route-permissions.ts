@@ -58,6 +58,7 @@ type RoleRule = {
 };
 
 const roleRules: RoleRule[] = [
+  { prefix: "/payments/collections", roles: ["owner", "admin", "accounts"] },
   // FABLE_SUGGESTIONS Phase 4 screens (roles mirror lib/intelligence/commands; each database gateway re-checks them).
   { prefix: "/insights/otif", roles: ["owner", "admin", "sales_manager", "accounts", "factory_manager", "production_manager", "dispatch_manager"] },
   { prefix: "/insights/order-book", roles: ["owner", "admin", "sales_manager", "accounts", "factory_manager"] },

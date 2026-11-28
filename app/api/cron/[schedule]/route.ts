@@ -4,10 +4,10 @@ import { jobScheduleSchema } from "@/lib/jobs/registry";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/communications/email";
 import { deliverOwnerBriefs } from "@/lib/intelligence/brief-delivery";
+import { synchronizeBankFeed } from "@/lib/financials/bank-feed";
 
 // AP-001: Vercel Cron calls GET /api/cron/<hourly|nightly|morning> with "Authorization: Bearer $CRON_SECRET".
-// The service-role key stays on the server; the only thing it may call here is public.ap_jobs_cron, which runs
-// the registered jobs once per window and records each run in system_job_runs.
+// The job runner and configured bank feed only use the service role on this authenticated server route.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
@@ -24,7 +24,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ sche
     const runs = ((result.data as { runs?: Array<{ job_key: string; state: string; run_id?: string }> })?.runs ?? []).map(run => ({ job_key: run.job_key, state: run.state, run_id: run.run_id ?? null }));
     // FS-38: the morning run also hands the queued owner briefs to the email provider (queued by intelligence.morning).
     const briefs = schedule.data === "morning" ? await deliverOwnerBriefs(admin, sendEmail).catch(() => ({ sent: 0, failed: 0, error: "delivery failed" })) : undefined;
-    return NextResponse.json({ schedule: schedule.data, runs, ...(briefs ? { briefs } : {}) }, { status: runs.some(run => run.state === "failed") ? 207 : 200 });
+    const bankFeed = schedule.data === "hourly" ? await synchronizeBankFeed(admin).catch(() => ({ state: "failed" })) : null;
+    return NextResponse.json({ schedule: schedule.data, runs, ...(briefs ? { briefs } : {}), ...(bankFeed ? { bankFeed } : {}) },
+      { status: runs.some(run => run.state === "failed") || bankFeed?.state === "failed" ? 207 : 200 });
   } catch {
     return NextResponse.json({ error: "The job runner is not configured on this deployment" }, { status: 500 });
   }

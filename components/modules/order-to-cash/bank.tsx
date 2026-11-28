@@ -1,5 +1,7 @@
 "use client";
 
+import { FinanceBankControls } from "@/components/modules/finance/bank-controls";
+
 // AP-024: upload the bank statement export; credits are matched to customers and open invoices (exact, likely, unknown).
 // Accepting a match posts the receipt with oldest-first allocation (AP-058); an unknown remitter is assigned once and
 // learned. A line can create at most one live receipt; reversal needs a reason.
@@ -113,6 +115,7 @@ export function BankClient({ today }: { today: string }) {
         </li>)}</ul>}
       {lines.data ? <Pager page={page} total={lines.data.total_count} onPage={setPage} /> : null}
     </Section>
+    <FinanceBankControls revision={reloadKey} />
     <Section title="Imported statements">
       {statements.data?.rows.length ? <ul className="space-y-1 text-sm">{statements.data.rows.map(s => <li key={s.id}>{s.source_name} · {fmtDay(s.period_from)}–{fmtDay(s.period_to)} · {s.new_lines} new, {s.duplicate_lines} repeated · {s.receipted} receipted, {s.waiting} waiting · {fmtWhen(s.imported_at)}</li>)}</ul>
         : <Empty>No statement imported yet.</Empty>}

@@ -1,4 +1,4 @@
-import { rgb } from "pdf-lib";
+import { PDFString, rgb } from "pdf-lib";
 import { gstStateLabel } from "../calculations/gst.ts";
 import { numberToWordsINR } from "../utils/number-to-words.ts";
 import { type PdfFontLoader } from "./unicode-text.ts";
@@ -17,6 +17,7 @@ type InvoiceDocumentData = {
   logo?: Uint8Array | null;
   /** AP-082: IRN, acknowledgement and the IRP's signed QR (already turned into QR modules), when recorded. */
   irn?: { irn: string; ack_no: string; ack_date: string; qr: QrRuns | null } | null;
+  payment?: { uri: string; upiId: string; qr: QrRuns | null } | null;
 };
 
 // Union-territory GST codes, matching private.canonicalize_invoice_supply().
@@ -24,7 +25,7 @@ const UT_STATE_CODES = new Set(["04", "26", "31", "35", "38"]);
 const paise = (value: number) => Math.round(value * 100);
 const lineTax = (item: Record<string, any>) => Math.round(Number(item.line_total ?? 0) * Number(item.gst_percent ?? 0) + 1e-7) / 100;
 
-export async function buildInvoicePdf({ company, customer, invoice, items, loadFont = nodeFontLoader, logo = null, irn = null }: InvoiceDocumentData) {
+export async function buildInvoicePdf({ company, customer, invoice, items, loadFont = nodeFontLoader, logo = null, irn = null, payment = null }: InvoiceDocumentData) {
   if (!invoice.supplier_state_code || !invoice.place_of_supply_state_code || !items.length || items.some((item) => !item.hsn_code)) {
     throw new Error("Complete supply states and HSN codes before generating this invoice.");
   }
@@ -171,6 +172,28 @@ export async function buildInvoicePdf({ company, customer, invoice, items, loadF
       ...(Number(invoice.credited_amount ?? 0) > 0 ? [["Return credit notes", pdfMoney(invoice.credited_amount)] as [string, string]] : []),
       ["Balance due", invoice.balance_due != null ? pdfMoney(invoice.balance_due) : null]
     ].filter(([, value]) => value !== null) as [string, string][], { columns: 2, labelRatio: 0.5 });
+  }
+
+  if (payment) {
+    const qrSize = 104;
+    doc.sectionTitle("UPI payment", qrSize + 12);
+    const top = doc.y;
+    if (payment.qr) {
+      const cell = qrSize / (payment.qr.size + 8);
+      const x = doc.right - qrSize;
+      doc.rect(x, top - qrSize, qrSize, qrSize, { fill: rgb(1, 1, 1) });
+      for (const run of payment.qr.runs) {
+        doc.rect(x + (run.x + 4) * cell, top - (run.y + 5) * cell, run.w * cell, cell, { fill: rgb(0, 0, 0) });
+      }
+    }
+    doc.text(payment.upiId, doc.left, top - 15, { size: 8 });
+    const width = doc.text("Open invoice payment link", doc.left, top - 35, { bold: true, color: rgb(0.07, 0.27, 0.64) });
+    const annotation = doc.pdf.context.obj({
+      Type: "Annot", Subtype: "Link", Rect: [doc.left, top - 39, doc.left + width, top - 24],
+      Border: [0, 0, 0], A: { S: "URI", URI: PDFString.of(payment.uri) },
+    });
+    doc.page.node.addAnnot(doc.pdf.context.register(annotation));
+    doc.y = top - (payment.qr ? qrSize + 8 : 46);
   }
 
   if (invoice.notes) {

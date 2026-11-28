@@ -55,7 +55,7 @@ const AREA_LINKS: Record<"orders" | "payments" | "quotes", Array<{ href: string;
     { href: "/orders/delay-notices", label: "Delay notices", roles: ["owner", "admin", "sales_manager", "sales", "factory_manager", "dispatch_manager"] },
     // Autopilot batch 10: AP-049 shortages an approved equivalent could cover.
     { href: "/orders/equivalents", label: "Equivalents for shortages", roles: ["owner", "admin", "sales_manager", "sales", "quality", "production_manager", "factory_manager", "inventory_manager"] }],
-  payments: [{ href: "/payments/bank", label: "Bank statement", roles: ["owner", "admin", "accounts"] }, { href: "/payments/reminders", label: "Payment reminders", roles: ["owner", "admin", "accounts"] },
+  payments: [{ href: "/payments/collections", label: "Collections", roles: ["owner", "admin", "accounts"] }, { href: "/payments/bank", label: "Bank statement", roles: ["owner", "admin", "accounts"] }, { href: "/payments/reminders", label: "Payment reminders", roles: ["owner", "admin", "accounts"] },
     { href: "/payments/msme", label: "MSME supplier deadlines", roles: ["owner", "admin", "accounts"] },
     { href: "/payments/tds", label: "Customer TDS", roles: ["owner", "admin", "accounts"] },
     { href: "/payments/statements", label: "Monthly statements", roles: ["owner", "admin", "accounts"] },

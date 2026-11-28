@@ -6,6 +6,7 @@ import { useState } from "react";
 import { DateRangeFilter } from "@/components/data/data-table-toolbar";
 import { Download } from "lucide-react";
 import { exportTallyAction, type TallyExportResult } from "@/lib/actions/dispatch-autopilot";
+import { TallyReconciliation, type TrialBalanceUpload } from "@/components/modules/finance/tally-reconciliation";
 import { TALLY_LEDGER_KINDS, TALLY_VOUCHER_LABELS, type TallyLedgerKind, type TallyVoucherKind } from "@/lib/integrations/tally-xml";
 import { fmtDay, fmtWhen, inr } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Pager, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
@@ -20,7 +21,7 @@ function download(name: string, content: string) {
   const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function TallyClient() {
+export function TallyClient({ periodEnd = ist(-1), trialBalanceUpload }: { periodEnd?: string; trialBalanceUpload?: TrialBalanceUpload } = {}) {
   const [key, setKey] = useState(0);
   const [from, setFrom] = useState(ist(-1)); const [to, setTo] = useState(ist(-1)); const [page, setPage] = useState(1); const [bPage, setBPage] = useState(1);
   const [show, setShow] = useState<"pending" | "all">("pending");
@@ -79,6 +80,7 @@ export function TallyClient() {
         <ul className="space-y-1 text-sm">{mappings.data.rows.map(m => <li key={m.id} className="flex flex-wrap items-center justify-between gap-2"><span>{TALLY_LEDGER_KINDS[m.kind]}{m.entity ? ` · ${m.entity}` : ""}{m.gst_rate !== null ? ` · ${m.gst_rate}%` : ""}{m.supply ? ` · ${m.supply}` : ""} → <b>{m.ledger_name}</b></span>
           <button type="button" className="underline" onClick={async () => { if (await apWrite("ap_tally", "remove_mapping", { id: m.id }, setMessage, "Mapping removed.")) setKey(k => k + 1); }}>Remove</button></li>)}</ul>}
     </Section>
+    {trialBalanceUpload ? <TallyReconciliation initialDate={periodEnd} revision={key} upload={trialBalanceUpload} /> : null}
     <Section title="Export history">
       {batches.loading && !batches.data ? <Loading what="exports" /> : batches.error ? <Failure text={batches.error} /> : !batches.data?.rows.length ? <Empty>No export yet.</Empty> :
         <ul className="space-y-1 text-sm">{batches.data.rows.map(b => <li key={b.id}>{fmtWhen(b.generated_at)} by {b.generated_by} · {fmtDay(b.from)}{b.to !== b.from ? ` to ${fmtDay(b.to)}` : ""} · {b.vouchers} voucher(s){b.re_exports ? ` · ${b.re_exports} re-export(s)` : ""}{b.superseded ? ` · ${b.superseded} later re-exported` : ""}</li>)}</ul>}

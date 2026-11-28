@@ -1,5 +1,7 @@
 "use client";
 
+import { BillFinanceReview, PurchaseTrace, ReceiptWeighbridgeFields } from "@/components/modules/finance/purchasing";
+
 import { useState } from "react";
 import Link from "next/link";
 import { businessToday } from "@/lib/utils/business-date";
@@ -224,11 +226,20 @@ export function PurchaseLifecycle({
   async function recordReceipt(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!receiptOrderId || !receiptLineId) return;
+    const form = new FormData(event.currentTarget);
+    const ticket = String(form.get("weigh_ticket") ?? "").trim();
+    const moisture = form.get("moisture_percent");
+    const photo = String(form.get("photo_id") ?? "");
+    const weighbridge = ticket ? {
+      ticket, gross_kg: Number(form.get("gross_kg")), tare_kg: Number(form.get("tare_kg")),
+      ...(moisture != null ? { moisture_percent: Number(moisture), attachment_deduction_kg: Number(form.get("attachment_deduction_kg")) } : {}),
+      ...(photo ? { photo_id: photo } : {}),
+    } : undefined;
     const input: PurchaseLifecycleInput = {
       command: "receipt.record",
       payload: {
         idempotency_key: crypto.randomUUID(), purchase_order_id: receiptOrderId,
-        receipt_date: receiptDate, reference: receiptReference,
+        receipt_date: receiptDate, reference: receiptReference, ...(weighbridge ? { weighbridge } : {}),
         lines: [{
           purchase_order_line_id: receiptLineId,
           received_quantity: money(receivedQuantity), accepted_quantity: money(acceptedQuantity),
@@ -603,6 +614,9 @@ export function PurchaseLifecycle({
         {canReceive && selectedOrder.status === "open" ? <button type="button" onClick={() => openReceipt(selectedOrder.id, line.id, line.unit)} className="mt-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700">Record this receipt</button> : null}
       </article>)}</div>
       <div className="mt-4"><OrderPriceChecks key={selectedOrder.id} orderId={selectedOrder.id} canJustify={canManage} /></div>
+      <div className="mt-4"><PurchaseTrace key={selectedOrder.id} orderId={selectedOrder.id} status={selectedOrder.status} lines={selectedOrder.lines}
+        canPrice={role === "owner" || role === "admin"} canFinance={["owner", "admin", "accounts"].includes(role)}
+        onPrice={() => openOrder(selectedOrder.id, "order-detail", false)} /></div>
       {canManage && selectedOrder.status === "draft" ? <button type="button" onClick={() => issueOrder(selectedOrder.id)} className="mt-4 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white">Issue PO for receiving</button> : null}
       <button type="button" onClick={() => setWorkspace("overview")} className="mt-4 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700">Back to overview</button>
     </section> : null}
@@ -618,6 +632,7 @@ export function PurchaseLifecycle({
         <label className="text-sm font-semibold text-slate-700">Held pending review<input required type="number" min="0" step="0.001" value={heldQuantity} onChange={(event) => setHeldQuantity(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5" /></label>
         <label className="text-sm font-semibold text-slate-700 sm:col-span-2">Stores note<input value={receiptNote} onChange={(event) => setReceiptNote(event.target.value)} maxLength={1000} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5" /></label>
       </div>
+      <ReceiptWeighbridgeFields key={receiptLineId} orderId={receiptOrderId} lineId={receiptLineId} />
       <div className="mt-4 flex gap-3"><button disabled={busy} className="rounded-xl bg-cyan-950 px-4 py-2.5 text-sm font-bold text-white">{busy ? "Recording..." : "Save receipt"}</button><button type="button" onClick={() => { setReceiptOrderId(""); setWorkspace("overview"); }} className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700">Cancel</button></div>
       <p className="mt-3 text-xs text-slate-600">Accepted + rejected + held must exactly equal actual received. Rejected and held quantities are never treated as accepted.</p>
     </form> : null}
@@ -679,6 +694,9 @@ export function PurchaseLifecycle({
       </fieldset>
     </section> : null}
 
+    {workspace === "bill-review" && currentBill && ["owner", "admin", "accounts"].includes(role)
+      ? <BillFinanceReview key={currentBill.id} billId={currentBill.id} status={currentBill.status} /> : null}
+
     {workspace === "overview" ? <section className="space-y-4">
       <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Financial control</p><h2 className="mt-1 text-2xl font-extrabold text-slate-950">Supplier bills</h2><p className="mt-1 text-sm text-slate-600">Drafts show unresolved quantity, rate, tax, freight, or total differences. A posted bill links to the expense approval and payment workflow.</p></div>
       {!dashboard?.bills.length ? <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-sm text-slate-600">No supplier bills have been recorded.</p> : <div className="grid gap-4 lg:grid-cols-2">{dashboard.bills.map((bill) => <article key={bill.id} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -686,7 +704,8 @@ export function PurchaseLifecycle({
         <p className="mt-3 font-mono text-sm text-slate-700">INR {bill.total_amount.toFixed(2)}</p>
         {renderMatch(bill.match_snapshot)}
         <button type="button" onClick={() => openBill(bill.id)} className="mt-3 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700">Open bill</button>
-        {bill.expense_ledger_id ? <p className="mt-3 text-xs text-slate-600">Expense ledger entry {bill.expense_ledger_id} is pending finance approval.</p> : null}
+        {bill.expense_ledger_id && ["owner", "admin", "accounts"].includes(role)
+          ? <a className="mt-3 block text-sm font-bold underline" href={`/expenses/${bill.expense_ledger_id}`}>Review expense, payments and supplier credits</a> : null}
       </article>)}</div>}
     </section> : null}
     </fieldset>

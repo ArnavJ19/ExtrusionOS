@@ -19,6 +19,7 @@ const rateLimitedPaths: { prefix: string; limit: number; windowSeconds: number }
   { prefix: "/api/health", limit: 30, windowSeconds: 60 },
   // AP-060: public order-status links (token guessing is already infeasible; this bounds scraping).
   { prefix: "/status/", limit: 30, windowSeconds: 60 },
+  { prefix: "/pay/", limit: 30, windowSeconds: 60 },
 ];
 
 function getClientIp(request: NextRequest): string {

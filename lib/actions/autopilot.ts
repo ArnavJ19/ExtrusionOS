@@ -26,6 +26,8 @@ import { BATCH8_READS, capacityCommands, customerHealthCommands, dieWindowComman
 import { BATCH9_READS, cashForecastCommands, enquiryCommands, geometryCommands, languageCommands, rateCardCommands, registerCommands, scaleCommands, scrapSaleCommands, weightNoteCommands } from "@/lib/autopilot-batch9/commands";
 import { SCRAP_RECEIPT_READS, scrapReceiptCommands } from "@/lib/foundry/scrap-receiving";
 import { BATCH10_READS, coatingCommands, crewCommands, cutCombineCommands, energyCommands, equivalentCommands, stockRunCommands, systemsOrderCommands, undoCommands } from "@/lib/autopilot-batch10/commands";
+import { FINANCE_READS, financeBankCommands, financeCollectionCommands, financePurchaseCommands, financeTallyCommands } from "@/lib/financials/finance-commands";
+import { invoicePaymentLink } from "@/lib/financials/payment-link";
 
 export type ApResult<T = unknown> = { success: true; data: T } | { success: false; error: string; unavailable?: boolean };
 
@@ -35,6 +37,10 @@ const id = z.object({ id: z.string().uuid() }).strict();
 const batch = z.object({ batch_id: z.string().uuid() }).strict();
 
 const COMMANDS: Record<string, Record<string, z.ZodTypeAny>> = {
+  fs_finance_bank: financeBankCommands,
+  fs_finance_collections: financeCollectionCommands,
+  fs_finance_purchasing: financePurchaseCommands,
+  fs_finance_tally: financeTallyCommands,
   ap_calendar: {
     read: z.object({ from: day.optional(), to: day.optional() }).strict(),
     add_working_days: z.object({ start: day, days: z.number().int().min(0).max(730) }).strict(),
@@ -98,8 +104,11 @@ const COMMANDS: Record<string, Record<string, z.ZodTypeAny>> = {
 };
 const READS = new Set(["read", "add_working_days", "list", "get", "overview", "runs", "layout", "usage", "pending_count", "flags", "record", "attention", "visit",
   "station", "push", "undo", "job", "expected", "cycle_times", "floor", "downtime", "die_changes", "settings", "reconcile", "service", "options", "plans", "compliance",
-  "triggers", "samples", "sample", "queue", ...CASH_READS, ...DISPATCH_READS, ...BATCH5_READS, ...OPERATIONS_READS, ...BATCH6_READS, ...BATCH7_READS, ...BATCH8_READS, ...BATCH9_READS, ...BATCH10_READS, ...SCRAP_RECEIPT_READS]);
+  "triggers", "samples", "sample", "queue", ...CASH_READS, ...DISPATCH_READS, ...BATCH5_READS, ...OPERATIONS_READS, ...BATCH6_READS, ...BATCH7_READS, ...BATCH8_READS, ...BATCH9_READS, ...BATCH10_READS, ...SCRAP_RECEIPT_READS, ...FINANCE_READS]);
 const REVALIDATE: Record<string, string[]> = {
+  fs_finance_bank: ["/payments/bank", "/payments/cash-forecast", "/invoices/periods"],
+  fs_finance_collections: ["/payments/collections", "/payments/cash-forecast"],
+  fs_finance_purchasing: ["/vendors/purchasing", "/payments/cash-forecast", "/invoices/periods"],
   ap_calendar: ["/production/calendar"], ap_series: ["/invoices/numbering"], ap_proposals: ["/dashboard", "/settings/navigation", "/invoices/numbering", "/invoices/periods", "/production", "/production/floor", "/dies", "/maintenance"],
   ap_jobs: ["/automation"], ap_navigation: ["/settings/navigation"], ap_period: ["/invoices/periods"], ap_import: ["/settings/data/import"],
   ap_cutover: ["/settings/data/cutover"], ap_home_work: [],
@@ -153,6 +162,11 @@ export async function autopilotAction(rpc: string, command: string, payload: unk
     const supabase = await createClient();
     const result = await supabase.rpc(rpc, { p_command: command, p_payload: parsed.data });
     if (result.error) return friendly(result.error);
+    if (rpc === "fs_finance_collections" && command === "collection_queue" && Array.isArray(result.data?.rows)) {
+      return { success: true, data: { ...result.data, rows: result.data.rows.map((row: { id: string; upi_id?: string }) => ({
+        ...row, payment_link: row.upi_id ? invoicePaymentLink(row.id) : null,
+      })) } };
+    }
     if (!READS.has(command)) for (const path of REVALIDATE[rpc] ?? []) { try { revalidatePath(path); } catch { /* the database outcome stands */ } }
     return { success: true, data: result.data };
   } catch {

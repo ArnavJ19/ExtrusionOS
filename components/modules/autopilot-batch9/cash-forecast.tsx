@@ -13,9 +13,9 @@ import { Empty, Failure, Loading, Message, Pager, Section, apWrite, buttonClass,
 type Note = { tone: "ok" | "error"; text: string } | null;
 type Item = { kind: string; direction: "in" | "out"; expected_on: string; amount: number; label: string; basis: string; ref_id: string };
 type Week = { week_start: string; week_end: string; cash_in: number; cash_out: number; net: number; receipts: number; promised: number; payables: number; purchase_orders: number; fixed: number; one_off_in: number; one_off_out: number; closing?: number; below_minimum?: boolean; items: Item[] };
-type Forecast = { from: string; weeks: Week[]; opening_balance: number | null; balance_as_of: string | null; minimum_balance: number | null; first_week_below_minimum: string | null; basis: string };
+type Forecast = { from: string; weeks: Week[]; opening_balance: number | null; balance_as_of: string | null; bank_account_label?: string; minimum_balance: number | null; first_week_below_minimum: string | null; basis: string };
 const KIND: Record<string, string> = { receivable: "Invoice", scrap_sale: "Scrap sale", payable: "Bill", purchase_order: "Purchase order", fixed: "Fixed expense", one_off: "One-off" };
-const href = (i: Item) => i.kind === "receivable" ? `/invoices/${i.ref_id}` : i.kind === "scrap_sale" ? `/foundry/scrap-sales/${i.ref_id}` : i.kind === "purchase_order" ? `/vendors/purchasing/${i.ref_id}` : null;
+const href = (i: Item) => i.kind === "receivable" ? `/invoices/${i.ref_id}` : i.kind === "scrap_sale" ? `/foundry/scrap-sales/${i.ref_id}` : i.kind === "purchase_order" ? `/vendors/purchasing?order_id=${i.ref_id}` : i.kind === "payable" ? `/expenses/${i.ref_id}` : null;
 
 export function CashForecastClient() {
   const [key, setKey] = useState(0); const [open, setOpen] = useState<string | null>(null); const [message, setMessage] = useState<Note>(null);
@@ -26,7 +26,8 @@ export function CashForecastClient() {
     <Section title="Next thirteen weeks" description={f?.basis ?? "Expected receipts and payments by week."}>
       {data.loading && !f ? <Loading what="the forecast" /> : data.error ? <Failure text={data.error} /> : f ? <>
         <div className="flex flex-wrap items-end gap-2 rounded-xl bg-neutral-50 p-3 text-sm">
-          <p className="min-w-0 flex-1">{f.opening_balance !== null ? <>Bank and cash balance <b>{inr(f.opening_balance)}</b> as of {fmtDay(f.balance_as_of)}.</> : "Enter today's bank and cash balance to see the running balance."}</p>
+          <p className="min-w-0 flex-1">{f.opening_balance !== null ? <>Opening balance <b>{inr(f.opening_balance)}</b> as of {fmtDay(f.balance_as_of)}.
+            {f.bank_account_label ? <> From <Link href="/payments/bank#bank-settings" className="font-bold underline">{f.bank_account_label}</Link>.</> : null}</> : "Enter today's bank and cash balance to see the running balance."}</p>
           <label className="text-xs font-bold">Balance ₹<input className={inputClass} inputMode="decimal" value={balance} onChange={e => setBalance(e.target.value)} /></label>
           <button type="button" className={secondaryClass} disabled={!balance.trim()} onClick={async () => { if (await apWrite("ap_cash_forecast", "save_opening", { opening_balance: Number(balance) }, setMessage, "Balance saved.")) { setBalance(""); setKey(k => k + 1); } }}>Save balance</button>
         </div>

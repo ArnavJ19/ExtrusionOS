@@ -112,7 +112,9 @@ export function CloseChecklist({ initialMonth, canNominate = false }: { initialM
       <label className="block text-sm font-semibold">Reason or approval note<textarea className={`${inputClass} mt-1 min-h-20 py-2`} value={reason} maxLength={500} onChange={e => setReason(e.target.value)} /></label>
       <div className="flex flex-wrap gap-2">
         {read.data.blocking_count > 0 ? <Action disabled={reason.trim().length < 10} run={async () => { await write("ap_accounts", "request_close_exception", { month, fingerprint: read.data!.fingerprint, reason }, setNote, "Exception requested. Another approver must review the listed items."); await read.reload(); }}>Request close exception</Action> : null}
-        {read.data.can_close ? <Action disabled={reason.trim().length < 10} run={async () => { await write("ap_period", "close_month", { month, reason }, setNote, `${month} closed.`); await read.reload(); }}>Close checked month</Action> : null}
+        {read.data.can_close ? <Action disabled={reason.trim().length < 10 || (read.data.blocking_count > 0
+          && !read.data.exceptions.some(e => e.status === "approved" && e.fingerprint === read.data?.fingerprint))}
+          run={async () => { await write("ap_period", "close_month", { month, reason }, setNote, `${month} closed.`); await read.reload(); }}>Close checked month</Action> : null}
       </div>
       {read.data.exceptions.map(e => <article key={e.id} className="rounded-xl border p-3 text-sm"><Pill value={e.status} /><p className="mt-2">{e.requester}: {e.reason}</p>{e.fingerprint !== read.data!.fingerprint ? <p className="text-amber-800">Items have changed since this request.</p> : null}
         {e.status === "requested" && e.can_decide ? <div className="mt-2 flex flex-wrap gap-2">{(["approve", "reject"] as const).map(decision => <Action key={decision} disabled={reason.trim().length < 10} secondary={decision === "reject"} run={async () => { await write("ap_accounts", "decide_close_exception", { id: e.id, decision, reason }, setNote, "Decision recorded."); await read.reload(); }}>{decision === "approve" ? "Approve exception" : "Refuse exception"}</Action>)}</div> : null}

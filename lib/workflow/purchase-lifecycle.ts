@@ -122,6 +122,11 @@ const commandSchemas = [
   }).strict() }).strict(),
   z.object({ command: z.literal("order.issue"), payload: z.object({ purchase_order_id: uuid }).strict() }).strict(),
   z.object({ command: z.literal("receipt.record"), payload: z.object({
+    weighbridge: z.object({
+      ticket: z.string().trim().min(2).max(80), gross_kg: quantity, tare_kg: quantityPrecision,
+      moisture_percent: z.number().min(0).max(100).optional(),
+      attachment_deduction_kg: quantityPrecision.optional(), photo_id: uuid.optional()
+    }).strict().optional(),
     idempotency_key: uuid, purchase_order_id: uuid, receipt_date: receiptDate,
     reference: z.string().trim().max(120).nullable().optional(), lines: z.array(receiptLineInputSchema).min(1).max(100)
   }).strict().superRefine((receipt, ctx) => {
