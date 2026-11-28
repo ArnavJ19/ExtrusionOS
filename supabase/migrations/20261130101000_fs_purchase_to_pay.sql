@@ -290,11 +290,13 @@ begin
         where pr.company_id = c.company_id and pr.purchase_order_id = o.id order by pr.receipt_date desc, pr.id limit 10
       ) x), '[]'::jsonb),
       'bills', coalesce((select jsonb_agg(to_jsonb(x) order by x.invoice_date desc, x.id) from (
-        select sb.id, sb.invoice_number, sb.invoice_date, sb.status, sb.expense_ledger_id, sb.total_amount,
+        select sb.id, sb.invoice_number, sb.invoice_date, sb.status, e.id expense_ledger_id, sb.total_amount,
           e.amount_paid, e.credited_amount, e.balance_amount, e.approval_status, tr.tds_review, tr.tcs_review, tr.note
         from public.supplier_purchase_bills sb
         left join public.expense_ledger e on e.company_id = c.company_id and e.id = sb.expense_ledger_id
+          and e.deleted_at is null and c.role in ('owner', 'admin', 'accounts')
         left join public.finance_supplier_tax_reviews tr on tr.company_id = c.company_id and tr.bill_id = sb.id
+          and c.role in ('owner', 'admin', 'accounts')
         where sb.company_id = c.company_id and sb.purchase_order_id = o.id order by sb.invoice_date desc, sb.id limit 10
       ) x), '[]'::jsonb));
   elsif p_command = 'scrap_terms' then

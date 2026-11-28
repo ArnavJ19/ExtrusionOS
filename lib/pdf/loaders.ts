@@ -40,7 +40,7 @@ export async function loadInvoicePdf(supabase: Client, ctx: PdfContext, id: stri
   ]);
   const irn = irnRead.data ? { irn: irnRead.data.irn as string, ack_no: irnRead.data.ack_no as string, ack_date: irnRead.data.ack_date as string, qr: qrRuns(irnRead.data.signed_qr as string, "L") } : null;
   try {
-    const payee = (paymentRead.data as InvoicePayee[] | null)?.[0];
+    const payee = paymentRead.error ? null : (paymentRead.data as InvoicePayee[] | null)?.[0];
     const uri = payee ? invoiceUpiUri(payee) : null;
     const payment = payee && uri ? { uri: invoicePaymentLink(id) ?? uri, upiId: payee.upi_id, qr: qrRuns(uri, "M") } : null;
     const bytes = await buildInvoicePdf({ company: invoice.data.supplier_snapshot, customer: invoice.data.customer_snapshot, invoice: invoice.data, items: items.data ?? [], logo, irn, payment });

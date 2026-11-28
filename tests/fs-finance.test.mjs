@@ -123,6 +123,11 @@ test("requisition, weighbridge and monetary approval preserve an exact supplier 
     assert.equal(trace.receipts[0].ticket, "WB-00128");
     assert.equal(trace.bills[0].tds_review, true);
     assert.equal(Number(trace.bills[0].amount_paid), 15000);
+    const storesTrace = await f.finance("fs_finance_purchasing", "purchase_trace", { order_id: po.order }, i.inventory);
+    assert.equal(storesTrace.receipts[0].ticket, "WB-00128");
+    for (const field of ["expense_ledger_id", "amount_paid", "credited_amount", "balance_amount", "note", "tds_review", "tcs_review"]) {
+      assert.equal(storesTrace.bills[0][field], null, field);
+    }
     const vendorLedger = await f.finance("fs_finance_purchasing", "vendor_ledger", { vendor_id: i.vendor });
     assert.equal(vendorLedger.rows[0].id, posted.expense_ledger_id);
     assert.equal(Number(vendorLedger.rows[0].amount_paid), 15000);

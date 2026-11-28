@@ -7,7 +7,7 @@ FS-21, FS-25, FS-28, FS-49, FS-73, and FS-76 from `FABLE_SUGEGSTIONS.md`. The in
 | 21 | Collections exposes invoice ageing, salesperson, expected payment dates, broken promises, disputes, agreed interest estimates, and confirmed MSME deadlines. It links to credit approvals, receipts, and statements. The credit gate blocks an unpriced shipment when an active credit limit applies. [Desktop](collections-1280.png) · [Phone](collections-375.png) |
 | 25 | Tally export includes posted supplier payments, stable voucher identity, the file SHA-256, and the existing TDS journal treatment. Customer trial balance rows show differences against ExtrusionOS and report changes to the exported voucher set. [Desktop](tally-1280.png) · [Phone](tally-375.png) |
 | 28 | A current supplier recommendation creates a draft PO. PO rates can capture a metal reference and scrap grade discount. A scrap receipt records weighbridge measurements, deductions, and a supplier inspection photo. Accepted quantities feed the three-way match. A separate approver can accept the exact monetary variance. Accounts can trace expense payments, supplier credits, tax review, and existing MSME deadlines. [Desktop](procurement-1280.png) · [Phone](procurement-375.png) |
-| 49 | An invoice carries a UPI QR and payment link when a merchant is configured. The importer recognises the invoice reference, proposes the receipt for review, and lets accounts reconcile bank debits with posted payments. An authenticated HTTPS feed can use the same importer. [Desktop](bank-matching-1280.png) · [Phone](bank-matching-375.png) |
+| 49 | An invoice carries a UPI QR and payment link when a merchant is configured. The importer recognises the invoice reference, proposes the receipt for review, and lets accounts reconcile bank debits with posted payments. An authenticated HTTPS feed can use the same importer. [Desktop](bank-matching-1280.png) · [Phone](bank-matching-375.png) · [Invoice PDF](invoice-upi.png) |
 | 73 | The 13-week view uses promises, disputed amounts, matched bills, supplier delivery commitments, and the recorded closing balance. It retains manual opening balances and forecast-versus-actual comparisons. [Desktop](cash-forecast-1280.png) · [Phone](cash-forecast-375.png) |
 | 76 | Month close includes IRNs, late jobs, outgoing bank payments, Tally trial balance, and changed vouchers alongside the existing operational checks. An independently approved exception is tied to the exact open records. [Desktop](month-close-1280.png) · [Phone](month-close-375.png) |
 
@@ -15,8 +15,9 @@ The screenshots use synthetic records. Chromium exercised the application compon
 
 ## Local verification
 
-- Replayed 329 SQL files on the combined history.
+- Replayed 329 SQL files on the combined history in PGlite and native PostgreSQL 17.12. The native run also checked row-level security and RPC grants.
 - Passed 77 finance and adjacent workflow checks, including Chromium at 1280 px and 375 px, and all eight Tally export unit checks.
+- Reran finance scenarios with separate stores and accounts roles and verified that an issued invoice PDF contains the payment link.
 - Passed TypeScript and lint. Lint reported two existing navigation warnings.
 
 ## External configuration

@@ -176,7 +176,9 @@ export async function buildInvoicePdf({ company, customer, invoice, items, loadF
 
   if (payment) {
     const qrSize = 104;
-    doc.sectionTitle("UPI payment", qrSize + 12);
+    const blockHeight = payment.qr ? qrSize + 8 : 46;
+    doc.sectionTitle("UPI payment", blockHeight);
+    doc.ensure(blockHeight);
     const top = doc.y;
     if (payment.qr) {
       const cell = qrSize / (payment.qr.size + 8);
@@ -193,7 +195,7 @@ export async function buildInvoicePdf({ company, customer, invoice, items, loadF
       Border: [0, 0, 0], A: { S: "URI", URI: PDFString.of(payment.uri) },
     });
     doc.page.node.addAnnot(doc.pdf.context.register(annotation));
-    doc.y = top - (payment.qr ? qrSize + 8 : 46);
+    doc.y = top - blockHeight;
   }
 
   if (invoice.notes) {
