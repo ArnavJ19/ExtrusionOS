@@ -13,7 +13,7 @@ import {
 // Hindi catalogue for the orchestration screens. The database rules are covered by order-lifecycle-orchestration-batch3-sql.
 const id = "0e300000-0000-4000-8000-000000000001";
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-const migration = read("supabase/migrations/20261122100000_order_lifecycle_orchestration_batch3.sql");
+const migration = read("supabase/migrations/20261122100000_order_lifecycle_orchestration_batch3.sql").replaceAll("\r\n", "\n");
 // lib/realtime/live.ts imports the browser client, so its table list is read from the source.
 const LIVE_TABLES = read("lib/realtime/live.ts").match(/LIVE_TABLES = \[([\s\S]*?)\] as const/)[1].match(/"([a-z_]+)"/g).map(x => x.slice(1, -1));
 

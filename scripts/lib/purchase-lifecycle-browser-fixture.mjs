@@ -57,6 +57,18 @@ const actionStub = `
   }
 `;
 
+const financeReadStub = `
+  export async function autopilotAction(rpc, command) {
+    if (rpc === "fs_finance_purchasing" && command === "purchase_trace") {
+      return { success: true, data: { commitment: null, photos: [], scrap_terms: [], receipts: [], bills: [] } };
+    }
+    if (rpc === "fs_finance_purchasing" && command === "match_review") {
+      return { success: true, data: { exceptions: [] } };
+    }
+    throw new Error("Unexpected finance action: " + rpc + "/" + command);
+  }
+`;
+
 export async function buildPurchaseLifecycleBrowserBundle() {
   const bundle = await build({
     stdin: { resolveDir: process.cwd(), sourcefile: "purchase-lifecycle-browser.tsx", loader: "tsx", contents: `
@@ -78,7 +90,12 @@ export async function buildPurchaseLifecycleBrowserBundle() {
       api.onResolve({ filter: /^next\/link$/ }, () => ({ path: "next/link", namespace: "fixture-link" }));
       api.onLoad({ filter: /.*/, namespace: "fixture-link" }, () => ({ contents: "import React from 'react';export default function Link({children,...props}){return React.createElement('a',props,children)}", loader: "js", resolveDir: process.cwd() }));
       api.onResolve({ filter: /^@\/lib\/actions\/purchase-lifecycle$/ }, () => ({ path: "purchase-lifecycle-actions", namespace: "fixture" }));
-      api.onLoad({ filter: /.*/, namespace: "fixture" }, () => ({ contents: actionStub, loader: "js", resolveDir: process.cwd() }));
+      api.onResolve({ filter: /^@\/lib\/actions\/autopilot$/ }, () => ({ path: "finance-actions", namespace: "fixture" }));
+      api.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => ({
+        contents: path === "finance-actions" ? financeReadStub : actionStub,
+        loader: "js",
+        resolveDir: process.cwd()
+      }));
     } }]
   });
   return bundle.outputFiles[0].text;

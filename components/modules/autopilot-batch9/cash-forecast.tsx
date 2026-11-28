@@ -1,10 +1,7 @@
 "use client";
 
-// AP-076 / FS-73: thirteen weeks of expected cash in and out, from open invoices (an open collection promise dates the
-// promised part; the rest is due date plus each customer's usual delay), approved unpaid bills, unbilled purchase orders,
-// fixed expenses (salaries, power, loan instalments) and one-offs accounts adds (tax dates). A running balance appears only
-// after accounts enters today's bank and cash balance; weeks closing below the minimum balance are flagged. Each week's
-// first forecast is kept and compared with what happened.
+// AP-076 / FS-73: forecast collections, supplier commitments and expenses by week.
+// A verified statement balance or an amount entered by accounts starts the running balance.
 import { useState } from "react";
 import Link from "next/link";
 import { fmtDay, inr } from "@/lib/order-to-cash/commands";

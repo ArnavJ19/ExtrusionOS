@@ -250,9 +250,12 @@ test("migration audit: every new table has company scoping, RLS and no client gr
   assert.match(sql, /v_actor uuid:=auth\.uid\(\);v_company uuid:=private\.get_current_user_company_id\(\)/);
   assert.equal(/p_payload->>'company_id'|p_mutation->>'company_id'/.test(sql), false);
   const migrations = readdirSync(new URL("../supabase/migrations/", import.meta.url)).filter(name => name.endsWith(".sql")).sort();
-  // Later batches may follow; the batch 9 migration must be present and none may be inserted before it out of order.
-  assert.ok(migrations.includes("20261103700000_november_commercial.sql"), "the batch 9 migration is present");
-  assert.ok(migrations.filter(name => name > "20261103700000_november_commercial.sql").every(name => name.startsWith("202611038") || name.startsWith("20261109") || name.startsWith("20261110") || name.startsWith("20261111") || name.startsWith("20261112") || name.startsWith("20261113") || name.startsWith("20261114") || name.startsWith("20261115") || name.startsWith("20261116") || name.startsWith("20261117") || name.startsWith("20261118") || name.startsWith("20261119") || name.startsWith("20261120") || name.startsWith("20261122")), "only later batches follow batch 9");
+  const batch = migrations.indexOf("20261103700000_november_commercial.sql");
+  assert.ok(batch >= 0, "the batch 9 migration is present");
+  for (const [offset, name] of migrations.slice(batch + 1).entries()) {
+    assert.match(name, /^\d{14}_.+\.sql$/, "later migrations have a versioned filename");
+    assert.ok(name.slice(0, 14) > migrations[batch + offset].slice(0, 14), `${name} has a unique, later migration version`);
+  }
 });
 
 test("source audit: the hub is server-guarded, client files never touch privileged keys, and the actions parse every response", () => {

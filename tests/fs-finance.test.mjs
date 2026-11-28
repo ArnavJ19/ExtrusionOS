@@ -83,6 +83,7 @@ test("collection promise and referenced bank credit flow into the 13-week foreca
     await f.finance("ap_cash_forecast", "save_minimum", { minimum_balance: 160000 });
     const forecast = await f.finance("ap_cash_forecast", "forecast", { weeks: 13 });
     assert.equal(forecast.weeks.length, 13);
+    assert.match(forecast.basis, /disputed amounts excluded.*matched bills awaiting payment approval/);
     assert.equal(forecast.bank_account_label, "Operating account");
     assert.equal(Number(forecast.opening_balance), 120000);
     assert.equal(forecast.balance_as_of, istDay(-1));

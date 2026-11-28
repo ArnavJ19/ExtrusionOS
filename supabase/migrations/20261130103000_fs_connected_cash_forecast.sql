@@ -95,6 +95,7 @@ declare
   v_first date;
   v_minimum numeric := (f ->> 'minimum_balance')::numeric;
 begin
+  f := f || jsonb_build_object('basis', 'Receipts use payment promises and each customer''s usual delay, with disputed amounts excluded. Payables include approved unpaid expenses and matched bills awaiting payment approval. The forecast also includes unbilled purchase orders after delivery and credit, plus entered fixed expenses and one-offs.');
   select * into b from private.fs_forecast_bank_balance(p_company);
   if not found then return f; end if;
   with weeks as (

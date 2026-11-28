@@ -16,9 +16,9 @@ The screenshots use synthetic records. Chromium exercised the application compon
 ## Local verification
 
 - Replayed 329 SQL files on the combined history in PGlite and native PostgreSQL 17.12. The native run also checked row-level security and RPC grants.
-- Passed 77 finance and adjacent workflow checks, including Chromium at 1280 px and 375 px, and all eight Tally export unit checks.
-- Reran finance scenarios with separate stores and accounts roles and verified that an issued invoice PDF contains the payment link.
-- Passed TypeScript and lint. Lint reported two existing navigation warnings.
+- Passed 77 finance workflow checks and 54 adjacent regression checks. Chromium exercised the finance screens at 1280 px and 375 px. Additional checks covered stores and accounts access and verified the payment link in an issued invoice PDF.
+- The repository-wide `npm test` run passed 3,829 of 3,842 checks. The final focused run passed all 13 previously failing checks plus the five finance scenarios. The fixes cover Tally validation wording, versioned migration and Windows SQL assertions, and browser fixture boundaries. Two mobile timeouts passed on retry.
+- Passed TypeScript, lint and the production Webpack build. Lint reported two existing navigation warnings.
 
 ## External configuration
 
