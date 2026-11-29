@@ -482,6 +482,32 @@ test("WhatsApp approval buttons: the approver's own number approves through the 
   assert.equal(r.handled, "approval_unknown");
 });
 
+test("PR #18 review: an approval button finds its request beyond the first inbox page", async () => {
+  await prefs(i.owner, { whatsapp_opt_in: true, whatsapp_phone: "919811111111" });
+  for (let n = 0; n < 11; n++) await f.reviewQuote({ total: 90000 });
+  await f.seed("update quotes set updated_at = now() - interval '1 day' where company_id=$1 and status='internal_review'", [i.company]);
+  const q = await f.reviewQuote({ total: 90000 });
+  const token = "a".repeat(32);
+  await f.seed("insert into whatsapp_action_tokens(token_hash,company_id,user_id,phone,source_type,source_id,expires_at) values($1,$2,$3,'919811111111','quote',$4,now()+interval '1 day')", [sha(token), i.company, i.owner, q]);
+  const r = await worker("wa_inbound", { provider_message_id: "wamid.PG1", from: "919811111111", kind: "button", body: "Approve", button_payload: `apv:${token}:approve` });
+  assert.equal(r.handled, "approval_approved", "the twelfth pending quote is on page 2");
+  assert.notEqual((await one("select status from quotes where id=$1", [q])).status, "internal_review");
+});
+
+test("PR #18 review: a customer who replies STOP gets no queued message, retries included", async () => {
+  await comms("consent_set", { customer_id: i.customer2, opted_in: true, note: "Agreed on call" }, i.sales);
+  await f.order({ kg: 570, number: "SO-WA-STOP" });
+  await tick();
+  const msg = await one("select id, status from outbound_messages where message_type='order_confirmation'");
+  assert.equal(msg.status, "queued");
+  const stop = await worker("wa_inbound", { provider_message_id: "wamid.STOP1", from: "919820000002", kind: "text", body: "STOP" });
+  assert.equal(stop.handled, "opted_out");
+  const claim = await worker("claim", { channels: ["whatsapp"] });
+  assert.equal(claim.whatsapp.filter(m => m.id === msg.id).length, 0, "not handed to the provider");
+  const after = await one("select status, failed_reason from outbound_messages where id=$1", [msg.id]);
+  assert.deepEqual(after, { status: "failed", failed_reason: "Not sent: customer has withdrawn WhatsApp consent" });
+});
+
 // ------------------------------------------------------------------------------------------------ FS-127 worker
 test("worker: claim leases only configured channels; results are recorded with retry and permanent failure; leases expire", async () => {
   await pushDevice(i.factory);

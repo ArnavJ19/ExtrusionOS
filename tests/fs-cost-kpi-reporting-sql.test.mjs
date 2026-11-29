@@ -169,6 +169,31 @@ test("FS-123 an energy reading's production kg comes from completed jobs and its
   assert.equal(a.energy_cost, null); assert.ok(a.missing.includes("no energy share for 1 press day(s): reading or press time missing"));
 });
 
+test("PR #18 review: an energy share without a rate, or one unpriced finishing job, keeps the job's cost incomplete", async () => {
+  const s = await seedCosting(f);
+  // Without the day's reading a closed shift meter gives the kWh; with no electricity rate its cost is unknown, not zero.
+  await f.seed("delete from energy_readings where id=$1", [s.reading]);
+  await f.seed(`insert into press_meter_readings(company_id,machine_id,shift_day,shift_name,opening_kwh,closing_kwh,window_start,window_end,opened_by,closed_by,closed_at)
+    values($1,$2,$3::date,'A',1000,1400,($3::date + time '06:00') at time zone 'Asia/Kolkata',($3::date + time '14:00') at time zone 'Asia/Kolkata',$4,$4,now())`, [i.company, s.press, s.day, i.owner]);
+  let a = await cost("job", { job_id: s.jobA });
+  assert.equal(a.energy_cost, null); assert.equal(a.complete, false); assert.ok(Number(a.energy_kwh) > 0, "the kWh are known");
+  assert.ok(a.missing.includes("no electricity rate for 1 energy share(s)"), a.missing.join("; "));
+  await f.seed("insert into job_cost_rates(company_id,kind,machine_id,rate,effective_from,created_by) values($1,'electricity_kwh',null,8,current_date-7,$2)", [i.company, i.owner]);
+  a = await cost("job", { job_id: s.jobA });
+  assert.equal(num(a.energy_cost), Math.round(Number(a.energy_kwh) * 8 * 100) / 100, "priced once the electricity rate is set");
+  // Two finishing jobs, only one with a vendor bill: no partial finishing cost.
+  const billed = f.next();
+  await f.seed("update production_jobs set finishing_type='anodizing' where id=$1", [s.jobA]);
+  await f.seed("insert into finishing_jobs(id,company_id,order_id,production_job_id,finishing_type,sent_date,input_weight_kg,status) values($1,$2,$3,$4,'anodizing',current_date-1,450,'sent_to_vendor'),($5,$2,$3,$4,'anodizing',current_date-1,450,'sent_to_vendor')",
+    [billed, i.company, s.orderA, s.jobA, f.next()]);
+  await f.seed(`insert into expense_ledger(company_id,expense_number,expense_category,description,total_amount,tax_amount,approval_status,source_record_id,created_by,invoice_date,currency)
+    values($1,'EXP-FS12-FIN','job_work','Anodizing half of JOB-FS12-A',11800,1800,'approved',$2,$3,current_date,'INR')`, [i.company, billed, i.accounts2]);
+  a = await cost("job", { job_id: s.jobA });
+  assert.notEqual(a.energy_cost, null);
+  assert.equal(a.finishing_cost, null); assert.equal(a.finishing_basis, null); assert.equal(a.complete, false);
+  assert.ok(a.missing.includes("1 finishing job(s) without vendor bill or finishing rate"), a.missing.join("; "));
+});
+
 // ---------------------------------------------------------------------------------------------------------------- FS-77 / FS-132
 test("FS-77 conversion cost per tonne is measured once every job has press, energy and die cost", async () => {
   const s = await seedCosting(f);
