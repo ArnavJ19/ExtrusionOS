@@ -157,16 +157,24 @@ for (const width of [1280,390]) {
     await load.page.getByLabel("Oven code").fill(q.kiln);
     await load.page.getByRole("button",{name:"Scan into oven"}).click();
     await expect(load.page.getByText("Die loaded. Dwell timing started.")).toBeVisible();
-    await setup(f => f.seed("update die_preparations set preheat_started_at=now()-interval '45 minutes' where id=$1",[q.preparation]));
+    await setup(f => f.seed("update die_preparations set preheat_started_at=clock_timestamp()-interval '45 minutes 10 seconds' where id=$1",[q.preparation]));
     await load.page.getByRole("button",{name:"Refresh loading list"}).click();
-    await expect(load.page.getByText(/45 min in oven.*Maximum dwell exceeded/)).toBeVisible();
+    const warning = load.page.getByText(/\d+ min in oven.*Maximum dwell exceeded/);
+    await expect(warning).toBeVisible();
+    assert.ok(Number((await warning.innerText()).match(/(\d+) min in oven/)?.[1]) >= 45);
     await load.capture("oven-loading");
     await load.page.getByLabel("Scanned die code").fill(q.die);
     await load.page.getByLabel("Measured die temperature (°C)").fill("443");
     await load.page.getByRole("button",{name:"Scan out of oven"}).click();
-    await expect(load.page.getByText(/Die unloaded after 45 min/)).toBeVisible();
+    const unload = load.page.getByText(/Die unloaded after \d+(?:\.\d+)? min\. Maximum oven dwell exceeded\./);
+    await expect(unload).toBeVisible();
+    const elapsed = Number((await unload.innerText()).match(/after (\d+(?:\.\d+)?) min/)?.[1]);
+    assert.ok(elapsed >= 45);
     const history = await open("oven",width,ids.production,"Die oven",params);
-    await expect(history.page.getByText(/45 min \/ 35 min limit/)).toBeVisible();
+    const entry = history.page.getByText(/\d+(?:\.\d+)? min \/ 35 min limit/);
+    await expect(entry).toContainText(/443 °C.*Maximum dwell exceeded/);
+    const saved = Number((await entry.innerText()).match(/^(\d+(?:\.\d+)?) min/)?.[1]);
+    assert.ok(Math.abs(saved - elapsed) < 0.11, `Recorded ${saved} minutes after reporting ${elapsed} minutes`);
     await history.capture("die-oven-history");
   });
 

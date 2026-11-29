@@ -51,7 +51,8 @@ test("FS-26 promise stays blank for unverified resources and spans configured sh
   const press = await f.press({ name: "Press North" });
   await f.shifts(press, 500);
   await setBilletSize(f);
-  const payload = { profile_id: ids.profile2, quantity_kg: 900, finishing_type: "mill_finish" };
+  const payload = { profile_id: ids.profile2, quantity_kg: 1200, finishing_type: "mill_finish" };
+  const { tomorrow } = (await f.db.query("select (private.ist_today()+1)::text tomorrow")).rows[0];
   const estimate = () => f.ap("fs_promise", "estimate", payload, ids.sales);
   assert.ok((await estimate()).constraints.some(x => x.kind === "recipe" && x.blocking));
   await approveRecipe(f, press);
@@ -60,7 +61,7 @@ test("FS-26 promise stays blank for unverified resources and spans configured sh
   await f.billetStock({ kg: 2500 });
   const answer = await estimate();
   assert.equal(answer.machine_id, press);
-  assert.ok(answer.production_by >= istDay(1), JSON.stringify(answer));
+  assert.ok(answer.production_by >= tomorrow, JSON.stringify(answer));
   assert.ok(answer.earliest_dispatch > answer.production_by);
   await f.seed(`insert into die_availability_windows(company_id,die_id,reason,starts_on,status,set_by)
     values($1,$2,'nitriding',private.ist_today(),'open',$3)`, [ids.company, ids.die, ids.productionManager]);
@@ -176,14 +177,18 @@ test("FS-27 buying creates one requisition from an approved shortfall and closes
 });
 
 test("FS-68 a truck leaving early never counts as delivery, and the final confirmed split determines OTIF", async () => {
+  const dates = (await f.db.query(`select (current_date-5)::text first_promise,
+    (private.ist_today()-10)::text range_start, private.ist_today()::text range_end,
+    (private.ist_today()-3)::text delivered_on`)).rows[0];
   const j = await f.order({ kg: 450 });
   await f.promise(j.order, -5);
   await f.dispatchLine({ order: j.order, line: j.line, kg: 250, daysAgo: 8, deliveredDaysAgo: 6 });
   const pending = await f.dispatchLine({ order: j.order, line: j.line, kg: 200, daysAgo: 7 });
-  const get = async () => (await f.ap("fs_otif", "lines", { from: istDay(-10), to: istDay(0), outcome: "all" }, ids.owner)).rows.find(x => x.order_item_id === j.line);
-  assert.deepEqual([(await get()).outcome, Number((await get()).dispatched_kg)], ["open_late", 250]);
+  const get = async () => (await f.ap("fs_otif", "lines", { from: dates.range_start, to: dates.range_end, outcome: "all" }, ids.owner)).rows.find(x => x.order_item_id === j.line);
+  const incomplete = await get();
+  assert.deepEqual([incomplete.outcome, Number(incomplete.dispatched_kg)], ["open_late", 250]);
   await f.promise(j.order, -1);
   await f.seed("update dispatches set delivery_status='delivered',proof_of_delivery_url='synthetic-pod.pdf',delivered_at=now()-interval '3 days' where id=$1", [pending]);
   const line = await get();
-  assert.deepEqual([line.outcome,line.first_promised_date,line.complete_on,Number(line.dispatched_kg)], ["late",istDay(-5),istDay(-3),450]);
+  assert.deepEqual([line.outcome,line.first_promised_date,line.complete_on,Number(line.dispatched_kg)], ["late",dates.first_promise,dates.delivered_on,450]);
 });
