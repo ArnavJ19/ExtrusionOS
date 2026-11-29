@@ -393,7 +393,7 @@ export default function EnergyPage() {
         <PageHeader
           title="Energy and Furnace Monitoring"
           description="Track machine-wise consumption with editable rates and multiple electricity/energy sources."
-          actions={<a href="/energy/press-meters" className="inline-flex min-h-10 items-center rounded-xl bg-neutral-950 px-3 text-sm font-semibold text-white">Press meter readings by shift</a>}
+          actions={<div className="flex flex-wrap gap-2"><a href="/energy/press-meters" className="inline-flex min-h-10 items-center rounded-xl bg-neutral-950 px-3 text-sm font-semibold text-white">Press meter readings by shift</a><a href="/insights/costing/energy" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 text-sm font-semibold">Energy in job cost</a></div>}
         />
         <div className="flex gap-2">
           <input

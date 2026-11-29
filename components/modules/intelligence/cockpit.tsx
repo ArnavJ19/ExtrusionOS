@@ -15,7 +15,8 @@ type Cockpit = { as_of: string; digest_generated_at: string; digest_date: string
   billet: { free_kg: number; daily_use_kg: number | null; days: number | null }; otif: { percent: number | null; due: number; otif: number };
   metal: { net_kg: number; direction: string; over_limit: boolean; limit_kg: number | null };
   cash: { first_week_below_minimum: string | null; lowest_week: string | null; lowest_closing: number | null; opening_balance: number | null };
-  exceptions: { key: string; label: string; count: number; kg?: number; href: string }[]; message: string; periods: string | null };
+  exceptions: { key: string; label: string; count: number; kg?: number; href: string }[]; message: string; periods: string | null;
+  conversion_cost?: { value: number | null; status: string; note: string | null; jobs?: number; missing_jobs?: number } };
 type Trend = { weeks: Record<string, { days: number; production_kg: number; dispatch_kg: number; invoiced: number; collections: number }> | null;
   months: Record<string, { days: number; production_kg: number; dispatch_kg: number; invoiced: number; collections: number }> | null; basis: string };
 
@@ -40,7 +41,7 @@ export function CockpitClient() {
       <button type="button" className={secondaryClass} onClick={async () => { try { await navigator.clipboard.writeText(brief); setMessage({ tone: "ok", text: "Brief copied." }); } catch { setMessage({ tone: "error", text: "Copy is not available in this browser; select the text below." }); } }}>Copy brief</button>
     </div>
     <Message value={message} />
-    <Section title="Yesterday" description={`From the morning digest of ${fmtDay(v.digest_date)}, generated ${new Date(v.digest_generated_at).toLocaleString("en-IN")}.`}>
+    <Section title="Yesterday" description={`From the morning digest of ${fmtDay(v.digest_date)}, generated ${new Date(v.digest_generated_at).toLocaleString("en-IN")}. Every figure follows the KPI dictionary, so it matches Command Center, analytics and the MIS pack.`}>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Tile href="/production" label="Production" value={y.production_kg === null ? "—" : tonnes(y.production_kg)} hint={y.recovery_percent === null ? `Recovery unknown (${y.recovery_missing_jobs} job(s) without billet input)` : `Recovery ${pct(y.recovery_percent)}`} />
         <Tile href="/dispatches" label="Dispatched" value={tonnes(y.dispatch_kg)} hint={`Invoiced ${inr(y.invoiced)}`} />
@@ -54,6 +55,8 @@ export function CockpitClient() {
         <Tile href="/production/material-plan" label="Billet stock" value={v.billet.days === null ? kgText(v.billet.free_kg) : `${v.billet.days} days`} hint={v.billet.daily_use_kg ? `${kgText(v.billet.free_kg)} at ${kgText(v.billet.daily_use_kg)}/day` : "No completed jobs with billet input in 30 days"} bad={v.billet.days !== null && v.billet.days < 3} />
         <Tile href="/insights/otif" label="OTIF, 30 days" value={pct(v.otif.percent)} hint={`${v.otif.otif} of ${v.otif.due} lines`} bad={v.otif.percent !== null && v.otif.percent < 80} />
         <Tile href="/insights/metal-exposure" label="Metal position" value={`${tonnes(Math.abs(Number(v.metal.net_kg)))} ${v.metal.direction === "flat" ? "" : v.metal.direction}`} hint={v.metal.limit_kg ? `Limit ${tonnes(v.metal.limit_kg)}` : "No limit set"} bad={v.metal.over_limit} />
+        <Tile href="/insights/costing" label="Conversion cost, month" value={v.conversion_cost?.status === "measured" ? `${inr(v.conversion_cost.value)}/t` : "Not captured"}
+          hint={v.conversion_cost?.status === "measured" ? "Press, energy and die cost per good tonne" : v.conversion_cost?.note ?? undefined} />
         <Tile href="/payments/cash-forecast" label="Cash, 13 weeks" value={v.cash.lowest_closing === null ? "Enter bank balance" : inr(v.cash.lowest_closing)} hint={v.cash.first_week_below_minimum ? `Below minimum from ${fmtDay(v.cash.first_week_below_minimum)}` : v.cash.lowest_week ? `Lowest week ${fmtDay(v.cash.lowest_week)}` : undefined} bad={!!v.cash.first_week_below_minimum} />
       </div>
     </Section>
@@ -62,7 +65,7 @@ export function CockpitClient() {
         <span>{e.label}</span><span className={`font-black tabular-nums ${e.count > 0 ? "text-rose-700" : "text-neutral-500"}`}>{e.count}{e.kg ? ` · ${kgText(e.kg)}` : ""}</span></Link></li>)}</ul>
     </Section>
     <Trends />
-    <Section title="The brief as sent" description="Every morning it appears in your notifications and is emailed to each owner with an address. WhatsApp delivery needs the WhatsApp Business API (not connected); use Open in WhatsApp.">
+    <Section title="The brief as sent" description="Every morning it appears in your notifications, is emailed to each owner with an address, and its first line goes on WhatsApp to owners who opted in on their alert settings (sent through WhatsApp Business once the owner brief template is approved).">
       <pre className="whitespace-pre-wrap rounded-xl bg-neutral-50 p-3 text-xs">{v.message}{v.periods ? `\n${v.periods}` : ""}</pre></Section>
     <Deliveries />
   </div>;

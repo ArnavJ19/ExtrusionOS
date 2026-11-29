@@ -1,0 +1,26 @@
+ok - the incomplete job's missing die cost is listed
+ok - conversion cost per tonne says not captured while a job lacks die cost
+ok - the incomplete filter leaves out the fully costed job
+ok - job A total is INR 2,56,697.89 as worked out by hand
+ok - each line says its basis
+ok - job A margin is INR 33,302.11
+ok - job B names what is missing
+ok - job cost detail: no sideways scroll at phone width (0px)
+ok - the profile's standard recovery is now 85.90%
+ok - after the decision no suggestion remains
+ok - the reading shows 1,200 kg from jobs beside the 1,000 kg entered
+ok - the reading naming no press is reported, not allocated
+ok - energy: no sideways scroll at phone width (0px)
+ok - the cockpit shows this month's conversion cost per tonne
+ok - cockpit: no sideways scroll at phone width (0px)
+ok - brief production 1200 kg = KPI 1200 kg
+ok - brief invoicing = KPI net invoicing
+ok - the WhatsApp line fits the template
+ok - the budget change keeps its reason
+ok - OEE availability is stated as not measurable, not zero
+ok - MIS pack: no sideways scroll at phone width (0px)
+ok - the MIS PDF is built (22991 bytes)
+info - jobs completed this month: JOB-FS12-A, JOB-FS12-B
+ok - a sales manager cannot read job costs
+
+errors: 0

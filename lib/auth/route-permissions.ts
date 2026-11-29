@@ -71,6 +71,9 @@ const roleRules: RoleRule[] = [
   { prefix: "/insights/order-book", roles: ["owner", "admin", "sales_manager", "accounts", "factory_manager"] },
   { prefix: "/insights/metal-exposure", roles: ["owner", "admin", "accounts"] },
   { prefix: "/insights/cockpit", roles: ["owner", "admin"] },
+  // Cost, KPIs and management reporting (FS-12/74/123; roles mirror lib/fs-costing/commands and public.fs_costing / public.fs_mis).
+  { prefix: "/insights/costing", roles: ["owner", "admin", "accounts"] },
+  { prefix: "/insights/mis", roles: ["owner", "admin", "accounts"] },
   // FS-77: the KPI dictionary with values (finance KPIs are withheld by the database for other roles).
   { prefix: "/insights/kpis", roles: ["owner", "admin", "accounts", "sales_manager", "factory_manager", "production_manager", "quality", "dispatch_manager"] },
   { prefix: "/production/material-plan", roles: ["owner", "admin", "factory_manager", "inventory_manager", "accounts", "production_manager"] },
