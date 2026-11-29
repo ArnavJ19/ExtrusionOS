@@ -8,6 +8,7 @@ import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
+import { addBusinessDays, getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { redirect } from "next/navigation";
 
 export default async function QuotesPage() {
@@ -16,10 +17,8 @@ export default async function QuotesPage() {
 
   const supabase = await createClient();
   const cid = context.companyId;
-  const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-  const sevenDays = new Date(now.getTime() + 7 * 86400000).toISOString().slice(0, 10);
-  const today = now.toISOString().slice(0, 10);
+  const { monthStart, today } = getBusinessDateBoundaries();
+  const sevenDays = addBusinessDays(today, 7);
 
   const [allQuotes, recentQuotes, monthlyQuotes, expiringQuotes, pendingApproval, salesQuery] = await Promise.all([
     supabase.from("quotes_authorized").select("id, status, grand_total", { count: "exact" }).eq("company_id", cid),

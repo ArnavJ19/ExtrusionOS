@@ -30,7 +30,10 @@ async function open(width, screen, userId, options = {}) {
 }
 const noOverflow = async page => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no sideways page scroll");
 const shot = (page, name, width) => page.screenshot({ path: `${evidence}/${name}-${width === 375 ? "phone" : "desktop"}.png`, fullPage: true });
-const setLimit = (limit = "50000") => setup(x => x.call("ap_credit", "set_limit", { customer_id: i.customer2, credit_limit: limit, grace_days: "30", reason: "Agreed at review" }, i.accounts));
+const setLimit = (limit = "50000") => setup(async x => {
+  const request = await x.call("ap_credit", "set_limit", { customer_id: i.customer2, credit_limit: limit, grace_days: "30", reason: "Agreed at review" }, i.accounts);
+  await x.call("fs_master_change_review", "approve", { id: request.review_id }, i.owner);
+});
 
 for (const width of [375, 1280]) {
   test(`AP-032 an approver decides a credit hold from the queue; the order and customer show exposure and history, at ${width}px`, async () => {
@@ -55,8 +58,9 @@ for (const width of [375, 1280]) {
     await customer.page.getByText("Change the credit limit").click();
     await customer.page.getByLabel("Limit (₹)").fill("80000");
     await customer.page.getByLabel("Reason").fill("Raised after two months on time");
-    await customer.page.getByRole("button", { name: "Save limit" }).click();
-    await expect(customer.page.getByRole("status").filter({ hasText: "Credit limit saved" })).toBeVisible();
+    await customer.page.getByRole("button", { name: "Request limit approval" }).click();
+    await expect(customer.page.getByRole("status").filter({ hasText: "Credit limit change requested" })).toBeVisible();
+    await expect(customer.page.getByText("Limit ₹50,000.00", { exact: false })).toBeVisible();
     await shot(customer.page, "customer-credit", width);
     await customer.done();
   });

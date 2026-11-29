@@ -1,5 +1,7 @@
+import { workflowStates } from "./workflow.generated.ts";
+
 export type UserRole = "owner" | "admin" | "sales_manager" | "sales" | "production_manager" | "production" | "dispatch_manager" | "dispatch" | "accounts" | "quality" | "viewer" | "factory_manager" | "inventory_manager" | "dealer_admin" | "dealer_staff";
-export type QuoteStatus = "draft" | "internal_review" | "approved_for_sending" | "sent" | "customer_approved" | "customer_rejected" | "expired" | "converted_to_order";
+export type QuoteStatus = (typeof workflowStates.quote)[number];
 export type CustomerType = "fabricator" | "dealer" | "architect" | "industrial" | "solar" | "government" | "export" | "contractor" | "other";
 export type ApplicationCategory = "sliding_window" | "casement_window" | "door" | "curtain_wall" | "partition" | "railing" | "solar" | "heat_sink" | "industrial" | "electrical" | "automotive" | "aerospace" | "furniture" | "custom" | "other";
 export type DieStatus = "design" | "ordered" | "received" | "under_trial" | "approved" | "active" | "under_correction" | "under_maintenance" | "blocked" | "retired" | "scrapped" | "trial" | "correction" | "nitriding" | "inactive" | "dead";
@@ -14,8 +16,8 @@ export type FinishingType = "mill_finish" | "powder_coating" | "anodizing" | "an
 export type FinishingChargeType = "per_kg" | "per_meter" | "fixed" | "per_sqft";
 export type DieAmortizationType = "full_die_charge" | "per_kg" | "waived" | "customer_paid";
 export type OrderPriority = "low" | "normal" | "high" | "urgent";
-export type OrderStage = "order_confirmed" | "die_ready" | "billet_ready" | "billet_heating" | "extrusion_planned" | "extruded" | "stretching" | "cutting" | "aging" | "surface_treatment" | "finishing" | "packing" | "dispatched" | "delivered" | "payment_pending" | "closed" | "cancelled";
-export type DeliveryStatus = "pending" | "dispatched" | "in_transit" | "delivered" | "delayed" | "damaged" | "returned";
+export type OrderStage = (typeof workflowStates.order)[number];
+export type DeliveryStatus = (typeof workflowStates.dispatch)[number];
 
 export const standardAlloys = ["6063", "6061", "6082", "6005", "1050", "1060", "other"] as const;
 export const standardTempers = ["T4", "T5", "T6", "T651", "O", "other"] as const;
@@ -41,11 +43,11 @@ export const profileClassifications: ProfileClassification[] = ["solid", "hollow
 export const profileComplexities: ProfileComplexity[] = ["simple", "standard", "complex", "very_complex"];
 export const drawingApprovalStatuses: DrawingApprovalStatus[] = ["pending", "approved", "rejected", "superseded"];
 export const profileApprovalStatuses: ProfileApprovalStatus[] = ["draft", "submitted", "approved", "rejected", "superseded"];
-export const quoteStatuses: QuoteStatus[] = ["draft", "internal_review", "approved_for_sending", "sent", "customer_approved", "customer_rejected", "expired", "converted_to_order"];
+export const quoteStatuses: QuoteStatus[] = [...workflowStates.quote];
 export const dieAmortizationTypes: DieAmortizationType[] = ["full_die_charge", "per_kg", "waived", "customer_paid"];
-export const orderStages: OrderStage[] = ["order_confirmed", "die_ready", "billet_ready", "billet_heating", "extrusion_planned", "extruded", "stretching", "cutting", "aging", "surface_treatment", "finishing", "packing", "dispatched", "delivered", "payment_pending", "closed", "cancelled"];
+export const orderStages: OrderStage[] = [...workflowStates.order];
 export const orderPriorities: OrderPriority[] = ["low", "normal", "high", "urgent"];
-export const deliveryStatuses: DeliveryStatus[] = ["pending", "dispatched", "in_transit", "delivered", "delayed", "damaged", "returned"];
+export const deliveryStatuses: DeliveryStatus[] = [...workflowStates.dispatch];
 
 export function labelize(value: string) {
   return value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
@@ -58,7 +60,7 @@ export type MovementType = "purchase_in" | "production_in" | "production_issue" 
 export type ProfileStockStatus = "available" | "reserved" | "dispatched" | "rejected" | "scrap" | "transformed" | "in_transit";
 export type MachineType = "extrusion_press" | "aging_oven" | "powder_coating_line" | "anodizing_line" | "cutting_machine" | "packing_station" | "other";
 export type MachineStatus = "operational" | "maintenance" | "breakdown" | "idle";
-export type ProductionJobStatus = "planned" | "ready" | "in_progress" | "completed" | "on_hold" | "cancelled";
+export type ProductionJobStatus = (typeof workflowStates.production)[number];
 export type FoundryBatchStatus = "planned" | "melting" | "cast" | "homogenizing" | "ready" | "issued" | "cancelled";
 export type ExternalAluminiumSourceType = "aluminum_ingot" | "aluminum_sows" | "aluminum_billets" | "aluminum_wire_rods" | "aluminum_t_ingots" | "aluminum_chips";
 export type AluminiumScrapQuality = "clean" | "painted" | "mixed" | "contaminated" | "segregation_required" | "rejected";
@@ -72,7 +74,7 @@ export const movementTypes: MovementType[] = ["purchase_in", "production_in", "p
 export const profileStockStatuses: ProfileStockStatus[] = ["available", "reserved", "dispatched", "rejected", "scrap", "transformed", "in_transit"];
 export const machineTypes: MachineType[] = ["extrusion_press", "aging_oven", "powder_coating_line", "anodizing_line", "cutting_machine", "packing_station", "other"];
 export const machineStatuses: MachineStatus[] = ["operational", "maintenance", "breakdown", "idle"];
-export const productionJobStatuses: ProductionJobStatus[] = ["planned", "ready", "in_progress", "completed", "on_hold", "cancelled"];
+export const productionJobStatuses: ProductionJobStatus[] = [...workflowStates.production];
 export const foundryBatchStatuses: FoundryBatchStatus[] = ["planned", "melting", "cast", "homogenizing", "ready", "issued", "cancelled"];
 export const externalAluminiumSourceTypes: ExternalAluminiumSourceType[] = ["aluminum_ingot", "aluminum_sows", "aluminum_billets", "aluminum_wire_rods", "aluminum_t_ingots", "aluminum_chips"];
 export const aluminiumScrapQualities: AluminiumScrapQuality[] = ["clean", "painted", "mixed", "contaminated", "segregation_required", "rejected"];
@@ -86,10 +88,10 @@ export type QualityStatus = "pending" | "approved" | "rejected" | "rework";
 export const qualityStatuses: QualityStatus[] = ["pending", "approved", "rejected", "rework"];
 
 // Phase 5 Financial Types
-export type InvoiceStatus = "draft" | "generated" | "sent" | "partially_paid" | "paid" | "overdue" | "credited" | "cancelled";
+export type InvoiceStatus = (typeof workflowStates.invoice)[number];
 export type PaymentMethod = "bank_transfer" | "upi" | "cheque" | "cash" | "credit_note" | "other";
 
-export const invoiceStatuses: InvoiceStatus[] = ["draft", "generated", "sent", "partially_paid", "paid", "overdue", "credited", "cancelled"];
+export const invoiceStatuses: InvoiceStatus[] = [...workflowStates.invoice];
 export const paymentMethods: PaymentMethod[] = ["bank_transfer", "upi", "cheque", "cash", "credit_note", "other"];
 
 // Enterprise Phase 1 Foundation Types

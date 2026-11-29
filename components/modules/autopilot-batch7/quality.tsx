@@ -1,4 +1,5 @@
 "use client";
+import { businessToday } from "@/lib/utils/business-date";
 
 // AP-003: how often each kind of system proposal is accepted, edited, rejected or left to expire, by proposal type and by
 // the role that decided (never a ranking of individual people). Rule changes are recorded so acceptance and the number
@@ -59,7 +60,7 @@ function ChangeRow({ c }: { c: Change }) {
 export function QualityClient({ canRecord }: { canRecord: boolean }) {
   const [weeks, setWeeks] = useState<4 | 12>(4); const [type, setType] = useState<string | null>(null); const [page, setPage] = useState(1); const [key, setKey] = useState(0);
   const [note, setNote] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
-  const [form, setForm] = useState(() => ({ proposal_type: "", changed_on: new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10), description: "" }));
+  const [form, setForm] = useState(() => ({ proposal_type: "", changed_on: businessToday(), description: "" }));
   const overview = useApRead<{ types: { proposal_type: string; stats: Stats; flags: string[] }[]; all: Stats; note: string }>("ap_quality", "overview", { weeks }, [key]);
   const changes = useApRead<{ rows: Change[]; total_count: number }>("ap_quality", "changes", { page }, [key]);
   return <div className="space-y-4">

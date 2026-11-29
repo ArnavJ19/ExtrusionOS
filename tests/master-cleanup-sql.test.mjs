@@ -4,7 +4,10 @@ import { createCommercialFixture,cid } from '../scripts/lib/commercial-upgrade-f
 let f;const source=cid(4000),target=cid(4001),proposal=cid(4002);
 test.before(async()=>{
   f=await createCommercialFixture();
+  // Model a pair imported before duplicate detection was installed.
+  await f.db.exec("alter table public.customers disable trigger zz_fs_customer_master_governance");
   for(const [id,name,company] of [[source,'Window customer duplicate',f.ids.company],[target,'Window customer canonical',f.ids.company],[cid(4003),'Foreign customer',f.ids.foreign]])await f.db.query("insert into customers(id,company_id,customer_name,customer_type,gst_number) values($1,$2,$3,'fabricator','07AAACX1234A1ZZ')",[id,company,name]);
+  await f.db.exec("alter table public.customers enable trigger zz_fs_customer_master_governance");
 });
 test.after(async()=>f?.close());
 const call=(command,payload)=>f.command('master_cleanup_command',command,payload);

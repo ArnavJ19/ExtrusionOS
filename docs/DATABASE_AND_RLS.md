@@ -6,6 +6,8 @@ ExtrusionOS uses Supabase PostgreSQL.
 
 All schema changes should be made through migrations.
 
+The [generated database catalog](DATABASE_CATALOG.generated.md) records the core write triggers and relation counts. The [database contracts and master data report](implementation/FS_DATABASE_CONTRACTS_REPORT.md) describes the ordered replay, baseline rehearsal, and application entry points.
+
 ---
 
 ## 2. Multi-Tenant Database Rule

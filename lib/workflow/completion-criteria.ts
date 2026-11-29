@@ -2,6 +2,7 @@
 // from current records and refuses completion while one is unmet; this module validates commands
 // and responses and describes criteria for the task page.
 import { z } from "zod";
+import { workflowStates } from "../../types/workflow.generated.ts";
 
 export const CRITERIA_MANAGERS = ["owner", "admin", "factory_manager"] as const;
 export const CRITERIA_SUPERVISORS = [...CRITERIA_MANAGERS, "production_manager", "dispatch_manager", "sales_manager"] as const;
@@ -21,12 +22,12 @@ const KIND_KEYS = Object.keys(CRITERION_KINDS) as [CriterionKind, ...CriterionKi
 
 /** States each record type can be in; mirrors private.task_source_states. */
 export const SOURCE_STATES = {
-  order: ["order_confirmed", "die_ready", "billet_ready", "billet_heating", "extrusion_planned", "extruded", "stretching", "cutting", "aging", "surface_treatment", "finishing", "packing", "dispatched", "delivered", "payment_pending", "closed", "cancelled"],
+  order: workflowStates.order,
   quality_inspection: ["pending", "approved", "rejected", "rework"],
-  production_job: ["planned", "ready", "in_progress", "completed", "on_hold", "cancelled"],
-  dispatch: ["pending", "dispatched", "in_transit", "delivered", "delayed", "damaged", "returned"],
-  quote: ["draft", "internal_review", "approved_for_sending", "sent", "customer_approved", "customer_rejected", "expired", "converted_to_order"],
-  invoice: ["draft", "generated", "sent", "partially_paid", "paid", "overdue", "credited", "cancelled"],
+  production_job: workflowStates.production,
+  dispatch: workflowStates.dispatch,
+  quote: workflowStates.quote,
+  invoice: workflowStates.invoice,
   breakdown_log: ["open", "in_progress", "resolved", "recurring"]
 } as const;
 export type SourceType = keyof typeof SOURCE_STATES;

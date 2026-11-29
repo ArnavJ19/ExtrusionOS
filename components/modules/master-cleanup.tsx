@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
 import { masterCleanupAction } from "@/lib/actions/master-cleanup";
-import { masterEntitySchema, type MasterComparison, type MasterCleanupInput } from "@/lib/workflow/master-cleanup";
+import { masterEntitySchema, type ConsolidationReview, type MasterComparison, type MasterCleanupInput, type MasterDuplicate } from "@/lib/workflow/master-cleanup";
 type Master = { id: string; name: string };
 export function MasterCleanup({ userId }: { userId: string }) {
   const [entity, setEntity] = useState<"customers" | "vendors" | "aluminium_profiles">("customers");
-  const [rows, setRows] = useState<Master[]>([]), [reviews, setReviews] = useState<Record<string, any>[]>([]);
-  const [duplicates,setDuplicates]=useState<{source_id:string;target_id:string;source_name:string;target_name:string}[]>([]);
+  const [rows, setRows] = useState<Master[]>([]), [reviews, setReviews] = useState<ConsolidationReview[]>([]);
+  const [duplicates,setDuplicates]=useState<MasterDuplicate[]>([]);
   const [search, setSearch] = useState(""), [page, setPage] = useState(1), [source, setSource] = useState(""), [target, setTarget] = useState("");
   const [comparison, setComparison] = useState<MasterComparison | null>(null), [reason, setReason] = useState(""), [message, setMessage] = useState(""), [busy, setBusy] = useState(false);
   async function run(input: MasterCleanupInput) {
@@ -17,7 +17,7 @@ export function MasterCleanup({ userId }: { userId: string }) {
       if (r.data.kind === "masters") setRows(r.data.items);
       if (r.data.kind === "reviews") setReviews(r.data.items);
       if (r.data.kind === "duplicates") setDuplicates(r.data.items);
-      if (r.data.kind === "preview") setComparison(r.data as unknown as MasterComparison);
+      if (r.data.kind === "preview") setComparison(r.data);
       if (r.data.kind === "saved") { setComparison(null); setMessage("Review recorded. Reload the queue to inspect its current status."); }
     } catch { setComparison(null); setMessage("The result is uncertain. Reload the review queue before trying again."); } finally { setBusy(false); }
   }

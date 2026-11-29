@@ -1,18 +1,8 @@
 import type { QuoteStatus } from "@/types/app";
-
-const quickQuoteTransitions: Readonly<Record<QuoteStatus, readonly QuoteStatus[]>> = {
-  draft: ["internal_review"],
-  internal_review: ["draft", "approved_for_sending"],
-  approved_for_sending: ["draft", "sent"],
-  sent: ["draft", "customer_approved", "customer_rejected", "expired"],
-  customer_approved: [],
-  customer_rejected: [],
-  expired: [],
-  converted_to_order: []
-};
+import { quickTransitions } from "../../types/workflow.generated.ts";
 
 export function getAllowedQuoteStatusTransitions(status: QuoteStatus): readonly QuoteStatus[] {
-  return quickQuoteTransitions[status] ?? [];
+  return quickTransitions.quote[status] ?? [];
 }
 
 export function canTransitionQuoteStatus(from: QuoteStatus, to: QuoteStatus): boolean {

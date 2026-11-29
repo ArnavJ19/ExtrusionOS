@@ -1,0 +1,39 @@
+name: Database contracts
+
+on:
+  pull_request:
+  push:
+    branches: [main, codex/v1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      EOS_CONTRACT_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Start an isolated database
+        run: |
+          export EOS_SUPABASE_LOCAL_WORKDIR="$RUNNER_TEMP/extrusionos-contracts"
+          mkdir -p "$EOS_SUPABASE_LOCAL_WORKDIR"
+          echo "EOS_SUPABASE_LOCAL_WORKDIR=$EOS_SUPABASE_LOCAL_WORKDIR" >> "$GITHUB_ENV"
+          npx --yes supabase@2.121.0 --workdir "$EOS_SUPABASE_LOCAL_WORKDIR" init
+          npx --yes supabase@2.121.0 --workdir "$EOS_SUPABASE_LOCAL_WORKDIR" start -x imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - run: npm run db:replay
+      - run: psql -X -v ON_ERROR_STOP=1 "$EOS_CONTRACT_DATABASE_URL" -f sql/database-contracts.sql
+      - name: Check generated types, states and trigger catalog
+        run: npm exec --yes --package=supabase@2.121.0 -- node scripts/generate-db-contracts.mjs
+      - run: node --no-warnings --test --experimental-strip-types tests/fs-database-contracts-sql.test.mjs
+      - run: npm run typecheck

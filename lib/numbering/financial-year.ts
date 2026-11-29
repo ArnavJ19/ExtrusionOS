@@ -1,6 +1,7 @@
 // AP-005: document numbering by Indian financial year (1 April to 31 March). Mirrors private.ap_fy_label,
 // private.ap_series_stem and the activation checks in private.ap_series_activate.
 import { z } from "zod";
+import { financialYearOf } from "../utils/business-date.ts";
 
 export const DOCUMENT_SERIES = {
   invoices: { label: "Tax invoices", gapFree: true, suggested: "OMX/{FY}/" },
@@ -15,14 +16,12 @@ export const GST_SERIAL_LIMIT = 16;
 export const TEMPLATE_PATTERN = /^[A-Z0-9/-]{0,10}\{FY4?\}[A-Z0-9/-]{0,6}$/;
 
 export function financialYearStart(date: string) {
-  const [year, month] = date.split("-").map(Number);
-  return month >= 4 ? year : year - 1;
+  return financialYearOf(date).startYear;
 }
 
 export function financialYearLabel(date: string, long = false) {
-  const start = financialYearStart(date);
-  const next = String((start + 1) % 100).padStart(2, "0");
-  return `${long ? start : String(start % 100).padStart(2, "0")}-${next}`;
+  const { label, startYear } = financialYearOf(date);
+  return long ? label : `${String(startYear % 100).padStart(2, "0")}-${label.slice(-2)}`;
 }
 
 export function renderSeriesStem(template: string, date: string) {

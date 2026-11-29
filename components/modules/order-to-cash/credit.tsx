@@ -90,11 +90,11 @@ export function CustomerCreditPanel({ customerId }: { customerId: string }) {
     const limit = Number(form.limit);
     if (form.limit.trim() === "" || !Number.isFinite(limit) || limit < 0) return setMessage({ tone: "error", text: "Enter the credit limit in rupees (0 for cash only)." });
     const done = await apWrite("ap_credit", "set_limit", { customer_id: customerId, credit_limit: limit, ...(form.days ? { credit_days: Number(form.days) } : {}),
-      ...(form.grace ? { grace_days: Number(form.grace) } : {}), reason: form.reason.trim() }, setMessage, "Credit limit saved. Open orders are rechecked.");
+      ...(form.grace ? { grace_days: Number(form.grace) } : {}), reason: form.reason.trim() }, setMessage, "Credit limit change requested for independent review.");
     if (done) { setForm({ limit: "", days: "", grace: "", reason: "" }); void reload(); }
   }
   const active = data.limit_history.find(l => l.status === "active");
-  return <Section id="credit" title="Credit and receipts" description="Accounts sets the limit with a reason; every change is kept. Orders over the limit or overdue beyond grace go on credit hold.">
+  return <Section id="credit" title="Credit and receipts" description="Accounts requests limits and an independent administrator approves them. Orders above the active limit or overdue beyond grace go on credit hold.">
     <ExposureTable e={data.exposure} />
     <p className="text-sm">{active ? `Limit ${inr(active.credit_limit)}, ${active.credit_days ?? "—"} credit days, ${active.grace_days}-day grace. Set by ${active.set_by} on ${fmtDay(active.set_at)}: ${active.reason}` : "No credit limit: orders for this customer are not credit-checked."}</p>
     {data.can_set_limit ? <details className="rounded-xl bg-neutral-50 p-3"><summary className="cursor-pointer text-sm font-semibold">{active ? "Change the credit limit" : "Set a credit limit"}</summary>
@@ -104,7 +104,7 @@ export function CustomerCreditPanel({ customerId }: { customerId: string }) {
         <label className="text-sm font-semibold">Grace days<input inputMode="numeric" value={form.grace} onChange={e => setForm({ ...form, grace: e.target.value })} className={`${inputClass} mt-1`} placeholder="0" /></label>
         <label className="text-sm font-semibold sm:col-span-3">Reason<input value={form.reason} onChange={e => setForm({ ...form, reason: e.target.value })} className={`${inputClass} mt-1`} placeholder="For example: agreed at annual review" /></label>
       </div>
-      <button type="button" onClick={save} className={`${buttonClass} mt-2`}>Save limit</button></details> : null}
+      <button type="button" onClick={save} className={`${buttonClass} mt-2`}>Request limit approval</button></details> : null}
     {data.holds.length ? <div className="space-y-2"><h3 className="text-sm font-bold">Orders on credit hold</h3>{data.holds.map(h => <HoldCard key={h.id} hold={h} onChanged={() => void reload()} />)}</div> : null}
     {data.on_account.length ? <div><h3 className="text-sm font-bold">On-account money</h3><ul className="text-sm">{data.on_account.map(c => <li key={c.id}>{inr(c.amount - c.applied)} of {inr(c.amount)} · {c.reference ?? "no reference"} · received {fmtDay(c.received_on)}</li>)}</ul>
       <Link href="/payments/receipts#on-account" className="text-sm font-semibold underline">Apply to invoices</Link></div> : null}

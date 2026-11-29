@@ -1,4 +1,5 @@
 "use client";
+import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 
 // AP-079: monthly customer statements. On the first working day of the month the morning job prepares last month's
 // statement for every customer with a balance. Accounts reviews each, downloads the PDF or emails it, and records how it
@@ -16,7 +17,7 @@ type Note = { tone: "ok" | "error"; text: string } | null;
 const STATUS: Record<string, string> = { prepared: "To send", sent: "Sent", skipped: "Skipped", superseded: "Rebuilt" };
 const monthLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
 /** The month before today's IST month, as YYYY-MM. */
-function lastMonth() { const now = new Date(Date.now() + 5.5 * 3600 * 1000); const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)); return d.toISOString().slice(0, 7); }
+function lastMonth() { return getBusinessDateBoundaries().lastMonthStart.slice(0, 7); }
 
 function StatementCard({ s, onChanged }: { s: Statement; onChanged: (text?: string) => void }) {
   const [via, setVia] = useState("whatsapp"); const [reason, setReason] = useState(""); const [note, setNote] = useState<Note>(null); const [busy, setBusy] = useState(false);

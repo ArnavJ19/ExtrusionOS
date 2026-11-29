@@ -14,9 +14,10 @@ import { canTransitionQuoteStatus } from "@/lib/workflow/quote-status";
 import { quoteConfirmationStages, quotePreparationIssues } from "@/lib/workflow/quote-preparation";
 import { quoteEditToken, quoteEditTokenSchema, sameQuoteEditToken, type QuoteEditConflict, type QuoteEditToken } from "@/lib/workflow/quote-edit-conflicts";
 import type { QuoteStatus } from "@/types/app";
+import { workflowStates } from "@/types/workflow.generated";
 import { duplicateGate, duplicateMessage, type DuplicateConfirmation, type DuplicateMatch } from "@/lib/order-to-cash/duplicates";
 
-const quoteStatusSchema = z.enum(["draft", "internal_review", "approved_for_sending", "sent", "customer_approved", "customer_rejected", "expired", "converted_to_order"]);
+const quoteStatusSchema = z.enum(workflowStates.quote);
 const revisionLockedStatuses = ["approved_for_sending", "sent", "customer_approved", "customer_rejected", "expired", "converted_to_order"];
 const lowMarginApprovalRoles = ["owner", "admin"];
 const profileSelect = "id, profile_code, profile_name, section_weight_kg_per_m, section_perimeter_mm, hsn_code, section_number, section_code, section_name, drawing_document_id, drawing_revision, drawing_approval_status, alloy_standard_id, alloy_id, temper_id, min_weight, max_weight, weight_tolerance, actual_weight_kg_per_m, standard_length, bundle_quantity, pieces_per_bundle, meter_per_bundle, kg_per_bundle";

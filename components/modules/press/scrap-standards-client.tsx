@@ -1,4 +1,5 @@
 "use client";
+import { businessToday } from "@/lib/utils/business-date";
 
 // AP-013: engineering scrap standards (butt, crops, saw kerf, density) proposed by production, approved by the owner and
 // versioned per company, press or die; and the monthly reconciliation of derived scrap against scrap-yard weighings.
@@ -15,7 +16,7 @@ type List = { total_count: number; page: number; can_propose: boolean; can_appro
 type Reconcile = { month: string; derived_engineering_kg: number; derived_process_kg: number; jobs_derived: number; entered_kg: number; weighed_kg: number | null;
   weighings: { id: string; weighed_kg: number; reference: string | null; recorded_at: string; recorded_by: string | null }[] };
 
-const thisMonth = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 7);
+const thisMonth = () => businessToday().slice(0, 7);
 
 export function ScrapStandardsClient({ presses, canWeigh }: { presses: { id: string; name: string }[]; canWeigh: boolean }) {
   const [list, setList] = useState<List | null>(null);

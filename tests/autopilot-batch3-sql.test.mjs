@@ -10,7 +10,13 @@ test.afterEach(async () => { await f.rollback(); });
 
 const n = value => (value === null || value === undefined ? value : Number(value));
 const count = async (sql, params = []) => Number((await f.one(sql, params)).c);
-const credit = (command, payload = {}, actor = i.accounts) => f.call("ap_credit", command, payload, actor);
+const credit = async (command, payload = {}, actor = i.accounts) => {
+  const result = await f.call("ap_credit", command, payload, actor);
+  if (command === "set_limit" || command === "remove_limit") {
+    await f.call("fs_master_change_review", "approve", { id: result.review_id }, i.owner);
+  }
+  return result;
+};
 const drafts = (command, payload = {}, actor = i.productionManager) => f.call("ap_jobdrafts", command, payload, actor);
 const billing = (command, payload = {}, actor = i.accounts) => f.call("ap_billing", command, payload, actor);
 const cash = (command, payload = {}, actor = i.accounts) => f.call("ap_cash", command, payload, actor);

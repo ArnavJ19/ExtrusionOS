@@ -9,7 +9,7 @@ const supabaseDir = new URL("../../supabase/", import.meta.url);
 export const baselineFiles = ["schema.sql", "rls.sql"];
 export const migrationFiles = () => readdirSync(new URL("migrations/", supabaseDir)).filter(name => name.endsWith(".sql")).sort();
 
-const platform = `
+export const postgresPlatform = `
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create role supabase_admin; create role authenticator;
   grant usage on schema public to anon, authenticated, service_role;
@@ -46,7 +46,7 @@ end $$;`;
 
 export async function replayMigrationChain({ stopOnFailure = true, syntheticCompanies = true } = {}) {
   const db = new PGlite({ extensions: { pgcrypto, uuid_ossp } });
-  await db.exec(platform);
+  await db.exec(postgresPlatform);
   const files = [...baselineFiles, ...migrationFiles().map(name => `migrations/${name}`)];
   const failures = [];
   let applied = 0;

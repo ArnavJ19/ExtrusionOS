@@ -5,6 +5,7 @@ import {
   SOURCE_STATES, canManageTemplates, canSuperviseCriteria, configProblem, criterionActions, criterionRule, evaluationSchema, parseCriteriaCommand, reviewListSchema, templateListSchema
 } from "../lib/workflow/completion-criteria.ts";
 import { createCompletionCriteriaFixture, kids, kid } from "../scripts/lib/completion-criteria-fixture.mjs";
+import { deliveryStatuses, invoiceStatuses, orderStages, productionJobStatuses, quoteStatuses } from "../types/app.ts";
 
 const id = "00000000-0000-4000-8000-000000000060";
 const CONFIGS = [
@@ -66,11 +67,10 @@ test("settings checks and source states match the database exactly", async () =>
     const db = (await f.db.query("select private.task_source_states($1) s", [type])).rows[0].s;
     assert.deepEqual([...states], db, type);
   }
-  const statusTypes = readFileSync("types/app.ts", "utf8");
-  for (const name of ["OrderStage", "QualityStatus", "ProductionJobStatus", "DeliveryStatus", "QuoteStatus", "InvoiceStatus"]) {
-    const values = [...new RegExp(`export type ${name} = ([^;]+);`).exec(statusTypes)[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]).sort();
-    const key = { OrderStage: "order", QualityStatus: "quality_inspection", ProductionJobStatus: "production_job", DeliveryStatus: "dispatch", QuoteStatus: "quote", InvoiceStatus: "invoice" }[name];
-    assert.deepEqual([...SOURCE_STATES[key]].sort(), values, `${name} matches the app's status type`);
+  for (const [key, values] of Object.entries({
+    order: orderStages, production_job: productionJobStatuses, dispatch: deliveryStatuses, quote: quoteStatuses, invoice: invoiceStatuses
+  })) {
+    assert.deepEqual([...SOURCE_STATES[key]], values, `${key} matches the app's status options`);
   }
 });
 

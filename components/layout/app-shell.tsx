@@ -73,7 +73,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
       <main className="min-w-0 pb-24 lg:pb-0">
         <header className="sticky top-0 z-20 flex flex-col gap-3 border-b border-neutral-200/70 bg-[#fafafa]/85 px-4 py-3 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between lg:px-8">
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:justify-end">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap sm:justify-end">
             <GlobalFind placeholder={searchPlaceholder} />
             <DensityControl scope={{ companyId: context.companyId, userId: context.userId }} />
             {!context.dealerId && canUseImprovementAction(context.role, "suggestion.submit") ? <SuggestImprovementLink /> : null}

@@ -1,4 +1,5 @@
 "use client";
+import { businessDayOffset as ist } from "@/lib/utils/business-date";
 
 // AP-083: export vouchers to Tally. Map the ledgers once; each day download the import XML for the posted vouchers not
 // yet exported. A voucher is exported once; sending it again needs an explicit re-export with a reason.
@@ -15,7 +16,6 @@ type Note = { tone: "ok" | "error"; text: string } | null;
 type Mapping = { id: string; kind: TallyLedgerKind; entity_id: string | null; entity: string | null; gst_rate: number | null; supply: string | null; ledger_name: string; updated_by: string; updated_at: string };
 type Pending = { kind: TallyVoucherKind; id: string; number: string; date: string; amount: number; party: string | null; exported_at: string | null };
 
-const ist = (offset = 0) => { const d = new Date(Date.now() + 5.5 * 3600e3); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); };
 function download(name: string, content: string) {
   const url = URL.createObjectURL(new Blob([content], { type: "application/xml" }));
   const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);

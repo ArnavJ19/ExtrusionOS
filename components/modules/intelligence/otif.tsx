@@ -1,4 +1,5 @@
 "use client";
+import { businessDayOffset as istDay } from "@/lib/utils/business-date";
 
 // FS-68: on-time-in-full against the FIRST promise of every order line, by customer, salesperson, profile and cause.
 import { useState } from "react";
@@ -19,7 +20,6 @@ type History = { first: { first_promised_date: string; source: string; captured_
 
 const PERIODS = [{ days: 30, label: "30 days" }, { days: 90, label: "90 days" }, { days: 365, label: "12 months" }];
 const DIMENSIONS: Record<string, string> = { customer: "Customer", salesperson: "Salesperson", profile: "Profile", cause: "Cause of delay" };
-const istDay = (offset: number) => new Date(Date.now() + 5.5 * 3600e3 + offset * 86400e3).toISOString().slice(0, 10);
 
 export function OtifClient({ canEdit, canSetTolerance }: { canEdit: boolean; canSetTolerance: boolean }) {
   const [days, setDays] = useState(30); const [dim, setDim] = useState("customer"); const [key, setKey] = useState(0);

@@ -1,6 +1,8 @@
 // AP-086: date-range chips for database filters. Days are Indian Standard Time calendar days; the week starts on Monday
 // and the financial year on 1 April. Ranges end today (never in the future) except "Last month", which is complete.
 
+import { businessToday, financialYearOf } from "./business-date.ts";
+
 export const DATE_PRESETS = [
   { key: "today", label: "Today" },
   { key: "yesterday", label: "Yesterday" },
@@ -17,7 +19,7 @@ const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d));
 
 /** Today's IST calendar date as YYYY-MM-DD. */
 export function istDate(now: Date = new Date()): string {
-  return iso(new Date(now.getTime() + 5.5 * 3600 * 1000));
+  return businessToday(now);
 }
 
 export function presetRange(key: DatePresetKey, today: string = istDate()): DateRange {
@@ -29,7 +31,7 @@ export function presetRange(key: DatePresetKey, today: string = istDate()): Date
     case "this_week": { const back = (t.getUTCDay() + 6) % 7; return { from: iso(utc(y, m - 1, d - back)), to: today }; }
     case "this_month": return { from: iso(utc(y, m - 1, 1)), to: today };
     case "last_month": return { from: iso(utc(y, m - 2, 1)), to: iso(utc(y, m - 1, 0)) };
-    case "this_fy": return { from: iso(utc(m >= 4 ? y : y - 1, 3, 1)), to: today };
+    case "this_fy": return { from: financialYearOf(today).startsOn, to: today };
   }
 }
 

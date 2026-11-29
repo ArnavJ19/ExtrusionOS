@@ -92,6 +92,16 @@ export function businessToday(now: Date = new Date(), companyTimeZone?: string |
   return formatYmd(year, month, day);
 }
 
+export function addBusinessDays(day: string, days: number) {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return formatYmd(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+}
+
+export function businessDayOffset(days = 0, now = new Date()) {
+  return addBusinessDays(businessToday(now), days);
+}
+
 /** The business (IST) date of an instant, or null. SQL twin: `private.business_date_of(timestamptz)`. */
 export function businessDateOf(value: string | Date | null | undefined, companyTimeZone?: string | null) {
   if (!value) return null;
@@ -106,6 +116,10 @@ export type FinancialYear = { startYear: number; label: string; startsOn: string
 export function financialYearOf(ymd: string): FinancialYear {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
   if (!match) throw new Error("Use a YYYY-MM-DD date");
+  const parsed = new Date(`${ymd}T00:00:00Z`);
+  if (Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== ymd) {
+    throw new Error("Use a valid calendar date");
+  }
   const year = Number(match[1]), month = Number(match[2]);
   const startYear = month >= 4 ? year : year - 1;
   return { startYear, label: `${startYear}-${String((startYear + 1) % 100).padStart(2, "0")}`, startsOn: `${startYear}-04-01`, endsOn: `${startYear + 1}-03-31` };
@@ -135,9 +149,7 @@ export function businessShift(now: Date = new Date(), shifts: ShiftDefinition[] 
     const start = minutesOf(shift.start), end = minutesOf(shift.end);
     if (end > start ? minute >= start && minute < end : minute >= start) return { code: shift.code, shiftDate: today };
     if (end <= start && minute < end) {
-      const [y, m, d] = today.split("-").map(Number);
-      const previous = new Date(Date.UTC(y, m - 1, d - 1));
-      return { code: shift.code, shiftDate: formatYmd(previous.getUTCFullYear(), previous.getUTCMonth() + 1, previous.getUTCDate()) };
+      return { code: shift.code, shiftDate: addBusinessDays(today, -1) };
     }
   }
   return null;

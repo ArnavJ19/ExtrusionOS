@@ -1,4 +1,5 @@
 "use client";
+import { businessDayOffset as istDay } from "@/lib/utils/business-date";
 
 // AP-066 / AP-014 / AP-015 / AP-054 supervisor screen: plan vs actual per press for the current shift, the downtime
 // report with idle gaps that still need a reason, die changes per press per week, preventive maintenance proposals,
@@ -21,7 +22,6 @@ type DieChanges = { weeks: number; summary: { week: string; machine: string; cou
 type Settings = { presses: { machine_id: string; name: string; idle_gap_minutes: number; die_change_allowance_minutes: number; configured: boolean; measured_die_change_minutes: number | null }[]; can_edit: boolean };
 
 const SUPERVISOR = ["owner", "admin", "factory_manager", "production_manager"];
-const istDay = (offset = 0) => new Date(Date.now() + 5.5 * 3600e3 + offset * 86400e3).toISOString().slice(0, 10);
 
 function Pager({ page, total, onPage, label }: { page: number; total: number; onPage: (page: number) => void; label: string }) {
   const pages = Math.max(1, Math.ceil(total / 10));

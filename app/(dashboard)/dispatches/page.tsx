@@ -10,6 +10,7 @@ import { LineDeliveryQueue } from "@/components/modules/orders/order-line-schedu
 import { loadLineDeliveryQueue } from "@/lib/workflow/order-line-schedule-loader";
 import { canReadLineSchedule } from "@/lib/workflow/order-line-schedule";
 import { OperationalWorkLinks } from "@/components/modules/shared/operational-work-links";
+import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 
 export default async function DispatchesPage() {
   const context = await getSessionContext();
@@ -17,8 +18,7 @@ export default async function DispatchesPage() {
 
   const supabase = await createClient();
   const cid = context.companyId;
-  const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+  const { monthStart } = getBusinessDateBoundaries();
 
   const [allDispatches, recentDispatches, monthlyDispatches] = await Promise.all([
     supabase.from("dispatches").select("id, delivery_status, total_weight_kg, dispatch_date, transporter_name", { count: "exact" }).eq("company_id", cid),

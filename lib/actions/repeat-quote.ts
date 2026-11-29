@@ -6,6 +6,7 @@ import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { repeatLineFields, repeatQuoteDraft, type RepeatedQuoteDraft } from "@/lib/forms/repeat-quote";
 import { todayIso } from "@/lib/utils/format";
+import { addBusinessDays } from "@/lib/utils/business-date";
 
 type RepeatResult = { success: true; sourceNumber: string; draft: RepeatedQuoteDraft; customer: any; profiles: any[] } | { success: false; error: string };
 
@@ -29,7 +30,7 @@ export async function repeatQuoteAction(input: string): Promise<RepeatResult> {
     if (profiles.error || !Array.isArray(profiles.data)) throw new Error("Unavailable profiles");
     const today = todayIso();
     const days = z.number().int().min(0).max(365).catch(15).parse(settings.data?.default_quote_validity_days ?? 15);
-    const validUntil = new Date(Date.parse(`${today}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+    const validUntil = addBusinessDays(today, days);
     const draft = repeatQuoteDraft(quote.data, sourceItems, profiles.data, today, validUntil);
     return { success: true, sourceNumber: quote.data.quote_number || "Previous quotation", draft, customer: customer.data, profiles: profiles.data };
   } catch { return { success: false, error: "The previous quotation could not be repeated. Check current customer/profile availability and account access. No new quotation was saved." }; }

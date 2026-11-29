@@ -1,11 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { getSupabasePublishableKey, getSupabaseUrl } from "./config";
+import type { Database } from "@/types/database.generated";
 
-export async function createClient() {
+async function createCookieClient<Schema>() {
   const cookieStore = await cookies();
 
-  return createServerClient<any>(
+  return createServerClient<Schema>(
     getSupabaseUrl(),
     getSupabasePublishableKey(),
     {
@@ -23,4 +25,13 @@ export async function createClient() {
       }
     }
   );
+}
+
+export async function createClient() {
+  return createCookieClient<any>();
+}
+
+export async function createContractClient(): Promise<SupabaseClient<Database>> {
+  // @supabase/ssr 0.6 uses the older SupabaseClient generic parameter order.
+  return await createCookieClient<Database>() as unknown as SupabaseClient<Database>;
 }

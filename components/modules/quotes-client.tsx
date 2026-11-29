@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { addDays } from "date-fns";
+import { addBusinessDays } from "@/lib/utils/business-date";
 import { toast } from "sonner";
 import { Copy, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -244,7 +244,7 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, e
       setForm((current) => ({
         ...current,
         gst_percent: loadedSettings.default_gst_percent ?? 18,
-        valid_until: addDays(new Date(), validity).toISOString().slice(0, 10),
+        valid_until: addBusinessDays(current.quote_date, validity),
         terms_and_conditions: loadedSettings.default_terms_and_conditions ?? loadedSettings.default_quote_terms ?? "",
         delivery_timeline: loadedSettings.default_delivery_terms ?? "",
         payment_terms: loadedSettings.default_payment_terms ?? ""
@@ -262,7 +262,8 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, e
         if (!out.success) { setEnquiryDraft({ ok: false, error: out.error }); return; }
         const d = out.data;
         setEnquiryDraft({ ok: true, draft: d });
-        setForm((current) => ({ ...current, customer_id: d.customer.id, gst_percent: d.gst_percent, quote_date: todayIso(), valid_until: addDays(new Date(), d.validity_days).toISOString().slice(0, 10), notes: d.notes }));
+        const quoteDate = todayIso();
+        setForm((current) => ({ ...current, customer_id: d.customer.id, gst_percent: d.gst_percent, quote_date: quoteDate, valid_until: addBusinessDays(quoteDate, d.validity_days), notes: d.notes }));
         if (d.items.length) setItems(d.items.map((item) => ({ ...emptyItem, profile_id: item.profile_id, item_description: item.item_description, quantity_pieces: item.quantity_pieces, length_per_piece_m: item.length_per_piece_m,
           section_weight_kg_per_m: item.section_weight_kg_per_m, billet_rate_per_kg: item.billet_rate_per_kg, conversion_charge_per_kg: item.conversion_charge_per_kg, finishing_type: item.finishing_type as FinishingType,
           finishing_charge_type: item.finishing_charge_type, finishing_charge: item.finishing_charge, packing_charge: item.packing_charge, transport_charge: item.transport_charge, margin_percent: item.margin_percent,

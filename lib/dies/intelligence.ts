@@ -2,7 +2,7 @@
 // here (the same queries and the same RLS as before; no table changes). Health falls back to the die status when no
 // metrics row exists. Die cost and cost per kg are shown only to the roles that could open Die Intelligence.
 import type { createClient } from "@/lib/supabase/server";
-import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
+import { addBusinessDays, getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { getErrorMessage } from "@/lib/utils/errors";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -88,7 +88,7 @@ export function poorRecovery(die: { average_recovery_percent: unknown; total_run
 /** What needs attention on dies right now: nitriding due, away from the plant, poor recovery, section-weight drift. Ten each. */
 export async function loadDieAttention(supabase: Client, companyId: string): Promise<DieAttention> {
   const { today } = getBusinessDateBoundaries();
-  const soon = new Date(`${today}T00:00:00Z`); soon.setUTCDate(soon.getUTCDate() + 7);
+  const soon = addBusinessDays(today, 7);
   const [nitriding, dies, away, drift] = await Promise.all([
     supabase.from("die_nitriding_history").select("die_id, next_nitriding_due_date, nitriding_date, dies(die_number, die_status)").eq("company_id", companyId)
       .not("next_nitriding_due_date", "is", null).order("nitriding_date", { ascending: false }).limit(300),
@@ -100,7 +100,7 @@ export async function loadDieAttention(supabase: Client, companyId: string): Pro
   const errors: string[] = [];
   const latest = new Map<string, any>();
   for (const row of nitriding.data ?? []) if (!latest.has(row.die_id)) latest.set(row.die_id, row);
-  const nitridingItems = [...latest.values()].filter(r => r.next_nitriding_due_date <= soon.toISOString().slice(0, 10) && !["retired", "scrapped", "dead"].includes((r.dies as any)?.die_status))
+  const nitridingItems = [...latest.values()].filter(r => r.next_nitriding_due_date <= soon && !["retired", "scrapped", "dead"].includes((r.dies as any)?.die_status))
     .sort((a, b) => a.next_nitriding_due_date.localeCompare(b.next_nitriding_due_date)).slice(0, 10)
     .map(r => ({ die_id: r.die_id, die_number: (r.dies as any)?.die_number ?? "Die", tone: r.next_nitriding_due_date <= today ? "warning" as const : "info" as const,
       detail: r.next_nitriding_due_date <= today ? `Nitriding overdue since ${shortDay(r.next_nitriding_due_date)}` : `Nitriding due ${shortDay(r.next_nitriding_due_date)}` }));

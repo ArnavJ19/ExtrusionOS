@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { getAllowedQuoteStatusTransitions } from "../lib/workflow/quote-status.ts";
 
 const root = process.cwd();
 const quoteDetailPage = readFileSync(join(root, "app/(dashboard)/quotes/[id]/page.tsx"), "utf8");
 const quoteActions = readFileSync(join(root, "lib/actions/quotes-orders.ts"), "utf8");
-const quoteWorkflow = readFileSync(join(root, "lib/workflow/quote-status.ts"), "utf8");
 const transitionMigration = readFileSync(join(root, "supabase/migrations/20260718051000_quote_status_transitions.sql"), "utf8");
 
 test("quote detail status changes use the guarded server action", () => {
@@ -24,7 +24,7 @@ test("quote detail status changes use the guarded server action", () => {
 test("manual quote controls expose only workflow-derived next steps", () => {
   assert.match(quoteDetailPage, /getAllowedQuoteStatusTransitions\(quote\.status as QuoteStatus\)/);
   assert.doesNotMatch(quoteDetailPage, /quickQuoteStatuses/);
-  assert.match(quoteWorkflow, /customer_approved: \[\]/);
+  assert.deepEqual(getAllowedQuoteStatusTransitions("customer_approved"), []);
   assert.match(quoteActions, /canTransitionQuoteStatus\(currentStatus, parsedStatus\.data\)/);
   assert.match(quoteActions, /parsedStatus\.data === "converted_to_order"/);
 });

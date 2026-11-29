@@ -21,8 +21,8 @@ export type ReminderChannel = keyof typeof REMINDER_CHANNELS;
 export const creditCommands = {
   customer: z.object({ customer_id: uuid }).strict(),
   set_limit: z.object({ customer_id: uuid, credit_limit: money, credit_days: z.number().int().min(0).max(365).optional(), grace_days: z.number().int().min(0).max(180).optional(),
-    reason: text(5, 300, "Reason") }).strict(),
-  remove_limit: z.object({ customer_id: uuid, reason: text(5, 300, "Reason") }).strict(),
+    reason: text(8, 300, "Reason") }).strict(),
+  remove_limit: z.object({ customer_id: uuid, reason: text(8, 300, "Reason") }).strict(),
   order: z.object({ order_id: uuid }).strict(),
   request: z.object({ order_id: uuid }).strict(),
   holds: z.object({ status: z.enum(["held", "approved", "rejected", "cleared", "all"]).optional(), page }).strict(),
