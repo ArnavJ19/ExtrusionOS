@@ -1,6 +1,6 @@
 # Planning, tooling, and customer promises
 
-29 November 2026
+30 November 2026
 
 | Item | Connected behaviour |
 | --- | --- |
@@ -19,9 +19,12 @@ Six additive migrations, from `20261201200000` to `20261201200500`, contain the 
 - Native PostgreSQL replay succeeded for all 343 baseline and migration files. The focused tests also replayed the chain in PGlite.
 - The 46 focused checks cover maintenance, press downtime, known and unknown die return dates, multi-shift promises, recipe history, tooling tasks and voids, oven scan mismatches and out-of-standard unloads, purchasing handoffs, development release gates and split delivery.
 - A native PostgreSQL check used two independent authenticated sessions to request 1,000 kg of billet commitments against 750 kg of stock. PostgreSQL admitted the first 500 kg booking and refused the second.
+- A second native check approved a cast requirement and created a foundry planning task. It rejected an unknown batch number and closed the task against a planned cast. A packaging item with 3 metres on hand and a 12-metre reorder level produced a 9-metre reorder.
 - All 14 Chromium scenarios passed with synthetic role sessions and real application server actions. The [evidence index](../evidence/FS_PLANNING_TOOLING/README.md) contains 18 desktop and phone captures.
-- The production build compiled the new planning route. A request to the running build confirmed the route-scoped camera response header and the authentication redirect.
+- Lint, type checking and the production build passed. A request to the running build confirmed the route-scoped camera response header and the authentication redirect.
 - The database catalog and public TypeScript contracts were regenerated from the replayed schema.
+
+The repository-wide `npm test` run reported 3,356 passes and 88 failures. Windows terminated 73 test files before they reported results. All 73 passed in ten smaller reruns, covering 501 cases. Of the 15 named failures, three planning tests passed after correcting their shift-capacity, calendar and fractional-dwell fixtures. Ten older cases passed on targeted reruns. The two remaining AP-064 delay-notice cases both reproduced an undefined test locator on the pre-planning commit (`13e9027`).
 
 ## Factory Acceptance
 
