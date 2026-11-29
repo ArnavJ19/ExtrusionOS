@@ -182,7 +182,10 @@ test("NOV-056: conflicting/stale corrections are superseded and cannot approve a
   const mutation = { action: "correction.report", profile_id: i.profile, proposed_weight: .85, evidence: "Approved new technical drawing reference", note };
   const id = confirmed(await f.apply(mutation, i.sales)).request_id;
   rejected(await f.apply(mutation, i.sales), /already has an open/);
-  await f.db.query("update aluminium_profiles set section_weight_kg_per_m=.81,updated_at=now() where id=$1", [i.profile]);
+  await f.db.query("select set_config('request.jwt.claim.sub',$1,true)", [i.owner]);
+  await f.db.query("select public.approve_profile_spec_change($1,$2,$3)", [
+    i.profile, { section_weight_kg_per_m: .81 }, "Independent drawing approval changed the quoted profile"
+  ]);
   assert.equal((await detail("corrections", id)).row.status, "stale_proposal");
   rejected(await f.apply({ action: "correction.review", id, decision: "approved", note }), /profile changed/);
   confirmed(await f.apply({ action: "correction.review", id, decision: "superseded", note }));
