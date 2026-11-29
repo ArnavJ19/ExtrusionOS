@@ -10,7 +10,7 @@ export default async function MetalExposurePage() {
   const context = await getSessionContext();
   if (context.dealerId || !(EXPOSURE_ROLES as readonly string[]).includes(context.role)) redirect("/dashboard");
   return <div className="space-y-5">
-    <PageHeader title="Metal price exposure" description="Tonnes sold at a fixed metal price and not yet covered, against metal held and on order. This screen does not trade or advise on hedging." actions={<Link href="/insights" className="text-sm font-bold underline">Insights</Link>} />
+    <PageHeader title="Metal price exposure" description="Review fixed-price orders, priced metal supply, and purchases booked against sales." actions={<Link href="/insights" className="text-sm font-bold underline">Insights</Link>} />
     <MetalExposureClient canSetLimit={context.role === "owner"} />
   </div>;
 }

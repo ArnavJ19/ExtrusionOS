@@ -4,9 +4,9 @@ Generated from the ordered PostgreSQL migration replay by `scripts/generate-db-c
 
 | Schema | Relation kind | Count | RLS enabled |
 | --- | --- | ---: | ---: |
-| private | Table | 20 | 2 |
+| private | Table | 21 | 3 |
 | private | View | 1 | 0 |
-| public | Table | 687 | 687 |
+| public | Table | 696 | 696 |
 | public | View | 25 | 0 |
 
 PostgreSQL runs triggers for the same event and timing in name order. The catalog includes the event, timing, columns, conditions, and function arguments from PostgreSQL.
@@ -68,7 +68,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 
 ## orders
 
-22 triggers.
+25 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -86,6 +86,8 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `fs4_order_date_promise` | AFTER UPDATE OF expected_dispatch_date FOR EACH ROW | `private.fs4_on_order_date()` | fs4 order date promise |
 | `handle_order_billet_requirements` | AFTER INSERT OR UPDATE OF quote_id, production_profile_id, production_die_id, manufacturing_weight_kg, production_quantity_kg, billet_diameter_required_inch, priority, current_stage FOR EACH ROW | `public.handle_order_billet_requirements()` | handle order billet requirements |
 | `mark_linked_quote_converted` | AFTER INSERT OR UPDATE OF quote_id, company_id, customer_id FOR EACH ROW | `private.mark_linked_quote_converted()` | mark linked quote converted |
+| `sales_order_metal_terms` | AFTER INSERT FOR EACH ROW | `private.sales_metal_terms_on_order()` | sales order metal terms |
+| `sales_order_quote_validity` | BEFORE INSERT OR UPDATE OF quote_id FOR EACH ROW | `private.guard_sales_order_quote()` | sales order quote validity |
 | `set_order_production_pieces_from_quote` | BEFORE INSERT OR UPDATE OF quote_id, production_pieces FOR EACH ROW | `public.set_order_production_pieces_from_quote()` | set order production pieces from quote |
 | `set_orders_updated_at` | BEFORE UPDATE FOR EACH ROW | `public.set_updated_at()` | set orders updated at |
 | `z_guard_order_workflow_writes` | BEFORE INSERT OR DELETE OR UPDATE FOR EACH ROW | `private.guard_order_workflow_writes()` | z guard order workflow writes |
@@ -93,6 +95,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `zz_ap3_condition_orders` | AFTER UPDATE OF current_stage FOR EACH ROW | `private.ap3_on_condition_event()` | zz ap3 condition orders |
 | `zz_ap3_order_confirmed` | AFTER INSERT DEFERRABLE INITIALLY DEFERRED FOR EACH ROW | `private.ap3_on_order_confirmed()` | zz ap3 order confirmed |
 | `zz_record_event_orders` | AFTER UPDATE OF current_stage FOR EACH ROW | `private.record_event_from_source()` | zz record event orders |
+| `zz_sales_order_opportunity` | AFTER INSERT OR UPDATE OF current_stage, deleted_at FOR EACH ROW | `private.sales_opportunity_event()` | zz sales order opportunity |
 | `zzz_reconcile_handoff_source` | AFTER UPDATE FOR EACH ROW | `private.trigger_handoff_reconciliation()` | zzz reconcile handoff source |
 
 ## production_jobs
@@ -138,7 +141,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 
 ## quotes
 
-22 triggers.
+26 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -155,12 +158,16 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `derive_quote_header_financials` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.derive_quote_header_financials()` | derive quote header financials |
 | `enforce_quote_status_transition` | BEFORE UPDATE OF status FOR EACH ROW | `private.enforce_quote_status_transition()` | enforce quote status transition |
 | `quote_preparation_stage_guard` | BEFORE INSERT OR UPDATE OF status FOR EACH ROW | `private.guard_quote_preparation_stage()` | quote preparation stage guard |
+| `sales_quote_opportunity_customer` | BEFORE INSERT OR UPDATE OF opportunity_id, customer_id FOR EACH ROW | `private.guard_sales_quote_opportunity()` | sales quote opportunity customer |
 | `set_quotes_updated_at` | BEFORE UPDATE FOR EACH ROW | `public.set_updated_at()` | set quotes updated at |
 | `z_capture_quote_party_issue` | BEFORE UPDATE OF status FOR EACH ROW | `private.capture_quote_party_issue()` | z capture quote party issue |
+| `z_sales_quote_release` | BEFORE UPDATE FOR EACH ROW | `private.guard_sales_quote_release()` | z sales quote release |
 | `zz_ap3_condition_quotes` | AFTER UPDATE OF status, valid_until FOR EACH ROW | `private.ap3_on_condition_event()` | zz ap3 condition quotes |
 | `zz_ap5_quote_followups` | AFTER UPDATE OF status, valid_until FOR EACH ROW | `private.ap5_on_quote_status()` | zz ap5 quote followups |
 | `zz_bind_rates_on_quote_approval` | AFTER UPDATE FOR EACH ROW | `private.bind_rates_on_quote_approval()` | zz bind rates on quote approval |
+| `zz_dealer_configurator_quote_scope` | BEFORE INSERT FOR EACH ROW | `private.dealer_configurator_quote_scope()` | zz dealer configurator quote scope |
 | `zz_fs_authority_quote` | BEFORE UPDATE OF status FOR EACH ROW | `private.authority_quote_guard()` | zz fs authority quote |
 | `zz_reconcile_draft_quote_tax` | BEFORE UPDATE OF subtotal, gst_percent, gst_amount, grand_total FOR EACH ROW | `private.reconcile_draft_quote_tax()` | zz reconcile draft quote tax |
 | `zz_record_event_quotes` | AFTER UPDATE OF status FOR EACH ROW | `private.record_event_from_source()` | zz record event quotes |
 | `zz_require_complete_quote_costing` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.require_complete_quote_costing()` | zz require complete quote costing |
+| `zz_sales_quote_opportunity` | AFTER INSERT OR UPDATE OF status, revision_number, total_before_gst, opportunity_id, deleted_at FOR EACH ROW | `private.sales_opportunity_event()` | zz sales quote opportunity |

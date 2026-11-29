@@ -6,7 +6,15 @@ import {configurationReleaseResultSchema} from '../lib/workflow/configuration-re
 let f;
 test.before(async()=>{f=await createConfigurationReleaseFixture();});
 test.after(async()=>f?.close());
-test.beforeEach(async()=>{await f.db.exec('begin');await f.actor();await f.createProject();await f.addSavedOutputs();});
+test.beforeEach(async()=>{
+  await f.db.exec('begin');await f.actor();await f.createProject();await f.addSavedOutputs();
+  const read = (await f.db.query("select configurator_engineering_command('signoff',$1) value",[{template_id:f.fixtureIds.template}])).rows[0].value;
+  await f.db.query("select configurator_engineering_command('signoff.record',$1)",[{
+    template_id:f.fixtureIds.template,fingerprint:read.fingerprint,drawing_reference:"Synthetic drawing revision 1",
+    sample_reference:"Synthetic measured golden sample",note:"Test fixture records the independent source checks.",
+    checks:{deductions:true,glass:true,hardware:true,gaskets:true}
+  }]);
+});
 test.afterEach(async()=>{await f.db.exec('rollback');});
 async function attempt(fn){await f.db.exec('savepoint configuration_attempt');try{const r=await fn();await f.db.exec('release savepoint configuration_attempt');return r;}catch(e){await f.db.exec('rollback to savepoint configuration_attempt; release savepoint configuration_attempt');throw e;}}
 const state=()=>f.release('release.load',{configuration_id:f.fixtureIds.project});
@@ -80,6 +88,8 @@ test('100: an unrelated profile addition does not invalidate a quoted project or
   const s=await f.saveReadySnapshot();await f.actor(f.ids.admin);await approve(s);
   const quote=(await f.db.query('select generate_system_quote_atomic($1) id',[f.fixtureIds.project])).rows[0].id;
   assert.ok(quote);
+  assert.deepEqual((await f.db.query('select distinct drawing_revision,drawing_approval_status from quote_items where quote_id=$1',[quote])).rows,
+    [{ drawing_revision: 'A', drawing_approval_status: 'Approved' }]);
   await f.db.query("insert into aluminium_profiles(id,company_id,profile_code,profile_name,section_weight_kg_per_m) values($1,$2,'UNRELATED-PROFILE','Unrelated catalogue maintenance',1.2)",[cid(6170),f.ids.company]);
   const current=configurationReleaseResultSchema.parse(await state());assert.equal(current.status,'approved');
   assert.ok(current.current_rules_revision>s.source.rules_revision);

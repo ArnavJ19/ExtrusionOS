@@ -5,6 +5,8 @@ import { RecordFollow } from "@/components/modules/notifications/record-follow";
 import { canFollow } from "@/lib/workflow/subscriptions";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
+import { salesDemandRoles, type QuoteOpportunity } from "@/lib/sales-demand";
+import { WinReason } from "@/components/modules/quotes/win-reason";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -42,6 +44,7 @@ const quoteStatusErrorMessages = {
   exception_changed: "The quotation changed after its exception was approved. Request an exception for this version.",
   forbidden: "You do not have permission to update this quote.",
   not_found: "This quote could not be found for your company.",
+  reprice: "Reprice this quotation at the current metal reference and send a new revision for acceptance.",
   update_failed: "The quote status could not be updated. Please try again.",
 } as const;
 
@@ -54,6 +57,8 @@ function quoteStatusErrorCode(error?: string): QuoteStatusErrorCode {
   if (error === "You do not have permission to update quotations.") return "forbidden";
   if (error === "Quote not found for this company.") return "not_found";
   if (error === "Invalid quote status.") return "invalid_status";
+  if (error?.startsWith("The quotation validity has ended") || error?.startsWith("The metal reference has changed")
+    || error?.startsWith("Apply the current metal reference")) return "reprice";
   if (error?.startsWith("Quote cannot move") || error?.startsWith("The quote changed")) return "invalid_transition";
   return "update_failed";
 }
@@ -125,12 +130,15 @@ export default async function QuoteDetailPage({
     orders: orderResult.data ? [orderResult.data] : [],
     quote_revisions: revisionsResult.data ?? []
   };
+  const expiredForOrder = Boolean(quote.valid_until && quote.valid_until < getBusinessDateBoundaries().today);
   if (customerResult.error || itemsResult.error || orderResult.error || revisionsResult.error || profilesResult.error) {
     return <div><PageHeader title="Quote unavailable" description="Quote details could not be loaded for this company." /></div>;
   }
 
   const items = quote.quote_items || [];
   const linkedOrder = quote.orders && quote.orders.length > 0 ? quote.orders[0] : null;
+  const canRecordWin = Boolean(linkedOrder) && !context.dealerId && ["owner", "admin", "sales_manager", "sales"].includes(context.role);
+  const winReasonRead = canRecordWin ? await supabase.rpc("sales_outcome_summary", { p_command: "win.reason", p_payload: { quote_id: quote.id } }) : null;
   const revisions = quote.quote_revisions || [];
   const lineIds = items.map((item: any) => item.id);
   let reportRows: { id: string; record_id: string; generated_at: string }[] = [];
@@ -153,9 +161,15 @@ export default async function QuoteDetailPage({
   const comparison = comparePair ? await loadQuoteComparison(supabase, context.companyId, quote.id, comparePair.from, comparePair.to) : null;
   const latestRevision = [...revisions].sort((a: any, b: any) => b.revision_number - a.revision_number)[0];
   // UPGRADE_EOS feature 85: rate check for commercial roles only; rates are never shown to dealers.
-  const rateCheckResult = !context.dealerId && canReadRates(context.role) && items.length
-    ? await supabase.rpc("costing_rate_command", { p_command: "quote.check", p_payload: { quote_id: quote.id } })
-    : null;
+  const [rateCheckResult, metalTerms, opportunityRead] = await Promise.all([
+    !context.dealerId && canReadRates(context.role) && items.length
+      ? supabase.rpc("costing_rate_command", { p_command: "quote.check", p_payload: { quote_id: quote.id } }) : null,
+    supabase.from("quote_metal_terms").select("source_name, base_rate_per_kg, rate_date").eq("company_id", context.companyId)
+      .eq("quote_id", quote.id).eq("revision_number", quote.revision_number).maybeSingle(),
+    !context.dealerId && salesDemandRoles.includes(context.role)
+      ? supabase.rpc("sales_demand_command", { p_command: "quote.opportunity", p_payload: { quote_id: quote.id } }) : null
+  ]);
+  const opportunity = opportunityRead?.data as QuoteOpportunity | null;
   const rateCheckParsed = rateCheckResult && !rateCheckResult.error ? quoteRateCheckSchema.safeParse(rateCheckResult.data) : null;
   const rateCheck = rateCheckParsed?.success ? rateCheckParsed.data : null;
 
@@ -170,9 +184,9 @@ export default async function QuoteDetailPage({
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <Badge value={quote.status} />
           {["owner", "admin"].includes(context.role) && can(context.role, "create", "quotes") ? <Link href={`/quotes/new?repeat_from=${encodeURIComponent(quote.id)}`} className="rounded-xl border border-neutral-200 px-3 py-2 text-sm font-bold">Repeat quotation</Link> : null}
-          {!linkedOrder && quote.status === "customer_approved" && !context.dealerId && can(context.role, "create", "orders") ? <Link href={`/orders/new?quoteId=${quote.id}`} className="flex items-center gap-2 rounded-xl bg-charcoal px-3 py-2 text-sm font-bold text-white transition hover:bg-charcoal/90">Review &amp; Create Order</Link> : null}
-          {!linkedOrder && quote.status === "customer_approved" && context.dealerId && can(context.role, "create", "dealer_orders") ? <Link href={`/dealer-orders/new?quoteId=${quote.id}`} className="flex items-center gap-2 rounded-xl bg-charcoal px-3 py-2 text-sm font-bold text-white transition hover:bg-charcoal/90">Create Dealer Order</Link> : null}
-          {can(context.role, "update", "quotes") && quote.status !== "converted_to_order" ? <Link href={`/quotes/${quote.id}/edit`} className="flex items-center gap-2 rounded-xl bg-orange px-3 py-2 text-sm font-bold text-white shadow-lg shadow-orange/20 transition hover:bg-orange/90"><Pencil className="h-4 w-4" /> Edit</Link> : null}
+          {!linkedOrder && !expiredForOrder && quote.status === "customer_approved" && !context.dealerId && can(context.role, "create", "orders") ? <Link href={`/orders/new?quoteId=${quote.id}`} className="flex items-center gap-2 rounded-xl bg-charcoal px-3 py-2 text-sm font-bold text-white transition hover:bg-charcoal/90">Review &amp; Create Order</Link> : null}
+          {!linkedOrder && !expiredForOrder && quote.status === "customer_approved" && context.dealerId && can(context.role, "create", "dealer_orders") ? <Link href={`/dealer-orders/new?quoteId=${quote.id}`} className="flex items-center gap-2 rounded-xl bg-charcoal px-3 py-2 text-sm font-bold text-white transition hover:bg-charcoal/90">Create Dealer Order</Link> : null}
+          {can(context.role, "update", "quotes") && quote.status !== "converted_to_order" ? <Link href={`/quotes/${quote.id}/edit`} className="flex items-center gap-2 rounded-xl bg-orange px-3 py-2 text-sm font-bold text-white shadow-lg shadow-orange/20 transition hover:bg-orange/90"><Pencil className="h-4 w-4" /> {expiredForOrder || statusErrorCode === "reprice" ? "Reprice quote" : "Edit"}</Link> : null}
           <a 
             href={`/api/pdf/quote/${quote.id}`} 
             target="_blank" 
@@ -183,6 +197,12 @@ export default async function QuoteDetailPage({
           </a>
         </div>
       </div>
+      {metalTerms.data || opportunity ? <div className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl border border-slate-200 bg-white p-3 text-sm">
+        {opportunity ? <Link href={`/crm?opportunity=${opportunity.id}`} className="font-bold underline">CRM · {opportunity.name} ({opportunity.stage.replaceAll("_", " ")})</Link> : null}
+        {opportunity?.enquiry_id ? <Link href={`/quotes/enquiries/${opportunity.enquiry_id}`} className="font-bold underline">Source enquiry</Link> : null}
+        {metalTerms.data ? <span>Metal reference · {metalTerms.data.source_name} · {formatCurrency(metalTerms.data.base_rate_per_kg)}/kg · {formatDate(metalTerms.data.rate_date)}</span> : null}
+      </div> : null}
+      {canRecordWin ? <WinReason quoteId={id} initial={winReasonRead?.data} /> : null}
 
       {!context.dealerId && quote.low_margin_approval_required && canRequestException(context.role, "low_margin_quote") ? <RestrictionPanel exceptionType="low_margin_quote" entityId={quote.id} /> : null}
 

@@ -114,12 +114,13 @@ export default async function SystemProjectDetailPage({ params }: { params: Prom
             <button type="submit" disabled={!productionReadiness.ready || !releaseApproved || !linkedOrder.data || Boolean(linkedOrder.error || handoffLines.error)} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-orange hover:text-orange disabled:cursor-not-allowed disabled:opacity-50">Production Handoff</button>
           </form> : null}
           {editable ? <Link href={`/systems-configurator/projects/${id}/edit`} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-orange hover:text-orange"><Edit className="h-4 w-4" /> Edit</Link> : <span className="p-2 text-sm text-slate-600">Linked configuration is locked. Create a new configuration for revisions.</span>}
-          <Link href={`/api/pdf/systems-configurator/${id}/production_sheet`} target="_blank" className="inline-flex items-center gap-2 rounded-xl bg-charcoal px-4 py-2.5 text-sm font-bold text-white transition hover:bg-charcoal/90"><Download className="h-4 w-4 text-orange" /> Production Sheet</Link>
+          <Link href={`/api/pdf/systems-configurator/${id}/production_sheet`} target="_blank" className="inline-flex items-center gap-2 rounded-xl bg-charcoal px-4 py-2.5 text-sm font-bold text-white transition hover:bg-charcoal/90"><Download className="h-4 w-4 text-orange" /> Shop drawing and production sheet</Link>
           </div>
         </div>
       </div>
 
       <ConfiguratorOutputNav projectId={id} active="overview" />
+      {configuration.template_id && canGenerateSystemQuote ? <Link className="inline-flex text-sm font-bold underline" href={`/systems-configurator/templates/${configuration.template_id}/formula`}>Template engineering sign-off</Link> : null}
 
       <Card className={workflowStatus.severity === "success" ? "border-emerald-200 bg-emerald-50 shadow-sm" : workflowStatus.severity === "warning" ? "border-amber-200 bg-amber-50 shadow-sm" : "border-slate-200 bg-white shadow-sm"}>
         <CardContent>

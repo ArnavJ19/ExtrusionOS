@@ -844,15 +844,15 @@
    "id": "FS-20",
    "title": "Quotations: live metal price, win/loss tracking and margin guardrails",
    "priority": "High",
-   "status": "NOT_STARTED",
+      "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+      "implementation_evidence": ["Dated metal benchmark, immutable issued revision terms, stale-reference rejection, actual-kg invoicing, order re-quote, win/loss report and cost-based approval."],
+      "modified_files": ["supabase/migrations/20261201100000_fs_sales_demand.sql", "supabase/migrations/20261201104000_fs_quote_outcome_reporting.sql", "lib/pdf/quote-pdf.ts", "lib/actions/repeat-quote.ts"],
+      "tests": ["scripts/capture-fs-sales-demand.mjs", "tests/autopilot-batch3-sql.test.mjs", "tests/quote-paste-browser.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+      "blockers": ["Confirm Omalco's live benchmark and issue terms during hosted acceptance."],
+      "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING"
   },
   {
    "id": "FS-21",
@@ -874,17 +874,17 @@
    "id": "FS-22",
    "title": "Systems configurator: engineering sign-off and cut optimisation",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+      "status": "PARTIAL",
    "prerequisites": [
     "FS-65"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+      "implementation_evidence": ["Versioned engineering sign-off, dimensioned shop drawing PDF, compatible offcut and stock-bar planning, and signed-in dealer project revision through approved quotation and order."],
+      "modified_files": ["supabase/migrations/20261201103000_fs_configurator_engineering.sql", "supabase/migrations/20261201105000_fs_dealer_system_projects.sql", "supabase/migrations/20261201107000_fs_dealer_quote_conversion_scope.sql", "lib/systems-configurator/profile-optimization.ts", "app/portal/configurator/page.tsx"],
+      "tests": ["tests/configuration-release-sql.test.mjs", "tests/systems-configurator-engine.test.mjs", "tests/systems-profile-optimization.test.mjs", "scripts/lib/fs-sales-demand-dealer-smoke.sql", "scripts/capture-fs-sales-demand.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+      "blockers": ["Omalco engineering must verify and sign the real drawings and measured samples for each production template."],
+      "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING"
   },
   {
    "id": "FS-23",
@@ -1852,18 +1852,18 @@
    "id": "FS-66",
    "title": "Standard-section price list and counter sales",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+      "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-20",
     "FS-65"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+      "implementation_evidence": ["Counter prices by customer class and stock finish with role discounts. Atomic free-bundle posting links stock, order, invoice and gate pass and leaves no factory demand."],
+      "modified_files": ["supabase/migrations/20261201102000_fs_counter_sales.sql", "supabase/migrations/20261201106000_fs_stock_only_counter_orders.sql", "app/(dashboard)/quotes/counter-sales/page.tsx"],
+      "tests": ["scripts/lib/fs-sales-demand-counter-smoke.sql", "scripts/capture-fs-sales-demand.mjs"],
    "commit_reference": null,
    "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+      "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING"
   },
   {
    "id": "FS-67",
@@ -1958,11 +1958,12 @@
    "prerequisites": [],
    "risk": [],
    "implementation_evidence": [
-    "Weighted pipeline from open quotes by stage (unsent/sent) x win rate measured from the last year's decided quotes (min 10), or a probability set with name and reason.",
+        "Weighted pipeline uses one current open quote per CRM opportunity plus unlinked quotes. Accepted quotes awaiting orders count at 100%; earlier stages use measured or recorded probabilities.",
     "Order book in tonnes by alloy and finish; weeks of load per press from open job kg / weekly shift capacity.",
     "Top-five concentration over 12 months' invoicing; customers ordering below a stated share of their 90-day average; seasonal projection = same months last year x capped trailing growth. Every method is printed beside its number."
    ],
    "modified_files": [
+        "supabase/migrations/20261201101000_fs_sales_forecast_and_exposure.sql",
     "supabase/migrations/20261118110000_fs_phase4_finance_outlook.sql",
     "components/modules/intelligence/order-book.tsx",
     "app/(dashboard)/insights/order-book/page.tsx",
@@ -1981,8 +1982,8 @@
    "blockers": [],
    "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING",
    "batch": "phase4-1",
-   "updated": "2026-11-17",
-   "workspace": "root checkout, feat/autopilot-batch-10 (uncommitted)"
+   "updated": "2026-11-30",
+   "workspace": "Local codex/v1 integration, demand and pricing workstream"
   },
   {
    "id": "FS-72",
@@ -1992,11 +1993,12 @@
    "prerequisites": [],
    "risk": [],
    "implementation_evidence": [
-    "Daily position: fixed-price metal still to produce less back-to-back bookings, against billet stock, cast billets, scrap pool and open billet purchase lines; net long/short and the cost of a price step (default ₹5/kg, owner-settable).",
+        "Daily position: fixed-price metal still to produce against priced billet stock, fixed-price open purchase lines and standalone external bookings. PO-linked bookings earmark existing cover once.",
     "Back-to-back bookings per sales order cannot exceed the metal the order still needs; cancellation is reasoned and retained; orders can be marked price-linked with a note.",
     "Owner-only limit; the morning job snapshots the position and raises/clears one owner alert. Visibility only: no trading or hedging advice."
    ],
    "modified_files": [
+        "supabase/migrations/20261201101000_fs_sales_forecast_and_exposure.sql",
     "supabase/migrations/20261118110000_fs_phase4_finance_outlook.sql",
     "components/modules/intelligence/metal-exposure.tsx",
     "app/(dashboard)/insights/metal-exposure/page.tsx",
@@ -2013,12 +2015,12 @@
    ],
    "commit_reference": null,
    "blockers": [
-    "Which metal price reference Omalco buys/sells against (decision #5) is not used; the approved billet rate is shown as reference only."
+        "Enter Omalco's live reference and owner exposure limit for hosted acceptance."
    ],
    "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING",
    "batch": "phase4-1",
-   "updated": "2026-11-17",
-   "workspace": "root checkout, feat/autopilot-batch-10 (uncommitted)"
+   "updated": "2026-11-30",
+   "workspace": "Local codex/v1 integration, demand and pricing workstream"
   },
   {
    "id": "FS-73",
@@ -3147,15 +3149,15 @@
    "id": "FS-121",
    "title": "Connect CRM to quotations, or remove it",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+      "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+      "implementation_evidence": ["Qualified lead or enquiry to opportunity and quote. Quote issue, revision, outcome and conversion write the CRM stage from source records."],
+      "modified_files": ["supabase/migrations/20261201100000_fs_sales_demand.sql", "app/(dashboard)/crm/page.tsx", "app/(dashboard)/quotes/new/page.tsx"],
+      "tests": ["scripts/capture-fs-sales-demand.mjs", "tests/fs-phase4-sql.test.mjs"],
    "commit_reference": null,
    "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+      "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING"
   },
   {
    "id": "FS-122",

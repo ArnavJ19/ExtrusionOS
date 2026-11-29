@@ -7,7 +7,8 @@ import { fmtDay, inr } from "@/lib/order-to-cash/commands";
 import { kgText, pct, tonnes } from "@/lib/intelligence/format";
 import { Empty, Failure, Loading, Message, Section, Stat, buttonClass, fsWrite, inputClass, numberOrUndefined, useFsRead, type Note } from "./shared";
 
-type Stage = { stage: string; quotes: number; value: number; kg: number; probability_percent: number | null; probability_source: string; weighted_value: number | null; weighted_kg: number | null };
+type Stage = { stage: string; quotes: number; linked_quotes?: number; value: number; kg: number; probability_percent: number | null; probability_source: string; weighted_value: number | null; weighted_kg: number | null };
+const stageLabel: Record<string, string> = { unsent: "Not yet sent", sent: "Sent to customer", accepted: "Accepted, awaiting order" };
 type Book = { pipeline: { stages: Stage[]; win_rates: Record<string, { decided: number; won: number; percent: number | null }> };
   order_book: { open_kg: number; to_make_kg: number; lines: number; by_alloy: { key: string; open_kg: number }[]; by_finish: { key: string; label: string; open_kg: number }[] };
   presses: { machine_id: string | null; press: string; open_job_kg: number; weekly_capacity_kg: number | null; weeks_of_load: number | null; days_of_load: number | null }[];
@@ -28,7 +29,7 @@ export function OrderBookClient({ canSet }: { canSet: boolean }) {
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <Stat label="Order book" value={tonnes(v.order_book.open_kg)} hint={`${v.order_book.lines} open line(s) to dispatch`} />
       <Stat label="Still to make" value={tonnes(v.order_book.to_make_kg)} hint="Ordered − produced − from stock" />
-      <Stat label="Weighted pipeline" value={v.pipeline.stages.some(s => s.probability_percent === null) ? "Partly unknown" : tonnes(weighted)} hint="Open quotes × win rate" />
+      <Stat label="Weighted pipeline" value={v.pipeline.stages.some(s => s.quotes > 0 && s.probability_percent === null) ? "Partly unknown" : tonnes(weighted)} hint="Open quotes × win probability" />
       <Stat label="Top five customers" value={pct(v.concentration.top5_share_percent)} hint="Share of 12 months' invoicing" tone={(v.concentration.top5_share_percent ?? 0) > 60 ? "bad" : undefined} />
     </div>
     <Section title="Load by press" description={v.basis.presses}>
@@ -45,9 +46,9 @@ export function OrderBookClient({ canSet }: { canSet: boolean }) {
     <Section title="Weighted pipeline" description={v.basis.pipeline}>
       <div className="overflow-x-auto rounded-xl border"><table className="w-full min-w-[620px] text-sm">
         <thead className="bg-neutral-50 text-left text-xs uppercase text-neutral-500"><tr><th className="p-2">Stage</th><th className="p-2 text-right">Quotes</th><th className="p-2 text-right">Value</th><th className="p-2 text-right">kg</th><th className="p-2 text-right">Win rate</th><th className="p-2 text-right">Weighted kg</th></tr></thead>
-        <tbody>{v.pipeline.stages.map(s => { const rate = v.pipeline.win_rates[s.stage]; return <tr key={s.stage} className="border-t"><td className="p-2">{s.stage === "sent" ? "Sent to customer" : "Not yet sent"}</td>
-          <td className="p-2 text-right tabular-nums">{s.quotes}</td><td className="p-2 text-right tabular-nums">{inr(s.value)}</td><td className="p-2 text-right tabular-nums">{kgText(s.kg)}</td>
-          <td className="p-2 text-right">{s.probability_percent === null ? <span className="text-xs text-amber-800">Not enough history ({rate?.decided ?? 0} decided)</span> : <>{pct(s.probability_percent)} <span className="text-xs text-neutral-500">{s.probability_source === "set" ? "set" : `${rate?.won}/${rate?.decided}`}</span></>}</td>
+        <tbody>{v.pipeline.stages.map(s => { const rate = v.pipeline.win_rates[s.stage]; return <tr key={s.stage} className="border-t"><td className="p-2">{stageLabel[s.stage] ?? s.stage}</td>
+          <td className="p-2 text-right tabular-nums">{s.quotes}{s.linked_quotes ? <span className="block text-xs text-neutral-500">{s.linked_quotes} CRM</span> : null}</td><td className="p-2 text-right tabular-nums">{inr(s.value)}</td><td className="p-2 text-right tabular-nums">{kgText(s.kg)}</td>
+          <td className="p-2 text-right">{s.probability_percent === null ? <span className="text-xs text-amber-800">Not enough history ({rate?.decided ?? 0} decided)</span> : <>{pct(s.probability_percent)} <span className="text-xs text-neutral-500">{s.probability_source === "accepted" ? "accepted" : s.probability_source === "set" ? "set" : `${rate?.won}/${rate?.decided}`}</span></>}</td>
           <td className="p-2 text-right font-bold tabular-nums">{s.weighted_kg === null ? "—" : kgText(s.weighted_kg)}</td></tr>; })}</tbody>
       </table></div>
     </Section>

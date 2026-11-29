@@ -68,7 +68,11 @@ export default async function QuotesPage() {
         {!context.dealerId ? <OrderToCashLinks area="quotes" role={context.role} /> : null}
         {!context.dealerId && ["owner", "admin", "sales_manager", "sales"].includes(context.role) ? <QuoteValidityQueue /> : null}
         {!context.dealerId && canReadRates(context.role) ? (
-          <div className="flex justify-end"><Link href="/quotes/rates" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">Costing rates</Link></div>
+          <div className="flex flex-wrap justify-end gap-2">
+            {["owner", "admin", "sales_manager"].includes(context.role) ? <Link href="/quotes/outcomes" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">Quotation outcomes</Link> : null}
+            {["owner", "admin"].includes(context.role) ? <Link href="/quotes/counter-sales" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">Counter sales</Link> : null}
+            <Link href="/quotes/rates" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">Costing rates</Link>
+          </div>
         ) : null}
         <QuotesDashboard
           canCreate={can(context.role, "create", "quotes")}

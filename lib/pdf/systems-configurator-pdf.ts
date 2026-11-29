@@ -18,7 +18,7 @@ type ReportData = {
   optimizationRun?: any;
   reportType: SystemReportType;
   canShowInternalCost: boolean;
-  releaseEvidence?: { status: string; snapshotId: string | null; reasons: string[] };
+  releaseEvidence?: { status: string; snapshotId: string | null; reasons: string[]; formula?: { version: number; drawing: string; sample: string } };
   loadFont?: PdfFontLoader;
   logo?: Uint8Array | null;
 };
@@ -78,6 +78,10 @@ export async function buildSystemConfiguratorPdf(data: ReportData) {
     doc.fields([["Release status", released ? "Approved current output" : "Draft - do not use for fabrication"],
       ["Captured snapshot", data.releaseEvidence?.snapshotId ?? "No captured snapshot"],
       ["Required review", data.releaseEvidence?.reasons.join(" ") || (released ? "Independent approval recorded" : "Calculate and independently approve the current inputs and output.")]], { columns: 1 });
+    if (data.releaseEvidence?.formula) {
+      const formula = data.releaseEvidence.formula;
+      doc.fields([["Formula version", String(formula.version)], ["Controlled drawing", formula.drawing], ["Checked sample", formula.sample]]);
+    }
   }
 
   const summary = () => {

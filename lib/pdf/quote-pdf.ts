@@ -110,6 +110,11 @@ export async function buildQuotePdf(data: { company: any; settings: any; quote: 
   ], rows, { emptyText: "No line items on this quotation." });
 
   doc.paragraph(`Physical weight ${pdfQuantity(totalWeight, 3, "kg")}   ·   Billing weight ${pdfQuantity(billingWeight, 3, "kg")}   ·   Total length ${pdfQuantity(totalMeters, 2, "m")}`, { size: 7.5 });
+  if (quote.metal_terms) {
+    const reference = quote.metal_terms;
+    doc.sectionTitle("Metal price variation", 45);
+    doc.paragraph(`Base metal reference: ${reference.source_name}, ${pdfMoney(reference.base_rate_per_kg)} per kg effective ${pdfDate(reference.rate_date)}. If this reference changes before order confirmation, the metal component is recalculated at the new reference and a revised quotation is issued for acceptance.`, { size: 8.5 });
+  }
   // EXOS-AUD-026: invoices bill the actual net weight at the invoice rate; die and freight are billed once.
   const invoiceBasis = items.map((item, index) => ({ label: item.aluminium_profiles?.profile_code || `Line ${index + 1}`, ...savedLineInvoiceBasis(item) }))
     .filter((line) => line.invoiceRatePerKg > 0);

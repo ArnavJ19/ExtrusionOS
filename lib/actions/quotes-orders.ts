@@ -23,7 +23,14 @@ const lowMarginApprovalRoles = ["owner", "admin"];
 const profileSelect = "id, profile_code, profile_name, section_weight_kg_per_m, section_perimeter_mm, hsn_code, section_number, section_code, section_name, drawing_document_id, drawing_revision, drawing_approval_status, alloy_standard_id, alloy_id, temper_id, min_weight, max_weight, weight_tolerance, actual_weight_kg_per_m, standard_length, bundle_quantity, pieces_per_bundle, meter_per_bundle, kg_per_bundle";
 const unusableDieStatuses = ["inactive", "dead", "blocked", "retired", "scrapped", "under_maintenance"];
 
-type SaveQuoteInput = z.input<typeof quoteSchema> & { editing_id?: string | null; edit_token?: QuoteEditToken | null; confirm_duplicate?: DuplicateConfirmation };
+type SaveQuoteInput = z.input<typeof quoteSchema> & {
+  editing_id?: string | null;
+  edit_token?: QuoteEditToken | null;
+  confirm_duplicate?: DuplicateConfirmation;
+  opportunity_id?: string;
+  enquiry_id?: string;
+  reference_rate_id?: string;
+};
 type SaveOrderInput = z.input<typeof orderSchema> & { editing_id?: string | null; confirm_duplicate?: DuplicateConfirmation };
 type ActionResult = { success: true; quoteId?: string; orderId?: string } | { success: false; error: string; conflict?: QuoteEditConflict; duplicates?: DuplicateMatch[] };
 
@@ -31,7 +38,7 @@ function isLowMarginApprover(role: string) {
   return lowMarginApprovalRoles.includes(role);
 }
 function revalidateQuoteOrderPaths(quoteId?: string, orderId?: string) {
-  for (const path of ["/quotes", "/quotes/database", "/orders", "/orders/database", ...(quoteId ? [`/quotes/${quoteId}`] : []), ...(orderId ? [`/orders/${orderId}`] : [])]) {
+  for (const path of ["/quotes", "/quotes/database", "/orders", "/orders/database", "/crm", "/insights/order-book", "/insights/metal-exposure", ...(quoteId ? [`/quotes/${quoteId}`] : []), ...(orderId ? [`/orders/${orderId}`] : [])]) {
     try { revalidatePath(path); } catch { /* A cache outage cannot undo a confirmed business write. */ }
   }
 }
@@ -53,6 +60,8 @@ export async function saveQuoteAction(input: SaveQuoteInput): Promise<ActionResu
 
     const parsed = quoteSchema.safeParse(input);
     if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Please check quote details." };
+    const uuid = z.string().uuid().optional();
+    const demand = z.object({ opportunity_id: uuid, enquiry_id: uuid, reference_rate_id: uuid }).parse(input);
 
     const supabase = await createClient();
 
@@ -136,23 +145,34 @@ export async function saveQuoteAction(input: SaveQuoteInput): Promise<ActionResu
         hsn_code: profile.hsn_code || null
       };
     });
-    if (!editingId) {
+    if (!editingId && !demand.enquiry_id) {
       // AP-097: the same customer and profiles quoted a moment ago.
       const gate = await duplicateGate(supabase, "quote", { customer_id: parsed.data.customer_id, profile_ids: profileIds }, input.confirm_duplicate);
       if (gate.blocked) return { success: false, error: duplicateMessage(gate.matches), duplicates: gate.matches };
     }
-    const quoteResult = await supabase.rpc("save_quote_atomic", {
+    const saveArgs = {
       p_quote_id: editingId,
       p_quote: quotePayload,
       p_items: itemPayload,
       p_expected_revision: editToken?.success ? editToken.data.revision : null,
       p_expected_updated_at: editToken?.success ? editToken.data.updatedAt : null,
       p_revision_reason: parsed.data.approval_notes || "Commercial revision"
-    });
+    };
+    const quoteResult = demand.opportunity_id || demand.enquiry_id || demand.reference_rate_id
+      ? await supabase.rpc("save_sales_demand_quote", {
+          ...saveArgs,
+          p_opportunity_id: demand.opportunity_id ?? null,
+          p_enquiry_id: demand.enquiry_id ?? null,
+          p_reference_rate_id: demand.reference_rate_id ?? null
+        })
+      : await supabase.rpc("save_quote_atomic", saveArgs);
     if (quoteResult.error || !quoteResult.data) throw quoteResult.error ?? new Error("Could not save quote");
     const quoteId = String(quoteResult.data);
 
     revalidateQuoteOrderPaths(quoteId);
+    if (demand.enquiry_id) {
+      try { revalidatePath(`/quotes/enquiries/${demand.enquiry_id}`); } catch { /* The saved link is already committed. */ }
+    }
     return { success: true, quoteId };
   } catch (error) {
     return { success: false, error: getErrorMessage(error, "Could not save quote") };

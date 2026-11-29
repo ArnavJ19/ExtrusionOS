@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { CalendarClock, CheckCircle2, Target, TrendingUp, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 import { PageHeader } from "@/components/layout/page-header";
@@ -12,6 +13,8 @@ import { LoadingState } from "@/components/ui/loading";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
 import { formatCompactCurrency, formatDate } from "@/lib/utils/format";
 import { AtRiskCustomers } from "@/components/modules/autopilot-batch8/customer-health";
+import { salesDemandAction } from "@/lib/actions/sales-demand";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 
 type Lead = {
   id: string;
@@ -33,6 +36,14 @@ type Opportunity = {
   expected_close_date: string | null;
   probability_percent: number;
   stage: string;
+  customer_id: string | null;
+  quote_id: string | null;
+  quote_number: string | null;
+  revision_number: number | null;
+  order_id: string | null;
+  order_number: string | null;
+  source_enquiry_id: string | null;
+  total_count: number;
 };
 
 type Activity = {
@@ -64,7 +75,7 @@ function firstRelation<Relation>(relation: Relation | Relation[] | null | undefi
 }
 
 export default function CrmPage() {
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [loading, setLoading] = useState(true);
   const [savingLead, setSavingLead] = useState(false);
   const [error, setError] = useState("");
@@ -73,6 +84,17 @@ export default function CrmPage() {
   const [followupCutoffTime, setFollowupCutoffTime] = useState<number | null>(null);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [opportunityPage, setOpportunityPage] = useState(1);
+  const [selectedOpportunity, setSelectedOpportunity] = useState("");
+  const [canPrice, setCanPrice] = useState(false);
+  const [canReadForecast, setCanReadForecast] = useState(false);
+  const [selectedLead, setSelectedLead] = useState("");
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [customers, setCustomers] = useState<{ value: string; label: string }[]>([]);
+  const [opportunityCustomer, setOpportunityCustomer] = useState("");
+  const [opportunityName, setOpportunityName] = useState("");
+  const [savingOpportunity, setSavingOpportunity] = useState(false);
+  const [metrics, setMetrics] = useState({ pipeline: 0, weighted: 0, won: 0, decided: 0 });
   const [activities, setActivities] = useState<Activity[]>([]);
   const [targets, setTargets] = useState<SalesTarget[]>([]);
   const [leadForm, setLeadForm] = useState({
@@ -85,7 +107,7 @@ export default function CrmPage() {
     estimated_value: ""
   });
 
-  async function loadCrmData() {
+  async function loadCrmData(page = opportunityPage, opportunity = selectedOpportunity, filter = stage) {
     setLoading(true);
     setError("");
     const {
@@ -98,29 +120,33 @@ export default function CrmPage() {
       return;
     }
 
-    const { data: appUser, error: appUserError } = await supabase.from("app_users").select("company_id").eq("id", user.id).single();
+    const { data: appUser, error: appUserError } = await supabase.from("app_users").select("company_id, role").eq("id", user.id).single();
     if (appUserError || !appUser?.company_id) {
       setError(appUserError?.message ?? "Could not resolve company for CRM");
       setLoading(false);
       return;
     }
     setCompanyId(appUser.company_id);
+    setCanPrice(["owner", "admin"].includes(appUser.role));
+    setCanReadForecast(["owner", "admin", "sales_manager"].includes(appUser.role));
     const scopedCompanyId = appUser.company_id;
     setFollowupCutoffTime(Date.now() + 3 * 24 * 60 * 60 * 1000);
 
-    const [leadRes, oppRes, activityRes, targetRes] = await Promise.all([
+    const [leadRes, oppRes, activityRes, targetRes, metricsRes] = await Promise.all([
       supabase.from("leads").select("id, lead_name, company_name, contact_person, city, lead_source, customer_type, estimated_value, status").eq("company_id", scopedCompanyId).order("created_at", { ascending: false }).limit(100),
-      supabase.from("opportunities").select("id, opportunity_name, company_name, estimated_value, expected_close_date, probability_percent, stage").eq("company_id", scopedCompanyId).order("created_at", { ascending: false }).limit(100),
+      supabase.rpc("sales_demand_command", { p_command: "opportunities", p_payload: opportunity ? { id: opportunity } : { page, stage: filter } }),
       supabase.from("sales_activities").select("id, activity_type, activity_date, next_followup_date, notes, leads(lead_name, company_name), customers(customer_name, company_name)").eq("company_id", scopedCompanyId).order("activity_date", { ascending: false }).limit(100),
-      supabase.from("sales_targets").select("id, salesperson_name, target_value, achieved_value, target_leads, achieved_leads, target_visits, achieved_visits").eq("company_id", scopedCompanyId).order("updated_at", { ascending: false }).limit(50)
+      supabase.from("sales_targets").select("id, salesperson_name, target_value, achieved_value, target_leads, achieved_leads, target_visits, achieved_visits").eq("company_id", scopedCompanyId).order("updated_at", { ascending: false }).limit(50),
+      supabase.rpc("sales_demand_command", { p_command: "opportunity.metrics", p_payload: {} })
     ]);
 
-    if (leadRes.error || oppRes.error || activityRes.error || targetRes.error) {
-      setError(leadRes.error?.message || oppRes.error?.message || activityRes.error?.message || targetRes.error?.message || "Failed to load CRM records");
+    if (leadRes.error || oppRes.error || activityRes.error || targetRes.error || metricsRes.error) {
+      setError(leadRes.error?.message || oppRes.error?.message || activityRes.error?.message || targetRes.error?.message || metricsRes.error?.message || "Failed to load CRM records");
     }
 
     setLeads((leadRes.data ?? []) as Lead[]);
     setOpportunities((oppRes.data ?? []) as Opportunity[]);
+    if (metricsRes.data) setMetrics(metricsRes.data);
     setActivities(
       (activityRes.data ?? []).map((row) => ({
         ...row,
@@ -133,17 +159,54 @@ export default function CrmPage() {
   }
 
   useEffect(() => {
-    loadCrmData();
+    const requested = new URLSearchParams(window.location.search).get("opportunity") ?? "";
+    const opportunity = /^[\da-f-]{36}$/i.test(requested) ? requested : "";
+    setSelectedOpportunity(opportunity);
+    void loadCrmData(1, opportunity, "all");
   }, []);
 
-  const filteredOpportunities = useMemo(() => stage === "all" ? opportunities : opportunities.filter((item) => item.stage === stage), [opportunities, stage]);
-  const pipelineValue = useMemo(() => opportunities.filter((item) => item.stage !== "lost").reduce((sum, item) => sum + Number(item.estimated_value ?? 0), 0), [opportunities]);
-  const weightedPipeline = useMemo(() => opportunities.filter((item) => item.stage !== "lost").reduce((sum, item) => sum + Number(item.estimated_value ?? 0) * (Number(item.probability_percent ?? 0) / 100), 0), [opportunities]);
+  useEffect(() => {
+    if (!companyId || !selectedLead) return;
+    let current = true;
+    const timer = setTimeout(async () => {
+      const term = customerSearch.trim().replace(/[%_]/g, "");
+      const { data } = await supabase.from("customers").select("id, customer_name, company_name")
+        .eq("company_id", companyId).eq("is_active", true).is("deleted_at", null)
+        .ilike("customer_name", `%${term}%`).order("customer_name").limit(15);
+      if (current) setCustomers((data ?? []).map((customer) => ({ value: customer.id, label: customer.company_name || customer.customer_name })));
+    }, 250);
+    return () => { current = false; clearTimeout(timer); };
+  }, [companyId, customerSearch, selectedLead, supabase]);
+
   const followupsDue = useMemo(() => {
     if (!followupCutoffTime) return [];
     return activities.filter((item) => item.next_followup_date && new Date(item.next_followup_date).getTime() <= followupCutoffTime);
   }, [activities, followupCutoffTime]);
-  const quoteConversionRate = useMemo(() => opportunities.length ? Math.round((opportunities.filter((item) => ["won", "approved", "sampling"].includes(item.stage)).length / opportunities.length) * 100) : 0, [opportunities]);
+  const quoteConversionRate = metrics.decided ? `${Math.round(metrics.won * 100 / metrics.decided)}%` : "-";
+
+  async function createOpportunity(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSavingOpportunity(true);
+    setError("");
+    try {
+      const result = await salesDemandAction({ command: "opportunity.create", lead_id: selectedLead, customer_id: opportunityCustomer, name: opportunityName });
+      if (!result.success) { setError(result.error); return; }
+      setSelectedLead("");
+      setOpportunityCustomer("");
+      setOpportunityName("");
+      setSelectedOpportunity(result.data.id);
+      await loadCrmData(1, result.data.id, "all");
+    } finally {
+      setSavingOpportunity(false);
+    }
+  }
+
+  function showOpportunities(page: number, nextStage: string) {
+    setStage(nextStage);
+    setOpportunityPage(page);
+    setSelectedOpportunity("");
+    void loadCrmData(page, "", nextStage);
+  }
 
   async function createLead(event: React.FormEvent) {
     event.preventDefault();
@@ -174,17 +237,18 @@ export default function CrmPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="CRM and Sales Pipeline" description="Real lead, opportunity, activity, and sales target tracking for quote and order conversion." />
+      <PageHeader title="CRM and Sales Pipeline" description="Track leads through quotations and confirmed orders."
+        actions={canReadForecast ? <Link className="rounded-xl border bg-white px-3 py-2 text-sm font-bold" href="/insights/order-book">Order book and forecast</Link> : null} />
       {/* AP-050: the customers drifting away, with why. */}
       <AtRiskCustomers />
       <QueryErrorNotice messages={error ? [error] : []} />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-        <Metric icon={Target} label="Pipeline" value={formatCompactCurrency(pipelineValue)} />
-        <Metric icon={TrendingUp} label="Weighted" value={formatCompactCurrency(weightedPipeline)} />
+        <Metric icon={Target} label="Open opportunities" value={formatCompactCurrency(metrics.pipeline)} />
+        <Metric icon={TrendingUp} label="Weighted opportunities" value={formatCompactCurrency(metrics.weighted)} />
         <Metric icon={CalendarClock} label="Follow-ups" value={String(followupsDue.length)} />
         <Metric icon={Users} label="Active Leads" value={String(leads.filter((item) => !["lost", "dormant"].includes(item.status)).length)} />
-        <Metric icon={CheckCircle2} label="Quote Conv." value={`${quoteConversionRate}%`} />
+        <Metric icon={CheckCircle2} label="Decided deals won" value={quoteConversionRate} />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
@@ -223,30 +287,51 @@ export default function CrmPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="section-title">Opportunities</h2>
             <div className="flex flex-wrap gap-2">
-              {opportunityStages.map((item) => <button key={item} onClick={() => setStage(item)} className={`rounded-full px-3 py-1.5 text-xs font-black capitalize transition ${stage === item ? "bg-slate-950 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{item.replace(/_/g, " ")}</button>)}
+              {opportunityStages.map((item) => <button key={item} onClick={() => showOpportunities(1, item)} className={`rounded-full px-3 py-1.5 text-xs font-black capitalize transition ${stage === item ? "bg-slate-950 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{item.replace(/_/g, " ")}</button>)}
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          {loading ? <LoadingState title="Loading opportunities" description="Fetching pipeline stages." /> : filteredOpportunities.length ? (
+          {leads.length && !selectedOpportunity ? <form onSubmit={createOpportunity} className="mb-4 grid gap-3 rounded-xl border bg-slate-50 p-3 md:grid-cols-2">
+            <label className="grid gap-1 text-sm font-semibold">Lead<select className="form-input" value={selectedLead}
+              onChange={(event) => { setSelectedLead(event.target.value); setOpportunityName(leads.find((lead) => lead.id === event.target.value)?.lead_name ?? ""); }} required>
+              <option value="">Select a lead</option>{leads.map((lead) => <option key={lead.id} value={lead.id}>{lead.lead_name}</option>)}</select></label>
+            {selectedLead ? <>
+              <label className="grid gap-1 text-sm font-semibold">Opportunity name<input className="form-input" value={opportunityName} onChange={(event) => setOpportunityName(event.target.value)} required minLength={2} maxLength={100} /></label>
+              <div><span className="form-label">Customer</span><SearchableSelect ariaLabel="Opportunity customer" value={opportunityCustomer} options={customers}
+                onChange={setOpportunityCustomer} onSearchChange={setCustomerSearch} placeholder="Select an active customer" /></div>
+              <div className="self-end"><Button disabled={savingOpportunity || !opportunityCustomer}>Create opportunity</Button></div>
+            </> : null}
+          </form> : null}
+          {loading ? <LoadingState title="Loading opportunities" description="Fetching pipeline stages." /> : opportunities.length ? (
             <div className="overflow-x-auto">
               <table className="industrial-table min-w-[980px]">
-                <thead><tr><th>Opportunity</th><th>Company</th><th>Stage</th><th>Probability</th><th>Expected Close</th><th>Value</th></tr></thead>
+                <thead><tr><th>Opportunity</th><th>Company</th><th>Stage</th><th>Probability</th><th>Value</th><th>Source records</th></tr></thead>
                 <tbody>
-                  {filteredOpportunities.map((item) => (
+                  {opportunities.map((item) => (
                     <tr key={item.id}>
                       <td className="font-black text-slate-950">{item.opportunity_name}</td>
                       <td>{item.company_name || "-"}</td>
                       <td><Badge value={item.stage} /></td>
                       <td>{Number(item.probability_percent || 0)}%</td>
-                      <td>{item.expected_close_date ? formatDate(item.expected_close_date) : "-"}</td>
                       <td>{formatCompactCurrency(Number(item.estimated_value || 0))}</td>
+                      <td><div className="flex flex-wrap gap-2">
+                        {item.source_enquiry_id ? <Link className="font-bold underline" href={`/quotes/enquiries/${item.source_enquiry_id}`}>Enquiry</Link> : null}
+                        {item.quote_id ? <Link className="font-bold underline" href={`/quotes/${item.quote_id}`}>{item.quote_number} · Rev {item.revision_number}</Link> : canPrice && item.customer_id ? <Link className="font-bold underline" href={`/quotes/new?opportunity=${item.id}`}>Prepare quotation</Link> : null}
+                        {item.order_id ? <Link className="font-bold underline" href={`/orders/${item.order_id}`}>{item.order_number}</Link> : null}
+                      </div></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : <EmptyState title="No opportunities yet" description="Convert qualified leads into opportunities to track deal movement." />}
+          {selectedOpportunity || opportunityPage > 1 || (opportunities[0]?.total_count ?? 0) > 10 ? <div className="mt-3 flex flex-wrap gap-2">
+            {selectedOpportunity ? <Button type="button" variant="secondary" onClick={() => showOpportunities(1, "all")}>All opportunities</Button> : <>
+              <Button type="button" variant="secondary" disabled={loading || opportunityPage === 1} onClick={() => showOpportunities(opportunityPage - 1, stage)}>Previous</Button>
+              <Button type="button" variant="secondary" disabled={loading || opportunityPage * 10 >= (opportunities[0]?.total_count ?? 0)} onClick={() => showOpportunities(opportunityPage + 1, stage)}>Next</Button>
+            </>}
+          </div> : null}
         </CardContent>
       </Card>
 

@@ -31,7 +31,8 @@ import { rowMatchesSearch } from "@/lib/utils/search";
 import { canSaveQuoteDraft, duplicateQuoteDraftLine, getQuoteFormShortcut, runWithInFlightGuard } from "@/lib/forms/keyboard-entry";
 import { buildQuotePasteLine, getPieceCalculationState, getQuotePasteFinishOptions, getQuotePasteLengthUnit, parseQuotePaste, validateQuotePasteRows, type QuotePasteRow } from "@/lib/forms/quote-paste";
 import { saveQuoteAction, updateQuoteStatusAction } from "@/lib/actions/quotes-orders";
-import { enquiryQuoteDraft, linkEnquiryQuote, type EnquiryQuoteDraft } from "@/lib/quotes/enquiry-client";
+import { enquiryQuoteDraft, type EnquiryQuoteDraft } from "@/lib/quotes/enquiry-client";
+import { salesReferenceSchema, type SalesReference } from "@/lib/sales-demand";
 import { hasDuplicates, warnDuplicates } from "@/components/modules/order-to-cash/duplicate-warning";
 import { UsualChoicesHint } from "@/components/modules/autopilot-usual/usual-choices";
 import { ProfileCapacityHint } from "@/components/modules/autopilot-batch8/capacity";
@@ -137,13 +138,16 @@ function mergeLookupRows<T extends { id: string }>(incoming: T[], current: T[], 
   return rows;
 }
 
-type QuotesClientProps = { context: SessionContext; mode?: "full" | "form"; initialEditId?: string; repeatFromId?: string; enquiryId?: string };
+type QuotesClientProps = {
+  context: SessionContext; mode?: "full" | "form"; initialEditId?: string; repeatFromId?: string; repeatOrderId?: string; enquiryId?: string;
+  opportunity?: { id: string; name: string; customer: Customer };
+};
 
 export function QuotesClient(props: QuotesClientProps) {
-  return <QuoteWorkspace key={JSON.stringify([props.context.companyId, props.context.userId, props.context.role, props.mode ?? "full", props.initialEditId ?? null, props.repeatFromId ?? null, props.enquiryId ?? null])} {...props} />;
+  return <QuoteWorkspace key={JSON.stringify([props.context.companyId, props.context.userId, props.context.role, props.mode ?? "full", props.initialEditId ?? null, props.repeatFromId ?? null, props.repeatOrderId ?? null, props.enquiryId ?? null, props.opportunity?.id ?? null])} {...props} />;
 }
 
-function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, enquiryId }: QuotesClientProps) {
+function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, repeatOrderId, enquiryId, opportunity }: QuotesClientProps) {
   const supabase = useMemo(() => createClient(), []);
   const customerCreationScope = JSON.stringify([context.companyId, context.userId, context.role]);
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -164,11 +168,13 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, e
   const quotePasteLookupVersion = useRef(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [repeatActive, setRepeatActive] = useState(Boolean(repeatFromId));
+  const [repeatActive, setRepeatActive] = useState(Boolean(repeatFromId || repeatOrderId));
   const [repeatResult, setRepeatResult] = useState<Awaited<ReturnType<typeof repeatQuoteAction>> | null>(null);
   // AP-008: a draft opened from a WhatsApp enquiry; the enquiry is marked quoted when this quotation is saved.
   const [enquiryDraft, setEnquiryDraft] = useState<{ ok: true; draft: EnquiryQuoteDraft } | { ok: false; error: string } | null>(null);
   const [reviewedCopy, setReviewedCopy] = useState("");
+  const [marketReference, setMarketReference] = useState<SalesReference | null>(null);
+  const [loadingReference, setLoadingReference] = useState(false);
   const [form, setForm] = useState({ customer_id: "", quote_date: todayIso(), valid_until: "", status: "draft" as QuoteStatus, gst_percent: 18, terms_and_conditions: "", delivery_timeline: "", payment_terms: "", approval_notes: "", notes: "" });
   const [items, setItems] = useState<FormItem[]>([{ ...emptyItem }]);
   const aliasSelectionVersion = useRef(0);
@@ -256,6 +262,12 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, e
   useEffect(() => {
     let cancelled = false;
     void loadAll().then(async () => {
+      if (opportunity && !cancelled) {
+        setCustomers((current) => mergeCustomers(current, [opportunity.customer]));
+        setCustomerSearch(customerLabel(opportunity.customer));
+        setForm((current) => ({ ...current, customer_id: opportunity.customer.id }));
+        return;
+      }
       if (enquiryId && !cancelled) {
         const out = await enquiryQuoteDraft(enquiryId);
         if (cancelled) return;
@@ -273,9 +285,10 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, e
         setCustomerSearch(customerLabel(d.customer as never));
         return;
       }
-      if (!repeatFromId || cancelled) return;
+      const repeatId = repeatFromId ?? repeatOrderId;
+      if (!repeatId || cancelled) return;
       try {
-        const result = await repeatQuoteAction(repeatFromId);
+        const result = await repeatQuoteAction(repeatId, repeatFromId ? "quote" : "order");
         if (cancelled) return;
         setRepeatResult(result);
         if (result.success) {
@@ -517,17 +530,21 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, e
           return toast.error("This quote is below the company minimum margin and needs owner/admin approval.");
         }
         setSaving(true);
-        const result = await saveQuoteAction({ ...parsed.data, editing_id: editingId, edit_token: editToken, ...(confirmDuplicate ? { confirm_duplicate: { confirmed: true } } : {}) });
+        const result = await saveQuoteAction({
+          ...parsed.data, editing_id: editingId, edit_token: editToken,
+          opportunity_id: opportunity?.id, enquiry_id: enquiryDraft?.ok ? enquiryId : undefined,
+          reference_rate_id: marketReference?.rate_id ?? undefined,
+          ...(confirmDuplicate ? { confirm_duplicate: { confirmed: true } } : {})
+        });
         if (hasDuplicates(result)) { setSaving(false); warnDuplicates(result.duplicates, () => void saveQuote(true)); return; }
         if (!result.success) {
           if (result.conflict) setEditConflict(result.conflict);
           return toast.error(result.error);
         }
         toast.success("Quote saved");
-        if (enquiryId && enquiryDraft?.ok && result.quoteId) {
-          const linked = await linkEnquiryQuote(enquiryId, result.quoteId);
-          if (linked.success) toast.success(`Enquiry ${enquiryDraft.draft.enquiry_number} marked quoted`); else toast.error(linked.error);
-          setEnquiryDraft(null);
+        if ((enquiryId || opportunity || marketReference) && result.quoteId) {
+          window.location.assign(`/quotes/${result.quoteId}`);
+          return;
         }
         setRepeatActive(false);
         setEditingId(null);
@@ -541,6 +558,26 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, e
         setSaving(false);
       }
     });
+  }
+
+  async function applyMarketReference() {
+    setLoadingReference(true);
+    try {
+      const result = await supabase.rpc("sales_demand_command", { p_command: "reference", p_payload: {} });
+      if (result.error) return toast.error(getErrorMessage(result.error, "The metal reference is unavailable."));
+      const parsed = salesReferenceSchema.safeParse(result.data);
+      if (!parsed.success || !parsed.data.rate_id || !parsed.data.rate) {
+        return toast.error("Set the commercial reference and approve a general billet rate in Costing Rates.");
+      }
+      const reference = parsed.data;
+      const rate = parsed.data.rate;
+      setMarketReference(reference);
+      setForm((current) => ({ ...current, quote_date: reference.business_date,
+        valid_until: addBusinessDays(reference.business_date, settings?.default_quote_validity_days ?? 15) }));
+      setItems((current) => current.map((item) => ({ ...item, billet_rate_per_kg: rate, sales_price_override: null })));
+    } finally {
+      setLoadingReference(false);
+    }
   }
 
   // UPGRADE_EOS feature 85: fill billet, conversion and finishing rates from the approved rates for
@@ -644,6 +681,7 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, e
     setProfiles((current) => mergeLookupRows<Profile>((profileResult.data ?? []) as Profile[], current, profileIds, 70));
     setDies((current) => mergeLookupRows<Die>((dieResult.data ?? []) as Die[], current, dieIds, 70));
     setEditingId(quote.id);
+    setMarketReference(null);
     setEditToken(quoteEditToken(quote));
     setEditConflict(null);
     setForm({ customer_id: quote.customer_id, quote_date: quote.quote_date, valid_until: quote.valid_until ?? "", status: quote.status, gst_percent: quote.gst_percent, terms_and_conditions: quote.terms_and_conditions ?? "", delivery_timeline: quote.delivery_timeline ?? "", payment_terms: quote.payment_terms ?? "", approval_notes: quote.approval_notes ?? "", notes: quote.notes ?? "" });
@@ -706,12 +744,19 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, e
             {editingId ? <Badge value="draft" className="w-fit" /> : null}
           </div>
           <div className="mb-5"><TaskGuidance task="quotation" /></div>
+          {opportunity ? <p className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">CRM opportunity <strong>{opportunity.name}</strong> for {customerLabel(opportunity.customer)}</p> : null}
           {enquiryDraft ? enquiryDraft.ok ? <section aria-label="Quotation from enquiry" className="mb-5 space-y-2 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950"><h3 className="font-black">Draft from enquiry {enquiryDraft.draft.enquiry_number}</h3><p>{enquiryDraft.draft.items.length} line(s) filled from the message with today&apos;s approved rates. Prices are calculated by this form; review each line before saving.</p>{enquiryDraft.draft.items.some((item) => !item.billet_rate_found || !item.finishing_rate_found) ? <p className="font-bold">Some lines have no approved billet or finishing rate for today: enter them before saving.</p> : null}{enquiryDraft.draft.skipped.length ? <ul className="list-disc pl-5">{enquiryDraft.draft.skipped.map((skip, index) => <li key={index}>Not filled: “{skip.text}” ({skip.reason}). <Link className="underline" href={`/quotes/enquiries/${enquiryId}`}>Map it on the enquiry</Link>.</li>)}</ul> : null}</section> : <p role="alert" className="mb-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">{enquiryDraft.error}</p> : null}
           {repeatActive && repeatResult?.success ? <section aria-label="Review repeated quotation" className="mb-5 space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><h3 className="font-black">New draft from {repeatResult.sourceNumber}</h3><p>Lines, quantities, finishes, terms, and price inputs were copied for review. Dates and profile section weights were refreshed; die assignments and die charges were cleared. The original quotation and its issued documents are unchanged.</p><p className="font-bold">{repeatResult.draft.expired ? "The source quotation has expired. Its copied rates require a fresh commercial review." : "Copied prices are unverified suggestions. Review current rates and availability before saving."}</p><label className="flex items-start gap-2"><input type="checkbox" className="mt-1 h-4 w-4" checked={reviewedCopy === copyFingerprint} onChange={(event) => setReviewedCopy(event.target.checked ? copyFingerprint : "")} /><span>I reviewed the copied rates, current specifications, and commercial terms. Any further edit requires another review.</span></label></section> : null}
           <div className="grid gap-4 sm:grid-cols-4">
             <div className="sm:col-span-2"><label className="block space-y-1.5"><span className="form-label">Customer *</span><input className="form-input" placeholder="Search customer name, company, or GST..." value={customerSearch} onChange={(event) => setCustomerSearch(event.target.value)} /><SearchableSelect value={form.customer_id} placeholder={filteredCustomers.length ? "Select customer" : customerSearchLoading ? "Searching customers..." : "No matching customers"} options={filteredCustomers.map((customer) => ({ value: customer.id, label: customerLabel(customer) }))} onChange={(nextValue) => { const customer = customers.find((candidate) => candidate.id === nextValue); setForm({ ...form, customer_id: nextValue }); setCustomerSearch(customer ? customerLabel(customer) : ""); }} />{selectedCustomer ? <p className="text-xs font-semibold text-slate-500">Selected: {customerLabel(selectedCustomer)}</p> : customerSearchLoading ? <p className="text-xs font-semibold text-slate-500">Searching customer database...</p> : null}</label><InTaskCustomer key={`${customerCreationScope}:${editingId ?? "new"}`} context={context} onSelected={(customer) => { setCustomers((current) => mergeCustomers(current, [customer])); setForm((current) => ({ ...current, customer_id: customer.id })); setCustomerSearch(customerLabel(customer)); }} /></div>
             <label className="block space-y-1.5"><span className="form-label">Quote date</span><input className="form-input" type="date" value={form.quote_date} onChange={(event) => setForm({ ...form, quote_date: event.target.value })} /></label>
             <label className="block space-y-1.5"><span className="form-label">Valid until</span><input className="form-input" type="date" value={form.valid_until} onChange={(event) => setForm({ ...form, valid_until: event.target.value })} /></label>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+            <Button type="button" variant="secondary" disabled={loadingReference} onClick={() => void applyMarketReference()}>Apply today&apos;s metal reference</Button>
+            {marketReference?.rate && marketReference.rate_date
+              ? <span role="status">{marketReference.source_name} · {formatCurrency(marketReference.rate)}/kg · {formatDate(marketReference.rate_date)}</span>
+              : <span className="text-slate-600">Refreshes the quote date, validity and calculated selling prices using the approved billet rate.</span>}
           </div>
           {!context.dealerId && !editingId ? <div className="mt-4"><UsualChoicesHint customerId={form.customer_id} surface="quote" fields={["payment_terms", "delivery_timeline", "finish"]}
             current={{ payment_terms: form.payment_terms, delivery_timeline: form.delivery_timeline, finish: items.every(item => item.finishing_type === items[0]?.finishing_type) ? items[0]?.finishing_type : "" }}

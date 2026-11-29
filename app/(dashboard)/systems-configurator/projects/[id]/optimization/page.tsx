@@ -25,7 +25,7 @@ export default async function ProfileOptimizationPage({ params }: { params: Prom
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <PageHeader title="Profile Optimization" description="First-fit decreasing stock-bar allocation grouped by profile code with kerf, waste, and reusable leftovers." />
+        <PageHeader title="Profile Optimization" description="Plan cuts against compatible offcuts, free stock bars and standard replenishment lengths. Check the listed stock before cutting." />
         <Link href={`/api/pdf/systems-configurator/${id}/optimization_report`} target="_blank" className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange/20 transition hover:bg-orange/90"><Download className="h-4 w-4" /> PDF</Link>
       </div>
 
@@ -48,7 +48,8 @@ export default async function ProfileOptimizationPage({ params }: { params: Prom
               {(profile.unplacedCuts ?? []).length ? <p className="text-sm font-semibold text-red-700">{profile.unplacedCuts.length} cuts exceed the available stock length and remain unplaced. Revise the cutting plan before production.</p> : null}
               {(profile.bars ?? []).map((bar: any) => (
                 <div key={bar.barNumber} className="rounded-2xl border border-slate-200 bg-white p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-black text-slate-950">Bar {bar.barNumber}</p><p className="text-sm font-bold text-slate-500">Used {bar.usedLengthMm}mm · Waste {bar.wasteMm}mm{bar.reusableLeftoverMm ? ` · Reusable ${bar.reusableLeftoverMm}mm` : ""}</p></div>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-black text-slate-950">{bar.source ? `${bar.source.kind === "offcut" ? "Offcut" : "Stock bundle"} ${bar.source.reference}` : `Bar ${bar.barNumber} · Standard stock length`} · {bar.stockLengthMm} mm</p><p className="text-sm font-bold text-slate-500">Used {bar.usedLengthMm}mm · Waste {bar.wasteMm}mm{bar.reusableLeftoverMm ? ` · Reusable ${bar.reusableLeftoverMm}mm` : ""}</p></div>
+                  {bar.source?.location ? <p className="text-xs text-slate-600">{bar.source.location}</p> : null}
                   <div className="mt-3 flex flex-wrap gap-2">{(bar.cuts ?? []).map((cut: any) => <span key={cut.cutId} className="rounded-xl bg-slate-100 px-3 py-1 text-xs font-black text-slate-700">{cut.cutLengthMm}mm {cut.kerfBeforeMm ? `+ ${cut.kerfBeforeMm} kerf` : ""}</span>)}</div>
                 </div>
               ))}

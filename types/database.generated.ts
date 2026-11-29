@@ -2473,6 +2473,126 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"counter_discount_limits": {
+                  Row: {
+                    "company_id": string,"limit_percent": number,"staff_role": string,"updated_at": string,"updated_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"limit_percent": number,"staff_role": string,"updated_at"?: string,"updated_by": string
+                  }
+                  Update: {
+                    "company_id"?: string,"limit_percent"?: number,"staff_role"?: string,"updated_at"?: string,"updated_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "counter_discount_limits_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "counter_discount_limits_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"counter_price_classes": {
+                  Row: {
+                    "company_id": string,"price_class": string,"surcharge_per_kg": number,"updated_at": string,"updated_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"price_class": string,"surcharge_per_kg": number,"updated_at"?: string,"updated_by": string
+                  }
+                  Update: {
+                    "company_id"?: string,"price_class"?: string,"surcharge_per_kg"?: number,"updated_at"?: string,"updated_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "counter_price_classes_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "counter_price_classes_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"counter_sales": {
+                  Row: {
+                    "company_id": string,"dispatch_id": string,"gate_exit_id": string,"invoice_id": string,"order_id": string,"posted_at": string,"posted_by": string,"priced_stock": NonNullable<Json>,"request_id": string,"request_payload": NonNullable<Json>,"stock_batch_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"dispatch_id": string,"gate_exit_id": string,"invoice_id": string,"order_id": string,"posted_at"?: string,"posted_by": string,"priced_stock": NonNullable<Json>,"request_id": string,"request_payload": NonNullable<Json>,"stock_batch_id": string
+                  }
+                  Update: {
+                    "company_id"?: string,"dispatch_id"?: string,"gate_exit_id"?: string,"invoice_id"?: string,"order_id"?: string,"posted_at"?: string,"posted_by"?: string,"priced_stock"?: NonNullable<Json>,"request_id"?: string,"request_payload"?: NonNullable<Json>,"stock_batch_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "counter_sales_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "counter_sales_dispatch_id_fkey"
+      columns: ["dispatch_id"]
+isOneToOne: false
+      referencedRelation: "dispatches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "counter_sales_gate_exit_id_fkey"
+      columns: ["gate_exit_id"]
+isOneToOne: false
+      referencedRelation: "dispatch_gate_exits"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "counter_sales_invoice_id_fkey"
+      columns: ["invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "counter_sales_invoice_id_fkey"
+      columns: ["invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices_authorized"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "counter_sales_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "counter_sales_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders_authorized"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "counter_sales_posted_by_fkey"
+      columns: ["posted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "counter_sales_stock_batch_id_fkey"
+      columns: ["stock_batch_id"]
+isOneToOne: false
+      referencedRelation: "profile_stock_batches"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"credit_note_packing_lines": {
                   Row: {
                     "company_id": string,"credit_note_id": string,"gst_percent": number,"id": string,"invoice_item_id": string,"line_total": number,"packing_list_item_id": string,"quantity_kg": number,"tax_amount": number,"unit_rate": number
@@ -3761,6 +3881,82 @@ isOneToOne: false
       foreignKeyName: "data_retention_settings_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: true
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dealer_configurator_accounts": {
+                  Row: {
+                    "company_id": string,"customer_id": string,"dealer_id": string,"enabled_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"customer_id": string,"dealer_id": string,"enabled_by": string
+                  }
+                  Update: {
+                    "company_id"?: string,"customer_id"?: string,"dealer_id"?: string,"enabled_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dealer_configurator_accounts_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dealer_configurator_accounts_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dealer_configurator_accounts_dealer_id_fkey"
+      columns: ["dealer_id"]
+isOneToOne: false
+      referencedRelation: "dealers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dealer_configurator_accounts_enabled_by_fkey"
+      columns: ["enabled_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dealer_configurator_projects": {
+                  Row: {
+                    "company_id": string,"configuration_id": string,"dealer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"configuration_id": string,"dealer_id": string
+                  }
+                  Update: {
+                    "company_id"?: string,"configuration_id"?: string,"dealer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dealer_configurator_projects_company_id_configuration_id_fkey"
+      columns: ["company_id","configuration_id"]
+isOneToOne: true
+      referencedRelation: "system_configurations"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "dealer_configurator_projects_company_id_configuration_id_fkey"
+      columns: ["company_id","configuration_id"]
+isOneToOne: true
+      referencedRelation: "system_configurations_authorized"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "dealer_configurator_projects_company_id_dealer_id_fkey"
+      columns: ["company_id","dealer_id"]
+isOneToOne: false
+      referencedRelation: "dealer_configurator_accounts"
+      referencedColumns: ["company_id","dealer_id"]
+    },{
+      foreignKeyName: "dealer_configurator_projects_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     }
@@ -11533,14 +11729,14 @@ isOneToOne: false
                   ]
                 },"opportunities": {
                   Row: {
-                    "assigned_to": string | null,"company_id": string,"competitor_pricing_notes": string | null,"created_at": string,"customer_id": string | null,"estimated_value": number,"expected_close_date": string | null,"id": string,"lead_id": string | null,"lead_source": string | null,"lost_reason": string | null,"notes": string | null,"opportunity_name": string,"probability_percent": number,"segment": string,"stage": string,"updated_at": string
+                    "assigned_to": string | null,"company_id": string,"competitor_pricing_notes": string | null,"created_at": string,"customer_id": string | null,"estimated_value": number,"expected_close_date": string | null,"id": string,"lead_id": string | null,"lead_source": string | null,"lost_reason": string | null,"notes": string | null,"opportunity_name": string,"probability_percent": number,"segment": string,"source_enquiry_id": string | null,"stage": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"company_id": string,"competitor_pricing_notes"?: string | null,"created_at"?: string,"customer_id"?: string | null,"estimated_value"?: number,"expected_close_date"?: string | null,"id"?: string,"lead_id"?: string | null,"lead_source"?: string | null,"lost_reason"?: string | null,"notes"?: string | null,"opportunity_name": string,"probability_percent"?: number,"segment"?: string,"stage"?: string,"updated_at"?: string
+                    "assigned_to"?: string | null,"company_id": string,"competitor_pricing_notes"?: string | null,"created_at"?: string,"customer_id"?: string | null,"estimated_value"?: number,"expected_close_date"?: string | null,"id"?: string,"lead_id"?: string | null,"lead_source"?: string | null,"lost_reason"?: string | null,"notes"?: string | null,"opportunity_name": string,"probability_percent"?: number,"segment"?: string,"source_enquiry_id"?: string | null,"stage"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "assigned_to"?: string | null,"company_id"?: string,"competitor_pricing_notes"?: string | null,"created_at"?: string,"customer_id"?: string | null,"estimated_value"?: number,"expected_close_date"?: string | null,"id"?: string,"lead_id"?: string | null,"lead_source"?: string | null,"lost_reason"?: string | null,"notes"?: string | null,"opportunity_name"?: string,"probability_percent"?: number,"segment"?: string,"stage"?: string,"updated_at"?: string
+                    "assigned_to"?: string | null,"company_id"?: string,"competitor_pricing_notes"?: string | null,"created_at"?: string,"customer_id"?: string | null,"estimated_value"?: number,"expected_close_date"?: string | null,"id"?: string,"lead_id"?: string | null,"lead_source"?: string | null,"lost_reason"?: string | null,"notes"?: string | null,"opportunity_name"?: string,"probability_percent"?: number,"segment"?: string,"source_enquiry_id"?: string | null,"stage"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -11560,6 +11756,12 @@ isOneToOne: false
       columns: ["lead_id"]
 isOneToOne: false
       referencedRelation: "leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opportunities_source_enquiry_id_fkey"
+      columns: ["source_enquiry_id"]
+isOneToOne: false
+      referencedRelation: "quote_enquiries"
       referencedColumns: ["id"]
     }
                   ]
@@ -18079,6 +18281,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"quote_metal_terms": {
+                  Row: {
+                    "base_rate_per_kg": number,"company_id": string,"quote_id": string,"rate_date": string,"rate_id": string,"revision_number": number,"source_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "base_rate_per_kg": number,"company_id": string,"quote_id": string,"rate_date": string,"rate_id": string,"revision_number": number,"source_name": string
+                  }
+                  Update: {
+                    "base_rate_per_kg"?: number,"company_id"?: string,"quote_id"?: string,"rate_date"?: string,"rate_id"?: string,"revision_number"?: number,"source_name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quote_metal_terms_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quote_metal_terms_company_id_quote_id_fkey"
+      columns: ["company_id","quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quote_metal_terms_company_id_quote_id_fkey"
+      columns: ["company_id","quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes_authorized"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quote_metal_terms_rate_id_fkey"
+      columns: ["rate_id"]
+isOneToOne: false
+      referencedRelation: "costing_rates"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"quote_outcomes": {
                   Row: {
                     "company_id": string,"evidence": string,"id": string,"outcome": string,"product_family": string | null,"quote_id": string,"quote_revision": number,"reason_code": string,"recorded_at": string,"recorded_by": string,"reopened_at": string | null,"reopened_by": string | null,"status": string
@@ -18487,14 +18727,14 @@ isOneToOne: false
                   ]
                 },"quotes": {
                   Row: {
-                    "approval_notes": string | null,"approved_at": string | null,"approved_by": string | null,"branch_id": string | null,"company_id": string,"created_at": string,"created_by": string | null,"customer_decision_at": string | null,"customer_id": string,"dealer_id": string | null,"deleted_at": string | null,"deleted_by": string | null,"delivery_timeline": string | null,"estimated_profit_amount": number,"estimated_profit_percent": number,"grand_total": number,"gst_amount": number,"gst_percent": number,"id": string,"low_margin_approval_required": boolean,"notes": string | null,"payment_terms": string | null,"pdf_url": string | null,"quote_date": string,"quote_number": string,"revision_number": number,"sent_at": string | null,"status": string,"subtotal": number,"system_configuration_id": string | null,"terms_and_conditions": string | null,"total_before_gst": number,"total_margin_amount": number,"updated_at": string,"valid_until": string | null
+                    "approval_notes": string | null,"approved_at": string | null,"approved_by": string | null,"branch_id": string | null,"company_id": string,"created_at": string,"created_by": string | null,"customer_decision_at": string | null,"customer_id": string,"dealer_id": string | null,"deleted_at": string | null,"deleted_by": string | null,"delivery_timeline": string | null,"estimated_profit_amount": number,"estimated_profit_percent": number,"grand_total": number,"gst_amount": number,"gst_percent": number,"id": string,"low_margin_approval_required": boolean,"notes": string | null,"opportunity_id": string | null,"payment_terms": string | null,"pdf_url": string | null,"quote_date": string,"quote_number": string,"revision_number": number,"sent_at": string | null,"status": string,"subtotal": number,"system_configuration_id": string | null,"terms_and_conditions": string | null,"total_before_gst": number,"total_margin_amount": number,"updated_at": string,"valid_until": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "approval_notes"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"branch_id"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"customer_decision_at"?: string | null,"customer_id": string,"dealer_id"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"delivery_timeline"?: string | null,"estimated_profit_amount"?: number,"estimated_profit_percent"?: number,"grand_total"?: number,"gst_amount"?: number,"gst_percent"?: number,"id"?: string,"low_margin_approval_required"?: boolean,"notes"?: string | null,"payment_terms"?: string | null,"pdf_url"?: string | null,"quote_date": string,"quote_number": string,"revision_number"?: number,"sent_at"?: string | null,"status"?: string,"subtotal"?: number,"system_configuration_id"?: string | null,"terms_and_conditions"?: string | null,"total_before_gst"?: number,"total_margin_amount"?: number,"updated_at"?: string,"valid_until"?: string | null
+                    "approval_notes"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"branch_id"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"customer_decision_at"?: string | null,"customer_id": string,"dealer_id"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"delivery_timeline"?: string | null,"estimated_profit_amount"?: number,"estimated_profit_percent"?: number,"grand_total"?: number,"gst_amount"?: number,"gst_percent"?: number,"id"?: string,"low_margin_approval_required"?: boolean,"notes"?: string | null,"opportunity_id"?: string | null,"payment_terms"?: string | null,"pdf_url"?: string | null,"quote_date": string,"quote_number": string,"revision_number"?: number,"sent_at"?: string | null,"status"?: string,"subtotal"?: number,"system_configuration_id"?: string | null,"terms_and_conditions"?: string | null,"total_before_gst"?: number,"total_margin_amount"?: number,"updated_at"?: string,"valid_until"?: string | null
                   }
                   Update: {
-                    "approval_notes"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"branch_id"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"customer_decision_at"?: string | null,"customer_id"?: string,"dealer_id"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"delivery_timeline"?: string | null,"estimated_profit_amount"?: number,"estimated_profit_percent"?: number,"grand_total"?: number,"gst_amount"?: number,"gst_percent"?: number,"id"?: string,"low_margin_approval_required"?: boolean,"notes"?: string | null,"payment_terms"?: string | null,"pdf_url"?: string | null,"quote_date"?: string,"quote_number"?: string,"revision_number"?: number,"sent_at"?: string | null,"status"?: string,"subtotal"?: number,"system_configuration_id"?: string | null,"terms_and_conditions"?: string | null,"total_before_gst"?: number,"total_margin_amount"?: number,"updated_at"?: string,"valid_until"?: string | null
+                    "approval_notes"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"branch_id"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"customer_decision_at"?: string | null,"customer_id"?: string,"dealer_id"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"delivery_timeline"?: string | null,"estimated_profit_amount"?: number,"estimated_profit_percent"?: number,"grand_total"?: number,"gst_amount"?: number,"gst_percent"?: number,"id"?: string,"low_margin_approval_required"?: boolean,"notes"?: string | null,"opportunity_id"?: string | null,"payment_terms"?: string | null,"pdf_url"?: string | null,"quote_date"?: string,"quote_number"?: string,"revision_number"?: number,"sent_at"?: string | null,"status"?: string,"subtotal"?: number,"system_configuration_id"?: string | null,"terms_and_conditions"?: string | null,"total_before_gst"?: number,"total_margin_amount"?: number,"updated_at"?: string,"valid_until"?: string | null
                   }
                   Relationships: [
                     {
@@ -18509,6 +18749,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_company_opportunity_fk"
+      columns: ["company_id","opportunity_id"]
+isOneToOne: false
+      referencedRelation: "opportunities"
+      referencedColumns: ["company_id","id"]
     },{
       foreignKeyName: "quotes_customer_id_fkey"
       columns: ["customer_id"]
@@ -19463,6 +19709,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"sales_metal_references": {
+                  Row: {
+                    "company_id": string,"source_name": string,"updated_at": string,"updated_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"source_name": string,"updated_at"?: string,"updated_by": string
+                  }
+                  Update: {
+                    "company_id"?: string,"source_name"?: string,"updated_at"?: string,"updated_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sales_metal_references_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: true
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sales_metal_references_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sales_targets": {
                   Row: {
                     "achieved_leads": number,"achieved_value": number,"achieved_visits": number,"company_id": string,"created_at": string,"id": string,"period_month": string,"salesperson_id": string | null,"salesperson_name": string,"target_leads": number,"target_value": number,"target_visits": number,"updated_at": string
@@ -19480,6 +19752,44 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sales_win_reasons": {
+                  Row: {
+                    "company_id": string,"note": string,"quote_id": string,"reason": string,"recorded_at": string,"recorded_by": string,"revision_number": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"note": string,"quote_id": string,"reason": string,"recorded_at"?: string,"recorded_by": string,"revision_number": number
+                  }
+                  Update: {
+                    "company_id"?: string,"note"?: string,"quote_id"?: string,"reason"?: string,"recorded_at"?: string,"recorded_by"?: string,"revision_number"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sales_win_reasons_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sales_win_reasons_company_id_quote_id_fkey"
+      columns: ["company_id","quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "sales_win_reasons_company_id_quote_id_fkey"
+      columns: ["company_id","quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes_authorized"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "sales_win_reasons_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -21576,6 +21886,44 @@ isOneToOne: false
       columns: ["template_id"]
 isOneToOne: false
       referencedRelation: "system_templates_authorized"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"system_formula_signoffs": {
+                  Row: {
+                    "company_id": string,"drawing_reference": string,"formula_fingerprint": string,"formula_version": number,"id": string,"note": string,"sample_reference": string,"signed_at": string,"signed_by": string,"template_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"drawing_reference": string,"formula_fingerprint": string,"formula_version": number,"id"?: string,"note": string,"sample_reference": string,"signed_at"?: string,"signed_by": string,"template_id": string
+                  }
+                  Update: {
+                    "company_id"?: string,"drawing_reference"?: string,"formula_fingerprint"?: string,"formula_version"?: number,"id"?: string,"note"?: string,"sample_reference"?: string,"signed_at"?: string,"signed_by"?: string,"template_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "system_formula_signoffs_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "system_formula_signoffs_company_id_template_id_fkey"
+      columns: ["company_id","template_id"]
+isOneToOne: false
+      referencedRelation: "system_templates"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "system_formula_signoffs_company_id_template_id_fkey"
+      columns: ["company_id","template_id"]
+isOneToOne: false
+      referencedRelation: "system_templates_authorized"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "system_formula_signoffs_signed_by_fkey"
+      columns: ["signed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -25501,6 +25849,9 @@ isOneToOne: false
 "configuration_release_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"configurator_engineering_command":
+{ Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
 "connected_return_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
@@ -25520,6 +25871,9 @@ isOneToOne: false
 { Args: { "p_actual_meters": number,"p_actual_pieces": number,"p_actual_weight_kg": number,"p_job_id": string,"p_reason": string }; Returns: string
                            },
 "costing_rate_command":
+{ Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"counter_sale_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
 "create_dealer_order_atomic":
@@ -25556,6 +25910,9 @@ isOneToOne: false
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
 "cutting_workspace_command":
+{ Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"dealer_configurator_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
 "department_handoff_command":
@@ -25648,6 +26005,9 @@ isOneToOne: false
 { Args: { "p_entity": string,"p_page": number,"p_search": string }; Returns: Json
                            },
 "fs_metal_exposure":
+{ Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"fs_metal_exposure_existing":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
 "fs_monitoring":
@@ -25988,6 +26348,12 @@ isOneToOne: false
 "reverse_process_scrap_posting":
 { Args: { "p_reason": string,"p_scrap_record_id": string }; Returns: string
                            },
+"sales_demand_command":
+{ Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"sales_outcome_summary":
+{ Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
 "save_dispatch_atomic":
 { Args: { "p_dispatch": Json,"p_dispatch_id": string,"p_items": Json,"p_order_stage": string }; Returns: string
                            },
@@ -26029,6 +26395,9 @@ isOneToOne: false
                            },
 "save_reviewed_invoice_atomic":
 { Args: { "p_invoice": Json,"p_invoice_id": string,"p_items": Json,"p_replace_items": boolean }; Returns: string
+                           },
+"save_sales_demand_quote":
+{ Args: { "p_enquiry_id": string,"p_expected_revision": number,"p_expected_updated_at": string,"p_items": Json,"p_opportunity_id": string,"p_quote": Json,"p_quote_id": string,"p_reference_rate_id": string,"p_revision_reason": string }; Returns: string
                            },
 "save_system_configuration_atomic":
 { Args: { "p_configuration_id": string,"p_expected_updated_at": string,"p_header": Json,"p_mode": string,"p_rows": Json }; Returns: undefined

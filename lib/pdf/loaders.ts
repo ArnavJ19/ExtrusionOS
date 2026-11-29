@@ -65,14 +65,17 @@ export async function loadQuotePdf(supabase: Client, ctx: PdfContext, id: string
   if (!(itemsResult.data ?? []).length) return fail(409, "This quotation has no line items. Add items and recalculate before generating its PDF.", label);
   if ((itemsResult.data ?? []).some((item: any) => item.finishing_charge_type === "per_sqft" && !item.costing_complete)) return fail(409, "Add the missing profile perimeter and recalculate this quote before generating its PDF.", label);
   const profileIds = [...new Set((itemsResult.data ?? []).map((item: any) => item.profile_id).filter(Boolean))];
-  const [customerResult, profilesResult] = await Promise.all([
+  const [customerResult, profilesResult, metalTerms] = await Promise.all([
     supabase.from("customers").select("customer_name, company_name, gst_number, billing_address, shipping_address").eq("company_id", ctx.companyId).eq("id", quoteResult.data.customer_id).single(),
-    profileIds.length ? supabase.from("aluminium_profiles").select("id, profile_code, profile_name").eq("company_id", ctx.companyId).in("id", profileIds) : Promise.resolve({ data: [], error: null })
+    profileIds.length ? supabase.from("aluminium_profiles").select("id, profile_code, profile_name").eq("company_id", ctx.companyId).in("id", profileIds) : Promise.resolve({ data: [], error: null }),
+    supabase.from("quote_metal_terms").select("source_name, base_rate_per_kg, rate_date").eq("company_id", ctx.companyId)
+      .eq("quote_id", id).eq("revision_number", quoteResult.data.revision_number).maybeSingle()
   ]);
   if (customerResult.error || !customerResult.data) return fail(404, "Quote customer not found", label);
   if (profilesResult.error) return fail(500, getErrorMessage(profilesResult.error), label);
   const profileById = new Map((profilesResult.data ?? []).map((profile: any) => [profile.id, profile]));
-  const quote = { ...quoteResult.data, customers: customerResult.data };
+  if (metalTerms.error && !["PGRST205", "42P01"].includes(metalTerms.error.code ?? "")) return fail(503, "Quotation metal terms are unavailable. Please try again.", label);
+  const quote = { ...quoteResult.data, customers: customerResult.data, metal_terms: metalTerms.data };
   const items = (itemsResult.data ?? []).map((item: any) => ({ ...item, aluminium_profiles: profileById.get(item.profile_id) ?? null }));
   const bytes = await buildQuotePdf({ company: companyResult.data, settings: settingsResult.data, quote, items, logo: await loadCompanyLogo(companyResult.data.logo_url) });
   return { ok: true, bytes, filename: `${quoteResult.data.quote_number}.pdf`, label };

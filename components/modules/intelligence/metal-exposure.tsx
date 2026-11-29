@@ -9,7 +9,8 @@ import { Empty, Failure, Loading, Message, Pager, Pill, Section, Stat, buttonCla
 
 type Order = { order_id: string; order_number: string; customer_name: string; open_kg: number; booked_kg: number; uncovered_kg: number; basis: string };
 type Position = { as_of: string; sold_open_kg: number; booked_kg: number; uncovered_kg: number; price_linked_kg: number; lines_missing_quantity: number;
-  stock: { billet_kg: number; cast_free_kg: number; cast_allocated_kg: number; scrap_pool_kg: number; total_kg: number }; on_order_kg: number; net_kg: number;
+  stock: { billet_kg: number; total_kg: number; unpriced_billet_kg?: number }; on_order_kg: number; net_kg: number;
+  external_booking_kg?: number; po_booking_kg?: number; reference_name?: string | null;
   direction: "short" | "long" | "flat"; price_step_per_kg: number; impact_of_step: number; limit_kg: number | null; over_limit: boolean; reference_rate: number | null; orders: Order[]; basis: string };
 type Booking = { id: string; order_id: string; order_number: string; po_number: string | null; supplier_reference: string; quantity_kg: number; rate_per_kg: number; booked_on: string; status: string; booked_by_name: string; cancel_reason: string | null };
 
@@ -26,14 +27,16 @@ export function MetalExposureClient({ canSetLimit }: { canSetLimit: boolean }) {
           hint={v.direction === "short" ? "Sold at a fixed price, metal not yet held or bought" : v.direction === "long" ? "Metal held or bought beyond what is sold" : "Balanced"} />
         <Stat label={`A ₹${v.price_step_per_kg}/kg move`} value={inr(v.impact_of_step)} hint={v.direction === "short" ? "Cost if the price rises" : v.direction === "long" ? "Loss if the price falls" : "No effect"} />
         <Stat label="Limit" value={v.limit_kg === null ? "Not set" : kgText(v.limit_kg)} hint={v.over_limit ? "Above the limit; the owner is alerted each morning" : "Set by the owner"} tone={v.over_limit ? "bad" : undefined} />
-        <Stat label="Billet reference rate" value={v.reference_rate === null ? "No approved rate" : `${inr(v.reference_rate)}/kg`} hint="Today's approved billet rate" />
+        <Stat label="Billet reference rate" value={v.reference_rate === null ? "No approved rate" : `${inr(v.reference_rate)}/kg`} hint={v.reference_name ?? "Commercial metal reference"} />
       </div>
       <Section title="How the position is made" description={v.basis}>
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
           <div className="rounded-xl bg-neutral-50 p-3"><dt className="font-bold">Sold, fixed price</dt><dd>Still to produce {kgText(v.sold_open_kg)} − booked back-to-back {kgText(v.booked_kg)} = <b>{kgText(v.uncovered_kg)}</b></dd>
+            {v.po_booking_kg ? <dd className="text-xs text-neutral-600">{kgText(v.po_booking_kg)} earmarked from purchase orders already in the supply total.</dd> : null}
             {v.price_linked_kg ? <dd className="text-xs text-neutral-600">{kgText(v.price_linked_kg)} on price-linked orders is left out.</dd> : null}
             {v.lines_missing_quantity ? <dd className="text-xs text-amber-800">{v.lines_missing_quantity} order line(s) have no kg and cannot be counted.</dd> : null}</div>
-          <div className="rounded-xl bg-neutral-50 p-3"><dt className="font-bold">Held and on order</dt><dd>Billet {kgText(v.stock.billet_kg)} · cast billets {kgText(v.stock.cast_free_kg + v.stock.cast_allocated_kg)} · scrap pool {kgText(v.stock.scrap_pool_kg)} · on order {kgText(v.on_order_kg)}</dd>
+          <div className="rounded-xl bg-neutral-50 p-3"><dt className="font-bold">Priced stock and purchases</dt><dd>Billet {kgText(v.stock.billet_kg)} · on order {kgText(v.on_order_kg)}</dd>
+            {v.stock.unpriced_billet_kg ? <dd className="text-xs text-amber-800">{kgText(v.stock.unpriced_billet_kg)} excluded pending a verified stock rate.</dd> : null}
             <dd>Total <b>{kgText(v.stock.total_kg + v.on_order_kg)}</b></dd></div>
         </dl>
       </Section>
@@ -55,6 +58,9 @@ export function MetalExposureClient({ canSetLimit }: { canSetLimit: boolean }) {
 
 function BookForm({ order, onDone, onCancel }: { order: Order; onDone: (text: string) => void; onCancel: () => void }) {
   const [message, setMessage] = useState<Note>(null); const [kg, setKg] = useState(String(order.uncovered_kg)); const [rate, setRate] = useState(""); const [ref, setRef] = useState(""); const [note, setNote] = useState("");
+  const [search, setSearch] = useState("");
+  const [purchase, setPurchase] = useState("");
+  const purchases = useFsRead<{ id: string; po_number: string; outstanding_kg: number }[]>("fs_metal_exposure", "purchase_orders", { search }, [search]);
   return <div className="space-y-2 rounded-xl border border-neutral-300 bg-neutral-50 p-3">
     <p className="text-sm font-bold">Back-to-back booking for {order.order_number}</p>
     <Message value={message} />
@@ -63,8 +69,13 @@ function BookForm({ order, onDone, onCancel }: { order: Order; onDone: (text: st
       <label className="text-xs font-bold">Rate ₹/kg<input className={`${inputClass} w-28`} inputMode="decimal" value={rate} onChange={e => setRate(e.target.value)} /></label>
       <label className="min-w-0 flex-1 text-xs font-bold">Supplier and reference<input className={inputClass} value={ref} onChange={e => setRef(e.target.value)} placeholder="Supplier confirmation number" /></label>
       <label className="min-w-0 flex-1 text-xs font-bold">Note<input className={inputClass} value={note} onChange={e => setNote(e.target.value)} /></label>
+      <label className="min-w-0 flex-1 text-xs font-bold">Find purchase order<input className={inputClass} value={search} onChange={e => setSearch(e.target.value)} maxLength={80} /></label>
+      <label className="min-w-0 flex-1 text-xs font-bold">Purchase order<select className={inputClass} value={purchase} onChange={e => setPurchase(e.target.value)}>
+        <option value="">External supplier confirmation</option>
+        {(purchases.data ?? []).map(p => <option key={p.id} value={p.id}>{p.po_number} · {kgText(p.outstanding_kg)} outstanding</option>)}
+      </select></label>
       <button type="button" className={buttonClass} disabled={!kg || !rate || ref.trim().length < 2} onClick={async () => {
-        if (await fsWrite("fs_metal_exposure", "book", { order_id: order.order_id, quantity_kg: Number(kg), rate_per_kg: Number(rate), supplier_reference: ref.trim(), ...(note.trim() ? { note: note.trim() } : {}) }, setMessage)) onDone("Booking recorded.");
+        if (await fsWrite("fs_metal_exposure", "book", { order_id: order.order_id, quantity_kg: Number(kg), rate_per_kg: Number(rate), supplier_reference: ref.trim(), ...(purchase ? { purchase_order_id: purchase } : {}), ...(note.trim() ? { note: note.trim() } : {}) }, setMessage)) onDone("Booking recorded.");
       }}>Record booking</button>
       <button type="button" className={secondaryClass} onClick={onCancel}>Cancel</button>
     </div>

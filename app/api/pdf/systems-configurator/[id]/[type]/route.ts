@@ -49,6 +49,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       const readiness = getSystemQuoteReadiness(configurationResult.data, profileCutsResult.data ?? [], true);
       if (!readiness.ready) return NextResponse.json({ error: readiness.reason ?? "Configuration is not ready for customer quote PDF." }, { status: 409 });
     }
+    const signoff = type !== "customer_quote" && configurationResult.data.template_id
+      ? await supabase.rpc("configurator_engineering_command", { p_command: "signoff", p_payload: { template_id: configurationResult.data.template_id } })
+      : null;
+    if (signoff?.error && signoff.error.code !== "PGRST202") throw signoff.error;
+    const formula = signoff?.data?.signoff ? { version: signoff.data.version, drawing: signoff.data.signoff.drawing_reference, sample: signoff.data.signoff.sample_reference } : undefined;
 
     const releaseAfter = await supabase.rpc("configuration_release_command", { p_command: "release.load", p_payload: { configuration_id: id } });
     if (releaseAfter.error) throw releaseAfter.error;
@@ -70,7 +75,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       optimizationRun: optimizationRunResult.data,
       reportType: type as SystemReportType,
       canShowInternalCost,
-      releaseEvidence: { status: currentRelease.status, snapshotId: currentRelease.latest?.id ?? null, reasons: currentRelease.unresolved_reasons },
+      releaseEvidence: { status: currentRelease.status, snapshotId: currentRelease.latest?.id ?? null, reasons: currentRelease.unresolved_reasons, formula },
       logo: await loadCompanyLogo(companyResult.data.logo_url)
     });
 

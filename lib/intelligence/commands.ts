@@ -39,6 +39,7 @@ export const otifCommands = {
 export const EXPOSURE_ROLES = ["owner", "admin", "accounts"] as const;
 export const exposureCommands = {
   position: none, trend: none, settings: none, snapshot_now: none,
+  purchase_orders: z.object({ search: z.string().trim().max(80).optional() }).strict(),
   bookings: z.object({ page, status: z.enum(["open", "cancelled", "all"]).optional() }).strict(),
   book: z.object({ order_id: uuid, purchase_order_id: uuid.optional(), supplier_reference: text(2, 120, "Supplier reference"),
     quantity_kg: z.number({ invalid_type_error: "Quantity must be a number" }).finite().min(0.001, "Quantity must be more than zero").max(100000000),
@@ -153,7 +154,7 @@ export const INTELLIGENCE_COMMANDS = {
 export type IntelligenceGateway = keyof typeof INTELLIGENCE_COMMANDS;
 
 /** Commands that only read; everything else revalidates the screens in INTELLIGENCE_PATHS. */
-export const INTELLIGENCE_READS = new Set(["summary", "lines", "history", "settings", "position", "trend", "bookings", "overview", "plan", "dies", "makers", "estimate", "reflow", "board", "list", "get", "today", "labels", "photo", "die_terms", "reflow_preview", "deliveries",
+export const INTELLIGENCE_READS = new Set(["summary", "lines", "history", "settings", "position", "trend", "bookings", "purchase_orders", "overview", "plan", "dies", "makers", "estimate", "reflow", "board", "list", "get", "today", "labels", "photo", "die_terms", "reflow_preview", "deliveries",
   "recipe.get", "recipe.job", "tools.list", "schedule.suggest", "queue", "standards", "trial_photo"]);
 export const INTELLIGENCE_PATHS: Record<IntelligenceGateway, string[]> = {
   fs_otif: ["/insights/otif"], fs_metal_exposure: ["/insights/metal-exposure"], fs_order_book: ["/insights/order-book"], fs_mrp: ["/production/material-plan"],

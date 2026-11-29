@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { SystemFormulaEditor } from "@/components/modules/systems-configurator/template-manager";
+import { FormulaSignoff } from "@/components/modules/systems-configurator/formula-signoff";
 import { createClient } from "@/lib/supabase/server";
 import { canManageSystemTemplates, getSystemsConfiguratorContext } from "@/lib/systems-configurator/access";
 
@@ -21,11 +22,13 @@ export default async function SystemFormulaEditorPage({ params }: { params: Prom
       </div>
     );
   }
+  const signoff = await supabase.rpc("configurator_engineering_command", { p_command: "signoff", p_payload: { template_id: id } });
 
   return (
     <div className="space-y-6">
       <PageHeader title={`Formula Editor: ${template.template_name}`} description="Edit safe JSON formula definitions. Arbitrary JavaScript is never executed from database formulas." />
       <SystemFormulaEditor template={template} />
+      {signoff.data ? <FormulaSignoff key={signoff.data.fingerprint} templateId={id} initial={signoff.data} /> : signoff.error ? <p role="alert" className="text-sm text-red-800">{signoff.error.message}</p> : null}
     </div>
   );
 }

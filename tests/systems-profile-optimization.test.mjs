@@ -1,5 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+
+test("physical offcuts are exhausted once across mixed stock lengths and included in waste", () => {
+  const result = optimizeProfileCuts([
+    { profileCode: "A", profileName: "Track", componentRole: "top", cutLengthMm: 1400, quantity: 1, stockLengthMm: 6000 },
+    { profileCode: "A", profileName: "Track", componentRole: "side", cutLengthMm: 1400, quantity: 1, stockLengthMm: 5800 }
+  ], { stockLengthMm: 6000, sawKerfMm: 3, minimumReusableLeftoverMm: 300 }, [
+    { profileCode: "A", lengthMm: 1600, pieces: 1, reference: "R-01", kind: "offcut", location: "Rack A" },
+    { profileCode: "A", lengthMm: 1700, pieces: 1, reference: "B-01", kind: "stock", location: "Rack B" },
+    { profileCode: "B", lengthMm: 1500, pieces: 15, reference: "Wrong profile", kind: "offcut", location: null }
+  ]);
+  assert.deepEqual(result.profiles.flatMap((profile) => profile.bars.map((bar) => bar.source?.reference)), ["R-01", "B-01"]);
+  assert.equal(result.totalWasteMm, 200);
+  assert.equal(result.wastePercent, 6.061);
+});
 import { optimizeProfileCuts } from "../lib/systems-configurator/profile-optimization.ts";
 
 test("first-fit decreasing optimizes cuts by profile code", () => {

@@ -523,15 +523,17 @@ export async function calculateSystemConfigurationProject(configurationId: strin
 export async function runProfileOptimization(configurationId: string) {
   const context = await getSystemsConfiguratorContext("update");
   const supabase = await createClient();
-  const [configurationResult, cutsResult, previousRunsResult] = await Promise.all([
+  const [configurationResult, cutsResult, previousRunsResult, stockResult] = await Promise.all([
     supabase.from("system_configurations_authorized").select("id, options_json, system_series(stock_length_mm)").eq("id", configurationId).eq("company_id", context.companyId).single(),
     supabase.from("system_profile_cuts").select("id, profile_code, profile_name, component_role, cut_length_mm, quantity, stock_length_mm").eq("company_id", context.companyId).eq("configuration_id", configurationId),
-    supabase.from("profile_optimization_runs").select("run_number").eq("company_id", context.companyId).eq("configuration_id", configurationId).order("run_number", { ascending: false }).limit(1)
+    supabase.from("profile_optimization_runs").select("run_number").eq("company_id", context.companyId).eq("configuration_id", configurationId).order("run_number", { ascending: false }).limit(1),
+    supabase.rpc("configurator_engineering_command", { p_command: "stock", p_payload: { configuration_id: configurationId } })
   ]);
 
   if (configurationResult.error || !configurationResult.data) throw configurationResult.error ?? new Error("Configuration not found");
   if (cutsResult.error) throw cutsResult.error;
   if (previousRunsResult.error) throw previousRunsResult.error;
+  if (stockResult.error) throw stockResult.error;
   if (!(cutsResult.data ?? []).length) throw new Error("Calculate the configuration before running profile optimization.");
 
   const options = configurationResult.data.options_json && typeof configurationResult.data.options_json === "object" ? configurationResult.data.options_json as Record<string, unknown> : {};
@@ -549,7 +551,10 @@ export async function runProfileOptimization(configurationId: string) {
     stockLengthMm,
     sawKerfMm: toNumber(options.saw_kerf_mm, 3),
     minimumReusableLeftoverMm: toNumber(options.minimum_reusable_leftover_mm, 300)
-  });
+  }, (stockResult.data ?? []).map((stock: { profile_code: string; length_mm: number; pieces: number; reference: string; location: string | null; kind: "offcut" | "stock" }) => ({
+    profileCode: stock.profile_code, lengthMm: stock.length_mm, pieces: stock.pieces,
+    reference: stock.reference, location: stock.location, kind: stock.kind
+  })));
 
   const runNumber = (previousRunsResult.data?.[0]?.run_number ?? 0) + 1;
   const { error } = await supabase.from("profile_optimization_runs").insert({

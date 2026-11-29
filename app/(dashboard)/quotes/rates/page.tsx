@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CostingRateDecision } from "@/components/modules/quotes/costing-rates";
+import { MetalReferenceSettings } from "@/components/modules/quotes/metal-reference";
+import { salesReferenceSchema } from "@/lib/sales-demand";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
@@ -22,15 +24,17 @@ export default async function CostingRatesPage({ searchParams }: { searchParams:
   const page = Math.min(Math.max(Number.parseInt(params.page ?? "1", 10) || 1, 1), 100000);
   const today = getBusinessDateBoundaries().today;
   const supabase = await createClient();
-  const [listResult, reviewResult] = await Promise.all([
+  const [listResult, reviewResult, referenceResult] = await Promise.all([
     supabase.rpc("costing_rate_command", { p_command: "rates.list", p_payload: { status, page, ...(rateType ? { rate_type: rateType } : {}) } }),
-    supabase.rpc("costing_rate_command", { p_command: "rates.review", p_payload: {} })
+    supabase.rpc("costing_rate_command", { p_command: "rates.review", p_payload: {} }),
+    supabase.rpc("sales_demand_command", { p_command: "reference", p_payload: {} })
   ]);
   const unavailable = Boolean(listResult.error && ["PGRST202", "42883", "42P01"].includes(listResult.error.code ?? ""));
   const parsed = listResult.error ? null : rateListSchema.safeParse(listResult.data);
   const list = parsed?.success ? parsed.data : null;
   const reviewParsed = reviewResult.error ? null : rateReviewSchema.safeParse(reviewResult.data);
   const review = reviewParsed?.success ? reviewParsed.data : [];
+  const reference = salesReferenceSchema.safeParse(referenceResult.data);
   const totalPages = list ? Math.max(1, Math.ceil(list.total_count / 10)) : 1;
   const href = (patch: Record<string, string | number | undefined>) => {
     const query = new URLSearchParams();
@@ -44,6 +48,7 @@ export default async function CostingRatesPage({ searchParams }: { searchParams:
     <div className="space-y-5">
       <PageHeader title="Costing Rates" description="Approved, dated billet, conversion and finishing rates. Quotations are checked against the rate applicable on their quote date, and an approved quotation keeps the rates it was approved with."
         actions={canWriteRates(context.role) ? <Link href="/quotes/rates/new" className="rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-bold text-white">New rate</Link> : null} />
+      {reference.success ? <MetalReferenceSettings initial={reference.data} canEdit={canWriteRates(context.role)} /> : null}
 
       {review.length ? (
         <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm">

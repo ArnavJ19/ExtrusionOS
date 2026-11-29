@@ -77,6 +77,9 @@ export default async function PortalDashboardPage() {
         description="Track dealer order progress, receiving discrepancies, task workload, and low available stock."
         actions={
           <div className="flex flex-wrap gap-2">
+            <Link href="/portal/configurator" className="rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold shadow-sm">
+              System projects
+            </Link>
             <Link href="/dealer-orders/new" className="rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold shadow-sm">
               New Dealer Order
             </Link>

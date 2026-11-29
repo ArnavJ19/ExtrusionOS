@@ -206,3 +206,40 @@ test("draft JSON validation rejects invalid edit payloads", () => {
   assert.equal(validateSystemDraftJsonFields(JSON.stringify({ panels: [panel(1, "sliding", 0.4, "sliding_left"), panel(2, "sliding", 0.4, "sliding_right")] }), validOptions).some((issue) => issue.message === "Panel width ratios must total 1"), true);
   assert.equal(validateSystemDraftJsonFields(validLayout, "not-json").some((issue) => issue.path === "options_json"), true);
 });
+
+for (const sample of [
+  { type: "two_track_sliding_window", panelType: "sliding", width: 1500, height: 1200, panels: 2, glass: [710, 1150], gasket: 5.4 },
+  { type: "three_track_sliding_window", panelType: "sliding", width: 1800, height: 1500, panels: 3, glass: [560, 1450], gasket: 6.6 },
+  { type: "casement_window", panelType: "casement", width: 900, height: 1200, panels: 1, glass: [860, 1150], gasket: 4.2 },
+  { type: "fixed_window", panelType: "fixed", width: 1000, height: 1000, panels: 1, glass: [960, 950], gasket: 4 },
+  { type: "hinged_door", panelType: "door_leaf", width: 950, height: 2200, panels: 1, glass: [910, 2150], gasket: 6.3 },
+]) {
+  test(`synthetic golden sample keeps profile, glass, hardware and gasket dimensions for ${sample.type}`, () => {
+    const fixed = sample.type === "fixed_window";
+    const result = calculateFixture({
+      widthMm: sample.width, heightMm: sample.height, systemType: sample.type,
+      options: { ...baseInput.options, track_count: sample.panels },
+      panelLayout: { ...baseInput.panelLayout, panels: Array.from({ length: sample.panels }, (_, index) =>
+        panel(index + 1, sample.panelType, 1 / sample.panels, fixed ? "fixed" : "right")) },
+      template: {
+        ...systemTemplate(sample.type, [
+          { componentRole: "outer_frame_top", quantityFormula: "Q", lengthFormula: "W - 10" },
+          { componentRole: "outer_frame_left", quantityFormula: "Q", lengthFormula: "H - 12" },
+        ]),
+        glassRules: { widthFormula: "panel_width - 40", heightFormula: "panel_height - 50" },
+        hardwareRules: [
+          { category: fixed ? "drainage_cap" : "handle", itemCode: fixed ? "DRN" : "HAN", quantityFormula: fixed ? "Q * 2" : "Q" },
+          { category: "gasket", itemCode: "GSK", quantityFormula: "2 * (W + H) * Q / 1000" },
+        ],
+      },
+    });
+    assert.deepEqual(result.errors, []);
+    assert.deepEqual(result.profileCuts.map((cut) => [cut.componentRole, cut.cutLengthMm, cut.quantity]), [
+      ["outer_frame_top", sample.width - 10, 1], ["outer_frame_left", sample.height - 12, 1],
+    ]);
+    assert.deepEqual(result.glassCuts.map((cut) => [cut.widthMm, cut.heightMm, cut.quantity]),
+      Array.from({ length: sample.panels }, () => [...sample.glass, 1]));
+    assert.deepEqual(Object.fromEntries(result.hardwareBom.map((item) => [item.hardwareCategory, item.quantity])),
+      { [fixed ? "drainage_cap" : "handle"]: fixed ? 2 : 1, gasket: sample.gasket });
+  });
+}
