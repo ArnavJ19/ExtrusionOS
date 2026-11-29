@@ -22,6 +22,8 @@ The native PostgreSQL 17 replay applied 337 baseline and migration files. A sepa
 
 An independent-session check held a customer insert open in PostgreSQL while a second connection submitted the same normalised identity. The first row committed and the second insert returned the duplicate error.
 
+Lint, TypeScript checking and the production build passed. The final focused regression run passed 96 tests. The full `npm test` run recorded 3,847 passes out of 3,849. A statement browser assertion matched two messages, and a stale-profile fixture attempted a direct weight change. The corrected statement cases passed at both viewport sizes, and the corrected coordination suite passed all 23 tests.
+
 The browser exercise uses two synthetic users with real local Supabase Auth sessions. The first requests a section-weight change. The second applies it. The test reads the database before and after approval, checks the duplicate review and all 17 validated references, and verifies the worklist fits a 390 px viewport. See [the capture script](../../scripts/capture-db-contracts.mjs) and [the screenshots](../evidence/FS_DATABASE_CONTRACTS).
 
 ## Migration Notes
