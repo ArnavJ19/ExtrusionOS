@@ -11,6 +11,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { getDieRisks } from "@/lib/calculations/operations";
 import { formatCurrency, formatDate, formatWeight } from "@/lib/utils/format";
 import { DieDetailTabs } from "@/components/modules/dies/die-detail-tabs";
+import { DieDwellHistory } from "@/components/modules/intelligence/die-oven";
+import { PRESS_PLANNING_ROLES } from "@/lib/intelligence/press-planning";
 import { DieNitridingForm } from "@/components/modules/dies/die-nitriding-form";
 import { TechnicalDocumentUpload } from "@/components/modules/shared/technical-document-upload";
 import { GenerateReportButton } from "@/components/modules/shared/generate-report-button";
@@ -205,6 +207,7 @@ export default async function DieDetailPage({ params }: { params: Promise<{ id: 
         </div>
       </div>
 
+      {!context.dealerId && (PRESS_PLANNING_ROLES as readonly string[]).includes(context.role) && <DieDwellHistory dieId={id} />}
       {/* Tabs for trials, corrections, nitriding, documents */}
       <DieDetailTabs
         trials={trialsResult.data ?? []}

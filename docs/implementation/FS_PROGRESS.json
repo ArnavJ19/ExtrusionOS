@@ -946,7 +946,7 @@
    ],
    "risk": [],
    "implementation_evidence": [
-    "Promise-date calculator reusing AP-069 capacity: earliest dispatch from free press capacity, the later return of an away die (AP-065 windows), finishing lead time and one packing day; blocking constraints stated.",
+    "The schedule suggests and saves a recipe-sized slot, blocks unavailable dies, incompatible presses, conflicting capacity and insufficient compatible stock, and calculates order-line dispatch dates and feasible alternatives for stopped presses or failed dies.",
     "Breakdown re-flow: scheduled work on a press with an open breakdown, each order's promise and slack, at-risk when slack < days down, linked to delay notices.",
     "Existing EOS drag-and-drop press timeline (factory planning) and AP-061 auto-arrange (due date, die/alloy grouping, compatible presses, shifts, maintenance, die overlap, billets short) are the board and auto-arrange; drafts can be prepared for any day 14 ahead.",
     "AP-061 builder now leaves out presses with an open breakdown and holds jobs whose die is away over the plan date, naming the return date.",
@@ -962,22 +962,30 @@
     "components/modules/intelligence/shared.tsx",
     "lib/auth/route-permissions.ts",
     "lib/intelligence/destinations.ts",
-    "supabase/migrations/20261118130000_fs_phase4_completion.sql"
+    "supabase/migrations/20261118130000_fs_phase4_completion.sql",
+    "app/(dashboard)/orders/[id]/page.tsx",
+    "app/(dashboard)/production/schedule/page.tsx",
+    "components/modules/production-planning/press-schedule-grid.tsx",
+    "supabase/migrations/20261201200100_fs_finite_press_planning.sql",
+    "supabase/migrations/20261201200300_fs_planning_shared_calculations.sql",
+    "supabase/migrations/20261201200500_fs_press_replan_recommendations.sql"
    ],
    "tests": [
     "tests/fs-phase4-sql.test.mjs",
     "tests/fs-phase4.test.mjs",
-    "tests/fs-phase4-browser.test.mjs"
+    "tests/fs-phase4-browser.test.mjs",
+    "tests/fs-planning-tooling-sql.test.mjs",
+    "tests/fs-planning-tooling-browser.test.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Manual drag moves onto an away die still warn (AP-065 guardrail) rather than block.",
-    "Ageing ovens and finishing are deferred by the roadmap itself ('extend downstream later')."
+    "Omalco must approve profile/press recipes and verify capacity, billet and lead-time data before using estimated dates with customers."
    ],
    "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING",
-   "batch": "phase4-1 + completion",
-   "updated": "2026-11-17",
-   "workspace": "root checkout, feat/autopilot-batch-10 (uncommitted)"
+   "batch": "planning-tooling-promises",
+   "updated": "2026-11-29",
+   "workspace": "codex/v1",
+   "report": "docs/implementation/FS_PLANNING_TOOLING_REPORT.md"
   },
   {
    "id": "FS-27",
@@ -990,6 +998,7 @@
    ],
    "risk": [],
    "implementation_evidence": [
+    "The same compatible billet stock and approved recipe recovery feed the weekly plan. Approved lines create a linked purchase requisition or foundry task; staff enter an issued PO or existing cast number from the same company.",
     "Billet requirement by alloy, diameter and week (8 weeks): firm from live jobs, uncertain from order lines not yet on a job, against free stock, dated billet purchase lines and planned casts; cast-or-buy suggestion with its evidence and every driving job/order listed.",
     "Rows lacking alloy, billet diameter or recorded recovery are listed as 'cannot calculate', never guessed.",
     "Packaging/consumables at or below reorder point (approved AP-033 quantity when present); dies due for replacement from FS-16.",
@@ -1003,22 +1012,27 @@
     "lib/actions/intelligence.ts",
     "components/modules/intelligence/shared.tsx",
     "lib/auth/route-permissions.ts",
-    "lib/intelligence/destinations.ts"
+    "lib/intelligence/destinations.ts",
+    "components/modules/autopilot-batch6/reorder.tsx",
+    "supabase/migrations/20261201200300_fs_planning_shared_calculations.sql",
+    "supabase/migrations/20261201200400_fs_planning_handoffs.sql"
    ],
    "tests": [
     "tests/fs-phase4-sql.test.mjs",
     "tests/fs-phase4.test.mjs",
-    "tests/fs-phase4-browser.test.mjs"
+    "tests/fs-phase4-browser.test.mjs",
+    "tests/fs-planning-tooling-sql.test.mjs",
+    "tests/fs-planning-tooling-browser.test.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Uses production_jobs.extrusion_efficiency_percent, a NOT NULL column with a pre-existing default; jobs never given a real recovery inherit that default (see report risks).",
-    "Full FS-08 stock authority (Codex batch 3) will tighten the free-stock figure."
+    "Legacy jobs can still use their existing recovery field where an approved press recipe or order recovery is unavailable. Factory stock and incoming supply must be reconciled before acceptance."
    ],
    "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING",
-   "batch": "phase4-1",
-   "updated": "2026-11-17",
-   "workspace": "root checkout, feat/autopilot-batch-10 (uncommitted)"
+   "batch": "planning-tooling-promises",
+   "updated": "2026-11-29",
+   "workspace": "codex/v1",
+   "report": "docs/implementation/FS_PLANNING_TOOLING_REPORT.md"
   },
   {
    "id": "FS-28",
@@ -1539,15 +1553,30 @@
    "id": "FS-53",
    "title": "Process recipe card per profile and press",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Approved and superseded profile/press recipe cards, revision captured at job start, completed-run input, measured recovery and rate, and revision proposal after three qualified runs."
+   ],
+   "modified_files": [
+    "app/(dashboard)/production/press-planning/page.tsx",
+    "components/modules/intelligence/press-recipes.tsx",
+    "supabase/migrations/20261201200000_fs_press_recipes_and_tools.sql"
+   ],
+   "tests": [
+    "tests/fs-planning-tooling-sql.test.mjs",
+    "tests/fs-planning-tooling-browser.test.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Omalco's approved recipes and production measurements must be entered for factory acceptance."
+   ],
+   "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING",
+   "batch": "planning-tooling-promises",
+   "updated": "2026-11-29",
+   "workspace": "codex/v1",
+   "report": "docs/implementation/FS_PLANNING_TOOLING_REPORT.md"
   },
   {
    "id": "FS-54",
@@ -1557,8 +1586,8 @@
    "prerequisites": [],
    "risk": [],
    "implementation_evidence": [
+    "The release gates verify the drawing and feasibility, accepted inspection of the linked die, passing dimensional trial and customer sample; trial evidence and photos are attached to the existing die trial.",
     "Stage board enquiry -> feasibility -> die quotation -> die ordered -> received -> trials -> sample -> customer approval -> released, with owner and age; paginated database page.",
-    "Server-enforced gates: feasible verdict, die cost + payer + expected date, customer die-cost approval when the customer pays, linked die record, at least one die trial, sample reference, approval reference and profile.",
     "Append-only stage history carrying die cost, payer and amortisation terms; next owner notified.",
     "Structured die charging terms (full charge / per kg with kg / customer-paid / waived) required before release when the customer pays.",
     "On release the linked die record receives the agreed cost, ownership (customer_owned/shared) and customer where not already recorded; the update is stored on the development.",
@@ -1576,49 +1605,86 @@
     "lib/auth/route-permissions.ts",
     "lib/intelligence/destinations.ts",
     "supabase/migrations/20261118130000_fs_phase4_completion.sql",
-    "components/modules/quotes-client.tsx"
+    "components/modules/quotes-client.tsx",
+    "supabase/migrations/20261201200400_fs_planning_handoffs.sql"
    ],
    "tests": [
     "tests/fs-phase4-sql.test.mjs",
     "tests/fs-phase4.test.mjs",
-    "tests/fs-phase4-browser.test.mjs"
+    "tests/fs-phase4-browser.test.mjs",
+    "tests/fs-planning-tooling-sql.test.mjs",
+    "tests/fs-planning-tooling-browser.test.mjs"
    ],
    "commit_reference": null,
-   "blockers": [],
+   "blockers": [
+    "Physical receipt, photo upload, sample approval and invoice acceptance remain to be walked in factory staging."
+   ],
    "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING",
-   "batch": "phase4-1 + completion",
-   "updated": "2026-11-17",
-   "workspace": "root checkout, feat/autopilot-batch-10 (uncommitted)"
+   "batch": "planning-tooling-promises",
+   "updated": "2026-11-29",
+   "workspace": "codex/v1",
+   "report": "docs/implementation/FS_PLANNING_TOOLING_REPORT.md"
   },
   {
    "id": "FS-55",
    "title": "Press tooling beyond dies",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Press tooling service intervals use actual non-voided billet pushes and calendar days. Inspection and replacement tasks close on evidenced service, and installation and removal history stays linked."
+   ],
+   "modified_files": [
+    "app/(dashboard)/production/press-planning/page.tsx",
+    "components/modules/intelligence/press-tooling.tsx",
+    "supabase/migrations/20261201200000_fs_press_recipes_and_tools.sql"
+   ],
+   "tests": [
+    "tests/fs-planning-tooling-sql.test.mjs",
+    "tests/fs-planning-tooling-browser.test.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Omalco must record its actual installed tooling and service intervals before factory acceptance."
+   ],
+   "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING",
+   "batch": "planning-tooling-promises",
+   "updated": "2026-11-29",
+   "workspace": "codex/v1",
+   "report": "docs/implementation/FS_PLANNING_TOOLING_REPORT.md"
   },
   {
    "id": "FS-56",
    "title": "Die oven and preheat control",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-26"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Load-by times derive from press slots and approved soak. Validated die scans log load and unload, warn about elapsed dwell and keep the actual evidence on the die record."
+   ],
+   "modified_files": [
+    "app/(dashboard)/production/press-planning/page.tsx",
+    "app/(dashboard)/dies/[id]/page.tsx",
+    "components/modules/intelligence/die-oven.tsx",
+    "supabase/migrations/20261201200200_fs_die_oven_queue.sql"
+   ],
+   "tests": [
+    "tests/fs-planning-tooling-sql.test.mjs",
+    "tests/fs-planning-tooling-browser.test.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Omalco's approved oven limits and physical camera scans remain to be checked in staging."
+   ],
+   "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING",
+   "batch": "planning-tooling-promises",
+   "updated": "2026-11-29",
+   "workspace": "codex/v1",
+   "report": "docs/implementation/FS_PLANNING_TOOLING_REPORT.md"
   },
   {
    "id": "FS-57",
@@ -1823,9 +1889,9 @@
    ],
    "risk": [],
    "implementation_evidence": [
+    "OTIF counts cumulative confirmed delivered weight against the immutable first promise and the owner-approved tolerance. Partial deliveries qualify only after the final required weight is delivered; the owner cockpit uses the same result.",
     "order_line_first_promises captures the first effective date (line required date, else order expected dispatch date) once; update/delete refused by trigger.",
     "order_promise_changes appends every later change from order-date updates and audited line-schedule events with reason and person; an unrecorded cause can be annotated once with cause and who agreed.",
-    "OTIF = lines dispatched to ordered kg less the owner-set in-full tolerance (0% until Omalco decides, audited) on or before the FIRST promise / lines due; by customer, salesperson, profile and cause; shown on the owner cockpit.",
     "Soft keys + cleanup on line deletion so cut-over reversal of opening orders is not blocked; existing lines backfilled and labelled reconstructed."
    ],
    "modified_files": [
@@ -1836,22 +1902,25 @@
     "lib/actions/intelligence.ts",
     "components/modules/intelligence/shared.tsx",
     "lib/auth/route-permissions.ts",
-    "lib/intelligence/destinations.ts"
+    "lib/intelligence/destinations.ts",
+    "supabase/migrations/20261201200300_fs_planning_shared_calculations.sql"
    ],
    "tests": [
     "tests/fs-phase4-sql.test.mjs",
     "tests/fs-phase4.test.mjs",
-    "tests/fs-phase4-browser.test.mjs"
+    "tests/fs-phase4-browser.test.mjs",
+    "tests/fs-planning-tooling-sql.test.mjs",
+    "tests/fs-planning-tooling-browser.test.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Omalco decision #1 (dispatch weighing tolerance) sets the in-full tolerance; until then 0% applies.",
-    "Hosted migration and staging walk-through not performed."
+    "The current in-full tolerance remains subject to the Omalco delivery-weighing decision. Hosted migration and staging walkthrough remain open."
    ],
    "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING",
-   "batch": "phase4-1",
-   "updated": "2026-11-17",
-   "workspace": "root checkout, feat/autopilot-batch-10 (uncommitted)"
+   "batch": "planning-tooling-promises",
+   "updated": "2026-11-29",
+   "workspace": "codex/v1",
+   "report": "docs/implementation/FS_PLANNING_TOOLING_REPORT.md"
   },
   {
    "id": "FS-69",
@@ -3604,8 +3673,8 @@
  "status_counts": {
   "PARTIAL": 21,
   "BLOCKED": 3,
-  "IMPLEMENTED": 20,
-  "NOT_STARTED": 94,
+  "IMPLEMENTED": 23,
+  "NOT_STARTED": 91,
   "SUPERSEDED": 1,
   "VERIFIED_EXISTING": 0,
   "IN_PROGRESS": 0

@@ -18,12 +18,14 @@ export function addPhase4Helpers(f0) {
     await f.raw("update orders set expected_dispatch_date=current_date+$2::int where id=$1", [order, offsetDays]);
   }
   /** A dispatched packed line of `kg` for the order line, gated out `daysAgo` days ago. */
-  async function dispatchLine({ order, line, kg, daysAgo, profile = i.profile2 }) {
+  async function dispatchLine({ order, line, kg, daysAgo, deliveredDaysAgo = null, profile = i.profile2 }) {
     const dispatch = f.next(), item = f.next();
     await f.seed(`insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles,actual_dispatched_at)
       values($1,$2,$3,$4,current_date-$5::int,'dispatched',$6,1,now()-make_interval(days=>$5::int))`, [dispatch, i.company, order, `DC-P4-${dispatch.slice(-4)}`, daysAgo, kg]);
     await f.seed(`insert into packing_list_items(id,company_id,dispatch_id,profile_id,bundle_number,number_of_pieces,gross_weight_kg,tare_weight_kg,net_length_m,order_item_id,source_kind,source_record_id)
       values($1,$2,$3,$4,$5,10,$6,0,60,$7,'production',$8)`, [item, i.company, dispatch, profile, `B-P4-${item.slice(-4)}`, kg, line, order]);
+    if (deliveredDaysAgo !== null) await f.seed(`update dispatches set delivery_status='delivered',
+      proof_of_delivery_url='synthetic-pod.pdf', delivered_at=now()-make_interval(days=>$2::int) where id=$1`, [dispatch, deliveredDaysAgo]);
     return dispatch;
   }
   /** A quote of `kg` and `value` in a status; sent_at set when it was sent. */

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { freshness, kgText, pct, slackText, tonnes, whatsappShareUrl } from "../lib/intelligence/format.ts";
 import { DELAY_CAUSES, DEVELOPMENT_ORDER, INTELLIGENCE_COMMANDS, INTELLIGENCE_PATHS, INTELLIGENCE_READS, causeLabel, developmentCommands, exposureCommands, mrpCommands, otifCommands } from "../lib/intelligence/commands.ts";
 import { PLAN_DESTINATIONS, planDestinationsFor } from "../lib/intelligence/destinations.ts";
@@ -66,13 +66,14 @@ test("Phase 4 routes admit the same roles as their destinations and their databa
 
 test("The morning intelligence job is registered on both sides and the gateways guard roles in SQL", () => {
   assert.ok(JOBS.some(j => j.job_key === "intelligence.morning" && j.schedule === "morning"));
-  const sql = ["20261118100000_fs_phase4_promises_otif.sql", "20261118110000_fs_phase4_finance_outlook.sql", "20261118120000_fs_phase4_planning_cockpit.sql"]
+  const migrations = readdirSync(new URL("../supabase/migrations/", import.meta.url));
+  const sql = migrations.filter(name => /^202611181[012]0000_fs_phase4|^20261201200[0-5]00_fs_/.test(name))
     .map(name => readFileSync(new URL(`../supabase/migrations/${name}`, import.meta.url), "utf8")).join("\n");
   for (const gateway of [...Object.keys(INTELLIGENCE_COMMANDS), "ap_cash_forecast"]) {
-    const body = sql.slice(sql.indexOf(`create or replace function public.${gateway}(`));
-    assert.ok(body.length > 0, gateway);
-    assert.match(body.slice(0, 2000), /private\.ap_ctx\(array\[/, `${gateway} takes the company and role from the session`);
-    assert.match(sql, new RegExp(`revoke all on function public\\.${gateway}\\(text, jsonb\\) from public, anon;`));
+    const signature = new RegExp(`create (?:or replace )?function public\\.${gateway}\\(`);
+    assert.match(sql, signature, gateway);
+    assert.match(sql.slice(sql.search(signature), sql.search(signature) + 2000), /private\.ap_ctx\(/, `${gateway} takes the company and role from the session`);
+    assert.match(sql, new RegExp(`revoke all on function public\\.${gateway}\\(text,\\s*jsonb\\) from public,\\s*anon;`));
   }
   // New tables are reached only through the gateways.
   for (const table of ["order_line_first_promises", "order_promise_changes", "metal_bookings", "mrp_weekly_plans", "development_projects", "development_events", "die_life_settings"]) {

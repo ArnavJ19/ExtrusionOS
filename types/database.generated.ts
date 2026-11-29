@@ -4281,14 +4281,14 @@ isOneToOne: false
                   ]
                 },"development_projects": {
                   Row: {
-                    "amortisation_terms": string | null,"company_id": string,"created_at": string,"created_by": string,"customer_approval_reference": string | null,"customer_die_charge": number | null,"customer_id": string,"die_amortization_quantity_kg": number | null,"die_amortization_type": string | null,"die_cost": number | null,"die_cost_approved_by_customer_at": string | null,"die_cost_payer": string | null,"die_id": string | null,"die_record_update": Json | null,"die_vendor_id": string | null,"drawing_reference": string | null,"drop_reason": string | null,"expected_die_date": string | null,"feasibility": Json | null,"id": string,"owner_id": string,"profile_id": string | null,"project_number": string,"sample_reference": string | null,"stage": string,"stage_since": string,"title": string,"trial_count": number,"updated_at": string
+                    "amortisation_terms": string | null,"company_id": string,"created_at": string,"created_by": string,"customer_approval_reference": string | null,"customer_die_charge": number | null,"customer_id": string,"die_amortization_quantity_kg": number | null,"die_amortization_type": string | null,"die_cost": number | null,"die_cost_approved_by_customer_at": string | null,"die_cost_payer": string | null,"die_id": string | null,"die_record_update": Json | null,"die_vendor_id": string | null,"drawing_reference": string | null,"drop_reason": string | null,"expected_die_date": string | null,"feasibility": Json | null,"id": string,"inspected_die_id": string | null,"owner_id": string,"profile_id": string | null,"project_number": string,"received_inspected_at": string | null,"received_inspected_by": string | null,"received_inspection": string | null,"received_inspection_note": string | null,"sample_reference": string | null,"sample_trial_id": string | null,"stage": string,"stage_since": string,"title": string,"trial_count": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amortisation_terms"?: string | null,"company_id": string,"created_at"?: string,"created_by": string,"customer_approval_reference"?: string | null,"customer_die_charge"?: number | null,"customer_id": string,"die_amortization_quantity_kg"?: number | null,"die_amortization_type"?: string | null,"die_cost"?: number | null,"die_cost_approved_by_customer_at"?: string | null,"die_cost_payer"?: string | null,"die_id"?: string | null,"die_record_update"?: Json | null,"die_vendor_id"?: string | null,"drawing_reference"?: string | null,"drop_reason"?: string | null,"expected_die_date"?: string | null,"feasibility"?: Json | null,"id"?: string,"owner_id": string,"profile_id"?: string | null,"project_number": string,"sample_reference"?: string | null,"stage"?: string,"stage_since"?: string,"title": string,"trial_count"?: number,"updated_at"?: string
+                    "amortisation_terms"?: string | null,"company_id": string,"created_at"?: string,"created_by": string,"customer_approval_reference"?: string | null,"customer_die_charge"?: number | null,"customer_id": string,"die_amortization_quantity_kg"?: number | null,"die_amortization_type"?: string | null,"die_cost"?: number | null,"die_cost_approved_by_customer_at"?: string | null,"die_cost_payer"?: string | null,"die_id"?: string | null,"die_record_update"?: Json | null,"die_vendor_id"?: string | null,"drawing_reference"?: string | null,"drop_reason"?: string | null,"expected_die_date"?: string | null,"feasibility"?: Json | null,"id"?: string,"inspected_die_id"?: string | null,"owner_id": string,"profile_id"?: string | null,"project_number": string,"received_inspected_at"?: string | null,"received_inspected_by"?: string | null,"received_inspection"?: string | null,"received_inspection_note"?: string | null,"sample_reference"?: string | null,"sample_trial_id"?: string | null,"stage"?: string,"stage_since"?: string,"title": string,"trial_count"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "amortisation_terms"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string,"customer_approval_reference"?: string | null,"customer_die_charge"?: number | null,"customer_id"?: string,"die_amortization_quantity_kg"?: number | null,"die_amortization_type"?: string | null,"die_cost"?: number | null,"die_cost_approved_by_customer_at"?: string | null,"die_cost_payer"?: string | null,"die_id"?: string | null,"die_record_update"?: Json | null,"die_vendor_id"?: string | null,"drawing_reference"?: string | null,"drop_reason"?: string | null,"expected_die_date"?: string | null,"feasibility"?: Json | null,"id"?: string,"owner_id"?: string,"profile_id"?: string | null,"project_number"?: string,"sample_reference"?: string | null,"stage"?: string,"stage_since"?: string,"title"?: string,"trial_count"?: number,"updated_at"?: string
+                    "amortisation_terms"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string,"customer_approval_reference"?: string | null,"customer_die_charge"?: number | null,"customer_id"?: string,"die_amortization_quantity_kg"?: number | null,"die_amortization_type"?: string | null,"die_cost"?: number | null,"die_cost_approved_by_customer_at"?: string | null,"die_cost_payer"?: string | null,"die_id"?: string | null,"die_record_update"?: Json | null,"die_vendor_id"?: string | null,"drawing_reference"?: string | null,"drop_reason"?: string | null,"expected_die_date"?: string | null,"feasibility"?: Json | null,"id"?: string,"inspected_die_id"?: string | null,"owner_id"?: string,"profile_id"?: string | null,"project_number"?: string,"received_inspected_at"?: string | null,"received_inspected_by"?: string | null,"received_inspection"?: string | null,"received_inspection_note"?: string | null,"sample_reference"?: string | null,"sample_trial_id"?: string | null,"stage"?: string,"stage_since"?: string,"title"?: string,"trial_count"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -4328,6 +4328,18 @@ isOneToOne: false
       referencedRelation: "vendors"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "development_projects_inspected_die_id_fkey"
+      columns: ["inspected_die_id"]
+isOneToOne: false
+      referencedRelation: "die_amortization_status"
+      referencedColumns: ["die_id"]
+    },{
+      foreignKeyName: "development_projects_inspected_die_id_fkey"
+      columns: ["inspected_die_id"]
+isOneToOne: false
+      referencedRelation: "dies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "development_projects_owner_id_fkey"
       columns: ["owner_id"]
 isOneToOne: false
@@ -4338,6 +4350,56 @@ isOneToOne: false
       columns: ["profile_id"]
 isOneToOne: false
       referencedRelation: "aluminium_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "development_projects_received_inspected_by_fkey"
+      columns: ["received_inspected_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "development_projects_sample_trial_id_fkey"
+      columns: ["sample_trial_id"]
+isOneToOne: false
+      referencedRelation: "die_trials"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"development_trial_evidence": {
+                  Row: {
+                    "company_id": string,"corrections": string | null,"measurements": string,"photo_path": string | null,"project_id": string,"recorded_at": string,"recorded_by": string,"trial_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"corrections"?: string | null,"measurements": string,"photo_path"?: string | null,"project_id": string,"recorded_at"?: string,"recorded_by": string,"trial_id": string
+                  }
+                  Update: {
+                    "company_id"?: string,"corrections"?: string | null,"measurements"?: string,"photo_path"?: string | null,"project_id"?: string,"recorded_at"?: string,"recorded_by"?: string,"trial_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "development_trial_evidence_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "development_trial_evidence_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "development_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "development_trial_evidence_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "development_trial_evidence_trial_id_fkey"
+      columns: ["trial_id"]
+isOneToOne: true
+      referencedRelation: "die_trials"
       referencedColumns: ["id"]
     }
                   ]
@@ -4579,14 +4641,14 @@ isOneToOne: false
                   ]
                 },"die_preheat_standards": {
                   Row: {
-                    "approved_at": string,"approved_by": string,"company_id": string,"die_type": string | null,"id": string,"is_active": boolean,"max_hold_minutes": number,"max_temperature_c": number,"min_soak_minutes": number,"min_temperature_c": number,"name": string,"retired_at": string | null,"retired_by": string | null,"sop_reference": string
+                    "approved_at": string,"approved_by": string,"company_id": string,"die_type": string | null,"dwell_limit_reason": string | null,"dwell_limit_recorded_at": string | null,"dwell_limit_recorded_by": string | null,"id": string,"is_active": boolean,"max_hold_minutes": number,"max_oven_minutes": number | null,"max_temperature_c": number,"min_soak_minutes": number,"min_temperature_c": number,"name": string,"retired_at": string | null,"retired_by": string | null,"sop_reference": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_at"?: string,"approved_by": string,"company_id": string,"die_type"?: string | null,"id"?: string,"is_active"?: boolean,"max_hold_minutes": number,"max_temperature_c": number,"min_soak_minutes": number,"min_temperature_c": number,"name": string,"retired_at"?: string | null,"retired_by"?: string | null,"sop_reference": string
+                    "approved_at"?: string,"approved_by": string,"company_id": string,"die_type"?: string | null,"dwell_limit_reason"?: string | null,"dwell_limit_recorded_at"?: string | null,"dwell_limit_recorded_by"?: string | null,"id"?: string,"is_active"?: boolean,"max_hold_minutes": number,"max_oven_minutes"?: number | null,"max_temperature_c": number,"min_soak_minutes": number,"min_temperature_c": number,"name": string,"retired_at"?: string | null,"retired_by"?: string | null,"sop_reference": string
                   }
                   Update: {
-                    "approved_at"?: string,"approved_by"?: string,"company_id"?: string,"die_type"?: string | null,"id"?: string,"is_active"?: boolean,"max_hold_minutes"?: number,"max_temperature_c"?: number,"min_soak_minutes"?: number,"min_temperature_c"?: number,"name"?: string,"retired_at"?: string | null,"retired_by"?: string | null,"sop_reference"?: string
+                    "approved_at"?: string,"approved_by"?: string,"company_id"?: string,"die_type"?: string | null,"dwell_limit_reason"?: string | null,"dwell_limit_recorded_at"?: string | null,"dwell_limit_recorded_by"?: string | null,"id"?: string,"is_active"?: boolean,"max_hold_minutes"?: number,"max_oven_minutes"?: number | null,"max_temperature_c"?: number,"min_soak_minutes"?: number,"min_temperature_c"?: number,"name"?: string,"retired_at"?: string | null,"retired_by"?: string | null,"sop_reference"?: string
                   }
                   Relationships: [
                     {
@@ -4600,6 +4662,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_preheat_standards_dwell_limit_recorded_by_fkey"
+      columns: ["dwell_limit_recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "die_preheat_standards_retired_by_fkey"
@@ -4637,14 +4705,14 @@ isOneToOne: false
                   ]
                 },"die_preparations": {
                   Row: {
-                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"check_note": string | null,"check_results": Json | null,"checked_at": string | null,"checked_by": string | null,"company_id": string,"created_at": string,"created_by": string | null,"cycle": number,"die_id": string,"id": string,"issued_at": string | null,"issued_by": string | null,"machine_id": string | null,"order_id": string | null,"oven_reference": string | null,"preheat_completed_at": string | null,"preheat_completed_by": string | null,"preheat_scheduled_by": string | null,"preheat_scheduled_for": string | null,"preheat_soak_minutes": number | null,"preheat_standard_id": string | null,"preheat_started_at": string | null,"preheat_started_by": string | null,"preheat_temperature_c": number | null,"preparation_note": string | null,"prepared_at": string | null,"prepared_by": string | null,"production_job_id": string,"return_condition": string | null,"returned_at": string | null,"returned_by": string | null,"status": string,"updated_at": string
+                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"check_note": string | null,"check_results": Json | null,"checked_at": string | null,"checked_by": string | null,"company_id": string,"created_at": string,"created_by": string | null,"cycle": number,"die_id": string,"id": string,"issued_at": string | null,"issued_by": string | null,"machine_id": string | null,"order_id": string | null,"oven_reference": string | null,"preheat_completed_at": string | null,"preheat_completed_by": string | null,"preheat_load_limit_minutes": number | null,"preheat_scheduled_by": string | null,"preheat_scheduled_for": string | null,"preheat_soak_minutes": number | null,"preheat_standard_id": string | null,"preheat_started_at": string | null,"preheat_started_by": string | null,"preheat_temperature_c": number | null,"preparation_note": string | null,"prepared_at": string | null,"prepared_by": string | null,"production_job_id": string,"return_condition": string | null,"returned_at": string | null,"returned_by": string | null,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"check_note"?: string | null,"check_results"?: Json | null,"checked_at"?: string | null,"checked_by"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"cycle"?: number,"die_id": string,"id"?: string,"issued_at"?: string | null,"issued_by"?: string | null,"machine_id"?: string | null,"order_id"?: string | null,"oven_reference"?: string | null,"preheat_completed_at"?: string | null,"preheat_completed_by"?: string | null,"preheat_scheduled_by"?: string | null,"preheat_scheduled_for"?: string | null,"preheat_soak_minutes"?: number | null,"preheat_standard_id"?: string | null,"preheat_started_at"?: string | null,"preheat_started_by"?: string | null,"preheat_temperature_c"?: number | null,"preparation_note"?: string | null,"prepared_at"?: string | null,"prepared_by"?: string | null,"production_job_id": string,"return_condition"?: string | null,"returned_at"?: string | null,"returned_by"?: string | null,"status"?: string,"updated_at"?: string
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"check_note"?: string | null,"check_results"?: Json | null,"checked_at"?: string | null,"checked_by"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"cycle"?: number,"die_id": string,"id"?: string,"issued_at"?: string | null,"issued_by"?: string | null,"machine_id"?: string | null,"order_id"?: string | null,"oven_reference"?: string | null,"preheat_completed_at"?: string | null,"preheat_completed_by"?: string | null,"preheat_load_limit_minutes"?: number | null,"preheat_scheduled_by"?: string | null,"preheat_scheduled_for"?: string | null,"preheat_soak_minutes"?: number | null,"preheat_standard_id"?: string | null,"preheat_started_at"?: string | null,"preheat_started_by"?: string | null,"preheat_temperature_c"?: number | null,"preparation_note"?: string | null,"prepared_at"?: string | null,"prepared_by"?: string | null,"production_job_id": string,"return_condition"?: string | null,"returned_at"?: string | null,"returned_by"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"check_note"?: string | null,"check_results"?: Json | null,"checked_at"?: string | null,"checked_by"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"cycle"?: number,"die_id"?: string,"id"?: string,"issued_at"?: string | null,"issued_by"?: string | null,"machine_id"?: string | null,"order_id"?: string | null,"oven_reference"?: string | null,"preheat_completed_at"?: string | null,"preheat_completed_by"?: string | null,"preheat_scheduled_by"?: string | null,"preheat_scheduled_for"?: string | null,"preheat_soak_minutes"?: number | null,"preheat_standard_id"?: string | null,"preheat_started_at"?: string | null,"preheat_started_by"?: string | null,"preheat_temperature_c"?: number | null,"preparation_note"?: string | null,"prepared_at"?: string | null,"prepared_by"?: string | null,"production_job_id"?: string,"return_condition"?: string | null,"returned_at"?: string | null,"returned_by"?: string | null,"status"?: string,"updated_at"?: string
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"check_note"?: string | null,"check_results"?: Json | null,"checked_at"?: string | null,"checked_by"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"cycle"?: number,"die_id"?: string,"id"?: string,"issued_at"?: string | null,"issued_by"?: string | null,"machine_id"?: string | null,"order_id"?: string | null,"oven_reference"?: string | null,"preheat_completed_at"?: string | null,"preheat_completed_by"?: string | null,"preheat_load_limit_minutes"?: number | null,"preheat_scheduled_by"?: string | null,"preheat_scheduled_for"?: string | null,"preheat_soak_minutes"?: number | null,"preheat_standard_id"?: string | null,"preheat_started_at"?: string | null,"preheat_started_by"?: string | null,"preheat_temperature_c"?: number | null,"preparation_note"?: string | null,"prepared_at"?: string | null,"prepared_by"?: string | null,"production_job_id"?: string,"return_condition"?: string | null,"returned_at"?: string | null,"returned_by"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -10899,6 +10967,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"mrp_supply_handoffs": {
+                  Row: {
+                    "company_id": string,"created_at": string,"created_by": string,"id": string,"line_key": string,"plan_id": string,"task_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"created_by": string,"id"?: string,"line_key": string,"plan_id": string,"task_id": string
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"line_key"?: string,"plan_id"?: string,"task_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mrp_supply_handoffs_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mrp_supply_handoffs_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mrp_supply_handoffs_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "mrp_weekly_plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mrp_supply_handoffs_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"mrp_weekly_plans": {
                   Row: {
                     "approved_at": string,"approved_by": string,"company_id": string,"fingerprint": string,"id": string,"lines": NonNullable<Json>,"note": string | null,"status": string,"superseded_at": string | null,"week_start": string
@@ -14729,6 +14835,130 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"press_recipe_revisions": {
+                  Row: {
+                    "ageing_recipe_id": string | null,"approved_at": string | null,"approved_by": string | null,"company_id": string,"created_at": string,"created_by": string,"die_change_minutes": number,"id": string,"machine_id": string,"note": string,"profile_id": string,"revision": number,"settings": NonNullable<Json>,"source_job_id": string | null,"standard_kg_per_hour": number,"standard_recovery_percent": number,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ageing_recipe_id"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"company_id": string,"created_at"?: string,"created_by": string,"die_change_minutes": number,"id"?: string,"machine_id": string,"note": string,"profile_id": string,"revision": number,"settings": NonNullable<Json>,"source_job_id"?: string | null,"standard_kg_per_hour": number,"standard_recovery_percent": number,"status"?: string
+                  }
+                  Update: {
+                    "ageing_recipe_id"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string,"die_change_minutes"?: number,"id"?: string,"machine_id"?: string,"note"?: string,"profile_id"?: string,"revision"?: number,"settings"?: NonNullable<Json>,"source_job_id"?: string | null,"standard_kg_per_hour"?: number,"standard_recovery_percent"?: number,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "press_recipe_revisions_ageing_recipe_id_fkey"
+      columns: ["ageing_recipe_id"]
+isOneToOne: false
+      referencedRelation: "treatment_recipes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_revisions_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_revisions_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_revisions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_revisions_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_revisions_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "aluminium_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_revisions_source_job_id_fkey"
+      columns: ["source_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_revisions_source_job_id_fkey"
+      columns: ["source_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs_authorized"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"press_recipe_runs": {
+                  Row: {
+                    "actuals": Json | null,"ageing_recipe_id": string | null,"company_id": string,"job_id": string,"machine_id": string,"profile_id": string,"recorded_at": string | null,"recorded_by": string | null,"revision_id": string | null,"started_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actuals"?: Json | null,"ageing_recipe_id"?: string | null,"company_id": string,"job_id": string,"machine_id": string,"profile_id": string,"recorded_at"?: string | null,"recorded_by"?: string | null,"revision_id"?: string | null,"started_at"?: string | null
+                  }
+                  Update: {
+                    "actuals"?: Json | null,"ageing_recipe_id"?: string | null,"company_id"?: string,"job_id"?: string,"machine_id"?: string,"profile_id"?: string,"recorded_at"?: string | null,"recorded_by"?: string | null,"revision_id"?: string | null,"started_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "press_recipe_runs_ageing_recipe_id_fkey"
+      columns: ["ageing_recipe_id"]
+isOneToOne: false
+      referencedRelation: "treatment_recipes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_runs_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_runs_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: true
+      referencedRelation: "production_jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_runs_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: true
+      referencedRelation: "production_jobs_authorized"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_runs_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_runs_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "aluminium_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_runs_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_runs_revision_id_fkey"
+      columns: ["revision_id"]
+isOneToOne: false
+      referencedRelation: "press_recipe_revisions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"press_reflows": {
                   Row: {
                     "applied_at": string,"applied_by": string,"breakdown_id": string,"company_id": string,"drafts": NonNullable<Json>,"id": string,"kept_released": NonNullable<Json>,"machine_id": string,"reason": string,"released_slots": NonNullable<Json>
@@ -14761,6 +14991,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "press_reflows_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"press_tool_events": {
+                  Row: {
+                    "actor_id": string,"company_id": string,"id": string,"kind": string,"note": string,"occurred_at": string,"tool_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id": string,"company_id": string,"id"?: string,"kind": string,"note": string,"occurred_at"?: string,"tool_id": string
+                  }
+                  Update: {
+                    "actor_id"?: string,"company_id"?: string,"id"?: string,"kind"?: string,"note"?: string,"occurred_at"?: string,"tool_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "press_tool_events_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_tool_events_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_tool_events_tool_id_fkey"
+      columns: ["tool_id"]
+isOneToOne: false
+      referencedRelation: "press_tools"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"press_tools": {
+                  Row: {
+                    "company_id": string,"due_kind": string | null,"due_task_id": string | null,"id": string,"inspection_days": number | null,"inspection_pushes": number | null,"installed_at": string,"kind": string,"last_inspected_at": string | null,"machine_id": string,"removed_at": string | null,"replacement_pushes": number | null,"tool_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"due_kind"?: string | null,"due_task_id"?: string | null,"id"?: string,"inspection_days"?: number | null,"inspection_pushes"?: number | null,"installed_at": string,"kind": string,"last_inspected_at"?: string | null,"machine_id": string,"removed_at"?: string | null,"replacement_pushes"?: number | null,"tool_code": string
+                  }
+                  Update: {
+                    "company_id"?: string,"due_kind"?: string | null,"due_task_id"?: string | null,"id"?: string,"inspection_days"?: number | null,"inspection_pushes"?: number | null,"installed_at"?: string,"kind"?: string,"last_inspected_at"?: string | null,"machine_id"?: string,"removed_at"?: string | null,"replacement_pushes"?: number | null,"tool_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "press_tools_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_tools_due_task_id_fkey"
+      columns: ["due_task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_tools_machine_id_fkey"
       columns: ["machine_id"]
 isOneToOne: false
       referencedRelation: "machines"
@@ -25315,6 +25609,9 @@ isOneToOne: false
 "fs_die_life":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"fs_die_oven":
+{ Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
 "fs_finance_bank":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
@@ -25366,6 +25663,9 @@ isOneToOne: false
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
 "fs_otif":
+{ Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"fs_press_planning":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
 "fs_promise":

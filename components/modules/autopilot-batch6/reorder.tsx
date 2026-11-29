@@ -64,7 +64,7 @@ function Requisitions({ rev, canUpdate }: { rev: number; canUpdate: boolean }) {
   const [status, setStatus] = useState("open"); const [page, setPage] = useState(1); const [local, setLocal] = useState(0); const [note, setNote] = useState<Note>(null);
   const [refs, setRefs] = useState<Record<string, string>>({});
   const read = useApRead<Queue<Requisition>>("ap_reorder", "requisitions", { page, status }, [rev, local]);
-  return <Section title="Purchase requisitions" description="Raised when an accepted proposal confirms the quantity. Mark ordered when the purchase order is raised.">
+  return <Section id="requisitions" title="Purchase requisitions" description="Raised from approved material plans or accepted reorder proposals. Mark ordered when the purchase order is raised.">
     <div className="max-w-xs"><Field label="Status"><select className={inputClass} value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="open">Open</option><option value="ordered">Ordered</option><option value="cancelled">Cancelled</option><option value="all">All</option></select></Field></div>
     <Message value={note} />
     {read.error ? <Failure text={read.error} /> : read.loading && !read.data ? <Loading what="requisitions" /> : read.data ? <>

@@ -20,7 +20,9 @@ export default async function PressFloorPage() {
         <Link className="rounded-xl border bg-white px-3 py-2" href="/production/scrap-standards">Scrap standards</Link>
         <Link className="rounded-xl border bg-white px-3 py-2" href="/production/wall">Wall view</Link>
         <Link className="rounded-xl border bg-white px-3 py-2" href="/production/material-plan">Material plan</Link>
-        <Link className="rounded-xl border bg-white px-3 py-2" href="/production/promise">Promise dates</Link></div></div>
+        <Link className="rounded-xl border bg-white px-3 py-2" href="/production/promise">Promise dates</Link>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- A document navigation loads the camera permission header. */}
+        <a className="rounded-xl border bg-white px-3 py-2" href="/production/press-planning?tab=oven">Die oven</a></div></div>
     <FloorClient role={context.role} today={getBusinessDateBoundaries().today} />
   </div>;
 }

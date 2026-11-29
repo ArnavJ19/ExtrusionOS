@@ -1,4 +1,5 @@
 import { DieConflictsPanel } from "@/components/modules/autopilot-batch8/die-availability";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { PressScheduleGrid } from "@/components/modules/production-planning/press-schedule-grid";
@@ -8,6 +9,7 @@ import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { getFeatureFlagsForCompany, isFeatureEnabled } from "@/lib/enterprise/features";
 import { createClient } from "@/lib/supabase/server";
+import { PRESS_PLANNING_MANAGERS } from "@/lib/intelligence/press-planning";
 
 export default async function ProductionSchedulePage() {
   const context = await getSessionContext();
@@ -61,21 +63,30 @@ export default async function ProductionSchedulePage() {
   const jobs = (jobsResult.data ?? []) as any[];
   const slots = (slotsResult.data ?? []) as any[];
   const activeSlotJobIds = [...new Set((activeSlotsResult.data ?? []).map(row => String(row.production_job_id)))];
+  const canPlan = !context.dealerId && (PRESS_PLANNING_MANAGERS as readonly string[]).includes(context.role);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Production Schedule"
         description="Assign order-backed extrusion jobs to available presses, shifts, and release slots."
+        actions={canPlan ? <div className="flex flex-wrap gap-3 text-sm font-bold">
+          <Link className="underline" href="/production/schedule/draft">Auto-arrange draft</Link>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- A document navigation loads the camera permission header for the planning tabs. */}
+          <a className="underline" href="/production/press-planning">Recipes and tooling</a>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- A document navigation loads the camera permission header. */}
+          <a className="underline" href="/production/press-planning?tab=oven">Die oven</a>
+          <Link className="underline" href="/production/material-plan">Material plan</Link>
+          <Link className="underline" href="/production/promise#reflow">Orders at risk</Link>
+        </div> : undefined}
       />
       {!presses.length ? (
         <EmptyState title="No extrusion presses available" description="Add active extrusion presses in Machines before scheduling production jobs." />
       ) : !jobs.length ? (
         <EmptyState title="No production jobs ready to schedule" description="Create production jobs from open orders, then return here to assign press slots." />
       ) : (
-        <PressScheduleGrid presses={presses} jobs={jobs} slots={slots} activeSlotJobIds={activeSlotJobIds} canUpdate={can(context.role, "update", "production")} />
+        <PressScheduleGrid presses={presses} jobs={jobs} slots={slots} activeSlotJobIds={activeSlotJobIds} canUpdate={can(context.role, "update", "production")} canSuggest={canPlan} />
       )}
-      {/* AP-065: no job is planned on a die that is away without a warning. */}
       {!context.dealerId ? <DieConflictsPanel /> : null}
     </div>
   );

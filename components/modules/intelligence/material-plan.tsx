@@ -18,7 +18,9 @@ type Plan = { week_start: string; weeks: number; billet: Billet[]; unknown: { re
   consumables: { line_key: string; item_code: string; item_name: string; category: string; unit: string; current_stock: number; reorder_point: number; suggest_quantity: number; basis: string }[];
   dies: { line_key: string; die_id: string; die_number: string; profile_code: string | null; remaining_kg: number; open_demand_kg: number; lead_days: number | null; reason: string }[];
   lines: Line[]; fingerprint: string; basis: string;
-  approved: null | { id: string; approved_at: string; approved_by: string; note: string | null; current: boolean; lines: Line[]; actions: Record<string, { action: string; reference: string | null; note: string | null; recorded_by: string; recorded_at: string }> } };
+  approved: null | { id: string; approved_at: string; approved_by: string; note: string | null; current: boolean; lines: Line[];
+    handoffs?: Record<string, { task_id: string; requisition_id: string | null }>;
+    actions: Record<string, { action: string; reference: string | null; note: string | null; recorded_by: string; recorded_at: string }> } };
 
 export function MaterialPlanClient({ canApprove }: { canApprove: boolean }) {
   const [key, setKey] = useState(0); const [message, setMessage] = useState<Note>(null); const [note, setNote] = useState(""); const [open, setOpen] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export function MaterialPlanClient({ canApprove }: { canApprove: boolean }) {
           <button type="button" className={buttonClass} onClick={async () => {
             const r = await fsWrite<{ state: string; message?: string }>("fs_mrp", "approve", { fingerprint: v.fingerprint, weeks: 8, ...(note.trim() ? { note: note.trim() } : {}) }, setMessage);
             if (r?.state === "stale") setMessage({ tone: "error", text: r.message ?? "The plan changed. Review it again." });
-            else if (r) { setMessage({ tone: "ok", text: "Plan approved. Purchase and foundry are notified." }); setNote(""); }
+            else if (r) { setMessage({ tone: "ok", text: "Material plan approved. Create a handoff from an approved line." }); setNote(""); }
             setKey(k => k + 1);
           }}>Approve this week&apos;s plan</button></div> : null}
       </Section>
@@ -68,16 +70,27 @@ export function MaterialPlanClient({ canApprove }: { canApprove: boolean }) {
         </Section>
       </div>
     </> : null}
-    <History />
+    <History refresh={key} />
   </div>;
 }
 
 function Actions({ plan, onChange }: { plan: NonNullable<Plan["approved"]>; onChange: () => void }) {
   const [message, setMessage] = useState<Note>(null); const [form, setForm] = useState<Record<string, { action: string; reference: string; note: string }>>({});
+  const [pending, setPending] = useState<string | null>(null);
   return <Section id="actions" title="Approved lines" description="Record the purchase order or cast against each line, or why it is not needed.">
     <Message value={message} />
-    <ul className="divide-y rounded-xl border text-sm">{plan.lines.map(l => { const a = plan.actions[l.line_key]; const f = form[l.line_key] ?? { action: l.action === "cast" ? "cast_planned" : "po_raised", reference: "", note: "" };
+    <ul className="divide-y rounded-xl border text-sm">{plan.lines.map(l => { const a = plan.actions[l.line_key]; const handoff = plan.handoffs?.[l.line_key]; const f = form[l.line_key] ?? { action: l.action === "cast" ? "cast_planned" : "po_raised", reference: "", note: "" };
       return <li key={l.line_key} className="space-y-2 p-3"><p><b>{l.label}</b> · {l.unit === "kg" ? kgText(l.quantity) : `${l.quantity} ${l.unit}`}</p>
+        {handoff ? <div className="flex flex-wrap gap-3 text-xs font-bold">
+          <Link className="underline" href={`/tasks/${handoff.task_id}`}>Open {l.action === "cast" ? "foundry planning" : "purchase"} task</Link>
+          {handoff.requisition_id && <Link href="/inventory/reorder#requisitions" className="underline">Purchase requisitions</Link>}
+        </div> : !a && <button type="button" className={buttonClass} disabled={pending !== null} onClick={async () => {
+          setPending(l.line_key);
+          try {
+            if (await fsWrite("fs_mrp", "raise", { plan_id: plan.id, line_key: l.line_key }, setMessage,
+              l.action === "cast" ? "Foundry planning task created." : "Purchase requisition created.")) onChange();
+          } finally { setPending(null); }
+        }}>{l.action === "cast" ? "Send to foundry planning" : "Raise purchase requisition"}</button>}
         {a ? <p className="text-xs"><Pill value="posted" label={(MRP_ACTIONS as Record<string, string>)[a.action]} /> {a.reference ?? a.note} · {a.recorded_by}</p> : <div className="flex flex-wrap items-end gap-2">
           <select aria-label="What was done" className={`${inputClass} w-auto`} value={f.action} onChange={e => setForm(x => ({ ...x, [l.line_key]: { ...f, action: e.target.value } }))}>{Object.entries(MRP_ACTIONS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select>
           {f.action === "not_needed" ? <input aria-label="Why not needed" className={`${inputClass} min-w-0 flex-1`} placeholder="Why it is not needed" value={f.note} onChange={e => setForm(x => ({ ...x, [l.line_key]: { ...f, note: e.target.value } }))} />
@@ -89,9 +102,9 @@ function Actions({ plan, onChange }: { plan: NonNullable<Plan["approved"]>; onCh
   </Section>;
 }
 
-function History() {
+function History({ refresh }: { refresh: number }) {
   const [page, setPage] = useState(1);
-  const d = useFsRead<{ rows: { id: string; week_start: string; status: string; approved_at: string; lines: number; approved_by: string; actioned: number }[]; total_count: number }>("fs_mrp", "history", { page }, []);
+  const d = useFsRead<{ rows: { id: string; week_start: string; status: string; approved_at: string; lines: number; approved_by: string; actioned: number }[]; total_count: number }>("fs_mrp", "history", { page }, [refresh]);
   return <Section id="history" title="Approved plans">
     {d.loading && !d.data ? <Loading what="plans" /> : d.error ? <Failure text={d.error} /> : d.data ? <>
       {d.data.rows.length ? <ul className="divide-y rounded-xl border text-sm">{d.data.rows.map(r => <li key={r.id} className="flex flex-wrap justify-between gap-2 p-2">

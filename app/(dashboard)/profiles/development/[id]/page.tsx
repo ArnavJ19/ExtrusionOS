@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { DevelopmentDetail } from "@/components/modules/intelligence/development";
 import { EditingPresence } from "@/components/modules/intelligence/live";
 import { getSessionContext } from "@/lib/auth";
-import { DEVELOPMENT_EDITORS, DEVELOPMENT_ROLES } from "@/lib/intelligence/commands";
+import { DEVELOPMENT_EDITORS, DEVELOPMENT_ROLES, DEVELOPMENT_TECHNICAL } from "@/lib/intelligence/commands";
 import { loadOptions } from "@/lib/intelligence/options";
 
 // FS-54: one development with its stage facts, trials and history.
@@ -17,6 +17,7 @@ export default async function DevelopmentDetailPage({ params }: { params: Promis
   return <div className="space-y-5">
     <PageHeader title="Development" description="Each stage needs its evidence before the next one." actions={<Link href="/profiles/development" className="text-sm font-bold underline">All developments</Link>} />
     <EditingPresence recordKey={`development:${id}`} me={{ id: context.userId, name: context.fullName ?? "Employee" }} />
-    <DevelopmentDetail id={id} canEdit={(DEVELOPMENT_EDITORS as readonly string[]).includes(context.role)} lists={lists} />
+    <DevelopmentDetail id={id} companyId={context.companyId} canEdit={(DEVELOPMENT_EDITORS as readonly string[]).includes(context.role)}
+      canRecordEvidence={(DEVELOPMENT_TECHNICAL as readonly string[]).includes(context.role)} lists={lists} />
   </div>;
 }

@@ -62,7 +62,7 @@ function Lines({ range, canEdit, onChange }: { range: { from: string; to: string
       {d.data.rows.length ? <ul className="divide-y rounded-xl border">{d.data.rows.map(l => <li key={l.order_item_id} className="space-y-2 p-3 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0"><Link className="font-bold underline" href={`/orders/${l.order_id}`}>{l.order_number}</Link> · {l.customer_name}{l.profile_code ? ` · ${l.profile_code}` : ""}
-            <p className="text-xs text-neutral-600">First promise {fmtDay(l.first_promised_date)}{l.current_promise && l.current_promise !== l.first_promised_date ? ` · now ${fmtDay(l.current_promise)}` : ""} · {l.changes} change(s) · complete {l.complete_on ? fmtDay(l.complete_on) : "not yet"} · {kgText(l.dispatched_kg)} of {kgText(l.ordered_kg)} · {l.salesperson}</p></div>
+            <p className="text-xs text-neutral-600">First promise {fmtDay(l.first_promised_date)}{l.current_promise && l.current_promise !== l.first_promised_date ? ` · now ${fmtDay(l.current_promise)}` : ""} · {l.changes} change(s) · complete {l.complete_on ? fmtDay(l.complete_on) : "not yet"} · {kgText(l.dispatched_kg)} of {kgText(l.ordered_kg)} delivered · {l.salesperson}</p></div>
           <div className="flex items-center gap-2"><Pill value={l.outcome === "otif" ? "passed" : l.outcome === "late" ? "held" : "blocked"} label={OTIF_OUTCOMES[l.outcome] ?? l.outcome} />
             {l.outcome !== "otif" ? <span className="text-xs text-neutral-600">Cause: {causeLabel(l.cause)}</span> : null}
             <button type="button" className="text-xs font-bold underline" onClick={() => setOpen(open === l.order_item_id ? null : l.order_item_id)}>{open === l.order_item_id ? "Hide" : "History"}</button></div>
@@ -108,7 +108,7 @@ function LineHistory({ line, canEdit, onChange }: { line: Line; canEdit: boolean
 function Tolerance({ onSaved }: { onSaved: () => void }) {
   const [key, setKey] = useState(0); const [message, setMessage] = useState<Note>(null); const [value, setValue] = useState(""); const [reason, setReason] = useState("");
   const s = useFsRead<{ in_full_tolerance_percent: number; set: { reason: string; updated_by: string; updated_at: string } | null }>("fs_otif", "settings", {}, [key]);
-  return <Section id="tolerance" title="In-full tolerance" description="How far below the ordered kg a line may be dispatched and still count as in full. It stays 0% until Omalco decides; every change is recorded.">
+  return <Section id="tolerance" title="In-full tolerance" description="The confirmed delivered weight may fall this far below the ordered weight and still count as in full. Every change is recorded.">
     <Message value={message} />
     {s.data ? <p className="text-sm">Now {s.data.in_full_tolerance_percent}%{s.data.set ? ` · set by ${s.data.set.updated_by} on ${new Date(s.data.set.updated_at).toLocaleDateString("en-IN")} (“${s.data.set.reason}”)` : " · never set"}.</p> : null}
     <div className="flex flex-wrap items-end gap-2">

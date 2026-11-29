@@ -10,30 +10,51 @@ import { createNov7ActionsFixture } from "./nov-batch7-actions-fixture.mjs";
 // Mounts the FABLE_SUGGESTIONS Phase 4 screens. The real gateway actions (lib/actions/intelligence.ts and, for the
 // thirteen-week cash forecast, lib/actions/autopilot.ts) run against the replayed local SQL as the chosen employee.
 // Supabase Realtime is a synthetic channel: window.liveChange() delivers a change, window.presence(names) a presence sync.
-export async function createPhase4BrowserFixture() {
+export async function createPhase4BrowserFixture({ planning = false } = {}) {
   const f = await createPhase4Fixture();
   const modules = { intelligence: createNov7ActionsFixture("../../lib/actions/intelligence.ts"), autopilot: createNov7ActionsFixture("../../lib/actions/autopilot.ts") };
+  if (planning) modules.production = createNov7ActionsFixture("../../lib/actions/production.ts");
   let queue = Promise.resolve();
   const serialized = work => { const result = queue.then(work); queue = result.catch(() => {}); return result; };
   const rpcFor = actor => async (name, body) => {
-    try { return { data: await f.call(name, body.p_command, body.p_payload, actor), error: null }; }
+    try {
+      if (name === "save_production_schedule_slot_atomic") return {
+        data: (await f.asUser("select public.save_production_schedule_slot_atomic($1,$2) data", [body.p_slot_id, body.p_slot], actor))[0].data, error: null
+      };
+      if (name === "release_production_schedule_slot_atomic") return {
+        data: (await f.asUser("select public.release_production_schedule_slot_atomic($1) data", [body.p_slot_id], actor))[0].data, error: null
+      };
+      return { data: await f.call(name, body.p_command, body.p_payload, actor), error: null };
+    }
     catch (error) { return { data: null, error: { code: error.code, message: error.message } }; }
   };
   async function as(fixture, actor) {
     const user = (await f.db.query("select company_id,role,is_active,dealer_id,full_name from app_users where id=$1", [actor])).rows[0];
     fixture.state.context = { companyId: user?.company_id, userId: actor, role: user?.role, dealerId: user?.dealer_id ?? null, fullName: user?.full_name }; fixture.state.authenticated = !!user?.is_active;
     fixture.state.rpcHandler = rpcFor(actor);
+    if (fixture === modules.production) {
+      fixture.state.tables = {
+        production_jobs: (await f.db.query(`select j.*,jsonb_build_object('current_stage',o.current_stage) as "order",
+          jsonb_build_object('profile_id',d.profile_id,'die_status',d.die_status) die
+          from production_jobs j left join orders o on o.id=j.order_id left join dies d on d.id=j.die_id where j.company_id=$1`, [user?.company_id])).rows,
+        machines: (await f.db.query("select * from machines where company_id=$1", [user?.company_id])).rows
+      };
+    }
   }
   const post = (module, name) => `async function(...args){const response=await fetch('/call',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({module:'${module}',name:'${name}',args,actor:window.config.userId})});return response.json()}`;
   const aliases = {
     "next/link": "import React from 'react';export default function Link({href,children,onClick,prefetch,...props}){return <a href={href} onClick={event=>{event.preventDefault();onClick?.(event);window.navigations.push(href)}} {...props}>{children}</a>}",
     "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++},push:href=>window.navigations.push(href),replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';",
-    "@/lib/actions/intelligence": `export const intelligenceAction=async(rpc,command,payload={})=>{window.calls.push({rpc,command});return (${post("intelligence", "intelligenceAction")})(rpc,command,payload)};export const correctionPhotoUrlAction=async()=>({success:false,error:'Photos are not part of this fixture.'});`,
+    "@/lib/actions/intelligence": `export const intelligenceAction=async(rpc,command,payload={})=>{window.calls.push({rpc,command});return (${post("intelligence", "intelligenceAction")})(rpc,command,payload)};export const correctionPhotoUrlAction=async()=>({success:false,error:'Photos are not part of this fixture.'});export const trialPhotoUrlAction=correctionPhotoUrlAction;`,
     "@/lib/actions/autopilot": `export const autopilotAction=async(rpc,command,payload={})=>{window.calls.push({rpc,command});return (${post("autopilot", "autopilotAction")})(rpc,command,payload)};`,
     "@/lib/supabase/browser": `export function createClient(){return {channel(name){const handlers=[];let presence={};const ch={on(kind,filter,cb){handlers.push({kind,filter,cb});return ch},
       subscribe(cb){window.channels.push({name,handlers,ch});setTimeout(()=>cb('SUBSCRIBED'),0);return ch},presenceState(){return presence},async track(v){window.tracked.push({name,v})},
       _presence(p){presence=p;handlers.filter(h=>h.kind==='presence').forEach(h=>h.cb())}};return ch},removeChannel(ch){window.channels=window.channels.filter(c=>c.ch!==ch)}}}`
   };
+  if (planning) {
+    aliases["@/lib/actions/production"] = ["assignProductionJobToPressAction", "saveProductionScheduleSlotAction", "releaseProductionJobToPressAction"]
+      .map(name => `export const ${name}=${post("production", name)};`).join("");
+  }
   const entry = `
     import React from 'react';import {createRoot} from 'react-dom/client';
     import {OtifClient} from './components/modules/intelligence/otif';
@@ -42,12 +63,16 @@ export async function createPhase4BrowserFixture() {
     import {OrderBookClient} from './components/modules/intelligence/order-book';
     import {MaterialPlanClient} from './components/modules/intelligence/material-plan';
     import {DieLifeClient} from './components/modules/intelligence/die-life';
-    import {PromiseClient} from './components/modules/intelligence/promise';
+    import {PromiseClient,PromiseCalculator} from './components/modules/intelligence/promise';
     import {DevelopmentBoard,DevelopmentDetail,DevelopmentDatabase} from './components/modules/intelligence/development';
     import {CockpitClient} from './components/modules/intelligence/cockpit';
     import {WallClient} from './components/modules/intelligence/wall';
     import {LiveRefresh,EditingPresence} from './components/modules/intelligence/live';
     import {DieLabels} from './components/modules/intelligence/die-labels';
+    ${planning ? `import {RecipeWorkspace,JobRecipePanel} from './components/modules/intelligence/press-recipes';
+      import {ToolingWorkspace} from './components/modules/intelligence/press-tooling';
+      import {OvenWorkspace,DieDwellHistory} from './components/modules/intelligence/die-oven';
+      import {PressScheduleGrid} from './components/modules/production-planning/press-schedule-grid';` : ""}
     window.ids=${JSON.stringify(ids)};Object.assign(window,{calls:[],refreshes:0,navigations:[],channels:[],tracked:[]});
     window.liveChange=table=>window.channels.forEach(c=>c.handlers.filter(h=>h.kind==='postgres_changes'&&h.filter.table===table).forEach(h=>h.cb({})));
     window.presence=names=>window.channels.filter(c=>c.name.startsWith('presence:')).forEach(c=>c.ch._presence(Object.fromEntries(names.map((n,k)=>['u'+k,[{user_id:'other-'+k,name:n}]]))));
@@ -63,11 +88,21 @@ export async function createPhase4BrowserFixture() {
       else if(screen==='die-labels')node=<DieLabels/>;
       else if(screen==='promise')node=<PromiseClient profiles={lists.profiles} canReflow={o.reflow===true}/>;
       else if(screen==='development')node=<><DevelopmentBoard canEdit={o.edit!==false} lists={lists}/><DevelopmentDatabase/></>;
-      else if(screen==='development-detail')node=<><EditingPresence recordKey={'development:'+o.id} me={{id:userId,name:'Fixture me'}}/><DevelopmentDetail id={o.id} canEdit={o.edit!==false} lists={lists}/></>;
+      else if(screen==='development-detail')node=<><EditingPresence recordKey={'development:'+o.id} me={{id:userId,name:'Fixture me'}}/><DevelopmentDetail id={o.id} canEdit={o.edit!==false} canRecordEvidence={o.technical===true} lists={lists}/></>;
       else if(screen==='cockpit')node=<CockpitClient/>;
       else if(screen==='wall')node=<WallClient/>;
       else if(screen==='live')node=<LiveRefresh name='orders' tables={['orders']}/>;
-      root.render(<main key={Date.now()} className='mx-auto min-w-0 max-w-6xl space-y-5 p-4'><h1 className='text-2xl font-bold'>Phase 4 fixture: {screen}</h1>{node}</main>);
+      ${planning ? `else if(screen==='recipes')node=<RecipeWorkspace presses={lists.presses} profiles={lists.profiles} canManage={o.manage===true}/>;
+        else if(screen==='job-recipe')node=<JobRecipePanel jobId={o.id} canRecord={o.manage===true}/>;
+        else if(screen==='tooling')node=<ToolingWorkspace presses={lists.presses} canManage={o.manage===true}/>;
+        else if(screen==='oven')node=<><OvenWorkspace canScan={o.manage===true} canManage={o.configure===true}/><DieDwellHistory dieId={o.dieId}/></>;
+        else if(screen==='schedule')node=<PressScheduleGrid {...o.schedule} canUpdate={true} canSuggest={true}/>;
+        else if(screen==='order-promise')node=<PromiseCalculator profiles={[]} orderLines={o.lines}/>;` : ""}
+      root.render(<main key={Date.now()} className='mx-auto min-w-0 max-w-6xl space-y-5 p-4'>
+        <div className='border-b border-neutral-200 pb-3'>
+          <h1 className='text-2xl font-bold'>{o.title || ('Phase 4 fixture · '+screen)}</h1>
+          {o.title && <p className='text-xs text-neutral-600'>ExtrusionOS · Synthetic verification data</p>}
+        </div>{node}</main>);
     };
   `;
   const bundle = await build({ stdin: { contents: entry, loader: "tsx", sourcefile: "phase4-browser.tsx", resolveDir: process.cwd() }, bundle: true, write: false, platform: "browser", format: "iife", jsx: "automatic",
@@ -77,6 +112,9 @@ export async function createPhase4BrowserFixture() {
     } }] });
   const config = loadConfig(process.cwd() + "/tailwind.config.ts");
   const css = await postcss([tailwindcss({ ...config, content: [...(Array.isArray(config.content) ? config.content : []), { raw: entry, extension: "tsx" }] })]).process(readFileSync("app/globals.css", "utf8"), { from: undefined });
+  const fonts = planning ? [400, 600, 800] : [];
+  const fontCss = fonts.map(weight => `@font-face{font-family:PlanningFixture;src:url('/fixture-font/${weight}') format('woff2');font-weight:${weight};font-display:swap}`).join("") +
+    (planning ? ":root{--font-jakarta:PlanningFixture;--font-outfit:PlanningFixture}" : "");
   const json = (response, status, body) => { response.statusCode = status; response.setHeader("content-type", "application/json"); response.end(JSON.stringify(body)); };
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, "http://127.0.0.1").pathname;
@@ -87,7 +125,12 @@ export async function createPhase4BrowserFixture() {
         const target = modules[module];
         json(response, 200, await serialized(async () => { await as(target, actor); return target.actions[name](...args); }));
       } else if (path === "/bundle.js") { response.setHeader("content-type", "text/javascript"); response.end(bundle.outputFiles[0].text); }
-      else if (path === "/style.css") { response.setHeader("content-type", "text/css"); response.end(css.css); }
+      else if (path === "/style.css") { response.setHeader("content-type", "text/css"); response.end(fontCss + css.css); }
+      else if (fonts.some(weight => path === `/fixture-font/${weight}`)) {
+        const weight = path.split("/").at(-1);
+        response.setHeader("content-type", "font/woff2");
+        response.end(readFileSync(`node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-${weight}-normal.woff2`));
+      }
       else {
         response.setHeader("content-type", "text/html");
         response.end(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>Phase 4 fixture</title>

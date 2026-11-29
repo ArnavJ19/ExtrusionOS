@@ -135,7 +135,8 @@ export function PressStation({ companyId, userId, sessionId, today, onExpired, o
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0"><p className="text-xs font-black uppercase tracking-[0.14em] text-neutral-500">{t("ps.running")}</p>
             <h2 className="text-2xl font-black [overflow-wrap:anywhere]">{job.job_number}</h2>
-            <p className="text-sm text-neutral-600">{job.profile_code ?? t("ps.profile")} · {t("ps.die")} {job.die_number ?? "—"} · {t("ps.plan")} {fmtKg(job.planned_quantity_kg, 0)}</p></div>
+            <p className="text-sm text-neutral-600">{job.profile_code ?? t("ps.profile")} · {t("ps.die")} {job.die_number ?? "—"} · {t("ps.plan")} {fmtKg(job.planned_quantity_kg, 0)}</p>
+            <a className="mt-1 inline-block text-sm font-bold underline" href={`/production/${job.id}#process-recipe`}>{lang === "hi" ? "प्रेस रेसिपी" : "Process recipe"}</a></div>
           <div className="text-right"><p className="text-4xl font-black tabular-nums">{job.pushes}</p><p className="text-sm text-neutral-600">{t("ps.pushes")} · {fmtKg(job.billet_kg)} {t("ps.billet")}</p>
             {job.linked_billets ? <p className="text-xs text-neutral-600">{t("ps.linkedLeft", { left: job.linked_remaining, total: job.linked_billets })}</p> : <p className="text-xs text-amber-800">{t("ps.noLinked")}</p>}</div>
         </div>

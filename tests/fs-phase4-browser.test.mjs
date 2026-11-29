@@ -27,7 +27,7 @@ async function open(width, screen, actor = i.owner, options = {}) {
 
 for (const width of [375, 1280]) {
   test(`FS-68 OTIF shows a late line against its first promise and records the cause at ${width}px`, async () => {
-    const line = await setup(async f => { const b = await f.order({ kg: 570 }); await f.promise(b.order, -6); await f.promise(b.order, -2); await f.dispatchLine({ order: b.order, line: b.line, kg: 570, daysAgo: 3 }); return b.line; });
+    const line = await setup(async f => { const b = await f.order({ kg: 570 }); await f.promise(b.order, -6); await f.promise(b.order, -2); await f.dispatchLine({ order: b.order, line: b.line, kg: 570, daysAgo: 8, deliveredDaysAgo: 3 }); return b.line; });
     const v = await open(width, "otif", i.salesManager);
     await expect(v.page.getByText("Delivered late")).toBeVisible();
     await v.page.getByRole("button", { name: "History" }).first().click();

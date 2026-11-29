@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { approveRecipe, setBilletSize } from "../scripts/lib/fs-planning-fixture.mjs";
 import { readFileSync } from "node:fs";
 import { createPhase4Fixture, ids as i, istDay } from "../scripts/lib/fs-phase4-fixture.mjs";
 
@@ -17,11 +18,11 @@ const window = { from: istDay(-20), to: istDay(0) };
 // ---------------------------------------------------------------- FS-68
 test("FS-68 OTIF is measured against the first promise, which later changes never move; in full uses the owner's tolerance", async () => {
   // A: promised 10 days ago, dispatched in full 12 days ago -> on time in full.
-  const a = await f.order({ kg: 570 }); await f.promise(a.order, -10); await f.dispatchLine({ order: a.order, line: a.line, kg: 570, daysAgo: 12 });
+  const a = await f.order({ kg: 570 }); await f.promise(a.order, -10); await f.dispatchLine({ order: a.order, line: a.line, kg: 570, daysAgo: 12, deliveredDaysAgo: 11 });
   // B: first promised 6 days ago, then moved to 2 days ago; dispatched in full 3 days ago -> late against the FIRST promise.
-  const b = await f.order({ kg: 570 }); await f.promise(b.order, -6); await f.promise(b.order, -2); await f.dispatchLine({ order: b.order, line: b.line, kg: 570, daysAgo: 3 });
+  const b = await f.order({ kg: 570 }); await f.promise(b.order, -6); await f.promise(b.order, -2); await f.dispatchLine({ order: b.order, line: b.line, kg: 570, daysAgo: 8, deliveredDaysAgo: 3 });
   // C: promised 4 days ago; 520 of 570 kg dispatched 5 days ago (8.8% short) -> not complete at 0% tolerance.
-  const c = await f.order({ kg: 570 }); await f.promise(c.order, -4); await f.dispatchLine({ order: c.order, line: c.line, kg: 520, daysAgo: 5 });
+  const c = await f.order({ kg: 570 }); await f.promise(c.order, -4); await f.dispatchLine({ order: c.order, line: c.line, kg: 520, daysAgo: 6, deliveredDaysAgo: 5 });
 
   const first = (await f.db.query("select order_item_id, first_promised_date::text d, source from order_line_first_promises where order_item_id = any($1)", [[a.line, b.line, c.line]])).rows;
   assert.equal(first.find(r => r.order_item_id === b.line).d, istDay(-6), "the first promise stays at the first date set");
@@ -264,6 +265,9 @@ test("FS-16 remaining die life against open demand raises one replacement warnin
 // ---------------------------------------------------------------- FS-26
 test("FS-26 the promise date waits for an away die; a breakdown lists scheduled work whose slack is shorter than the stoppage", async () => {
   const press = await f.press({ name: "Press P4-26" }); await f.shifts(press, 1000);
+  await setBilletSize(f);
+  await f.billetStock({ kg: 2500 });
+  await approveRecipe(f, press);
   await f.seed("update production_jobs set machine_id=$2 where company_id=$1 and profile_id=$3 and machine_id is null", [i.company, press, i.profile2]);
   const plain = await f.ap("fs_promise", "estimate", { profile_id: i.profile2, quantity_kg: 500 }, i.sales);
   assert.ok(plain.earliest_dispatch, JSON.stringify(plain.constraints));
@@ -293,31 +297,33 @@ test("FS-54 a development moves one stage at a time and each stage needs its evi
   await assert.rejects(() => move("die_quotation"), /one stage at a time/);
   await move("feasibility");
   await assert.rejects(() => move("die_quotation"), /feasible verdict/);
-  await f.ap("fs_development", "update", { id: d.id, feasibility: { ccd_mm: 145, weight_kg_per_m: 1.12, min_wall_mm: 1.4, tongue_ratio: 2.1, verdict: "feasible" } }, i.productionManager);
+  const press = await f.press({ name: "Development press" });
+  await f.ap("fs_development", "update", { id: d.id, feasibility: { ccd_mm: 145, weight_kg_per_m: 1.12, min_wall_mm: 1.4, tongue_ratio: 2.1, press_id: press, verdict: "feasible" } }, i.productionManager);
   await move("die_quotation");
   await assert.rejects(() => move("die_ordered"), /die cost, who pays/);
   await f.ap("fs_development", "update", { id: d.id, die_cost: 145000, die_cost_payer: "customer", amortisation_terms: "Refunded after 10 t", expected_die_date: istDay(21) }, i.salesManager);
   await assert.rejects(() => move("die_ordered"), /customer's approval of the die cost/);
   await f.ap("fs_development", "update", { id: d.id, die_cost_approved_by_customer_at: istDay(0) }, i.salesManager);
   await move("die_ordered");
-  await assert.rejects(() => move("die_received"), /Link the received die/);
-  const die = await f.die({ number: "D-DEV-1", status: "under_trial" });
+  await assert.rejects(() => move("die_received"), /accepted receipt inspection/);
+  const die = await f.die({ number: "D-DEV-1", status: "approved" });
   await f.ap("fs_development", "update", { id: d.id, die_id: die }, i.productionManager);
+  await f.ap("fs_development", "record_receipt", { id: d.id, result: "accepted", note: "Matches revision and dimensions" }, i.quality);
   await move("die_received"); await move("trial", "Trial 1");
   await move("trial", "Trial 2 after bearing correction");
-  await assert.rejects(() => move("sample_submitted"), /at least one trial/);
-  await f.seed("insert into die_trials(company_id,die_id,trial_date,trial_result) values($1,$2,current_date,'pass')", [i.company, die]);
-  await assert.rejects(() => move("sample_submitted"), /sample reference/);
-  await f.ap("fs_development", "update", { id: d.id, sample_reference: "SMP-0042" }, i.quality);
+  await assert.rejects(() => move("sample_submitted"), /passing trial/);
+  const trial = await f.ap("fs_development", "record_trial", { id: d.id, result: "pass", dimensional_status: "within_tolerance", measurements: "Wall 1.41 mm. Tongue within tolerance." }, i.quality);
+  await assert.rejects(() => move("sample_submitted"), /passing trial/);
+  await f.ap("fs_development", "select_sample", { id: d.id, trial_id: trial.trial_id, reference: "SMP-0042" }, i.quality);
   await move("sample_submitted"); await move("customer_approval");
   await f.ap("fs_development", "set_die_terms", { id: d.id, die_amortization_type: "full_die_charge", customer_die_charge: 145000 }, i.salesManager);
-  await assert.rejects(() => move("released"), /customer's approval and link the profile/);
+  await assert.rejects(() => move("released"), /approved die for the linked production profile/);
   await f.ap("fs_development", "update", { id: d.id, customer_approval_reference: "Email 14 Nov from buyer", profile_id: i.profile2 }, i.salesManager);
   const done = await move("released", "Approved for production");
   assert.equal(done.trial_count, 2);
   await assert.rejects(() => move("trial"), /closed/);
   const full = await f.ap("fs_development", "get", { id: d.id }, i.production);
-  assert.deepEqual(full.events.map(e => e.to_stage), ["enquiry", "feasibility", "die_quotation", "die_ordered", "die_received", "trial", "trial", "sample_submitted", "customer_approval", "released"]);
+  assert.deepEqual(full.events.filter(e => e.from_stage !== "die_ordered" || e.to_stage !== "die_ordered").map(e => e.to_stage), ["enquiry", "feasibility", "die_quotation", "die_ordered", "die_received", "trial", "trial", "sample_submitted", "customer_approval", "released"]);
   assert.equal(num(full.events.at(-1).evidence.die_cost), 145000);
   await assert.rejects(() => f.raw("update development_events set note='edited' where project_id=$1", [d.id]), /cannot be changed/);
   await assert.rejects(() => f.ap("fs_development", "create", { title: "Not allowed", customer_id: i.customer2 }, i.production), denied);
@@ -404,19 +410,22 @@ test("FS-16 the correction loop runs defect -> correction -> trial -> decision, 
 });
 
 test("FS-54 die terms are required before release when the customer pays, reach the die record and are what quotations read", async () => {
-  const d = await f.ap("fs_development", "create", { title: "Curtain wall mullion", customer_id: i.customer2 }, i.sales);
+  const d = await f.ap("fs_development", "create", { title: "Curtain wall mullion", customer_id: i.customer2, drawing_reference: "MULLION-01 B" }, i.sales);
   const mv = (to, note = "Moved on") => f.ap("fs_development", "move", { id: d.id, to_stage: to, note }, i.salesManager);
-  const die = await f.die({ number: "D-DEV-TERMS", status: "under_trial" });
+  const die = await f.die({ number: "D-DEV-TERMS", status: "approved" });
+  const press = await f.press({ name: "Mullion development press" });
   await mv("feasibility");
-  await f.ap("fs_development", "update", { id: d.id, feasibility: { verdict: "feasible" } }, i.productionManager);
+  await f.ap("fs_development", "update", { id: d.id, feasibility: { verdict: "feasible", ccd_mm: 145, weight_kg_per_m: 1.12, min_wall_mm: 1.4, tongue_ratio: 2.1, press_id: press } }, i.productionManager);
   await mv("die_quotation");
   await f.ap("fs_development", "update", { id: d.id, die_cost: 180000, die_cost_payer: "customer", expected_die_date: istDay(20), die_cost_approved_by_customer_at: istDay(0) }, i.salesManager);
   await mv("die_ordered");
   await f.ap("fs_development", "update", { id: d.id, die_id: die }, i.productionManager);
+  await f.ap("fs_development", "record_receipt", { id: d.id, result: "accepted", note: "Accepted after physical inspection" }, i.quality);
   await mv("die_received"); await mv("trial", "Trial 1");
-  await f.seed("insert into die_trials(company_id,die_id,trial_date,trial_result) values($1,$2,current_date,'pass')", [i.company, die]);
-  await f.ap("fs_development", "update", { id: d.id, sample_reference: "SMP-77", customer_approval_reference: "PO 4471 approval", profile_id: i.profile2 }, i.salesManager);
+  const trial = await f.ap("fs_development", "record_trial", { id: d.id, result: "pass", dimensional_status: "within_tolerance", measurements: "Wall 1.40 mm. Straightness within tolerance." }, i.quality);
+  await f.ap("fs_development", "select_sample", { id: d.id, trial_id: trial.trial_id, reference: "SMP-77" }, i.quality);
   await mv("sample_submitted"); await mv("customer_approval");
+  await f.ap("fs_development", "update", { id: d.id, customer_approval_reference: "PO 4471 approval", profile_id: i.profile2 }, i.salesManager);
   await assert.rejects(() => mv("released"), /how the die is charged/);
   await assert.rejects(() => f.ap("fs_development", "set_die_terms", { id: d.id, die_amortization_type: "per_kg", customer_die_charge: 60000 }, i.sales), /kg/);
   await f.ap("fs_development", "set_die_terms", { id: d.id, die_amortization_type: "full_die_charge", customer_die_charge: 60000 }, i.sales);

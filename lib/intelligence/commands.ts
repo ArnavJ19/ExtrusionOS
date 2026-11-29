@@ -4,6 +4,7 @@
 // The database re-checks every command and takes the company and the actor from the session; these schemas only
 // refuse malformed input early and list the roles each screen is for.
 import { z } from "zod";
+import { dieOvenCommands, pressPlanningCommands } from "./press-planning.ts";
 
 const uuid = z.string().uuid();
 const page = z.number().int().min(1).max(100000).optional();
@@ -62,6 +63,7 @@ export const MRP_ACTIONS = { po_raised: "Purchase order raised", cast_planned: "
 export const mrpCommands = {
   plan: z.object({ weeks: z.number().int().min(1).max(13).optional() }).strict(),
   approve: z.object({ fingerprint: z.string().regex(/^[0-9a-f]{32}$/), note: text(3, 300, "Note").optional(), weeks: z.number().int().min(1).max(13).optional() }).strict(),
+  raise: z.object({ plan_id: uuid, line_key: z.string().min(3).max(160) }).strict(),
   action: z.object({ plan_id: uuid, line_key: z.string().min(3).max(160), action: z.enum(["po_raised", "cast_planned", "not_needed"]), reference: text(2, 120, "Reference").optional(), note: text(3, 300, "Note").optional() }).strict()
     .refine(v => v.action === "not_needed" ? !!v.note : !!v.reference, { message: "Give the purchase order or cast reference, or say why it is not needed", path: ["reference"] }),
   history: z.object({ page }).strict()
@@ -99,6 +101,7 @@ export const REFLOW_ROLES = ["owner", "admin", "factory_manager", "production_ma
 
 export const DEVELOPMENT_ROLES = ["owner", "admin", "sales_manager", "sales", "production_manager", "factory_manager", "quality", "production"] as const;
 export const DEVELOPMENT_EDITORS = ["owner", "admin", "sales_manager", "sales", "production_manager", "factory_manager", "quality"] as const;
+export const DEVELOPMENT_TECHNICAL = ["owner", "admin", "production_manager", "factory_manager", "quality"] as const;
 export const DEVELOPMENT_STAGES = {
   enquiry: "Enquiry with drawing", feasibility: "Feasibility", die_quotation: "Die quotation", die_ordered: "Die ordered", die_received: "Die received",
   trial: "Trials", sample_submitted: "Sample submitted", customer_approval: "Customer approval", released: "Released for production", dropped: "Dropped"
@@ -120,6 +123,11 @@ export const developmentCommands = {
     sample_reference: text(2, 120, "Sample reference").optional(), customer_approval_reference: text(2, 120, "Customer approval reference").optional(),
     drawing_reference: text(2, 120, "Drawing reference").optional(), owner_id: uuid.optional() }).strict(),
   move: z.object({ id: uuid, to_stage: z.enum(Object.keys(DEVELOPMENT_STAGES) as [DevelopmentStage, ...DevelopmentStage[]]), note: text(3, 500, "Note"), owner_id: uuid.optional() }).strict(),
+  record_receipt: z.object({ id: uuid, result: z.enum(["accepted", "rejected"]), note: text(5, 500, "Receipt inspection") }).strict(),
+  record_trial: z.object({ id: uuid, result: z.enum(["pass", "fail", "conditional"]), dimensional_status: z.enum(["within_tolerance", "marginal", "out_of_spec"]),
+    measurements: text(5, 500, "Measurements"), corrections: text(5, 500, "Correction or next action").optional(), photo_path: z.string().max(400).optional() }).strict(),
+  select_sample: z.object({ id: uuid, trial_id: uuid, reference: text(2, 120, "Sample reference") }).strict(),
+  trial_photo: z.object({ trial_id: uuid }).strict(),
   // FS-54: how the die is charged to the customer; quotations read it when the die is chosen.
   set_die_terms: z.object({ id: uuid, die_amortization_type: z.enum(["full_die_charge", "per_kg", "waived", "customer_paid"]), customer_die_charge: z.number().finite().min(0).max(100000000).optional(),
     die_amortization_quantity_kg: z.number().finite().min(1).max(100000000).optional() }).strict()
@@ -139,13 +147,17 @@ export const wallCommands = { board: none };
 /** Gateway name -> command schemas. Commands not listed here never reach the database. */
 export const INTELLIGENCE_COMMANDS = {
   fs_otif: otifCommands, fs_metal_exposure: exposureCommands, fs_order_book: orderBookCommands, fs_mrp: mrpCommands,
-  fs_die_life: dieLifeCommands, fs_promise: promiseCommands, fs_development: developmentCommands, fs_cockpit: cockpitCommands, fs_wall: wallCommands
+  fs_die_life: dieLifeCommands, fs_promise: promiseCommands, fs_development: developmentCommands, fs_cockpit: cockpitCommands, fs_wall: wallCommands,
+  fs_press_planning: pressPlanningCommands, fs_die_oven: dieOvenCommands
 } as const;
 export type IntelligenceGateway = keyof typeof INTELLIGENCE_COMMANDS;
 
 /** Commands that only read; everything else revalidates the screens in INTELLIGENCE_PATHS. */
-export const INTELLIGENCE_READS = new Set(["summary", "lines", "history", "settings", "position", "trend", "bookings", "overview", "plan", "dies", "makers", "estimate", "reflow", "board", "list", "get", "today", "labels", "photo", "die_terms", "reflow_preview", "deliveries"]);
+export const INTELLIGENCE_READS = new Set(["summary", "lines", "history", "settings", "position", "trend", "bookings", "overview", "plan", "dies", "makers", "estimate", "reflow", "board", "list", "get", "today", "labels", "photo", "die_terms", "reflow_preview", "deliveries",
+  "recipe.get", "recipe.job", "tools.list", "schedule.suggest", "queue", "standards", "trial_photo"]);
 export const INTELLIGENCE_PATHS: Record<IntelligenceGateway, string[]> = {
   fs_otif: ["/insights/otif"], fs_metal_exposure: ["/insights/metal-exposure"], fs_order_book: ["/insights/order-book"], fs_mrp: ["/production/material-plan"],
-  fs_die_life: ["/dies/life"], fs_promise: ["/production/promise", "/production/schedule/draft"], fs_development: ["/profiles/development"], fs_cockpit: [], fs_wall: []
+  fs_die_life: ["/dies/life"], fs_promise: ["/production/promise", "/production/schedule/draft"], fs_development: ["/profiles/development"], fs_cockpit: [], fs_wall: [],
+  fs_press_planning: ["/production/press-planning", "/production/schedule", "/production/material-plan", "/production/promise"],
+  fs_die_oven: ["/production/press-planning", "/dies/preparation"]
 };

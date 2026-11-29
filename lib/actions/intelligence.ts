@@ -12,9 +12,11 @@ export type FsResult<T = unknown> = { success: true; data: T } | { success: fals
 
 function friendly(error: { code?: string; message?: string } | null | undefined): FsResult<never> {
   const code = error?.code ?? "", message = error?.message ?? "";
-  if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This needs the Phase 4 database upgrade. Existing workflows remain available." };
+  if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Apply the database migration for this workflow, then reload." };
   if (code === "42501") return { success: false, error: "This record or action is not available to your current session." };
   if ((code === "P0001" || code === "23514") && message.startsWith("AP: ")) return { success: false, error: message.slice(4) };
+  if (code === "23514" && message.startsWith("Soak of ")) return { success: false, error: message };
+  if (code === "23514" && message.startsWith("Die temperature ")) return { success: false, error: message };
   if (["23505", "23514", "23503", "22P02", "22007", "22008", "22003"].includes(code)) return { success: false, error: "The details conflict with current records. Reload and review again." };
   return { success: false, error: "The request could not be completed. Check your connection and retry." };
 }
@@ -40,7 +42,14 @@ export async function intelligenceAction(rpc: string, command: string, payload: 
 
 /** FS-16: a short-lived link to a correction photo. The gateway checks the company and role; storage policy checks the path. */
 export async function correctionPhotoUrlAction(stepId: string): Promise<FsResult<{ url: string }>> {
-  const located = await intelligenceAction("fs_die_life", "photo", { step_id: stepId });
+  return signedPhoto(await intelligenceAction("fs_die_life", "photo", { step_id: stepId }));
+}
+
+export async function trialPhotoUrlAction(trialId: string): Promise<FsResult<{ url: string }>> {
+  return signedPhoto(await intelligenceAction("fs_development", "trial_photo", { trial_id: trialId }));
+}
+
+async function signedPhoto(located: FsResult): Promise<FsResult<{ url: string }>> {
   if (!located.success) return located;
   try {
     const supabase = await createClient();

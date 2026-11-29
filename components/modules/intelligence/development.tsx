@@ -3,11 +3,13 @@
 // FS-54: one pipeline from a customer drawing to first approved production. Each stage has an owner and an age; the
 // database refuses a move whose evidence is missing (feasible verdict, die cost and who pays, customer approval, die
 // record, trials, sample, approval and profile).
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { fmtDay, inr } from "@/lib/order-to-cash/commands";
 import { DEVELOPMENT_ORDER, DEVELOPMENT_STAGES, type DevelopmentStage } from "@/lib/intelligence/commands";
+import { trialPhotoUrlAction } from "@/lib/actions/intelligence";
+import { uploadTenantFile } from "@/lib/utils/files";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, buttonClass, fsWrite, inputClass, numberOrUndefined, secondaryClass, useFsRead, type Note } from "./shared";
 
 type Option = { id: string; label: string };
@@ -17,8 +19,11 @@ export type DevProject = { id: string; project_number: string; title: string; cu
   expected_die_date: string | null; die_id: string | null; die_number: string | null; profile_id: string | null; profile_code: string | null; trial_count: number; sample_reference: string | null;
   customer_approval_reference: string | null; drop_reason: string | null; customer_die_charge: number | null; die_amortization_type: string | null; die_amortization_quantity_kg: number | null;
   die_record_update: Record<string, unknown> | null; trials: { id: string; trial_date: string; result: string | null; correction_required: boolean | null; recovery_percent: number | null; remarks: string | null }[];
+  received_inspection?: "accepted" | "rejected" | null; received_inspection_note?: string | null; inspected_die_id?: string | null;
+  sample_trial_id?: string | null; trial_evidence?: TrialEvidence[];
   events?: { from_stage: string | null; to_stage: string; note: string; owner: string | null; recorded_by: string; recorded_at: string }[] };
 type Lists = { customers: Option[]; users: Option[]; dies: Option[]; profiles: Option[]; vendors: Option[]; presses: Option[] };
+type TrialEvidence = { trial_id: string; result: string; measurements: string; corrections: string | null; has_photo: boolean };
 
 export function DevelopmentBoard({ canEdit, lists }: { canEdit: boolean; lists: Lists }) {
   const [key, setKey] = useState(0);
@@ -52,7 +57,9 @@ function CreateForm({ lists, onCreated }: { lists: Lists; onCreated: () => void 
   </Section>;
 }
 
-export function DevelopmentDetail({ id, canEdit, lists }: { id: string; canEdit: boolean; lists: Lists }) {
+export function DevelopmentDetail({ id, canEdit, canRecordEvidence = false, companyId, lists }: {
+  id: string; canEdit: boolean; canRecordEvidence?: boolean; companyId?: string; lists: Lists;
+}) {
   const [key, setKey] = useState(0); const [message, setMessage] = useState<Note>(null);
   const d = useFsRead<DevProject>("fs_development", "get", { id }, [key]);
   const p = d.data;
@@ -72,6 +79,10 @@ export function DevelopmentDetail({ id, canEdit, lists }: { id: string; canEdit:
     {!closed && canEdit ? <MoveForm p={p} users={lists.users} setMessage={setMessage} onMoved={refresh} /> : null}
     <Facts p={p} lists={lists} editable={!closed && canEdit} setMessage={setMessage} onSaved={refresh} />
     <DieTerms p={p} editable={!closed && canEdit} setMessage={setMessage} onSaved={refresh} />
+    {(p.received_inspection || (canRecordEvidence && !!p.die_id && ["die_ordered", "die_received"].includes(p.stage))) &&
+      <ReceiptInspection p={p} writable={canRecordEvidence && ["die_ordered", "die_received"].includes(p.stage)} onSaved={refresh} />}
+    {(canRecordEvidence && p.stage === "trial" && !!p.die_id) || (p.trial_evidence?.length ?? 0) > 0
+      ? <DevelopmentTrialEvidence p={p} writable={canRecordEvidence && p.stage === "trial"} companyId={companyId} onSaved={refresh} /> : null}
     <Section title="Trials on the die" description="Recorded in the die's trial register.">
       {p.trials.length ? <ul className="divide-y rounded-xl border text-sm">{p.trials.map(t => <li key={t.id} className="p-2">{fmtDay(t.trial_date)} · {t.result ?? "no result"}{t.recovery_percent !== null ? ` · recovery ${t.recovery_percent}%` : ""}{t.correction_required ? " · correction required" : ""}{t.remarks ? ` · ${t.remarks}` : ""}</li>)}</ul>
         : <Empty>{p.die_id ? "No trial recorded on this die yet." : "Link the die to see its trials."}</Empty>}
@@ -81,6 +92,94 @@ export function DevelopmentDetail({ id, canEdit, lists }: { id: string; canEdit:
       {p.events?.length ? <ol className="space-y-1 text-sm">{p.events.map((e, k) => <li key={k}><b>{e.from_stage ? `${DEVELOPMENT_STAGES[e.from_stage as DevelopmentStage] ?? e.from_stage} → ` : ""}{DEVELOPMENT_STAGES[e.to_stage as DevelopmentStage] ?? e.to_stage}</b> · {e.recorded_by} · {new Date(e.recorded_at).toLocaleString("en-IN")}{e.owner ? ` · owner ${e.owner}` : ""} — {e.note}</li>)}</ol> : <Empty>No history.</Empty>}
     </Section>
   </div>;
+}
+
+function ReceiptInspection({ p, writable, onSaved }: { p: DevProject; writable: boolean; onSaved: () => void }) {
+  const [message, setMessage] = useState<Note>(null);
+  const [busy, setBusy] = useState(false);
+  async function record(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    try {
+      if (await fsWrite("fs_development", "record_receipt", { id: p.id, result: form.get("result"), note: form.get("note") },
+        setMessage, "Die receipt inspection recorded.")) onSaved();
+    } finally { setBusy(false); }
+  }
+  return <Section title="Die receipt inspection">
+    {p.received_inspection && p.inspected_die_id === p.die_id && <p className="text-sm"><b>{p.received_inspection}</b> · {p.received_inspection_note}</p>}
+    <Message value={message} />
+    {writable && <form onSubmit={record} className="flex flex-wrap items-end gap-2">
+      <label className="text-xs font-bold">Receipt result<select name="result" className={inputClass} required defaultValue="">
+        <option value="">Choose a result</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option>
+      </select></label>
+      <label className="min-w-0 flex-1 text-xs font-bold">Inspection findings<input name="note" className={inputClass} minLength={5} maxLength={500} required /></label>
+      <button type="submit" className={buttonClass} disabled={busy}>Record receipt inspection</button>
+    </form>}
+  </Section>;
+}
+
+function DevelopmentTrialEvidence({ p, writable, companyId, onSaved }: { p: DevProject; writable: boolean; companyId?: string; onSaved: () => void }) {
+  const [message, setMessage] = useState<Note>(null);
+  const [busy, setBusy] = useState(false);
+  const evidence = p.trial_evidence ?? [];
+  const latest = evidence[0];
+  async function record(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const target = event.currentTarget;
+    const form = new FormData(target);
+    const file = form.get("photo");
+    const corrections = String(form.get("corrections") ?? "").trim();
+    setBusy(true);
+    try {
+      const photo_path = companyId && file instanceof File && file.size > 0
+        ? await uploadTenantFile("documents", companyId, `development-trials/${p.id}`, file) : undefined;
+      const saved = await fsWrite("fs_development", "record_trial", {
+        id: p.id, result: form.get("result"), dimensional_status: form.get("dimensions"), measurements: form.get("measurements"),
+        ...(corrections ? { corrections } : {}), ...(photo_path ? { photo_path } : {})
+      }, setMessage, "Trial recorded on the die and the development.");
+      if (saved) { target.reset(); onSaved(); }
+    } catch { setMessage({ tone: "error", text: "Trial photo upload failed. Retry the upload." }); }
+    finally { setBusy(false); }
+  }
+  async function sample(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    try {
+      if (await fsWrite("fs_development", "select_sample", { id: p.id, trial_id: latest.trial_id, reference: form.get("reference") },
+        setMessage, "Passing trial linked to the customer sample.")) onSaved();
+    } finally { setBusy(false); }
+  }
+  return <Section title="Development trial evidence">
+    <Message value={message} />
+    {evidence.length > 0 && <ul className="divide-y rounded-xl border text-sm">{evidence.map(trial => <li key={trial.trial_id} className="space-y-1 p-3">
+      <p className="font-bold">{trial.result === "pass" ? "Passed" : trial.result === "fail" ? "Failed" : "Conditional"}{p.sample_trial_id === trial.trial_id && " · Customer sample"}</p>
+      <p className="break-words">{trial.measurements}</p>
+      {trial.corrections && <p className="break-words text-xs text-neutral-600">Correction or next action · {trial.corrections}</p>}
+      {trial.has_photo && <button type="button" className="text-xs font-bold underline" onClick={async () => {
+        const result = await trialPhotoUrlAction(trial.trial_id);
+        if (result.success) window.open(result.data.url, "_blank", "noopener,noreferrer");
+        else setMessage({ tone: "error", text: result.error });
+      }}>Open trial photo</button>}
+    </li>)}</ul>}
+    {writable && <form className="grid gap-2 sm:grid-cols-2" onSubmit={record}>
+      <label className="text-xs font-bold">Trial result<select name="result" className={inputClass} required defaultValue="">
+        <option value="">Choose a result</option><option value="pass">Pass</option><option value="fail">Fail</option><option value="conditional">Conditional</option>
+      </select></label>
+      <label className="text-xs font-bold">Dimensional result<select name="dimensions" className={inputClass} required defaultValue="">
+        <option value="">Choose a result</option><option value="within_tolerance">Within tolerance</option><option value="marginal">Marginal</option><option value="out_of_spec">Out of specification</option>
+      </select></label>
+      <label className="text-xs font-bold">Measured dimensions<textarea name="measurements" className={inputClass} minLength={5} maxLength={500} required /></label>
+      <label className="text-xs font-bold">Correction or next action<textarea name="corrections" className={inputClass} maxLength={500} /></label>
+      {companyId && <label className="min-w-0 text-xs font-bold">Trial photo<input name="photo" type="file" accept="image/*" className={inputClass} /></label>}
+      <div className="self-end"><button type="submit" className={buttonClass} disabled={busy}>Record die trial</button></div>
+    </form>}
+    {writable && latest?.result === "pass" && <form onSubmit={sample} className="flex flex-wrap items-end gap-2 rounded-xl bg-neutral-50 p-3">
+      <label className="min-w-0 flex-1 text-xs font-bold">Customer sample reference<input name="reference" className={inputClass} required minLength={2} maxLength={120} defaultValue={p.sample_reference ?? ""} /></label>
+      <button type="submit" className={secondaryClass} disabled={busy}>Link passed trial to sample</button>
+    </form>}
+  </Section>;
 }
 
 function MoveForm({ p, users, setMessage, onMoved }: { p: DevProject; users: Option[]; setMessage: (m: Note) => void; onMoved: () => void }) {
@@ -103,7 +202,7 @@ function Facts({ p, lists, editable, setMessage, onSaved }: { p: DevProject; lis
   const f = p.feasibility ?? {};
   const [v, setV] = useState({ ccd: f.ccd_mm?.toString() ?? "", kgm: f.weight_kg_per_m?.toString() ?? "", wall: f.min_wall_mm?.toString() ?? "", tongue: f.tongue_ratio?.toString() ?? "", press: f.press_id ?? "",
     verdict: f.verdict ?? "pending", fnote: f.note ?? "", cost: p.die_cost?.toString() ?? "", payer: p.die_cost_payer ?? "", terms: p.amortisation_terms ?? "", approved: p.die_cost_approved_by_customer_at ?? "",
-    vendor: p.die_vendor_id ?? "", expected: p.expected_die_date ?? "", die: p.die_id ?? "", profile: p.profile_id ?? "", sample: p.sample_reference ?? "", approval: p.customer_approval_reference ?? "" });
+    vendor: p.die_vendor_id ?? "", expected: p.expected_die_date ?? "", die: p.die_id ?? "", profile: p.profile_id ?? "", drawing: p.drawing_reference ?? "", approval: p.customer_approval_reference ?? "" });
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV(x => ({ ...x, [k]: e.target.value }));
   const sel = (k: keyof typeof v, label: string, options: Option[]) => <label className="text-xs font-bold">{label}<select className={inputClass} disabled={!editable} value={v[k]} onChange={set(k)}><option value="">—</option>{options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select></label>;
   const inp = (k: keyof typeof v, label: string, type = "text") => <label className="text-xs font-bold">{label}<input type={type} className={inputClass} disabled={!editable} value={v[k]} onChange={set(k)} inputMode={type === "number" ? "decimal" : undefined} /></label>;
@@ -115,13 +214,13 @@ function Facts({ p, lists, editable, setMessage, onSaved }: { p: DevProject; lis
     if (v.cost.trim()) payload.die_cost = Number(v.cost);
     if (v.payer) payload.die_cost_payer = v.payer;
     if (v.terms.trim()) payload.amortisation_terms = v.terms.trim();
-    if (v.sample.trim()) payload.sample_reference = v.sample.trim();
+    if (v.drawing.trim()) payload.drawing_reference = v.drawing.trim();
     if (v.approval.trim()) payload.customer_approval_reference = v.approval.trim();
     if (await fsWrite("fs_development", "update", payload, setMessage, "Saved.")) onSaved();
   };
   return <Section title="Facts for each stage" description="Recorded once on this development; each stage move keeps a copy of the die cost, who pays and the amortisation terms in its history.">
     <fieldset className="grid gap-2 sm:grid-cols-3 lg:grid-cols-4"><legend className="mb-1 text-sm font-bold">Feasibility</legend>
-      {inp("ccd", "Circumscribing circle mm", "number")}{inp("kgm", "Weight kg/m", "number")}{inp("wall", "Minimum wall mm", "number")}{inp("tongue", "Tongue ratio", "number")}
+      {inp("drawing", "Drawing reference")}{inp("ccd", "Circumscribing circle mm", "number")}{inp("kgm", "Weight kg/m", "number")}{inp("wall", "Minimum wall mm", "number")}{inp("tongue", "Tongue ratio", "number")}
       {sel("press", "Suitable press", lists.presses)}
       <label className="text-xs font-bold">Verdict<select className={inputClass} disabled={!editable} value={v.verdict} onChange={set("verdict")}><option value="pending">Pending</option><option value="feasible">Feasible</option><option value="not_feasible">Not feasible</option></select></label>
       <div className="sm:col-span-2">{inp("fnote", "Feasibility note")}</div></fieldset>
@@ -131,7 +230,7 @@ function Facts({ p, lists, editable, setMessage, onSaved }: { p: DevProject; lis
       {inp("approved", "Customer approved die cost on", "date")}{inp("expected", "Expected die date", "date")}
       {sel("vendor", "Die maker", lists.vendors)}{sel("die", "Die record", lists.dies)}<div className="sm:col-span-2">{inp("terms", "Amortisation terms")}</div></fieldset>
     <fieldset className="grid gap-2 sm:grid-cols-3"><legend className="mb-1 text-sm font-bold">Sample and release</legend>
-      {inp("sample", "Sample reference")}{inp("approval", "Customer approval reference")}{sel("profile", "Profile", lists.profiles)}</fieldset>
+      <p className="self-end py-2 text-xs font-bold">Sample {p.sample_reference ?? "pending a passing trial"}</p>{inp("approval", "Customer approval reference")}{sel("profile", "Profile", lists.profiles)}</fieldset>
     {p.die_cost !== null ? <p className="text-xs text-neutral-600">Recorded die cost {inr(p.die_cost)}{p.die_cost_payer ? `, paid by ${p.die_cost_payer === "company" ? "Omalco" : p.die_cost_payer}` : ""}.</p> : null}
     {editable ? <div className="flex gap-2"><button type="button" className={buttonClass} onClick={save}>Save facts</button><button type="button" className={secondaryClass} onClick={onSaved}>Reload</button></div> : null}
   </Section>;

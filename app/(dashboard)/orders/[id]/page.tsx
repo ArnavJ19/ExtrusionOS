@@ -1,6 +1,8 @@
 import { ComplaintForm } from "@/components/modules/autopilot-batch6/ncr";
 import { RecordHistory } from "@/components/modules/fs-batch4/record-history";
 import { EditingPresence, LiveRefresh } from "@/components/modules/intelligence/live";
+import { PromiseCalculator, type PromiseLine } from "@/components/modules/intelligence/promise";
+import { PROMISE_ROLES } from "@/lib/intelligence/commands";
 import { COMPLAINT_LOGGERS } from "@/lib/autopilot-batch6/commands";
 import { OrderDelayPanel } from "@/components/modules/autopilot-batch7/delay";
 import { OrderEquivalentsPanel } from "@/components/modules/autopilot-batch10/equivalents";
@@ -180,6 +182,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
     const line = items.find((item: any) => item.id === orderItemId);
     return line?.section_code || line?.aluminium_profiles?.profile_code || line?.item_description || "Line";
   };
+  const promiseLines: PromiseLine[] = !context.dealerId && (PROMISE_ROLES as readonly string[]).includes(context.role)
+    ? items.flatMap((item: { id: string; profile_id: string | null; quantity_kg: number | null; finishing_type?: string | null }) =>
+      item.profile_id ? [{ id: item.id, profileId: item.profile_id, label: lineLabel(item.id), kg: Number(item.quantity_kg) > 0 ? Number(item.quantity_kg) : null, finish: item.finishing_type }] : [])
+    : [];
 
   return (
     <div className="space-y-6">
@@ -217,6 +223,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       {showProgress ? <OrderProgressPanel progress={orderProgress} dispatch={dispatchProgress} jobsUnavailable={jobsUnavailable} canOpenJobs={can(context.role, "read", "production")} /> : null}
       {!context.dealerId && !context.role.startsWith("dealer") ? <PartialOrderProgress key={`${context.companyId}:${context.userId}:${id}`} orderId={id}/> : null}
       {lineSchedule ? <OrderLineSchedulePanel orderId={order.id} initial={lineSchedule.data} unavailableMessage={lineSchedule.message} canWrite={canSetLineSchedule(context.role)} /> : null}
+      {promiseLines.length > 0 && <PromiseCalculator profiles={[]} orderLines={promiseLines} />}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
