@@ -143,6 +143,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"alloy_specifications": {
+                  Row: {
+                    "alloy": string,"approved_at": string | null,"approved_by": string | null,"company_id": string,"created_at": string,"created_by": string,"id": string,"limits": NonNullable<Json>,"revision": number,"standard_reference": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alloy": string,"approved_at"?: string | null,"approved_by"?: string | null,"company_id": string,"created_at"?: string,"created_by": string,"id"?: string,"limits": NonNullable<Json>,"revision": number,"standard_reference": string,"status"?: string
+                  }
+                  Update: {
+                    "alloy"?: string,"approved_at"?: string | null,"approved_by"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"limits"?: NonNullable<Json>,"revision"?: number,"standard_reference"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alloy_specifications_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"aluminium_profiles": {
                   Row: {
                     "actual_weight_kg_per_m": number | null,"aging_cycle_requirement": string | null,"aging_requirement": string | null,"allowed_alloys": (string)[] | null,"alloy": string | null,"alloy_id": string | null,"alloy_standard_id": string | null,"anodizing_allowed": boolean | null,"anodizing_area_sqm": number | null,"anodizing_micron_requirement": number | null,"application_category": string,"approval_status": string | null,"approved_at": string | null,"approved_by": string | null,"approved_colors": (string)[] | null,"backup_die_id": string | null,"base_rate_per_kg": number | null,"billet_alloy": string | null,"billet_diameter_mm": number | null,"billet_diameter_required_inch": number | null,"billet_length_range": string | null,"billet_temperature_range": string | null,"branch_id": string | null,"bundle_quantity": number | null,"circumscribing_circle_diameter_mm": number | null,"coating_thickness_microns": number | null,"company_id": string,"compatible_presses": (string)[] | null,"complexity_rating": string | null,"container_temperature_range": string | null,"created_at": string,"created_by": string | null,"critical_wall_thickness_mm": number | null,"cross_section_image_url": string | null,"customer_profile_reference": string | null,"cutting_instructions": string | null,"deleted_at": string | null,"deleted_by": string | null,"die_temperature_range": string | null,"drawing_approval_status": string | null,"drawing_approved_by": string | null,"drawing_document_id": string | null,"drawing_effective_date": string | null,"drawing_revision": string | null,"drawing_url": string | null,"elongation_percent": number | null,"end_use_industry": string | null,"energy_cost_per_kg": number | null,"exit_temperature_range": string | null,"finish_options": (string)[] | null,"handling_instructions": string | null,"hardness_requirement": string | null,"heat_treatment_requirement": string | null,"hsn_code": string | null,"id": string,"image_url": string | null,"internal_profile_reference": string | null,"is_active": boolean,"kg_per_bundle": number | null,"max_cutting_length_m": number | null,"max_wall_thickness_mm": number | null,"max_weight": number | null,"meter_per_bundle": number | null,"mill_finish_allowed": boolean | null,"min_acceptable_recovery_percent": number | null,"min_cutting_length_m": number | null,"min_wall_thickness_mm": number | null,"min_weight": number | null,"minimum_order_quantity_kg": number | null,"nominal_wall_thickness_mm": number | null,"notes": string | null,"number_of_voids": number | null,"packing_cost_per_kg": number | null,"pieces_per_bundle": number | null,"powder_coating_allowed": boolean | null,"powder_coating_area_sqm": number | null,"pre_treatment_requirement": string | null,"primary_die_id": string | null,"product_family": string | null,"production_cost_per_kg": number | null,"profile_classification": string | null,"profile_code": string,"profile_name": string,"puller_speed_range": string | null,"pvdf_allowed": boolean | null,"quench_method": string | null,"ram_speed_range": string | null,"recommended_alloy": string | null,"recommended_press": string | null,"recovery_target_percent": number | null,"scrap_factor_percent": number | null,"section_code": string | null,"section_name": string | null,"section_number": string | null,"section_perimeter_mm": number | null,"section_weight_kg_per_m": number,"special_finish_allowed": boolean | null,"special_production_notes": string | null,"standard_length": number | null,"standard_length_m": number | null,"stretching_requirement": string | null,"surface_area_per_meter_sqm": number | null,"system_type": string | null,"temper": string | null,"temper_id": string | null,"temper_requirement": string | null,"tensile_strength_mpa": number | null,"tolerance_class": string | null,"updated_at": string,"weight_tolerance": number | null,"weight_tolerance_percent": number | null,"wood_finish_allowed": boolean | null,"yield_strength_mpa": number | null
@@ -7733,14 +7753,14 @@ isOneToOne: false
                   ]
                 },"foundry_aluminium_scrap": {
                   Row: {
-                    "alloy": string | null,"available_weight_kg": number | null,"base_amount": number,"company_id": string,"created_at": string,"created_by": string | null,"discount_amount": number,"due_date": string | null,"expense_ledger_id": string | null,"freight_amount": number,"id": string,"inventory_item_id": string | null,"invoice_date": string | null,"invoice_number": string | null,"notes": string | null,"origin_reference": string | null,"payment_method": string | null,"payment_status": string,"rate": number,"received_date": string,"scrap_category": string | null,"scrap_number": string,"scrap_quality": string,"scrap_receipt_id": string | null,"scrap_source": string,"scrap_type_id": string | null,"source_scrap_record_id": string | null,"status": string,"tax_amount": number,"total_amount": number,"unit": string,"updated_at": string,"vendor_id": string | null,"weighbridge_reference": string | null,"weight_kg": number
+                    "alloy": string | null,"available_weight_kg": number | null,"base_amount": number,"bin_label": string | null,"company_id": string,"created_at": string,"created_by": string | null,"cutting_run_id": string | null,"discount_amount": number,"due_date": string | null,"expense_ledger_id": string | null,"freight_amount": number,"id": string,"inventory_item_id": string | null,"invoice_date": string | null,"invoice_number": string | null,"notes": string | null,"origin_reference": string | null,"payment_method": string | null,"payment_status": string,"rate": number,"received_date": string,"scrap_category": string | null,"scrap_number": string,"scrap_quality": string,"scrap_receipt_id": string | null,"scrap_source": string,"scrap_type_id": string | null,"source_scrap_record_id": string | null,"status": string,"tax_amount": number,"total_amount": number,"unit": string,"updated_at": string,"vendor_id": string | null,"weighbridge_reference": string | null,"weight_kg": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "alloy"?: string | null,"available_weight_kg"?: number | null,"base_amount"?: number,"company_id": string,"created_at"?: string,"created_by"?: string | null,"discount_amount"?: number,"due_date"?: string | null,"expense_ledger_id"?: string | null,"freight_amount"?: number,"id"?: string,"inventory_item_id"?: string | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"notes"?: string | null,"origin_reference"?: string | null,"payment_method"?: string | null,"payment_status"?: string,"rate"?: number,"received_date"?: string,"scrap_category"?: string | null,"scrap_number": string,"scrap_quality": string,"scrap_receipt_id"?: string | null,"scrap_source": string,"scrap_type_id"?: string | null,"source_scrap_record_id"?: string | null,"status"?: string,"tax_amount"?: number,"total_amount"?: number,"unit"?: string,"updated_at"?: string,"vendor_id"?: string | null,"weighbridge_reference"?: string | null,"weight_kg": number
+                    "alloy"?: string | null,"available_weight_kg"?: number | null,"base_amount"?: number,"bin_label"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"cutting_run_id"?: string | null,"discount_amount"?: number,"due_date"?: string | null,"expense_ledger_id"?: string | null,"freight_amount"?: number,"id"?: string,"inventory_item_id"?: string | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"notes"?: string | null,"origin_reference"?: string | null,"payment_method"?: string | null,"payment_status"?: string,"rate"?: number,"received_date"?: string,"scrap_category"?: string | null,"scrap_number": string,"scrap_quality": string,"scrap_receipt_id"?: string | null,"scrap_source": string,"scrap_type_id"?: string | null,"source_scrap_record_id"?: string | null,"status"?: string,"tax_amount"?: number,"total_amount"?: number,"unit"?: string,"updated_at"?: string,"vendor_id"?: string | null,"weighbridge_reference"?: string | null,"weight_kg": number
                   }
                   Update: {
-                    "alloy"?: string | null,"available_weight_kg"?: number | null,"base_amount"?: number,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"discount_amount"?: number,"due_date"?: string | null,"expense_ledger_id"?: string | null,"freight_amount"?: number,"id"?: string,"inventory_item_id"?: string | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"notes"?: string | null,"origin_reference"?: string | null,"payment_method"?: string | null,"payment_status"?: string,"rate"?: number,"received_date"?: string,"scrap_category"?: string | null,"scrap_number"?: string,"scrap_quality"?: string,"scrap_receipt_id"?: string | null,"scrap_source"?: string,"scrap_type_id"?: string | null,"source_scrap_record_id"?: string | null,"status"?: string,"tax_amount"?: number,"total_amount"?: number,"unit"?: string,"updated_at"?: string,"vendor_id"?: string | null,"weighbridge_reference"?: string | null,"weight_kg"?: number
+                    "alloy"?: string | null,"available_weight_kg"?: number | null,"base_amount"?: number,"bin_label"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"cutting_run_id"?: string | null,"discount_amount"?: number,"due_date"?: string | null,"expense_ledger_id"?: string | null,"freight_amount"?: number,"id"?: string,"inventory_item_id"?: string | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"notes"?: string | null,"origin_reference"?: string | null,"payment_method"?: string | null,"payment_status"?: string,"rate"?: number,"received_date"?: string,"scrap_category"?: string | null,"scrap_number"?: string,"scrap_quality"?: string,"scrap_receipt_id"?: string | null,"scrap_source"?: string,"scrap_type_id"?: string | null,"source_scrap_record_id"?: string | null,"status"?: string,"tax_amount"?: number,"total_amount"?: number,"unit"?: string,"updated_at"?: string,"vendor_id"?: string | null,"weighbridge_reference"?: string | null,"weight_kg"?: number
                   }
                   Relationships: [
                     {
@@ -7748,6 +7768,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_aluminium_scrap_cutting_run_id_fkey"
+      columns: ["cutting_run_id"]
+isOneToOne: false
+      referencedRelation: "cutting_actual_runs"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "foundry_aluminium_scrap_expense_ledger_id_fkey"
@@ -7801,14 +7827,14 @@ isOneToOne: false
                   ]
                 },"foundry_batches": {
                   Row: {
-                    "alloy": string,"alloy_composition_actual": NonNullable<Json>,"alloy_composition_altered": boolean,"alloy_composition_default": NonNullable<Json>,"alloy_composition_source": string | null,"alloy_density_kg_m3": number,"batch_number": string,"batch_sequence": number | null,"billet_count": number,"billet_diameter_inch": number | null,"billet_diameter_mm": number,"billet_length_mm": number,"billet_weight_density_kg": number | null,"billet_weight_kg": number | null,"company_id": string,"created_at": string,"created_by": string | null,"external_aluminium_kg": number,"external_aluminium_percentage": number,"external_source_id": string | null,"extrusion_efficiency_percent": number,"furnace_efficiency_percent": number,"furnace_name": string | null,"furnace_number": string | null,"heat_number": string | null,"id": string,"ingot_kg": number,"notes": string | null,"production_date": string,"required_furnace_charge_kg": number,"scrap_aluminium_kg": number,"scrap_id": string | null,"scrap_percentage": number,"status": string,"temper": string,"total_billet_weight_density_kg": number | null,"total_billet_weight_kg": number | null,"updated_at": string
+                    "alloy": string,"alloy_composition_actual": NonNullable<Json>,"alloy_composition_altered": boolean,"alloy_composition_default": NonNullable<Json>,"alloy_composition_source": string | null,"alloy_density_kg_m3": number,"batch_number": string,"batch_sequence": number | null,"billet_count": number,"billet_diameter_inch": number | null,"billet_diameter_mm": number,"billet_length_mm": number,"billet_weight_density_kg": number | null,"billet_weight_kg": number | null,"charge_basis": string,"company_id": string,"created_at": string,"created_by": string | null,"external_aluminium_kg": number,"external_aluminium_percentage": number,"external_source_id": string | null,"extrusion_efficiency_percent": number,"furnace_efficiency_percent": number,"furnace_name": string | null,"furnace_number": string | null,"heat_number": string | null,"id": string,"ingot_kg": number,"notes": string | null,"production_date": string,"required_furnace_charge_kg": number,"scrap_aluminium_kg": number,"scrap_id": string | null,"scrap_percentage": number,"status": string,"temper": string,"total_billet_weight_density_kg": number | null,"total_billet_weight_kg": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "alloy": string,"alloy_composition_actual"?: NonNullable<Json>,"alloy_composition_altered"?: boolean,"alloy_composition_default"?: NonNullable<Json>,"alloy_composition_source"?: string | null,"alloy_density_kg_m3"?: number,"batch_number": string,"batch_sequence"?: number | null,"billet_count": number,"billet_diameter_inch"?: number | null,"billet_diameter_mm": number,"billet_length_mm": number,"billet_weight_density_kg"?: number | null,"billet_weight_kg"?: never,"company_id": string,"created_at"?: string,"created_by"?: string | null,"external_aluminium_kg"?: number,"external_aluminium_percentage"?: number,"external_source_id"?: string | null,"extrusion_efficiency_percent"?: number,"furnace_efficiency_percent"?: number,"furnace_name"?: string | null,"furnace_number"?: string | null,"heat_number"?: string | null,"id"?: string,"ingot_kg"?: number,"notes"?: string | null,"production_date"?: string,"required_furnace_charge_kg"?: number,"scrap_aluminium_kg"?: number,"scrap_id"?: string | null,"scrap_percentage"?: number,"status"?: string,"temper": string,"total_billet_weight_density_kg"?: number | null,"total_billet_weight_kg"?: never,"updated_at"?: string
+                    "alloy": string,"alloy_composition_actual"?: NonNullable<Json>,"alloy_composition_altered"?: boolean,"alloy_composition_default"?: NonNullable<Json>,"alloy_composition_source"?: string | null,"alloy_density_kg_m3"?: number,"batch_number": string,"batch_sequence"?: number | null,"billet_count": number,"billet_diameter_inch"?: number | null,"billet_diameter_mm": number,"billet_length_mm": number,"billet_weight_density_kg"?: number | null,"billet_weight_kg"?: never,"charge_basis"?: string,"company_id": string,"created_at"?: string,"created_by"?: string | null,"external_aluminium_kg"?: number,"external_aluminium_percentage"?: number,"external_source_id"?: string | null,"extrusion_efficiency_percent"?: number,"furnace_efficiency_percent"?: number,"furnace_name"?: string | null,"furnace_number"?: string | null,"heat_number"?: string | null,"id"?: string,"ingot_kg"?: number,"notes"?: string | null,"production_date"?: string,"required_furnace_charge_kg"?: number,"scrap_aluminium_kg"?: number,"scrap_id"?: string | null,"scrap_percentage"?: number,"status"?: string,"temper": string,"total_billet_weight_density_kg"?: number | null,"total_billet_weight_kg"?: never,"updated_at"?: string
                   }
                   Update: {
-                    "alloy"?: string,"alloy_composition_actual"?: NonNullable<Json>,"alloy_composition_altered"?: boolean,"alloy_composition_default"?: NonNullable<Json>,"alloy_composition_source"?: string | null,"alloy_density_kg_m3"?: number,"batch_number"?: string,"batch_sequence"?: number | null,"billet_count"?: number,"billet_diameter_inch"?: number | null,"billet_diameter_mm"?: number,"billet_length_mm"?: number,"billet_weight_density_kg"?: number | null,"billet_weight_kg"?: never,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"external_aluminium_kg"?: number,"external_aluminium_percentage"?: number,"external_source_id"?: string | null,"extrusion_efficiency_percent"?: number,"furnace_efficiency_percent"?: number,"furnace_name"?: string | null,"furnace_number"?: string | null,"heat_number"?: string | null,"id"?: string,"ingot_kg"?: number,"notes"?: string | null,"production_date"?: string,"required_furnace_charge_kg"?: number,"scrap_aluminium_kg"?: number,"scrap_id"?: string | null,"scrap_percentage"?: number,"status"?: string,"temper"?: string,"total_billet_weight_density_kg"?: number | null,"total_billet_weight_kg"?: never,"updated_at"?: string
+                    "alloy"?: string,"alloy_composition_actual"?: NonNullable<Json>,"alloy_composition_altered"?: boolean,"alloy_composition_default"?: NonNullable<Json>,"alloy_composition_source"?: string | null,"alloy_density_kg_m3"?: number,"batch_number"?: string,"batch_sequence"?: number | null,"billet_count"?: number,"billet_diameter_inch"?: number | null,"billet_diameter_mm"?: number,"billet_length_mm"?: number,"billet_weight_density_kg"?: number | null,"billet_weight_kg"?: never,"charge_basis"?: string,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"external_aluminium_kg"?: number,"external_aluminium_percentage"?: number,"external_source_id"?: string | null,"extrusion_efficiency_percent"?: number,"furnace_efficiency_percent"?: number,"furnace_name"?: string | null,"furnace_number"?: string | null,"heat_number"?: string | null,"id"?: string,"ingot_kg"?: number,"notes"?: string | null,"production_date"?: string,"required_furnace_charge_kg"?: number,"scrap_aluminium_kg"?: number,"scrap_id"?: string | null,"scrap_percentage"?: number,"status"?: string,"temper"?: string,"total_billet_weight_density_kg"?: number | null,"total_billet_weight_kg"?: never,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -7895,17 +7921,23 @@ isOneToOne: false
                   ]
                 },"foundry_cast_results": {
                   Row: {
-                    "charged_kg": number | null,"company_id": string,"dross_kg": number,"foundry_batch_id": string,"good_billet_count": number,"id": string,"measured_good_weight_kg": number,"melt_loss_kg": number | null,"planned_billet_count": number,"recorded_at": string,"recorded_by": string,"reject_reason": string | null,"reject_scrap_lot_id": string | null,"rejected_billet_count": number,"theoretical_good_weight_kg": number
+                    "charged_kg": number | null,"company_id": string,"dross_kg": number,"dross_lot_id": string | null,"foundry_batch_id": string,"good_billet_count": number,"id": string,"measured_good_weight_kg": number,"measured_reject_kg": number | null,"melt_loss_kg": number | null,"planned_billet_count": number,"recorded_at": string,"recorded_by": string,"reject_reason": string | null,"reject_scrap_lot_id": string | null,"rejected_billet_count": number,"theoretical_good_weight_kg": number,"tolerance_kg": number | null,"unexplained_kg": number | null,"weighing_reference": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "charged_kg"?: number | null,"company_id": string,"dross_kg"?: number,"foundry_batch_id": string,"good_billet_count": number,"id"?: string,"measured_good_weight_kg": number,"melt_loss_kg"?: number | null,"planned_billet_count": number,"recorded_at"?: string,"recorded_by": string,"reject_reason"?: string | null,"reject_scrap_lot_id"?: string | null,"rejected_billet_count": number,"theoretical_good_weight_kg": number
+                    "charged_kg"?: number | null,"company_id": string,"dross_kg"?: number,"dross_lot_id"?: string | null,"foundry_batch_id": string,"good_billet_count": number,"id"?: string,"measured_good_weight_kg": number,"measured_reject_kg"?: number | null,"melt_loss_kg"?: number | null,"planned_billet_count": number,"recorded_at"?: string,"recorded_by": string,"reject_reason"?: string | null,"reject_scrap_lot_id"?: string | null,"rejected_billet_count": number,"theoretical_good_weight_kg": number,"tolerance_kg"?: number | null,"unexplained_kg"?: number | null,"weighing_reference"?: string | null
                   }
                   Update: {
-                    "charged_kg"?: number | null,"company_id"?: string,"dross_kg"?: number,"foundry_batch_id"?: string,"good_billet_count"?: number,"id"?: string,"measured_good_weight_kg"?: number,"melt_loss_kg"?: number | null,"planned_billet_count"?: number,"recorded_at"?: string,"recorded_by"?: string,"reject_reason"?: string | null,"reject_scrap_lot_id"?: string | null,"rejected_billet_count"?: number,"theoretical_good_weight_kg"?: number
+                    "charged_kg"?: number | null,"company_id"?: string,"dross_kg"?: number,"dross_lot_id"?: string | null,"foundry_batch_id"?: string,"good_billet_count"?: number,"id"?: string,"measured_good_weight_kg"?: number,"measured_reject_kg"?: number | null,"melt_loss_kg"?: number | null,"planned_billet_count"?: number,"recorded_at"?: string,"recorded_by"?: string,"reject_reason"?: string | null,"reject_scrap_lot_id"?: string | null,"rejected_billet_count"?: number,"theoretical_good_weight_kg"?: number,"tolerance_kg"?: number | null,"unexplained_kg"?: number | null,"weighing_reference"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "foundry_cast_dross_lot_fk"
+      columns: ["company_id","dross_lot_id"]
+isOneToOne: false
+      referencedRelation: "foundry_aluminium_scrap"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "foundry_cast_results_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -7925,19 +7957,95 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"foundry_chemistry_tests": {
+                },"foundry_charge_lines": {
                   Row: {
-                    "approved_at": string | null,"approved_by": string | null,"company_id": string,"composition": NonNullable<Json>,"foundry_batch_id": string,"id": string,"notes": string | null,"result": string,"sample_stage": string,"spectrometer_reference": string | null,"tested_at": string,"tested_by": string
+                    "assay_id": string | null,"charge_kg": number,"company_id": string,"external_lot_id": string | null,"id": string,"instrument_event_id": string | null,"scrap_lot_id": string | null,"sheet_id": string,"source_label": string,"weight_reference": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"company_id": string,"composition"?: NonNullable<Json>,"foundry_batch_id": string,"id"?: string,"notes"?: string | null,"result": string,"sample_stage": string,"spectrometer_reference"?: string | null,"tested_at"?: string,"tested_by": string
+                    "assay_id"?: string | null,"charge_kg": number,"company_id": string,"external_lot_id"?: string | null,"id"?: string,"instrument_event_id"?: string | null,"scrap_lot_id"?: string | null,"sheet_id": string,"source_label": string,"weight_reference": string
                   }
                   Update: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"company_id"?: string,"composition"?: NonNullable<Json>,"foundry_batch_id"?: string,"id"?: string,"notes"?: string | null,"result"?: string,"sample_stage"?: string,"spectrometer_reference"?: string | null,"tested_at"?: string,"tested_by"?: string
+                    "assay_id"?: string | null,"charge_kg"?: number,"company_id"?: string,"external_lot_id"?: string | null,"id"?: string,"instrument_event_id"?: string | null,"scrap_lot_id"?: string | null,"sheet_id"?: string,"source_label"?: string,"weight_reference"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "foundry_charge_instrument_event_fk"
+      columns: ["company_id","instrument_event_id"]
+isOneToOne: false
+      referencedRelation: "foundry_instrument_events"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_charge_lines_company_id_assay_id_fkey"
+      columns: ["company_id","assay_id"]
+isOneToOne: false
+      referencedRelation: "foundry_lot_assays"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_charge_lines_company_id_external_lot_id_fkey"
+      columns: ["company_id","external_lot_id"]
+isOneToOne: false
+      referencedRelation: "foundry_external_aluminium_sources"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_charge_lines_company_id_scrap_lot_id_fkey"
+      columns: ["company_id","scrap_lot_id"]
+isOneToOne: false
+      referencedRelation: "foundry_aluminium_scrap"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_charge_lines_company_id_sheet_id_fkey"
+      columns: ["company_id","sheet_id"]
+isOneToOne: false
+      referencedRelation: "foundry_charge_sheets"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"foundry_charge_sheets": {
+                  Row: {
+                    "alloy": string,"charged_kg": number,"company_id": string,"heat_id": string,"id": string,"posted_at": string,"posted_by": string,"predicted_chemistry": NonNullable<Json>,"reviewed_fingerprint": string,"weighed_lots": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alloy": string,"charged_kg": number,"company_id": string,"heat_id": string,"id": string,"posted_at"?: string,"posted_by": string,"predicted_chemistry": NonNullable<Json>,"reviewed_fingerprint": string,"weighed_lots": NonNullable<Json>
+                  }
+                  Update: {
+                    "alloy"?: string,"charged_kg"?: number,"company_id"?: string,"heat_id"?: string,"id"?: string,"posted_at"?: string,"posted_by"?: string,"predicted_chemistry"?: NonNullable<Json>,"reviewed_fingerprint"?: string,"weighed_lots"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "foundry_charge_sheets_company_id_heat_id_fkey"
+      columns: ["company_id","heat_id"]
+isOneToOne: true
+      referencedRelation: "foundry_batches"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"foundry_chemistry_tests": {
+                  Row: {
+                    "approved_at": string | null,"approved_by": string | null,"capture_source": string,"company_id": string,"composition": NonNullable<Json>,"concession_reason": string | null,"element_results": Json | null,"foundry_batch_id": string,"id": string,"instrument_event_id": string | null,"notes": string | null,"result": string,"sample_stage": string,"specification_id": string | null,"spectrometer_reference": string | null,"tested_at": string,"tested_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"capture_source"?: string,"company_id": string,"composition"?: NonNullable<Json>,"concession_reason"?: string | null,"element_results"?: Json | null,"foundry_batch_id": string,"id"?: string,"instrument_event_id"?: string | null,"notes"?: string | null,"result": string,"sample_stage": string,"specification_id"?: string | null,"spectrometer_reference"?: string | null,"tested_at"?: string,"tested_by": string
+                  }
+                  Update: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"capture_source"?: string,"company_id"?: string,"composition"?: NonNullable<Json>,"concession_reason"?: string | null,"element_results"?: Json | null,"foundry_batch_id"?: string,"id"?: string,"instrument_event_id"?: string | null,"notes"?: string | null,"result"?: string,"sample_stage"?: string,"specification_id"?: string | null,"spectrometer_reference"?: string | null,"tested_at"?: string,"tested_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chemistry_instrument_event_fk"
+      columns: ["company_id","instrument_event_id"]
+isOneToOne: false
+      referencedRelation: "foundry_instrument_events"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_chemistry_specification_fk"
+      columns: ["company_id","specification_id"]
+isOneToOne: false
+      referencedRelation: "alloy_specifications"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "foundry_chemistry_tests_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -7999,6 +8107,104 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "vendors"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"foundry_homogenising_observations": {
+                  Row: {
+                    "company_id": string,"id": string,"instrument_event_id": string | null,"observed_at": string,"recorded_by": string,"reference": string,"run_id": string,"source": string,"temperature_c": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"id"?: string,"instrument_event_id"?: string | null,"observed_at": string,"recorded_by": string,"reference": string,"run_id": string,"source"?: string,"temperature_c": number
+                  }
+                  Update: {
+                    "company_id"?: string,"id"?: string,"instrument_event_id"?: string | null,"observed_at"?: string,"recorded_by"?: string,"reference"?: string,"run_id"?: string,"source"?: string,"temperature_c"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "foundry_homogenising_observations_company_id_run_id_fkey"
+      columns: ["company_id","run_id"]
+isOneToOne: false
+      referencedRelation: "foundry_homogenising_runs"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "homogenising_instrument_event_fk"
+      columns: ["company_id","instrument_event_id"]
+isOneToOne: false
+      referencedRelation: "foundry_instrument_events"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"foundry_homogenising_runs": {
+                  Row: {
+                    "company_id": string,"ended_at": string | null,"evidence_reference": string,"heat_id": string,"id": string,"loaded_by": string,"loaded_kg": number,"machine_id": string,"recipe_id": string,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"started_at": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"ended_at"?: string | null,"evidence_reference": string,"heat_id": string,"id"?: string,"loaded_by": string,"loaded_kg": number,"machine_id": string,"recipe_id": string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"started_at": string,"status"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"ended_at"?: string | null,"evidence_reference"?: string,"heat_id"?: string,"id"?: string,"loaded_by"?: string,"loaded_kg"?: number,"machine_id"?: string,"recipe_id"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"started_at"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "foundry_homogenising_runs_company_id_heat_id_fkey"
+      columns: ["company_id","heat_id"]
+isOneToOne: false
+      referencedRelation: "foundry_batches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_homogenising_runs_company_id_machine_id_fkey"
+      columns: ["company_id","machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_homogenising_runs_company_id_recipe_id_fkey"
+      columns: ["company_id","recipe_id"]
+isOneToOne: false
+      referencedRelation: "treatment_recipes"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"foundry_instrument_events": {
+                  Row: {
+                    "company_id": string,"id": string,"instrument_code": string,"instrument_id": string,"kind": string,"measured_at": string,"packet_id": string,"readings": NonNullable<Json>,"received_at": string,"subject_id": string,"subject_kind": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"id"?: string,"instrument_code": string,"instrument_id": string,"kind": string,"measured_at": string,"packet_id": string,"readings": NonNullable<Json>,"received_at"?: string,"subject_id": string,"subject_kind": string
+                  }
+                  Update: {
+                    "company_id"?: string,"id"?: string,"instrument_code"?: string,"instrument_id"?: string,"kind"?: string,"measured_at"?: string,"packet_id"?: string,"readings"?: NonNullable<Json>,"received_at"?: string,"subject_id"?: string,"subject_kind"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"foundry_lot_assays": {
+                  Row: {
+                    "certificate_reference": string,"company_id": string,"composition": NonNullable<Json>,"external_lot_id": string | null,"id": string,"recorded_at": string,"recorded_by": string,"scrap_lot_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "certificate_reference": string,"company_id": string,"composition": NonNullable<Json>,"external_lot_id"?: string | null,"id"?: string,"recorded_at"?: string,"recorded_by": string,"scrap_lot_id"?: string | null
+                  }
+                  Update: {
+                    "certificate_reference"?: string,"company_id"?: string,"composition"?: NonNullable<Json>,"external_lot_id"?: string | null,"id"?: string,"recorded_at"?: string,"recorded_by"?: string,"scrap_lot_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "foundry_lot_assays_company_id_external_lot_id_fkey"
+      columns: ["company_id","external_lot_id"]
+isOneToOne: false
+      referencedRelation: "foundry_external_aluminium_sources"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_lot_assays_company_id_scrap_lot_id_fkey"
+      columns: ["company_id","scrap_lot_id"]
+isOneToOne: false
+      referencedRelation: "foundry_aluminium_scrap"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"foundry_metal_receipt_files": {
@@ -8127,6 +8333,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"foundry_treatment_log": {
+                  Row: {
+                    "company_id": string,"heat_id": string,"id": string,"recorded_at": string,"recorded_by": string,"reference": string,"treatment": string,"unit": string | null,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"heat_id": string,"id"?: string,"recorded_at"?: string,"recorded_by": string,"reference": string,"treatment": string,"unit"?: never,"value": number
+                  }
+                  Update: {
+                    "company_id"?: string,"heat_id"?: string,"id"?: string,"recorded_at"?: string,"recorded_by"?: string,"reference"?: string,"treatment"?: string,"unit"?: never,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "foundry_treatment_log_company_id_heat_id_fkey"
+      columns: ["company_id","heat_id"]
+isOneToOne: false
+      referencedRelation: "foundry_batches"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"freight_decisions": {
@@ -10933,6 +11159,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"metal_balance_tolerances": {
+                  Row: {
+                    "approval_reference": string,"approved_at": string,"approved_by": string,"company_id": string,"fixed_kg": number,"id": string,"percent": number,"stage": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approval_reference": string,"approved_at"?: string,"approved_by": string,"company_id": string,"fixed_kg": number,"id"?: string,"percent": number,"stage": string
+                  }
+                  Update: {
+                    "approval_reference"?: string,"approved_at"?: string,"approved_by"?: string,"company_id"?: string,"fixed_kg"?: number,"id"?: string,"percent"?: number,"stage"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "metal_balance_tolerances_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"metal_bookings": {
                   Row: {
                     "booked_at": string,"booked_by": string,"booked_on": string,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"company_id": string,"id": string,"note": string | null,"order_id": string,"purchase_order_id": string | null,"quantity_kg": number,"rate_per_kg": number,"status": string,"supplier_reference": string
@@ -10983,6 +11229,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"metal_cast_loss_reviews": {
+                  Row: {
+                    "company_id": string,"documented_loss_kg": number,"heat_id": string,"id": string,"reason": string,"reviewed_at": string,"reviewed_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"documented_loss_kg": number,"heat_id": string,"id"?: string,"reason": string,"reviewed_at"?: string,"reviewed_by": string
+                  }
+                  Update: {
+                    "company_id"?: string,"documented_loss_kg"?: number,"heat_id"?: string,"id"?: string,"reason"?: string,"reviewed_at"?: string,"reviewed_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "metal_cast_loss_reviews_company_id_heat_id_fkey"
+      columns: ["company_id","heat_id"]
+isOneToOne: false
+      referencedRelation: "foundry_batches"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"metal_count_sheets": {
+                  Row: {
+                    "approved_at": string | null,"approved_by": string | null,"billets_kg": number,"close_date": string,"company_id": string,"counted_at": string,"counted_by": string,"dross_kg": number,"finished_kg": number,"id": string,"raw_kg": number,"reference": string,"scrap_kg": number,"vendor_kg": number,"wip_kg": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"billets_kg": number,"close_date": string,"company_id": string,"counted_at"?: string,"counted_by": string,"dross_kg": number,"finished_kg": number,"id"?: string,"raw_kg": number,"reference": string,"scrap_kg": number,"vendor_kg": number,"wip_kg": number
+                  }
+                  Update: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"billets_kg"?: number,"close_date"?: string,"company_id"?: string,"counted_at"?: string,"counted_by"?: string,"dross_kg"?: number,"finished_kg"?: number,"id"?: string,"raw_kg"?: number,"reference"?: string,"scrap_kg"?: number,"vendor_kg"?: number,"wip_kg"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "metal_count_sheets_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"metal_exposure_settings": {
                   Row: {
                     "company_id": string,"open_position_limit_kg": number | null,"price_step_per_kg": number,"reason": string,"updated_at": string,"updated_by": string
@@ -11027,6 +11313,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"metal_finishing_adjustments": {
+                  Row: {
+                    "coating_gain_kg": number,"company_id": string,"finishing_id": string,"id": string,"reason": string,"recorded_at": string,"recorded_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "coating_gain_kg": number,"company_id": string,"finishing_id": string,"id"?: string,"reason": string,"recorded_at"?: string,"recorded_by": string
+                  }
+                  Update: {
+                    "coating_gain_kg"?: number,"company_id"?: string,"finishing_id"?: string,"id"?: string,"reason"?: string,"recorded_at"?: string,"recorded_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "metal_finishing_adjustments_company_id_finishing_id_fkey"
+      columns: ["company_id","finishing_id"]
+isOneToOne: false
+      referencedRelation: "finishing_accepted_outputs"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "metal_finishing_adjustments_company_id_finishing_id_fkey"
+      columns: ["company_id","finishing_id"]
+isOneToOne: false
+      referencedRelation: "finishing_jobs"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"metal_source_dispositions": {
@@ -20037,14 +20349,14 @@ isOneToOne: false
                   ]
                 },"scrap_offers": {
                   Row: {
-                    "buyer_id": string,"company_id": string,"decided_at": string | null,"decided_by": string | null,"grade_id": string,"id": string,"note": string | null,"quantity_kg": number,"rate_per_kg": number,"recorded_at": string,"recorded_by": string,"status": string,"valid_until": string
+                    "buyer_id": string,"company_id": string,"decided_at": string | null,"decided_by": string | null,"grade_id": string,"id": string,"metal_rate_evidence": Json | null,"note": string | null,"quantity_kg": number,"rate_per_kg": number,"recorded_at": string,"recorded_by": string,"status": string,"valid_until": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "buyer_id": string,"company_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"grade_id": string,"id"?: string,"note"?: string | null,"quantity_kg": number,"rate_per_kg": number,"recorded_at"?: string,"recorded_by": string,"status"?: string,"valid_until": string
+                    "buyer_id": string,"company_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"grade_id": string,"id"?: string,"metal_rate_evidence"?: Json | null,"note"?: string | null,"quantity_kg": number,"rate_per_kg": number,"recorded_at"?: string,"recorded_by": string,"status"?: string,"valid_until": string
                   }
                   Update: {
-                    "buyer_id"?: string,"company_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"grade_id"?: string,"id"?: string,"note"?: string | null,"quantity_kg"?: number,"rate_per_kg"?: number,"recorded_at"?: string,"recorded_by"?: string,"status"?: string,"valid_until"?: string
+                    "buyer_id"?: string,"company_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"grade_id"?: string,"id"?: string,"metal_rate_evidence"?: Json | null,"note"?: string | null,"quantity_kg"?: number,"rate_per_kg"?: number,"recorded_at"?: string,"recorded_by"?: string,"status"?: string,"valid_until"?: string
                   }
                   Relationships: [
                     {
@@ -20077,6 +20389,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "app_users"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"scrap_processor_dispatches": {
+                  Row: {
+                    "actor_id": string,"challan": string,"company_id": string,"id": string,"kg": number,"lot_id": string,"posted_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id": string,"challan": string,"company_id": string,"id": string,"kg": number,"lot_id": string,"posted_at"?: string
+                  }
+                  Update: {
+                    "actor_id"?: string,"challan"?: string,"company_id"?: string,"id"?: string,"kg"?: number,"lot_id"?: string,"posted_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scrap_processor_dispatches_company_id_lot_id_fkey"
+      columns: ["company_id","lot_id"]
+isOneToOne: false
+      referencedRelation: "foundry_aluminium_scrap"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"scrap_record_reversals": {
@@ -20251,14 +20583,14 @@ isOneToOne: false
                   ]
                 },"scrap_sales": {
                   Row: {
-                    "amount_received": number,"buyer_id": string,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cgst_amount": number | null,"company_id": string,"created_at": string,"created_by": string,"grade_id": string,"gross_kg": number | null,"gst_percent": number | null,"hsn_code": string | null,"id": string,"igst_amount": number | null,"invoice_date": string | null,"invoice_number": string | null,"invoice_total": number | null,"invoiced_at": string | null,"invoiced_by": string | null,"net_kg": number | null,"not_best_reason": string | null,"offer_id": string | null,"ordered_kg": number,"paid_at": string | null,"place_of_supply": string | null,"rate_per_kg": number,"sale_number": string,"sgst_amount": number | null,"status": string,"supply_basis": string | null,"tare_kg": number | null,"taxable_value": number | null,"vehicle_registration": string | null,"weighbridge_ref": string | null,"weighed_at": string | null,"weighed_by": string | null
+                    "amount_received": number,"buyer_id": string,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cgst_amount": number | null,"company_id": string,"created_at": string,"created_by": string,"grade_id": string,"gross_kg": number | null,"gst_percent": number | null,"hsn_code": string | null,"id": string,"igst_amount": number | null,"invoice_date": string | null,"invoice_number": string | null,"invoice_total": number | null,"invoiced_at": string | null,"invoiced_by": string | null,"metal_rate_evidence": Json | null,"net_kg": number | null,"not_best_reason": string | null,"offer_id": string | null,"ordered_kg": number,"paid_at": string | null,"place_of_supply": string | null,"rate_per_kg": number,"sale_number": string,"sgst_amount": number | null,"status": string,"supply_basis": string | null,"tare_kg": number | null,"taxable_value": number | null,"tcs_amount": number,"tcs_recorded_by": string | null,"tcs_reference": string | null,"vehicle_registration": string | null,"weighbridge_ref": string | null,"weighed_at": string | null,"weighed_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_received"?: number,"buyer_id": string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cgst_amount"?: number | null,"company_id": string,"created_at"?: string,"created_by": string,"grade_id": string,"gross_kg"?: number | null,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"igst_amount"?: number | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"invoice_total"?: number | null,"invoiced_at"?: string | null,"invoiced_by"?: string | null,"net_kg"?: number | null,"not_best_reason"?: string | null,"offer_id"?: string | null,"ordered_kg": number,"paid_at"?: string | null,"place_of_supply"?: string | null,"rate_per_kg": number,"sale_number": string,"sgst_amount"?: number | null,"status"?: string,"supply_basis"?: string | null,"tare_kg"?: number | null,"taxable_value"?: number | null,"vehicle_registration"?: string | null,"weighbridge_ref"?: string | null,"weighed_at"?: string | null,"weighed_by"?: string | null
+                    "amount_received"?: number,"buyer_id": string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cgst_amount"?: number | null,"company_id": string,"created_at"?: string,"created_by": string,"grade_id": string,"gross_kg"?: number | null,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"igst_amount"?: number | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"invoice_total"?: number | null,"invoiced_at"?: string | null,"invoiced_by"?: string | null,"metal_rate_evidence"?: Json | null,"net_kg"?: number | null,"not_best_reason"?: string | null,"offer_id"?: string | null,"ordered_kg": number,"paid_at"?: string | null,"place_of_supply"?: string | null,"rate_per_kg": number,"sale_number": string,"sgst_amount"?: number | null,"status"?: string,"supply_basis"?: string | null,"tare_kg"?: number | null,"taxable_value"?: number | null,"tcs_amount"?: number,"tcs_recorded_by"?: string | null,"tcs_reference"?: string | null,"vehicle_registration"?: string | null,"weighbridge_ref"?: string | null,"weighed_at"?: string | null,"weighed_by"?: string | null
                   }
                   Update: {
-                    "amount_received"?: number,"buyer_id"?: string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cgst_amount"?: number | null,"company_id"?: string,"created_at"?: string,"created_by"?: string,"grade_id"?: string,"gross_kg"?: number | null,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"igst_amount"?: number | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"invoice_total"?: number | null,"invoiced_at"?: string | null,"invoiced_by"?: string | null,"net_kg"?: number | null,"not_best_reason"?: string | null,"offer_id"?: string | null,"ordered_kg"?: number,"paid_at"?: string | null,"place_of_supply"?: string | null,"rate_per_kg"?: number,"sale_number"?: string,"sgst_amount"?: number | null,"status"?: string,"supply_basis"?: string | null,"tare_kg"?: number | null,"taxable_value"?: number | null,"vehicle_registration"?: string | null,"weighbridge_ref"?: string | null,"weighed_at"?: string | null,"weighed_by"?: string | null
+                    "amount_received"?: number,"buyer_id"?: string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cgst_amount"?: number | null,"company_id"?: string,"created_at"?: string,"created_by"?: string,"grade_id"?: string,"gross_kg"?: number | null,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"igst_amount"?: number | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"invoice_total"?: number | null,"invoiced_at"?: string | null,"invoiced_by"?: string | null,"metal_rate_evidence"?: Json | null,"net_kg"?: number | null,"not_best_reason"?: string | null,"offer_id"?: string | null,"ordered_kg"?: number,"paid_at"?: string | null,"place_of_supply"?: string | null,"rate_per_kg"?: number,"sale_number"?: string,"sgst_amount"?: number | null,"status"?: string,"supply_basis"?: string | null,"tare_kg"?: number | null,"taxable_value"?: number | null,"tcs_amount"?: number,"tcs_recorded_by"?: string | null,"tcs_reference"?: string | null,"vehicle_registration"?: string | null,"weighbridge_ref"?: string | null,"weighed_at"?: string | null,"weighed_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -20349,24 +20681,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"scrap_yard_weighings": {
+                },"scrap_stock_movements": {
                   Row: {
-                    "company_id": string,"id": string,"month": string,"recorded_at": string,"recorded_by": string,"reference": string | null,"weighed_kg": number
+                    "balance_kg": number,"company_id": string,"id": string,"lot_id": string,"movement": string,"posted_at": string,"quantity_kg": number,"recorded_by": string | null,"reference": string | null,"source_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_id": string,"id"?: string,"month": string,"recorded_at"?: string,"recorded_by": string,"reference"?: string | null,"weighed_kg": number
+                    "balance_kg": number,"company_id": string,"id"?: string,"lot_id": string,"movement": string,"posted_at"?: string,"quantity_kg": number,"recorded_by"?: string | null,"reference"?: string | null,"source_id"?: string | null
                   }
                   Update: {
-                    "company_id"?: string,"id"?: string,"month"?: string,"recorded_at"?: string,"recorded_by"?: string,"reference"?: string | null,"weighed_kg"?: number
+                    "balance_kg"?: number,"company_id"?: string,"id"?: string,"lot_id"?: string,"movement"?: string,"posted_at"?: string,"quantity_kg"?: number,"recorded_by"?: string | null,"reference"?: string | null,"source_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "scrap_stock_movements_company_id_lot_id_fkey"
+      columns: ["company_id","lot_id"]
+isOneToOne: false
+      referencedRelation: "foundry_aluminium_scrap"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"scrap_yard_weighings": {
+                  Row: {
+                    "company_id": string,"id": string,"instrument_event_id": string | null,"month": string,"recorded_at": string,"recorded_by": string,"reference": string | null,"scrap_lot_id": string | null,"weighed_kg": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"id"?: string,"instrument_event_id"?: string | null,"month": string,"recorded_at"?: string,"recorded_by": string,"reference"?: string | null,"scrap_lot_id"?: string | null,"weighed_kg": number
+                  }
+                  Update: {
+                    "company_id"?: string,"id"?: string,"instrument_event_id"?: string | null,"month"?: string,"recorded_at"?: string,"recorded_by"?: string,"reference"?: string | null,"scrap_lot_id"?: string | null,"weighed_kg"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scrap_yard_instrument_event_fk"
+      columns: ["company_id","instrument_event_id"]
+isOneToOne: false
+      referencedRelation: "foundry_instrument_events"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "scrap_yard_weighings_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scrap_yard_weighings_lot_fk"
+      columns: ["company_id","scrap_lot_id"]
+isOneToOne: false
+      referencedRelation: "foundry_aluminium_scrap"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"section_weight_settings": {
@@ -23907,17 +24271,23 @@ isOneToOne: false
                   ]
                 },"treatment_observations": {
                   Row: {
-                    "batch_id": string,"company_id": string,"id": string,"instrument_ref": string,"note": string | null,"observed_at": string,"recorded_by": string,"temperature_c": number
+                    "batch_id": string,"company_id": string,"id": string,"instrument_event_id": string | null,"instrument_ref": string,"note": string | null,"observed_at": string,"recorded_by": string,"temperature_c": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "batch_id": string,"company_id": string,"id"?: string,"instrument_ref": string,"note"?: string | null,"observed_at"?: string,"recorded_by": string,"temperature_c": number
+                    "batch_id": string,"company_id": string,"id"?: string,"instrument_event_id"?: string | null,"instrument_ref": string,"note"?: string | null,"observed_at"?: string,"recorded_by": string,"temperature_c": number
                   }
                   Update: {
-                    "batch_id"?: string,"company_id"?: string,"id"?: string,"instrument_ref"?: string,"note"?: string | null,"observed_at"?: string,"recorded_by"?: string,"temperature_c"?: number
+                    "batch_id"?: string,"company_id"?: string,"id"?: string,"instrument_event_id"?: string | null,"instrument_ref"?: string,"note"?: string | null,"observed_at"?: string,"recorded_by"?: string,"temperature_c"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "treatment_instrument_event_fk"
+      columns: ["company_id","instrument_event_id"]
+isOneToOne: false
+      referencedRelation: "foundry_instrument_events"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "treatment_observations_company_id_batch_id_fkey"
       columns: ["company_id","batch_id"]
 isOneToOne: false
@@ -24191,14 +24561,14 @@ isOneToOne: false
                   ]
                 },"weighing_readings": {
                   Row: {
-                    "company_id": string,"id": string,"kind": string,"provider_ref": string | null,"read_at": string,"recorded_at": string,"recorded_by": string,"session_id": string,"slip_ref": string | null,"source": string,"stable": boolean,"unit": string,"vehicle_registration_read": string,"weight_kg": number,"weight_value": number
+                    "company_id": string,"id": string,"instrument_event_id": string | null,"kind": string,"provider_ref": string | null,"read_at": string,"recorded_at": string,"recorded_by": string,"session_id": string,"slip_ref": string | null,"source": string,"stable": boolean,"unit": string,"vehicle_registration_read": string,"weight_kg": number,"weight_value": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_id": string,"id": string,"kind": string,"provider_ref"?: string | null,"read_at": string,"recorded_at"?: string,"recorded_by": string,"session_id": string,"slip_ref"?: string | null,"source": string,"stable": boolean,"unit": string,"vehicle_registration_read": string,"weight_kg": number,"weight_value": number
+                    "company_id": string,"id": string,"instrument_event_id"?: string | null,"kind": string,"provider_ref"?: string | null,"read_at": string,"recorded_at"?: string,"recorded_by": string,"session_id": string,"slip_ref"?: string | null,"source": string,"stable": boolean,"unit": string,"vehicle_registration_read": string,"weight_kg": number,"weight_value": number
                   }
                   Update: {
-                    "company_id"?: string,"id"?: string,"kind"?: string,"provider_ref"?: string | null,"read_at"?: string,"recorded_at"?: string,"recorded_by"?: string,"session_id"?: string,"slip_ref"?: string | null,"source"?: string,"stable"?: boolean,"unit"?: string,"vehicle_registration_read"?: string,"weight_kg"?: number,"weight_value"?: number
+                    "company_id"?: string,"id"?: string,"instrument_event_id"?: string | null,"kind"?: string,"provider_ref"?: string | null,"read_at"?: string,"recorded_at"?: string,"recorded_by"?: string,"session_id"?: string,"slip_ref"?: string | null,"source"?: string,"stable"?: boolean,"unit"?: string,"vehicle_registration_read"?: string,"weight_kg"?: number,"weight_value"?: number
                   }
                   Relationships: [
                     {
@@ -24212,6 +24582,12 @@ isOneToOne: false
       columns: ["company_id","session_id"]
 isOneToOne: false
       referencedRelation: "weighing_sessions"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "weighing_readings_instrument_event_fk"
+      columns: ["company_id","instrument_event_id"]
+isOneToOne: false
+      referencedRelation: "foundry_instrument_events"
       referencedColumns: ["company_id","id"]
     }
                   ]
@@ -25807,8 +26183,17 @@ isOneToOne: false
 "approve_foundry_alloy_deviation":
 { Args: { "p_batch_alloy": string,"p_reason": string,"p_source_id": string,"p_source_table": string }; Returns: string
                            },
+"approve_foundry_alloy_spec":
+{ Args: { "p_spec": string }; Returns: string
+                           },
 "approve_foundry_chemistry_test":
 { Args: { "p_test_id": string }; Returns: string
+                           },
+"approve_metal_balance_tolerance":
+{ Args: { "p_kg": number,"p_percent": number,"p_reference": string,"p_stage": string }; Returns: string
+                           },
+"approve_metal_count_sheet":
+{ Args: { "p_sheet": string }; Returns: string
                            },
 "approve_profile_spec_change":
 { Args: { "p_changes": Json,"p_profile_id": string,"p_reason": string }; Returns: string
@@ -25821,6 +26206,9 @@ isOneToOne: false
                            },
 "business_calendar":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"close_foundry_homogenising":
+{ Args: { "p_action": string,"p_note": string,"p_run": string,"p_time": string }; Returns: string
                            },
 "collaboration_workflow_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
@@ -25851,6 +26239,9 @@ isOneToOne: false
                            },
 "configurator_engineering_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"configure_foundry_instrument":
+{ Args: { "p_calibration": string,"p_code": string,"p_kind": string,"p_label": string,"p_machine": string }; Returns: Json
                            },
 "connected_return_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
@@ -25921,6 +26312,9 @@ isOneToOne: false
 "die_preparation_command":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
+"disable_foundry_instrument":
+{ Args: { "p_device": string }; Returns: undefined
+                           },
 "dispatch_comm_command":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
@@ -25929,6 +26323,9 @@ isOneToOne: false
                            },
 "downstream_dispatch_context":
 { Args: { "p_dispatch_id"?: string,"p_order_id": string }; Returns: Json
+                           },
+"draft_foundry_alloy_spec":
+{ Args: { "p_alloy": string,"p_limits": Json,"p_standard": string }; Returns: string
                            },
 "ensure_inventory_item_for_expense_source":
 { Args: { "p_company_id": string,"p_item_category": string,"p_item_code": string,"p_item_name": string,"p_unit": string }; Returns: string
@@ -25950,6 +26347,9 @@ isOneToOne: false
                            },
 "form_defaults_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"foundry_charge_sheet":
+{ Args: { "p_fingerprint"?: string,"p_heat": string,"p_lines": Json,"p_request"?: string }; Returns: Json
                            },
 "fs_authority":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
@@ -26086,6 +26486,15 @@ isOneToOne: false
 "get_finishing_workload":
 { Args: { "p_direction"?: string,"p_finishing_job_id"?: string,"p_order_id"?: string,"p_page"?: number,"p_production_job_id"?: string,"p_search"?: string,"p_sort"?: string,"p_status"?: string }; Returns: Json
                            },
+"get_foundry_metal_statement":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
+"get_foundry_scrap_bridge":
+{ Args: { "p_month": string,"p_page"?: number }; Returns: Json
+                           },
+"get_foundry_stage_balance":
+{ Args: { "p_from": string,"p_page"?: number,"p_stage": string,"p_to": string }; Returns: Json
+                           },
 "get_fs_reference_health":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -26133,6 +26542,9 @@ isOneToOne: false
 "improvement_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"ingest_foundry_instrument_packet":
+{ Args: { "p_device": string,"p_packet": string,"p_subject": string,"p_subject_kind": string,"p_time": string,"p_token": string,"p_values": Json }; Returns: string
+                           },
 "inspection_plan_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
@@ -26157,10 +26569,19 @@ isOneToOne: false
 "linked_document_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"list_foundry_instruments":
+{ Args: { "p_page"?: number }; Returns: Json
+                           },
 "list_open_quality_rework_inspections":
 { Args: { "p_limit"?: number,"p_offset"?: number }; Returns: {
               "batch_number": string,"id": string,"production_job_id": string,"profile_code": string,"profile_id": string,"profile_name": string,"quantity_checked_kg": number,"total_count": number
             }[]
+                           },
+"load_foundry_homogenising":
+{ Args: { "p_heat": string,"p_machine": string,"p_recipe": string,"p_reference": string,"p_time": string }; Returns: string
+                           },
+"log_foundry_treatment":
+{ Args: { "p_heat": string,"p_reference": string,"p_step": string,"p_value": number }; Returns: string
                            },
 "machine_usage_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
@@ -26176,6 +26597,9 @@ isOneToOne: false
                            },
 "notify_billet_allocation":
 { Args: { "p_body": string,"p_company_id": string,"p_order_id": string,"p_severity": string,"p_title": string }; Returns: undefined
+                           },
+"observe_foundry_homogenising":
+{ Args: { "p_reference": string,"p_run": string,"p_temp": number,"p_time": string }; Returns: string
                            },
 "olo_command":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
@@ -26276,8 +26700,32 @@ isOneToOne: false
 "record_foundry_chemistry_test":
 { Args: { "p_batch_id": string,"p_composition": Json,"p_notes"?: string,"p_result": string,"p_sample_stage": string,"p_spectrometer_reference"?: string }; Returns: string
                            },
+"record_foundry_lot_assay":
+{ Args: { "p_assay": Json,"p_kind": string,"p_lot": string,"p_reference": string }; Returns: string
+                           },
+"record_foundry_sample":
+{ Args: { "p_composition": Json,"p_file"?: boolean,"p_heat": string,"p_notes": string,"p_reference": string,"p_spec": string,"p_stage": string }; Returns: string
+                           },
+"record_indexed_scrap_offer":
+{ Args: { "p_adjustment": number,"p_buyer": string,"p_grade": string,"p_kg": number,"p_note": string,"p_valid": string }; Returns: Json
+                           },
+"record_instrument_foundry_sample":
+{ Args: { "p_event": string,"p_heat": string,"p_notes": string,"p_spec": string,"p_stage": string }; Returns: string
+                           },
+"record_instrument_scrap_count":
+{ Args: { "p_event": string,"p_label": string,"p_lot": string }; Returns: string
+                           },
 "record_material_disposition":
 { Args: { "p_disposition": string,"p_packing_list_item_id": string,"p_pieces": number,"p_reason": string,"p_source_id": string,"p_source_type": string,"p_weight_kg": number }; Returns: string
+                           },
+"record_measured_foundry_cast":
+{ Args: { "p_dross": number,"p_good": number,"p_good_kg": number,"p_heat": string,"p_loss": number,"p_reason": string,"p_reference": string,"p_reject_kg": number }; Returns: string
+                           },
+"record_metal_count_sheet":
+{ Args: { "p_day": string,"p_kg": (number)[],"p_reference": string }; Returns: string
+                           },
+"record_metal_finishing_change":
+{ Args: { "p_finishing": string,"p_gain": number,"p_reason": string }; Returns: string
                            },
 "record_opening_stock_batch":
 { Args: { "p_alloy": string,"p_bundle_number": string,"p_finish": string,"p_location": string,"p_piece_length_m": number,"p_pieces": number,"p_profile_id": string,"p_reason": string,"p_temper": string,"p_weight_kg": number }; Returns: string
@@ -26290,6 +26738,12 @@ isOneToOne: false
                            },
 "record_repeat_link":
 { Args: { "p_fields": (string)[],"p_resource": string,"p_source": string,"p_target": string }; Returns: Json
+                           },
+"record_scrap_bin_count":
+{ Args: { "p_kg": number,"p_label": string,"p_lot": string,"p_reference": string }; Returns: string
+                           },
+"record_scrap_sale_tcs":
+{ Args: { "p_amount": number,"p_reference": string,"p_sale": string }; Returns: string
                            },
 "refresh_order_billet_allocations":
 { Args: { "p_order_id": string }; Returns: undefined
@@ -26348,6 +26802,15 @@ isOneToOne: false
 "reverse_process_scrap_posting":
 { Args: { "p_reason": string,"p_scrap_record_id": string }; Returns: string
                            },
+"review_foundry_cast_loss":
+{ Args: { "p_heat": string,"p_loss": number,"p_reason": string }; Returns: string
+                           },
+"review_foundry_sample":
+{ Args: { "p_concession"?: string,"p_test": string }; Returns: string
+                           },
+"review_metal_statement":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
 "sales_demand_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
@@ -26404,6 +26867,9 @@ isOneToOne: false
                            },
 "seed_default_roles_for_company":
 { Args: { "target_company_id": string }; Returns: undefined
+                           },
+"send_foundry_dross":
+{ Args: { "p_challan": string,"p_kg": number,"p_lot": string,"p_request": string }; Returns: string
                            },
 "set_books_locked_through":
 { Args: { "p_locked_through": string,"p_reason": string }; Returns: string
@@ -26473,6 +26939,9 @@ isOneToOne: false
                            },
 "upsert_source_expense_v2":
 { Args: { "p_base_amount": number,"p_company_id": string,"p_description": string,"p_discount_amount": number,"p_due_date": string,"p_expense_category": string,"p_expense_subcategory": string,"p_freight_amount": number,"p_inventory_item_id": string,"p_invoice_date": string,"p_invoice_number": string,"p_payment_method": string,"p_payment_status": string,"p_quantity": number,"p_rate": number,"p_source_label": string,"p_source_module": string,"p_source_record_id": string,"p_source_submodule": string,"p_source_table": string,"p_tax_amount": number,"p_total_amount": number,"p_unit": string,"p_vendor_id": string,"p_vendor_name": string }; Returns: string
+                           },
+"weigh_scrap_sale_from_lot":
+{ Args: { "p_gross": number,"p_lot": string,"p_sale": string,"p_slip": string,"p_tare": number,"p_vehicle": string }; Returns: string
                            },
 "workstation_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json

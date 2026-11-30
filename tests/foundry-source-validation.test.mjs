@@ -178,12 +178,14 @@ describe("foundry source validation wiring", () => {
     assert.match(actionSource, /getErrorMessage\(error, "Could not save foundry batch"\)/);
   });
 
-  it("routes batch writes through the server action and explains source reservation behavior", () => {
+  it("creates weighed plans without reserving legacy mix sources", () => {
+    const parsed = foundryBatchSchema.safeParse(batch({
+      charge_basis: "weighed", scrap_id: "", external_source_id: "", scrap_percentage: 0, external_aluminium_percentage: 100
+    }));
+    assert.equal(parsed.success, true);
     assert.match(formSource, /saveFoundryBatchAction\(\{ \.\.\.sanitized/);
-    assert.match(formSource, /Select a same-company source for each mix percentage above 0%/);
-    assert.match(formSource, /New batches start as planned/);
-    assert.match(formSource, /Once processing starts or billets are allocated, material, count, and physical dimensions are locked/);
-    assert.match(formSource, /cancelling an uncommitted planned batch releases its reservations/i);
+    assert.match(formSource, /charge_basis: editing \? form\.charge_basis \?\? "legacy" : "weighed"/);
+    assert.match(formSource, /review and post the measured lot weights on its charge sheet/);
     assert.match(formSource, /moduleKey === "foundry" && !editing && field\.name === "status"/);
   });
 });

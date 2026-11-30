@@ -634,7 +634,7 @@
    "id": "FS-09",
    "title": "A metal mass-balance engine across the plant",
    "priority": "Critical",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-08"
    ],
@@ -642,12 +642,23 @@
     "safety_or_integrity",
     "authenticated_acceptance_required"
    ],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Daily and monthly statements use independently approved boundary counts and measured movement evidence. Configured tolerances check measured posting and retain variance tasks.",
+    "See docs/implementation/FS_FOUNDRY_REPORT.md and docs/evidence/FS_FOUNDRY/README.md."
+   ],
+   "modified_files": [
+    "app/(dashboard)/foundry/reconciliation/page.tsx",
+    "supabase/migrations/20261201200900_fs_foundry_metal_reconciliation.sql"
+   ],
+   "tests": [
+    "tests/fs-foundry-workstream.test.mjs",
+    "scripts/capture-fs-foundry.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Live tolerance approval and opening/closing reconciliation."
+   ],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-10",
@@ -716,7 +727,7 @@
    "id": "FS-14",
    "title": "Foundry: multi-lot charge sheet and specification-driven chemistry",
    "priority": "Critical",
-   "status": "PARTIAL",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-112"
    ],
@@ -725,15 +736,24 @@
     "authenticated_acceptance_required"
    ],
    "implementation_evidence": [
-    "FS-112 provides approved specification/chemistry control. Multi-lot charge and full foundry acceptance remain."
+    "Multi-lot charge and weighed cast records connect to the latest alloy assay, furnace treatment, and independent homogenising release.",
+    "See docs/implementation/FS_FOUNDRY_REPORT.md and docs/evidence/FS_FOUNDRY/README.md."
    ],
-   "modified_files": [],
-   "tests": [],
+   "modified_files": [
+    "app/(dashboard)/foundry/[id]/page.tsx",
+    "supabase/migrations/20261201200600_fs_foundry_charge_ledger.sql",
+    "supabase/migrations/20261201200700_fs_foundry_chemistry_and_release.sql"
+   ],
+   "tests": [
+    "tests/fs-foundry-workstream.test.mjs",
+    "scripts/capture-fs-foundry.mjs",
+    "scripts/verify-fs-foundry-concurrency.mjs"
+   ],
    "commit_reference": null,
    "blockers": [
-    "Remaining parent scope and hosted/factory acceptance are not complete."
+    "Factory-approved alloy limits, tolerances, recipes, and live heat acceptance."
    ],
-   "acceptance_status": "OVERLAP_RECORDED_NOT_COUNTED_AS_NEW_COMPLETION"
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-15",
@@ -1052,18 +1072,29 @@
    "id": "FS-29",
    "title": "Scrap and remelt loop management",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-08",
     "FS-14"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "The bin ledger powers the monthly scrap bridge. Weighed sale withdrawals, a dated benchmark, an accounts TCS decision, and separate dross processor dispatches are keyed to their evidence.",
+    "See docs/implementation/FS_FOUNDRY_REPORT.md and docs/evidence/FS_FOUNDRY/README.md."
+   ],
+   "modified_files": [
+    "components/modules/autopilot-batch9/scrap-sales.tsx",
+    "supabase/migrations/20261201200900_fs_foundry_metal_reconciliation.sql"
+   ],
+   "tests": [
+    "tests/fs-foundry-workstream.test.mjs",
+    "scripts/capture-fs-foundry.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Physical yard reconciliation and accounts acceptance of live inputs."
+   ],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-30",
@@ -1429,15 +1460,27 @@
    "id": "FS-47",
    "title": "Machine and instrument integration",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Registered, calibrated devices post immutable packets. Scale, spectrometer, weighbridge and oven evidence enters the associated workflows. Press and meter traffic is retained in the device register.",
+    "See docs/implementation/FS_FOUNDRY_REPORT.md and docs/evidence/FS_FOUNDRY/README.md."
+   ],
+   "modified_files": [
+    "app/api/foundry/instruments/route.ts",
+    "scripts/foundry-edge-agent.mjs",
+    "supabase/migrations/20261201200800_fs_foundry_instrument_evidence.sql"
+   ],
+   "tests": [
+    "tests/fs-foundry-workstream.test.mjs",
+    "scripts/capture-fs-foundry.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Device make, model, protocol, calibration, and site commissioning."
+   ],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-48",
@@ -2894,47 +2937,22 @@
     "authenticated_acceptance_required"
    ],
    "implementation_evidence": [
-    "Versioned company-scoped alloy master requires source reference and independent quality/owner approval; no manufacturing limits are seeded.",
-    "Database computes pass/fail, refuses impossible totals and incomplete/unknown elements, pins the approved revision and binds request id to payload.",
-    "Approved chemistry is immutable; the current approved independently signed passing chemistry and a formally released heat are both required before further in-house billet allocation/issue/consumption.",
-    "Browser hints and measured-result forms read the same approved master; Wikipedia constants and manual pass picker removed.",
-    "Native tests exercise actual heat-release and billet-use triggers: unreleased heat refused, approved released heat permitted, latest failed retest refused; source/provenance/geometry/immutable guards remain active."
+    "The database checks physical percentage totals and evaluates each element against the independently approved alloy revision. The latest failed result holds release and a borderline concession retains its reviewer and reason.",
+    "See docs/implementation/FS_FOUNDRY_REPORT.md and docs/evidence/FS_FOUNDRY/README.md."
    ],
    "modified_files": [
-    "supabase/migrations/20261116091000_fs_approved_alloy_chemistry.sql",
-    "lib/quality/alloy-specifications.ts",
-    "lib/calculations/alloy-composition.ts",
-    "lib/actions/fs-foundation.ts",
-    "components/modules/quality/alloy-specification-form.tsx",
-    "components/modules/quality/chemistry-result-form.tsx",
-    "components/modules/operations/record-form-client.tsx",
-    "lib/workflow/erp-control-panels.ts",
-    "app/(dashboard)/foundry/[id]/page.tsx",
-    "app/(dashboard)/quality/page.tsx",
-    "app/(dashboard)/quality/alloy-specifications/page.tsx",
-    "app/(dashboard)/quality/alloy-specifications/new/page.tsx",
-    "app/(dashboard)/quality/alloy-specifications/database/page.tsx",
-    "app/(dashboard)/quality/alloy-specifications/[id]/page.tsx",
-    "app/(dashboard)/quality/alloy-specifications/loading.tsx",
-    "lib/auth/route-permissions.ts"
+    "app/(dashboard)/foundry/specifications/page.tsx",
+    "supabase/migrations/20261201200700_fs_foundry_chemistry_and_release.sql"
    ],
    "tests": [
-    "tests/fs-foundation-sql.test.mjs",
-    "tests/fs-contracts.test.mjs",
-    "tests/fs-server-actions.test.mjs",
-    "tests/fs-browser.test.mjs",
-    "tests/autopilot-batch2-sql.test.mjs",
-    "tests/autopilot-batch2-browser.test.mjs",
-    "tests/audit-integrity-repairs.test.mjs",
-    "scripts/verify-fs-postgres.mjs"
+    "tests/fs-foundry-workstream.test.mjs",
+    "scripts/capture-fs-foundry.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Omalco quality must enter and independently sign authoritative alloy specifications; recording/release deliberately fails closed until then.",
-    "Full downstream recall/containment for already-produced or dispatched material remains FS-11 scope.",
-    "Quality must plan new-specification revision transitions: existing earlier-master material may require reviewed retesting; no historical evidence is silently reapproved."
+    "Omalco must approve its authoritative alloy limits and review legacy heat evidence."
    ],
-   "acceptance_status": "LOCAL_CHEMISTRY_WORKFLOW_VERIFIED_APPROVED_FACTORY_STANDARDS_PENDING",
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING",
    "acceptance_checklist": [
     "Versioned alloy specification master requires approval and provenance; no invented seeded limits.",
     "Database computes chemistry results from the approved revision and refuses impossible totals, missing readings/specs and failed release.",
@@ -3133,17 +3151,29 @@
    "id": "FS-120",
    "title": "One scrap lot ledger",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-08"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "The append-only scrap movements link generation, receipts, furnace charges, sales, processor outflows and corrections to one canonical lot. Yard readings use the lot key.",
+    "See docs/implementation/FS_FOUNDRY_REPORT.md and docs/evidence/FS_FOUNDRY/README.md."
+   ],
+   "modified_files": [
+    "app/(dashboard)/foundry/scrap/[id]/page.tsx",
+    "supabase/migrations/20261201200600_fs_foundry_charge_ledger.sql"
+   ],
+   "tests": [
+    "tests/fs-foundry-workstream.test.mjs",
+    "scripts/capture-fs-foundry.mjs",
+    "scripts/verify-fs-foundry-concurrency.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Physical opening reconciliation and review of older yard allocations lacking a lot link."
+   ],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-121",
@@ -3675,8 +3705,8 @@
  "status_counts": {
   "PARTIAL": 21,
   "BLOCKED": 3,
-  "IMPLEMENTED": 23,
-  "NOT_STARTED": 91,
+  "IMPLEMENTED": 31,
+  "NOT_STARTED": 83,
   "SUPERSEDED": 1,
   "VERIFIED_EXISTING": 0,
   "IN_PROGRESS": 0

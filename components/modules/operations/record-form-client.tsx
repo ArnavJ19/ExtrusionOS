@@ -28,7 +28,6 @@ import { deriveExpenseTotals } from "@/lib/financials/expenses";
 import { isUsableProductionDieForProfile, usableProductionDieStatuses } from "@/lib/workflow/production-dies";
 import { isAcceptedFinishingReceiptForJob } from "@/lib/workflow/finishing-receipts";
 import { calculateFoundryFurnaceMix, calculateRequiredBilletCount, calculateTotalBilletWeightKg, inchesToMm } from "@/lib/calculations/foundry";
-import { compositionToEditableRows, compositionsMatch, getStandardAlloyComposition, normalizeCompositionRows, type AlloyComposition } from "@/lib/calculations/alloy-composition";
 import type { SessionContext } from "@/types/app";
 import { getModuleConfig, type FieldConfig, type ModuleKey } from "./module-config";
 import { LocationGuidance } from "./operator-tools";
@@ -56,7 +55,6 @@ import { applyVisibleDefaults, defaultOriginText, personalDefaultKey, personalDe
 type LookupOption = { value: string; label: string; profile_id?: string | null; die_status?: string | null;
   production_job_id?: string | null; status?: string | null; output_weight_kg?: number | string | null; received_date?: string | null; [key: string]: any };
 type LookupMap = Record<string, LookupOption[]>;
-type ChemistryField = "element" | "min" | "max";
 
 type ProductionOrderItem = {
   id: string | null;
@@ -491,31 +489,6 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
     return { ...values, required_furnace_charge_kg: mix.requiredFurnaceChargeKg, scrap_aluminium_kg: mix.scrapAluminiumKg, external_aluminium_kg: mix.externalAluminiumKg, ingot_kg: mix.externalAluminiumKg };
   }
 
-  function defaultCompositionFor(alloy: string) {
-    return getStandardAlloyComposition(alloy)?.composition ?? {};
-  }
-
-  function sourceForAlloy(alloy: string) {
-    return getStandardAlloyComposition(alloy)?.source ?? "";
-  }
-
-  function applyAlloyComposition(alloy: string, resetActual: boolean) {
-    const defaultComposition = defaultCompositionFor(alloy);
-    const source = sourceForAlloy(alloy);
-    setForm((current) => {
-      const existingActual = current.alloy_composition_actual && Object.keys(current.alloy_composition_actual).length ? current.alloy_composition_actual as AlloyComposition : defaultComposition;
-      const actual = resetActual ? defaultComposition : existingActual;
-      return {
-        ...current,
-        alloy,
-        alloy_composition_default: defaultComposition,
-        alloy_composition_actual: actual,
-        alloy_composition_altered: !compositionsMatch(defaultComposition, actual),
-        alloy_composition_source: source
-      };
-    });
-  }
-
   useEffect(() => {
     if (moduleKey !== "foundry") return;
     setForm((current) => {
@@ -528,12 +501,6 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
       return next;
     });
   }, [moduleKey, form.billet_length_mm, form.billet_diameter_mm, form.billet_count, form.alloy_density_kg_m3, form.furnace_efficiency_percent, form.scrap_percentage, form.external_aluminium_percentage]);
-
-  useEffect(() => {
-    if (moduleKey !== "foundry" || !form.alloy) return;
-    if (form.alloy_composition_default && Object.keys(form.alloy_composition_default).length) return;
-    applyAlloyComposition(String(form.alloy), false);
-  }, [moduleKey, form.alloy]);
 
   function summarizeProductionItem(item: ProductionOrderItem, itemCount: number) {
     const profileLookup = item.profile_id ? lookups.profile_id?.find((option) => option.value === item.profile_id) : null;
@@ -815,10 +782,6 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
       setForm((current) => ({ ...current, external_aluminium_percentage: value, scrap_percentage: Number.isFinite(externalPercentage) ? Number(Math.max(0, 100 - externalPercentage).toFixed(3)) : current.scrap_percentage }));
       return;
     }
-    if (moduleKey === "foundry" && field.name === "alloy" && typeof value === "string") {
-      applyAlloyComposition(value, true);
-      return;
-    }
     if (moduleKey === "packaging" && field.name === "order_id" && typeof value === "string") {
       void loadPackagingOrderAutofill(value);
       return;
@@ -869,15 +832,7 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
     validationAttempted.current = true;
     let formForSubmit = form;
     if (moduleKey === "foundry") {
-      const defaultComposition = form.alloy_composition_default && Object.keys(form.alloy_composition_default).length ? form.alloy_composition_default as AlloyComposition : defaultCompositionFor(String(form.alloy ?? ""));
-      const actualComposition = form.alloy_composition_actual && Object.keys(form.alloy_composition_actual).length ? form.alloy_composition_actual as AlloyComposition : defaultComposition;
-      formForSubmit = applyFoundryMix({
-        ...form,
-        alloy_composition_default: defaultComposition,
-        alloy_composition_actual: actualComposition,
-        alloy_composition_altered: !compositionsMatch(defaultComposition, actualComposition),
-        alloy_composition_source: form.alloy_composition_source || sourceForAlloy(String(form.alloy ?? ""))
-      });
+      formForSubmit = applyFoundryMix({ ...form, charge_basis: editing ? form.charge_basis ?? "legacy" : "weighed" });
     }
     const parsed = config.schema.safeParse(formValidationValues(moduleKey, formForSubmit));
     if (!parsed.success) {
@@ -905,9 +860,6 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
     if (moduleKey === "foundry" && sanitized.external_source_id && !Number(sanitized.external_aluminium_kg ?? 0)) {
       setSaving(false);
       return showSaveFailure("Calculated external aluminium kg is zero. Increase external aluminium percentage or clear the selected source.");
-    }
-    if (moduleKey === "foundry" && sanitized.alloy_composition_altered) {
-      toast.warning("Alloy chemistry was altered from the standard composition. This will be saved on the foundry batch.");
     }
     if (moduleKey === "production") {
       if (!sanitized.die_id) {
@@ -1120,32 +1072,12 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
     );
   }
 
-  function updateChemistryRow(index: number, field: ChemistryField, value: string) {
-    const rows = compositionToEditableRows((form.alloy_composition_actual ?? {}) as AlloyComposition);
-    rows[index] = { ...rows[index], [field]: value };
-    const actual = normalizeCompositionRows(rows);
-    const standard = (form.alloy_composition_default ?? {}) as AlloyComposition;
-    setForm((current) => ({ ...current, alloy_composition_actual: actual, alloy_composition_altered: !compositionsMatch(standard, actual) }));
-  }
-
-  function addChemistryRow() {
-    const rows = compositionToEditableRows((form.alloy_composition_actual ?? {}) as AlloyComposition);
-    const actual = normalizeCompositionRows([...rows, { element: `Element${rows.length + 1}`, min: "", max: "" }]);
-    const standard = (form.alloy_composition_default ?? {}) as AlloyComposition;
-    setForm((current) => ({ ...current, alloy_composition_actual: actual, alloy_composition_altered: !compositionsMatch(standard, actual) }));
-  }
-
-  function removeChemistryRow(index: number) {
-    const rows = compositionToEditableRows((form.alloy_composition_actual ?? {}) as AlloyComposition).filter((_, rowIndex) => rowIndex !== index);
-    const actual = normalizeCompositionRows(rows);
-    const standard = (form.alloy_composition_default ?? {}) as AlloyComposition;
-    setForm((current) => ({ ...current, alloy_composition_actual: actual, alloy_composition_altered: !compositionsMatch(standard, actual) }));
-  }
-
   if (loading) return <LoadingState title={`Loading ${config.title.toLowerCase()} form`} description="Preparing clean data-entry fields." />;
   if (error) return <ErrorState description={error} onRetry={() => void reloadForm()} />;
 
-  const chemistryRows = moduleKey === "foundry" ? compositionToEditableRows((form.alloy_composition_actual ?? {}) as AlloyComposition) : [];
+  const weighedHeat = moduleKey === "foundry" && (!editing || form.charge_basis === "weighed");
+  const visibleFields = (config.fields ?? []).filter((field) => !weighedHeat ||
+    !["scrap_id", "external_source_id", "scrap_percentage", "external_aluminium_percentage", "scrap_aluminium_kg", "external_aluminium_kg"].includes(field.name));
   const identityQuantity = config.card.meta.find((item) => item.type === "weight" || item.type === "number");
   const selectedPlanningLine = productionOrderItems.find((item) => item.id === form.source_line_id);
   const planningWeight = form.source_line_id ? selectedPlanningLine?.section_weight_kg_per_m : lookups.profile_id?.find((item) => item.value === form.profile_id)?.section_weight_kg_per_m;
@@ -1171,12 +1103,14 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
           }} /> : null}
           {moduleKey === "foundry" ? (
             <p className="mb-4 rounded-xl border border-orange/20 bg-orange/5 px-4 py-3 text-sm font-medium leading-6 text-slate-700">
-              New batches start as planned. Select a same-company source for each mix percentage above 0%; planned batches reserve those materials. Once processing starts or billets are allocated, material, count, and physical dimensions are locked. Cancelling an uncommitted planned batch releases its reservations.
+              {weighedHeat
+                ? "Save the heat plan, then review and post the measured lot weights on its charge sheet."
+                : "Planned legacy batches reserve one source per mix component. Physical fields lock when processing starts."}
             </p>
           ) : null}
-          <div className="grid gap-4 md:grid-cols-2">{(config.fields ?? []).filter((field) => formSection(moduleKey, field, form) === "essential").map(renderField)}</div>
+          <div className="grid gap-4 md:grid-cols-2">{visibleFields.filter((field) => formSection(moduleKey, field, form) === "essential").map(renderField)}</div>
           {(["observations", "optional"] as const).map((section) => {
-            const fields = (config.fields ?? []).filter((field) => formSection(moduleKey, field, form) === section);
+            const fields = visibleFields.filter((field) => formSection(moduleKey, field, form) === section);
             return fields.length ? <details key={section} className="mt-4 rounded-xl border border-neutral-200 p-4"><summary className="min-h-11 cursor-pointer py-2 text-sm font-bold">{section === "observations" ? "Measurements and observations (optional while pending)" : "Optional details"}</summary><p className="mb-3 text-xs text-neutral-600">Entries stay in the form when this section is closed. All requirements for the selected status are checked on save.</p><div className="grid gap-4 md:grid-cols-2">{fields.map(renderField)}</div></details> : null;
           })}
           {moduleKey === "production" && (productionAutofillLoading || productionAutofillSummary) ? (
@@ -1254,31 +1188,6 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
             </div>
           ) : null}
           {moduleKey === "foundry" ? <BilletWeightEstimate lengthMm={form.billet_length_mm} diameterMm={form.billet_diameter_mm} densityKgPerM3={form.alloy_density_kg_m3} count={form.billet_count} alloy={String(form.alloy ?? "")} source={editing ? "Saved batch configuration with current draft changes" : "Current planned batch configuration"} /> : null}
-          {moduleKey === "foundry" ? (
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h3 className="text-sm font-black text-slate-950">Alloy Chemistry</h3>
-                  <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">Standard composition is loaded from the selected alloy. Edit ranges only when the heat chemistry differs from the standard.</p>
-                  {form.alloy_composition_source ? <p className="mt-1 break-all text-xs font-semibold text-slate-500">Source: {form.alloy_composition_source}</p> : null}
-                </div>
-                <Button type="button" variant="secondary" className="px-3 py-1.5 text-xs" onClick={addChemistryRow}><Plus className="h-4 w-4" /> Add Element</Button>
-              </div>
-              {form.alloy_composition_altered ? <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black text-amber-800">Warning: chemistry was altered from the standard alloy composition and will be saved on this batch.</div> : null}
-              <div className="mt-4 space-y-2">
-                <div className="grid grid-cols-[1.2fr_1fr_1fr_auto] gap-2 text-xs font-black uppercase tracking-[0.12em] text-slate-500"><span>Element</span><span>Min %</span><span>Max %</span><span>Action</span></div>
-                {chemistryRows.map((row, index) => (
-                  <div key={`${row.element}-${index}`} className="grid grid-cols-[1.2fr_1fr_1fr_auto] gap-2">
-                    <input className="form-input" value={row.element} onChange={(event) => updateChemistryRow(index, "element", event.target.value)} />
-                    <input className="form-input" type="number" step="0.001" value={row.min} onChange={(event) => updateChemistryRow(index, "min", event.target.value)} />
-                    <input className="form-input" type="number" step="0.001" value={row.max} onChange={(event) => updateChemistryRow(index, "max", event.target.value)} />
-                    <Button type="button" variant="ghost" className="px-2 py-2 text-slate-400 hover:text-red-500" onClick={() => removeChemistryRow(index)}><Trash2 className="h-4 w-4" /></Button>
-                  </div>
-                ))}
-                {!chemistryRows.length ? <div className="rounded-xl border border-dashed border-slate-300 p-4 text-sm font-semibold text-slate-500">No standard chemistry exists for this alloy. Add lab chemistry manually if required.</div> : null}
-              </div>
-            </div>
-          ) : null}
           {moduleKey === "packaging" ? (
             <div className="mt-6 border-t border-slate-200 pt-5">
               <div className="flex items-center justify-between mb-3">

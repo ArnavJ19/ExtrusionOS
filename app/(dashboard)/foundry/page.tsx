@@ -20,6 +20,11 @@ export default async function FoundryPage() {
     .limit(8);
   return (
     <ModuleOverviewClient moduleKey="foundry" context={context} canCreate={can(context.role, "create", "foundry")} canUpdate={can(context.role, "update", "foundry")}>
+      <nav aria-label="Foundry operations" className="flex flex-wrap gap-2">
+        <Link className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold" href="/foundry/specifications">Alloy specifications</Link>
+        <Link className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold" href="/foundry/reconciliation">Metal reconciliation</Link>
+        {context.role !== "viewer" ? <Link className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold" href="/foundry/instruments">Instrument readings</Link> : null}
+      </nav>
       <div className="rounded-3xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>

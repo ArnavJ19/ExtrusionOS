@@ -20,6 +20,7 @@ export default async function AluminiumScrapPage() {
   const exitRequests = (exits?.data as { total?: number } | null)?.total ?? 0;
   const mine = (current?.data as { id?: string | null } | null)?.id ?? null;
   return <ModuleOverviewClient moduleKey="foundry_scrap" context={context} canCreate={can(context.role, "create", "foundry")} canUpdate={can(context.role, "update", "foundry")}>
+    <Link className="inline-flex rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold" href="/foundry/reconciliation?tab=scrap">Monthly scrap and remelt bridge</Link>
     {receiver ? <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
       <p className="text-xs font-black uppercase tracking-[0.16em] text-orange">Scrap receiving</p>
       <h2 className="section-title mt-1">Request and receive scrap</h2>

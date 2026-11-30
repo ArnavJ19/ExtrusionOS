@@ -10,6 +10,7 @@ import { RECEIPT_METHODS, SCRAP_SALE_STATUS } from "@/lib/autopilot-batch9/comma
 import { fmtDay, fmtWhen, inr } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
 import { CustomerPicker } from "./pickers";
+import { runFoundryCommand } from "@/lib/actions/foundry-workstream";
 
 type Note = { tone: "ok" | "error"; text: string } | null;
 type Grade = { grade_id: string; code: string; name: string; hsn_code: string; gst_percent: number; generated_kg: number; pool_kg: number; pool_available_kg: number; remelted_kg: number;
@@ -39,18 +40,29 @@ export function ScrapStock({ onPickGrade }: { onPickGrade?: (grade: Grade) => vo
 
 function OfferForm({ grade, onDone }: { grade: Grade; onDone: () => void }) {
   const [buyer, setBuyer] = useState<{ id: string; name: string } | null>(null); const [rate, setRate] = useState(""); const [qty, setQty] = useState(""); const [until, setUntil] = useState(""); const [note, setNote] = useState("");
+  const [indexed, setIndexed] = useState(false);
   const [message, setMessage] = useState<Note>(null); const [busy, setBusy] = useState(false);
   return <div className="space-y-3 rounded-xl border bg-neutral-50 p-3">
     <p className="text-sm font-bold">Offer for {grade.code} · {kg(grade.on_hand_kg)} on hand</p>
     <CustomerPicker label="Buyer" value={buyer} onChange={setBuyer} />
+    <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={indexed} onChange={event => { setIndexed(event.target.checked); setRate(""); }} /> Price against the approved metal benchmark</label>
     <div className="grid gap-2 sm:grid-cols-3">
-      <label className="text-xs font-bold">Rate ₹/kg<input className={inputClass} inputMode="decimal" value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label className="text-xs font-bold">{indexed ? "Signed adjustment ₹/kg" : "Rate ₹/kg"}<input className={inputClass} inputMode="decimal" value={rate} onChange={e => setRate(e.target.value)} /></label>
       <label className="text-xs font-bold">Quantity kg<input className={inputClass} inputMode="decimal" value={qty} onChange={e => setQty(e.target.value)} /></label>
       <label className="text-xs font-bold">Valid until<input type="date" className={inputClass} value={until} onChange={e => setUntil(e.target.value)} /></label></div>
     <label className="block text-xs font-bold">Note (optional)<input className={inputClass} value={note} onChange={e => setNote(e.target.value)} placeholder="Lifting by Friday, payment in advance" /></label>
     <button type="button" className={buttonClass} disabled={busy || !buyer || !rate || !qty || !until} onClick={async () => {
-      setBusy(true); const out = await apWrite("ap_scrap_sale", "offer", { grade_id: grade.grade_id, buyer_id: buyer!.id, rate_per_kg: Number(rate), quantity_kg: Number(qty), valid_until: until, ...(note.trim() ? { note: note.trim() } : {}) }, setMessage); setBusy(false);
-      if (out) onDone();
+      if (!buyer) return;
+      setBusy(true);
+      try {
+        if (indexed) {
+          const outcome = await runFoundryCommand("record_indexed_scrap_offer", { p_grade: grade.grade_id, p_buyer: buyer.id,
+            p_kg: Number(qty), p_valid: until, p_adjustment: Number(rate), p_note: note });
+          if (outcome.ok) onDone(); else setMessage({ tone: "error", text: outcome.error });
+        } else if (await apWrite("ap_scrap_sale", "offer", { grade_id: grade.grade_id, buyer_id: buyer.id, rate_per_kg: Number(rate), quantity_kg: Number(qty), valid_until: until, ...(note.trim() ? { note: note.trim() } : {}) }, setMessage)) {
+          onDone();
+        }
+      } finally { setBusy(false); }
     }}>Record offer</button>
     <Message value={message} />
   </div>;
@@ -107,13 +119,21 @@ export function ScrapSalesList({ reloadKey = 0 }: { reloadKey?: number }) {
 type Sale = SaleRow & { grade: { code: string; name: string }; buyer: { id: string; name: string; gst_number: string | null; state: string | null }; gross_kg: number | null; tare_kg: number | null;
   weighbridge_ref: string | null; vehicle_registration: string | null; not_best_reason: string | null; hsn_code: string | null; taxable_value: number | null; cgst_amount: number | null; sgst_amount: number | null;
   igst_amount: number | null; invoice_date: string | null; place_of_supply: string | null; cancel_reason: string | null;
+  metal_rate_evidence?: { source_name: string; rate: number; rate_date: string; adjustment: number } | null;
+  tcs_amount?: number; tcs_reference?: string | null;
   allocations: { kg: number; source: string; lot: string | null; released: boolean }[]; receipts: { amount: number; received_on: string; method: string; reference: string | null }[] };
 
-export function ScrapSaleRecord({ id, canManage, canMoney }: { id: string; canManage: boolean; canMoney: boolean }) {
+export function ScrapSaleRecord({ id, canManage, canMoney, lots = [] }: {
+  id: string; canManage: boolean; canMoney: boolean; lots?: { id: string; scrap_number: string; bin_label: string | null; available_weight_kg: number }[];
+}) {
   const [key, setKey] = useState(0); const [message, setMessage] = useState<Note>(null);
   const data = useApRead<Sale>("ap_scrap_sale", "sale", { id }, [key]);
   const [gross, setGross] = useState(""); const [tare, setTare] = useState(""); const [slip, setSlip] = useState(""); const [vehicle, setVehicle] = useState("");
   const [amount, setAmount] = useState(""); const [method, setMethod] = useState("bank_transfer"); const [ref, setRef] = useState(""); const [cancel, setCancel] = useState("");
+  const [lot, setLot] = useState("");
+  const [tcs, setTcs] = useState("");
+  const [tcsReference, setTcsReference] = useState("");
+  const [posting, setPosting] = useState(false);
   const s = data.data;
   if (data.loading && !s) return <Loading what="the scrap sale" />;
   if (data.error || !s) return <Failure text={data.error ?? "Scrap sale not found."} />;
@@ -125,27 +145,54 @@ export function ScrapSaleRecord({ id, canManage, canMoney }: { id: string; canMa
         <div><dt className="text-xs font-bold uppercase text-neutral-500">Weighbridge net</dt><dd>{s.net_kg ? `${kg(s.net_kg)} (gross ${kg(s.gross_kg)} − tare ${kg(s.tare_kg)}) · slip ${s.weighbridge_ref}${s.vehicle_registration ? ` · ${s.vehicle_registration}` : ""}` : "Not weighed"}</dd></div>
         <div><dt className="text-xs font-bold uppercase text-neutral-500">Buyer GSTIN</dt><dd>{s.buyer.gst_number ?? "Not recorded"}{s.buyer.state ? ` · ${s.buyer.state}` : ""}</dd></div></dl>
       {s.not_best_reason ? <p className="text-sm text-neutral-600">Not the best offer: {s.not_best_reason}</p> : null}
+      {s.metal_rate_evidence ? <p className="text-sm">Metal benchmark · {s.metal_rate_evidence.source_name} ·
+        {" "}{inr(s.metal_rate_evidence.rate)}/kg on {fmtDay(s.metal_rate_evidence.rate_date)} · adjustment {inr(s.metal_rate_evidence.adjustment)}/kg</p> : null}
       {s.allocations.length ? <p className="text-xs text-neutral-600">Drawn from: {s.allocations.map(a => `${kg(a.kg)} ${a.source === "yard" ? "yard" : `lot ${a.lot}`}${a.released ? " (released)" : ""}`).join(", ")}</p> : null}
       {s.cancel_reason ? <p className="text-sm text-rose-800">Cancelled: {s.cancel_reason}</p> : null}
       <Message value={message} />
     </Section>
-    {s.status === "ordered" && canManage ? <Section title="Weighbridge weight" description="Enter the gross and tare from the weighbridge slip. The net weight is drawn from this grade's stock.">
+    {s.status === "ordered" && canManage ? <Section title="Weighbridge weight" description="Enter the gross and tare from the manual weighbridge slip. Choose the bin that physically supplied the metal.">
       <div className="grid gap-2 sm:grid-cols-4"><label className="text-xs font-bold">Gross kg<input className={inputClass} inputMode="decimal" value={gross} onChange={e => setGross(e.target.value)} /></label>
         <label className="text-xs font-bold">Tare kg<input className={inputClass} inputMode="decimal" value={tare} onChange={e => setTare(e.target.value)} /></label>
         <label className="text-xs font-bold">Slip number<input className={inputClass} value={slip} onChange={e => setSlip(e.target.value)} /></label>
         <label className="text-xs font-bold">Vehicle<input className={inputClass} value={vehicle} onChange={e => setVehicle(e.target.value)} placeholder="MH12AB1234" /></label></div>
       <p className="text-sm font-bold">Net: {gross && tare && net > 0 ? kg(net) : "—"}</p>
-      <button type="button" className={buttonClass} disabled={!gross || !tare || !slip.trim() || !(net > 0)} onClick={async () => {
-        if (await apWrite("ap_scrap_sale", "weigh", { id, gross_kg: Number(gross), tare_kg: Number(tare), weighbridge_ref: slip.trim(), ...(vehicle.trim() ? { vehicle_registration: vehicle.trim() } : {}) }, setMessage)) done("Weight recorded and drawn from stock.");
+      <label className="block text-xs font-bold">Scrap lot
+        <select className={inputClass} value={lot} onChange={event => setLot(event.target.value)}><option value="">Allocate by grade for a legacy yard sale</option>
+          {lots.map(item => <option key={item.id} value={item.id}>{item.scrap_number} · {item.bin_label ?? "Unlabelled"} · {kg(item.available_weight_kg)}</option>)}</select>
+      </label>
+      <button type="button" className={buttonClass} disabled={posting || !gross || !tare || !slip.trim() || !(net > 0)} onClick={async () => {
+        setPosting(true);
+        try {
+          if (lot) {
+            const outcome = await runFoundryCommand("weigh_scrap_sale_from_lot", { p_sale: id, p_lot: lot, p_gross: Number(gross),
+              p_tare: Number(tare), p_slip: slip, p_vehicle: vehicle });
+            if (outcome.ok) done("Weight posted to the lot ledger."); else setMessage({ tone: "error", text: outcome.error });
+          } else if (await apWrite("ap_scrap_sale", "weigh", { id, gross_kg: Number(gross), tare_kg: Number(tare), weighbridge_ref: slip.trim(), ...(vehicle.trim() ? { vehicle_registration: vehicle.trim() } : {}) }, setMessage)) {
+            done("Weight recorded and drawn from stock.");
+          }
+        } finally { setPosting(false); }
       }}>Record weight</button>
     </Section> : null}
     {s.status === "weighed" ? <Section title="Invoice" description={`HSN ${s.grade.code ? "from the grade" : ""}; GST by place of supply. ${canMoney ? "" : "Accounts raises the invoice."}`}>
       <p className="text-sm">Taxable value {inr(Number(s.net_kg) * Number(s.rate_per_kg))} before GST.</p>
+      {s.tcs_reference ? <p className="text-sm">TCS {inr(s.tcs_amount)} · {s.tcs_reference}</p> : null}
+      {canMoney ? <details><summary className="cursor-pointer text-sm font-bold">Record accounts TCS decision</summary>
+        <div className="mt-2 flex flex-wrap items-end gap-2"><label className="text-xs font-bold">Approved TCS amount ₹
+          <input className={inputClass} type="number" min="0" step="0.01" value={tcs} onChange={event => setTcs(event.target.value)} /></label>
+          <label className="text-xs font-bold">Decision reference<input className={inputClass} value={tcsReference} onChange={event => setTcsReference(event.target.value)} /></label>
+          <button type="button" className={secondaryClass} disabled={posting || !tcs || tcsReference.trim().length < 5} onClick={async () => {
+            setPosting(true);
+            try {
+              const outcome = await runFoundryCommand("record_scrap_sale_tcs", { p_sale: id, p_amount: Number(tcs), p_reference: tcsReference });
+              if (outcome.ok) done("TCS decision recorded."); else setMessage({ tone: "error", text: outcome.error });
+            } finally { setPosting(false); }
+          }}>Save TCS decision</button></div></details> : null}
       {canMoney ? <button type="button" className={buttonClass} onClick={async () => { if (await apWrite("ap_scrap_sale", "invoice", { id }, setMessage)) done("Invoice raised."); }}>Raise invoice</button> : null}
     </Section> : null}
     {s.invoice_number ? <Section title={`Invoice ${s.invoice_number}`} description={`${fmtDay(s.invoice_date)} · HSN ${s.hsn_code} · place of supply ${s.place_of_supply ?? "—"}`}
       actions={<a className={secondaryClass + " inline-flex items-center"} href={`/api/pdf/scrap-invoice/${id}`} target="_blank" rel="noreferrer">Invoice PDF</a>}>
-      <p className="text-sm">Taxable {inr(s.taxable_value)} · {Number(s.igst_amount) > 0 ? `IGST ${inr(s.igst_amount)}` : `CGST ${inr(s.cgst_amount)} + SGST ${inr(s.sgst_amount)}`} · <b>Total {inr(s.invoice_total)}</b> · received {inr(s.amount_received)}</p>
+      <p className="text-sm">Taxable {inr(s.taxable_value)} · {Number(s.igst_amount) > 0 ? `IGST ${inr(s.igst_amount)}` : `CGST ${inr(s.cgst_amount)} + SGST ${inr(s.sgst_amount)}`}{Number(s.tcs_amount) > 0 ? ` · TCS ${inr(s.tcs_amount)}` : ""} · <b>Total {inr(s.invoice_total)}</b> · received {inr(s.amount_received)}</p>
       {s.receipts.length ? <ul className="text-sm">{s.receipts.map((r, k) => <li key={k}>{fmtDay(r.received_on)} · {inr(r.amount)} · {RECEIPT_METHODS[r.method as keyof typeof RECEIPT_METHODS] ?? r.method}{r.reference ? ` · ${r.reference}` : ""}</li>)}</ul> : null}
       {s.status === "invoiced" && canMoney ? <div className="flex flex-wrap items-end gap-2">
         <label className="text-xs font-bold">Amount ₹<input className={inputClass} inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} /></label>

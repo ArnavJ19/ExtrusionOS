@@ -7,7 +7,7 @@ import { pdfDate, pdfMoney, pdfQuantity, pdfText } from "./format.ts";
 
 export type ScrapInvoice = { invoice_number: string; invoice_date: string; sale_number: string; grade: { code: string; name: string }; hsn_code: string; gst_percent: number;
   net_kg: number; gross_kg: number | null; tare_kg: number | null; weighbridge_ref: string | null; vehicle_registration: string | null; rate_per_kg: number; taxable_value: number;
-  cgst_amount: number; sgst_amount: number; igst_amount: number; invoice_total: number; place_of_supply: string | null;
+  cgst_amount: number; sgst_amount: number; igst_amount: number; invoice_total: number; tcs_amount?: number; place_of_supply: string | null;
   buyer: { name: string; gst_number: string | null; state: string | null; address: string | null };
   company: { name: string; gst_number: string | null; address: string | null; city: string | null; state: string | null } };
 
@@ -29,6 +29,7 @@ export async function buildScrapInvoicePdf(doc: ScrapInvoice & { logo?: Uint8Arr
     { label: "Taxable value", value: pdfMoney(doc.taxable_value) },
     ...(Number(doc.igst_amount) > 0 ? [{ label: `IGST ${doc.gst_percent}%`, value: pdfMoney(doc.igst_amount) }]
       : [{ label: `CGST ${Number(doc.gst_percent) / 2}%`, value: pdfMoney(doc.cgst_amount) }, { label: `SGST ${Number(doc.gst_percent) / 2}%`, value: pdfMoney(doc.sgst_amount) }]),
+    ...(Number(doc.tcs_amount) > 0 ? [{ label: "TCS", value: pdfMoney(doc.tcs_amount) }] : []),
     { label: "Invoice total", value: pdfMoney(doc.invoice_total), emphasis: true }
   ], { width: 260 });
   writer.signatures(["Receiver's signature", "Authorised signatory"], { forName: doc.company.name });

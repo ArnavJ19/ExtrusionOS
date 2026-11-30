@@ -4,16 +4,16 @@ Generated from the ordered PostgreSQL migration replay by `scripts/generate-db-c
 
 | Schema | Relation kind | Count | RLS enabled |
 | --- | --- | ---: | ---: |
-| private | Table | 21 | 3 |
+| private | Table | 22 | 4 |
 | private | View | 1 | 0 |
-| public | Table | 696 | 696 |
+| public | Table | 710 | 710 |
 | public | View | 25 | 0 |
 
 PostgreSQL runs triggers for the same event and timing in name order. The catalog includes the event, timing, columns, conditions, and function arguments from PostgreSQL.
 
 ## dispatches
 
-21 triggers.
+22 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -27,6 +27,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `b_guard_overdue_dispatch` | BEFORE INSERT OR UPDATE OF delivery_status FOR EACH ROW | `private.guard_overdue_dispatch()` | b guard overdue dispatch |
 | `b_olo_guard_dispatch_finance` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.olo_guard_dispatch_finance()` | b olo guard dispatch finance |
 | `capture_dispatch_party` | AFTER INSERT FOR EACH ROW | `private.capture_dispatch_party()` | capture dispatch party |
+| `check_dispatch_metal_balance` | AFTER INSERT OR UPDATE DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (new.actual_dispatched_at IS NOT NULL) | `private.capture_metal_stage_variance()` | check dispatch metal balance |
 | `record_dispatch_status_change` | AFTER INSERT OR UPDATE OF delivery_status FOR EACH ROW | `public.record_dispatch_status_change()` | record dispatch status change |
 | `set_actual_dispatch_activation` | BEFORE INSERT OR UPDATE OF delivery_status, actual_dispatched_at FOR EACH ROW | `private.set_actual_dispatch_activation()` | set actual dispatch activation |
 | `set_dispatches_updated_at` | BEFORE UPDATE FOR EACH ROW | `public.set_updated_at()` | set dispatches updated at |
@@ -100,7 +101,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 
 ## production_jobs
 
-34 triggers.
+35 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -109,6 +110,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `aa_lock_business_number` | BEFORE UPDATE OF job_number FOR EACH ROW | `private.assign_business_number()` | aa lock business number |
 | `audit_10_core_history` | AFTER INSERT OR DELETE OR UPDATE FOR EACH ROW | `private.fs_record_core_history()` | Records both the lightweight and detailed audit for each core workflow write. |
 | `c_guard_competency_actions` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_competency_actions()` | c guard competency actions |
+| `check_extrusion_metal_balance` | AFTER INSERT OR UPDATE DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (new.status = 'completed'::text) | `private.capture_metal_stage_variance()` | check extrusion metal balance |
 | `enforce_production_completion_integrity` | BEFORE INSERT OR DELETE OR UPDATE FOR EACH ROW | `public.enforce_production_completion_integrity()` | enforce production completion integrity |
 | `fs_die_health_jobs` | AFTER UPDATE OF status, actual_quantity_kg, die_id FOR EACH ROW WHEN (new.die_id IS NOT NULL AND (new.status = 'completed'::text OR old.status = 'completed'::text)) | `private.fs_die_health_from_child()` | fs die health jobs |
 | `fs_press_capture_recipe_start` | AFTER INSERT OR UPDATE OF status FOR EACH ROW | `private.fs_press_capture_recipe()` | fs press capture recipe start |
