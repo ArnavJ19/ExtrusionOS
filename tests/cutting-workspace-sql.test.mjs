@@ -14,3 +14,31 @@ test('93: actual usage consumes one bar once and retains measured QC-held output
   const balance=balanceExplanationSchema.parse(await f.command('profile_stock_balance_command','balance.explain',{batch_id:f.ids.batch}));assert.equal(balance.on_hand.weight_kg,955.2);assert.equal(balance.net_withdrawn.weight_kg,-4.8);assert.equal(balance.before_recorded_withdrawals.weight_kg,960);assert.equal(balance.withdrawals[0].kind,'cutting');
   assert.equal((await inputs()).remaining_pieces,2);await assert.rejects(run('cut.record',{...payload,cut_count:1}),/different observations/);
 });
+
+test("FS-64 posts a below-minimum remainder as weighed scrap on the same cutting run", async () => {
+  const ruleId = cid(1004);
+  const runId = cid(1005);
+  await run("rule.create", { id: ruleId, rule: { ...rule, name: "Short-length cut", min_remnant_mm: 2000 } });
+  await f.actor(f.ids.admin);
+  await run("rule.approve", { id: ruleId });
+  await f.actor();
+  const input = await run("inputs.load", { order_item_id: line, rule_id: ruleId, page: 1 });
+  const source = input.stock.find(stock => stock.id === f.ids.batch);
+  assert.ok(source);
+  const posted = await run("cut.record", {
+    id: runId, order_item_id: line, rule_id: ruleId, batch_id: source.id, fingerprint: source.fingerprint, page: 1,
+    cut_count: 2, output_weight_kg: 3.2, remnant_mm: 1994, remnant_weight_kg: 1.595, waste_mm: 6, scrap_weight_kg: 0.005,
+  });
+  assert.equal(posted.remnant_batch_id, null);
+  const scrap = (await f.db.query(`select id,available_weight_kg from foundry_aluminium_scrap where cutting_run_id=$1`, [runId])).rows;
+  assert.equal(scrap.length, 1);
+  assert.equal(Number(scrap[0].available_weight_kg), 1.6);
+  const yard = (await f.db.query(`select quantity_kg from scrap_stock_movements where lot_id=$1 and movement='generated'`, [scrap[0].id])).rows;
+  assert.deepEqual(yard.map(row => Number(row.quantity_kg)), [1.6]);
+  const movement = (await f.db.query(`select m.quantity,a.material_id from stock_movements m
+    join stock_ledger_accounts a on (a.company_id,a.id)=(m.company_id,m.account_id)
+    where m.source_type='cutting_actual_runs' and m.source_id=$1 and a.material_kind='scrap'`, [runId])).rows;
+  assert.equal(movement.length, 1);
+  assert.equal(movement[0].material_id, scrap[0].id);
+  assert.equal(Number(movement[0].quantity), 1.6);
+});

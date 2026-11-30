@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,7 +28,8 @@ export default async function DealerInventoryPage() {
 
   return (
     <div>
-      <PageHeader title="Dealer Inventory" description="Factory owner view of dealer stock, in-transit material, pending receipt confirmations, and discrepancy alerts. Dealer users only see their own dealership via RLS." />
+      <PageHeader title="Dealer Inventory" description="Factory owner view of dealer stock, in-transit material, pending receipt confirmations, and discrepancy alerts. Dealer users only see their own dealership via RLS."
+        actions={<Link className="inline-flex min-h-10 items-center rounded-xl border px-3 text-sm font-bold" href="/dealer-inventory/short-lengths">Short-length price list</Link>} />
       <QueryErrorNotice messages={errors} />
       <div className="grid gap-4 md:grid-cols-3">
         <Metric label="Transactions" value={String(transactions.data?.length ?? 0)} />

@@ -603,26 +603,30 @@
     "Existing packaging posting locks the mapped rows, refuses pre-existing drift atomically and posts issue/return into the existing movement model.",
     "No opening stock is invented. Historical rows and seven-model transition are preserved; FS-119 is not separately counted.",
     "Append-only stock_movements captures the existing central inventory movement atomically, retaining company, unit, source, actor and location dimensions.",
-    "Opening balance is explicitly an unsigned observed projection. Drift aborts the source transaction and appears in the paginated reconciliation screen; physical stock is never invented."
+    "Opening balance is explicitly an unsigned observed projection. Drift aborts the source transaction and appears in the paginated reconciliation screen; physical stock is never invented.",
+    "The ledger captures central inventory, packaging, spares, finished and dealer stock, billets, scrap, short lengths and customer custody. Nightly reconciliation and signed opening-count evidence are available."
    ],
    "modified_files": [
     "supabase/migrations/20261116093000_fs_packaging_reconciliation.sql",
     "app/(dashboard)/inventory/reconciliation/page.tsx",
     "app/(dashboard)/inventory/page.tsx",
     "supabase/migrations/20261117095000_fs_stock_ledger_capture.sql",
-    "app/(dashboard)/inventory/reconciliation/ledger/page.tsx"
+    "app/(dashboard)/inventory/reconciliation/ledger/page.tsx",
+    "supabase/migrations/20261201210000_fs_stock_ledger.sql"
    ],
    "tests": [
     "tests/fs-foundation-sql.test.mjs",
     "tests/audit-integrity-repairs.test.mjs",
     "tests/fs-batch2-sql.test.mjs",
-    "scripts/verify-fs-batch2-postgres.mjs"
+    "scripts/verify-fs-batch2-postgres.mjs",
+    "scripts/verify-fs-stock-ownership.mjs",
+    "scripts/capture-fs-stock-ownership.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "The ledger covers central inventory, not every material model. All-material writer retirement, signed physical openings and a complete nightly reconciliation remain. FS-119 is not counted separately."
+    "Historical physical reconciliation and compatibility-writer retirement remain."
    ],
-   "acceptance_status": "LOCAL_CENTRAL_INVENTORY_STAGE_VERIFIED_PARENT_INCOMPLETE",
+   "acceptance_status": "LOCAL_WORKFLOW_VERIFIED_FACTORY_ACCEPTANCE_PENDING",
    "acceptance_checklist": [
     "Stage 1: packaging movements have immutable posting evidence, reconciled opening balances and no destructive balance overwrite.",
     "Posted packaging consumption/restore/purchase changes reconcile to the existing authoritative balance.",
@@ -1750,17 +1754,26 @@
    "id": "FS-58",
    "title": "Customer-owned metal and conversion (tolling) account",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-08"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "The ledger separates customer metal from company stock. Job-work return challans, monthly PDFs and approved conversion-only dispatch invoicing use the recorded custody."
+   ],
+   "modified_files": [
+    "supabase/migrations/20261201210300_fs_stock_custody.sql"
+   ],
+   "tests": [
+    "scripts/verify-fs-stock-ownership.mjs",
+    "scripts/capture-fs-stock-ownership.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Factory statement and tax acceptance, plus a separate approved borrowing workflow, remain."
+   ],
+   "acceptance_status": "LOCAL_WORKFLOW_VERIFIED_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-59",
@@ -1808,45 +1821,72 @@
    "id": "FS-62",
    "title": "Warehouse map, length-wise stock and ageing stock",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Site and rack filters show profile, finish, temper, length, ageing, and both weights. Putaway, clearance reminders and the stock-first order plan use the connected stock records."
+   ],
+   "modified_files": [
+    "supabase/migrations/20261201210100_fs_warehouse_stock.sql"
+   ],
+   "tests": [
+    "scripts/verify-fs-stock-ownership.mjs",
+    "scripts/capture-fs-stock-ownership.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Register physical racks and verify scanner operation and rate settings in the factory."
+   ],
+   "acceptance_status": "LOCAL_WORKFLOW_VERIFIED_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-63",
    "title": "Cycle counting programme",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Due high-value racks open blind counts through the nightly runner. The programme records independent recount, approval and monthly first-count accuracy."
+   ],
+   "modified_files": [
+    "supabase/migrations/20261201210100_fs_warehouse_stock.sql"
+   ],
+   "tests": [
+    "scripts/verify-fs-stock-ownership.mjs",
+    "scripts/capture-fs-stock-ownership.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Validate count schedules and supervisor handoffs at the factory."
+   ],
+   "acceptance_status": "LOCAL_WORKFLOW_VERIFIED_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-64",
    "title": "Offcuts, short lengths and non-standard stock",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-08"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Cutting records preserve reusable remnant lineage and post measured short waste as scrap. Released offcuts can appear in a price list and the configurator."
+   ],
+   "modified_files": [
+    "supabase/migrations/20261201210500_fs_stock_workstream_connections.sql"
+   ],
+   "tests": [
+    "scripts/verify-fs-stock-ownership.mjs",
+    "scripts/capture-fs-stock-ownership.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Validate physical saw settings and clearance prices."
+   ],
+   "acceptance_status": "LOCAL_WORKFLOW_VERIFIED_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-65",
@@ -1858,25 +1898,28 @@
    "implementation_evidence": [
     "Policy recorded once: stock basis fixed at actual weighed kg; invoice basis (actual weighed or theoretical) decided by the owner per company and per customer, starting undecided; default tolerance where a profile has none; every change appended to weight_basis_events (immutable).",
     "One conversion: private.weight_compare and lib/calculations/weight-basis.ts (theoretical = pieces x cut length x kg/m, kg 3 dp, % 2 dp, half away from zero), equal on the same cases by test.",
-    "/settings/weight-basis screen and a dispatch panel showing theoretical and actual kg per bundle with the tolerance check and the applicable invoice basis."
+    "/settings/weight-basis screen and a dispatch panel showing theoretical and actual kg per bundle with the tolerance check and the applicable invoice basis.",
+    "The invoice policy drives draft and posted quantities. Actual and theoretical kg remain visible and stored with the invoice."
    ],
    "modified_files": [
     "supabase/migrations/20261119140000_fs_batch4_weight_basis_authority.sql",
     "lib/calculations/weight-basis.ts",
     "components/modules/fs-batch4/weight-basis.tsx",
     "app/(dashboard)/settings/weight-basis/page.tsx",
-    "app/(dashboard)/dispatches/[id]/page.tsx"
+    "app/(dashboard)/dispatches/[id]/page.tsx",
+    "supabase/migrations/20261201210400_fs_stock_billing.sql"
    ],
    "tests": [
     "tests/fs-batch4-sql.test.mjs",
-    "tests/fs-batch4.test.mjs"
+    "tests/fs-batch4.test.mjs",
+    "scripts/verify-fs-stock-ownership.mjs",
+    "scripts/capture-fs-stock-ownership.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Omalco decision #4 (invoice basis) is not made, so invoice creation still uses its current line quantities; applying the basis to invoice drafting comes after the decision.",
-    "Both weights are shown on dispatches; not yet on invoices, packing and order screens."
+    "Choose the live basis, approve customer exceptions and verify a real shipment and invoice."
    ],
-   "acceptance_status": "LOCAL_PGLITE_VERIFIED_BUSINESS_DECISION_PENDING",
+   "acceptance_status": "LOCAL_WORKFLOW_VERIFIED_FACTORY_ACCEPTANCE_PENDING",
    "last_batch": "root-4",
    "hosted_schema_verification": {
     "date": "2026-11-18",
@@ -2365,17 +2408,26 @@
    "id": "FS-83",
    "title": "Second location readiness",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-137"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Requested transfers retain both sites and an approved document reference. Issue posts in transit and receipt credits the destination rack."
+   ],
+   "modified_files": [
+    "supabase/migrations/20261201210100_fs_warehouse_stock.sql"
+   ],
+   "tests": [
+    "scripts/verify-fs-stock-ownership.mjs",
+    "scripts/capture-fs-stock-ownership.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": [
+    "Confirm planned depot settings and the applicable transfer documentation."
+   ],
+   "acceptance_status": "LOCAL_WORKFLOW_VERIFIED_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-84",
@@ -2868,26 +2920,30 @@
    "implementation_evidence": [
     "Immutable company-scoped identity links reconcile a legacy lot to one real counted foundry/purchased lot only after exact alloy, temper, geometry, total/available kg and purchased supplier/certificate checks.",
     "Mapped legacy quantities freeze. Linked incoming/laboratory holds reach physical allocation and issue; laboratory changes and physical allocation serialize on the same lock.",
-    "A paginated reconciliation page and searched lot selector create a real audited link without creating billets or moving metal. Phone/desktop browser tests verify the complete mapping action."
+    "A paginated reconciliation page and searched lot selector create a real audited link without creating billets or moving metal. Phone/desktop browser tests verify the complete mapping action.",
+    "Physical billet mapping freezes historical quantities and links lab holds. The press availability calculation counts each mapped source once."
    ],
    "modified_files": [
     "supabase/migrations/20261117100000_fs_billet_identity_reconciliation.sql",
     "lib/actions/fs-source-integrity.ts",
     "components/modules/inventory/billet-identity-map.tsx",
     "app/(dashboard)/inventory/billet-reconciliation/page.tsx",
-    "app/(dashboard)/inventory/page.tsx"
+    "app/(dashboard)/inventory/page.tsx",
+    "supabase/migrations/20261201210200_fs_billet_lot_identity.sql"
    ],
    "tests": [
     "tests/fs-batch2-sql.test.mjs",
     "tests/fs-batch2-actions.test.mjs",
     "tests/fs-batch2-browser.test.mjs",
-    "scripts/verify-fs-batch2-postgres.mjs"
+    "scripts/verify-fs-batch2-postgres.mjs",
+    "scripts/verify-fs-stock-ownership.mjs",
+    "scripts/capture-fs-stock-ownership.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Retire or migrate all remaining legacy producers/readers after authoritative lot reconciliation. Incomplete historical geometry/supplier/certificate evidence cannot be inferred; descendant recall remains separate work."
+    "Resolve unmapped lots and retire remaining legacy intake and cutover writers."
    ],
-   "acceptance_status": "EXPAND_MAP_AND_HOLD_PROPAGATION_VERIFIED_CONTRACT_PENDING",
+   "acceptance_status": "LOCAL_WORKFLOW_VERIFIED_FACTORY_ACCEPTANCE_PENDING",
    "last_batch": 2
   },
   {
@@ -3139,12 +3195,20 @@
     "authenticated_acceptance_required"
    ],
    "implementation_evidence": [
-    "Later roadmap explicitly makes this the checklist for FS-08. Packaging stage is recorded there; no separate completion counted."
+    "Later roadmap explicitly makes this the checklist for FS-08. Packaging stage is recorded there; no separate completion counted.",
+    "Tracked with FS-08. The ledger records changes from the legacy balance models during reconciliation."
    ],
-   "modified_files": [],
-   "tests": [],
+   "modified_files": [
+    "supabase/migrations/20261201210000_fs_stock_ledger.sql"
+   ],
+   "tests": [
+    "scripts/verify-fs-stock-ownership.mjs",
+    "scripts/capture-fs-stock-ownership.mjs"
+   ],
    "commit_reference": null,
-   "blockers": [],
+   "blockers": [
+    "Retirement of compatibility writers is part of FS-08."
+   ],
    "acceptance_status": "TRACKED_WITH_FS_08"
   },
   {
@@ -3570,15 +3634,22 @@
    "id": "FS-137",
    "title": "Decide what `branches` and `plant_id` are for",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Branches identify operating sites. Inventory locations identify racks and custody places within each branch. Existing plant IDs remain compatibility fields."
+   ],
+   "modified_files": [
+    "docs/implementation/FS_STOCK_OWNERSHIP_REPORT.md"
+   ],
+   "tests": [
+    "scripts/verify-fs-stock-ownership.mjs",
+    "scripts/capture-fs-stock-ownership.mjs"
+   ],
    "commit_reference": null,
    "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "acceptance_status": "SITE_DIMENSION_DOCUMENTED"
   },
   {
    "id": "FS-138",
@@ -3703,10 +3774,10 @@
   "verified_existing": 0
  },
  "status_counts": {
-  "PARTIAL": 21,
+  "PARTIAL": 26,
   "BLOCKED": 3,
-  "IMPLEMENTED": 31,
-  "NOT_STARTED": 83,
+  "IMPLEMENTED": 32,
+  "NOT_STARTED": 77,
   "SUPERSEDED": 1,
   "VERIFIED_EXISTING": 0,
   "IN_PROGRESS": 0
@@ -3884,6 +3955,7 @@
  ],
  "latest_hosted_migration_receipt": "docs/evidence/SUPABASE_BATCH9_FS_APPLY/hosted-apply-receipt.json",
  "parallel_workstreams": {
+  "stock_ownership_report": "docs/implementation/FS_STOCK_OWNERSHIP_REPORT.md",
   "note": "This root tracker was seeded from the codex/v1 tracker at its batch-2 close-out. Codex is running FS batch 3 in .worktrees/codex-v1 concurrently on FS-06, 08, 43, 89, 109, 113, 115, 116, 117 and 133; that worktree's FS_PROGRESS.json is authoritative for those IDs. Reconcile both trackers when the branches are merged.",
   "codex_batch3_ids": [
    "FS-06",

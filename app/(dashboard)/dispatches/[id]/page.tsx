@@ -1,5 +1,6 @@
 import { RecordFollow } from "@/components/modules/notifications/record-follow";
 import { DispatchWeightsPanel } from "@/components/modules/fs-batch4/weight-basis";
+import { ConversionBillingPanel } from "@/components/modules/inventory/stock-financial-panels";
 import { WEIGHT_DISPATCH_ROLES as WEIGHT_POLICY_DISPATCH_ROLES } from "@/lib/fs-batch4/commands";
 import { RecordHistory } from "@/components/modules/fs-batch4/record-history";
 import { EditingPresence, LiveRefresh } from "@/components/modules/intelligence/live";
@@ -48,6 +49,7 @@ export default async function DispatchDetailPage({ params, searchParams }: {
     <div id="delivery-history"><DispatchDeliveryPanel dispatchId={id} canUpdate={canUpdate} /></div>
     <DispatchPackingPanel dispatchId={id} />
     {!context.dealerId && (WEIGHT_POLICY_DISPATCH_ROLES as readonly string[]).includes(context.role) ? <DispatchWeightsPanel dispatchId={id} /> : null}
+    {!context.dealerId && ["owner", "admin", "accounts"].includes(context.role) ? <ConversionBillingPanel dispatch={id} /> : null}
     <DispatchReservationPanel dispatchId={id} page={reservationPage} />
     <DispatchControlsPanel dispatchId={id} />
     <DispatchCreditNotePanel dispatchId={id} />

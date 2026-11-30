@@ -193,7 +193,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       {!context.dealerId ? <div className="flex flex-wrap items-center justify-between gap-2"><EditingPresence recordKey={`order:${id}`} me={{ id: context.userId, name: context.fullName ?? "Employee" }} /><LiveRefresh name={`order-${id}`} tables={["orders", "production_jobs", "dispatches"]} /></div> : null}
       <RecordNextAction context={context} record={{ kind: "order", id, status: order.current_stage }} />
       {!context.dealerId && ["owner","admin","production_manager","production","factory_manager","inventory_manager"].includes(context.role) ? <Link href={`/orders/${id}/cutting`} className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Plan and record stock cutting</Link> : null}
-      {!context.dealerId && ["owner","admin","production_manager","factory_manager","inventory_manager"].includes(context.role) ? <Link href={`/orders/${id}/stock-plan`} className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Plan stock and manufacturing requirement</Link> : null}
+      {!context.dealerId && ["owner","admin","production_manager","factory_manager","inventory_manager"].includes(context.role) ? <Link href={`/orders/${id}/stock-plan`} className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Check available stock before producing</Link> : null}
       {!context.dealerId && !context.role.startsWith("dealer") ? <TransactionProgressPanel key={`${context.companyId}:${context.userId}:${context.role}:${id}`} orderId={id} scope={`${context.companyId}:${context.userId}:${context.role}`} /> : null}
       {!context.dealerId && !context.role.startsWith("dealer") ? <LinkedDocumentsPanel key={`documents:${context.companyId}:${context.userId}:${context.role}:${id}`} entityType="order" entityId={id} canLink={["owner","admin"].includes(context.role)}/> : null}
       {!context.dealerId && canFollow(context.role, "order") ? <RecordFollow entityType="order" entityId={id} /> : null}
@@ -372,7 +372,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <Card>
               <CardHeader>
                 <h3 className="font-bold tracking-tight text-slate-900">Quoted vs Invoiced</h3>
-                <p className="mt-1 text-xs font-semibold text-slate-500">Invoices bill the actual net kg shipped at the invoice rate per actual kg. Die and freight charges are billed once, as separate lines on the first invoice of each line. Shipping the quoted quantity invoices the quoted amount, including scrap allowance and minimum billing weight.</p>
+                <p className="mt-1 text-xs font-semibold text-slate-500">Dispatch records retain actual net kg and theoretical kg. Invoices use the approved weight basis for the customer. Applicable die and freight charges bill once on the first invoice for the line.</p>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">

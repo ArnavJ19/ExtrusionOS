@@ -32,7 +32,7 @@ export async function applyInvoiceSourceTaxBasis(client: any, companyId: string,
   for (let start = 0; start < ids.length; start += 200) {
     const batch = ids.slice(start, start + 200);
     const result = await client.from("invoice_dispatch_tax_basis_authorized")
-      .select("packing_line_id, hsn_code, gst_percent").eq("company_id", companyId).in("packing_line_id", batch)
+      .select("packing_line_id, hsn_code, gst_percent, weight_basis, actual_kg, theoretical_kg, billed_kg, billed_rate, billed_total, conversion").eq("company_id", companyId).in("packing_line_id", batch)
       .order("packing_line_id", { ascending: true }).range(0, batch.length - 1);
     if (result.error) throw result.error;
     if (!Array.isArray(result.data) || result.data.length !== batch.length) throw new Error("The invoice HSN and GST source could not be verified.");
@@ -44,7 +44,18 @@ export async function applyInvoiceSourceTaxBasis(client: any, companyId: string,
   if (basis.size !== ids.length) throw new Error("The invoice HSN and GST source could not be verified.");
   return lines.map(line => {
     const source = basis.get(line.id);
-    return { ...line, hsn_code: source?.hsn_code ?? null, gst_percent: source?.gst_percent ?? null };
+    if (source?.weight_basis === "conversion_approval_required") throw new Error("Accounts must approve the job-work conversion basis for this dispatch.");
+    if (source?.weight_basis && (!(Number(source.billed_kg) > 0) || !(Number(source.billed_rate) > 0))) {
+      throw new Error("A packed line lacks the weight or rate required by its billing policy.");
+    }
+    return {
+      ...line, hsn_code: source?.hsn_code ?? null, gst_percent: source?.gst_percent ?? null,
+      ...(source?.weight_basis ? {
+        actual_weight: source.actual_kg, theoretical_weight: source.theoretical_kg,
+        billed_kg: source.billed_kg, billed_rate: source.billed_rate, billed_total: source.billed_total,
+        ...(source.conversion ? { item_description: `Aluminium conversion service · ${line.bundle_number}` } : {}),
+      } : {}),
+    };
   });
 }
 

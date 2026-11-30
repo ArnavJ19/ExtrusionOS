@@ -52,7 +52,8 @@ test("AP-038 GSTIN check digit, state fill and the explicit unregistered choice 
 
 test("AP-001 scheduled jobs run once per window, manual runs are labelled, and three failed windows raise one alert", async () => {
   const first = await f.cron("nightly");
-  assert.equal(first.runs.length, 28, "fourteen nightly jobs for each of the two companies, including billet forecasts, late-line predictions, the batch 6 nightly jobs, batch 8 customer health, the batch 9 cash snapshot and batch 10 make-to-stock suggestions");
+  assert.equal(first.runs.length, 30, "fifteen nightly jobs for each of the two companies");
+  assert.equal(first.runs.filter(run => run.job_key === "stock.reconcile").length, 2);
   assert.ok(first.runs.every(run => run.state === "succeeded"), JSON.stringify(first.runs));
   const again = await f.cron("nightly");
   assert.ok(again.runs.every(run => run.state === "already_ran"), "a retried cron call in the same window does nothing");
@@ -477,8 +478,8 @@ test("AP-001 pg_cron runs the schedules through the private runner; Vercel keeps
   const { JOB_SCHEDULES } = await import("../lib/jobs/registry.ts");
   // pg_cron calls private.ap_jobs_run as the database owner, without a JWT.
   const run = (await f.db.query("select private.ap_jobs_run('nightly') data")).rows[0].data;
-  // Nightly jobs × the two fixture companies (batch 6 adds four nightly jobs: 11 × 2).
-  assert.equal(run.runs.length, 28, "fourteen nightly jobs per company (batch 8 adds customer health, batch 9 the cash snapshot, batch 10 make-to-stock suggestions)");
+  assert.equal(run.runs.length, 30, "fifteen nightly jobs per company");
+  assert.equal(run.runs.filter(job => job.job_key === "stock.reconcile").length, 2);
   assert.ok(run.runs.every(r => r.state === "succeeded"), JSON.stringify(run.runs));
   const viaRoute = await f.cron("nightly");
   assert.ok(viaRoute.runs.every(r => r.state === "already_ran"), "the manual route in the same window does nothing after pg_cron ran");

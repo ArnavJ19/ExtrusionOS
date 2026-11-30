@@ -39,12 +39,12 @@ export function buildInvoiceItems(
     const isDispatchLine = Boolean(line.dispatch_id || line.bundle_number || line.gross_weight_kg);
     const weight = Number(
       isDispatchLine
-        ? line.net_weight_kg ?? line.gross_weight_kg ?? line.actual_weight ?? line.quantity_kg ?? 0
+        ? line.billed_kg ?? line.net_weight_kg ?? line.gross_weight_kg ?? line.actual_weight ?? line.quantity_kg ?? 0
         : line.actual_weight ?? line.billing_weight_kg ?? line.quantity_kg ?? line.total_weight_kg ?? 0
     );
-    const rate = Number(line.net_rate ?? line.price_per_kg ?? line.unit_rate ?? 0);
+    const rate = Number(line.billed_rate ?? line.net_rate ?? line.price_per_kg ?? line.unit_rate ?? 0);
     const sourceLineTotal = Number(line.final_line_value ?? line.line_total_before_gst ?? line.line_total ?? 0);
-    const weightRateTotal = weight > 0 && rate > 0 ? Math.round(weight * rate * 100) / 100 : 0;
+    const weightRateTotal = Number(line.billed_total ?? (weight > 0 && rate > 0 ? Math.round(weight * rate * 100) / 100 : 0));
 
     item.quantity = weight > 0 ? weight : Number(line.order_quantity ?? line.quantity ?? 0);
     item.unit_rate = rate > 0 ? rate : null;

@@ -915,6 +915,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"billet_lot_identity_links": {
+                  Row: {
+                    "company_id": string,"foundry_batch_id": string | null,"id": string,"legacy_billet_batch_id": string,"outsourced_batch_id": string | null,"reason": string,"reconciled_at": string,"reconciled_by": string,"source_snapshot": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"foundry_batch_id"?: string | null,"id"?: string,"legacy_billet_batch_id": string,"outsourced_batch_id"?: string | null,"reason": string,"reconciled_at"?: string,"reconciled_by": string,"source_snapshot": NonNullable<Json>
+                  }
+                  Update: {
+                    "company_id"?: string,"foundry_batch_id"?: string | null,"id"?: string,"legacy_billet_batch_id"?: string,"outsourced_batch_id"?: string | null,"reason"?: string,"reconciled_at"?: string,"reconciled_by"?: string,"source_snapshot"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billet_lot_identity_links_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "billet_lot_identity_links_company_id_foundry_batch_id_fkey"
+      columns: ["company_id","foundry_batch_id"]
+isOneToOne: false
+      referencedRelation: "foundry_batches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "billet_lot_identity_links_company_id_legacy_billet_batch_i_fkey"
+      columns: ["company_id","legacy_billet_batch_id"]
+isOneToOne: true
+      referencedRelation: "billet_batches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "billet_lot_identity_links_company_id_outsourced_batch_id_fkey"
+      columns: ["company_id","outsourced_batch_id"]
+isOneToOne: false
+      referencedRelation: "outsourced_billet_batches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "billet_lot_identity_links_reconciled_by_fkey"
+      columns: ["reconciled_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"blanket_agreements": {
                   Row: {
                     "agreement_number": string,"approved_at": string | null,"approved_by": string | null,"carried_from": string | null,"carried_to": string | null,"close_note": string | null,"closed_at": string | null,"closed_by": string | null,"company_id": string,"created_at": string,"created_by": string,"customer_id": string,"customer_ref": string,"id": string,"overrun_percent": number,"status": string,"valid_from": string,"valid_to": string
@@ -3771,14 +3815,14 @@ isOneToOne: false
                   ]
                 },"cycle_counts": {
                   Row: {
-                    "blind": boolean,"closed_at": string | null,"closed_by": string | null,"closure_note": string | null,"company_id": string,"cutoff_at": string,"id": string,"location": string,"opened_by": string,"status": string
+                    "blind": boolean,"closed_at": string | null,"closed_by": string | null,"closure_note": string | null,"company_id": string,"cutoff_at": string,"id": string,"location": string,"opened_by": string,"scheduled_for": string | null,"scheduled_rack_id": string | null,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "blind": boolean,"closed_at"?: string | null,"closed_by"?: string | null,"closure_note"?: string | null,"company_id": string,"cutoff_at"?: string,"id": string,"location": string,"opened_by": string,"status"?: string
+                    "blind": boolean,"closed_at"?: string | null,"closed_by"?: string | null,"closure_note"?: string | null,"company_id": string,"cutoff_at"?: string,"id": string,"location": string,"opened_by": string,"scheduled_for"?: string | null,"scheduled_rack_id"?: string | null,"status"?: string
                   }
                   Update: {
-                    "blind"?: boolean,"closed_at"?: string | null,"closed_by"?: string | null,"closure_note"?: string | null,"company_id"?: string,"cutoff_at"?: string,"id"?: string,"location"?: string,"opened_by"?: string,"status"?: string
+                    "blind"?: boolean,"closed_at"?: string | null,"closed_by"?: string | null,"closure_note"?: string | null,"company_id"?: string,"cutoff_at"?: string,"id"?: string,"location"?: string,"opened_by"?: string,"scheduled_for"?: string | null,"scheduled_rack_id"?: string | null,"status"?: string
                   }
                   Relationships: [
                     {
@@ -3798,6 +3842,12 @@ isOneToOne: false
       columns: ["company_id","opened_by"]
 isOneToOne: false
       referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs_cycle_count_rack_fk"
+      columns: ["company_id","scheduled_rack_id"]
+isOneToOne: false
+      referencedRelation: "inventory_locations"
       referencedColumns: ["company_id","id"]
     }
                   ]
@@ -9360,6 +9410,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs_stock_rack_site_fk"
+      columns: ["company_id","branch_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "inventory_locations_branch_id_fkey"
       columns: ["branch_id"]
 isOneToOne: false
@@ -17145,17 +17201,23 @@ isOneToOne: false
                   ]
                 },"profile_stock_batches": {
                   Row: {
-                    "alloy": string | null,"branch_id": string | null,"bundle_number": string | null,"company_id": string,"created_at": string,"dealer_id": string | null,"finish": string,"id": string,"length_m": number,"location": string | null,"notes": string | null,"origin_reference": string | null,"origin_type": string,"packaging_job_id": string | null,"piece_length_m": number | null,"production_job_id": string | null,"profile_id": string,"qc_released_at": string | null,"qc_released_by": string | null,"qc_status": string,"quantity_pieces": number,"reserved_for_order_id": string | null,"source_dispatch_id": string | null,"status": string,"temper": string | null,"total_weight_kg": number,"updated_at": string,"warehouse_id": string | null
+                    "alloy": string | null,"branch_id": string | null,"bundle_number": string | null,"company_id": string,"created_at": string,"dealer_id": string | null,"finish": string,"id": string,"length_m": number,"location": string | null,"notes": string | null,"origin_reference": string | null,"origin_type": string,"packaging_job_id": string | null,"piece_length_m": number | null,"production_job_id": string | null,"profile_id": string,"qc_released_at": string | null,"qc_released_by": string | null,"qc_status": string,"quantity_pieces": number,"reserved_for_order_id": string | null,"source_dispatch_id": string | null,"status": string,"stock_location_id": string | null,"temper": string | null,"total_weight_kg": number,"updated_at": string,"warehouse_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "alloy"?: string | null,"branch_id"?: string | null,"bundle_number"?: string | null,"company_id": string,"created_at"?: string,"dealer_id"?: string | null,"finish": string,"id"?: string,"length_m": number,"location"?: string | null,"notes"?: string | null,"origin_reference"?: string | null,"origin_type"?: string,"packaging_job_id"?: string | null,"piece_length_m"?: number | null,"production_job_id"?: string | null,"profile_id": string,"qc_released_at"?: string | null,"qc_released_by"?: string | null,"qc_status"?: string,"quantity_pieces": number,"reserved_for_order_id"?: string | null,"source_dispatch_id"?: string | null,"status"?: string,"temper"?: string | null,"total_weight_kg": number,"updated_at"?: string,"warehouse_id"?: string | null
+                    "alloy"?: string | null,"branch_id"?: string | null,"bundle_number"?: string | null,"company_id": string,"created_at"?: string,"dealer_id"?: string | null,"finish": string,"id"?: string,"length_m": number,"location"?: string | null,"notes"?: string | null,"origin_reference"?: string | null,"origin_type"?: string,"packaging_job_id"?: string | null,"piece_length_m"?: number | null,"production_job_id"?: string | null,"profile_id": string,"qc_released_at"?: string | null,"qc_released_by"?: string | null,"qc_status"?: string,"quantity_pieces": number,"reserved_for_order_id"?: string | null,"source_dispatch_id"?: string | null,"status"?: string,"stock_location_id"?: string | null,"temper"?: string | null,"total_weight_kg": number,"updated_at"?: string,"warehouse_id"?: string | null
                   }
                   Update: {
-                    "alloy"?: string | null,"branch_id"?: string | null,"bundle_number"?: string | null,"company_id"?: string,"created_at"?: string,"dealer_id"?: string | null,"finish"?: string,"id"?: string,"length_m"?: number,"location"?: string | null,"notes"?: string | null,"origin_reference"?: string | null,"origin_type"?: string,"packaging_job_id"?: string | null,"piece_length_m"?: number | null,"production_job_id"?: string | null,"profile_id"?: string,"qc_released_at"?: string | null,"qc_released_by"?: string | null,"qc_status"?: string,"quantity_pieces"?: number,"reserved_for_order_id"?: string | null,"source_dispatch_id"?: string | null,"status"?: string,"temper"?: string | null,"total_weight_kg"?: number,"updated_at"?: string,"warehouse_id"?: string | null
+                    "alloy"?: string | null,"branch_id"?: string | null,"bundle_number"?: string | null,"company_id"?: string,"created_at"?: string,"dealer_id"?: string | null,"finish"?: string,"id"?: string,"length_m"?: number,"location"?: string | null,"notes"?: string | null,"origin_reference"?: string | null,"origin_type"?: string,"packaging_job_id"?: string | null,"piece_length_m"?: number | null,"production_job_id"?: string | null,"profile_id"?: string,"qc_released_at"?: string | null,"qc_released_by"?: string | null,"qc_status"?: string,"quantity_pieces"?: number,"reserved_for_order_id"?: string | null,"source_dispatch_id"?: string | null,"status"?: string,"stock_location_id"?: string | null,"temper"?: string | null,"total_weight_kg"?: number,"updated_at"?: string,"warehouse_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs_stock_bundle_rack_fk"
+      columns: ["company_id","stock_location_id"]
+isOneToOne: false
+      referencedRelation: "inventory_locations"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "profile_stock_batches_branch_id_fkey"
       columns: ["branch_id"]
 isOneToOne: false
@@ -21479,6 +21541,82 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"stock_ledger_accounts": {
+                  Row: {
+                    "company_id": string,"id": string,"inventory_item_id": string | null,"material_id": string | null,"material_kind": string,"observed_at": string,"observed_opening_quantity": number,"opened_with_source": boolean,"opening_basis": string,"opening_position": NonNullable<Json>,"unit": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"id"?: string,"inventory_item_id"?: string | null,"material_id"?: string | null,"material_kind"?: string,"observed_at"?: string,"observed_opening_quantity": number,"opened_with_source"?: boolean,"opening_basis"?: string,"opening_position"?: NonNullable<Json>,"unit": string
+                  }
+                  Update: {
+                    "company_id"?: string,"id"?: string,"inventory_item_id"?: string | null,"material_id"?: string | null,"material_kind"?: string,"observed_at"?: string,"observed_opening_quantity"?: number,"opened_with_source"?: boolean,"opening_basis"?: string,"opening_position"?: NonNullable<Json>,"unit"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_ledger_accounts_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_ledger_accounts_company_id_inventory_item_id_fkey"
+      columns: ["company_id","inventory_item_id"]
+isOneToOne: true
+      referencedRelation: "inventory_items"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "stock_ledger_accounts_company_id_inventory_item_id_fkey"
+      columns: ["company_id","inventory_item_id"]
+isOneToOne: true
+      referencedRelation: "inventory_ledger_reconciliation"
+      referencedColumns: ["company_id","inventory_item_id"]
+    }
+                  ]
+                },"stock_movements": {
+                  Row: {
+                    "account_id": string,"actor_id": string | null,"company_id": string,"custody": string,"id": string,"location_id": string | null,"location_label": string | null,"movement_type": string,"note": string | null,"occurred_on": string,"owner_id": string | null,"owner_type": string,"pieces": number,"quantity": number,"rack_id": string | null,"recorded_at": string,"source_id": string | null,"source_movement_id": string | null,"source_type": string | null,"unit": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"actor_id"?: string | null,"company_id": string,"custody"?: string,"id"?: string,"location_id"?: string | null,"location_label"?: string | null,"movement_type": string,"note"?: string | null,"occurred_on": string,"owner_id"?: string | null,"owner_type"?: string,"pieces"?: number,"quantity": number,"rack_id"?: string | null,"recorded_at": string,"source_id"?: string | null,"source_movement_id"?: string | null,"source_type"?: string | null,"unit": string
+                  }
+                  Update: {
+                    "account_id"?: string,"actor_id"?: string | null,"company_id"?: string,"custody"?: string,"id"?: string,"location_id"?: string | null,"location_label"?: string | null,"movement_type"?: string,"note"?: string | null,"occurred_on"?: string,"owner_id"?: string | null,"owner_type"?: string,"pieces"?: number,"quantity"?: number,"rack_id"?: string | null,"recorded_at"?: string,"source_id"?: string | null,"source_movement_id"?: string | null,"source_type"?: string | null,"unit"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_movements_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_company_id_account_id_fkey"
+      columns: ["company_id","account_id"]
+isOneToOne: false
+      referencedRelation: "stock_ledger_accounts"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "stock_movements_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_movements_company_id_source_movement_id_fkey"
+      columns: ["company_id","source_movement_id"]
+isOneToOne: true
+      referencedRelation: "inventory_movements"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "stock_movements_location_id_fkey"
+      columns: ["location_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"stock_quantity_events": {
                   Row: {
                     "actor_id": string | null,"after_qty": number | null,"before_qty": number | null,"company_id": string,"delta": number,"evidence": NonNullable<Json>,"field": string,"id": number,"kind": string,"recorded_at": string,"source_id": string,"source_table": string
@@ -21577,14 +21715,14 @@ isOneToOne: false
                   ]
                 },"stock_transfer_lines": {
                   Row: {
-                    "batch_id": string,"bundle_label": string,"company_id": string,"id": string,"pieces": number,"profile_id": string,"qc_status_at_issue": string | null,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"source_location": string | null,"state": string,"transfer_id": string,"weight_kg": number
+                    "batch_id": string,"bundle_label": string,"company_id": string,"id": string,"pieces": number,"profile_id": string,"qc_status_at_issue": string | null,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"source_location": string | null,"source_rack_id": string | null,"state": string,"transfer_id": string,"weight_kg": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "batch_id": string,"bundle_label": string,"company_id": string,"id"?: string,"pieces": number,"profile_id": string,"qc_status_at_issue"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"source_location"?: string | null,"state"?: string,"transfer_id": string,"weight_kg": number
+                    "batch_id": string,"bundle_label": string,"company_id": string,"id"?: string,"pieces": number,"profile_id": string,"qc_status_at_issue"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"source_location"?: string | null,"source_rack_id"?: string | null,"state"?: string,"transfer_id": string,"weight_kg": number
                   }
                   Update: {
-                    "batch_id"?: string,"bundle_label"?: string,"company_id"?: string,"id"?: string,"pieces"?: number,"profile_id"?: string,"qc_status_at_issue"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"source_location"?: string | null,"state"?: string,"transfer_id"?: string,"weight_kg"?: number
+                    "batch_id"?: string,"bundle_label"?: string,"company_id"?: string,"id"?: string,"pieces"?: number,"profile_id"?: string,"qc_status_at_issue"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"source_location"?: string | null,"source_rack_id"?: string | null,"state"?: string,"transfer_id"?: string,"weight_kg"?: number
                   }
                   Relationships: [
                     {
@@ -21592,6 +21730,12 @@ isOneToOne: false
       columns: ["company_id","profile_id"]
 isOneToOne: false
       referencedRelation: "aluminium_profiles"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs_stock_transfer_source_rack_fk"
+      columns: ["company_id","source_rack_id"]
+isOneToOne: false
+      referencedRelation: "inventory_locations"
       referencedColumns: ["company_id","id"]
     },{
       foreignKeyName: "stock_transfer_lines_company_id_batch_id_fkey"
@@ -21615,17 +21759,29 @@ isOneToOne: false
                   ]
                 },"stock_transfers": {
                   Row: {
-                    "close_note": string | null,"closed_at": string | null,"closed_by": string | null,"company_id": string,"destination": string,"gate_ref": string | null,"id": string,"issued_at": string | null,"issued_by": string | null,"planned_date": string,"requested_at": string,"requested_by": string,"status": string,"to_location_id": string,"transfer_number": string,"transport_ref": string | null
+                    "close_note": string | null,"closed_at": string | null,"closed_by": string | null,"company_id": string,"destination": string,"document_confirmed_at": string | null,"document_confirmed_by": string | null,"from_branch_id": string | null,"gate_ref": string | null,"id": string,"issued_at": string | null,"issued_by": string | null,"movement_document_ref": string | null,"movement_document_type": string | null,"planned_date": string,"requested_at": string,"requested_by": string,"status": string,"to_branch_id": string | null,"to_location_id": string,"transfer_number": string,"transport_ref": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "close_note"?: string | null,"closed_at"?: string | null,"closed_by"?: string | null,"company_id": string,"destination": string,"gate_ref"?: string | null,"id": string,"issued_at"?: string | null,"issued_by"?: string | null,"planned_date": string,"requested_at"?: string,"requested_by": string,"status"?: string,"to_location_id": string,"transfer_number": string,"transport_ref"?: string | null
+                    "close_note"?: string | null,"closed_at"?: string | null,"closed_by"?: string | null,"company_id": string,"destination": string,"document_confirmed_at"?: string | null,"document_confirmed_by"?: string | null,"from_branch_id"?: string | null,"gate_ref"?: string | null,"id": string,"issued_at"?: string | null,"issued_by"?: string | null,"movement_document_ref"?: string | null,"movement_document_type"?: string | null,"planned_date": string,"requested_at"?: string,"requested_by": string,"status"?: string,"to_branch_id"?: string | null,"to_location_id": string,"transfer_number": string,"transport_ref"?: string | null
                   }
                   Update: {
-                    "close_note"?: string | null,"closed_at"?: string | null,"closed_by"?: string | null,"company_id"?: string,"destination"?: string,"gate_ref"?: string | null,"id"?: string,"issued_at"?: string | null,"issued_by"?: string | null,"planned_date"?: string,"requested_at"?: string,"requested_by"?: string,"status"?: string,"to_location_id"?: string,"transfer_number"?: string,"transport_ref"?: string | null
+                    "close_note"?: string | null,"closed_at"?: string | null,"closed_by"?: string | null,"company_id"?: string,"destination"?: string,"document_confirmed_at"?: string | null,"document_confirmed_by"?: string | null,"from_branch_id"?: string | null,"gate_ref"?: string | null,"id"?: string,"issued_at"?: string | null,"issued_by"?: string | null,"movement_document_ref"?: string | null,"movement_document_type"?: string | null,"planned_date"?: string,"requested_at"?: string,"requested_by"?: string,"status"?: string,"to_branch_id"?: string | null,"to_location_id"?: string,"transfer_number"?: string,"transport_ref"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs_stock_transfer_from_site_fk"
+      columns: ["company_id","from_branch_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs_stock_transfer_to_site_fk"
+      columns: ["company_id","to_branch_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "stock_transfers_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -23855,6 +24011,44 @@ isOneToOne: false
       referencedColumns: ["company_id","id"]
     }
                   ]
+                },"toll_profile_returns": {
+                  Row: {
+                    "challan_ref": string,"company_id": string,"customer_id": string,"id": string,"production_job_id": string,"quantity_kg": number,"returned_at": string,"returned_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "challan_ref": string,"company_id": string,"customer_id": string,"id": string,"production_job_id": string,"quantity_kg": number,"returned_at"?: string,"returned_by": string
+                  }
+                  Update: {
+                    "challan_ref"?: string,"company_id"?: string,"customer_id"?: string,"id"?: string,"production_job_id"?: string,"quantity_kg"?: number,"returned_at"?: string,"returned_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "toll_profile_returns_company_id_customer_id_fkey"
+      columns: ["company_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "toll_profile_returns_company_id_returned_by_fkey"
+      columns: ["company_id","returned_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "toll_profile_returns_production_job_id_fkey"
+      columns: ["production_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "toll_profile_returns_production_job_id_fkey"
+      columns: ["production_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs_authorized"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"toll_receipts": {
                   Row: {
                     "alloy": string,"challan_ref": string,"company_id": string,"customer_id": string,"heat_ref": string | null,"id": string,"inspected_at": string | null,"inspected_by": string | null,"location": string,"quality_status": string,"receipt_number": string,"received_at": string,"received_by": string,"received_kg": number
@@ -25112,7 +25306,7 @@ isOneToOne: false
                   ]
                 },"invoice_dispatch_tax_basis_authorized": {
                   Row: {
-                    "company_id": string | null,"gst_percent": number | null,"hsn_code": string | null,"packing_line_id": string | null
+                    "actual_kg": number | null,"billed_kg": number | null,"billed_rate": number | null,"billed_total": number | null,"company_id": string | null,"conversion": boolean | null,"gst_percent": number | null,"hsn_code": string | null,"packing_line_id": string | null,"theoretical_kg": number | null,"weight_basis": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -26180,6 +26374,9 @@ isOneToOne: false
 "approval_inbox_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"approve_conversion_billing":
+{ Args: { "p_challan": string,"p_dispatch": string,"p_gst": number,"p_note": string,"p_sac": string,"p_statement": string }; Returns: Json
+                           },
 "approve_foundry_alloy_deviation":
 { Args: { "p_batch_alloy": string,"p_reason": string,"p_source_id": string,"p_source_table": string }; Returns: string
                            },
@@ -26454,8 +26651,14 @@ isOneToOne: false
 "get_advanced_analytics_snapshot":
 { Args: { "p_as_of"?: string,"p_months"?: number }; Returns: Json
                            },
+"get_billet_identity_reconciliation":
+{ Args: { "p_page"?: number,"p_search"?: string }; Returns: Json
+                           },
 "get_books_locked_through":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"get_conversion_billing":
+{ Args: { "p_dispatch": string }; Returns: Json
                            },
 "get_current_user_company_id":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -26465,6 +26668,12 @@ isOneToOne: false
                            },
 "get_current_user_role":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"get_customer_metal_month":
+{ Args: { "p_customer": string,"p_month": string }; Returns: Json
+                           },
+"get_customer_metal_return_jobs":
+{ Args: { "p_customer": string }; Returns: Json
                            },
 "get_dashboard_snapshot":
 { Args: { "p_as_of"?: string }; Returns: Json
@@ -26501,6 +26710,9 @@ isOneToOne: false
 "get_invoice_source_options":
 { Args: { "p_invoice_id"?: string,"p_kind": string,"p_order_id"?: string,"p_search"?: string,"p_selected_id"?: string }; Returns: Json
                            },
+"get_invoice_stock_weight_evidence":
+{ Args: { "p_invoice": string }; Returns: Json
+                           },
 "get_manual_billet_allocation_options":
 { Args: { "p_billet_id": string,"p_page"?: number,"p_search"?: string }; Returns: Json
                            },
@@ -26521,8 +26733,20 @@ isOneToOne: false
 "get_profitability_summary":
 { Args: { "p_dimension"?: string }; Returns: Json
                            },
+"get_short_length_market":
+{ Args: { "p_page"?: number,"p_search"?: string }; Returns: Json
+                           },
+"get_stock_account_history":
+{ Args: { "p_account": string,"p_page"?: number }; Returns: Json
+                           },
 "get_stock_snapshot":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"get_stock_transfer_document":
+{ Args: { "p_transfer": string }; Returns: Json
+                           },
+"get_stock_workspace":
+{ Args: { "p_page"?: number,"p_rack"?: string,"p_search"?: string,"p_site"?: string,"p_view": string }; Returns: Json
                            },
 "get_unread_notification_count":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -26682,6 +26906,9 @@ isOneToOne: false
 "rebuild_order_billet_requirements":
 { Args: { "p_order_id": string }; Returns: undefined
                            },
+"reconcile_billet_lot_identity":
+{ Args: { "p_foundry": string,"p_legacy": string,"p_outsourced": string,"p_reason": string }; Returns: string
+                           },
 "record_current_login_event":
 { Args: { "p_event_type": string }; Returns: undefined
                            },
@@ -26744,6 +26971,9 @@ isOneToOne: false
                            },
 "record_scrap_sale_tcs":
 { Args: { "p_amount": number,"p_reference": string,"p_sale": string }; Returns: string
+                           },
+"record_toll_profile_return":
+{ Args: { "p_challan": string,"p_customer": string,"p_job": string,"p_kg": number,"p_request": string }; Returns: string
                            },
 "refresh_order_billet_allocations":
 { Args: { "p_order_id": string }; Returns: undefined
@@ -26877,6 +27107,9 @@ isOneToOne: false
 "set_metal_source_disposition":
 { Args: { "p_disposition": string,"p_reason": string,"p_source_id": string,"p_source_table": string }; Returns: Json
                            },
+"set_stock_clearance_rate":
+{ Args: { "p_evidence": string,"p_profile": string,"p_rate": number }; Returns: string
+                           },
 "shift_handover_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
@@ -26890,6 +27123,9 @@ isOneToOne: false
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
 "stock_production_command":
+{ Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"stock_workspace_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
 "submit_dealer_receipt_atomic":

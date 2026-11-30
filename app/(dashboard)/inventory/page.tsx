@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ProposalCards } from "@/components/modules/autopilot/proposal-cards";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { DealerInventoryEntryClient } from "@/components/modules/dealer-inventory-entry-client";
+import { stockReaders } from "@/lib/inventory/warehouse";
 
 export default async function InventoryPage() {
   const context = await getSessionContext();
@@ -90,6 +91,11 @@ export default async function InventoryPage() {
       </div> : null}
       {!context.dealerId && ["owner", "admin", "inventory_manager", "factory_manager", "production_manager"].includes(context.role) ? <div id="arrival-reservations"><ProposalCards type="stock.reservation" initial={null} today={getBusinessDateBoundaries().today}
         title="Reserve arriving stock" description="Released finished stock that a waiting order line needs, by priority and promised date. Accepting reserves it; nothing moves until you accept." emptyText="No arriving stock is waiting for an order line." /></div> : null}
+      {stockReaders.includes(context.role) ? <div className="flex flex-wrap gap-2 rounded-2xl border bg-white p-4">
+        <Link className="inline-flex min-h-10 items-center rounded-xl bg-charcoal px-4 text-sm font-bold text-white" href="/inventory/warehouse">Warehouse map</Link>
+        <Link className="inline-flex min-h-10 items-center rounded-xl border px-4 text-sm font-bold" href="/inventory/warehouse?view=ledger">Stock ledger</Link>
+        <Link className="inline-flex min-h-10 items-center rounded-xl border px-4 text-sm font-bold" href="/inventory/warehouse?view=counts">Cycle counts</Link>
+      </div> : null}
       {!context.dealerId ? <ModuleWorkflows module="inventory" role={context.role} /> : null}
     </div>
   );

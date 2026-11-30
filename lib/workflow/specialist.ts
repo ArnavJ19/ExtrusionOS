@@ -32,7 +32,7 @@ const VIEW_ROLES: Record<SpecialistView, readonly string[]> = {
   shades: ["owner", "admin", "quality", "sales_manager", "sales", "factory_manager", "production_manager", "dispatch_manager", "dispatch", "viewer"],
   agreements: ["owner", "admin", "sales_manager", "sales", "accounts"],
   tooling: ["owner", "admin", "sales_manager", "accounts"],
-  transfers: ["owner", "admin", "inventory_manager", "factory_manager", "dispatch_manager", "dispatch", "quality", "viewer"],
+  transfers: ["owner", "admin", "inventory_manager", "factory_manager", "dispatch_manager", "dispatch", "quality", "viewer", "accounts"],
   treatment: ["owner", "admin", "production_manager", "production", "quality", "factory_manager", "viewer"],
   tolling: ["owner", "admin", "inventory_manager", "factory_manager", "production_manager", "accounts", "quality"],
   weighing: ["owner", "admin", "dispatch_manager", "dispatch", "inventory_manager", "factory_manager", "viewer"]

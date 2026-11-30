@@ -58,6 +58,10 @@ const nextConfig: NextConfig = {
         source: "/production/press-planning",
         headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }],
       },
+      {
+        source: "/inventory/warehouse",
+        headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }],
+      },
     ];
   },
 };
