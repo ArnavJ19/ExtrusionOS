@@ -31,7 +31,8 @@ export type DiePerformance = { health_score: number | null; recommendation: stri
   trial_count: number | null; cost_per_kg: number | null; last_correction_date: string | null; last_trial_date: string | null; updated_at: string | null;
   // FS-125: written by the database from usage, rejections, corrections and nitriding.
   open_correction_count?: number | null; kg_since_nitriding?: number | null; runs_since_nitriding?: number | null; billets_since_nitriding?: number | null; last_nitriding_date?: string | null; next_nitriding_due_date?: string | null;
-  life_used_percent?: number | null; rated_life_kg?: number | null; recent_recovery_percent?: number | null; previous_recovery_percent?: number | null; recovery_trend?: string | null } | null;
+  life_used_percent?: number | null; rated_life_kg?: number | null; recent_recovery_percent?: number | null; previous_recovery_percent?: number | null; recovery_trend?: string | null;
+  billets_since_new?: number | null; measured_press_output_kg?: number | null } | null;
 const TREND: Record<string, string> = { improving: "Improving", steady: "Steady", declining: "Declining", not_enough_runs: "Fewer than 10 runs" };
 
 const RECOMMENDATION: Record<string, string> = { healthy: "Healthy", monitor: "Monitor", correction_needed: "Correction needed", replace_soon: "Replace soon", dead: "Dead" };
@@ -51,6 +52,8 @@ export function DiePerformancePanel({ metric, showCost, fallbackScore, fallbackR
       {fact("Corrections", String(metric?.correction_count ?? 0))}
       {fact("Trials", String(metric?.trial_count ?? 0))}
       {fact("Open corrections", String(metric?.open_correction_count ?? 0))}
+      {fact("Billets since new", metric?.billets_since_new == null ? "Pending" : Number(metric.billets_since_new).toLocaleString("en-IN"))}
+      {fact("Weighed press output", metric?.measured_press_output_kg == null ? "Pending" : `${Number(metric.measured_press_output_kg).toLocaleString("en-IN")} kg`)}
       {fact("Since nitriding", metric?.kg_since_nitriding === null || metric?.kg_since_nitriding === undefined ? "Not captured" : `${Number(metric.kg_since_nitriding).toLocaleString("en-IN", { maximumFractionDigits: 0 })} kg · ${metric.runs_since_nitriding ?? 0} runs · ${metric.billets_since_nitriding ?? 0} billets`)}
       {fact("Nitriding due", metric?.next_nitriding_due_date ?? "Not set")}
       {fact("Rated life used", metric?.life_used_percent === null || metric?.life_used_percent === undefined ? "No rated life" : `${Number(metric.life_used_percent).toFixed(1)}%`)}

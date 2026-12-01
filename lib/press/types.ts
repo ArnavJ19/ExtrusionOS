@@ -64,7 +64,8 @@ export type DieService = {
 };
 
 export type PmPlanRow = {
-  id: string; machine_id: string; machine: string; asset_kind: string; asset_label: string | null; task: string; basis: "running_hours" | "pushes"; interval_value: number; window_hours: number;
+  id: string; machine_id: string; machine: string; asset_kind: string; asset_label: string | null; task: string; basis: "calendar_days" | "running_hours" | "pushes"; interval_value: number; window_hours: number;
+  checklist?: string[];
   safety_critical: boolean; status: string; counter: { since: string; running_hours: number; pushes: number; value: number; percent: number };
   state: "ok" | "approaching" | "due" | "retired"; scheduled: { id: string; window_start: string | null; window_end: string | null } | null;
   last_done: { done_at: string; counter_at_done: number | null; by: string | null } | null;

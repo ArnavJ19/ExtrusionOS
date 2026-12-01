@@ -110,6 +110,11 @@ export const handoverSummarySchema = z.object({
   exceptions: z.array(z.object({ id: uuid, job_id: uuid, job_number: str, reason: z.string(), note: z.string(), reporter_name: z.string(), recorded_at: z.string() }).strict()).max(100), exceptions_total: count,
   quality: z.array(z.object({ id: uuid, batch_number: str, status: z.string(), job_number: str, quantity_checked_kg: num, inspection_date: z.string() }).strict()).max(100), quality_total: count,
   stock_holds_count: count, stock_holds_kg: num,
+  press: z.array(z.object({
+    id: uuid, machine: z.string(), planned_minutes: z.number(), running_minutes: z.number(), unclassified_minutes: z.number(),
+    missing_standard_minutes: z.number(), gross_kg: num, good_kg: num, pushes: count, weighed_pushes: count, conflicting_pushes: count,
+    availability: num, performance: num, quality: num, oee: num, reasons: z.record(z.number()),
+  })).max(100).optional(),
   pending_loads: z.array(z.object({ id: uuid, dispatch_number: str, dispatch_date: z.string(), order_number: str, vehicle_number: str, transporter_name: str, total_weight_kg: num, overdue: z.boolean() }).strict()).max(100), pending_loads_total: count
 }).strict();
 export type HandoverSummary = z.infer<typeof handoverSummarySchema>;

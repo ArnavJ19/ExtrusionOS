@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { AlertTriangle, Calendar, CircleDot, Clock, DollarSign, Plus, X } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/browser";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { maintenanceBillUploadRules, validateUploadFile } from "@/lib/validations/uploads";
+import { pressReasonLabel } from "@/lib/press/asset-performance";
 
 type Schedule = {
   id: string;
@@ -29,6 +31,7 @@ type SparePart = {
   unit: string;
   current_stock: number;
   reorder_level: number;
+  is_critical: boolean;
   average_rate: number;
   location: string | null;
 };
@@ -47,7 +50,9 @@ type SpareUsage = {
 type Breakdown = {
   id: string;
   machine_id: string;
+  machine_ref_id: string | null;
   machine_type: string;
+  failure_category: string;
   breakdown_date: string;
   start_time: string | null;
   end_time: string | null;
@@ -123,6 +128,8 @@ export function MaintenanceWorkspaceClient() {
   const [fAssignedTo, setFAssignedTo] = useState("");
 
   const [bIssue, setBIssue] = useState("");
+  const [failureCategory, setFailureCategory] = useState("unspecified");
+  const [spareEdit, setSpareEdit] = useState<string | null>(null);
   const [bRootCause, setBRootCause] = useState("");
   const [bActionTaken, setBActionTaken] = useState("");
   const [bCost, setBCost] = useState(0);
@@ -185,8 +192,10 @@ export function MaintenanceWorkspaceClient() {
       ((breakdownsResult.data ?? []) as any[]).map((row) => ({
         id: String(row.id),
         machine_id: String(row.machine_id ?? ""),
+        machine_ref_id: row.machine_ref_id ?? null,
         machine_type: String(row.machine_type ?? "other"),
         breakdown_date: String(row.breakdown_date ?? ""),
+        failure_category: row.failure_category ?? "unspecified",
         start_time: row.start_time ?? null,
         end_time: row.end_time ?? null,
         downtime_minutes: Number(row.downtime_minutes ?? 0),
@@ -216,6 +225,7 @@ export function MaintenanceWorkspaceClient() {
         unit: String(row.unit ?? "pcs"),
         current_stock: Number(row.current_stock ?? 0),
         reorder_level: Number(row.reorder_level ?? 0),
+        is_critical: row.is_critical === true,
         average_rate: Number(row.average_rate ?? 0),
         location: row.location ?? null,
       })),
@@ -334,6 +344,7 @@ export function MaintenanceWorkspaceClient() {
         breakdown_date: getBusinessDateBoundaries().today,
         start_time: new Date().toISOString(),
         issue_description: bIssue.trim(),
+        failure_category: failureCategory,
         root_cause: bRootCause.trim() || null,
         action_taken: bActionTaken.trim() || null,
         spare_parts_used: selectedPart && bSpareQty > 0 ? `${selectedPart.part_name} x ${bSpareQty}` : null,
@@ -506,7 +517,8 @@ export function MaintenanceWorkspaceClient() {
                     <p className="text-xs text-slate-500">INR {row.cost.toLocaleString("en-IN")}</p>
                   </div>
                 </div>
-                <p className="text-xs text-slate-700">{row.issue_description}</p>
+                <p className="text-xs text-slate-700">{pressReasonLabel(`breakdown_${row.failure_category}`)} · {row.issue_description}</p>
+                {row.machine_ref_id ? <Link href={`/machines/${row.machine_ref_id}#asset-performance`} onClick={event => event.stopPropagation()} className="mt-2 inline-block text-sm font-semibold underline">Machine and linked jobs</Link> : null}
                 {row.usage.length ? <p className="mt-1 text-[10px] font-bold text-orange">Spares deducted: {row.usage.map((usage) => `${usage.part_code} x ${usage.quantity_used}`).join(", ")}</p> : null}
               </CardContent>
             </Card>
@@ -536,10 +548,25 @@ export function MaintenanceWorkspaceClient() {
                       <td className="px-5 py-3">
                         <p className="font-black text-slate-900">{part.part_code}</p>
                         <p className="text-xs font-semibold text-slate-500">{part.part_name}</p>
+                        {part.is_critical ? <p className="text-xs font-semibold text-amber-900">Critical spare</p> : null}
                       </td>
                       <td className="px-5 py-3 text-xs text-slate-700">{part.machine_type ? MACHINE_LABELS[part.machine_type] ?? part.machine_type : "-"}</td>
                       <td className="px-5 py-3 text-xs font-black text-slate-900">{part.current_stock} {part.unit}</td>
-                      <td className="px-5 py-3 text-xs text-slate-600">{part.reorder_level} {part.unit}</td>
+                      <td className="px-5 py-3 text-xs text-slate-600">
+                        {part.reorder_level} {part.unit}
+                        <button type="button" className="ml-2 min-h-11 font-semibold underline" onClick={() => setSpareEdit(spareEdit === part.id ? null : part.id)}>Edit minimum</button>
+                        {spareEdit === part.id ? <form className="space-y-2" action={async data => {
+                          const { data: saved, error } = await supabase.from("maintenance_spare_parts").update({
+                            reorder_level: Number(data.get("minimum")), is_critical: data.get("critical") === "on",
+                          }).eq("id", part.id).select("id").maybeSingle();
+                          if (error || !saved) { setErrorMessage(error?.message ?? "This spare could not be updated."); return; }
+                          setSpareEdit(null); await loadData();
+                        }}>
+                          <label className="block font-semibold">Minimum stock<input name="minimum" className="form-input" type="number" min={0} step="any" required defaultValue={part.reorder_level} /></label>
+                          <label className="flex min-h-11 items-center gap-2"><input name="critical" type="checkbox" defaultChecked={part.is_critical} /> Critical spare</label>
+                          <Button>Save minimum</Button>
+                        </form> : null}
+                      </td>
                       <td className="px-5 py-3 text-xs font-semibold">INR {part.average_rate.toLocaleString("en-IN")}</td>
                       <td className="px-5 py-3 text-xs text-slate-600">{part.location || "-"}</td>
                     </tr>
@@ -677,6 +704,11 @@ export function MaintenanceWorkspaceClient() {
                 {formMode === "breakdown" ? (
                   <>
                     <div className="col-span-2">
+                      <label className="mb-1 block text-xs font-bold text-slate-700">Failure category
+                        <select className="form-input" value={failureCategory} onChange={event => setFailureCategory(event.target.value)}>
+                          <option value="unspecified">Unspecified</option><option value="mechanical">Mechanical</option><option value="electrical">Electrical</option><option value="hydraulic">Hydraulic</option>
+                        </select>
+                      </label>
                       <label className="mb-1 block text-xs font-bold text-slate-700">Root Cause</label>
                       <input value={bRootCause} onChange={(event) => setBRootCause(event.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
                     </div>

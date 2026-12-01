@@ -7,6 +7,8 @@ import { can } from "@/lib/auth/permissions";
 import { findFoundryChargeLots } from "@/lib/actions/foundry-workstream";
 import { HEAT_OPERATORS, hasFoundryRole, normalizeFoundryAlloy } from "@/lib/foundry/workstream";
 import { createClient } from "@/lib/supabase/server";
+import { PRESS_ASSET_ROLES } from "@/lib/press/asset-performance";
+import { fmtKg } from "@/lib/press/types";
 
 export default async function FoundryBatchDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,7 +23,7 @@ export default async function FoundryBatchDetailPage({ params }: { params: Promi
   const company = context.companyId;
   const byHeat = (name: string) => supabase.from(name).select("*").eq("company_id", company).eq("heat_id", id);
   const alloy = normalizeFoundryAlloy(String(heat.alloy));
-  const [sheet, result, specification, samples, runs, recipes, machines, treatments, loss, packets, lots] = await Promise.all([
+  const [sheet, result, specification, samples, runs, recipes, machines, treatments, loss, packets, lots, recycled] = await Promise.all([
     byHeat("foundry_charge_sheets").maybeSingle(),
     supabase.from("foundry_cast_results").select("*").eq("company_id", company).eq("foundry_batch_id", id).maybeSingle(),
     supabase.from("alloy_specifications").select("*").eq("company_id", company).eq("alloy", alloy).eq("status", "approved").maybeSingle(),
@@ -34,7 +36,9 @@ export default async function FoundryBatchDetailPage({ params }: { params: Promi
     supabase.from("foundry_instrument_events").select("id,kind,instrument_code,packet_id,readings")
       .eq("company_id", company).eq("subject_kind", "heat").eq("subject_id", id).order("measured_at", { ascending: false }).limit(40),
     heat.charge_basis === "weighed" && heat.status === "planned" && hasFoundryRole(context.role, HEAT_OPERATORS)
-      ? findFoundryChargeLots("") : null
+      ? findFoundryChargeLots("") : null,
+    [...PRESS_ASSET_ROLES, "quality"].some(role => role === context.role) && !context.dealerId
+      ? supabase.rpc("fs_asset_performance", { p_command: "heat", p_payload: { heat_id: id } }) : null,
   ]);
   const ids = (runs.data ?? []).map(run => run.id);
   const observations = ids.length ? await supabase.from("foundry_homogenising_observations").select("*")
@@ -49,6 +53,11 @@ export default async function FoundryBatchDetailPage({ params }: { params: Promi
       <Link href="/foundry/reconciliation">Metal reconciliation</Link>
     </div>
     {heat.notes ? <p className="text-sm text-slate-600">{heat.notes}</p> : null}
+    {recycled?.data ? <section aria-label="Recycled content" className="rounded-2xl border bg-white p-4">
+      <h2 className="font-bold">Recycled content of charged metal</h2>
+      <p className="text-sm text-slate-700"><strong>{recycled.data.recycled_percent}%</strong> · {fmtKg(recycled.data.recycled_kg, 3)} of {fmtKg(recycled.data.charged_kg, 3)} charged</p>
+      <p className="text-xs text-slate-600">Based on recorded scrap and purchased aluminium chips on this heat’s weigh sheet.</p>
+    </section> : null}
     {readFailed ? <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Some heat evidence could not be loaded. Refresh before posting another action.</p> : null}
     <HeatWorkspace heat={heat} actor={context.userId} role={context.role} sheet={sheet.data} result={result.data}
       specification={specification.data} samples={samples.data ?? []} runs={runs.data ?? []}

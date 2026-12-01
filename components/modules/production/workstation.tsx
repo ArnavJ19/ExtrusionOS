@@ -16,6 +16,7 @@ type Queue=Extract<WorkstationResult,{kind:"queue"}>;
 export function Workstation({companyId,userId,operatorName,today,lang="en"}:{companyId:string;userId:string;operatorName:string;today:string;lang?:FloorLanguage}){
   const t=floorText(lang),router=useRouter(),[stations,setStations]=useState<Station[]>([]),[machine,setMachine]=useState("");
   const [session,setSession]=useState<Session|null>(null),[queue,setQueue]=useState<Queue|null>(null),[message,setMessage]=useState("");
+  const [queueVersion,setQueueVersion]=useState(0);
   const [page,setPage]=useState(1),[search,setSearch]=useState(""),[locked,setLocked]=useState(false),[pending,setPending]=useState(false);
   const identity=useRef(crypto.randomUUID()),requesting=useRef(false),currentLease=useRef<string|null>(null);
   useEffect(()=>{try{setMachine(localStorage.getItem(stationPreferenceKey(companyId))??"");}catch{/* Station preference is optional. */}},[companyId]);
@@ -29,7 +30,7 @@ export function Workstation({companyId,userId,operatorName,today,lang="en"}:{com
     void load().catch(()=>{if(current){setQueue(null);setLocked(true);setMessage(t("ws.connectionLost"));}});
     const polling=setInterval(()=>{void load().catch(()=>{if(current){setQueue(null);setLocked(true);}});},30000);
     const expiry=setInterval(()=>{if(workstationExpired(session.expires_at)){setQueue(null);setLocked(true);setMessage(t("ws.expired"));}},1000);
-    return()=>{current=false;clearInterval(polling);clearInterval(expiry);};},[session,locked]);
+    return()=>{current=false;clearInterval(polling);clearInterval(expiry);};},[session,locked,queueVersion]);
   async function open(){if(requesting.current||locked)return;requesting.current=true;setPending(true);setQueue(null);setMessage("");
     try{const result=await workstationAction({command:"station.open",id:identity.current,machine_id:machine});
       if(result.success&&result.data.kind==="session"&&result.data.operator_id===userId){currentLease.current=result.data.id;setSession(result.data);try{localStorage.setItem(stationPreferenceKey(companyId),machine);}catch{/* Optional preference. */}}
@@ -47,6 +48,7 @@ export function Workstation({companyId,userId,operatorName,today,lang="en"}:{com
       <div className="flex flex-wrap gap-3"><Button type="button" variant="ghost" disabled={page===1} onClick={()=>setPage(p=>p-1)}>{t("ws.prev")}</Button><span>{t("common.page",{n:page})}</span><Button type="button" variant="ghost" disabled={stations.length<10} onClick={()=>setPage(p=>p+1)}>{t("ws.next")}</Button></div>
       <Button type="button" disabled={pending||!stations.some(s=>s.id===machine)} onClick={open}>{t("ws.open")}</Button></section>:<section aria-label="Station work queue" className="space-y-3"><h2 className="text-xl font-bold">{session.name}</h2>
       <PressStation key={session.id} lang={lang} companyId={companyId} userId={userId} sessionId={session.id} today={today}
+        onQueueChanged={()=>setQueueVersion(version=>version+1)}
         onExpired={(text)=>{setQueue(null);setLocked(true);setMessage(text);}} onRenewed={(expiresAt)=>setSession(current=>current&&current.id===session.id&&current.expires_at!==expiresAt?{...current,expires_at:expiresAt}:current)}/>
       <StationCrew machineId={session.machine_id} machineName={session.name}/>
       <h3 className="pt-2 text-lg font-bold">{t("ws.queue")}</h3>

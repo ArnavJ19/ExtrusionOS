@@ -21,6 +21,8 @@ import { CopySummaryButton } from "@/components/modules/dispatch-autopilot/share
 import { canInternalSummary, canSummarise } from "@/lib/dispatch-autopilot/commands";
 import { PressJobPanel } from "@/components/modules/press/press-job-panel";
 import { JobRecipePanel } from "@/components/modules/intelligence/press-recipes";
+import { PostPressStages } from "@/components/modules/press/post-press-stages";
+import { PRESS_ASSET_ROLES } from "@/lib/press/asset-performance";
 import { OVEN_OPERATORS, PRESS_PLANNING_ROLES } from "@/lib/intelligence/press-planning";
 import { BilletLengthPanel } from "@/components/modules/autopilot-batch6/billet-length";
 import { JobDieWarnings } from "@/components/modules/autopilot-batch8/die-availability";
@@ -128,6 +130,7 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
       {!context.dealerId && (CREW_ROLES as readonly string[]).includes(context.role) ? <JobCrewPanel jobId={id} /> : null}
       {!context.dealerId && (ENERGY_ROLES as readonly string[]).includes(context.role) ? <JobEnergyPanel jobId={id} /> : null}
       <ProductionOutputWorkflow job={floorJob} canUpdate={canUpdate} canCorrect={canCorrect} />
+      {!context.dealerId && [...PRESS_ASSET_ROLES, "quality"].some(role => role === context.role) ? <PostPressStages jobId={id} role={context.role} /> : null}
       {!context.dealerId ? <WorkRequirementsPanel companyId={context.companyId} role={context.role} stage="production" orderId={job.order_id} /> : null}
       {!context.dealerId && canFollow(context.role, "production_job") ? <RecordFollow entityType="production_job" entityId={id} /> : null}
       <ProductionPerformancePanel evidence={evidence} />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionContext } from "@/lib/auth";
 import { FloorClient } from "@/components/modules/press/floor-client";
+import { ShiftPerformance } from "@/components/modules/press/shift-performance";
 
 // Autopilot batch 2: the supervisor's press floor (plan vs actual, downtime, die changes, PM proposals). Data comes from
 // the push events recorded at the workstation; nothing here is typed in again.
@@ -23,6 +24,7 @@ export default async function PressFloorPage() {
         <Link className="rounded-xl border bg-white px-3 py-2" href="/production/promise">Promise dates</Link>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- A document navigation loads the camera permission header. */}
         <a className="rounded-xl border bg-white px-3 py-2" href="/production/press-planning?tab=oven">Die oven</a></div></div>
+    <ShiftPerformance role={context.role} today={getBusinessDateBoundaries().today} />
     <FloorClient role={context.role} today={getBusinessDateBoundaries().today} />
   </div>;
 }

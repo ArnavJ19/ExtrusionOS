@@ -85,6 +85,7 @@ export default async function ProductionPage() {
       <OperationalWorkLinks area="production" role={context.role} dealer={!!context.dealerId}/>
       {!context.dealerId ? <Link href="/production/usage" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Record machine time and energy</Link> : null}
       {!context.dealerId && ["owner","admin","production_manager","production","factory_manager"].includes(context.role) ? <Link href="/production/workstation" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Open press workstation</Link> : null}
+      {!context.dealerId && ["owner","admin","production_manager","production","factory_manager"].includes(context.role) ? <Link href="/production/floor#shift-oee" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Shift OEE</Link> : null}
       <ModuleOverviewClient moduleKey="production" context={context} canCreate={can(context.role, "create", "production")} canUpdate={can(context.role, "update", "production")} hideMetricsAndCharts={true}>
         <ProductionDashboard
           totalJobs={rows.length}

@@ -16,8 +16,13 @@ import { fmtClock, fmtKg, fmtNum, type PushResult, type StationView } from "@/li
 import { ProposalCards } from "@/components/modules/autopilot/proposal-cards";
 import { WorkstationMode } from "@/components/ui/numeric-field";
 import { floorText, type FloorKey, type FloorLanguage, type FloorText } from "@/lib/i18n/floor";
+import type { StationEvidence } from "@/lib/press/asset-performance";
+import { PushEvidenceLog, StationControls } from "@/components/modules/press/station-controls";
 
-type Props = { companyId: string; userId: string; sessionId: string; today: string; onExpired: (message: string) => void; onRenewed: (expiresAt: string) => void; lang?: FloorLanguage };
+type Props = {
+  companyId: string; userId: string; sessionId: string; today: string;
+  onExpired: (message: string) => void; onRenewed: (expiresAt: string) => void; onQueueChanged?: () => void; lang?: FloorLanguage;
+};
 
 function Bar({ label, actual, target, unit, t }: { label: string; actual: number; target: number | null; unit: string; t: FloorText }) {
   const share = target && target > 0 ? Math.min(100, Math.round(actual * 100 / target)) : null;
@@ -29,9 +34,10 @@ function Bar({ label, actual, target, unit, t }: { label: string; actual: number
   </div>;
 }
 
-export function PressStation({ companyId, userId, sessionId, today, onExpired, onRenewed, lang = "en" }: Props) {
+export function PressStation({ companyId, userId, sessionId, today, onExpired, onRenewed, onQueueChanged, lang = "en" }: Props) {
   const t = floorText(lang);
   const [view, setView] = useState<StationView | null>(null);
+  const [evidence, setEvidence] = useState<StationEvidence | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -52,7 +58,14 @@ export function PressStation({ companyId, userId, sessionId, today, onExpired, o
     }
     const data = result.data as StationView;
     setView(data); callbacks.current.onRenewed(data.expires_at);
+    const observations = await autopilotAction("fs_press_execution", "station", { session_id: sessionId, ...(data.job ? { job_id: data.job.id } : {}) });
+    if (observations.success && Array.isArray((observations.data as StationEvidence)?.recent)) setEvidence(observations.data as StationEvidence);
   }, [jobId, sessionId]);
+
+  async function refreshAfterJobChange() {
+    onQueueChanged?.();
+    await load();
+  }
 
   const queue = useOfflineQueue(companyId, userId, () => { void load(); });
   const adopt = queue.adopt;
@@ -119,7 +132,7 @@ export function PressStation({ companyId, userId, sessionId, today, onExpired, o
   const undoLeft = job?.undo ? Math.min(30, Math.max(0, Math.ceil((Date.parse(job.undo.until) - now) / 1000))) : 0;
   const lastAt = view.last_push ? Date.parse(view.last_push.at) : null;
   const idleMinutes = lastAt && job ? Math.floor((now - lastAt) / 60000) : 0;
-  const idle = Boolean(job && lastAt && idleMinutes >= view.idle_gap_minutes);
+  const idle = Boolean(job && lastAt && idleMinutes >= view.idle_gap_minutes && !evidence?.stop && !evidence?.service_lock);
   const answered = view.idle?.reason ?? null;
   const target = view.shift?.target;
 
@@ -130,18 +143,22 @@ export function PressStation({ companyId, userId, sessionId, today, onExpired, o
         className={`min-h-12 rounded-xl border px-4 font-bold ${job?.id === item.id ? "border-neutral-950 bg-neutral-950 text-white" : "border-neutral-300 bg-white"}`}>{item.job_number ?? "Job"}</button>)}
     </div> : null}
     {!job ? <section className="rounded-2xl border bg-white p-5"><p className="font-bold">{t("ps.noJob", { press: view.machine_name })}</p>
-      <p className="mt-1 text-sm text-neutral-600">{t("ps.noJobHelp")}</p></section>
+      {evidence?.service_lock ? null : <p className="mt-1 text-sm text-neutral-600">{t("ps.noJobHelp")}</p>}
+      {evidence ? <div className="mt-3"><StationControls sessionId={sessionId} evidence={evidence} onSaved={refreshAfterJobChange} onFinish={prepareClose} closeLabel="Finish job" /></div> : null}</section>
       : <section aria-label="Running job" className="space-y-4 rounded-3xl border bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0"><p className="text-xs font-black uppercase tracking-[0.14em] text-neutral-500">{t("ps.running")}</p>
             <h2 className="text-2xl font-black [overflow-wrap:anywhere]">{job.job_number}</h2>
             <p className="text-sm text-neutral-600">{job.profile_code ?? t("ps.profile")} · {t("ps.die")} {job.die_number ?? "—"} · {t("ps.plan")} {fmtKg(job.planned_quantity_kg, 0)}</p>
+            {evidence ? <p className="text-sm text-neutral-600">Billet length {evidence.billet_length_mm === null ? "pending" : `${fmtNum(evidence.billet_length_mm, 1)} mm`} · Weighed good {fmtKg(evidence.measured_good_kg, 3)}</p> : null}
             <a className="mt-1 inline-block text-sm font-bold underline" href={`/production/${job.id}#process-recipe`}>{lang === "hi" ? "प्रेस रेसिपी" : "Process recipe"}</a></div>
           <div className="text-right"><p className="text-4xl font-black tabular-nums">{job.pushes}</p><p className="text-sm text-neutral-600">{t("ps.pushes")} · {fmtKg(job.billet_kg)} {t("ps.billet")}</p>
             {job.linked_billets ? <p className="text-xs text-neutral-600">{t("ps.linkedLeft", { left: job.linked_remaining, total: job.linked_billets })}</p> : <p className="text-xs text-amber-800">{t("ps.noLinked")}</p>}</div>
         </div>
-        <button type="button" onClick={tap} disabled={busy} className="flex min-h-40 w-full flex-col items-center justify-center rounded-3xl bg-emerald-600 text-white shadow-lg active:bg-emerald-700 disabled:opacity-60">
+        <button type="button" onClick={tap} disabled={busy || Boolean(evidence?.stop) || evidence?.service_lock} className="flex min-h-40 w-full flex-col items-center justify-center rounded-3xl bg-emerald-600 text-white shadow-lg active:bg-emerald-700 disabled:opacity-60">
           <span className="text-4xl font-black">{t("ps.tap")}</span><span className="mt-1 text-base font-semibold">{t("ps.tapHelp")}</span></button>
+        {evidence ? <StationControls sessionId={sessionId} jobId={job.id} evidence={evidence} onSaved={refreshAfterJobChange} onFinish={prepareClose}
+          closeLabel={lang === "hi" ? "जॉब पूरा करें" : "Finish job"} closeMethod={t("ps.closeFromPushes")} /> : null}
         {job.undo && undoLeft > 0 ? <button type="button" onClick={undo} disabled={busy} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-neutral-950 bg-white text-lg font-black">
           <Undo2 className="h-5 w-5" aria-hidden="true" />{t("ps.undo", { seq: job.undo.seq, s: undoLeft })}</button> : null}
         {idle && !answered ? <div role="alert" className="space-y-3 rounded-2xl border-2 border-amber-500 bg-amber-50 p-4">
@@ -152,15 +169,16 @@ export function PressStation({ companyId, userId, sessionId, today, onExpired, o
           <p className="text-xs text-amber-900">{t("ps.idleNever")}</p>
         </div> : idle && answered ? <p className="rounded-2xl bg-neutral-100 p-3 text-sm font-semibold">{t("ps.idleAnswered", { m: idleMinutes, reason: IDLE_REASONS.some(r => r.value === answered) ? t(`idle.${answered}` as FloorKey) : answered })}</p> : null}
         {job.samples_open ? <p className="rounded-xl bg-sky-50 p-3 text-sm font-semibold text-sky-900">{t("ps.samples", { n: job.samples_open })}</p> : null}
-        <div className="rounded-2xl border border-neutral-200 p-3">
+        {closing || !evidence ? <div className="rounded-2xl border border-neutral-200 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-bold">{t("ps.close")}</p>
             <button type="button" onClick={prepareClose} className="min-h-12 rounded-xl border border-neutral-950 px-4 font-bold">{closing ? t("ps.refreshExpected") : t("ps.closeFromPushes")}</button></div>
           {closing ? <div className="mt-3 space-y-3">
             {closeState.messages.length ? <ul className="list-disc space-y-1 rounded-xl bg-amber-50 p-3 pl-6 text-sm text-amber-900">{closeState.messages.map(item => <li key={item}>{item}</li>)}</ul> : null}
-            {closeState.ready ? <ProposalCards type="production.expected_output" target={job.id} initial={null} today={today} reloadKey={closeState.key} onDecided={() => { void load(); }}
+            {closeState.ready ? <ProposalCards type="production.expected_output" target={job.id} initial={null} today={today} reloadKey={closeState.key} onDecided={() => { void refreshAfterJobChange(); }}
               title={t("ps.expectedTitle")} description={t("ps.expectedHelp")} emptyText={t("ps.expectedEmpty")} /> : null}
           </div> : null}
-        </div>
+        </div> : null}
+        {evidence ? <PushEvidenceLog recent={evidence.recent} sessionId={sessionId} onSaved={load} /> : null}
       </section>}
     {view.shift ? <section aria-label="Shift target" className="space-y-3 rounded-2xl border bg-white p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2"><p className="font-bold">{t("ps.shiftTarget", { code: view.shift.code })}</p>
@@ -173,5 +191,6 @@ export function PressStation({ companyId, userId, sessionId, today, onExpired, o
     </section> : null}
     {message ? <p role="status" className="rounded-xl bg-neutral-100 p-3 text-sm font-semibold [overflow-wrap:anywhere]">{message}</p> : null}
     {job ? <Link href={`/production/${job.id}`} className="block text-sm font-semibold underline">{t("ps.openRecord")}</Link> : null}
+    <Link href="/production/maintenance" className="block text-sm font-semibold underline">Press maintenance checklists</Link>
   </div></WorkstationMode>;
 }

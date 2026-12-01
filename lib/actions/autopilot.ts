@@ -16,6 +16,7 @@ import { seriesConfirmSchema } from "@/lib/numbering/financial-year";
 import { periodCommandSchemas } from "@/lib/periods/periods";
 import { PROPOSAL_TYPE_KEYS, decideBatchInputSchema, decideInputSchema } from "@/lib/proposals/proposals";
 import { dieCommands, pmCommands, pressCommands, samplingCommands, scrapCommands } from "@/lib/press/press-floor";
+import { assetPerformanceCommands, pressExecutionCommands } from "@/lib/press/asset-performance";
 import { CASH_READS, billingCommands, cashCommands, creditCommands, dupeCommands, jobDraftCommands, quoteCommands } from "@/lib/order-to-cash/commands";
 import { DISPATCH_READS, dispatchCommands, ewayCommands, freightCommands, shareCommands, tallyCommands } from "@/lib/dispatch-autopilot/commands";
 import { BATCH5_READS, finishingCommands, quoteSalesCommands, usualCommands } from "@/lib/autopilot-batch5/commands";
@@ -37,6 +38,7 @@ const id = z.object({ id: z.string().uuid() }).strict();
 const batch = z.object({ batch_id: z.string().uuid() }).strict();
 
 const COMMANDS: Record<string, Record<string, z.ZodTypeAny>> = {
+  fs_press_execution: pressExecutionCommands, fs_asset_performance: assetPerformanceCommands,
   fs_finance_bank: financeBankCommands,
   fs_finance_collections: financeCollectionCommands,
   fs_finance_purchasing: financePurchaseCommands,
@@ -104,8 +106,10 @@ const COMMANDS: Record<string, Record<string, z.ZodTypeAny>> = {
 };
 const READS = new Set(["read", "add_working_days", "list", "get", "overview", "runs", "layout", "usage", "pending_count", "flags", "record", "attention", "visit",
   "station", "push", "undo", "job", "expected", "cycle_times", "floor", "downtime", "die_changes", "settings", "reconcile", "service", "options", "plans", "compliance",
-  "triggers", "samples", "sample", "queue", ...CASH_READS, ...DISPATCH_READS, ...BATCH5_READS, ...OPERATIONS_READS, ...BATCH6_READS, ...BATCH7_READS, ...BATCH8_READS, ...BATCH9_READS, ...BATCH10_READS, ...SCRAP_RECEIPT_READS, ...FINANCE_READS]);
+  "triggers", "samples", "sample", "queue", "evidence", "machine", "heat", "stages", "energy", ...CASH_READS, ...DISPATCH_READS, ...BATCH5_READS, ...OPERATIONS_READS, ...BATCH6_READS, ...BATCH7_READS, ...BATCH8_READS, ...BATCH9_READS, ...BATCH10_READS, ...SCRAP_RECEIPT_READS, ...FINANCE_READS]);
 const REVALIDATE: Record<string, string[]> = {
+  fs_press_execution: ["/production/floor", "/production/schedule", "/maintenance", "/dies"],
+  fs_asset_performance: ["/maintenance", "/energy/press-meters"],
   fs_finance_bank: ["/payments/bank", "/payments/cash-forecast", "/invoices/periods"],
   fs_finance_collections: ["/payments/collections", "/payments/cash-forecast"],
   fs_finance_purchasing: ["/vendors/purchasing", "/payments/cash-forecast", "/invoices/periods"],
@@ -139,6 +143,7 @@ function friendly(error: { code?: string; message?: string } | null | undefined)
   if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This needs the Autopilot database upgrade. Existing workflows remain available." };
   if (code === "42501") return { success: false, error: "This record or action is not available to your current session." };
   if (code === "P0001" && message.startsWith("AP: ")) return { success: false, error: message.slice(4) };
+  if (code === "55P03" && message.startsWith("AP: ")) return { success: false, error: message.slice(4) };
   if (code === "23514" && /^(Books are closed|GSTIN|Enter the GSTIN|A party marked|AP: |Billet mass balance)/.test(message)) return { success: false, error: message.replace(/^AP: /, "") };
   if (["23505", "23514", "23503", "22P02", "22007", "22008", "22003"].includes(code)) return { success: false, error: "The details conflict with current records. Reload and review again." };
   return { success: false, error: "The request could not be completed. Check your connection and retry." };

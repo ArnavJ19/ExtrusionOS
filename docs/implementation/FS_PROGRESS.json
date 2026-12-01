@@ -763,17 +763,17 @@
    "id": "FS-15",
    "title": "Production: press-side terminal and true OEE",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-53"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Measured billet output, observed shift time, stoppage controls, signed handover and post-press stages. See docs/implementation/FS_PRESS_ASSETS_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261201220000_fs_press_execution.sql", "supabase/migrations/20261201220100_fs_asset_performance.sql", "components/modules/press/press-station.tsx"],
+   "tests": ["scripts/verify-fs-press-assets.mjs", "scripts/capture-fs-press-assets.mjs", "tests/autopilot-batch2-browser.test.mjs"],
    "commit_reference": null,
    "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-16",
@@ -790,7 +790,8 @@
     "Die makers ranked by kg per ₹1,000 of recorded die cost; amortisation recovered on invoices for customer-owned/shared dies; open correction loops with age.",
     "Correction loop: defect report with photo (documents bucket, company/die-scoped path) -> corrector's action with cost -> linked die trial result -> approve or send back; out-of-order steps refused; append-only steps; defect alert closes on approval.",
     "Per-die history: last 10 runs with recovery and kg/h from recorded pushes, average recovery, corrections with their loop, nitriding and trials.",
-    "Die-rack QR labels (EO2 die payload resolved by the existing scanner) with rack and bin, printable."
+    "Die-rack QR labels (EO2 die payload resolved by the existing scanner) with rack and bin, printable.",
+    "Existing life prediction, correction loop and QR reverified with live press events and the connected die record. See docs/implementation/FS_PRESS_ASSETS_REPORT.md."
    ],
    "modified_files": [
     "supabase/migrations/20261118120000_fs_phase4_planning_cockpit.sql",
@@ -1104,29 +1105,29 @@
    "id": "FS-30",
    "title": "Preventive maintenance and spares",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Calendar, observed running hours and push plans, signed tablet checklists, critical minimums and machine reliability metrics. See docs/implementation/FS_PRESS_ASSETS_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261201220100_fs_asset_performance.sql", "components/modules/press/pm-panel.tsx", "components/modules/maintenance/maintenance-workspace-client.tsx"],
+   "tests": ["scripts/verify-fs-press-assets.mjs", "scripts/capture-fs-press-assets.mjs"],
    "commit_reference": null,
    "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-31",
    "title": "Energy and gas per tonne",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Asset and shift electricity/gas, measured throughput, heat charge recycled share and source-labelled CO2 estimates. See docs/implementation/FS_PRESS_ASSETS_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261201220100_fs_asset_performance.sql", "app/(dashboard)/energy/press-meters/page.tsx", "app/(dashboard)/foundry/[id]/page.tsx"],
+   "tests": ["scripts/verify-fs-press-assets.mjs", "scripts/capture-fs-press-assets.mjs"],
    "commit_reference": null,
    "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-32",
@@ -3290,17 +3291,17 @@
    "id": "FS-124",
    "title": "Connect breakdowns to the running job and downtime",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-15"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Atomic job holds and breakdown linkage, shared downtime evidence, maintenance return to service and machine job history. See docs/implementation/FS_PRESS_ASSETS_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261201220000_fs_press_execution.sql", "app/(dashboard)/machines/[id]/page.tsx"],
+   "tests": ["scripts/verify-fs-press-assets.mjs", "scripts/capture-fs-press-assets.mjs"],
    "commit_reference": null,
    "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-125",
@@ -3313,22 +3314,25 @@
     "die_health_metrics now has a cascading foreign key to dies (orphan rows copied to die_health_metrics_orphans before keying) and is written only by private.fs_refresh_die_health; direct writes revoked from signed-in roles.",
     "Refreshed by triggers on dies (fires when refresh_die_usage updates total_production_kg/runs/recovery), production job completion, QC inspections, trials, corrections and nitriding; backfilled for every die.",
     "Adds open corrections, kg / runs / issued billets since the last nitriding, next nitriding due, rated life used % (from the die's own rated life), and a recovery trend (last 5 jobs with billet input against the 5 before). Health score keeps the published status rule; recommendation uses recorded facts only.",
-    "Die detail page shows the new facts."
+    "Die detail includes non-void push counts since new and nitriding, and weighed press output. See docs/implementation/FS_PRESS_ASSETS_REPORT.md."
    ],
    "modified_files": [
     "supabase/migrations/20261119120000_fs_batch4_die_health.sql",
+    "supabase/migrations/20261201220100_fs_asset_performance.sql",
     "components/modules/autopilot-batch8/die-attention.tsx",
     "app/(dashboard)/dies/[id]/page.tsx"
    ],
    "tests": [
     "tests/fs-batch4-sql.test.mjs",
-    "tests/fs-batch4.test.mjs"
+    "tests/fs-batch4.test.mjs",
+    "scripts/verify-fs-press-assets.mjs",
+    "scripts/capture-fs-press-assets.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Recovery trend reads foundry_billets (the model production uses) until FS-109 reconciles the billet models."
+    "Historical jobs with missing billet evidence still require reconciliation before they can contribute to a measured recovery trend."
    ],
-   "acceptance_status": "LOCAL_PGLITE_VERIFIED_HOSTED_SCHEMA_APPLIED",
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING",
    "last_batch": "root-4",
    "hosted_schema_verification": {
     "date": "2026-11-18",
@@ -3776,8 +3780,8 @@
  "status_counts": {
   "PARTIAL": 26,
   "BLOCKED": 3,
-  "IMPLEMENTED": 32,
-  "NOT_STARTED": 77,
+  "IMPLEMENTED": 36,
+  "NOT_STARTED": 73,
   "SUPERSEDED": 1,
   "VERIFIED_EXISTING": 0,
   "IN_PROGRESS": 0
@@ -3955,6 +3959,7 @@
  ],
  "latest_hosted_migration_receipt": "docs/evidence/SUPABASE_BATCH9_FS_APPLY/hosted-apply-receipt.json",
  "parallel_workstreams": {
+  "press_asset_performance_report": "docs/implementation/FS_PRESS_ASSETS_REPORT.md",
   "stock_ownership_report": "docs/implementation/FS_STOCK_OWNERSHIP_REPORT.md",
   "note": "This root tracker was seeded from the codex/v1 tracker at its batch-2 close-out. Codex is running FS batch 3 in .worktrees/codex-v1 concurrently on FS-06, 08, 43, 89, 109, 113, 115, 116, 117 and 133; that worktree's FS_PROGRESS.json is authoritative for those IDs. Reconcile both trackers when the branches are merged.",
   "codex_batch3_ids": [

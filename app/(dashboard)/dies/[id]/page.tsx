@@ -67,7 +67,7 @@ export default async function DieDetailPage({ params }: { params: Promise<{ id: 
     supabase.from("production_jobs").select("id", { count: "exact", head: true }).eq("company_id", context.companyId).eq("die_id", id),
   ]);
   // AP-043: die health from the former Die Intelligence page.
-  const metricResult = await supabase.from("die_health_metrics").select("health_score, recommendation, rejection_rate, total_rejection_kg, correction_count, trial_count, cost_per_kg, last_correction_date, last_trial_date, updated_at, open_correction_count, kg_since_nitriding, runs_since_nitriding, billets_since_nitriding, last_nitriding_date, next_nitriding_due_date, life_used_percent, rated_life_kg, recent_recovery_percent, previous_recovery_percent, recovery_trend").eq("company_id", context.companyId).eq("die_id", id).maybeSingle();
+  const metricResult = await supabase.from("die_health_metrics").select("health_score, recommendation, rejection_rate, total_rejection_kg, correction_count, trial_count, cost_per_kg, last_correction_date, last_trial_date, updated_at, open_correction_count, kg_since_nitriding, runs_since_nitriding, billets_since_nitriding, last_nitriding_date, next_nitriding_due_date, life_used_percent, rated_life_kg, recent_recovery_percent, previous_recovery_percent, recovery_trend, billets_since_new, measured_press_output_kg").eq("company_id", context.companyId).eq("die_id", id).maybeSingle();
   const showHealthCost = !context.dealerId && (DIE_HEALTH_ROLES as readonly string[]).includes(context.role);
 
   const customer = die.customers?.company_name || die.customers?.customer_name || "-";

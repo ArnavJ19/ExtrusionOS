@@ -6,7 +6,7 @@ Generated from the ordered PostgreSQL migration replay by `scripts/generate-db-c
 | --- | --- | ---: | ---: |
 | private | Table | 27 | 9 |
 | private | View | 7 | 0 |
-| public | Table | 714 | 714 |
+| public | Table | 721 | 721 |
 | public | View | 25 | 0 |
 
 PostgreSQL runs triggers for the same event and timing in name order. The catalog includes the event, timing, columns, conditions, and function arguments from PostgreSQL.
@@ -101,7 +101,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 
 ## production_jobs
 
-35 triggers.
+36 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -114,6 +114,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `enforce_production_completion_integrity` | BEFORE INSERT OR DELETE OR UPDATE FOR EACH ROW | `public.enforce_production_completion_integrity()` | enforce production completion integrity |
 | `fs_die_health_jobs` | AFTER UPDATE OF status, actual_quantity_kg, die_id FOR EACH ROW WHEN (new.die_id IS NOT NULL AND (new.status = 'completed'::text OR old.status = 'completed'::text)) | `private.fs_die_health_from_child()` | fs die health jobs |
 | `fs_press_capture_recipe_start` | AFTER INSERT OR UPDATE OF status FOR EACH ROW | `private.fs_press_capture_recipe()` | fs press capture recipe start |
+| `fs_press_track_job` | AFTER UPDATE OF status FOR EACH ROW WHEN (old.status IS DISTINCT FROM new.status) | `private.fs_press_track_job()` | Record observed run intervals with the profile and press recipe rate captured at start. |
 | `guard_pending_factory_load` | BEFORE INSERT OR UPDATE OF order_id, status FOR EACH ROW | `public.guard_pending_factory_load()` | guard pending factory load |
 | `guard_production_job_status` | BEFORE INSERT OR UPDATE OF status, machine_id, company_id FOR EACH ROW | `public.guard_production_job_status()` | guard production job status |
 | `guard_production_order_balance` | BEFORE INSERT OR UPDATE OF company_id, order_id, source_line_id, planned_quantity_kg, actual_quantity_kg, status FOR EACH ROW | `private.guard_production_order_balance()` | guard production order balance |

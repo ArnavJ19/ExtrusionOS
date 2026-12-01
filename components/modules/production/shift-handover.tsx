@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { PressPeriodMeasures } from "@/components/modules/press/shift-performance";
 import { shiftHandoverAction } from "@/lib/actions/shift-handover";
 import { formatWeight } from "@/lib/utils/format";
 import {
@@ -44,6 +45,11 @@ export function HandoverSummaryView({ summary }: { summary: HandoverSummary }) {
         ))}
       </div>
 
+      {summary.press?.length ? <Section title="Press shift evidence" total={summary.press.length} shown={summary.press.length}>
+        <ul className="space-y-3">{summary.press.map(row => <li key={row.id} className="space-y-2 rounded-xl border p-3">
+          <h3 className="font-bold">{row.machine}</h3><PressPeriodMeasures period={row} />
+        </li>)}</ul>
+      </Section> : null}
       <Section title="Production jobs" total={summary.jobs_total} shown={summary.jobs.length}>
         <ul className="divide-y divide-slate-100">
           {summary.jobs.map((job) => (
