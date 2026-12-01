@@ -12,6 +12,7 @@ import { buildQrPayloadV2 } from "@/lib/qr/payload";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { invoicePaymentLink } from "@/lib/financials/payment-link";
 import { invoiceUpiUri, type InvoicePayee } from "@/lib/financials/upi";
+import { documentVerificationLink } from "@/lib/pdf/verification";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 export type PdfContext = { companyId: string; userId: string; role: string };
@@ -25,7 +26,7 @@ const one = <T,>(value: T | T[] | null | undefined): T | null => Array.isArray(v
 
 export async function loadInvoicePdf(supabase: Client, ctx: PdfContext, id: string): Promise<PdfLoad> {
   const [invoice, items] = await Promise.all([
-    supabase.from("invoices").select("invoice_number,invoice_date,due_date,amount_paid,credited_amount,balance_due,status,subtotal,tax_total,grand_total,supplier_state_code,place_of_supply_state_code,cgst_amount,sgst_amount,utgst_amount,igst_amount,supplier_snapshot,customer_snapshot").eq("company_id", ctx.companyId).eq("id", id).maybeSingle(),
+    supabase.from("invoices").select("invoice_number,invoice_date,due_date,amount_paid,credited_amount,balance_due,status,issued_at,subtotal,tax_total,grand_total,supplier_state_code,place_of_supply_state_code,cgst_amount,sgst_amount,utgst_amount,igst_amount,supplier_snapshot,customer_snapshot,order_id,dispatch_id").eq("company_id", ctx.companyId).eq("id", id).is("deleted_at", null).maybeSingle(),
     supabase.from("invoice_items_authorized").select("item_description,hsn_code,quantity,unit_rate,line_total,gst_percent").eq("company_id", ctx.companyId).eq("invoice_id", id).order("created_at"),
   ]);
   if (invoice.error || items.error) return fail(503, "Invoice data is unavailable. Please try again or contact your administrator to check the database deployment.");
@@ -33,17 +34,27 @@ export async function loadInvoicePdf(supabase: Client, ctx: PdfContext, id: stri
   const label = String(invoice.data.invoice_number ?? "Invoice");
   if (!invoice.data.supplier_snapshot || !invoice.data.customer_snapshot) return fail(409, "This legacy invoice predates party snapshots. Use its original issued document; current master details cannot verify the historical invoice.", label);
   // AP-082: an IRN recorded from the IRP prints with its signed QR. Readable only to finance roles; others get the invoice without it.
-  const [irnRead, paymentRead, logo] = await Promise.all([
+  const [irnRead, paymentRead, logo, order, dispatch] = await Promise.all([
     supabase.from("invoice_irns").select("irn,ack_no,ack_date,signed_qr").eq("company_id", ctx.companyId).eq("invoice_id", id).maybeSingle(),
     supabase.rpc("fs_invoice_payment_details", { p_invoice: id }),
     companyLogo(supabase, ctx.companyId),
+    invoice.data.order_id ? supabase.from("orders").select("order_number,quote_id").eq("company_id", ctx.companyId)
+      .eq("id", invoice.data.order_id).maybeSingle() : null,
+    invoice.data.dispatch_id ? supabase.from("dispatches").select("dispatch_number").eq("company_id", ctx.companyId)
+      .eq("id", invoice.data.dispatch_id).maybeSingle() : null,
   ]);
   const irn = irnRead.data ? { irn: irnRead.data.irn as string, ack_no: irnRead.data.ack_no as string, ack_date: irnRead.data.ack_date as string, qr: qrRuns(irnRead.data.signed_qr as string, "L") } : null;
   try {
     const payee = paymentRead.error ? null : (paymentRead.data as InvoicePayee[] | null)?.[0];
     const uri = payee ? invoiceUpiUri(payee) : null;
     const payment = payee && uri ? { uri: invoicePaymentLink(id) ?? uri, upiId: payee.upi_id, qr: qrRuns(uri, "M") } : null;
-    const bytes = await buildInvoicePdf({ company: invoice.data.supplier_snapshot, customer: invoice.data.customer_snapshot, invoice: invoice.data, items: items.data ?? [], logo, irn, payment });
+    const quote = order?.data?.quote_id ? await supabase.from("quotes_authorized").select("quote_number").eq("company_id", ctx.companyId)
+      .eq("id", order.data.quote_id).maybeSingle() : null;
+    const verificationHref = invoice.data.issued_at && ["generated", "sent", "partially_paid", "paid", "overdue"].includes(invoice.data.status)
+      ? documentVerificationLink(["invoice", ctx.companyId, id, 1]) : null;
+    const bytes = await buildInvoicePdf({ company: invoice.data.supplier_snapshot, customer: invoice.data.customer_snapshot, invoice: invoice.data,
+      items: items.data ?? [], logo, irn, payment, verificationHref,
+      references: { order: order?.data?.order_number ?? null, quote: quote?.data?.quote_number ?? null, dispatch: dispatch?.data?.dispatch_number ?? null } });
     return { ok: true, bytes, filename: `invoice-${id}.pdf`, label };
   } catch {
     return fail(409, "Complete invoice supply states and line HSN codes before generating the PDF.", label);
@@ -77,23 +88,28 @@ export async function loadQuotePdf(supabase: Client, ctx: PdfContext, id: string
   if (metalTerms.error && !["PGRST205", "42P01"].includes(metalTerms.error.code ?? "")) return fail(503, "Quotation metal terms are unavailable. Please try again.", label);
   const quote = { ...quoteResult.data, customers: customerResult.data, metal_terms: metalTerms.data };
   const items = (itemsResult.data ?? []).map((item: any) => ({ ...item, aluminium_profiles: profileById.get(item.profile_id) ?? null }));
-  const bytes = await buildQuotePdf({ company: companyResult.data, settings: settingsResult.data, quote, items, logo: await loadCompanyLogo(companyResult.data.logo_url) });
+  const verificationHref = ["sent", "customer_approved", "converted_to_order"].includes(quoteResult.data.status)
+    ? documentVerificationLink(["quote", ctx.companyId, id, Number(quoteResult.data.revision_number ?? 1)]) : null;
+  const bytes = await buildQuotePdf({ company: companyResult.data, settings: settingsResult.data, quote, items,
+    logo: await loadCompanyLogo(companyResult.data.logo_url), verificationHref });
   return { ok: true, bytes, filename: `${quoteResult.data.quote_number}.pdf`, label };
 }
 
 /** AP-091: delivery challan of one dispatch (no prices). */
-export async function loadChallanPdf(supabase: Client, ctx: PdfContext, id: string): Promise<PdfLoad> {
-  const dispatch = await supabase.from("dispatches").select("id, order_id, dispatch_number, dispatch_date, vehicle_number, transporter_name, driver_name, lr_number, eway_bill_number")
+export async function loadChallanPdf(supabase: Client, ctx: PdfContext, id: string, packingList = false): Promise<PdfLoad> {
+  const dispatch = await supabase.from("dispatches").select("id, order_id, dispatch_number, dispatch_date, delivery_status, vehicle_number, transporter_name, driver_name, lr_number, eway_bill_number")
     .eq("company_id", ctx.companyId).eq("id", id).maybeSingle();
   if (dispatch.error) return fail(503, "Dispatch data is unavailable. Retry in a moment.");
   if (!dispatch.data) return fail(404, "Dispatch not found");
   const d = dispatch.data;
   const label = String(d.dispatch_number ?? "Dispatch");
-  const [company, order, bundles] = await Promise.all([
+  const [company, order, bundles, invoices] = await Promise.all([
     supabase.from("companies").select("name, legal_name, logo_url, gst_number, billing_address, city, state, pincode").eq("id", ctx.companyId).single(),
     d.order_id ? supabase.from("orders").select("order_number, order_date, customer_id, customers(customer_name, company_name, gst_number, shipping_address, billing_address, city, state, pincode)").eq("company_id", ctx.companyId).eq("id", d.order_id).maybeSingle() : Promise.resolve({ data: null, error: null }),
     supabase.from("packing_list_items").select("bundle_number, number_of_pieces, net_weight_kg, gross_weight_kg, tare_weight_kg, net_length_m, cut_length, component_description, aluminium_profiles(profile_code, profile_name)")
-      .eq("company_id", ctx.companyId).eq("dispatch_id", id).order("bundle_number")
+      .eq("company_id", ctx.companyId).eq("dispatch_id", id).order("bundle_number"),
+    supabase.from("invoices").select("invoice_number").eq("company_id", ctx.companyId).eq("dispatch_id", id)
+      .in("status", ["generated", "sent", "partially_paid", "paid", "overdue"]).order("invoice_number"),
   ]);
   if (company.error || !company.data) return fail(404, "Company not found", label);
   if (order.error || bundles.error) return fail(503, "Dispatch details are unavailable. Retry in a moment.", label);
@@ -106,14 +122,18 @@ export async function loadChallanPdf(supabase: Client, ctx: PdfContext, id: stri
       length_m: num(b.cut_length) ?? (num(b.net_length_m) !== null && num(b.number_of_pieces) ? Number(b.net_length_m) / Number(b.number_of_pieces) : null),
       net_kg: num(b.net_weight_kg) ?? (gross !== null && tare !== null ? Math.round((gross - tare) * 1000) / 1000 : null), gross_kg: gross };
   });
+  const kind = packingList ? "packing-list" : "challan";
+  const verificationHref = ["dispatched", "in_transit", "delivered"].includes(d.delivery_status)
+    ? documentVerificationLink([kind, ctx.companyId, id, 1]) : null;
   const bytes = await buildChallanPdf({
     company: { name: company.data.name, legal_name: company.data.legal_name, gst_number: company.data.gst_number, address: address(company.data, "billing_address") },
     customer: { name: customer ? customer.company_name || customer.customer_name : "Customer not recorded", gst_number: customer?.gst_number ?? null, address: address(customer, customer?.shipping_address ? "shipping_address" : "billing_address") },
     dispatch: { dispatch_number: label, dispatch_date: d.dispatch_date, vehicle_number: d.vehicle_number, transporter_name: d.transporter_name, driver_name: d.driver_name, lr_number: d.lr_number, eway_bill_number: d.eway_bill_number },
     order: { order_number: (order.data as any)?.order_number ?? null, order_date: (order.data as any)?.order_date ?? null },
-    bundles: rows, logo: await loadCompanyLogo(company.data.logo_url)
+    bundles: rows, logo: await loadCompanyLogo(company.data.logo_url), verificationHref, packingList,
+    invoiceNumbers: (invoices.data ?? []).map((invoice: { invoice_number: string }) => invoice.invoice_number),
   });
-  return { ok: true, bytes, filename: `challan-${label}.pdf`, label };
+  return { ok: true, bytes, filename: `${kind}-${label}.pdf`, label };
 }
 
 /** The job's current QR label, or a new one when it has none (AP-096). A withdrawn label is never reused. */

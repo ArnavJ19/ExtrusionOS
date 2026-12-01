@@ -6,17 +6,18 @@ import { exportEinvoiceAction, importIrnAction, type EinvoiceExportResult, type 
 import { fmtDay, fmtWhen, inr } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, inputClass, useApRead } from "../order-to-cash/ui";
 import { Action, Field, download, write, type Note, type Queue } from "./shared";
+import { GstProviderForm, type GstProviderControl } from "../dispatch-autopilot/gst-provider";
 
 type Settings = { applicable: boolean | null; applicable_from?: string | null; reason?: string; confirmed_by_name?: string; confirmed_at?: string };
 type Row = { id: string; invoice_number: string; invoice_date: string; grand_total: number; customer: string | null; buyer_gstin: string | null; irn: string | null; ack_no: string | null; ack_date: string | null; exported_at: string | null;
   buyer_city: string | null; buyer_pincode: string | null; buyer_address_confirmed: boolean };
 
-export function EinvoiceClient({ today }: { today: string }) {
+export function EinvoiceClient({ today, provider }: { today: string; provider?: GstProviderControl }) {
   const [rev, setRev] = useState(0);
   const settings = useApRead<Settings>("ap_einvoice", "settings", {}, [rev]);
   return <div className="space-y-5">
     <EinvoiceSettings value={settings.data} today={today} onSaved={() => setRev(v => v + 1)} />
-    {settings.data?.applicable ? <><EinvoiceQueue rev={rev} onChanged={() => setRev(v => v + 1)} /><IrnImport onImported={() => setRev(v => v + 1)} /></> : null}
+    {settings.data?.applicable ? <><EinvoiceQueue rev={rev} onChanged={() => setRev(v => v + 1)} provider={provider} /><IrnImport onImported={() => setRev(v => v + 1)} /></> : null}
   </div>;
 }
 
@@ -34,11 +35,13 @@ function EinvoiceSettings({ value, today, onSaved }: { value: Settings | null; t
   </Section>;
 }
 
-function EinvoiceQueue({ rev, onChanged }: { rev: number; onChanged: () => void }) {
+function EinvoiceQueue({ rev, onChanged, provider }: { rev: number; onChanged: () => void; provider?: GstProviderControl }) {
   const [page, setPage] = useState(1); const [show, setShow] = useState("pending"); const [search, setSearch] = useState(""); const [picked, setPicked] = useState<Set<string>>(new Set());
   const [note, setNote] = useState<Note>(null); const [result, setResult] = useState<EinvoiceExportResult | null>(null);
   const read = useApRead<Queue<Row> & { applicable_from: string }>("ap_einvoice", "queue", { page, show, search }, [rev]);
   return <Section title="Invoices for the IRP" description="Issued B2B invoices without an IRN. Export them as e-invoice JSON for the IRP or your GSP tool.">
+    {provider ? <GstProviderForm provider={provider} kind="invoice" onSaved={onChanged}
+      records={(read.data?.rows ?? []).filter(row => row.buyer_gstin).map(row => ({ id: row.id, label: row.invoice_number, hasReference: Boolean(row.irn) }))} /> : null}
     <div className="grid gap-3 sm:grid-cols-2"><Field label="Search"><input type="search" className={inputClass} value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} /></Field>
       <Field label="Show"><select className={inputClass} value={show} onChange={e => { setShow(e.target.value); setPage(1); }}><option value="pending">Without IRN</option><option value="with_irn">With IRN</option><option value="all">All</option></select></Field></div>
     <Message value={note} />

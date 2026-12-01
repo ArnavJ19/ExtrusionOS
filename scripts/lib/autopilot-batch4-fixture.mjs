@@ -58,7 +58,7 @@ export async function createDispatchFixture() {
   }
 
   /** Sends the scanned bundles of a session through the real dispatch writer, as the server action does. */
-  async function writeDispatch(sessionId, actor = i.dispatchUser) {
+  async function writeDispatch(sessionId, actor = i.dispatchUser, { verified = false, change = {} } = {}) {
     const data = await ap("ap_dispatch", "bundles_for_dispatch", { id: sessionId }, actor);
     const jobs = (await db.query("select id, order_id, profile_id, source_line_id from production_jobs where id = any($1)", [data.bundles.map(b => b.source_line_id)])).rows;
     const items = data.bundles.map(b => {
@@ -68,9 +68,12 @@ export async function createDispatchFixture() {
         gross_weight_kg: Number(b.gross_weight_kg), tare_weight_kg: Number(b.tare_weight_kg), net_weight_kg: Number((b.gross_weight_kg - b.tare_weight_kg).toFixed(3)), notes: "Loaded by scan" };
     });
     const net = items.reduce((s, x) => s + x.net_weight_kg, 0), tare = items.reduce((s, x) => s + x.tare_weight_kg, 0);
-    const rows = await f.asUser("select public.save_ready_dispatch_atomic(null,$1,$2) id", [{ order_id: data.order_id, dispatch_date: istDay(0), delivery_status: "dispatched",
+    const source = { order_id: data.order_id, dispatch_date: istDay(0), delivery_status: "dispatched",
       number_of_bundles: items.length, total_weight_kg: Number(net.toFixed(3)), total_tare_weight_kg: Number(tare.toFixed(3)), vehicle_number: data.vehicle_number,
-      transporter_name: data.transporter_name, lr_number: data.lr_number }, items], actor);
+      transporter_name: data.transporter_name, lr_number: data.lr_number };
+    const rows = verified
+      ? await f.asUser("select public.fs_complete_loading($1,$2,$3) id", [sessionId, source, items.map(x => ({ ...x, ...change }))], actor)
+      : await f.asUser("select public.save_ready_dispatch_atomic(null,$1,$2) id", [source, items], actor);
     await f.immediate();
     return rows[0].id;
   }

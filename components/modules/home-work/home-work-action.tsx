@@ -61,6 +61,7 @@ export async function HomeWorkAction({ kind, id, module, actionParam }: { kind?:
   const field: string | null = "field" in start ? (start.field as string | null) : null;
   const initial: Record<string, string> = {};
   if (field && id) initial[field] = id;
+  if (parsed.action === "weigh.open" && field === "dispatch_id") initial.movement_kind = "dispatch";
   return <div className="mx-auto max-w-3xl space-y-5">
     <PageHeader density="compact" title={TITLES[parsed.hub][parsed.action]?.title ?? start.label} backHref={back}
       backLabel={kind ? `Back to the ${HOME_KINDS[kind].label.toLowerCase()}` : `Back to ${module ? MODULES[module].label.toLowerCase() : "the dashboard"}`}

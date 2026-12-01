@@ -10,6 +10,7 @@ import { exportEwayAction, type EwayExportResult } from "@/lib/actions/dispatch-
 import { parseEwbPaste } from "@/lib/compliance/eway-bill";
 import { fmtDay, fmtWhen, inr } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
+import { GstProviderForm, type GstProviderControl } from "./gst-provider";
 
 type Note = { tone: "ok" | "error"; text: string } | null;
 type Row = { dispatch_id: string; dispatch_number: string; dispatch_date: string; order_number: string; customer: string; vehicle_number: string | null; eway_bill_number: string | null; value: number | null;
@@ -28,7 +29,7 @@ function DistanceInput({ row, onSaved }: { row: Row; onSaved: () => void }) {
     <Message value={message} /></span>;
 }
 
-export function EwayClient() {
+export function EwayClient({ provider }: { provider?: GstProviderControl } = {}) {
   const [page, setPage] = useState(1); const [ePage, setEPage] = useState(1); const [key, setKey] = useState(0); const [search, setSearch] = useState(""); const [show, setShow] = useState<"missing" | "all">("missing");
   const queue = useApRead<{ rows: Row[]; total_count: number; threshold: number }>("ap_eway", "queue", { page, show, ...(search.trim() ? { search: search.trim() } : {}) }, [key]);
   const exports = useApRead<{ rows: Array<{ id: string; schema_version: string; bill_count: number; generated_at: string; generated_by: string; recorded: number; docs: Array<{ doc_no: string; status: string; ewb: string | null }> }>; total_count: number }>("ap_eway", "exports", { page: ePage }, [key]);
@@ -49,6 +50,9 @@ export function EwayClient() {
   }
   const entries = parseEwbPaste(paste);
   return <div className="space-y-4">
+    {provider ? <GstProviderForm provider={provider} kind="dispatch" onSaved={() => setKey(value => value + 1)}
+      records={(queue.data?.rows ?? []).filter(row => row.invoice_number).map(row => ({ id: row.dispatch_id,
+        label: `${row.dispatch_number} · ${row.invoice_number}`, hasReference: Boolean(row.eway_bill_number) }))} /> : null}
     <Section title="Dispatches needing an e-way bill" description={queue.data ? `Loaded in the last 30 days. Required above ${inr(queue.data.threshold)} (and when the value is unknown).` : undefined}
       actions={<span className="flex flex-wrap gap-2"><input aria-label="Search dispatches" placeholder="Dispatch, order, vehicle" className={`${inputClass} w-56`} value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
         <select aria-label="Show" className={`${inputClass} w-40`} value={show} onChange={e => { setShow(e.target.value as typeof show); setPage(1); }}><option value="missing">Without EWB</option><option value="all">All loaded</option></select></span>}>

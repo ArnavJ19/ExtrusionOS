@@ -22,6 +22,7 @@ const sharedDispatchLines = z.object({
 
 type SaveDispatchInput = Omit<z.input<typeof dispatchSchema>, "number_of_bundles" | "total_weight_kg" | "bundle_tare_weights_kg"> & {
   editing_id?: string | null;
+  loading_session_id?: string;
   bundles?: VerifiedDispatchBundleInput[];
   confirm_duplicate?: DuplicateConfirmation;
 };
@@ -195,6 +196,7 @@ async function loadDispatchSourceLines(
         available_weight_kg: line.weight, available_pieces: line.pieces, available_length_m: line.metres,
       }));
     }
+
     const availableWeight = Math.max(
       Math.min(actualWeight, releasedWeight) - (packingTotals.get(job.id)?.weightKg ?? 0),
       0
@@ -336,14 +338,18 @@ export async function saveDispatchAction(input: SaveDispatchInput): Promise<Disp
       const gate = await duplicateGate(supabase, "dispatch", { order_id: parsed.data.order_id, total_weight_kg: parsed.data.total_weight_kg }, input.confirm_duplicate);
       if (gate.blocked) return { success: false, error: duplicateMessage(gate.matches), duplicates: gate.matches };
     }
-    const result = await supabase.rpc("save_ready_dispatch_atomic", {
-      p_dispatch_id: editingId,
-      p_dispatch: {
-        ...payload,
-        delivery_status: editingId ? currentDispatch?.delivery_status : "dispatched"
-      },
-      p_items: verifiedManifest.items
-    });
+    const dispatch = { ...payload, delivery_status: editingId ? currentDispatch?.delivery_status : "dispatched" };
+    const loadingSessionId = input.loading_session_id;
+    if (loadingSessionId !== undefined && (editingId || !z.string().uuid().safeParse(loadingSessionId).success)) {
+      return { success: false, error: "Select an open loading session for a new dispatch." };
+    }
+    const result = loadingSessionId
+      ? await supabase.rpc("fs_complete_loading", {
+        p_session_id: loadingSessionId, p_dispatch: dispatch, p_items: verifiedManifest.items
+      })
+      : await supabase.rpc("save_ready_dispatch_atomic", {
+        p_dispatch_id: editingId, p_dispatch: dispatch, p_items: verifiedManifest.items
+      });
     if (result.error || !result.data) throw result.error ?? new Error("Could not save dispatch");
     const dispatchId = String(result.data);
 

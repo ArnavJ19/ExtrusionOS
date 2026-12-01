@@ -62,6 +62,14 @@ const nextConfig: NextConfig = {
         source: "/inventory/warehouse",
         headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }],
       },
+      {
+        source: "/scan",
+        headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }],
+      },
+      {
+        source: "/dispatches/loading/:id",
+        headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }],
+      },
     ];
   },
 };

@@ -7,6 +7,8 @@ import { notFound, redirect } from "next/navigation";
 import { RecordDetailClient } from "@/components/modules/operations/record-detail-client";
 import { ProductionOutputWorkflow } from "@/components/modules/production-output-workflow";
 import { ErpControlPanel } from "@/components/modules/erp-control-panel";
+import { ScannedBilletForm } from "@/components/modules/production/scanned-billet-form";
+import { issueScannedBilletAction } from "@/lib/actions/scan-issue";
 import { productionJobControls } from "@/lib/workflow/erp-control-panels";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
@@ -148,7 +150,10 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
           people={people}
         />
       ) : null}
-      <div id="production-controls"><ErpControlPanel title="Production controls" description="Billet issue, input evidence, surplus to stock and scrap corrections." actions={controls} /></div>
+      <div id="production-controls" className="space-y-3">
+        {controls.some(control => control.key === "production_issue_billets") ? <ScannedBilletForm action={issueScannedBilletAction.bind(null,id)} /> : null}
+        <ErpControlPanel title="Production controls" description="Billet issue, input evidence, surplus to stock and scrap corrections." actions={controls} />
+      </div>
       <ProductionExceptions key={`${context.companyId}:${context.userId}:${context.role}:${id}`} context={context} jobId={id} />
       <RecordDetailClient moduleKey="production" context={context} recordId={id} canEdit={canUpdate} />
       {!context.dealerId && <div className="flex flex-wrap gap-4 text-sm">

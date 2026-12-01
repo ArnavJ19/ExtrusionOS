@@ -1,8 +1,7 @@
 "use server";
 
 // Autopilot batch 4 server actions that need more than one database call. Completing a load (AP-018) sends the scanned
-// bundles through the existing dispatch writer (saveDispatchAction → save_ready_dispatch_atomic), so the dispatch lines
-// are never typed and every stock and readiness check of that writer still applies. The e-way bill (AP-081) and Tally
+// bundles through the existing dispatch writer and closes the scan session in the same transaction. The e-way bill and Tally
 // (AP-083) files are built here from database facts and recorded as exported only after the file is built.
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -37,6 +36,12 @@ const bundleRows = z.array(z.object({ bundle_number: z.string(), source_line_id:
 const loadSchema = z.object({ session_id: z.string().uuid(), order_id: z.string().uuid(), vehicle_number: z.string().nullable(), transporter_name: z.string().nullable(),
   driver_name: z.string().nullable(), driver_phone: z.string().nullable(), lr_number: z.string().nullable(), already_dispatched: z.string().uuid().nullable(), bundles: bundleRows });
 
+async function completedLoadingId(supabase: Awaited<ReturnType<typeof createClient>>, sessionId: string) {
+  const result = await supabase.rpc("ap_dispatch", { p_command: "session", p_payload: { id: sessionId } });
+  const completed = z.object({ status: z.literal("completed"), dispatch_id: z.string().uuid() }).safeParse(result.data);
+  return completed.success ? completed.data.dispatch_id : null;
+}
+
 /** AP-018: writes the dispatch from the session's scanned bundles, then closes the session against it. Safe to retry. */
 export async function completeLoadingAction(input: { sessionId: string; confirmDuplicate?: DuplicateConfirmation }): Promise<Result<{ dispatchId: string }>> {
   try {
@@ -44,11 +49,16 @@ export async function completeLoadingAction(input: { sessionId: string; confirmD
     const sessionId = z.string().uuid().parse(input.sessionId);
     const supabase = await createClient();
     const read = await supabase.rpc("ap_dispatch", { p_command: "bundles_for_dispatch", p_payload: { id: sessionId } });
-    if (read.error) return { success: false, error: dbMessage(read.error, "The loading session could not be read. Refresh and try again.") };
+    if (read.error) {
+      const dispatchId = await completedLoadingId(supabase, sessionId);
+      if (dispatchId) return { success: true, data: { dispatchId } };
+      return { success: false, error: dbMessage(read.error, "The loading session could not be read. Refresh and try again.") };
+    }
     const load = loadSchema.parse(read.data);
     let dispatchId = load.already_dispatched;
     if (!dispatchId) {
       const saved = await saveDispatchAction({
+        loading_session_id: sessionId,
         order_id: load.order_id, dispatch_date: getBusinessDateBoundaries().today, delivery_status: "dispatched",
         transporter_name: load.transporter_name ?? "", vehicle_number: load.vehicle_number ?? "", driver_name: load.driver_name ?? "", driver_phone: load.driver_phone ?? "",
         lr_number: load.lr_number ?? "", eway_bill_number: "", proof_of_delivery_url: "", packing_list_url: "", remarks: `Loaded by scan (loading session ${sessionId.slice(0, 8)})`,
@@ -56,12 +66,18 @@ export async function completeLoadingAction(input: { sessionId: string; confirmD
           gross_weight_kg: b.gross_weight_kg, tare_weight_kg: b.tare_weight_kg })),
         confirm_duplicate: input.confirmDuplicate
       });
-      if (!saved.success) return { success: false, error: saved.error, duplicates: saved.duplicates };
+      if (!saved.success) {
+        const completed = await completedLoadingId(supabase, sessionId);
+        return completed ? { success: true, data: { dispatchId: completed } }
+          : { success: false, error: saved.error, duplicates: saved.duplicates };
+      }
       if (!saved.dispatchId) return { success: false, error: "The dispatch was not created. Refresh the session and try again." };
       dispatchId = saved.dispatchId;
+    } else {
+      // Recover a dispatch written by the former two-call loading flow.
+      const done = await supabase.rpc("ap_dispatch", { p_command: "complete", p_payload: { id: sessionId, dispatch_id: dispatchId } });
+      if (done.error) return { success: false, error: dbMessage(done.error, "Refresh the session before retrying completion.") };
     }
-    const done = await supabase.rpc("ap_dispatch", { p_command: "complete", p_payload: { id: sessionId, dispatch_id: dispatchId } });
-    if (done.error) return { success: false, error: dbMessage(done.error, "The dispatch was written but the session could not be closed. Tap Complete again to finish.") };
     for (const path of ["/dispatches", "/dispatches/loading", "/dispatches/gate", "/dispatches/ready"]) { try { revalidatePath(path); } catch { /* outcome stands */ } }
     return { success: true, data: { dispatchId } };
   } catch (error) {

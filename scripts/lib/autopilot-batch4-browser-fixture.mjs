@@ -29,7 +29,7 @@ export async function createDispatchBrowserFixture() {
     "next/link": "import React from 'react';export default function Link({href,children,onClick,prefetch,...props}){return <a href={href} onClick={event=>{event.preventDefault();onClick?.(event);window.navigations.push(href)}} {...props}>{children}</a>}",
     "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++},push:href=>window.navigations.push(href),replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';",
     "@/lib/actions/autopilot": "export async function autopilotAction(rpc,command,payload={}){window.calls.push({rpc,command});const response=await fetch('/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({rpc,command,payload,actor:window.config.userId})});return response.json()}",
-    "@/lib/actions/dispatch-autopilot": `export const completeLoadingAction=${post("/complete-loading")};export const exportEwayAction=${post("/export-eway")};export const exportTallyAction=${post("/export-tally")};`
+    "@/lib/actions/dispatch-autopilot": `const complete=${post("/complete-loading")};export const completeLoadingAction=input=>complete({...input,verified:window.config.verified});export const exportEwayAction=${post("/export-eway")};export const exportTallyAction=${post("/export-tally")};`
   };
   const entry = `
     import React from 'react';import {createRoot} from 'react-dom/client';
@@ -41,10 +41,16 @@ export async function createDispatchBrowserFixture() {
     import {EwayClient} from './components/modules/dispatch-autopilot/eway';
     import {TallyClient} from './components/modules/dispatch-autopilot/tally';
     import {CopySummaryButton,OrderStatusLinkPanel} from './components/modules/dispatch-autopilot/share';
+    import {DocumentWeighingPanel} from './components/modules/dispatches/document-weighing';
+    import {CustomerConfirmationForm} from './components/modules/dispatches/customer-confirmation-form';
     import {UsualChoicesHint} from './components/modules/autopilot-usual/usual-choices';
     import {VendorChaseClient} from './components/modules/finishing/vendor-chase';
     import {FollowupQueueClient,QuoteFollowupPanel,QuoteFloorPanel,FloorsClient} from './components/modules/quote-sales/quote-sales';
     import {OwnerDigest,BilletForecast,LateLines,CloseChecklist,MsmePayments,VendorMsmeTerms,InventoryMovements,InventoryLedger} from './components/modules/autopilot-operations/operations';
+    const confirmationPost=async(token,op,fields={})=>{
+      const response=await fetch('/customer-confirmation',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token,op,...fields})});
+      return response.json();
+    };
     // Batch 5 harness: the usual-choices hint above two plain fields, as the quotation form uses it.
     function UsualHarness(props){const [v,setV]=React.useState({payment_terms:'',finish:'mill_finish'});return <div className='space-y-2'>
       <UsualChoicesHint customerId={props.customerId} surface='quote' fields={['payment_terms','delivery_timeline','finish']} current={v} onUse={(f,value)=>setV(c=>({...c,[f]:value}))}/>
@@ -57,9 +63,14 @@ export async function createDispatchBrowserFixture() {
     window.mount=async(screen,userId,o={})=>{
       window.config.userId=userId;root.render(<p>Loading</p>);let node;
       if(screen==='loads')node=<LoadingSessionsClient/>;
-      else if(screen==='station')node=<LoadingStation sessionId={o.sessionId} today={o.today}/>;
+      else if(screen==='station'||screen==='verified-station')node=<LoadingStation sessionId={o.sessionId} today={o.today}/>;
       else if(screen==='order')node=<><CopySummaryButton kind='order' id={o.orderId} canInternal={o.internal!==false}/><OrderLoadingPanel orderId={o.orderId}/><PackingPlanPanel orderId={o.orderId}/><OrderStatusLinkPanel orderId={o.orderId}/></>;
       else if(screen==='gate')node=<GateClient supervisor={Boolean(o.supervisor)} canGate={o.canGate!==false}/>;
+      else if(screen==='document-weighing')node=<DocumentWeighingPanel value={o.weighing}/>;
+      else if(screen==='customer-confirmation')node=<><h2 className='text-xl font-bold'>Delivery {o.documentNumber}</h2>
+        <p className='text-sm'>Sharma Fabricators · {o.orderNumber} · 1 bundle · 114 kg</p>
+        <CustomerConfirmationForm delivery requestAction={()=>confirmationPost(o.token,'send_code')}
+          confirmAction={(_previous,data)=>confirmationPost(o.token,'confirm',{code:data.get('code'),name:data.get('name')})}/></>;
       else if(screen==='ready')node=<ReadyToShipClient canLoad={true}/>;
       else if(screen==='labels')node=<LabelStationClient supervisor={Boolean(o.supervisor)}/>;
       else if(screen==='packing')node=<PackingClient canEditSpec={true}/>;
@@ -82,6 +93,7 @@ export async function createDispatchBrowserFixture() {
       else if(screen==='msme-vendor')node=<VendorMsmeTerms vendorId={o.vendorId}/>;
       else if(screen==='stock-movements')node=<InventoryMovements itemId={o.itemId} canAdjust={true}/>;
       else if(screen==='stock-ledger')node=<InventoryLedger canSetPolicy={userId===window.ids.owner||userId===window.ids.admin}/>;
+      window.config.verified=screen==='verified-station';
       root.render(<main key={Date.now()} className='mx-auto min-w-0 max-w-5xl space-y-5 p-4'><h1 className='text-2xl font-bold'>Dispatch fixture: {screen}</h1>{node}</main>);
     };
     // Preview: /?screen=gate&user=<id>&sessionId=... mounts a screen directly (used for the in-app browser check).
@@ -98,11 +110,11 @@ export async function createDispatchBrowserFixture() {
   const json = (response, status, body) => { response.statusCode = status; response.setHeader("content-type", "application/json"); response.end(JSON.stringify(body)); };
   const fail = error => ({ success: false, error: String(error.message ?? "").replace(/^AP: /, "") });
 
-  async function completeLoading({ sessionId }, actor) {
+  async function completeLoading({ sessionId, verified }, actor) {
     try {
       const data = await f.ap("ap_dispatch", "bundles_for_dispatch", { id: sessionId }, actor);
-      const dispatchId = data.already_dispatched ?? await f.writeDispatch(sessionId, actor);
-      await f.ap("ap_dispatch", "complete", { id: sessionId, dispatch_id: dispatchId }, actor);
+      const dispatchId = data.already_dispatched ?? await f.writeDispatch(sessionId, actor, { verified });
+      if (!verified || data.already_dispatched) await f.ap("ap_dispatch", "complete", { id: sessionId, dispatch_id: dispatchId }, actor);
       return { success: true, data: { dispatchId } };
     } catch (error) { return fail(error); }
   }
@@ -145,6 +157,14 @@ export async function createDispatchBrowserFixture() {
         const { input, actor } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
         const result = await serialized(() => path === "/complete-loading" ? completeLoading(input, actor) : path === "/export-eway" ? exportEway(input, actor) : exportTally(input, actor));
         json(response, 200, result);
+      } else if (path === "/customer-confirmation") {
+        const { token, op, code, name } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        const digest = value => createHash("sha256").update(value).digest("hex");
+        const result = await serialized(async () => (await f.asService("select public.fs_customer_confirmation($1,$2,$3,$4) data",
+          [op,digest(token),digest(op === "send_code" ? "314159" : String(code)),name ?? null]))[0].data);
+        json(response,200,result.state === "confirmed" ? {ok:true,confirmed:true,message:"Your confirmation was recorded."} :
+          result.state === "code_ready" ? {ok:true,message:"A code was sent to your registered email."} :
+          {ok:false,message:"That code did not match."});
       } else if (path === "/bundle.js") { response.setHeader("content-type", "text/javascript"); response.end(bundle.outputFiles[0].text); }
       else if (path === "/style.css") { response.setHeader("content-type", "text/css"); response.end(css.css); }
       else {

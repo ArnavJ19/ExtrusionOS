@@ -26,7 +26,7 @@ function bankLines(value: unknown): string[] {
   return [String(value)];
 }
 
-export async function buildQuotePdf(data: { company: any; settings: any; quote: any; items: any[]; loadFont?: PdfFontLoader; logo?: Uint8Array | null }) {
+export async function buildQuotePdf(data: { company: any; settings: any; quote: any; items: any[]; loadFont?: PdfFontLoader; logo?: Uint8Array | null; verificationHref?: string | null }) {
   const { company, quote, items, settings } = data;
   const customer = quote.customers ?? {};
   const customerName = String(customer.company_name || customer.customer_name || "Customer");
@@ -163,5 +163,6 @@ export async function buildQuotePdf(data: { company: any; settings: any; quote: 
   if (bank.length) doc.panels([{ label: "Bank details for payment", lines: bank }]);
 
   doc.signatures(signers, { forName });
+  doc.verifyPrintedReference(data.verificationHref);
   return doc.finish();
 }

@@ -15,6 +15,9 @@ export type ChallanDocument = {
   order: { order_number: string | null; order_date?: string | null };
   bundles: ChallanBundle[];
   logo?: Uint8Array | null;
+  verificationHref?: string | null;
+  invoiceNumbers?: string[];
+  packingList?: boolean;
 };
 
 /** Bundle rows and their totals; blank values stay blank (never 0). */
@@ -27,12 +30,13 @@ export function challanRows(bundles: ChallanBundle[]): { rows: PdfTableRow[]; pi
 
 export async function buildChallanPdf(doc: ChallanDocument, loadFont: PdfFontLoader = nodeFontLoader) {
   const writer = await PdfDocumentWriter.create({
-    title: "DELIVERY CHALLAN",
+    title: doc.packingList ? "PACKING LIST" : "DELIVERY CHALLAN",
     number: doc.dispatch.dispatch_number,
     logo: doc.logo ?? null,
     issuer: { name: doc.company.name || "Company", lines: [doc.company.legal_name, doc.company.address, doc.company.gst_number ? `GSTIN: ${doc.company.gst_number}` : null] },
-    meta: [["Challan date", pdfDate(doc.dispatch.dispatch_date)], ["Order", doc.order.order_number], ["Order date", doc.order.order_date ? pdfDate(doc.order.order_date) : null]],
-    subject: `Delivery challan ${doc.dispatch.dispatch_number}`
+    meta: [["Dispatch date", pdfDate(doc.dispatch.dispatch_date)], ["Order", doc.order.order_number],
+      ["Order date", doc.order.order_date ? pdfDate(doc.order.order_date) : null], ["Invoice", doc.invoiceNumbers?.join(", ")]],
+    subject: `${doc.packingList ? "Packing list" : "Delivery challan"} ${doc.dispatch.dispatch_number}`
   }, loadFont, doc);
   writer.panels([
     { label: "Deliver to", title: doc.customer.name || "Customer", lines: [doc.customer.address, doc.customer.gst_number ? `GSTIN: ${doc.customer.gst_number}` : null] },
@@ -53,7 +57,8 @@ export async function buildChallanPdf(doc: ChallanDocument, loadFont: PdfFontLoa
     { label: "Gross weight", value: pdfQuantity(t.grossKg, 3, " kg") }
   ], { width: 260 });
   writer.space(6);
-  writer.paragraph("Material sent for delivery against the order above. This challan is not a tax invoice.", { size: 8 });
+  if (!doc.packingList) writer.paragraph("Material sent for delivery against the order above. This challan is not a tax invoice.", { size: 8 });
+  writer.verifyPrintedReference(doc.verificationHref);
   writer.signatures(["Prepared by", "Received in good condition (name, signature, date)"], { forName: doc.company.name });
   return writer.finish();
 }

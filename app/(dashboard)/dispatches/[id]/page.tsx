@@ -1,4 +1,11 @@
 import { RecordFollow } from "@/components/modules/notifications/record-follow";
+import { DocumentWeighingPanel } from "@/components/modules/dispatches/document-weighing";
+import { CustomerConfirmationPanel } from "@/components/modules/dispatches/customer-confirmation-panel";
+import { ShipmentEvidenceForm } from "@/components/modules/dispatches/shipment-evidence-form";
+import { shipmentKinds } from "@/lib/dispatches/shipment-evidence";
+import { approveDispatchWeighingAction } from "@/lib/actions/dispatch-weighing";
+import { DOCUMENT_WEIGH_APPROVERS, DOCUMENT_WEIGH_ROLES, documentWeighingSchema } from "@/lib/dispatches/weighing";
+import { homeWorkHref } from "@/lib/navigation/home-work";
 import { DispatchWeightsPanel } from "@/components/modules/fs-batch4/weight-basis";
 import { ConversionBillingPanel } from "@/components/modules/inventory/stock-financial-panels";
 import { WEIGHT_DISPATCH_ROLES as WEIGHT_POLICY_DISPATCH_ROLES } from "@/lib/fs-batch4/commands";
@@ -24,9 +31,9 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { OrderDeliveryContext } from "@/components/modules/dispatches/order-delivery-context";
 import { RelatedWorkPanel } from "@/components/modules/home-work/related-work-panel";
-import { CopySummaryButton } from "@/components/modules/dispatch-autopilot/share";
+import { CopySummaryButton, OrderStatusLinkPanel } from "@/components/modules/dispatch-autopilot/share";
 import { FreightPanel } from "@/components/modules/dispatch-autopilot/freight";
-import { FREIGHT_ROLES, canInternalSummary, canSummarise } from "@/lib/dispatch-autopilot/commands";
+import { DISPATCH_FLOOR_ROLES, FREIGHT_ROLES, SHARE_ROLES, canInternalSummary, canSummarise } from "@/lib/dispatch-autopilot/commands";
 import { qualityLink, traceHref, traceReaders } from "@/lib/quality/workstream";
 
 export default async function DispatchDetailPage({ params, searchParams }: {
@@ -49,13 +56,22 @@ export default async function DispatchDetailPage({ params, searchParams }: {
     {!context.dealerId ? <WorkRequirementsPanel companyId={context.companyId} role={context.role} stage="dispatch" source={{ type: "dispatch", id }} /> : null}
     {!context.dealerId && canFollow(context.role, "dispatch") ? <RecordFollow entityType="dispatch" entityId={id} /> : null}
     <div id="delivery-history"><DispatchDeliveryPanel dispatchId={id} canUpdate={canUpdate} /></div>
+    {!context.dealerId ? <div className="flex flex-wrap gap-3 text-sm font-semibold">
+      <Link className="underline" href={`/api/pdf/shipment/${id}?document=packing-list`}>Print packing list</Link>
+      <Link className="underline" href={`/api/pdf/challan/${id}`}>Print delivery challan</Link>
+      <Link className="underline" href={`/api/pdf/shipment/${id}`}>Print shipment documents</Link>
+    </div> : null}
+    {!context.dealerId && [...DISPATCH_FLOOR_ROLES,"accounts","quality"].some(role => role === context.role)
+      ? <DispatchEvidence companyId={context.companyId} dispatchId={id} /> : null}
     <DispatchPackingPanel dispatchId={id} />
     {!context.dealerId && (WEIGHT_POLICY_DISPATCH_ROLES as readonly string[]).includes(context.role) ? <DispatchWeightsPanel dispatchId={id} /> : null}
+    {!context.dealerId && DOCUMENT_WEIGH_ROLES.includes(context.role) ? <DispatchWeighing dispatchId={id} role={context.role} /> : null}
     {!context.dealerId && ["owner", "admin", "accounts"].includes(context.role) ? <ConversionBillingPanel dispatch={id} /> : null}
     <DispatchReservationPanel dispatchId={id} page={reservationPage} />
     <DispatchControlsPanel dispatchId={id} />
     <DispatchCreditNotePanel dispatchId={id} />
     {canSummarise("dispatch", context.role, Boolean(context.dealerId)) ? <CopySummaryButton kind="dispatch" id={id} canInternal={canInternalSummary("dispatch", context.role, Boolean(context.dealerId))} /> : null}
+    {!context.dealerId ? <DispatchCustomerReceipt companyId={context.companyId} dispatchId={id} role={context.role} /> : null}
     {!context.dealerId && (FREIGHT_ROLES as readonly string[]).includes(context.role) ? <FreightPanel kind="dispatch" id={id} today={getBusinessDateBoundaries().today} /> : null}
     {!context.dealerId ? <RelatedWorkPanel kind="dispatch" id={id} role={context.role} /> : null}
     {!context.dealerId ? <RecordHistory entityType="dispatch" entityId={id} /> : null}
@@ -129,6 +145,45 @@ async function DispatchDeliveryPanel({ dispatchId, canUpdate }: { dispatchId: st
       userId={context.userId}
     />
   );
+}
+
+async function DispatchCustomerReceipt({ companyId, dispatchId, role }: { companyId: string; dispatchId: string; role: string }) {
+  const db = await createClient();
+  const { data } = await db.from("dispatches").select("order_id,delivery_status").eq("company_id", companyId).eq("id", dispatchId).maybeSingle();
+  return <>
+    <CustomerConfirmationPanel kind="delivery" id={dispatchId} role={role}
+      ready={["in_transit", "delivered"].includes(data?.delivery_status ?? "")} />
+    {data?.order_id && SHARE_ROLES.some(allowed => role === allowed) ? <OrderStatusLinkPanel orderId={data.order_id} /> : null}
+  </>;
+}
+
+async function DispatchEvidence({ companyId, dispatchId }: { companyId: string; dispatchId: string }) {
+  const db = await createClient();
+  const [dispatch, evidence] = await Promise.all([
+    db.from("dispatches").select("delivery_status").eq("company_id", companyId).eq("id", dispatchId).maybeSingle(),
+    db.from("shipment_evidence").select("id,kind,uploaded_at").eq("company_id", companyId).eq("dispatch_id", dispatchId).order("uploaded_at"),
+  ]);
+  if (!dispatch.data || !["dispatched","in_transit","delivered"].includes(dispatch.data.delivery_status)) return null;
+  return <Card id="shipment-evidence"><CardHeader><h2 className="font-bold">Shipment evidence</h2></CardHeader><CardContent>
+    {evidence.error ? <p role="alert" className="text-sm">Attachments could not be loaded.</p> : evidence.data?.length
+      ? <ul className="space-y-1">{evidence.data.map((file: { id: string; kind: keyof typeof shipmentKinds }) => <li className="text-sm" key={file.id}>
+        <Link className="font-semibold underline" href={`/api/dispatch-evidence/${dispatchId}?file=${file.id}`}>{shipmentKinds[file.kind]}</Link>
+      </li>)}</ul>
+      : <p className="text-sm">No shipment evidence attached.</p>}
+    <ShipmentEvidenceForm dispatchId={dispatchId} canAddPhoto={dispatch.data.delivery_status === "dispatched"} />
+  </CardContent></Card>;
+}
+
+async function DispatchWeighing({ dispatchId, role }: { dispatchId: string; role: string }) {
+  const db = await createClient();
+  const result = await db.rpc("fs_document_weighing", { p_kind: "dispatch", p_document_id: dispatchId });
+  const evidence = documentWeighingSchema.safeParse(result.data);
+  const value = evidence.success ? evidence.data : null;
+  const approveAction = DOCUMENT_WEIGH_APPROVERS.includes(role) && value && value.state !== "missing"
+    ? approveDispatchWeighingAction.bind(null, { id: value.session_id, version: value.version })
+    : undefined;
+  return <DocumentWeighingPanel value={value} error={Boolean(result.error) || !evidence.success}
+    openHref={role === "accounts" ? undefined : homeWorkHref("dispatch", dispatchId, "specialist", "weigh.open")} approveAction={approveAction} />;
 }
 
 async function DispatchPackingPanel({ dispatchId }: { dispatchId: string }) {

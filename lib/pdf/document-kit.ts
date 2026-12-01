@@ -1,6 +1,7 @@
 import { PDFDocument, rgb, type Color, type PDFImage, type PDFPage } from "pdf-lib";
 import { PdfTextKit, type PdfFontLoader } from "./unicode-text.ts";
 import { PDF_BLANK, pdfDateTime } from "./format.ts";
+import { qrRuns } from "./qr-modules.ts";
 
 // Shared layout engine for every printed ExtrusionOS document (quotes, tax invoices, vouchers,
 // technical sheets, configurator outputs and report exports). One grid, one type scale and one
@@ -138,6 +139,21 @@ export class PdfDocumentWriter {
   }
 
   /** `content` is any data that may be printed; its strings decide which fonts to embed. */
+  verifyPrintedReference(href: string | null | undefined) {
+    if (!href) return;
+    const qr = qrRuns(href, "M");
+    if (!qr) return;
+    const size = 72;
+    const moduleSize = size / (qr.size + 8);
+    this.ensure(size + 18);
+    const top = this.y;
+    this.rect(this.left, top - size, size, size, { fill: PDF_COLORS.white });
+    for (const run of qr.runs) this.rect(this.left + (run.x + 4) * moduleSize, top - (run.y + 5) * moduleSize,
+      run.w * moduleSize, moduleSize, { fill: PDF_COLORS.ink });
+    this.text("Verify issued record", this.left + size + 8, top - 33, { size: 9, bold: true });
+    this.y = top - size - 6;
+  }
+
   static async create(identity: DocumentIdentity, loadFont: PdfFontLoader, content: unknown = []) {
     const pdf = await PDFDocument.create();
     const kit = await PdfTextKit.create(pdf, loadFont, collectStrings([identity, content]).map(clean));

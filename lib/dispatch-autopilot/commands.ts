@@ -47,7 +47,7 @@ export const dispatchCommands = {
   complete: z.object({ id: uuid, dispatch_id: uuid }).strict(),
   gate_queue: z.object({ search, page }).strict(),
   gate_out: z.object({ dispatch_id: uuid, vehicle_number: z.string().trim().min(4, "Enter the vehicle number").max(20), override_reason: text(10, 300, "Override reason").optional(),
-    eway_reason: text(10, 300, "E-way bill reason").optional() }).strict(),
+    eway_reason: text(10, 300, "E-way bill reason").optional(), document_reference: text(1, 512, "Shipment document").optional() }).strict(),
   gate_register: z.object({ search, page, from: day.optional(), to: day.optional() }).strict(),
   ready: z.object({ search, page, due_within_days: z.number().int().min(0).max(365).optional(), released_only: z.boolean().optional() }).strict(),
   stations: z.object({}).strict(),

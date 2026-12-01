@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Copy, Link2, MessageCircle } from "lucide-react";
 import { autopilotAction } from "@/lib/actions/autopilot";
 import { formatRecordSummary, type SummaryFacts, type SummaryKind } from "@/lib/communications/record-summary";
+import { recordHref } from "@/lib/workflow/subscriptions";
 import { fmtDay, fmtWhen, whatsappLink } from "@/lib/order-to-cash/commands";
 import { Message, Pill, Section, apWrite, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
 
@@ -24,8 +25,9 @@ export function CopySummaryButton({ kind, id, canInternal }: { kind: SummaryKind
     if (!result.success) { setMessage({ tone: "error", text: result.error }); return; }
     const facts = result.data as SummaryFacts;
     const summary = formatRecordSummary(facts);
-    setText(summary); setPhone(facts.phone ?? null);
-    try { await navigator.clipboard.writeText(summary); setMessage({ tone: "ok", text: "Copied. Paste it into WhatsApp." }); }
+    const textWithLink = next === "internal" ? `${summary}\n${new URL(recordHref(kind === "job" ? "production_job" : kind, id), window.location.origin).href}` : summary;
+    setText(textWithLink); setPhone(facts.phone ?? null);
+    try { await navigator.clipboard.writeText(textWithLink); setMessage({ tone: "ok", text: "Copied. Paste it into WhatsApp." }); }
     catch { setMessage({ tone: "ok", text: "Select the text below and copy it." }); }
   }
   const wa = text && audience === "customer" ? whatsappLink(phone, text) : null;

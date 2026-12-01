@@ -2929,6 +2929,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"customer_confirmations": {
+                  Row: {
+                    "attempts": number,"code_expires_at": string | null,"code_hash": string | null,"code_send_count": number,"code_sent_at": string | null,"company_id": string,"confirmed_at": string | null,"confirmed_name": string | null,"contact_email": string,"dispatch_id": string | null,"expires_at": string,"id": string,"issued_at": string,"issued_by": string,"quote_id": string | null,"revoked_at": string | null,"snapshot": NonNullable<Json>,"source_version": string,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"code_expires_at"?: string | null,"code_hash"?: string | null,"code_send_count"?: number,"code_sent_at"?: string | null,"company_id": string,"confirmed_at"?: string | null,"confirmed_name"?: string | null,"contact_email": string,"dispatch_id"?: string | null,"expires_at": string,"id"?: string,"issued_at"?: string,"issued_by": string,"quote_id"?: string | null,"revoked_at"?: string | null,"snapshot": NonNullable<Json>,"source_version": string,"token_hash": string
+                  }
+                  Update: {
+                    "attempts"?: number,"code_expires_at"?: string | null,"code_hash"?: string | null,"code_send_count"?: number,"code_sent_at"?: string | null,"company_id"?: string,"confirmed_at"?: string | null,"confirmed_name"?: string | null,"contact_email"?: string,"dispatch_id"?: string | null,"expires_at"?: string,"id"?: string,"issued_at"?: string,"issued_by"?: string,"quote_id"?: string | null,"revoked_at"?: string | null,"snapshot"?: NonNullable<Json>,"source_version"?: string,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customer_confirmations_company_id_dispatch_id_fkey"
+      columns: ["company_id","dispatch_id"]
+isOneToOne: false
+      referencedRelation: "dispatches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "customer_confirmations_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_confirmations_company_id_issued_by_fkey"
+      columns: ["company_id","issued_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "customer_confirmations_company_id_quote_id_fkey"
+      columns: ["company_id","quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "customer_confirmations_company_id_quote_id_fkey"
+      columns: ["company_id","quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes_authorized"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
                 },"customer_credit_limits": {
                   Row: {
                     "company_id": string,"credit_days": number | null,"credit_limit": number,"customer_id": string,"grace_days": number,"id": string,"reason": string,"set_at": string,"set_by": string,"status": string,"superseded_at": string | null
@@ -5569,14 +5613,14 @@ isOneToOne: false
                   ]
                 },"dispatch_gate_exits": {
                   Row: {
-                    "company_id": string,"consignment_value": number | null,"dispatch_id": string,"eway_reason": string | null,"eway_state": string,"exited_at": string,"id": string,"override_reason": string | null,"recorded_by": string,"vehicle_check": string,"vehicle_number": string
+                    "company_id": string,"consignment_value": number | null,"dispatch_id": string,"document_kind": string | null,"document_reference": string | null,"eway_reason": string | null,"eway_state": string,"exited_at": string,"gate_visit_id": string | null,"id": string,"override_reason": string | null,"recorded_by": string,"vehicle_check": string,"vehicle_number": string,"weighing_session_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_id": string,"consignment_value"?: number | null,"dispatch_id": string,"eway_reason"?: string | null,"eway_state": string,"exited_at"?: string,"id"?: string,"override_reason"?: string | null,"recorded_by": string,"vehicle_check": string,"vehicle_number": string
+                    "company_id": string,"consignment_value"?: number | null,"dispatch_id": string,"document_kind"?: string | null,"document_reference"?: string | null,"eway_reason"?: string | null,"eway_state": string,"exited_at"?: string,"gate_visit_id"?: string | null,"id"?: string,"override_reason"?: string | null,"recorded_by": string,"vehicle_check": string,"vehicle_number": string,"weighing_session_id"?: string | null
                   }
                   Update: {
-                    "company_id"?: string,"consignment_value"?: number | null,"dispatch_id"?: string,"eway_reason"?: string | null,"eway_state"?: string,"exited_at"?: string,"id"?: string,"override_reason"?: string | null,"recorded_by"?: string,"vehicle_check"?: string,"vehicle_number"?: string
+                    "company_id"?: string,"consignment_value"?: number | null,"dispatch_id"?: string,"document_kind"?: string | null,"document_reference"?: string | null,"eway_reason"?: string | null,"eway_state"?: string,"exited_at"?: string,"gate_visit_id"?: string | null,"id"?: string,"override_reason"?: string | null,"recorded_by"?: string,"vehicle_check"?: string,"vehicle_number"?: string,"weighing_session_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -5586,10 +5630,22 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "dispatch_gate_exits_company_id_weighing_session_id_fkey"
+      columns: ["company_id","weighing_session_id"]
+isOneToOne: false
+      referencedRelation: "weighing_sessions"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "dispatch_gate_exits_dispatch_id_fkey"
       columns: ["dispatch_id"]
 isOneToOne: false
       referencedRelation: "dispatches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dispatch_gate_exits_gate_visit_id_fkey"
+      columns: ["gate_visit_id"]
+isOneToOne: false
+      referencedRelation: "gate_visits"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "dispatch_gate_exits_recorded_by_fkey"
@@ -5667,6 +5723,38 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "dispatches"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"dispatch_weighing_approvals": {
+                  Row: {
+                    "approved_at": string,"approved_by": string,"company_id": string,"evidence_version": string,"id": string,"reason": string,"session_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string,"approved_by": string,"company_id": string,"evidence_version": string,"id"?: string,"reason": string,"session_id": string
+                  }
+                  Update: {
+                    "approved_at"?: string,"approved_by"?: string,"company_id"?: string,"evidence_version"?: string,"id"?: string,"reason"?: string,"session_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dispatch_weighing_approvals_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dispatch_weighing_approvals_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dispatch_weighing_approvals_company_id_session_id_fkey"
+      columns: ["company_id","session_id"]
+isOneToOne: false
+      referencedRelation: "weighing_sessions"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"dispatches": {
@@ -6437,6 +6525,38 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "app_users"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"eway_provider_receipts": {
+                  Row: {
+                    "company_id": string,"dispatch_id": string,"id": string,"issued_at": string,"number": string,"operation": string,"recorded_at": string,"recorded_by": string,"request_id": string,"state": string,"valid_until": string,"vehicle": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"dispatch_id": string,"id"?: string,"issued_at": string,"number": string,"operation": string,"recorded_at"?: string,"recorded_by": string,"request_id": string,"state": string,"valid_until": string,"vehicle"?: string | null
+                  }
+                  Update: {
+                    "company_id"?: string,"dispatch_id"?: string,"id"?: string,"issued_at"?: string,"number"?: string,"operation"?: string,"recorded_at"?: string,"recorded_by"?: string,"request_id"?: string,"state"?: string,"valid_until"?: string,"vehicle"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "eway_provider_receipts_company_id_dispatch_id_fkey"
+      columns: ["company_id","dispatch_id"]
+isOneToOne: false
+      referencedRelation: "dispatches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "eway_provider_receipts_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "eway_provider_receipts_company_id_recorded_by_fkey"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"exception_policies": {
@@ -8508,6 +8628,56 @@ isOneToOne: false
     },{
       foreignKeyName: "gate_pass_returns_pass_id_fkey"
       columns: ["pass_id"]
+isOneToOne: false
+      referencedRelation: "returnable_gate_passes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"gate_visits": {
+                  Row: {
+                    "company_id": string,"dispatch_id": string | null,"entered_at": string,"entered_by": string,"exited_at": string | null,"exited_by": string | null,"id": string,"kind": string,"name": string,"purchase_order_id": string | null,"purpose": string,"returnable_pass_id": string | null,"vehicle": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"dispatch_id"?: string | null,"entered_at"?: string,"entered_by": string,"exited_at"?: string | null,"exited_by"?: string | null,"id"?: string,"kind": string,"name": string,"purchase_order_id"?: string | null,"purpose": string,"returnable_pass_id"?: string | null,"vehicle"?: string | null
+                  }
+                  Update: {
+                    "company_id"?: string,"dispatch_id"?: string | null,"entered_at"?: string,"entered_by"?: string,"exited_at"?: string | null,"exited_by"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"purchase_order_id"?: string | null,"purpose"?: string,"returnable_pass_id"?: string | null,"vehicle"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gate_visits_company_id_dispatch_id_fkey"
+      columns: ["company_id","dispatch_id"]
+isOneToOne: false
+      referencedRelation: "dispatches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "gate_visits_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gate_visits_entered_by_fkey"
+      columns: ["entered_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gate_visits_exited_by_fkey"
+      columns: ["exited_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gate_visits_purchase_order_id_fkey"
+      columns: ["purchase_order_id"]
+isOneToOne: false
+      referencedRelation: "purchase_orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gate_visits_returnable_pass_id_fkey"
+      columns: ["returnable_pass_id"]
 isOneToOne: false
       referencedRelation: "returnable_gate_passes"
       referencedColumns: ["id"]
@@ -10587,14 +10757,14 @@ isOneToOne: false
                   ]
                 },"loading_sessions": {
                   Row: {
-                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"company_id": string,"completed_at": string | null,"completed_by": string | null,"dispatch_id": string | null,"driver_name": string | null,"driver_phone": string | null,"id": string,"lr_number": string | null,"order_id": string,"started_at": string,"started_by": string,"status": string,"transporter_id": string | null,"transporter_name": string | null,"updated_at": string,"vehicle_number": string | null
+                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"company_id": string,"completed_at": string | null,"completed_by": string | null,"dispatch_id": string | null,"driver_name": string | null,"driver_phone": string | null,"id": string,"lr_number": string | null,"order_id": string,"require_release_evidence": boolean,"started_at": string,"started_by": string,"status": string,"transporter_id": string | null,"transporter_name": string | null,"updated_at": string,"vehicle_number": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"company_id": string,"completed_at"?: string | null,"completed_by"?: string | null,"dispatch_id"?: string | null,"driver_name"?: string | null,"driver_phone"?: string | null,"id"?: string,"lr_number"?: string | null,"order_id": string,"started_at"?: string,"started_by": string,"status"?: string,"transporter_id"?: string | null,"transporter_name"?: string | null,"updated_at"?: string,"vehicle_number"?: string | null
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"company_id": string,"completed_at"?: string | null,"completed_by"?: string | null,"dispatch_id"?: string | null,"driver_name"?: string | null,"driver_phone"?: string | null,"id"?: string,"lr_number"?: string | null,"order_id": string,"require_release_evidence"?: boolean,"started_at"?: string,"started_by": string,"status"?: string,"transporter_id"?: string | null,"transporter_name"?: string | null,"updated_at"?: string,"vehicle_number"?: string | null
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"company_id"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"dispatch_id"?: string | null,"driver_name"?: string | null,"driver_phone"?: string | null,"id"?: string,"lr_number"?: string | null,"order_id"?: string,"started_at"?: string,"started_by"?: string,"status"?: string,"transporter_id"?: string | null,"transporter_name"?: string | null,"updated_at"?: string,"vehicle_number"?: string | null
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"company_id"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"dispatch_id"?: string | null,"driver_name"?: string | null,"driver_phone"?: string | null,"id"?: string,"lr_number"?: string | null,"order_id"?: string,"require_release_evidence"?: boolean,"started_at"?: string,"started_by"?: string,"status"?: string,"transporter_id"?: string | null,"transporter_name"?: string | null,"updated_at"?: string,"vehicle_number"?: string | null
                   }
                   Relationships: [
                     {
@@ -21193,14 +21363,14 @@ isOneToOne: false
                   ]
                 },"scrap_sales": {
                   Row: {
-                    "amount_received": number,"buyer_id": string,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cgst_amount": number | null,"company_id": string,"created_at": string,"created_by": string,"grade_id": string,"gross_kg": number | null,"gst_percent": number | null,"hsn_code": string | null,"id": string,"igst_amount": number | null,"invoice_date": string | null,"invoice_number": string | null,"invoice_total": number | null,"invoiced_at": string | null,"invoiced_by": string | null,"metal_rate_evidence": Json | null,"net_kg": number | null,"not_best_reason": string | null,"offer_id": string | null,"ordered_kg": number,"paid_at": string | null,"place_of_supply": string | null,"rate_per_kg": number,"sale_number": string,"sgst_amount": number | null,"status": string,"supply_basis": string | null,"tare_kg": number | null,"taxable_value": number | null,"tcs_amount": number,"tcs_recorded_by": string | null,"tcs_reference": string | null,"vehicle_registration": string | null,"weighbridge_ref": string | null,"weighed_at": string | null,"weighed_by": string | null
+                    "amount_received": number,"buyer_id": string,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cgst_amount": number | null,"company_id": string,"created_at": string,"created_by": string,"grade_id": string,"gross_kg": number | null,"gst_percent": number | null,"hsn_code": string | null,"id": string,"igst_amount": number | null,"invoice_date": string | null,"invoice_number": string | null,"invoice_total": number | null,"invoiced_at": string | null,"invoiced_by": string | null,"metal_rate_evidence": Json | null,"net_kg": number | null,"not_best_reason": string | null,"offer_id": string | null,"ordered_kg": number,"paid_at": string | null,"place_of_supply": string | null,"rate_per_kg": number,"sale_number": string,"sgst_amount": number | null,"status": string,"supply_basis": string | null,"tare_kg": number | null,"taxable_value": number | null,"tcs_amount": number,"tcs_recorded_by": string | null,"tcs_reference": string | null,"vehicle_registration": string | null,"weighbridge_ref": string | null,"weighed_at": string | null,"weighed_by": string | null,"weighing_session_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_received"?: number,"buyer_id": string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cgst_amount"?: number | null,"company_id": string,"created_at"?: string,"created_by": string,"grade_id": string,"gross_kg"?: number | null,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"igst_amount"?: number | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"invoice_total"?: number | null,"invoiced_at"?: string | null,"invoiced_by"?: string | null,"metal_rate_evidence"?: Json | null,"net_kg"?: number | null,"not_best_reason"?: string | null,"offer_id"?: string | null,"ordered_kg": number,"paid_at"?: string | null,"place_of_supply"?: string | null,"rate_per_kg": number,"sale_number": string,"sgst_amount"?: number | null,"status"?: string,"supply_basis"?: string | null,"tare_kg"?: number | null,"taxable_value"?: number | null,"tcs_amount"?: number,"tcs_recorded_by"?: string | null,"tcs_reference"?: string | null,"vehicle_registration"?: string | null,"weighbridge_ref"?: string | null,"weighed_at"?: string | null,"weighed_by"?: string | null
+                    "amount_received"?: number,"buyer_id": string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cgst_amount"?: number | null,"company_id": string,"created_at"?: string,"created_by": string,"grade_id": string,"gross_kg"?: number | null,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"igst_amount"?: number | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"invoice_total"?: number | null,"invoiced_at"?: string | null,"invoiced_by"?: string | null,"metal_rate_evidence"?: Json | null,"net_kg"?: number | null,"not_best_reason"?: string | null,"offer_id"?: string | null,"ordered_kg": number,"paid_at"?: string | null,"place_of_supply"?: string | null,"rate_per_kg": number,"sale_number": string,"sgst_amount"?: number | null,"status"?: string,"supply_basis"?: string | null,"tare_kg"?: number | null,"taxable_value"?: number | null,"tcs_amount"?: number,"tcs_recorded_by"?: string | null,"tcs_reference"?: string | null,"vehicle_registration"?: string | null,"weighbridge_ref"?: string | null,"weighed_at"?: string | null,"weighed_by"?: string | null,"weighing_session_id"?: string | null
                   }
                   Update: {
-                    "amount_received"?: number,"buyer_id"?: string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cgst_amount"?: number | null,"company_id"?: string,"created_at"?: string,"created_by"?: string,"grade_id"?: string,"gross_kg"?: number | null,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"igst_amount"?: number | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"invoice_total"?: number | null,"invoiced_at"?: string | null,"invoiced_by"?: string | null,"metal_rate_evidence"?: Json | null,"net_kg"?: number | null,"not_best_reason"?: string | null,"offer_id"?: string | null,"ordered_kg"?: number,"paid_at"?: string | null,"place_of_supply"?: string | null,"rate_per_kg"?: number,"sale_number"?: string,"sgst_amount"?: number | null,"status"?: string,"supply_basis"?: string | null,"tare_kg"?: number | null,"taxable_value"?: number | null,"tcs_amount"?: number,"tcs_recorded_by"?: string | null,"tcs_reference"?: string | null,"vehicle_registration"?: string | null,"weighbridge_ref"?: string | null,"weighed_at"?: string | null,"weighed_by"?: string | null
+                    "amount_received"?: number,"buyer_id"?: string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cgst_amount"?: number | null,"company_id"?: string,"created_at"?: string,"created_by"?: string,"grade_id"?: string,"gross_kg"?: number | null,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"igst_amount"?: number | null,"invoice_date"?: string | null,"invoice_number"?: string | null,"invoice_total"?: number | null,"invoiced_at"?: string | null,"invoiced_by"?: string | null,"metal_rate_evidence"?: Json | null,"net_kg"?: number | null,"not_best_reason"?: string | null,"offer_id"?: string | null,"ordered_kg"?: number,"paid_at"?: string | null,"place_of_supply"?: string | null,"rate_per_kg"?: number,"sale_number"?: string,"sgst_amount"?: number | null,"status"?: string,"supply_basis"?: string | null,"tare_kg"?: number | null,"taxable_value"?: number | null,"tcs_amount"?: number,"tcs_recorded_by"?: string | null,"tcs_reference"?: string | null,"vehicle_registration"?: string | null,"weighbridge_ref"?: string | null,"weighed_at"?: string | null,"weighed_by"?: string | null,"weighing_session_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -21221,6 +21391,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scrap_sales_company_id_weighing_session_id_fkey"
+      columns: ["company_id","weighing_session_id"]
+isOneToOne: false
+      referencedRelation: "weighing_sessions"
+      referencedColumns: ["company_id","id"]
     },{
       foreignKeyName: "scrap_sales_created_by_fkey"
       columns: ["created_by"]
@@ -21524,6 +21700,38 @@ isOneToOne: false
     },{
       foreignKeyName: "shift_handovers_prepared_by_fkey"
       columns: ["prepared_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shipment_evidence": {
+                  Row: {
+                    "company_id": string,"dispatch_id": string,"id": string,"kind": string,"mime_type": string,"storage_path": string,"uploaded_at": string,"uploaded_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"dispatch_id": string,"id"?: string,"kind": string,"mime_type": string,"storage_path": string,"uploaded_at"?: string,"uploaded_by": string
+                  }
+                  Update: {
+                    "company_id"?: string,"dispatch_id"?: string,"id"?: string,"kind"?: string,"mime_type"?: string,"storage_path"?: string,"uploaded_at"?: string,"uploaded_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shipment_evidence_company_id_dispatch_id_fkey"
+      columns: ["company_id","dispatch_id"]
+isOneToOne: false
+      referencedRelation: "dispatches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "shipment_evidence_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipment_evidence_uploaded_by_fkey"
+      columns: ["uploaded_by"]
 isOneToOne: false
       referencedRelation: "app_users"
       referencedColumns: ["id"]
@@ -25335,14 +25543,14 @@ isOneToOne: false
                   ]
                 },"weighing_sessions": {
                   Row: {
-                    "accepted_difference": boolean,"calibration_valid_until": string,"closed_note": string | null,"company_id": string,"difference_kg": number | null,"dispatch_id": string | null,"expected_kg": number | null,"finalized_at": string | null,"finalized_by": string | null,"gross_reading_id": string | null,"id": string,"instrument_ref": string,"movement_kind": string,"net_kg": number | null,"opened_at": string,"opened_by": string,"pairing": Json | null,"purchase_receipt_id": string | null,"session_number": string,"status": string,"superseded_by_id": string | null,"supersedes_id": string | null,"tare_reading_id": string | null,"tolerance_kg": number,"vehicle_id": string | null,"vehicle_registration": string
+                    "accepted_difference": boolean,"calibration_valid_until": string,"closed_note": string | null,"company_id": string,"difference_kg": number | null,"dispatch_id": string | null,"expected_kg": number | null,"finalized_at": string | null,"finalized_by": string | null,"gross_reading_id": string | null,"id": string,"instrument_ref": string,"movement_kind": string,"net_kg": number | null,"opened_at": string,"opened_by": string,"pairing": Json | null,"purchase_receipt_id": string | null,"scrap_sale_id": string | null,"session_number": string,"status": string,"superseded_by_id": string | null,"supersedes_id": string | null,"tare_reading_id": string | null,"tolerance_kg": number,"vehicle_id": string | null,"vehicle_registration": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_difference"?: boolean,"calibration_valid_until": string,"closed_note"?: string | null,"company_id": string,"difference_kg"?: number | null,"dispatch_id"?: string | null,"expected_kg"?: number | null,"finalized_at"?: string | null,"finalized_by"?: string | null,"gross_reading_id"?: string | null,"id": string,"instrument_ref": string,"movement_kind": string,"net_kg"?: number | null,"opened_at"?: string,"opened_by": string,"pairing"?: Json | null,"purchase_receipt_id"?: string | null,"session_number": string,"status"?: string,"superseded_by_id"?: string | null,"supersedes_id"?: string | null,"tare_reading_id"?: string | null,"tolerance_kg": number,"vehicle_id"?: string | null,"vehicle_registration": string
+                    "accepted_difference"?: boolean,"calibration_valid_until": string,"closed_note"?: string | null,"company_id": string,"difference_kg"?: number | null,"dispatch_id"?: string | null,"expected_kg"?: number | null,"finalized_at"?: string | null,"finalized_by"?: string | null,"gross_reading_id"?: string | null,"id": string,"instrument_ref": string,"movement_kind": string,"net_kg"?: number | null,"opened_at"?: string,"opened_by": string,"pairing"?: Json | null,"purchase_receipt_id"?: string | null,"scrap_sale_id"?: string | null,"session_number": string,"status"?: string,"superseded_by_id"?: string | null,"supersedes_id"?: string | null,"tare_reading_id"?: string | null,"tolerance_kg": number,"vehicle_id"?: string | null,"vehicle_registration": string
                   }
                   Update: {
-                    "accepted_difference"?: boolean,"calibration_valid_until"?: string,"closed_note"?: string | null,"company_id"?: string,"difference_kg"?: number | null,"dispatch_id"?: string | null,"expected_kg"?: number | null,"finalized_at"?: string | null,"finalized_by"?: string | null,"gross_reading_id"?: string | null,"id"?: string,"instrument_ref"?: string,"movement_kind"?: string,"net_kg"?: number | null,"opened_at"?: string,"opened_by"?: string,"pairing"?: Json | null,"purchase_receipt_id"?: string | null,"session_number"?: string,"status"?: string,"superseded_by_id"?: string | null,"supersedes_id"?: string | null,"tare_reading_id"?: string | null,"tolerance_kg"?: number,"vehicle_id"?: string | null,"vehicle_registration"?: string
+                    "accepted_difference"?: boolean,"calibration_valid_until"?: string,"closed_note"?: string | null,"company_id"?: string,"difference_kg"?: number | null,"dispatch_id"?: string | null,"expected_kg"?: number | null,"finalized_at"?: string | null,"finalized_by"?: string | null,"gross_reading_id"?: string | null,"id"?: string,"instrument_ref"?: string,"movement_kind"?: string,"net_kg"?: number | null,"opened_at"?: string,"opened_by"?: string,"pairing"?: Json | null,"purchase_receipt_id"?: string | null,"scrap_sale_id"?: string | null,"session_number"?: string,"status"?: string,"superseded_by_id"?: string | null,"supersedes_id"?: string | null,"tare_reading_id"?: string | null,"tolerance_kg"?: number,"vehicle_id"?: string | null,"vehicle_registration"?: string
                   }
                   Relationships: [
                     {
@@ -25362,6 +25570,12 @@ isOneToOne: false
       columns: ["company_id","purchase_receipt_id"]
 isOneToOne: false
       referencedRelation: "purchase_receipts"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "weighing_sessions_company_id_scrap_sale_id_fkey"
+      columns: ["company_id","scrap_sale_id"]
+isOneToOne: false
+      referencedRelation: "scrap_sales"
       referencedColumns: ["company_id","id"]
     },{
       foreignKeyName: "weighing_sessions_company_id_vehicle_id_fkey"
@@ -27102,17 +27316,32 @@ isOneToOne: false
 "foundry_charge_sheet":
 { Args: { "p_fingerprint"?: string,"p_heat": string,"p_lines": Json,"p_request"?: string }; Returns: Json
                            },
+"fs_approve_document_weighing":
+{ Args: { "p_reason": string,"p_session_id": string,"p_version": string }; Returns: string
+                           },
 "fs_asset_performance":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
 "fs_authority":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
+"fs_begin_customer_confirmation":
+{ Args: { "p_actor": string,"p_company": string,"p_id": string,"p_kind": string,"p_token_hash": string }; Returns: Json
+                           },
 "fs_brief_outbox":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
 "fs_cockpit":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"fs_complete_loading":
+{ Args: { "p_dispatch": Json,"p_items": Json,"p_session_id": string }; Returns: string
+                           },
+"fs_customer_confirmation":
+{ Args: { "p_code_hash"?: string,"p_command": string,"p_name"?: string,"p_token_hash": string }; Returns: Json
+                           },
+"fs_customer_confirmation_status":
+{ Args: { "p_id": string,"p_kind": string }; Returns: Json
                            },
 "fs_development":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
@@ -27122,6 +27351,12 @@ isOneToOne: false
                            },
 "fs_die_oven":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"fs_document_weighing":
+{ Args: { "p_document_id": string,"p_kind": string }; Returns: Json
+                           },
+"fs_eway_provider_status":
+{ Args: { "p_dispatch": string }; Returns: Json
                            },
 "fs_finance_bank":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
@@ -27138,6 +27373,9 @@ isOneToOne: false
 "fs_finance_tally":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"fs_gate_register":
+{ Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
 "fs_history":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
@@ -27145,6 +27383,9 @@ isOneToOne: false
 { Args: { "p_invoice": string }; Returns: {
               "balance": number,"invoice_number": string,"payee_name": string,"reference": string,"upi_id": string
             }[]
+                           },
+"fs_issue_scanned_billet":
+{ Args: { "p_job": string,"p_label": string }; Returns: Json
                            },
 "fs_kpi":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
@@ -27179,6 +27420,9 @@ isOneToOne: false
 "fs_otif":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"fs_outward_gst_register":
+{ Args: { "p_from": string,"p_to": string,"p_view": string }; Returns: Json
+                           },
 "fs_press_execution":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
@@ -27192,6 +27436,15 @@ isOneToOne: false
 { Args: { "p_invoice": string }; Returns: {
               "balance": number,"invoice_number": string,"payee_name": string,"reference": string,"upi_id": string
             }[]
+                           },
+"fs_record_eway_provider":
+{ Args: { "p_actor": string,"p_company": string,"p_dispatch": string,"p_document_number": string,"p_operation": string,"p_previous": string,"p_receipt": Json,"p_request_id": string }; Returns: string
+                           },
+"fs_record_shipment_evidence":
+{ Args: { "p_actor": string,"p_company": string,"p_dispatch": string,"p_kind": string,"p_mime": string,"p_path": string }; Returns: string
+                           },
+"fs_scrap_sale_weighbridge":
+{ Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
 "fs_security":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json

@@ -6,14 +6,14 @@ Generated from the ordered PostgreSQL migration replay by `scripts/generate-db-c
 | --- | --- | ---: | ---: |
 | private | Table | 34 | 16 |
 | private | View | 15 | 0 |
-| public | Table | 727 | 727 |
+| public | Table | 732 | 732 |
 | public | View | 25 | 0 |
 
 PostgreSQL runs triggers for the same event and timing in name order. The catalog includes the event, timing, columns, conditions, and function arguments from PostgreSQL.
 
 ## dispatches
 
-23 triggers.
+24 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -35,6 +35,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `validate_dispatch_transition` | BEFORE INSERT OR UPDATE OF company_id, order_id, total_weight_kg, number_of_bundles, delivery_status, proof_of_delivery_url FOR EACH ROW | `public.validate_dispatch_transition()` | validate dispatch transition |
 | `zy_customer_requirements` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_customer_step_requirements()` | zy customer requirements |
 | `zz_ap3_dispatch_billing` | AFTER UPDATE OF delivery_status DEFERRABLE INITIALLY DEFERRED FOR EACH ROW | `private.ap3_on_dispatch_billing()` | zz ap3 dispatch billing |
+| `zz_fs_guard_scanned_gate_transition` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.fs_guard_scanned_gate_transition()` | zz fs guard scanned gate transition |
 | `zz_record_event_dispatches` | AFTER INSERT OR UPDATE OF delivery_status FOR EACH ROW | `private.record_event_from_source()` | zz record event dispatches |
 | `zzy_fs_quality_dispatch` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.fs_quality_gate_movement()` | zzy fs quality dispatch |
 | `zzz_guard_closed_order` | BEFORE INSERT FOR EACH ROW | `private.guard_closed_order_activity()` | zzz guard closed order |

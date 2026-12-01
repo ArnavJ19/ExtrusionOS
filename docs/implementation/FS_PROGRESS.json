@@ -852,18 +852,18 @@
    "id": "FS-19",
    "title": "Packaging and dispatch: scan-to-load and weighbridge",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-08",
     "FS-115"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Scanned bundles create one dispatch and close the loading session in one transaction. Gate release checks weighing, documents, vehicle arrival and a private load photo. The shipment pack, freight reconciliation, customer tracking and mobile delivery confirmation use the same dispatch."],
+   "modified_files": ["lib/actions/dispatch-autopilot.ts", "supabase/migrations/20261202110000_fs_verified_dispatch_release.sql", "supabase/migrations/20261202110400_fs_shipment_evidence.sql", "app/api/pdf/shipment/[id]/route.ts"],
+   "tests": ["tests/fs-dispatch-stream.test.mjs", "tests/fs-dispatch-stream-browser.test.mjs", "scripts/verify-fs-dispatch-local.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Provider-backed WhatsApp shipment document delivery and physical factory acceptance remain open."],
+   "acceptance_status": "LOCAL_WORKFLOW_VERIFIED"
   },
   {
    "id": "FS-20",
@@ -931,18 +931,18 @@
    "id": "FS-24",
    "title": "E-invoice and e-way bill generation",
    "priority": "Critical",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [
     "safety_or_integrity",
     "authenticated_acceptance_required"
    ],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["A server-side GST adapter validates and submits issued documents, keeps sandbox responses separate, stores accepted IRN and e-way bill evidence, and supports Part B, extension, cancellation and outward GST working papers."],
+   "modified_files": ["lib/compliance/gst-provider.ts", "supabase/migrations/20261202110200_fs_eway_provider_receipts.sql", "supabase/migrations/20261202110500_fs_outward_gst_register.sql"],
+   "tests": ["tests/fs-dispatch-stream.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Configure and validate the chosen GST provider adapter in its sandbox. Company policy, filing reconciliation and automatic submission at invoice approval or gate-out remain open."],
+   "acceptance_status": "LOCAL_ADAPTER_AND_EXPORT_VERIFIED"
   },
   {
    "id": "FS-25",
@@ -1314,15 +1314,15 @@
    "id": "FS-40",
    "title": "Label and document printing that looks professional",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Reuses the packing label queue and shared PDF writer. Quote, issued invoice, delivery challan and packing list print a signed record QR when configured. The shipment pack uses the existing mill test certificate renderer."],
+   "modified_files": ["lib/pdf/loaders.ts", "lib/pdf/dispatch-quality.ts", "lib/pdf/document-kit.ts", "app/verify-document/[token]/page.tsx"],
+   "tests": ["tests/fs-dispatch-stream.test.mjs", "scripts/verify-fs-dispatch-local.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Complete QR coverage of the remaining PDF family and verify physical printer output."],
+   "acceptance_status": "LOCAL_PDFS_AND_VERIFICATION_VERIFIED"
   },
   {
    "id": "FS-41",
@@ -1808,15 +1808,15 @@
    "id": "FS-61",
    "title": "Gate management for vehicles and material",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Vehicle and visitor arrivals link to dispatch, purchase order or an approved returnable pass. The gate accepts a signed dispatch document QR or document number, blocks missing evidence, and closes the visit with the release."],
+   "modified_files": ["supabase/migrations/20261202110300_fs_gate_register.sql", "app/(dashboard)/dispatches/gate/visits/page.tsx", "components/modules/dispatch-autopilot/gate.tsx"],
+   "tests": ["tests/fs-dispatch-stream.test.mjs", "tests/fs-dispatch-stream-browser.test.mjs", "scripts/verify-fs-dispatch-local.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Hosted and gate-operator hardware acceptance remain open."],
+   "acceptance_status": "LOCAL_AUTHENTICATED_WORKFLOW_VERIFIED"
   },
   {
    "id": "FS-62",
@@ -2027,15 +2027,15 @@
    "id": "FS-70",
    "title": "Customer acceptance with OTP and digital signature",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Registered-email one-time codes confirm the current quote revision or delivered shipment. The database records the identity, time and accepted snapshot and prevents replay."],
+   "modified_files": ["supabase/migrations/20261202110100_fs_customer_confirmation.sql", "lib/actions/customer-confirmation.ts", "components/modules/dispatches/customer-confirmation-form.tsx"],
+   "tests": ["tests/fs-dispatch-stream.test.mjs", "tests/fs-dispatch-stream-browser.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Live email delivery and the company decision on certificate-based document signing remain open."],
+   "acceptance_status": "LOCAL_OTP_FLOW_VERIFIED"
   },
   {
    "id": "FS-71",
@@ -3070,29 +3070,30 @@
    "risk": [],
    "implementation_evidence": [
     "Current sessions already have real dispatch/receipt keys. A new read model derives current vehicle-load evidence through those keys; manual readings require independent manager approval bound to the exact readings, quantities, calibration and vehicle hash.",
-    "Finalized readings/evidence are immutable and stale approvals cannot finalize changed evidence. Dispatch detail mounts the approval workflow and a purchase-receipt evidence route is available.",
-    "Vehicle-load net includes packaging and is not written over the separately measured packed metal or partial receipt quantities."
+    "Finalized readings are immutable and stale approvals cannot finalize changed evidence. Dispatch and purchase receipt link to their weighing evidence. Scrap sales can post the approved session net through the existing lot writer.",
+    "Vehicle-load net includes packaging. Packed metal and received quantities stay distinct for stock and billing reconciliation."
    ],
    "modified_files": [
-    "supabase/migrations/20261117101000_fs_document_weighing_evidence.sql",
+    "supabase/migrations/20261202110000_fs_verified_dispatch_release.sql",
+    "supabase/migrations/20261202110600_fs_scrap_weighbridge.sql",
     "lib/actions/fs-source-integrity.ts",
     "components/modules/dispatches/document-weighing-panel.tsx",
     "components/modules/dispatches/manual-weighing-approval.tsx",
     "app/(dashboard)/dispatches/[id]/page.tsx",
-    "app/(dashboard)/inventory/weighing/[kind]/[id]/page.tsx",
-    "tests/nov-batch10-sql-c.test.mjs"
+    "app/(dashboard)/inventory/weighing/[kind]/[id]/page.tsx"
    ],
    "tests": [
     "tests/fs-batch2-sql.test.mjs",
     "tests/fs-batch2-actions.test.mjs",
     "tests/fs-batch2-browser.test.mjs",
-    "tests/nov-batch10-sql-c.test.mjs"
+    "tests/fs-dispatch-stream.test.mjs",
+    "tests/fs-foundry-workstream.test.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Complete purchase UI entry links, scrap-sale integration and the approved document-weight basis/manual fallback contract. Physical device and hosted acceptance are not performed."
+    "Confirm the weight basis with factory operators and reconcile real dispatch, receipt and scrap tickets. Historical manual documents need their own reconciliation."
    ],
-   "acceptance_status": "LINKED_DISPATCH_AND_MANUAL_APPROVAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
+   "acceptance_status": "LOCAL_LINKED_WEIGHING_VERIFIED",
    "last_batch": 2
   },
   {
@@ -3332,17 +3333,17 @@
    "id": "FS-126",
    "title": "Make a scan do something",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-08"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Load and allocated-billet issue scans run through transactional commands. The scanner links operators into existing warehouse putaway, pick and reviewed rack counts."],
+   "modified_files": ["app/(dashboard)/scan/page.tsx", "supabase/migrations/20261202110000_fs_verified_dispatch_release.sql", "supabase/migrations/20261202110700_fs_scanned_billet_issue.sql"],
+   "tests": ["tests/fs-dispatch-stream.test.mjs", "tests/fs-dispatch-stream-browser.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["The general scan-log screen records evidence. Reviewed stock count and the dedicated putaway and pick flows still need factory scanner acceptance."],
+   "acceptance_status": "LOCAL_LOADING_AND_BILLET_ISSUE_VERIFIED"
   },
   {
    "id": "FS-127",
@@ -3640,17 +3641,17 @@
    "id": "FS-138",
    "title": "Carry the same link forward into documents and messages",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-117"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Invoices and packing lists retain linked upstream numbers. Supported document QR codes verify an issued record and link to its workspace. Internal record summaries use the shared link helper and the dispatch can create a customer-safe order tracking link."],
+   "modified_files": ["lib/pdf/loaders.ts", "lib/pdf/verification.ts", "components/modules/dispatch-autopilot/share.tsx"],
+   "tests": ["tests/fs-dispatch-stream.test.mjs", "scripts/verify-fs-dispatch-local.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Extend verification to the remaining document variants and carry safe document links into provider-backed customer messages."],
+   "acceptance_status": "LOCAL_DOCUMENT_REFERENCES_VERIFIED"
   },
   {
    "id": "FS-139",
@@ -3759,10 +3760,10 @@
   "verified_existing": 0
  },
  "status_counts": {
-  "PARTIAL": 26,
+  "PARTIAL": 32,
   "BLOCKED": 3,
-  "IMPLEMENTED": 51,
-  "NOT_STARTED": 58,
+  "IMPLEMENTED": 52,
+  "NOT_STARTED": 51,
   "SUPERSEDED": 1,
   "VERIFIED_EXISTING": 0,
   "IN_PROGRESS": 0
@@ -3941,6 +3942,7 @@
  "latest_hosted_migration_receipt": "docs/evidence/SUPABASE_BATCH9_FS_APPLY/hosted-apply-receipt.json",
  "parallel_workstreams": {
   "finance_report": "docs/evidence/FS_FINANCE/2026-12-01/README.md",
+  "dispatch_documents_delivery_report": "docs/implementation/FS_DISPATCH_DELIVERY_REPORT.md",
   "quality_finishing_traceability_report": "docs/implementation/FS_QUALITY_TRACE_REPORT.md",
   "press_asset_performance_report": "docs/implementation/FS_PRESS_ASSETS_REPORT.md",
   "stock_ownership_report": "docs/implementation/FS_STOCK_OWNERSHIP_REPORT.md",

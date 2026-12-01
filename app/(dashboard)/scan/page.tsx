@@ -94,6 +94,11 @@ export default function QRScannerPage() {
 
   return <div className="mx-auto max-w-xl space-y-4 pt-2">
     <div className="text-center"><h1 className="text-2xl font-black text-slate-900">Shop Floor Scanner</h1><p className="mt-1 text-sm text-slate-500">Scan a label to open its task, or check a set of labels in one session.</p></div>
+    <nav aria-label="Stock scanner workspaces" className="flex flex-wrap gap-2">
+      <Link className="rounded-xl border px-3 py-2 text-sm font-bold" href="/dispatches/loading">Load bundles onto a vehicle</Link>
+      <Link className="rounded-xl border px-3 py-2 text-sm font-bold" href="/inventory/warehouse">Put away or pick stock</Link>
+      <Link className="rounded-xl border px-3 py-2 text-sm font-bold" href="/inventory/warehouse?view=counts">Count a rack</Link>
+    </nav>
     <label className="block space-y-1"><span className="form-label">What are you doing?</span>
       <select className="form-input" value={mode} onChange={event => changeMode(event.target.value as Mode)}><option value="lookup">Look up one record</option>
         {(Object.keys(SCAN_TASKS) as ScanTask[]).map(task => <option key={task} value={task}>{SCAN_TASKS[task].label} (several labels)</option>)}</select></label>

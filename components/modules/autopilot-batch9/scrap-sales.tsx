@@ -123,8 +123,9 @@ type Sale = SaleRow & { grade: { code: string; name: string }; buyer: { id: stri
   tcs_amount?: number; tcs_reference?: string | null;
   allocations: { kg: number; source: string; lot: string | null; released: boolean }[]; receipts: { amount: number; received_on: string; method: string; reference: string | null }[] };
 
-export function ScrapSaleRecord({ id, canManage, canMoney, lots = [] }: {
-  id: string; canManage: boolean; canMoney: boolean; lots?: { id: string; scrap_number: string; bin_label: string | null; available_weight_kg: number }[];
+export function ScrapSaleRecord({ id, canManage, canMoney, lots = [], hasWeighingSession = false }: {
+  id: string; canManage: boolean; canMoney: boolean; hasWeighingSession?: boolean;
+  lots?: { id: string; scrap_number: string; bin_label: string | null; available_weight_kg: number }[];
 }) {
   const [key, setKey] = useState(0); const [message, setMessage] = useState<Note>(null);
   const data = useApRead<Sale>("ap_scrap_sale", "sale", { id }, [key]);
@@ -151,7 +152,7 @@ export function ScrapSaleRecord({ id, canManage, canMoney, lots = [] }: {
       {s.cancel_reason ? <p className="text-sm text-rose-800">Cancelled: {s.cancel_reason}</p> : null}
       <Message value={message} />
     </Section>
-    {s.status === "ordered" && canManage ? <Section title="Weighbridge weight" description="Enter the gross and tare from the manual weighbridge slip. Choose the bin that physically supplied the metal.">
+    {s.status === "ordered" && canManage && !hasWeighingSession ? <Section title="Weighbridge weight" description="Enter the gross and tare from the manual weighbridge slip. Choose the bin that physically supplied the metal.">
       <div className="grid gap-2 sm:grid-cols-4"><label className="text-xs font-bold">Gross kg<input className={inputClass} inputMode="decimal" value={gross} onChange={e => setGross(e.target.value)} /></label>
         <label className="text-xs font-bold">Tare kg<input className={inputClass} inputMode="decimal" value={tare} onChange={e => setTare(e.target.value)} /></label>
         <label className="text-xs font-bold">Slip number<input className={inputClass} value={slip} onChange={e => setSlip(e.target.value)} /></label>

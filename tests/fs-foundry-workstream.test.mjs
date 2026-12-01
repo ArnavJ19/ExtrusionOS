@@ -142,4 +142,43 @@ test("an indexed sale uses the weighed bin once and carries the accounts TCS amo
   await assert.rejects(one("select public.record_scrap_sale_tcs($1,5,'Updated test decision')", [sale.id]), /before invoicing/);
   const movement = await one("select sum(quantity_kg) net from public.scrap_stock_movements where lot_id=$1 and movement='sale'", [scrap]);
   assert.equal(Number(movement.net), -4);
+
+  const { result: linkedOffer } = await one("select public.record_indexed_scrap_offer($1,$2,5,current_date+5,-20,'Linked scale test') result",
+    [grade,id(30)]);
+  const { result: linkedSale } = await one("select public.ap_scrap_sale('accept_offer',jsonb_build_object('offer_id',$1::uuid)) result",
+    [linkedOffer.id]);
+  const { result: session } = await one("select public.fs_scrap_sale_weighbridge('open',$1) result",[{
+    sale_id:linkedSale.id,vehicle:"MH12TEST02",instrument:"Synthetic scale",calibration:"2099-01-01",
+  }]);
+  await assert.rejects(one("select public.weigh_scrap_sale_from_lot($1,$2,1005,1000,'Test slip','MH12TEST02')",
+    [linkedSale.id,scrap]),/active weighbridge session/);
+  await database.exec("reset role");
+  await database.query(`insert into public.weighing_readings(id,company_id,session_id,kind,weight_value,unit,weight_kg,read_at,source,slip_ref,stable,vehicle_registration_read,recorded_by)
+    values ($1,$3,$4,'gross',1005,'kg',1005,now(),'manual','WB-LINKED',true,'MH12TEST02',$5),
+      ($2,$3,$4,'tare',1000,'kg',1000,now()-interval '10 minutes','manual','WB-LINKED',true,'MH12TEST02',$5)`,
+  [id(43),id(44),company,session.session_id,owner]);
+  await database.query(`update public.weighing_sessions set status='paired',gross_reading_id=$1,tare_reading_id=$2,net_kg=5 where id=$3`,
+    [id(43),id(44),session.session_id]);
+  await as(owner);
+  const request = { sale_id:linkedSale.id,lot_id:scrap,session_id:session.session_id };
+  await assert.rejects(one("select public.fs_scrap_sale_weighbridge('post',$1)",[request]),/different manager/);
+  const { result: paired } = await one("select public.fs_scrap_sale_weighbridge('read',$1) result",[{sale_id:linkedSale.id}]);
+  await assert.rejects(one("select public.fs_approve_document_weighing($1,$2,'Synthetic scale slip checked')",
+    [session.session_id,paired.version]),/another manager/i);
+  await database.exec("reset role");
+  await database.query("insert into auth.users(id,email) values($1,'scrap-admin@example.test')",[id(45)]);
+  await database.query("insert into public.app_users(id,company_id,full_name,email,role) values($1,$2,'Scale reviewer','scrap-admin@example.test','admin')",
+    [id(45),company]);
+  await as(id(45));
+  await one("select public.fs_approve_document_weighing($1,$2,'Synthetic scale slip checked')",[session.session_id,paired.version]);
+  await as(owner);
+  const { result: posted } = await one("select public.fs_scrap_sale_weighbridge('post',$1) result",[request]);
+  assert.equal(posted.state,"finalized");
+  const { result: retry } = await one("select public.fs_scrap_sale_weighbridge('post',$1) result",[request]);
+  assert.equal(retry.session_id,session.session_id);
+  await database.exec("reset role");
+  const linked = await one("select net_kg,weighing_session_id from public.scrap_sales where id=$1",[linkedSale.id]);
+  assert.equal(Number(linked.net_kg),5);
+  assert.equal(linked.weighing_session_id,session.session_id);
+  assert.equal(Number((await one("select sum(quantity_kg) net from public.scrap_stock_movements where lot_id=$1 and movement='sale'",[scrap])).net),-9);
 });

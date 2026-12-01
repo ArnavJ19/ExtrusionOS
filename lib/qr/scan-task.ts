@@ -41,10 +41,12 @@ export function scanActions(entityType: string, row: Record<string, unknown>, ca
       break;
     case "inventory_batch":
       add(can.splitBundles && text(row, "status") === "available" && text(row, "qc_status") !== "on_hold", "Split or combine this bundle", "/tasks/lifecycle/new?action=bundle.split");
+      add(can.read("inventory") && Boolean(text(row, "bundle_number")), "Put away or pick this bundle", `/inventory/warehouse?q=${encodeURIComponent(text(row,"bundle_number"))}`);
       add(can.read("inventory"), "Stock balances", "/inventory/stock-balances");
       break;
     case "production_job":
       add(can.read("production"), "Open job", `/production/${id(row)}`);
+      add(can.read("production") && !["completed","cancelled","on_hold"].includes(text(row,"status")), "Open billet issue for this job", `/production/${id(row)}#production-controls`);
       add(can.create("production") && text(row, "status") === "in_progress", "Record output", `/production/${id(row)}/edit`);
       break;
     case "order":
@@ -64,5 +66,5 @@ export function scanActions(entityType: string, row: Record<string, unknown>, ca
 export const SCAN_TASKS: Record<ScanTask, { label: string; accepts: readonly string[] }> = {
   stock_checked: { label: "Stock check", accepts: ["inventory_batch", "inventory_item", "billet_batch"] },
   die_checked: { label: "Die check", accepts: ["die"] },
-  loaded_for_dispatch: { label: "Dispatch loading check", accepts: ["inventory_batch", "dispatch_package"] }
+  loaded_for_dispatch: { label: "Bundle condition check", accepts: ["inventory_batch", "dispatch_package"] }
 };

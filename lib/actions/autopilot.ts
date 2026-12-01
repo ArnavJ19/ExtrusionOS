@@ -6,6 +6,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { calendarExceptionInputSchema, calendarSettingsSchema } from "@/lib/calendar/working-time";
 import { cutoverCommandSchemas } from "@/lib/cutover/cutover";
@@ -18,7 +19,7 @@ import { PROPOSAL_TYPE_KEYS, decideBatchInputSchema, decideInputSchema } from "@
 import { dieCommands, pmCommands, pressCommands, samplingCommands, scrapCommands } from "@/lib/press/press-floor";
 import { assetPerformanceCommands, pressExecutionCommands } from "@/lib/press/asset-performance";
 import { CASH_READS, billingCommands, cashCommands, creditCommands, dupeCommands, jobDraftCommands, quoteCommands } from "@/lib/order-to-cash/commands";
-import { DISPATCH_READS, dispatchCommands, ewayCommands, freightCommands, shareCommands, tallyCommands } from "@/lib/dispatch-autopilot/commands";
+import { DISPATCH_READS, GATE_ROLES, dispatchCommands, ewayCommands, freightCommands, hasRole, shareCommands, tallyCommands } from "@/lib/dispatch-autopilot/commands";
 import { BATCH5_READS, finishingCommands, quoteSalesCommands, usualCommands } from "@/lib/autopilot-batch5/commands";
 import { OPERATIONS_READS, accountsCommands, digestCommands, planningCommands, stockCommands } from "@/lib/autopilot-batch5/operations";
 import { BATCH6_READS, billetLengthCommands, einvoiceCommands, healthCommands, ncrCommands, offlineCommands, pressPlanCommands, reorderCommands, repriceCommands, tdsCommands, weightCommands } from "@/lib/autopilot-batch6/commands";
@@ -29,6 +30,7 @@ import { SCRAP_RECEIPT_READS, scrapReceiptCommands } from "@/lib/foundry/scrap-r
 import { BATCH10_READS, coatingCommands, crewCommands, cutCombineCommands, energyCommands, equivalentCommands, stockRunCommands, systemsOrderCommands, undoCommands } from "@/lib/autopilot-batch10/commands";
 import { FINANCE_READS, financeBankCommands, financeCollectionCommands, financePurchaseCommands, financeTallyCommands } from "@/lib/financials/finance-commands";
 import { invoicePaymentLink } from "@/lib/financials/payment-link";
+import { readPrintedDocumentLink } from "@/lib/pdf/verification";
 
 export type ApResult<T = unknown> = { success: true; data: T } | { success: false; error: string; unavailable?: boolean };
 
@@ -165,6 +167,25 @@ export async function autopilotAction(rpc: string, command: string, payload: unk
     const context = await getSessionContext();
     if (context.dealerId || ["dealer_admin", "dealer_staff"].includes(context.role)) return { success: false, error: "This action is not permitted for your current session." };
     const supabase = await createClient();
+    if (rpc === "ap_dispatch" && command === "gate_out") {
+      const gate = parsed.data as z.infer<typeof dispatchCommands.gate_out>;
+      const value = gate.document_reference;
+      if (value && /^https?:\/\//i.test(value)) {
+        const reference = readPrintedDocumentLink(value);
+        const [kind, company, id] = reference ?? [];
+        if (!hasRole(GATE_ROLES, context.role) || company !== context.companyId || !id ||
+          (kind !== "invoice" && kind !== "challan") || (kind === "challan" && id !== gate.dispatch_id)) {
+          return { success: false, error: "Scan the issued invoice or delivery challan for this dispatch." };
+        }
+        const verified = kind === "invoice"
+          ? await createAdminClient().from("invoices").select("invoice_number").eq("company_id", company)
+            .eq("dispatch_id", gate.dispatch_id).eq("id", id).maybeSingle()
+          : await supabase.from("dispatches").select("dispatch_number").eq("company_id", company).eq("id", id).maybeSingle();
+        if (verified.error) return friendly(verified.error);
+        if (!verified.data) return { success: false, error: "Scan the issued invoice or delivery challan for this dispatch." };
+        gate.document_reference = "invoice_number" in verified.data ? verified.data.invoice_number : verified.data.dispatch_number;
+      }
+    }
     const result = await supabase.rpc(rpc, { p_command: command, p_payload: parsed.data });
     if (result.error) return friendly(result.error);
     if (rpc === "fs_finance_collections" && command === "collection_queue" && Array.isArray(result.data?.rows)) {

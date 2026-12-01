@@ -104,6 +104,7 @@ export function PurchaseLifecycle({
   const [expectedDiscount, setExpectedDiscount] = useState("0");
   const [orderLines, setOrderLines] = useState<OrderLineDraft[]>([{ description: "", specification: "", unit: "kg", quantity: "", rate: "", gst: "18" }]);
   const [receiptOrderId, setReceiptOrderId] = useState("");
+  const [lastReceiptId, setLastReceiptId] = useState("");
   const [receiptLineId, setReceiptLineId] = useState("");
   const [receiptDate, setReceiptDate] = useState(kolkataToday());
   const [receiptReference, setReceiptReference] = useState("");
@@ -249,6 +250,7 @@ export function PurchaseLifecycle({
     };
     const completed = async (result: PurchaseLifecycleResult) => {
       if (result.kind !== "receipt_recorded") return;
+      setLastReceiptId(result.id);
       setReceiptOrderId("");
       setNotice("Receipt saved. Accepted quantities are available for invoice matching; no stock has been posted.");
       await reload();
@@ -621,6 +623,7 @@ export function PurchaseLifecycle({
       <button type="button" onClick={() => setWorkspace("overview")} className="mt-4 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700">Back to overview</button>
     </section> : null}
 
+    {lastReceiptId ? <Link href={`/vendors/purchasing/receipts/${lastReceiptId}`} className="text-sm font-semibold underline">Open the saved receipt weighing</Link> : null}
     {workspace === "receipt" && canReceive && receiptOrderId ? <form onSubmit={recordReceipt} className="rounded-3xl border border-cyan-200 bg-cyan-50 p-5 sm:p-7">
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-900">Stores receipt / {selectedOrder?.po_number ?? receiptOrderId}</p><h2 className="mt-1 text-xl font-extrabold text-slate-950">Record actual disposition</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

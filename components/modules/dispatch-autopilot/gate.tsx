@@ -13,31 +13,50 @@ import { DateRangeFilter } from "@/components/data/data-table-toolbar";
 
 type Note = { tone: "ok" | "error"; text: string } | null;
 type Waiting = { dispatch_id: string; dispatch_number: string; order_number: string; customer: string; vehicle_number: string | null; transporter_name: string | null; lr_number: string | null;
-  eway_bill_number: string | null; bundles: number; net_kg: number; loaded_at: string; value: number | null; eway_required: boolean; eway_policy: string; eway_threshold: number };
+  eway_bill_number: string | null; bundles: number; net_kg: number; loaded_at: string; value: number | null; eway_required: boolean; eway_policy: string; eway_threshold: number;
+  verified_release?: boolean; weighing?: { state: string; session_number?: string; net_kg?: number; expected_kg?: number; manual?: boolean; approved?: boolean } };
 type Exit = { id: string; dispatch_id: string; dispatch_number: string; order_number: string; customer: string; vehicle_number: string; transporter_name: string | null; lr_number: string | null;
   eway_bill_number: string | null; bundles: number; net_kg: number; exited_at: string; recorded_by: string; vehicle_check: string; override_reason: string | null; eway_state: string; eway_reason: string | null };
 
 function GateCard({ d, supervisor, onOut }: { d: Waiting; supervisor: boolean; onOut: (text: string) => void }) {
   const [plate, setPlate] = useState(""); const [override, setOverride] = useState(""); const [ewayReason, setEwayReason] = useState("");
+  const [document, setDocument] = useState("");
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Note>(null);
   const missingEway = !d.eway_bill_number && d.eway_required;
   const norm = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, "");
   const mismatch = Boolean(plate.trim() && d.vehicle_number && norm(plate) !== norm(d.vehicle_number));
   async function out() {
+    setBusy(true);
     const payload: Record<string, unknown> = { dispatch_id: d.dispatch_id, vehicle_number: plate.trim() };
     if (override.trim()) payload.override_reason = override.trim();
     if (ewayReason.trim()) payload.eway_reason = ewayReason.trim();
-    const r = await apWrite<{ state: string; message: string }>("ap_dispatch", "gate_out", payload, setMessage);
-    if (r) onOut(r.message);
+    if (document.trim()) payload.document_reference = document.trim();
+    try {
+      const r = await apWrite<{ state: string; message: string }>("ap_dispatch", "gate_out", payload, setMessage);
+      if (r) onOut(r.message);
+    } finally { setBusy(false); }
   }
   return <article className="space-y-2 rounded-2xl border border-neutral-200 p-4">
     <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-lg font-black">{d.vehicle_number ?? "Vehicle not recorded"}</p>
       <p className="text-sm text-neutral-600">{d.dispatch_number} · {d.order_number} · {d.customer}</p></div>
       {missingEway ? <Pill value="held" label="No e-way bill" /> : d.eway_bill_number ? <Pill value="approved" label={`EWB ${d.eway_bill_number}`} /> : <Pill value="cleared" label="EWB not needed" />}</div>
     <p className="text-sm">{d.bundles} bundle(s) · {Number(d.net_kg).toLocaleString("en-IN")} kg · {d.transporter_name ?? "no transporter"}{d.lr_number ? ` · LR ${d.lr_number}` : ""} · loaded {fmtWhen(d.loaded_at)}</p>
+    {d.verified_release ? <div className="space-y-2 rounded-xl bg-slate-50 p-3 text-sm">
+      <p><span className="font-bold">Truck weighing</span> {d.weighing?.state === "finalized"
+        ? `${d.weighing.session_number} · ${d.weighing.net_kg} kg weighed · ${d.weighing.expected_kg ?? "unknown"} kg packed gross`
+        : "Finalize a weighbridge session before release."}</p>
+      {d.weighing?.manual && !d.weighing.approved ? <p className="font-semibold text-amber-800">Independent manual weighing approval required.</p> : null}
+      <Link href={`/dispatches/${d.dispatch_id}#document-weighing`} className="font-semibold underline">Open dispatch weighing</Link>
+      <Link href={`/dispatches/gate/visits?dispatch=${d.dispatch_id}`} className="ml-3 font-semibold underline">Record vehicle arrival</Link>
+      <Link href={`/dispatches/${d.dispatch_id}#shipment-evidence`} className="ml-3 font-semibold underline">Loaded vehicle photo</Link>
+      <label className="block font-semibold">Invoice or delivery challan number
+        <input className={inputClass} maxLength={512} value={document} onChange={e => setDocument(e.target.value)} placeholder="Scan the QR or enter the document number" />
+      </label>
+    </div> : null}
     <div className="flex flex-wrap gap-2">
       <input aria-label={`Number plate for ${d.dispatch_number}`} placeholder="Type the number plate" autoCapitalize="characters" className="min-h-12 min-w-0 flex-1 rounded-xl border-2 border-neutral-900 px-3 font-mono font-bold uppercase" value={plate} onChange={e => setPlate(e.target.value)} />
-      <button type="button" disabled={plate.trim().length < 4} className={`${buttonClass} inline-flex min-h-12 items-center gap-2`} onClick={out}><LogOut className="h-4 w-4" aria-hidden="true" />Vehicle out</button>
+      <button type="button" disabled={busy || plate.trim().length < 4 || (d.verified_release && !document.trim())} className={`${buttonClass} inline-flex min-h-12 items-center gap-2`} onClick={out}><LogOut className="h-4 w-4" aria-hidden="true" />Vehicle out</button>
     </div>
     {mismatch ? <div role="alert" className="space-y-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-800"><p className="font-bold">This is not the dispatch vehicle ({d.vehicle_number}). Stop the vehicle.</p>
       {supervisor ? <input aria-label="Supervisor reason" className={inputClass} value={override} onChange={e => setOverride(e.target.value)} placeholder="Supervisor: why a different vehicle may leave" /> : <p>A dispatch supervisor must record the exception.</p>}</div> : null}

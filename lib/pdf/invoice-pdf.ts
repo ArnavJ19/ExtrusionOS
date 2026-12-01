@@ -18,6 +18,8 @@ type InvoiceDocumentData = {
   /** AP-082: IRN, acknowledgement and the IRP's signed QR (already turned into QR modules), when recorded. */
   irn?: { irn: string; ack_no: string; ack_date: string; qr: QrRuns | null } | null;
   payment?: { uri: string; upiId: string; qr: QrRuns | null } | null;
+  verificationHref?: string | null;
+  references?: { order: string | null; quote: string | null; dispatch: string | null };
 };
 
 // Union-territory GST codes, matching private.canonicalize_invoice_supply().
@@ -25,7 +27,7 @@ const UT_STATE_CODES = new Set(["04", "26", "31", "35", "38"]);
 const paise = (value: number) => Math.round(value * 100);
 const lineTax = (item: Record<string, any>) => Math.round(Number(item.line_total ?? 0) * Number(item.gst_percent ?? 0) + 1e-7) / 100;
 
-export async function buildInvoicePdf({ company, customer, invoice, items, loadFont = nodeFontLoader, logo = null, irn = null, payment = null }: InvoiceDocumentData) {
+export async function buildInvoicePdf({ company, customer, invoice, items, loadFont = nodeFontLoader, logo = null, irn = null, payment = null, verificationHref, references }: InvoiceDocumentData) {
   if (!invoice.supplier_state_code || !invoice.place_of_supply_state_code || !items.length || items.some((item) => !item.hsn_code)) {
     throw new Error("Complete supply states and HSN codes before generating this invoice.");
   }
@@ -53,6 +55,9 @@ export async function buildInvoicePdf({ company, customer, invoice, items, loadF
       ["Invoice No.", invoice.invoice_number],
       ["Invoice date", pdfDate(invoice.invoice_date)],
       ["Due date", invoice.due_date ? pdfDate(invoice.due_date) : null],
+      ["Quotation", references?.quote],
+      ["Order", references?.order],
+      ["Dispatch", references?.dispatch],
       ["Place of supply", gstStateLabel(invoice.place_of_supply_state_code)],
       ["Supply type", interState ? "Inter-state (IGST)" : `Intra-state (CGST + ${stateTaxLabel})`]
     ],
@@ -206,5 +211,6 @@ export async function buildInvoicePdf({ company, customer, invoice, items, loadF
 
   doc.space(6);
   doc.signatures(signers, { forName: companyName });
+  doc.verifyPrintedReference(verificationHref);
   return doc.finish();
 }
