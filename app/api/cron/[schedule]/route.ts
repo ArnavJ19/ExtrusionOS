@@ -24,7 +24,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ sche
     const runs = ((result.data as { runs?: Array<{ job_key: string; state: string; run_id?: string }> })?.runs ?? []).map(run => ({ job_key: run.job_key, state: run.state, run_id: run.run_id ?? null }));
     // FS-38: the morning run also hands the queued owner briefs to the email provider (queued by intelligence.morning).
     const briefs = schedule.data === "morning" ? await deliverOwnerBriefs(admin, sendEmail).catch(() => ({ sent: 0, failed: 0, error: "delivery failed" })) : undefined;
-    const bankFeed = schedule.data === "hourly" ? await synchronizeBankFeed(admin).catch(() => ({ state: "failed" })) : null;
+    const bankFeed = schedule.data === "morning" || schedule.data === "hourly"
+      ? await synchronizeBankFeed(admin).catch(() => ({ state: "failed" }))
+      : null;
     return NextResponse.json({ schedule: schedule.data, runs, ...(briefs ? { briefs } : {}), ...(bankFeed ? { bankFeed } : {}) },
       { status: runs.some(run => run.state === "failed") || bankFeed?.state === "failed" ? 207 : 200 });
   } catch {

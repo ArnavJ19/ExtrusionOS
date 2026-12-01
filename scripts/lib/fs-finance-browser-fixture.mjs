@@ -43,6 +43,7 @@ export async function createFinanceBrowserFixture() {
     import {PurchaseTrace} from "./components/modules/finance/purchasing";
     import {TallyClient} from "./components/modules/dispatch-autopilot/tally";
     const root = createRoot(document.getElementById("root"));
+    let renderNumber = 0;
     window.renderFinance = (screen, actor, options) => {
       window.actor = actor;
       const upload = async (form) => {
@@ -58,7 +59,7 @@ export async function createFinanceBrowserFixture() {
         close: ["Month close", <CloseChecklist initialMonth={options.month} canNominate={false}/>],
       };
       const [title, view] = views[screen];
-      root.render(<main className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6" key={screen}>
+      root.render(<main className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6" key={++renderNumber}>
         <header className="rounded-2xl border border-neutral-200 bg-white px-4 py-3">
           <p className="text-xs font-bold uppercase tracking-wide text-neutral-600">ExtrusionOS</p>
           <h1 className="mt-1 text-2xl font-black">{title}</h1>

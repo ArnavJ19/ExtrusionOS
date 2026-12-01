@@ -1,11 +1,64 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { transformSync } from "esbuild";
 import { createFinanceFixture, ids as i, istDay, sha256, upiReference } from "../scripts/lib/fs-finance-fixture.mjs";
 import { buildTallyExport } from "../lib/integrations/tally-xml.ts";
 import { invoiceUpiUri } from "../lib/financials/upi.ts";
 import { invoicePaymentLink, validateInvoicePaymentToken } from "../lib/financials/payment-link.ts";
 import { parseTallyTrialBalance } from "../lib/financials/trial-balance.ts";
 import { parseBankFeed, synchronizeBankFeed } from "../lib/financials/bank-feed.ts";
+
+const require = createRequire(import.meta.url);
+
+test("the deployed cron runs the bank feed after authentication", async () => {
+  const Module = require("node:module");
+  const cron = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).crons;
+  const schedule = cron.find(entry => entry.path === "/api/cron/morning").path.split("/").at(-1);
+  const secret = "cron-finance-fixture-secret";
+  let feedRuns = 0;
+  let failFeed = false;
+  const dependencies = {
+    "next/server": { NextResponse: Response },
+    "@/lib/communications/email": { sendEmail: async () => ({}) },
+    "@/lib/intelligence/brief-delivery": { deliverOwnerBriefs: async () => ({ sent: 0 }) },
+    "@/lib/supabase/admin": { createAdminClient: () => ({ rpc: async () => ({ data: { runs: [] } }) }) },
+    "@/lib/financials/bank-feed": { synchronizeBankFeed: async () => {
+      feedRuns++;
+      if (failFeed) throw new Error("Fixture bank unavailable");
+      return { state: "imported", newLines: 2 };
+    } },
+    "@/lib/jobs/cron-auth": require("../lib/jobs/cron-auth.ts"),
+    "@/lib/jobs/registry": require("../lib/jobs/registry.ts"),
+  };
+  const path = fileURLToPath(new URL("../app/api/cron/[schedule]/route.ts", import.meta.url));
+  const route = new Module(path);
+  route.require = name => dependencies[name] ?? require(name);
+  route._compile(transformSync(readFileSync(path, "utf8"), { loader: "ts", format: "cjs" }).code, path);
+  const { GET } = route.exports;
+
+  const previousSecret = process.env.CRON_SECRET;
+  process.env.CRON_SECRET = secret;
+  const run = (slot, headers = {}) => GET(new Request("http://localhost/api/cron/" + slot, { headers }),
+    { params: Promise.resolve({ schedule: slot }) });
+  const authorized = { authorization: `Bearer ${secret}` };
+  try {
+    assert.equal((await run(schedule)).status, 401);
+    assert.equal((await run("nightly", authorized)).status, 200);
+    assert.equal(feedRuns, 0);
+    const response = await run(schedule, authorized);
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).bankFeed, { state: "imported", newLines: 2 });
+    failFeed = true;
+    assert.equal((await run("hourly", authorized)).status, 207);
+    assert.equal(feedRuns, 2);
+  } finally {
+    if (previousSecret === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = previousSecret;
+  }
+});
 
 test("UPI links, bank feed validation and Tally CSV keep their references and paise", async () => {
   const ref = upiReference(i.inv2);
@@ -91,6 +144,12 @@ test("collection promise and referenced bank credit flow into the 13-week foreca
     const items = forecast.weeks.flatMap(week => week.items);
     assert.equal(items.filter(x => x.ref_id === i.inv1).reduce((s, x) => s + Number(x.amount), 0), 8000);
     assert.equal(items.filter(x => x.ref_id === i.inv2).reduce((s, x) => s + Number(x.amount), 0), 20000);
+    const accepted = await f.finance("ap_proposals", "decide", { id: proposal.id, decision: "accept" });
+    assert.equal(accepted.state, "accepted");
+    assert.equal(Number((await f.one("select balance_due from invoices where id=$1", [i.inv2])).balance_due), 0);
+    assert.deepEqual(await f.asUser("select * from public.fs_invoice_payment_details($1)", [i.inv2], i.accounts), []);
+    const afterReceipt = await f.finance("ap_cash_forecast", "forecast", { weeks: 13 });
+    assert.equal(afterReceipt.weeks.flatMap(week => week.items).some(x => x.ref_id === i.inv2), false);
   } finally { await f.close(); }
 });
 
@@ -119,7 +178,14 @@ test("requisition, weighbridge and monetary approval preserve an exact supplier 
     assert.equal((await f.purchase("bill.match", { bill_id: bill.id }, i.accounts)).match_status, "matched");
     const posted = await f.purchase("bill.post", { bill_id: bill.id, ...source }, i.accounts);
     await f.finance("fs_finance_purchasing", "tax_review", { bill_id: bill.id, tds_review: true, tcs_review: false, note: "Review classification with purchase invoice." });
+    async function forecastBill() {
+      const forecast = await f.finance("ap_cash_forecast", "forecast", { weeks: 13 });
+      return forecast.weeks.flatMap(week => week.items).find(item => item.ref_id === posted.expense_ledger_id);
+    }
+    const pending = await forecastBill();
+    assert.match(pending.basis, /awaiting payment approval/);
     await f.postSupplierPayment(posted.expense_ledger_id);
+    assert.equal(Math.round((await forecastBill()).amount * 100), Math.round(pending.amount * 100) - 1500000);
     const trace = await f.finance("fs_finance_purchasing", "purchase_trace", { order_id: po.order });
     assert.equal(trace.receipts[0].ticket, "WB-00128");
     assert.equal(trace.bills[0].tds_review, true);
@@ -166,6 +232,38 @@ test("Tally differences, new bank debits and an IRN requirement block the accoun
     const readClose = () => f.finance("ap_accounts", "close_checklist", period, i.owner);
     const invoice = await f.one("select id from invoices where id=$1", [i.inv1]);
     assert.ok(invoice);
+    const { dispatch, invoice: dispatchInvoice } = await f.invoice({ kg: 100, status: "draft" });
+    await f.seed("update dispatches set dispatch_date='2026-10-31', actual_dispatched_at='2026-10-31 10:00:00+05:30' where id=$1", [dispatch]);
+    async function unbilled() {
+      return (await readClose()).items.find(item => item.kind === "unbilled")?.versions.some(version => version[0] === dispatch) ?? false;
+    }
+    await f.seed("update invoices set issued_at=null, invoice_date=$2 where id=$1", [dispatchInvoice, day]);
+    assert.equal(await unbilled(), true, "a draft does not bill the dispatch");
+    await f.seed("update invoices set status='generated', invoice_date='2026-11-01' where id=$1", [dispatchInvoice]);
+    assert.equal(await unbilled(), true, "a later invoice does not bill this period's dispatch");
+    await f.seed("update invoices set invoice_date=$2, deleted_at=now() where id=$1", [dispatchInvoice, day]);
+    assert.equal(await unbilled(), true, "a deleted invoice does not bill the dispatch");
+    await f.seed("update invoices set deleted_at=null where id=$1", [dispatchInvoice]);
+    assert.equal(await unbilled(), false, "an issued invoice within the period clears the dispatch");
+
+    const advance = f.next();
+    await f.seed(`insert into customer_on_account_credits(id, company_id, customer_id, source, payment_method, reference, received_on, amount, created_by)
+      values($1,$2,$3,'receipt','bank_transfer','OCT-ADVANCE',$4,100,$5)`, [advance, i.company, i.customer2, day, i.accounts]);
+    await f.tally("save_mapping", { kind: "bank", ledger_name: "Operating Bank" });
+    const advancePeriod = { from: day, to: day, kinds: ["on_account"] };
+    const vouchers = await f.tally("vouchers_data", advancePeriod);
+    const xml = buildTallyExport(vouchers.company.name, vouchers.vouchers, vouchers.mappings);
+    assert.deepEqual(xml.exported.map(voucher => voucher.id), [advance]);
+    await f.tally("record_export", { ...advancePeriod, file_sha256: sha256(xml.xml), vouchers: xml.exported.map(({ id, kind, source_version }) => ({ id, kind, source_version })) });
+    await f.finance("ap_cash", "apply_on_account", { credit_id: advance, key: f.next(), allocations: [{ invoice_id: i.inv2, amount: 100 }] });
+    assert.equal((await f.one("select status from customer_on_account_credits where id=$1", [advance])).status, "applied");
+    async function hasChangedAdvance() {
+      return (await readClose()).items.find(item => item.kind === "tally_changed")?.versions.some(version => version[1] === advance) ?? false;
+    }
+    assert.equal(await hasChangedAdvance(), false, "the same cash voucher remains valid after allocation");
+    await f.seed("update customer_on_account_credits set amount=110, applied_amount=110 where id=$1", [advance]);
+    assert.equal(await hasChangedAdvance(), true, "a change to the actual cash voucher still blocks close");
+
     await f.seed("update invoices set invoice_date=$2, issued_at=now(), customer_snapshot=jsonb_build_object('gst_number', '27ABCDE1234F1Z0') where id=$1", [i.inv1, "2026-10-16"]);
     await f.seed("insert into einvoice_settings(company_id, applicable, applicable_from, confirmed_by, reason) values($1,true,'2026-10-01',$2,'Confirmed for fixture')", [i.company, i.owner]);
     await f.statement({ date: day, key: "Close outgoing statement", rows: [{
@@ -189,5 +287,10 @@ test("Tally differences, new bank debits and an IRN requirement block the accoun
     await f.finance("ap_accounts", "decide_close_exception", { id: fresh.id, decision: "approve", reason: "Independent review of revised records" }, i.admin);
     const locked = await f.finance("ap_period", "close_month", { ...period, reason: "Close after approved review of current blockers" }, i.owner);
     assert.equal(locked.locked_through, day);
+    const closedCheck = await readClose();
+    assert.equal(closedCheck.locked_through, day);
+    assert.equal(closedCheck.blocking_count, 0);
+    await assert.rejects(f.finance("ap_accounts", "request_close_exception", { ...period,
+      fingerprint: closedCheck.fingerprint, reason: "A locked month cannot receive a new exception" }, i.accounts), /No blockers need an exception/);
   } finally { await f.close(); }
 });

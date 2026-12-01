@@ -48,9 +48,10 @@ test("finance workstream keeps receipts, cash, Tally and close connected on desk
       const errors = [];
       page.on("pageerror", error => errors.push(error.message));
       page.on("console", message => { if (message.type() === "error" && !/Failed to load resource/.test(message.text())) errors.push(message.text()); });
-      async function open(screen, options = {}) {
-        await page.goto(fixture.url);
-        await page.evaluate(([view, actor, params]) => window.renderFinance(view, actor, params), [screen, i.owner, options]);
+      await page.goto(fixture.url, { waitUntil: "commit", timeout: 60000 });
+      await page.waitForFunction(() => typeof window.renderFinance === "function", { timeout: 60000 });
+      async function open(screen, options = {}, actor = i.owner) {
+        await page.evaluate(([view, user, params]) => window.renderFinance(view, user, params), [screen, actor, options]);
       }
       async function capture(name) {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${name} does not overflow the page`);
@@ -82,6 +83,7 @@ test("finance workstream keeps receipts, cash, Tally and close connected on desk
         await page.getByRole("button", { name: "Confirm debit match" }).click();
       }
       await expect(page.getByText("No unmatched outgoing bank payments.")).toBeVisible();
+      if (width === 1280) await capture("bank-debit-reconciled");
 
       await open("cash");
       await expect(page.getByRole("link", { name: "Operating account" })).toBeVisible();
@@ -111,6 +113,29 @@ test("finance workstream keeps receipts, cash, Tally and close connected on desk
       await page.getByLabel("Reason or approval note").fill("Reviewed live month-close checks for the fixture.");
       await expect(page.getByRole("button", { name: "Close checked month", exact: true })).toBeDisabled();
       await capture("month-close");
+      if (width === 375) {
+        const month = "2026-10";
+        const reason = page.getByLabel("Reason or approval note");
+        await open("close", { month }, i.accounts);
+        await reason.fill("Accounts reviewed the outstanding controls on the fixture.");
+        await page.getByRole("button", { name: "Request close exception" }).click();
+        await expect(page.getByText("Exception requested.", { exact: false })).toBeVisible();
+
+        await open("close", { month }, i.admin);
+        await reason.fill("Independently confirmed the same outstanding fixture records.");
+        await page.getByRole("button", { name: "Approve exception" }).click();
+        await expect(page.getByText("Decision recorded.", { exact: true })).toBeVisible();
+
+        await open("close", { month });
+        await reason.fill("Close the reviewed fixture month after independent approval.");
+        await page.getByRole("button", { name: "Close checked month", exact: true }).click();
+        await expect(page.getByText("2026-10 closed.", { exact: true })).toBeVisible();
+        await expect(page.getByText(/Books locked through/)).toBeVisible();
+        await expect(page.getByRole("button", { name: "Request close exception" })).toHaveCount(0);
+        const locked = await fixture.run(() => f.one("select private.books_locked_through($1)::text as day", [i.company]));
+        assert.equal(locked.day, "2026-10-31");
+        await capture("month-closed");
+      }
       assert.deepEqual(errors, []);
       await context.close();
     }

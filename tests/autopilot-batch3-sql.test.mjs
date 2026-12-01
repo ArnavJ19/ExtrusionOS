@@ -320,8 +320,10 @@ test("AP-024 accepting a match posts one receipt; an unknown remitter is assigne
   assert.equal(rev.payments_reversed, 1);
   assert.equal((await f.one("select state, reversal_count from bank_statement_lines where id=$1", [line1.id])).state, "unmatched");
   assert.equal(n((await f.one("select balance_due from invoices where id=$1", [i.inv1])).balance_due), 10000);
-  const rate = await cash("bank_rate", {});
-  assert.ok(rate.credits >= 3);
+  let credits = 0;
+  const transactionMonths = new Set([istDay(-1).slice(0, 7), istDay().slice(0, 7)]);
+  for (const month of transactionMonths) credits += (await cash("bank_rate", { month })).credits;
+  assert.ok(credits >= 3);
 });
 
 test("AP-024 a match goes stale when the customer's open invoices change before it is accepted", async () => {

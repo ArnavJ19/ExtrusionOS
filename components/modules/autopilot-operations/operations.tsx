@@ -100,24 +100,29 @@ export function LateLines({ orderId, canPredict = false, compact = false }: { or
 }
 
 type CloseException = { id: string; status: string; requester: string; reason: string; can_decide: boolean; fingerprint: string; decision_reason: string | null };
-type Checklist = { month: string; blocking_count: number; fingerprint: string; basis: string; head: string; can_close: boolean; items: { kind: string; label: string; href: string; count: number }[]; exceptions: CloseException[] };
+type Checklist = { month: string; blocking_count: number; fingerprint: string; basis: string; head: string; can_close: boolean; locked_through?: string; items: { kind: string; label: string; href: string; count: number }[]; exceptions: CloseException[] };
 export function CloseChecklist({ initialMonth, canNominate = false }: { initialMonth: string; canNominate?: boolean }) {
   const [month, setMonth] = useState(initialMonth); const [reason, setReason] = useState(""); const [note, setNote] = useState<Note>(null);
   const read = useApRead<Checklist>("ap_accounts", "close_checklist", { month });
+  const checklist = read.data;
+  const lockedThrough = checklist?.locked_through;
   return <Section title="Month-end checks" description="Clear open items before closing, or obtain a second person's approval for these exact source versions.">
     <label className="block max-w-xs text-sm font-semibold">Month<input type="month" className={`${inputClass} mt-1`} value={month} onChange={e => setMonth(e.target.value)} /></label><Message value={note} />
-    {read.error ? <Failure text={read.error} /> : read.loading ? <Loading what="close checklist" /> : read.data ? <>
-      <p className="text-sm"><strong>{read.data.blocking_count} blocking item(s).</strong> Accounts head: {read.data.head}.</p><p className="text-xs text-neutral-600">{read.data.basis}</p>
-      {read.data.items.length ? <ul className="divide-y">{read.data.items.map(i => <li key={i.kind} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><Link href={i.href} className="font-semibold underline">{i.label}</Link><span>{i.count}</span></li>)}</ul> : <Empty>No blocking items for this month.</Empty>}
-      <label className="block text-sm font-semibold">Reason or approval note<textarea className={`${inputClass} mt-1 min-h-20 py-2`} value={reason} maxLength={500} onChange={e => setReason(e.target.value)} /></label>
-      <div className="flex flex-wrap gap-2">
-        {read.data.blocking_count > 0 ? <Action disabled={reason.trim().length < 10} run={async () => { await write("ap_accounts", "request_close_exception", { month, fingerprint: read.data!.fingerprint, reason }, setNote, "Exception requested. Another approver must review the listed items."); await read.reload(); }}>Request close exception</Action> : null}
-        {read.data.can_close ? <Action disabled={reason.trim().length < 10 || (read.data.blocking_count > 0
-          && !read.data.exceptions.some(e => e.status === "approved" && e.fingerprint === read.data?.fingerprint))}
-          run={async () => { await write("ap_period", "close_month", { month, reason }, setNote, `${month} closed.`); await read.reload(); }}>Close checked month</Action> : null}
-      </div>
-      {read.data.exceptions.map(e => <article key={e.id} className="rounded-xl border p-3 text-sm"><Pill value={e.status} /><p className="mt-2">{e.requester}: {e.reason}</p>{e.fingerprint !== read.data!.fingerprint ? <p className="text-amber-800">Items have changed since this request.</p> : null}
-        {e.status === "requested" && e.can_decide ? <div className="mt-2 flex flex-wrap gap-2">{(["approve", "reject"] as const).map(decision => <Action key={decision} disabled={reason.trim().length < 10} secondary={decision === "reject"} run={async () => { await write("ap_accounts", "decide_close_exception", { id: e.id, decision, reason }, setNote, "Decision recorded."); await read.reload(); }}>{decision === "approve" ? "Approve exception" : "Refuse exception"}</Action>)}</div> : null}
+    {read.error ? <Failure text={read.error} /> : read.loading ? <Loading what="close checklist" /> : checklist ? <>
+      {lockedThrough ? <p className="text-sm font-semibold">Books locked through {fmtDay(lockedThrough)}.</p> : <>
+        <p className="text-sm"><strong>{checklist.blocking_count} blocking item(s).</strong> Accounts head: {checklist.head}.</p>
+        <p className="text-xs text-neutral-600">{checklist.basis}</p>
+        {checklist.items.length ? <ul className="divide-y">{checklist.items.map(i => <li key={i.kind} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><Link href={i.href} className="font-semibold underline">{i.label}</Link><span>{i.count}</span></li>)}</ul> : <Empty>No blocking items for this month.</Empty>}
+        <label className="block text-sm font-semibold">Reason or approval note<textarea className={`${inputClass} mt-1 min-h-20 py-2`} value={reason} maxLength={500} onChange={e => setReason(e.target.value)} /></label>
+        <div className="flex flex-wrap gap-2">
+          {checklist.blocking_count > 0 ? <Action disabled={reason.trim().length < 10} run={async () => { await write("ap_accounts", "request_close_exception", { month, fingerprint: checklist.fingerprint, reason }, setNote, "Exception requested. Another approver must review the listed items."); await read.reload(); }}>Request close exception</Action> : null}
+          {checklist.can_close ? <Action disabled={reason.trim().length < 10 || (checklist.blocking_count > 0
+            && !checklist.exceptions.some(e => e.status === "approved" && e.fingerprint === checklist.fingerprint))}
+            run={async () => { await write("ap_period", "close_month", { month, reason }, setNote, `${month} closed.`); await read.reload(); }}>Close checked month</Action> : null}
+        </div>
+      </>}
+      {checklist.exceptions.map(e => <article key={e.id} className="rounded-xl border p-3 text-sm"><Pill value={e.status} /><p className="mt-2">{e.requester}: {e.reason}</p>{!lockedThrough && e.fingerprint !== checklist.fingerprint ? <p className="text-amber-800">Items have changed since this request.</p> : null}
+        {!lockedThrough && e.status === "requested" && e.can_decide ? <div className="mt-2 flex flex-wrap gap-2">{(["approve", "reject"] as const).map(decision => <Action key={decision} disabled={reason.trim().length < 10} secondary={decision === "reject"} run={async () => { await write("ap_accounts", "decide_close_exception", { id: e.id, decision, reason }, setNote, "Decision recorded."); await read.reload(); }}>{decision === "approve" ? "Approve exception" : "Refuse exception"}</Action>)}</div> : null}
       </article>)}
       {canNominate ? <CloseHeadSettings onSaved={async () => { setNote({ tone: "ok", text: "Accounts head nominated. Only this employee may close months." }); await read.reload(); }} /> : null}
     </> : null}

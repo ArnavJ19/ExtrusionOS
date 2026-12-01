@@ -883,17 +883,17 @@
    "id": "FS-21",
    "title": "Receivables: a collections cockpit and credit control",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-65"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
-   "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "implementation_evidence": ["Collections, credit controls, statement sharing and receipt integration. See docs/evidence/FS_FINANCE/2026-12-01/README.md."],
+   "modified_files": ["app/(dashboard)/payments/collections/page.tsx", "supabase/migrations/20261130100000_fs_collections_and_bank.sql"],
+   "tests": ["tests/fs-finance.test.mjs", "tests/fs-finance-browser.test.mjs", "tests/autopilot-batch3-sql.test.mjs"],
+   "commit_reference": "e89221f",
+   "blockers": ["Signed-in staging acceptance and confirmation of customer terms."],
+   "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING"
   },
   {
    "id": "FS-22",
@@ -948,18 +948,18 @@
    "id": "FS-25",
    "title": "Tally / accounting bridge",
    "priority": "Critical",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [
     "safety_or_integrity",
     "authenticated_acceptance_required"
    ],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
-   "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "implementation_evidence": ["Voucher XML, ledger mapping, duplicate control and trial-balance reconciliation. See docs/evidence/FS_FINANCE/2026-12-01/README.md."],
+   "modified_files": ["lib/integrations/tally-xml.ts", "supabase/migrations/20261130102000_fs_tally_and_period_close.sql", "supabase/migrations/20261201224100_fs_finance_tally_advance.sql"],
+   "tests": ["tests/fs-finance.test.mjs", "tests/fs-finance-browser.test.mjs"],
+   "commit_reference": "e89221f",
+   "blockers": ["Factory TallyPrime import and accountant reconciliation."],
+   "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING"
   },
   {
    "id": "FS-26",
@@ -1063,15 +1063,15 @@
    "id": "FS-28",
    "title": "Procure-to-pay with three-way match",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
-   "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "implementation_evidence": ["Requisition to weighed receipts, inspected scrap, three-way match, separate monetary approval, supplier bill and payment. See docs/evidence/FS_FINANCE/2026-12-01/README.md."],
+   "modified_files": ["components/modules/finance/purchasing.tsx", "supabase/migrations/20261130101000_fs_purchase_to_pay.sql"],
+   "tests": ["tests/fs-finance.test.mjs", "tests/fs-finance-browser.test.mjs"],
+   "commit_reference": "e89221f",
+   "blockers": ["Factory receipt, weighbridge and supplier trial with approved operating terms."],
+   "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING"
   },
   {
    "id": "FS-29",
@@ -1507,15 +1507,15 @@
    "id": "FS-49",
    "title": "Bank feed and payment links",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
-   "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "implementation_evidence": ["Scheduled bank feed with CSV fallback, invoice UPI links and matching, and supplier debit reconciliation. See docs/evidence/FS_FINANCE/2026-12-01/README.md."],
+   "modified_files": ["app/api/cron/[schedule]/route.ts", "lib/financials/bank-feed.ts", "lib/financials/payment-link.ts", "supabase/migrations/20261130100000_fs_collections_and_bank.sql"],
+   "tests": ["tests/fs-finance.test.mjs", "tests/fs-finance-browser.test.mjs", "tests/invoice-pdf-availability.test.mjs"],
+   "commit_reference": "e89221f",
+   "blockers": ["Live bank endpoint, merchant settlement and current hosted migration ledger."],
+   "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING"
   },
   {
    "id": "FS-50",
@@ -2122,10 +2122,12 @@
     "AP-076 forecast extended to 13 weeks (default read stays 4 for compatibility).",
     "Open collection promises (FS-21 data) date the promised part of an invoice; payments since the promise reduce it; the remainder uses due date + customer's usual delay.",
     "Minimum balance (owner/accounts) flags weeks closing below it and names the first such week; forecast-vs-actual comparison (AP-076) retained.",
-    "Salaries, power, loan instalments and tax dates are entered as fixed expenses/one-offs."
+    "Salaries, power, loan instalments and tax dates are entered as fixed expenses/one-offs.",
+    "Current bank closing balance, disputed receivables and supplier commitments are connected. See docs/evidence/FS_FINANCE/2026-12-01/README.md."
    ],
    "modified_files": [
     "supabase/migrations/20261118110000_fs_phase4_finance_outlook.sql",
+    "supabase/migrations/20261130103000_fs_connected_cash_forecast.sql",
     "components/modules/autopilot-batch9/cash-forecast.tsx",
     "lib/autopilot-batch9/commands.ts",
     "app/(dashboard)/payments/cash-forecast/page.tsx",
@@ -2138,11 +2140,13 @@
    "tests": [
     "tests/fs-phase4-sql.test.mjs",
     "tests/fs-phase4.test.mjs",
-    "tests/fs-phase4-browser.test.mjs"
+    "tests/fs-phase4-browser.test.mjs",
+    "tests/fs-finance.test.mjs",
+    "tests/fs-finance-browser.test.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Hosted migration not applied; opening bank balance is a manual entry until a bank feed (FS-49)."
+    "Signed-in staging acceptance with Omalco bank balances and forecast input."
    ],
    "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING",
    "batch": "phase4-1",
@@ -2212,15 +2216,15 @@
    "id": "FS-76",
    "title": "Period close checklist",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
-   "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "implementation_evidence": ["Live period checks, exact source fingerprints, independent exception review and period lock. See docs/evidence/FS_FINANCE/2026-12-01/README.md."],
+   "modified_files": ["components/modules/autopilot-operations/operations.tsx", "supabase/migrations/20261130102000_fs_tally_and_period_close.sql", "supabase/migrations/20261201224000_fs_finance_close_cutoffs.sql", "supabase/migrations/20261201224100_fs_finance_tally_advance.sql"],
+   "tests": ["tests/fs-finance.test.mjs", "tests/fs-finance-browser.test.mjs"],
+   "commit_reference": "e89221f",
+   "blockers": ["A signed-off staging close with the Omalco accounts head."],
+   "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING"
   },
   {
    "id": "FS-77",
@@ -3757,8 +3761,8 @@
  "status_counts": {
   "PARTIAL": 26,
   "BLOCKED": 3,
-  "IMPLEMENTED": 46,
-  "NOT_STARTED": 63,
+  "IMPLEMENTED": 51,
+  "NOT_STARTED": 58,
   "SUPERSEDED": 1,
   "VERIFIED_EXISTING": 0,
   "IN_PROGRESS": 0
@@ -3936,6 +3940,7 @@
  ],
  "latest_hosted_migration_receipt": "docs/evidence/SUPABASE_BATCH9_FS_APPLY/hosted-apply-receipt.json",
  "parallel_workstreams": {
+  "finance_report": "docs/evidence/FS_FINANCE/2026-12-01/README.md",
   "quality_finishing_traceability_report": "docs/implementation/FS_QUALITY_TRACE_REPORT.md",
   "press_asset_performance_report": "docs/implementation/FS_PRESS_ASSETS_REPORT.md",
   "stock_ownership_report": "docs/implementation/FS_STOCK_OWNERSHIP_REPORT.md",
