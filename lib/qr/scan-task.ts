@@ -66,5 +66,5 @@ export function scanActions(entityType: string, row: Record<string, unknown>, ca
 export const SCAN_TASKS: Record<ScanTask, { label: string; accepts: readonly string[] }> = {
   stock_checked: { label: "Stock check", accepts: ["inventory_batch", "inventory_item", "billet_batch"] },
   die_checked: { label: "Die check", accepts: ["die"] },
-  loaded_for_dispatch: { label: "Bundle condition check", accepts: ["inventory_batch", "dispatch_package"] }
+  loaded_for_dispatch: { label: "Dispatch loading check", accepts: ["inventory_batch", "dispatch_package"] }
 };

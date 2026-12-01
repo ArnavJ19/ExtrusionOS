@@ -132,6 +132,7 @@ try {
 
   const gate = await owner.context.newPage();
   await gate.goto(base+"/dispatches/gate",{waitUntil:"domcontentloaded",timeout:180000});
+  await expect(gate.getByRole("button",{name:/^Waiting to leave \(/})).toBeVisible({timeout:60000});
   if (!current.data.rows[0]?.exited_at) {
     const card = gate.locator("article").filter({hasText:"DSP-042"});
     const document = card.getByLabel("Invoice or delivery challan number");
