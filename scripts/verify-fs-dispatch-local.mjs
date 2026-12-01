@@ -129,6 +129,35 @@ try {
   assert(!(await publicPage.locator("body").innerText()).includes("Sahyadri"),"Public verification exposed the customer.");
   await publicPage.screenshot({path:`${output}/07-public-document-verification.png`,animations:"disabled"});
   console.log("Verified the real shipment page and public document verification in Chromium.");
+
+  const gate = await owner.context.newPage();
+  await gate.goto(base+"/dispatches/gate",{waitUntil:"domcontentloaded",timeout:180000});
+  if (!current.data.rows[0]?.exited_at) {
+    const card = gate.locator("article").filter({hasText:"DSP-042"});
+    const document = card.getByLabel("Invoice or delivery challan number");
+    const plate = card.getByLabel("Number plate for DSP-042");
+    await expect(plate).toBeVisible({timeout:60000});
+    await plate.fill("MH12AB4242");
+    const foreign = documentVerificationLink(["invoice",ids(9),ids(48),1]);
+    assert(foreign);
+    await document.fill(foreign);
+    await card.getByRole("button",{name:"Vehicle out"}).click();
+    await expect(card.getByRole("alert").filter({hasText:"Scan the issued invoice or delivery challan for this dispatch."})).toBeVisible();
+    const issued = documentVerificationLink(["invoice",ids(1),ids(48),1]);
+    assert(issued);
+    await document.fill(issued);
+    await card.getByRole("button",{name:"Vehicle out"}).click();
+    await expect(gate.getByRole("status").filter({hasText:"Vehicle MH12AB4242 left with dispatch DSP-042."})).toBeVisible();
+  }
+  await gate.getByRole("button",{name:"Gate register",exact:true}).click();
+  await expect(gate.getByRole("link",{name:"DSP-042"})).toBeVisible({timeout:30000});
+  const visit = await owner.client.rpc("fs_gate_register",{p_command:"list",p_payload:{search:"DSP-042"}});
+  assert.equal(visit.error,null);
+  assert(visit.data.rows[0]?.exited_at,"The gate release must close the linked arrival.");
+  if (!current.data.rows[0]?.exited_at) {
+    await gate.screenshot({path:`${output}/09-signed-in-gate-qr.png`,animations:"disabled"});
+  }
+  console.log("Verified the recorded invoice QR release and the linked vehicle visit.");
 } finally {
   await browser.close();
 }
