@@ -4,16 +4,16 @@ Generated from the ordered PostgreSQL migration replay by `scripts/generate-db-c
 
 | Schema | Relation kind | Count | RLS enabled |
 | --- | --- | ---: | ---: |
-| private | Table | 27 | 9 |
-| private | View | 7 | 0 |
-| public | Table | 721 | 721 |
+| private | Table | 34 | 16 |
+| private | View | 15 | 0 |
+| public | Table | 727 | 727 |
 | public | View | 25 | 0 |
 
 PostgreSQL runs triggers for the same event and timing in name order. The catalog includes the event, timing, columns, conditions, and function arguments from PostgreSQL.
 
 ## dispatches
 
-22 triggers.
+23 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -36,6 +36,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `zy_customer_requirements` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_customer_step_requirements()` | zy customer requirements |
 | `zz_ap3_dispatch_billing` | AFTER UPDATE OF delivery_status DEFERRABLE INITIALLY DEFERRED FOR EACH ROW | `private.ap3_on_dispatch_billing()` | zz ap3 dispatch billing |
 | `zz_record_event_dispatches` | AFTER INSERT OR UPDATE OF delivery_status FOR EACH ROW | `private.record_event_from_source()` | zz record event dispatches |
+| `zzy_fs_quality_dispatch` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.fs_quality_gate_movement()` | zzy fs quality dispatch |
 | `zzz_guard_closed_order` | BEFORE INSERT FOR EACH ROW | `private.guard_closed_order_activity()` | zzz guard closed order |
 | `zzz_olo_b3_dispatches` | AFTER INSERT OR UPDATE OF delivery_status FOR EACH STATEMENT | `private.olo_after_dispatch_finance_change()` | zzz olo b3 dispatches |
 | `zzz_olo_dispatch_delivery` | AFTER UPDATE OF delivery_status FOR EACH STATEMENT | `private.olo_after_quality_change()` | zzz olo dispatch delivery |
@@ -101,23 +102,23 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 
 ## production_jobs
 
-36 triggers.
+38 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
 | `aa_assign_business_number` | BEFORE INSERT FOR EACH ROW | `private.assign_business_number()` | aa assign business number |
-| `aa_guard_stock_production_capacity` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_stock_production_capacity()` | aa guard stock production capacity |
 | `aa_lock_business_number` | BEFORE UPDATE OF job_number FOR EACH ROW | `private.assign_business_number()` | aa lock business number |
 | `audit_10_core_history` | AFTER INSERT OR DELETE OR UPDATE FOR EACH ROW | `private.fs_record_core_history()` | Records both the lightweight and detailed audit for each core workflow write. |
 | `c_guard_competency_actions` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_competency_actions()` | c guard competency actions |
 | `check_extrusion_metal_balance` | AFTER INSERT OR UPDATE DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (new.status = 'completed'::text) | `private.capture_metal_stage_variance()` | check extrusion metal balance |
 | `enforce_production_completion_integrity` | BEFORE INSERT OR DELETE OR UPDATE FOR EACH ROW | `public.enforce_production_completion_integrity()` | enforce production completion integrity |
 | `fs_die_health_jobs` | AFTER UPDATE OF status, actual_quantity_kg, die_id FOR EACH ROW WHEN (new.die_id IS NOT NULL AND (new.status = 'completed'::text OR old.status = 'completed'::text)) | `private.fs_die_health_from_child()` | fs die health jobs |
+| `fs_keep_shared_job_specification` | BEFORE UPDATE FOR EACH ROW | `private.fs_keep_shared_job_specification()` | fs keep shared job specification |
 | `fs_press_capture_recipe_start` | AFTER INSERT OR UPDATE OF status FOR EACH ROW | `private.fs_press_capture_recipe()` | fs press capture recipe start |
 | `fs_press_track_job` | AFTER UPDATE OF status FOR EACH ROW WHEN (old.status IS DISTINCT FROM new.status) | `private.fs_press_track_job()` | Record observed run intervals with the profile and press recipe rate captured at start. |
 | `guard_pending_factory_load` | BEFORE INSERT OR UPDATE OF order_id, status FOR EACH ROW | `public.guard_pending_factory_load()` | guard pending factory load |
 | `guard_production_job_status` | BEFORE INSERT OR UPDATE OF status, machine_id, company_id FOR EACH ROW | `public.guard_production_job_status()` | guard production job status |
-| `guard_production_order_balance` | BEFORE INSERT OR UPDATE OF company_id, order_id, source_line_id, planned_quantity_kg, actual_quantity_kg, status FOR EACH ROW | `private.guard_production_order_balance()` | guard production order balance |
+| `guard_production_order_balance` | BEFORE INSERT OR UPDATE OF company_id, order_id, source_line_id, planned_quantity_kg, actual_quantity_kg, actual_pieces, actual_meters, status FOR EACH ROW | `private.guard_production_order_balance()` | guard production order balance |
 | `link_billets_to_production_job` | AFTER INSERT OR UPDATE OF order_id, required_billet_count, status, actual_quantity_kg FOR EACH ROW | `public.link_billets_to_production_job()` | link billets to production job |
 | `log_production_efficiency_change` | AFTER INSERT OR UPDATE OF extrusion_efficiency_percent FOR EACH ROW | `public.log_production_efficiency_change()` | log production efficiency change |
 | `maintain_production_completed_at` | BEFORE INSERT OR UPDATE OF status FOR EACH ROW | `public.maintain_production_completed_at()` | maintain production completed at |
@@ -130,8 +131,10 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `validate_production_job_references` | BEFORE INSERT OR UPDATE OF company_id, order_id, profile_id, die_id, machine_id FOR EACH ROW | `public.validate_production_job_references()` | validate production job references |
 | `validate_production_start_resources` | BEFORE INSERT OR UPDATE OF status FOR EACH ROW | `private.validate_production_start_resources()` | validate production start resources |
 | `zy_customer_requirements` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_customer_step_requirements()` | zy customer requirements |
+| `zy_fs_pin_production_drawing` | BEFORE INSERT OR UPDATE OF profile_id, status, drawing_revision, approved_drawing_revision_id FOR EACH ROW | `private.fs_pin_production_drawing()` | zy fs pin production drawing |
 | `zz_ap2_on_job_completed` | AFTER UPDATE OF status FOR EACH ROW | `private.ap2_on_job_completed()` | zz ap2 on job completed |
 | `zz_enforce_execution_window` | BEFORE UPDATE OF planned_date, shift FOR EACH ROW | `private.enforce_execution_window()` | zz enforce execution window |
+| `zz_fs_trace_job_line` | AFTER INSERT OR UPDATE OF source_line_id, order_id, planned_quantity_kg FOR EACH ROW | `private.fs_trace_sync_job_line()` | zz fs trace job line |
 | `zz_record_event_production_jobs` | AFTER UPDATE OF status FOR EACH ROW | `private.record_event_from_source()` | zz record event production jobs |
 | `zzz_ap8_job_die` | AFTER INSERT OR UPDATE OF planned_date, die_id, status FOR EACH ROW | `private.ap8_job_die_trigger()` | zzz ap8 job die |
 | `zzz_guard_closed_order` | BEFORE INSERT FOR EACH ROW | `private.guard_closed_order_activity()` | zzz guard closed order |

@@ -11,6 +11,8 @@ import { qualityRejectControls } from "@/lib/workflow/erp-control-panels";
 import { InspectionResultsPanel } from "@/components/modules/quality/inspection-plans";
 import { canEditPlans, canReadPlans, evaluationSchema } from "@/lib/workflow/inspection-plans";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
+import Link from "next/link";
+import { qualityLink, traceHref, traceReaders } from "@/lib/quality/workstream";
 
 export default async function QualityInspectionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,7 +21,7 @@ export default async function QualityInspectionDetailPage({ params }: { params: 
   const supabase = await createClient();
   const { data: inspection } = await supabase
     .from("quality_inspections")
-    .select("id, status, quantity_checked_kg")
+    .select("id, status, quantity_checked_kg, profile_stock_batch_id, production_job_id, specification_revision_id")
     .eq("company_id", context.companyId)
     .eq("id", id)
     .maybeSingle();
@@ -30,6 +32,14 @@ export default async function QualityInspectionDetailPage({ params }: { params: 
   const evaluation = planResult && !planResult.error ? evaluationSchema.safeParse(planResult.data) : null;
   return <div className="space-y-6">
     <RecordDetailClient moduleKey="quality" context={context} recordId={id} canEdit={!terminal && can(context.role, "update", "quality")} />
+    {inspection && !context.dealerId && traceReaders.includes(context.role) && (
+      <div className="flex flex-wrap gap-4 rounded-xl border border-slate-200 bg-white p-4 text-sm">
+        {inspection.profile_stock_batch_id && <Link className={qualityLink} href={traceHref(inspection.profile_stock_batch_id, "stock")}>Trace the inspected bundle</Link>}
+        {inspection.production_job_id && <Link className={qualityLink} href={traceHref(inspection.production_job_id, "job")}>Trace the production job</Link>}
+        {inspection.specification_revision_id && <Link className={qualityLink} href={traceHref(inspection.specification_revision_id, "drawing")}>Open the recorded drawing revision</Link>}
+        {canEditPlans(context.role) && <Link className={qualityLink} href="/tasks/assurance?view=instruments">Instrument calibration register</Link>}
+      </div>
+    )}
     {!context.dealerId ? <WorkRequirementsPanel companyId={context.companyId} role={context.role} stage="quality" source={{ type: "quality_inspection", id }} /> : null}
     {evaluation?.success ? <InspectionResultsPanel inspectionId={id} initial={evaluation.data} canRecord={canEditPlans(context.role)} contextScope={`${context.companyId}:${context.userId}:${context.role}`} referenceHref={evaluation.data.state !== "no_plan" && canReadPlans(context.role) ? `/quality/plans/${evaluation.data.plan_id}` : undefined} /> : inspection && !context.dealerId ? <QueryErrorNotice messages={["The applicable inspection reference could not be loaded. Refresh before recording observations or assuming no plan applies."]} /> : null}
     {!context.dealerId && canFollow(context.role, "quality_inspection") ? <RecordFollow entityType="quality_inspection" entityId={id} /> : null}

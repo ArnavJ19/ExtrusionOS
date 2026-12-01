@@ -791,10 +791,11 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     ],
     card: { titlePath: "batch_number", subtitlePath: "production_jobs.job_number", badgePath: "status", meta: [{ label: "Profile", path: "aluminium_profiles.profile_code" }, { label: "Qty", path: "quantity_checked_kg", type: "weight" }, { label: "Inspector", path: "inspector_name" }] },
     schema: qualityInspectionSchema,
-    defaultValues: { production_job_id: "", finishing_job_id: "", profile_id: "", inspection_date: businessToday(), batch_number: "", quantity_checked_kg: 0, dimensional_variance: "", hardness_webster: "", surface_finish_ok: true, weight_per_meter_actual: "", status: "pending", inspector_name: "", notes: "" },
+    defaultValues: { production_job_id: "", finishing_job_id: "", profile_stock_batch_id: "", profile_id: "", inspection_date: businessToday(), batch_number: "", quantity_checked_kg: 0, dimensional_variance: "", hardness_webster: "", surface_finish_ok: true, weight_per_meter_actual: "", status: "pending", inspector_name: "", notes: "" },
     fields: [
       { name: "production_job_id", label: "Completed production job", type: "select", required: true, lookup: { table: "production_jobs", select: "id, job_number, profile_id, order_id, status, finishing_type, actual_quantity_kg", labelFields: ["job_number"], orderBy: "created_at", filter: { status: "completed" } } },
       { name: "finishing_job_id", label: "Accepted finishing receipt", type: "select", lookup: { table: "finishing_accepted_outputs", select: "id, production_job_id, order_id, finishing_type, status, output_weight_kg, received_date, receipt_kind", labelFields: ["finishing_type", "receipt_kind", "received_date", "output_weight_kg"], orderBy: "created_at" } },
+      { name: "profile_stock_batch_id", label: "Inspected stock bundle", type: "select", lookup: { table: "profile_stock_batches", select: "id, bundle_number, location", labelFields: ["bundle_number", "location"], orderBy: "created_at" } },
       { name: "profile_id", label: "Profile", type: "select", required: true, readOnly: true, lookup: profileLookup },
       { name: "inspection_date", label: "Inspection date", type: "date", required: true },
       { name: "batch_number", label: "Batch number" },
@@ -804,7 +805,6 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
       { name: "weight_per_meter_actual", label: "Actual kg/m", type: "number", step: "0.001" },
       { name: "surface_finish_ok", label: "Surface finish OK", type: "checkbox" },
       { name: "status", label: "Inspection result", type: "select", options: options(qualityStatuses) },
-      { name: "inspector_name", label: "Inspector" },
       { name: "notes", label: "Notes", type: "textarea" }
     ]
   },

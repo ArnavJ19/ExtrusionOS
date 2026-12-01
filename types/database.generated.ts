@@ -2,7 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  
+
   "public": {
           Tables: {
             "accounting_period_locks": {
@@ -1783,7 +1783,7 @@ isOneToOne: false
                     "billing_address"?: string | null,"city"?: string | null,"country"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"gst_number"?: string | null,"gst_state_code"?: string | null,"id"?: string,"legal_name"?: string | null,"logo_url"?: string | null,"name"?: string,"phone"?: string | null,"pincode"?: string | null,"state"?: string | null,"updated_at"?: string,"website"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"company_settings": {
                   Row: {
@@ -4877,7 +4877,7 @@ isOneToOne: false
                     "average_recovery_percent"?: number | null,"basis"?: NonNullable<Json>,"billets_since_nitriding"?: number | null,"company_id"?: string,"correction_count"?: number | null,"cost_per_kg"?: number | null,"die_id"?: string,"health_score"?: number | null,"id"?: string,"kg_since_nitriding"?: number | null,"last_correction_date"?: string | null,"last_nitriding_date"?: string | null,"last_trial_date"?: string | null,"life_used_percent"?: number | null,"next_nitriding_due_date"?: string | null,"open_correction_count"?: number,"previous_recovery_percent"?: number | null,"rated_life_kg"?: number | null,"recent_recovery_percent"?: number | null,"recommendation"?: string | null,"recovery_trend"?: string | null,"rejection_rate"?: number | null,"runs_since_nitriding"?: number | null,"total_die_cost"?: number | null,"total_output_kg"?: number | null,"total_rejection_kg"?: number | null,"trial_count"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"die_life_settings": {
                   Row: {
@@ -8261,7 +8261,7 @@ isOneToOne: false
                     "company_id"?: string,"id"?: string,"instrument_code"?: string,"instrument_id"?: string,"kind"?: string,"measured_at"?: string,"packet_id"?: string,"readings"?: NonNullable<Json>,"received_at"?: string,"subject_id"?: string,"subject_kind"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"foundry_lot_assays": {
                   Row: {
@@ -9093,17 +9093,23 @@ isOneToOne: false
                   ]
                 },"inspection_plans": {
                   Row: {
-                    "approved_at": string | null,"approved_by": string | null,"approved_by_name": string | null,"company_id": string,"created_at": string,"created_by": string,"id": string,"profile_id": string | null,"sampling_instruction": string,"status": string,"superseded_at": string | null,"version": number
+                    "approved_at": string | null,"approved_by": string | null,"approved_by_name": string | null,"company_id": string,"created_at": string,"created_by": string,"drawing_revision_id": string | null,"id": string,"profile_id": string | null,"sampling_instruction": string,"standard_reference": string | null,"status": string,"superseded_at": string | null,"surface_class": string | null,"temper": string | null,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"approved_by_name"?: string | null,"company_id": string,"created_at"?: string,"created_by": string,"id": string,"profile_id"?: string | null,"sampling_instruction": string,"status"?: string,"superseded_at"?: string | null,"version": number
+                    "approved_at"?: string | null,"approved_by"?: string | null,"approved_by_name"?: string | null,"company_id": string,"created_at"?: string,"created_by": string,"drawing_revision_id"?: string | null,"id": string,"profile_id"?: string | null,"sampling_instruction": string,"standard_reference"?: string | null,"status"?: string,"superseded_at"?: string | null,"surface_class"?: string | null,"temper"?: string | null,"version": number
                   }
                   Update: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"approved_by_name"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"profile_id"?: string | null,"sampling_instruction"?: string,"status"?: string,"superseded_at"?: string | null,"version"?: number
+                    "approved_at"?: string | null,"approved_by"?: string | null,"approved_by_name"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string,"drawing_revision_id"?: string | null,"id"?: string,"profile_id"?: string | null,"sampling_instruction"?: string,"standard_reference"?: string | null,"status"?: string,"superseded_at"?: string | null,"surface_class"?: string | null,"temper"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs_plan_drawing_fk"
+      columns: ["company_id","drawing_revision_id"]
+isOneToOne: false
+      referencedRelation: "drawing_revisions"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "inspection_plans_approved_by_fkey"
       columns: ["approved_by"]
 isOneToOne: false
@@ -9797,6 +9803,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"invoice_packing_links": {
+                  Row: {
+                    "company_id": string,"dispatch_id": string,"invoice_id": string,"invoice_item_id": string,"packing_item_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"dispatch_id": string,"invoice_id": string,"invoice_item_id": string,"packing_item_id": string
+                  }
+                  Update: {
+                    "company_id"?: string,"dispatch_id"?: string,"invoice_id"?: string,"invoice_item_id"?: string,"packing_item_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoice_packing_links_company_id_dispatch_id_invoice_id_fkey"
+      columns: ["company_id","dispatch_id","invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["company_id","dispatch_id","id"]
+    },{
+      foreignKeyName: "invoice_packing_links_company_id_dispatch_id_invoice_id_fkey"
+      columns: ["company_id","dispatch_id","invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices_authorized"
+      referencedColumns: ["company_id","dispatch_id","id"]
+    },{
+      foreignKeyName: "invoice_packing_links_company_id_dispatch_id_packing_item__fkey"
+      columns: ["company_id","dispatch_id","packing_item_id"]
+isOneToOne: false
+      referencedRelation: "packing_list_items"
+      referencedColumns: ["company_id","dispatch_id","id"]
+    },{
+      foreignKeyName: "invoice_packing_links_company_id_dispatch_id_packing_item__fkey"
+      columns: ["company_id","dispatch_id","packing_item_id"]
+isOneToOne: false
+      referencedRelation: "packing_list_items_authorized"
+      referencedColumns: ["company_id","dispatch_id","id"]
+    },{
+      foreignKeyName: "invoice_packing_links_company_id_invoice_id_invoice_item_i_fkey"
+      columns: ["company_id","invoice_id","invoice_item_id"]
+isOneToOne: false
+      referencedRelation: "invoice_items"
+      referencedColumns: ["company_id","invoice_id","id"]
+    },{
+      foreignKeyName: "invoice_packing_links_company_id_invoice_id_invoice_item_i_fkey"
+      columns: ["company_id","invoice_id","invoice_item_id"]
+isOneToOne: false
+      referencedRelation: "invoice_items_authorized"
+      referencedColumns: ["company_id","invoice_id","id"]
+    }
+                  ]
                 },"invoice_supply_derivations": {
                   Row: {
                     "basis": string,"chosen_state": string | null,"company_id": string,"created_at": string,"derived_state": string | null,"invoice_id": string,"override_id": string | null,"rule_id": string | null,"rule_version": number | null,"source_gstin": string | null
@@ -10363,6 +10419,26 @@ isOneToOne: false
       referencedColumns: ["company_id","id"]
     },{
       foreignKeyName: "lifecycle_requests_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lineage_edges": {
+                  Row: {
+                    "child_id": string,"child_kind": string,"company_id": string,"material": boolean,"occurred_at": string | null,"parent_id": string,"parent_kind": string,"quantity_kg": number | null,"source_id": string,"source_table": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "child_id": string,"child_kind": string,"company_id": string,"material": boolean,"occurred_at"?: string | null,"parent_id": string,"parent_kind": string,"quantity_kg"?: number | null,"source_id": string,"source_table": string
+                  }
+                  Update: {
+                    "child_id"?: string,"child_kind"?: string,"company_id"?: string,"material"?: boolean,"occurred_at"?: string | null,"parent_id"?: string,"parent_kind"?: string,"quantity_kg"?: number | null,"source_id"?: string,"source_table"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lineage_edges_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
@@ -13547,7 +13623,7 @@ isOneToOne: false
                     "definition"?: NonNullable<Json>,"effective_from"?: string,"metric_key"?: string,"version"?: number
                   }
                   Relationships: [
-                    
+
                   ]
                 },"outsourced_billet_batches": {
                   Row: {
@@ -14101,17 +14177,23 @@ isOneToOne: false
                   ]
                 },"packing_list_items": {
                   Row: {
-                    "actual_weight": number | null,"alloy_id": string | null,"alloy_standard_id": string | null,"alloy_surcharge_per_kg": number | null,"basic_price": number | null,"branch_id": string | null,"bundle_number": string,"bundle_quantity": number | null,"cl_meter": number | null,"cl_per_uom": number | null,"cl_uom": string | null,"company_id": string,"component_description": string | null,"created_at": string,"customer_component_code": string | null,"customer_packing_requirement": string | null,"cut_length": number | null,"die_cost": number | null,"die_service_charge": number | null,"discount": number | null,"dispatch_id": string,"drawing_approval_status": string | null,"drawing_document_id": string | null,"drawing_revision": string | null,"final_line_value": number | null,"finishing_type": string | null,"freight_charge": number | null,"freight_weight": number | null,"gross_weight_kg": number,"gst_percent": number | null,"hsn_code": string | null,"id": string,"include_packing_in_basic": boolean,"input_billet_weight": number | null,"internal_cost": number | null,"internal_note": string | null,"invoice_calc_uom": string | null,"kg_per_bundle": number | null,"margin": number | null,"material_price": number | null,"max_weight": number | null,"meter_per_bundle": number | null,"min_weight": number | null,"net_length_m": number | null,"net_rate": number | null,"net_weight_kg": number | null,"notes": string | null,"number_of_pieces": number,"operator_verified_at": string | null,"operator_verified_by": string | null,"order_item_id": string | null,"order_quantity": number | null,"order_uom": string | null,"output_good_weight": number | null,"packing_in_conversion": boolean,"packing_instruction": string | null,"packing_mode_id": string | null,"packing_weight": number | null,"pieces_per_bundle": number | null,"pieces_per_m_per_kg_per_bundle": number | null,"profile_id": string,"profile_stock_batch_id": string | null,"quantity_calculation_method": string | null,"quantity_kg": number | null,"quote_item_id": string | null,"re_cutting_charge_per_kg": number | null,"rejected_weight": number | null,"reservation_id": string | null,"revision_number": number,"rework_weight": number | null,"section_code": string | null,"section_name": string | null,"section_number": string | null,"section_weight_kg_per_m": number | null,"source_kind": string | null,"source_line_id": string | null,"source_record_id": string | null,"standard_length": number | null,"supplier_rate": number | null,"tare_weight_kg": number,"temper_id": string | null,"testing_service_charge_per_kg": number | null,"theoretical_weight": number | null,"value_added_service_price": number | null,"warehouse_id": string | null,"weight_tolerance": number | null
+                    "actual_weight": number | null,"alloy_id": string | null,"alloy_standard_id": string | null,"alloy_surcharge_per_kg": number | null,"basic_price": number | null,"branch_id": string | null,"bundle_number": string,"bundle_quantity": number | null,"cl_meter": number | null,"cl_per_uom": number | null,"cl_uom": string | null,"company_id": string,"component_description": string | null,"created_at": string,"customer_component_code": string | null,"customer_packing_requirement": string | null,"cut_length": number | null,"die_cost": number | null,"die_service_charge": number | null,"discount": number | null,"dispatch_id": string,"drawing_approval_status": string | null,"drawing_document_id": string | null,"drawing_revision": string | null,"final_line_value": number | null,"finishing_type": string | null,"freight_charge": number | null,"freight_weight": number | null,"gross_weight_kg": number,"gst_percent": number | null,"hsn_code": string | null,"id": string,"include_packing_in_basic": boolean,"input_billet_weight": number | null,"internal_cost": number | null,"internal_note": string | null,"invoice_calc_uom": string | null,"kg_per_bundle": number | null,"margin": number | null,"material_price": number | null,"max_weight": number | null,"meter_per_bundle": number | null,"min_weight": number | null,"net_length_m": number | null,"net_rate": number | null,"net_weight_kg": number | null,"notes": string | null,"number_of_pieces": number,"operator_verified_at": string | null,"operator_verified_by": string | null,"order_item_id": string | null,"order_quantity": number | null,"order_uom": string | null,"output_good_weight": number | null,"packing_in_conversion": boolean,"packing_instruction": string | null,"packing_mode_id": string | null,"packing_weight": number | null,"pieces_per_bundle": number | null,"pieces_per_m_per_kg_per_bundle": number | null,"production_order_item_id": string | null,"profile_id": string,"profile_stock_batch_id": string | null,"quantity_calculation_method": string | null,"quantity_kg": number | null,"quote_item_id": string | null,"re_cutting_charge_per_kg": number | null,"rejected_weight": number | null,"reservation_id": string | null,"revision_number": number,"rework_weight": number | null,"section_code": string | null,"section_name": string | null,"section_number": string | null,"section_weight_kg_per_m": number | null,"source_kind": string | null,"source_line_id": string | null,"source_record_id": string | null,"standard_length": number | null,"supplier_rate": number | null,"tare_weight_kg": number,"temper_id": string | null,"testing_service_charge_per_kg": number | null,"theoretical_weight": number | null,"value_added_service_price": number | null,"warehouse_id": string | null,"weight_tolerance": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actual_weight"?: number | null,"alloy_id"?: string | null,"alloy_standard_id"?: string | null,"alloy_surcharge_per_kg"?: number | null,"basic_price"?: number | null,"branch_id"?: string | null,"bundle_number": string,"bundle_quantity"?: number | null,"cl_meter"?: number | null,"cl_per_uom"?: number | null,"cl_uom"?: string | null,"company_id": string,"component_description"?: string | null,"created_at"?: string,"customer_component_code"?: string | null,"customer_packing_requirement"?: string | null,"cut_length"?: number | null,"die_cost"?: number | null,"die_service_charge"?: number | null,"discount"?: number | null,"dispatch_id": string,"drawing_approval_status"?: string | null,"drawing_document_id"?: string | null,"drawing_revision"?: string | null,"final_line_value"?: number | null,"finishing_type"?: string | null,"freight_charge"?: number | null,"freight_weight"?: number | null,"gross_weight_kg"?: number,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"include_packing_in_basic"?: boolean,"input_billet_weight"?: number | null,"internal_cost"?: number | null,"internal_note"?: string | null,"invoice_calc_uom"?: string | null,"kg_per_bundle"?: number | null,"margin"?: number | null,"material_price"?: number | null,"max_weight"?: number | null,"meter_per_bundle"?: number | null,"min_weight"?: number | null,"net_length_m"?: number | null,"net_rate"?: number | null,"net_weight_kg"?: never,"notes"?: string | null,"number_of_pieces"?: number,"operator_verified_at"?: string | null,"operator_verified_by"?: string | null,"order_item_id"?: string | null,"order_quantity"?: number | null,"order_uom"?: string | null,"output_good_weight"?: number | null,"packing_in_conversion"?: boolean,"packing_instruction"?: string | null,"packing_mode_id"?: string | null,"packing_weight"?: number | null,"pieces_per_bundle"?: number | null,"pieces_per_m_per_kg_per_bundle"?: number | null,"profile_id": string,"profile_stock_batch_id"?: string | null,"quantity_calculation_method"?: string | null,"quantity_kg"?: number | null,"quote_item_id"?: string | null,"re_cutting_charge_per_kg"?: number | null,"rejected_weight"?: number | null,"reservation_id"?: string | null,"revision_number"?: number,"rework_weight"?: number | null,"section_code"?: string | null,"section_name"?: string | null,"section_number"?: string | null,"section_weight_kg_per_m"?: number | null,"source_kind"?: string | null,"source_line_id"?: string | null,"source_record_id"?: string | null,"standard_length"?: number | null,"supplier_rate"?: number | null,"tare_weight_kg"?: number,"temper_id"?: string | null,"testing_service_charge_per_kg"?: number | null,"theoretical_weight"?: number | null,"value_added_service_price"?: number | null,"warehouse_id"?: string | null,"weight_tolerance"?: number | null
+                    "actual_weight"?: number | null,"alloy_id"?: string | null,"alloy_standard_id"?: string | null,"alloy_surcharge_per_kg"?: number | null,"basic_price"?: number | null,"branch_id"?: string | null,"bundle_number": string,"bundle_quantity"?: number | null,"cl_meter"?: number | null,"cl_per_uom"?: number | null,"cl_uom"?: string | null,"company_id": string,"component_description"?: string | null,"created_at"?: string,"customer_component_code"?: string | null,"customer_packing_requirement"?: string | null,"cut_length"?: number | null,"die_cost"?: number | null,"die_service_charge"?: number | null,"discount"?: number | null,"dispatch_id": string,"drawing_approval_status"?: string | null,"drawing_document_id"?: string | null,"drawing_revision"?: string | null,"final_line_value"?: number | null,"finishing_type"?: string | null,"freight_charge"?: number | null,"freight_weight"?: number | null,"gross_weight_kg"?: number,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"include_packing_in_basic"?: boolean,"input_billet_weight"?: number | null,"internal_cost"?: number | null,"internal_note"?: string | null,"invoice_calc_uom"?: string | null,"kg_per_bundle"?: number | null,"margin"?: number | null,"material_price"?: number | null,"max_weight"?: number | null,"meter_per_bundle"?: number | null,"min_weight"?: number | null,"net_length_m"?: number | null,"net_rate"?: number | null,"net_weight_kg"?: never,"notes"?: string | null,"number_of_pieces"?: number,"operator_verified_at"?: string | null,"operator_verified_by"?: string | null,"order_item_id"?: string | null,"order_quantity"?: number | null,"order_uom"?: string | null,"output_good_weight"?: number | null,"packing_in_conversion"?: boolean,"packing_instruction"?: string | null,"packing_mode_id"?: string | null,"packing_weight"?: number | null,"pieces_per_bundle"?: number | null,"pieces_per_m_per_kg_per_bundle"?: number | null,"production_order_item_id"?: string | null,"profile_id": string,"profile_stock_batch_id"?: string | null,"quantity_calculation_method"?: string | null,"quantity_kg"?: number | null,"quote_item_id"?: string | null,"re_cutting_charge_per_kg"?: number | null,"rejected_weight"?: number | null,"reservation_id"?: string | null,"revision_number"?: number,"rework_weight"?: number | null,"section_code"?: string | null,"section_name"?: string | null,"section_number"?: string | null,"section_weight_kg_per_m"?: number | null,"source_kind"?: string | null,"source_line_id"?: string | null,"source_record_id"?: string | null,"standard_length"?: number | null,"supplier_rate"?: number | null,"tare_weight_kg"?: number,"temper_id"?: string | null,"testing_service_charge_per_kg"?: number | null,"theoretical_weight"?: number | null,"value_added_service_price"?: number | null,"warehouse_id"?: string | null,"weight_tolerance"?: number | null
                   }
                   Update: {
-                    "actual_weight"?: number | null,"alloy_id"?: string | null,"alloy_standard_id"?: string | null,"alloy_surcharge_per_kg"?: number | null,"basic_price"?: number | null,"branch_id"?: string | null,"bundle_number"?: string,"bundle_quantity"?: number | null,"cl_meter"?: number | null,"cl_per_uom"?: number | null,"cl_uom"?: string | null,"company_id"?: string,"component_description"?: string | null,"created_at"?: string,"customer_component_code"?: string | null,"customer_packing_requirement"?: string | null,"cut_length"?: number | null,"die_cost"?: number | null,"die_service_charge"?: number | null,"discount"?: number | null,"dispatch_id"?: string,"drawing_approval_status"?: string | null,"drawing_document_id"?: string | null,"drawing_revision"?: string | null,"final_line_value"?: number | null,"finishing_type"?: string | null,"freight_charge"?: number | null,"freight_weight"?: number | null,"gross_weight_kg"?: number,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"include_packing_in_basic"?: boolean,"input_billet_weight"?: number | null,"internal_cost"?: number | null,"internal_note"?: string | null,"invoice_calc_uom"?: string | null,"kg_per_bundle"?: number | null,"margin"?: number | null,"material_price"?: number | null,"max_weight"?: number | null,"meter_per_bundle"?: number | null,"min_weight"?: number | null,"net_length_m"?: number | null,"net_rate"?: number | null,"net_weight_kg"?: never,"notes"?: string | null,"number_of_pieces"?: number,"operator_verified_at"?: string | null,"operator_verified_by"?: string | null,"order_item_id"?: string | null,"order_quantity"?: number | null,"order_uom"?: string | null,"output_good_weight"?: number | null,"packing_in_conversion"?: boolean,"packing_instruction"?: string | null,"packing_mode_id"?: string | null,"packing_weight"?: number | null,"pieces_per_bundle"?: number | null,"pieces_per_m_per_kg_per_bundle"?: number | null,"profile_id"?: string,"profile_stock_batch_id"?: string | null,"quantity_calculation_method"?: string | null,"quantity_kg"?: number | null,"quote_item_id"?: string | null,"re_cutting_charge_per_kg"?: number | null,"rejected_weight"?: number | null,"reservation_id"?: string | null,"revision_number"?: number,"rework_weight"?: number | null,"section_code"?: string | null,"section_name"?: string | null,"section_number"?: string | null,"section_weight_kg_per_m"?: number | null,"source_kind"?: string | null,"source_line_id"?: string | null,"source_record_id"?: string | null,"standard_length"?: number | null,"supplier_rate"?: number | null,"tare_weight_kg"?: number,"temper_id"?: string | null,"testing_service_charge_per_kg"?: number | null,"theoretical_weight"?: number | null,"value_added_service_price"?: number | null,"warehouse_id"?: string | null,"weight_tolerance"?: number | null
+                    "actual_weight"?: number | null,"alloy_id"?: string | null,"alloy_standard_id"?: string | null,"alloy_surcharge_per_kg"?: number | null,"basic_price"?: number | null,"branch_id"?: string | null,"bundle_number"?: string,"bundle_quantity"?: number | null,"cl_meter"?: number | null,"cl_per_uom"?: number | null,"cl_uom"?: string | null,"company_id"?: string,"component_description"?: string | null,"created_at"?: string,"customer_component_code"?: string | null,"customer_packing_requirement"?: string | null,"cut_length"?: number | null,"die_cost"?: number | null,"die_service_charge"?: number | null,"discount"?: number | null,"dispatch_id"?: string,"drawing_approval_status"?: string | null,"drawing_document_id"?: string | null,"drawing_revision"?: string | null,"final_line_value"?: number | null,"finishing_type"?: string | null,"freight_charge"?: number | null,"freight_weight"?: number | null,"gross_weight_kg"?: number,"gst_percent"?: number | null,"hsn_code"?: string | null,"id"?: string,"include_packing_in_basic"?: boolean,"input_billet_weight"?: number | null,"internal_cost"?: number | null,"internal_note"?: string | null,"invoice_calc_uom"?: string | null,"kg_per_bundle"?: number | null,"margin"?: number | null,"material_price"?: number | null,"max_weight"?: number | null,"meter_per_bundle"?: number | null,"min_weight"?: number | null,"net_length_m"?: number | null,"net_rate"?: number | null,"net_weight_kg"?: never,"notes"?: string | null,"number_of_pieces"?: number,"operator_verified_at"?: string | null,"operator_verified_by"?: string | null,"order_item_id"?: string | null,"order_quantity"?: number | null,"order_uom"?: string | null,"output_good_weight"?: number | null,"packing_in_conversion"?: boolean,"packing_instruction"?: string | null,"packing_mode_id"?: string | null,"packing_weight"?: number | null,"pieces_per_bundle"?: number | null,"pieces_per_m_per_kg_per_bundle"?: number | null,"production_order_item_id"?: string | null,"profile_id"?: string,"profile_stock_batch_id"?: string | null,"quantity_calculation_method"?: string | null,"quantity_kg"?: number | null,"quote_item_id"?: string | null,"re_cutting_charge_per_kg"?: number | null,"rejected_weight"?: number | null,"reservation_id"?: string | null,"revision_number"?: number,"rework_weight"?: number | null,"section_code"?: string | null,"section_name"?: string | null,"section_number"?: string | null,"section_weight_kg_per_m"?: number | null,"source_kind"?: string | null,"source_line_id"?: string | null,"source_record_id"?: string | null,"standard_length"?: number | null,"supplier_rate"?: number | null,"tare_weight_kg"?: number,"temper_id"?: string | null,"testing_service_charge_per_kg"?: number | null,"theoretical_weight"?: number | null,"value_added_service_price"?: number | null,"warehouse_id"?: string | null,"weight_tolerance"?: number | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs_packed_job_line_fk"
+      columns: ["company_id","source_line_id","production_order_item_id"]
+isOneToOne: false
+      referencedRelation: "production_job_lines"
+      referencedColumns: ["company_id","production_job_id","order_item_id"]
+    },{
       foreignKeyName: "packing_list_items_alloy_id_fkey"
       columns: ["alloy_id"]
 isOneToOne: false
@@ -14727,7 +14809,7 @@ isOneToOne: false
                     "created_at"?: string,"description"?: string,"key"?: string,"module_name"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"planning_scenarios": {
                   Row: {
@@ -16789,6 +16871,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"production_job_lines": {
+                  Row: {
+                    "actual_kg": number | null,"actual_metres": number | null,"actual_pieces": number | null,"allocation_id": string,"company_id": string,"order_id": string,"order_item_id": string,"planned_kg": number,"production_job_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actual_kg"?: number | null,"actual_metres"?: number | null,"actual_pieces"?: number | null,"allocation_id"?: string,"company_id": string,"order_id": string,"order_item_id": string,"planned_kg": number,"production_job_id": string
+                  }
+                  Update: {
+                    "actual_kg"?: number | null,"actual_metres"?: number | null,"actual_pieces"?: number | null,"allocation_id"?: string,"company_id"?: string,"order_id"?: string,"order_item_id"?: string,"planned_kg"?: number,"production_job_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "production_job_lines_company_id_order_id_order_item_id_fkey"
+      columns: ["company_id","order_id","order_item_id"]
+isOneToOne: false
+      referencedRelation: "order_items"
+      referencedColumns: ["company_id","order_id","id"]
+    },{
+      foreignKeyName: "production_job_lines_company_id_order_id_order_item_id_fkey"
+      columns: ["company_id","order_id","order_item_id"]
+isOneToOne: false
+      referencedRelation: "order_items_authorized"
+      referencedColumns: ["company_id","order_id","id"]
+    },{
+      foreignKeyName: "production_job_lines_company_id_order_id_production_job_id_fkey"
+      columns: ["company_id","order_id","production_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs"
+      referencedColumns: ["company_id","order_id","id"]
+    },{
+      foreignKeyName: "production_job_lines_company_id_order_id_production_job_id_fkey"
+      columns: ["company_id","order_id","production_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs_authorized"
+      referencedColumns: ["company_id","order_id","id"]
+    }
+                  ]
                 },"production_job_status_history": {
                   Row: {
                     "changed_by": string,"changed_by_role": string,"company_id": string,"created_at": string,"id": string,"new_status": string,"previous_status": string,"production_job_id": string,"reason": string | null
@@ -16823,17 +16943,23 @@ isOneToOne: false
                   ]
                 },"production_jobs": {
                   Row: {
-                    "actual_meters": number,"actual_pieces": number,"actual_quantity_kg": number,"actual_weight": number | null,"alloy_id": string | null,"alloy_standard_id": string | null,"alloy_surcharge_per_kg": number | null,"basic_price": number | null,"branch_id": string | null,"bundle_quantity": number | null,"cl_meter": number | null,"cl_per_uom": number | null,"cl_uom": string | null,"company_id": string,"completed_at": string | null,"component_description": string | null,"created_at": string,"created_by": string | null,"customer_component_code": string | null,"customer_packing_requirement": string | null,"cut_length": number | null,"die_cost": number | null,"die_id": string | null,"die_service_charge": number | null,"discount": number | null,"drawing_approval_status": string | null,"drawing_document_id": string | null,"drawing_revision": string | null,"extrusion_efficiency_percent": number,"final_line_value": number | null,"finishing_type": string | null,"freight_charge": number | null,"freight_weight": number | null,"gst_percent": number | null,"id": string,"include_packing_in_basic": boolean,"input_billet_weight": number | null,"internal_cost": number | null,"internal_note": string | null,"invoice_calc_uom": string | null,"job_number": string | null,"kg_per_bundle": number | null,"length_per_piece_m": number | null,"machine_id": string | null,"margin": number | null,"material_price": number | null,"max_weight": number | null,"meter_per_bundle": number | null,"min_weight": number | null,"net_rate": number | null,"operator_name": string | null,"order_id": string,"order_quantity": number | null,"order_uom": string | null,"output_good_weight": number | null,"packing_in_conversion": boolean,"packing_instruction": string | null,"packing_mode_id": string | null,"packing_weight": number | null,"pieces": number,"pieces_per_bundle": number | null,"pieces_per_m_per_kg_per_bundle": number | null,"planned_date": string | null,"planned_meters": number,"planned_quantity_kg": number,"plant_id": string | null,"profile_id": string,"quantity_calculation_method": string | null,"quantity_kg": number | null,"re_cutting_charge_per_kg": number | null,"rejected_weight": number | null,"remarks": string | null,"required_billet_count": number,"revision_number": number,"rework_weight": number | null,"section_code": string | null,"section_name": string | null,"section_number": string | null,"section_weight_kg_per_m": number | null,"shift": string | null,"source_line_id": string | null,"source_record_id": string | null,"standard_length": number | null,"status": string,"supplier_rate": number | null,"temper_id": string | null,"testing_service_charge_per_kg": number | null,"theoretical_weight": number | null,"updated_at": string,"value_added_service_price": number | null,"weight_tolerance": number | null
+                    "actual_meters": number,"actual_pieces": number,"actual_quantity_kg": number,"actual_weight": number | null,"alloy_id": string | null,"alloy_standard_id": string | null,"alloy_surcharge_per_kg": number | null,"approved_drawing_revision_id": string | null,"basic_price": number | null,"branch_id": string | null,"bundle_quantity": number | null,"cl_meter": number | null,"cl_per_uom": number | null,"cl_uom": string | null,"company_id": string,"completed_at": string | null,"component_description": string | null,"created_at": string,"created_by": string | null,"customer_component_code": string | null,"customer_packing_requirement": string | null,"cut_length": number | null,"die_cost": number | null,"die_id": string | null,"die_service_charge": number | null,"discount": number | null,"drawing_approval_status": string | null,"drawing_document_id": string | null,"drawing_revision": string | null,"extrusion_efficiency_percent": number,"final_line_value": number | null,"finishing_type": string | null,"freight_charge": number | null,"freight_weight": number | null,"gst_percent": number | null,"id": string,"include_packing_in_basic": boolean,"input_billet_weight": number | null,"internal_cost": number | null,"internal_note": string | null,"invoice_calc_uom": string | null,"job_number": string | null,"kg_per_bundle": number | null,"length_per_piece_m": number | null,"machine_id": string | null,"margin": number | null,"material_price": number | null,"max_weight": number | null,"meter_per_bundle": number | null,"min_weight": number | null,"net_rate": number | null,"operator_name": string | null,"order_id": string,"order_quantity": number | null,"order_uom": string | null,"output_good_weight": number | null,"packing_in_conversion": boolean,"packing_instruction": string | null,"packing_mode_id": string | null,"packing_weight": number | null,"pieces": number,"pieces_per_bundle": number | null,"pieces_per_m_per_kg_per_bundle": number | null,"planned_date": string | null,"planned_meters": number,"planned_quantity_kg": number,"plant_id": string | null,"profile_id": string,"quantity_calculation_method": string | null,"quantity_kg": number | null,"re_cutting_charge_per_kg": number | null,"rejected_weight": number | null,"remarks": string | null,"required_billet_count": number,"revision_number": number,"rework_weight": number | null,"section_code": string | null,"section_name": string | null,"section_number": string | null,"section_weight_kg_per_m": number | null,"shift": string | null,"source_line_id": string | null,"source_record_id": string | null,"standard_length": number | null,"status": string,"supplier_rate": number | null,"temper_id": string | null,"testing_service_charge_per_kg": number | null,"theoretical_weight": number | null,"updated_at": string,"value_added_service_price": number | null,"weight_tolerance": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actual_meters"?: number,"actual_pieces"?: number,"actual_quantity_kg"?: number,"actual_weight"?: number | null,"alloy_id"?: string | null,"alloy_standard_id"?: string | null,"alloy_surcharge_per_kg"?: number | null,"basic_price"?: number | null,"branch_id"?: string | null,"bundle_quantity"?: number | null,"cl_meter"?: number | null,"cl_per_uom"?: number | null,"cl_uom"?: string | null,"company_id": string,"completed_at"?: string | null,"component_description"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_component_code"?: string | null,"customer_packing_requirement"?: string | null,"cut_length"?: number | null,"die_cost"?: number | null,"die_id"?: string | null,"die_service_charge"?: number | null,"discount"?: number | null,"drawing_approval_status"?: string | null,"drawing_document_id"?: string | null,"drawing_revision"?: string | null,"extrusion_efficiency_percent"?: number,"final_line_value"?: number | null,"finishing_type"?: string | null,"freight_charge"?: number | null,"freight_weight"?: number | null,"gst_percent"?: number | null,"id"?: string,"include_packing_in_basic"?: boolean,"input_billet_weight"?: number | null,"internal_cost"?: number | null,"internal_note"?: string | null,"invoice_calc_uom"?: string | null,"job_number"?: string | null,"kg_per_bundle"?: number | null,"length_per_piece_m"?: number | null,"machine_id"?: string | null,"margin"?: number | null,"material_price"?: number | null,"max_weight"?: number | null,"meter_per_bundle"?: number | null,"min_weight"?: number | null,"net_rate"?: number | null,"operator_name"?: string | null,"order_id": string,"order_quantity"?: number | null,"order_uom"?: string | null,"output_good_weight"?: number | null,"packing_in_conversion"?: boolean,"packing_instruction"?: string | null,"packing_mode_id"?: string | null,"packing_weight"?: number | null,"pieces"?: number,"pieces_per_bundle"?: number | null,"pieces_per_m_per_kg_per_bundle"?: number | null,"planned_date"?: string | null,"planned_meters"?: number,"planned_quantity_kg"?: number,"plant_id"?: string | null,"profile_id": string,"quantity_calculation_method"?: string | null,"quantity_kg"?: number | null,"re_cutting_charge_per_kg"?: number | null,"rejected_weight"?: number | null,"remarks"?: string | null,"required_billet_count"?: number,"revision_number"?: number,"rework_weight"?: number | null,"section_code"?: string | null,"section_name"?: string | null,"section_number"?: string | null,"section_weight_kg_per_m"?: number | null,"shift"?: string | null,"source_line_id"?: string | null,"source_record_id"?: string | null,"standard_length"?: number | null,"status"?: string,"supplier_rate"?: number | null,"temper_id"?: string | null,"testing_service_charge_per_kg"?: number | null,"theoretical_weight"?: number | null,"updated_at"?: string,"value_added_service_price"?: number | null,"weight_tolerance"?: number | null
+                    "actual_meters"?: number,"actual_pieces"?: number,"actual_quantity_kg"?: number,"actual_weight"?: number | null,"alloy_id"?: string | null,"alloy_standard_id"?: string | null,"alloy_surcharge_per_kg"?: number | null,"approved_drawing_revision_id"?: string | null,"basic_price"?: number | null,"branch_id"?: string | null,"bundle_quantity"?: number | null,"cl_meter"?: number | null,"cl_per_uom"?: number | null,"cl_uom"?: string | null,"company_id": string,"completed_at"?: string | null,"component_description"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_component_code"?: string | null,"customer_packing_requirement"?: string | null,"cut_length"?: number | null,"die_cost"?: number | null,"die_id"?: string | null,"die_service_charge"?: number | null,"discount"?: number | null,"drawing_approval_status"?: string | null,"drawing_document_id"?: string | null,"drawing_revision"?: string | null,"extrusion_efficiency_percent"?: number,"final_line_value"?: number | null,"finishing_type"?: string | null,"freight_charge"?: number | null,"freight_weight"?: number | null,"gst_percent"?: number | null,"id"?: string,"include_packing_in_basic"?: boolean,"input_billet_weight"?: number | null,"internal_cost"?: number | null,"internal_note"?: string | null,"invoice_calc_uom"?: string | null,"job_number"?: string | null,"kg_per_bundle"?: number | null,"length_per_piece_m"?: number | null,"machine_id"?: string | null,"margin"?: number | null,"material_price"?: number | null,"max_weight"?: number | null,"meter_per_bundle"?: number | null,"min_weight"?: number | null,"net_rate"?: number | null,"operator_name"?: string | null,"order_id": string,"order_quantity"?: number | null,"order_uom"?: string | null,"output_good_weight"?: number | null,"packing_in_conversion"?: boolean,"packing_instruction"?: string | null,"packing_mode_id"?: string | null,"packing_weight"?: number | null,"pieces"?: number,"pieces_per_bundle"?: number | null,"pieces_per_m_per_kg_per_bundle"?: number | null,"planned_date"?: string | null,"planned_meters"?: number,"planned_quantity_kg"?: number,"plant_id"?: string | null,"profile_id": string,"quantity_calculation_method"?: string | null,"quantity_kg"?: number | null,"re_cutting_charge_per_kg"?: number | null,"rejected_weight"?: number | null,"remarks"?: string | null,"required_billet_count"?: number,"revision_number"?: number,"rework_weight"?: number | null,"section_code"?: string | null,"section_name"?: string | null,"section_number"?: string | null,"section_weight_kg_per_m"?: number | null,"shift"?: string | null,"source_line_id"?: string | null,"source_record_id"?: string | null,"standard_length"?: number | null,"status"?: string,"supplier_rate"?: number | null,"temper_id"?: string | null,"testing_service_charge_per_kg"?: number | null,"theoretical_weight"?: number | null,"updated_at"?: string,"value_added_service_price"?: number | null,"weight_tolerance"?: number | null
                   }
                   Update: {
-                    "actual_meters"?: number,"actual_pieces"?: number,"actual_quantity_kg"?: number,"actual_weight"?: number | null,"alloy_id"?: string | null,"alloy_standard_id"?: string | null,"alloy_surcharge_per_kg"?: number | null,"basic_price"?: number | null,"branch_id"?: string | null,"bundle_quantity"?: number | null,"cl_meter"?: number | null,"cl_per_uom"?: number | null,"cl_uom"?: string | null,"company_id"?: string,"completed_at"?: string | null,"component_description"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_component_code"?: string | null,"customer_packing_requirement"?: string | null,"cut_length"?: number | null,"die_cost"?: number | null,"die_id"?: string | null,"die_service_charge"?: number | null,"discount"?: number | null,"drawing_approval_status"?: string | null,"drawing_document_id"?: string | null,"drawing_revision"?: string | null,"extrusion_efficiency_percent"?: number,"final_line_value"?: number | null,"finishing_type"?: string | null,"freight_charge"?: number | null,"freight_weight"?: number | null,"gst_percent"?: number | null,"id"?: string,"include_packing_in_basic"?: boolean,"input_billet_weight"?: number | null,"internal_cost"?: number | null,"internal_note"?: string | null,"invoice_calc_uom"?: string | null,"job_number"?: string | null,"kg_per_bundle"?: number | null,"length_per_piece_m"?: number | null,"machine_id"?: string | null,"margin"?: number | null,"material_price"?: number | null,"max_weight"?: number | null,"meter_per_bundle"?: number | null,"min_weight"?: number | null,"net_rate"?: number | null,"operator_name"?: string | null,"order_id"?: string,"order_quantity"?: number | null,"order_uom"?: string | null,"output_good_weight"?: number | null,"packing_in_conversion"?: boolean,"packing_instruction"?: string | null,"packing_mode_id"?: string | null,"packing_weight"?: number | null,"pieces"?: number,"pieces_per_bundle"?: number | null,"pieces_per_m_per_kg_per_bundle"?: number | null,"planned_date"?: string | null,"planned_meters"?: number,"planned_quantity_kg"?: number,"plant_id"?: string | null,"profile_id"?: string,"quantity_calculation_method"?: string | null,"quantity_kg"?: number | null,"re_cutting_charge_per_kg"?: number | null,"rejected_weight"?: number | null,"remarks"?: string | null,"required_billet_count"?: number,"revision_number"?: number,"rework_weight"?: number | null,"section_code"?: string | null,"section_name"?: string | null,"section_number"?: string | null,"section_weight_kg_per_m"?: number | null,"shift"?: string | null,"source_line_id"?: string | null,"source_record_id"?: string | null,"standard_length"?: number | null,"status"?: string,"supplier_rate"?: number | null,"temper_id"?: string | null,"testing_service_charge_per_kg"?: number | null,"theoretical_weight"?: number | null,"updated_at"?: string,"value_added_service_price"?: number | null,"weight_tolerance"?: number | null
+                    "actual_meters"?: number,"actual_pieces"?: number,"actual_quantity_kg"?: number,"actual_weight"?: number | null,"alloy_id"?: string | null,"alloy_standard_id"?: string | null,"alloy_surcharge_per_kg"?: number | null,"approved_drawing_revision_id"?: string | null,"basic_price"?: number | null,"branch_id"?: string | null,"bundle_quantity"?: number | null,"cl_meter"?: number | null,"cl_per_uom"?: number | null,"cl_uom"?: string | null,"company_id"?: string,"completed_at"?: string | null,"component_description"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_component_code"?: string | null,"customer_packing_requirement"?: string | null,"cut_length"?: number | null,"die_cost"?: number | null,"die_id"?: string | null,"die_service_charge"?: number | null,"discount"?: number | null,"drawing_approval_status"?: string | null,"drawing_document_id"?: string | null,"drawing_revision"?: string | null,"extrusion_efficiency_percent"?: number,"final_line_value"?: number | null,"finishing_type"?: string | null,"freight_charge"?: number | null,"freight_weight"?: number | null,"gst_percent"?: number | null,"id"?: string,"include_packing_in_basic"?: boolean,"input_billet_weight"?: number | null,"internal_cost"?: number | null,"internal_note"?: string | null,"invoice_calc_uom"?: string | null,"job_number"?: string | null,"kg_per_bundle"?: number | null,"length_per_piece_m"?: number | null,"machine_id"?: string | null,"margin"?: number | null,"material_price"?: number | null,"max_weight"?: number | null,"meter_per_bundle"?: number | null,"min_weight"?: number | null,"net_rate"?: number | null,"operator_name"?: string | null,"order_id"?: string,"order_quantity"?: number | null,"order_uom"?: string | null,"output_good_weight"?: number | null,"packing_in_conversion"?: boolean,"packing_instruction"?: string | null,"packing_mode_id"?: string | null,"packing_weight"?: number | null,"pieces"?: number,"pieces_per_bundle"?: number | null,"pieces_per_m_per_kg_per_bundle"?: number | null,"planned_date"?: string | null,"planned_meters"?: number,"planned_quantity_kg"?: number,"plant_id"?: string | null,"profile_id"?: string,"quantity_calculation_method"?: string | null,"quantity_kg"?: number | null,"re_cutting_charge_per_kg"?: number | null,"rejected_weight"?: number | null,"remarks"?: string | null,"required_billet_count"?: number,"revision_number"?: number,"rework_weight"?: number | null,"section_code"?: string | null,"section_name"?: string | null,"section_number"?: string | null,"section_weight_kg_per_m"?: number | null,"shift"?: string | null,"source_line_id"?: string | null,"source_record_id"?: string | null,"standard_length"?: number | null,"status"?: string,"supplier_rate"?: number | null,"temper_id"?: string | null,"testing_service_charge_per_kg"?: number | null,"theoretical_weight"?: number | null,"updated_at"?: string,"value_added_service_price"?: number | null,"weight_tolerance"?: number | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs_job_approved_drawing_fk"
+      columns: ["company_id","approved_drawing_revision_id"]
+isOneToOne: false
+      referencedRelation: "drawing_revisions"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "production_jobs_alloy_id_fkey"
       columns: ["alloy_id"]
 isOneToOne: false
@@ -18329,19 +18455,87 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"quality_inspections": {
+                },"quality_inspection_billets": {
                   Row: {
-                    "batch_number": string | null,"branch_id": string | null,"company_id": string,"created_at": string,"dimensional_variance": string | null,"dispositioned_at": string | null,"dispositioned_by": string | null,"finishing_job_id": string | null,"hardness_webster": number | null,"id": string,"inspection_date": string,"inspector_name": string | null,"notes": string | null,"plant_id": string | null,"production_job_id": string | null,"profile_id": string,"quantity_checked_kg": number,"resolution_id": string | null,"status": string,"surface_finish_ok": boolean | null,"updated_at": string,"weight_per_meter_actual": number | null
+                    "billet_id": string,"company_id": string,"inspection_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "batch_number"?: string | null,"branch_id"?: string | null,"company_id": string,"created_at"?: string,"dimensional_variance"?: string | null,"dispositioned_at"?: string | null,"dispositioned_by"?: string | null,"finishing_job_id"?: string | null,"hardness_webster"?: number | null,"id"?: string,"inspection_date"?: string,"inspector_name"?: string | null,"notes"?: string | null,"plant_id"?: string | null,"production_job_id"?: string | null,"profile_id": string,"quantity_checked_kg"?: number,"resolution_id"?: string | null,"status"?: string,"surface_finish_ok"?: boolean | null,"updated_at"?: string,"weight_per_meter_actual"?: number | null
+                    "billet_id": string,"company_id": string,"inspection_id": string
                   }
                   Update: {
-                    "batch_number"?: string | null,"branch_id"?: string | null,"company_id"?: string,"created_at"?: string,"dimensional_variance"?: string | null,"dispositioned_at"?: string | null,"dispositioned_by"?: string | null,"finishing_job_id"?: string | null,"hardness_webster"?: number | null,"id"?: string,"inspection_date"?: string,"inspector_name"?: string | null,"notes"?: string | null,"plant_id"?: string | null,"production_job_id"?: string | null,"profile_id"?: string,"quantity_checked_kg"?: number,"resolution_id"?: string | null,"status"?: string,"surface_finish_ok"?: boolean | null,"updated_at"?: string,"weight_per_meter_actual"?: number | null
+                    "billet_id"?: string,"company_id"?: string,"inspection_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "quality_inspection_billets_company_id_billet_id_fkey"
+      columns: ["company_id","billet_id"]
+isOneToOne: false
+      referencedRelation: "foundry_billets"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_inspection_billets_company_id_inspection_id_fkey"
+      columns: ["company_id","inspection_id"]
+isOneToOne: false
+      referencedRelation: "quality_inspections"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"quality_inspections": {
+                  Row: {
+                    "batch_number": string | null,"branch_id": string | null,"company_id": string,"created_at": string,"die_id": string | null,"dimensional_variance": string | null,"dispositioned_at": string | null,"dispositioned_by": string | null,"finishing_job_id": string | null,"hardness_webster": number | null,"id": string,"inspection_date": string,"inspection_plan_id": string | null,"inspector_name": string | null,"inspector_user_id": string | null,"notes": string | null,"plant_id": string | null,"press_id": string | null,"production_job_id": string | null,"profile_id": string,"profile_stock_batch_id": string | null,"quantity_checked_kg": number,"resolution_id": string | null,"specification_revision_id": string | null,"status": string,"subject_captured_at": string | null,"surface_finish_ok": boolean | null,"updated_at": string,"weight_per_meter_actual": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "batch_number"?: string | null,"branch_id"?: string | null,"company_id": string,"created_at"?: string,"die_id"?: string | null,"dimensional_variance"?: string | null,"dispositioned_at"?: string | null,"dispositioned_by"?: string | null,"finishing_job_id"?: string | null,"hardness_webster"?: number | null,"id"?: string,"inspection_date"?: string,"inspection_plan_id"?: string | null,"inspector_name"?: string | null,"inspector_user_id"?: string | null,"notes"?: string | null,"plant_id"?: string | null,"press_id"?: string | null,"production_job_id"?: string | null,"profile_id": string,"profile_stock_batch_id"?: string | null,"quantity_checked_kg"?: number,"resolution_id"?: string | null,"specification_revision_id"?: string | null,"status"?: string,"subject_captured_at"?: string | null,"surface_finish_ok"?: boolean | null,"updated_at"?: string,"weight_per_meter_actual"?: number | null
+                  }
+                  Update: {
+                    "batch_number"?: string | null,"branch_id"?: string | null,"company_id"?: string,"created_at"?: string,"die_id"?: string | null,"dimensional_variance"?: string | null,"dispositioned_at"?: string | null,"dispositioned_by"?: string | null,"finishing_job_id"?: string | null,"hardness_webster"?: number | null,"id"?: string,"inspection_date"?: string,"inspection_plan_id"?: string | null,"inspector_name"?: string | null,"inspector_user_id"?: string | null,"notes"?: string | null,"plant_id"?: string | null,"press_id"?: string | null,"production_job_id"?: string | null,"profile_id"?: string,"profile_stock_batch_id"?: string | null,"quantity_checked_kg"?: number,"resolution_id"?: string | null,"specification_revision_id"?: string | null,"status"?: string,"subject_captured_at"?: string | null,"surface_finish_ok"?: boolean | null,"updated_at"?: string,"weight_per_meter_actual"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fs_quality_die_fk"
+      columns: ["company_id","die_id"]
+isOneToOne: false
+      referencedRelation: "die_amortization_status"
+      referencedColumns: ["company_id","die_id"]
+    },{
+      foreignKeyName: "fs_quality_die_fk"
+      columns: ["company_id","die_id"]
+isOneToOne: false
+      referencedRelation: "dies"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs_quality_inspector_fk"
+      columns: ["company_id","inspector_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs_quality_plan_fk"
+      columns: ["company_id","inspection_plan_id"]
+isOneToOne: false
+      referencedRelation: "inspection_plans"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs_quality_press_fk"
+      columns: ["company_id","press_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs_quality_specification_fk"
+      columns: ["company_id","specification_revision_id"]
+isOneToOne: false
+      referencedRelation: "drawing_revisions"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs_quality_stock_fk"
+      columns: ["company_id","profile_stock_batch_id"]
+isOneToOne: false
+      referencedRelation: "profile_stock_batches"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "quality_inspections_branch_id_fkey"
       columns: ["branch_id"]
 isOneToOne: false
@@ -18537,6 +18731,82 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "app_users"
       referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"quality_recalls": {
+                  Row: {
+                    "closed_at": string | null,"closed_by": string | null,"closure_note": string | null,"company_id": string,"evidence_id": string,"id": string,"opened_at": string,"owner_id": string | null,"reason": string,"source_id": string,"source_kind": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"closed_by"?: string | null,"closure_note"?: string | null,"company_id": string,"evidence_id": string,"id"?: string,"opened_at"?: string,"owner_id"?: string | null,"reason": string,"source_id": string,"source_kind": string
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"closed_by"?: string | null,"closure_note"?: string | null,"company_id"?: string,"evidence_id"?: string,"id"?: string,"opened_at"?: string,"owner_id"?: string | null,"reason"?: string,"source_id"?: string,"source_kind"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quality_recalls_company_id_closed_by_fkey"
+      columns: ["company_id","closed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_recalls_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quality_recalls_company_id_owner_id_fkey"
+      columns: ["company_id","owner_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"quality_rework_orders": {
+                  Row: {
+                    "company_id": string,"cost_inr": number | null,"good_kg": number | null,"id": string,"input_kg": number,"inspection_id": string,"instructions": string,"loss_kg": number | null,"method": string,"ncr_id": string,"ordered_at": string,"ordered_by": string,"reinspected_at": string | null,"reinspected_by": string | null,"reinspection": Json | null,"rejected_kg": number | null,"resolution_id": string | null,"work_evidence": string | null,"worked_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"cost_inr"?: number | null,"good_kg"?: number | null,"id": string,"input_kg": number,"inspection_id": string,"instructions": string,"loss_kg"?: number | null,"method": string,"ncr_id": string,"ordered_at"?: string,"ordered_by": string,"reinspected_at"?: string | null,"reinspected_by"?: string | null,"reinspection"?: Json | null,"rejected_kg"?: number | null,"resolution_id"?: string | null,"work_evidence"?: string | null,"worked_at"?: string | null
+                  }
+                  Update: {
+                    "company_id"?: string,"cost_inr"?: number | null,"good_kg"?: number | null,"id"?: string,"input_kg"?: number,"inspection_id"?: string,"instructions"?: string,"loss_kg"?: number | null,"method"?: string,"ncr_id"?: string,"ordered_at"?: string,"ordered_by"?: string,"reinspected_at"?: string | null,"reinspected_by"?: string | null,"reinspection"?: Json | null,"rejected_kg"?: number | null,"resolution_id"?: string | null,"work_evidence"?: string | null,"worked_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quality_rework_orders_company_id_inspection_id_fkey"
+      columns: ["company_id","inspection_id"]
+isOneToOne: true
+      referencedRelation: "quality_inspections"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_rework_orders_company_id_ncr_id_fkey"
+      columns: ["company_id","ncr_id"]
+isOneToOne: false
+      referencedRelation: "quality_ncrs"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_rework_orders_company_id_ordered_by_fkey"
+      columns: ["company_id","ordered_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_rework_orders_company_id_reinspected_by_fkey"
+      columns: ["company_id","reinspected_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_rework_orders_resolution_id_fkey"
+      columns: ["resolution_id"]
+isOneToOne: false
+      referencedRelation: "quality_rework_resolutions"
+      referencedColumns: ["id"]
     }
                   ]
                 },"quality_rework_resolutions": {
@@ -22085,7 +22355,7 @@ isOneToOne: false
                     "annual_price"?: number,"created_at"?: string,"feature_limits_json"?: NonNullable<Json>,"id"?: string,"is_active"?: boolean,"module_limits_json"?: NonNullable<Json>,"monthly_price"?: number,"plan_name"?: string,"plan_type"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"supervision_confirmations": {
                   Row: {
@@ -25462,7 +25732,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 },"finish_options_authorized": {
                   Row: {
@@ -25664,7 +25934,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 },"invoices_authorized": {
                   Row: {
@@ -26676,6 +26946,9 @@ isOneToOne: false
 "assurance_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"attach_finishing_shade_photo":
+{ Args: { "p_document": string,"p_shade": string }; Returns: string
+                           },
 "bulk_queue_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
@@ -26684,6 +26957,9 @@ isOneToOne: false
                            },
 "close_foundry_homogenising":
 { Args: { "p_action": string,"p_note": string,"p_run": string,"p_time": string }; Returns: string
+                           },
+"close_quality_recall":
+{ Args: { "p_id": string,"p_note": string }; Returns: string
                            },
 "collaboration_workflow_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
@@ -26968,6 +27244,9 @@ isOneToOne: false
 "get_dispatch_reservation_ledger_page":
 { Args: { "p_dispatch_id": string,"p_page"?: number }; Returns: Json
                            },
+"get_failed_sample_readings":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "get_financial_collection_events":
 { Args: { "p_start_date"?: string }; Returns: {
               "amount": number,"event_id": string,"payment_date": string
@@ -26975,6 +27254,15 @@ isOneToOne: false
                            },
 "get_finished_production_readiness":
 { Args: { "p_order_id": string }; Returns: Json
+                           },
+"get_finishing_shade_evidence":
+{ Args: { "p_job": string }; Returns: Json
+                           },
+"get_finishing_shade_photo":
+{ Args: { "p_shade": string }; Returns: Json
+                           },
+"get_finishing_vendor_custody":
+{ Args: { "p_id"?: string,"p_page"?: number,"p_search"?: string }; Returns: Json
                            },
 "get_finishing_workload":
 { Args: { "p_direction"?: string,"p_finishing_job_id"?: string,"p_order_id"?: string,"p_page"?: number,"p_production_job_id"?: string,"p_search"?: string,"p_sort"?: string,"p_status"?: string }; Returns: Json
@@ -27016,6 +27304,30 @@ isOneToOne: false
                            },
 "get_profitability_summary":
 { Args: { "p_dimension"?: string }; Returns: Json
+                           },
+"get_quality_data_health":
+{ Args: { "p_category"?: string,"p_page"?: number }; Returns: Json
+                           },
+"get_quality_dispatch_report":
+{ Args: { "p_dispatch": string }; Returns: Json
+                           },
+"get_quality_drawing_revision":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"get_quality_monthly_trace":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"get_quality_recalls":
+{ Args: { "p_id"?: string,"p_page"?: number,"p_search"?: string }; Returns: Json
+                           },
+"get_quality_rework_report":
+{ Args: { "p_month": string }; Returns: Json
+                           },
+"get_quality_trace":
+{ Args: { "p_kind"?: string,"p_reference": string }; Returns: Json
+                           },
+"get_shared_dispatch_lines":
+{ Args: { "p_edit"?: string,"p_order": string }; Returns: Json
                            },
 "get_short_length_market":
 { Args: { "p_page"?: number,"p_search"?: string }; Returns: Json
@@ -27090,6 +27402,9 @@ isOneToOne: false
                            },
 "log_foundry_treatment":
 { Args: { "p_heat": string,"p_reference": string,"p_step": string,"p_value": number }; Returns: string
+                           },
+"log_quality_bundle_complaint":
+{ Args: { "p_bundle": string,"p_invoice": string,"p_request": string,"p_summary": string }; Returns: string
                            },
 "machine_usage_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
@@ -27166,6 +27481,9 @@ isOneToOne: false
 "production_hold_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"production_job_line_command":
+{ Args: { "p_command": string,"p_expected"?: string,"p_job": string,"p_lines"?: Json }; Returns: Json
+                           },
 "profile_stock_balance_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
@@ -27175,8 +27493,14 @@ isOneToOne: false
 "purchase_lifecycle_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"quality_case_command":
+{ Args: { "p": Json,"p_command": string,"p_id": string }; Returns: Json
+                           },
 "quality_containment_command":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
+                           },
+"quality_rework_command":
+{ Args: { "p": Json,"p_command": string,"p_id": string }; Returns: string
                            },
 "quote_party_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
@@ -27246,6 +27570,9 @@ isOneToOne: false
                            },
 "record_production_input_exception":
 { Args: { "p_input_source"?: string,"p_job_id": string,"p_reason": string }; Returns: string
+                           },
+"record_quality_sample_retest":
+{ Args: { "p_id": string,"p_readings": Json,"p_report": string }; Returns: string
                            },
 "record_repeat_link":
 { Args: { "p_fields": (string)[],"p_resource": string,"p_source": string,"p_target": string }; Returns: Json
@@ -27388,8 +27715,14 @@ isOneToOne: false
 "set_books_locked_through":
 { Args: { "p_locked_through": string,"p_reason": string }; Returns: string
                            },
+"set_finishing_return_policy":
+{ Args: { "p_days": number,"p_evidence": string,"p_warning": number }; Returns: undefined
+                           },
 "set_metal_source_disposition":
 { Args: { "p_disposition": string,"p_reason": string,"p_source_id": string,"p_source_table": string }; Returns: Json
+                           },
+"set_quality_plan_specification":
+{ Args: { "p_id": string,"p_standard": string,"p_surface": string,"p_temper": string }; Returns: string
                            },
 "set_stock_clearance_rate":
 { Args: { "p_evidence": string,"p_profile": string,"p_rate": number }; Returns: string

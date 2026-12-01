@@ -10,6 +10,7 @@ import { canReadPlans } from "@/lib/workflow/inspection-plans";
 import { redirect } from "next/navigation";
 import { SpcAlarmsPanel } from "@/components/modules/autopilot-batch8/spc";
 import { MTC_READERS, SPC_READERS } from "@/lib/autopilot-batch8/commands";
+import { qualityLink, tracePath, traceReaders } from "@/lib/quality/workstream";
 
 export default async function QualityPage() {
   const context = await getSessionContext();
@@ -20,6 +21,16 @@ export default async function QualityPage() {
   return (
     <div className="space-y-2">
       <ModuleOverviewClient moduleKey="quality" context={context} canCreate={can(context.role, "create", "quality")} canUpdate={can(context.role, "update", "quality")} />
+      {!context.dealerId && traceReaders.includes(context.role) && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-4">
+          <h2 className="section-title">Material trace and release</h2>
+          <div className="mt-3 flex flex-wrap gap-4 text-sm">
+            <Link href={tracePath} className={qualityLink}>Trace a lot or bundle</Link>
+            {context.role !== "accounts" && <Link href={`${tracePath}?view=recalls`} className={qualityLink}>View recall register</Link>}
+            <Link href={`${tracePath}?view=custody`} className={qualityLink}>View vendor custody</Link>
+          </div>
+        </section>
+      )}
       {!context.dealerId && canReadPlans(context.role) ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -83,9 +83,10 @@ test("actual browser payloads preserve receipt identity through QC SQL and the p
     const receipts=(await sql.db.query('select * from finishing_accepted_outputs order by output_weight_kg')).rows,job=(await sql.db.query('select * from production_jobs where id=$1',[f.job])).rows[0];
     ui=await createFinishingReceiptsBrowserFixture({tables:{production_jobs:[{...job,job_number:'PROD-R18'}],finishing_accepted_outputs:receipts,packaging_jobs:before.packaging}});
     await ui.open();await ui.choose('Completed production job *','PROD-R18');await ui.choose('Accepted finishing receipt',/Original receipt/);
-    await ui.choose('Inspection result','Approved');await ui.field('Inspector').fill('Synthetic browser inspector');await ui.page.getByRole('button',{name:'Save record',exact:true}).click();
+    await ui.choose('Inspection result','Approved');await ui.page.getByRole('button',{name:'Save record',exact:true}).click();
     await ui.page.waitForFunction(()=>window.__receipts.writes.length===1).catch(async error=>{throw new Error(`${error.message}\n${await ui.page.locator('body').innerText()}`);});const quality=await ui.page.evaluate(()=>window.__receipts.writes[0]);
     assert.equal(quality.kind,'quality_inspections');assert.equal(quality.input.finishing_job_id,original);assert.equal(quality.input.quantity_checked_kg,40);
+    assert.equal(quality.input.inspector_name,'Signed-in inspector');
     await sql.attempt(()=>sql.db.query("select private.insert_jsonb_row('public.quality_inspections'::regclass,$1) id",[quality.input]));
     const pkg=before.packaging.find(row=>row.finishing_job_id===original);
     await ui.open(`mode=packaging&edit=${pkg.id}`);await ui.choose('Status','Completed');await ui.page.getByRole('button',{name:'Add Material',exact:true}).click();

@@ -20,6 +20,7 @@ import { TransactionCommunication } from "@/components/modules/financials/transa
 import { RelatedWorkPanel } from "@/components/modules/home-work/related-work-panel";
 import { CopySummaryButton } from "@/components/modules/dispatch-autopilot/share";
 import { canInternalSummary, canSummarise } from "@/lib/dispatch-autopilot/commands";
+import { qualityLink, traceHref, traceReaders } from "@/lib/quality/workstream";
 
 export default async function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,6 +29,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   return (
     <div id="receipt-history" className="space-y-6">
       <RecordDetailClient moduleKey="invoices" context={context} recordId={id} canEdit={can(context.role, "update", "financials")} />
+      {!context.dealerId && traceReaders.includes(context.role) && <Link href={traceHref(id, "invoice")} className={qualityLink}>Trace invoiced bundles</Link>}
       {!context.dealerId && ["owner","admin","accounts"].includes(context.role) ? <TransactionCommunication invoiceId={id} /> : null}
       {!context.dealerId && canFollow(context.role, "invoice") ? <RecordFollow entityType="invoice" entityId={id} /> : null}
       <InvoiceSettlementPanel invoiceId={id} canManage={can(context.role, "create", "financials")} />

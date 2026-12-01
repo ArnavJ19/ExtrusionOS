@@ -7,8 +7,8 @@ import {existsSync} from 'node:fs';
 import {partialFinishingIds as f} from './finishing-partial-retry-fixture.mjs';
 
 export function createFinishingBoardPageFixture({island=false,originalPage=false}={}){
-  const state={role:'production_manager',queries:[],calls:[],rows:[],vendors:[],errors:{},cap:1000,respond:null,rpcOverride:null};
-  const client={async rpc(name,args){state.calls.push({name,args});if(state.rpcOverride)return state.rpcOverride(name,args);return {data:null,error:{message:'Synthetic workload reader unavailable'}};},from(table){
+  const state={role:'production_manager',queries:[],calls:[],rows:[],vendors:[],errors:{},cap:1000,respond:null,rpcOverride:null,shadeEvidence:{panels:[],photos:[]}};
+  const client={async rpc(name,args){state.calls.push({name,args});if(name==='get_finishing_shade_evidence')return {data:state.shadeEvidence,error:null};if(state.rpcOverride)return state.rpcOverride(name,args);return {data:null,error:{message:'Synthetic workload reader unavailable'}};},from(table){
     const call={table,filters:[],sort:[],limit:null,range:null,count:false};state.queries.push(call);
     const query={select(columns,options){call.columns=columns;call.count=options?.count==='exact';return query;},eq(key,value){call.filters.push(['eq',key,value]);return query;},
       in(key,value){call.filters.push(['in',key,value]);return query;},order(key,options={}){call.sort.push({key,...options});return query;},limit(value){call.limit=value;return query;},range(start,end){call.range=[start,end];return query;},

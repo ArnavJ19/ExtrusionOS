@@ -18,8 +18,12 @@ test('actual finishing pages consume complete SQL workload and suppress unverifi
       const html=await page.database({production_job_id:f.job,status:'rejected'});assert.match(html,/55.000 kg/);assert.match(html,/0.000 kg/);assert.match(html,/Recorded rejected/);assert.match(html,/Remaining rejected/);assert.match(html,/Corrective retry/);
     });
     await context.test('a completed receipt has an actual detail page and a link to its original rejected source',async()=>{
-      const state=await sql.snapshot(),retry=state.jobs.find(row=>row.retry_of_finishing_job_id);const html=await page.receipt(retry.id);
+      const state=await sql.snapshot(),retry=state.jobs.find(row=>row.retry_of_finishing_job_id);
+      page.state.shadeEvidence={panels:[{id:'panel',code:'RAL 9016',name:'Traffic white',specification:'60 to 80 micron',sample_location:'QC cabinet',assessment_conditions:'Daylight',has_photo:true}],photos:[]};
+      const html=await page.receipt(retry.id);
       assert.match(html,/50.000 kg/);assert.match(html,/5.000 kg/);assert.match(html,/Open rejected source/);assert.match(html,/This terminal receipt is retained as evidence/);assert.doesNotMatch(html,/Plan One Retry/);
+      assert.match(html,/RAL 9016/);assert.match(html,/Open approved shade photo/);
+      assert.deepEqual(page.state.calls.at(-1),{name:'get_finishing_shade_evidence',args:{p_job:retry.id}});
     });
     for(const label of ['RPC error','missing response','false integrity','malformed response'])await context.test(`${label} shows unavailable, without zero metrics or movement/retry controls`,async()=>{
       const data=await sql.workload();override=label==='RPC error'?{data:null,error:{message:'Synthetic read unavailable'}}:label==='missing response'?{data:null,error:null}:label==='false integrity'?{data:{...data,integrity_ok:false},error:null}:{data:{...data,summary:null},error:null};

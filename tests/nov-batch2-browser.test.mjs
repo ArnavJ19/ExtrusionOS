@@ -29,6 +29,27 @@ test("NOV-018/095: phone task keeps approved reference beside a blank physical o
   await noOverflow(); await page.screenshot({ path: `${evidence}/inspection-phone-confirmed.png`, fullPage: true });
 });
 
+test("FS-17: a keyboard-mode calliper records a reviewed dimension and rejects other units", async () => {
+  await open();
+  await page.getByRole("checkbox", { name: "Use Bluetooth calliper" }).check();
+  await measurement().fill("0.062 in");
+  await measurement().press("Enter");
+  await expect(page.getByText("Set the calliper to millimetres and send a decimal reading.").first()).toBeVisible();
+  await measurement().fill("");
+  await measurement().focus();
+  await page.keyboard.type("1,62 mm");
+  await page.keyboard.press("Enter");
+  await expect(measurement()).toHaveValue("1.62");
+  await expect(page.getByRole("heading", { name: "Review actual observations" })).toHaveCount(0);
+  await expect(page.getByText("Proposed observation would pass")).toBeVisible();
+  assert.equal(await page.evaluate(() => window.actionCalls.length), 0);
+  await page.getByRole("button", { name: "Review observations", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm and save observations" }).click();
+  await expect(page.getByText(/Observations saved and confirmed/)).toBeVisible();
+  assert.equal(await page.evaluate(() => window.actionCalls.find(call => call.command === "results.record").results[0].observed), 1.62);
+  await noOverflow();
+});
+
 test("NOV-018: same-event repeated confirmation sends one write and a lost response is resolved by a read", async () => {
   await open(); await measurement().fill("1.6"); await page.getByRole("button", { name: "Review observations", exact: true }).click();
   await page.evaluate(() => { window.observationMode = "uncertain"; const button = [...document.querySelectorAll('button')].find(button => button.textContent === 'Confirm and save observations'); button.click(); button.click(); });

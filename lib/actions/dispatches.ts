@@ -15,6 +15,10 @@ import { indexDispatchReadiness } from "@/lib/dispatches/readiness-index";
 import { duplicateGate, duplicateMessage, type DuplicateConfirmation, type DuplicateMatch } from "@/lib/order-to-cash/duplicates";
 
 const deliveryStatusSchema = dispatchSchema.shape.delivery_status;
+const sharedDispatchLines = z.object({
+  id: z.string().uuid(), job: z.string().uuid(), order_line: z.string().uuid(), label: z.string(),
+  weight: z.number().nonnegative(), pieces: z.number().int().nonnegative(), metres: z.number().nonnegative(),
+}).array();
 
 type SaveDispatchInput = Omit<z.input<typeof dispatchSchema>, "number_of_bundles" | "total_weight_kg" | "bundle_tare_weights_kg"> & {
   editing_id?: string | null;
@@ -77,7 +81,7 @@ async function loadDispatchSourceLines(
   const jobIds = millJobs.map((job: any) => job.id);
   const finishedJobs = jobs.filter((job: any) => String(job.finishing_type ?? "mill_finish") !== "mill_finish");
 
-  const [qualityResult, packagingResult, packingTotals, consumptionTotals, finishingReadiness] = await Promise.all([
+  const [qualityResult, packagingResult, packingTotals, consumptionTotals, finishingReadiness, sharedResult] = await Promise.all([
     jobIds.length
       ? supabase.from("quality_inspections").select("production_job_id, finishing_job_id, quantity_checked_kg, status").eq("company_id", companyId).in("production_job_id", jobIds)
       : Promise.resolve({ data: [], error: null }),
@@ -88,10 +92,18 @@ async function loadDispatchSourceLines(
       ? loadDispatchPackingTotals(supabase, companyId, orderId, editingId)
       : Promise.resolve(new Map<string, {weightKg: number; lengthM: number; pieces: number}>()),
     loadReservationConsumptionTotals(supabase, (reservationResult.data ?? []).map((reservation: any) => String(reservation.id))),
-    loadFinishedProductionReadiness(supabase, companyId, orderId, finishedJobs)
+    loadFinishedProductionReadiness(supabase, companyId, orderId, finishedJobs),
+    jobs.length ? supabase.rpc("get_shared_dispatch_lines", { p_order: orderId, ...(editingId ? { p_edit: editingId } : {}) })
+      : Promise.resolve({ data: [], error: null }),
   ]);
-  for (const result of [qualityResult, packagingResult]) {
+  for (const result of [qualityResult, packagingResult, sharedResult]) {
     if (result.error) throw result.error;
+  }
+  const sharedByJob = new Map<string, z.infer<typeof sharedDispatchLines>>();
+  for (const line of sharedDispatchLines.parse(sharedResult.data ?? [])) {
+    const rows = sharedByJob.get(line.job) ?? [];
+    rows.push(line);
+    sharedByJob.set(line.job, rows);
   }
 
   const packagingJobs = packagingResult.data ?? [];
@@ -171,6 +183,18 @@ async function loadDispatchSourceLines(
       releasedWeight = Math.min(actualWeight, approvedWeight, packagedWeight);
     }
 
+    const shared = sharedByJob.get(String(job.id));
+    if (shared?.length) {
+      if (releasedWeight + 0.001 < actualWeight) {
+        blockers.push(`${job.job_number ?? "Shared job"} needs QC and packaging release for its full weighed output.`);
+        return [];
+      }
+      return shared.filter(line => line.weight > 0 && line.pieces > 0 && line.metres > 0).map(line => ({
+        ...job, id: line.id, job_number: `${job.job_number || "Production job"} / ${line.label}`,
+        production_job_id: job.id, production_order_item_id: line.order_line, source_kind: "production",
+        available_weight_kg: line.weight, available_pieces: line.pieces, available_length_m: line.metres,
+      }));
+    }
     const availableWeight = Math.max(
       Math.min(actualWeight, releasedWeight) - (packingTotals.get(job.id)?.weightKg ?? 0),
       0

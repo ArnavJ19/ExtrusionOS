@@ -2,6 +2,13 @@ import type { Evaluation } from "../workflow/inspection-plans.ts";
 import type { FormIssue } from "./form-workflow.ts";
 
 export type ObservationResult = { item_id: string; observed: number } | { item_id: string; visual_ok: boolean };
+
+export function readCalliperMillimetres(input: string) {
+  const reading = input.trim().match(/^([+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*(?:mm)?$/i);
+  const decimal = reading?.[1].replace(",", ".");
+  return decimal && Number.isFinite(Number(decimal)) ? decimal : null;
+}
+
 export function buildInspectionEntry(evaluation: Evaluation, values: Record<string, string>) {
   const results: ObservationResult[] = [];
   const issues: FormIssue[] = [];

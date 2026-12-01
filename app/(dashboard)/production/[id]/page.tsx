@@ -31,6 +31,8 @@ import { JobEnergyPanel } from "@/components/modules/autopilot-batch10/energy";
 import { JobCrewPanel } from "@/components/modules/autopilot-batch10/crew";
 import { JobCutPanel } from "@/components/modules/autopilot-batch10/cut-combine";
 import { CREW_ROLES, CUT_ROLES, ENERGY_ROLES } from "@/lib/autopilot-batch10/commands";
+import Link from "next/link";
+import { qualityLink, sharedJobReaders, traceHref, traceReaders } from "@/lib/quality/workstream";
 
 const SCRAP_RECORD_LIMIT = 200;
 
@@ -149,6 +151,10 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
       <div id="production-controls"><ErpControlPanel title="Production controls" description="Billet issue, input evidence, surplus to stock and scrap corrections." actions={controls} /></div>
       <ProductionExceptions key={`${context.companyId}:${context.userId}:${context.role}:${id}`} context={context} jobId={id} />
       <RecordDetailClient moduleKey="production" context={context} recordId={id} canEdit={canUpdate} />
+      {!context.dealerId && <div className="flex flex-wrap gap-4 text-sm">
+        {sharedJobReaders.includes(context.role) && <Link href={`/production/${id}/lines`} className={qualityLink}>Production order lines</Link>}
+        {traceReaders.includes(context.role) && <Link href={traceHref(id, "job")} className={qualityLink}>Trace production material</Link>}
+      </div>}
       {canSummarise("job", context.role, Boolean(context.dealerId)) ? <CopySummaryButton kind="job" id={id} canInternal={canInternalSummary("job", context.role, Boolean(context.dealerId))} /> : null}
       {!context.dealerId ? <RelatedWorkPanel kind="job" id={id} role={context.role} /> : null}
       {!context.dealerId ? <RecordHistory entityType="production_job" entityId={id} /> : null}

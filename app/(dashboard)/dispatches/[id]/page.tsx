@@ -27,6 +27,7 @@ import { RelatedWorkPanel } from "@/components/modules/home-work/related-work-pa
 import { CopySummaryButton } from "@/components/modules/dispatch-autopilot/share";
 import { FreightPanel } from "@/components/modules/dispatch-autopilot/freight";
 import { FREIGHT_ROLES, canInternalSummary, canSummarise } from "@/lib/dispatch-autopilot/commands";
+import { qualityLink, traceHref, traceReaders } from "@/lib/quality/workstream";
 
 export default async function DispatchDetailPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -43,6 +44,7 @@ export default async function DispatchDetailPage({ params, searchParams }: {
     {!context.dealerId && ["owner","admin","inventory_manager","dispatch_manager","accounts"].includes(context.role) ? <Link href={`/dispatches/${id}/returns`} className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-semibold">Receive and inspect a connected return</Link> : null}
     {!context.dealerId && ["owner","admin","dispatch_manager","inventory_manager","factory_manager","accounts"].includes(context.role) ? <Link href={`/tasks/changes?source_type=dispatch&source_id=${id}`} className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-semibold">Reconcile this dispatch boundary</Link> : null}
     <RecordDetailClient moduleKey="dispatches" context={context} recordId={id} canEdit={false} />
+    {!context.dealerId && traceReaders.includes(context.role) && <Link href={traceHref(id, "dispatch")} className={qualityLink}>Trace the packed shipment</Link>}
     <DispatchPartyPanel dispatchId={id} />
     {!context.dealerId ? <WorkRequirementsPanel companyId={context.companyId} role={context.role} stage="dispatch" source={{ type: "dispatch", id }} /> : null}
     {!context.dealerId && canFollow(context.role, "dispatch") ? <RecordFollow entityType="dispatch" entityId={id} /> : null}

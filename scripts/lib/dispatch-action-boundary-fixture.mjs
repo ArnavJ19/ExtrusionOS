@@ -34,6 +34,7 @@ export function createDispatchActionBoundaryFixture(){
     if(state.rpcOverride){const result=await state.rpcOverride(name,args);if(result!==undefined)return result;}
     if(name==="get_profile_stock_consumption_totals")return {data:args.p_reservation_ids.map(reservation=>({reservation_id:reservation,
       consumed_weight_kg:state.consumed,consumed_length_m:state.consumed/2,consumed_pieces:state.consumed?1:0})),error:null};
+    if(name==="get_shared_dispatch_lines")return {data:[],error:null};
     assert.equal(name,"save_ready_dispatch_atomic");return {data:f.dispatch,error:null};
   }};
   const require=createRequire(import.meta.url);require("tsx/cjs");const Module=require("node:module"),original=Module._load;

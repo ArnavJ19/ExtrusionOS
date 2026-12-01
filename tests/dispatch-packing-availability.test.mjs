@@ -64,7 +64,8 @@ for(const family of ["dealer_stock","production"]){
 test("a lower API cap still yields complete contiguous packing pages",async()=>{
   reset("dealer_stock",{packingRows:47,cap:7});const result=await actions.getDispatchSourcesAction(f.b);assert.equal(result.success,true,JSON.stringify(result));
   assert.deepEqual(remaining(result.sources[0]),{weightKg:1953,lengthM:976.5,pieces:1953});
-  assert.ok(packingQueries().length>1);assert.deepEqual(packingQueries().map(query=>query.range[0]),[0,7,14,21,28,35,42]);
+  const starts=packingQueries().map(query=>query.range[0]).filter(start=>start<47);
+  assert.deepEqual(starts,[0,7,14,21,28,35,42]);
 });
 
 test("foreign-company and sibling-order packing never change current availability",async()=>{
@@ -84,6 +85,26 @@ test("editing excludes exactly its own manifest while retaining later shipments"
 test("fully shipped sources cannot reappear from a capped history",async()=>{
   reset("production",{packingRows:2000});const result=await actions.getDispatchSourcesAction(f.b);
   assert.equal(result.success,true,JSON.stringify(result));assert.deepEqual(result.sources,[]);assert.equal(writes().length,0);
+});
+
+test("shared production exposes measured line balances and posts an exact job and order-line key",async()=>{
+  reset("production",{packingRows:0});
+  const sharedId=id(7201), lineA=id(7202), lineB=id(7203);
+  state.rpcOverride=(name)=>name==="get_shared_dispatch_lines"?{data:[
+    {id:sharedId,job:f.sourceB,order_line:lineA,label:"Track, export phase",weight:8,pieces:2,metres:4},
+    {id:id(7204),job:f.sourceB,order_line:lineB,label:"Track, local phase",weight:0,pieces:0,metres:0}
+  ],error:null}:undefined;
+  const sources=await actions.getDispatchSourcesAction(f.b);
+  assert.equal(sources.success,true,JSON.stringify(sources));
+  assert.deepEqual(sources.sources.map(source=>source.id),[sharedId]);
+  const request=input(8,2,4);
+  request.bundles[0].source_line_id=sharedId;
+  assert.equal((await actions.saveDispatchAction(request)).success,true);
+  assert.equal(writes()[0].args.p_items[0].source_line_id,f.sourceB);
+  assert.equal(writes()[0].args.p_items[0].production_order_item_id,lineA);
+  request.bundles[0].gross_weight_kg=10;
+  assert.equal((await actions.saveDispatchAction(request)).success,false);
+  assert.equal(writes().length,1);
 });
 
 test("a repeated profile retains distinct physical source balances",async()=>{

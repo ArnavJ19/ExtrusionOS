@@ -592,6 +592,7 @@ export const packagingJobMaterialSchema = z.object({
 export const qualityInspectionSchema = z.object({
   production_job_id: z.string().uuid("Select a completed production job"),
   finishing_job_id: z.string().uuid("Select an accepted finishing receipt").optional().nullable().or(z.literal("")),
+  profile_stock_batch_id: z.string().uuid("Select the physical stock batch").optional().nullable().or(z.literal("")),
   profile_id: z.string().uuid("Select a profile"),
   inspection_date: z.string().min(1, "Inspection date is required"),
   batch_number: optionalText,

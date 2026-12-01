@@ -7,6 +7,7 @@ import { CommandCenterClient } from "@/components/modules/command-center-client"
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { monthlyTrace, qualityLink, tracePath } from "@/lib/quality/workstream";
 
 // FS-132: every KPI figure on this page (booked revenue, receivables, collections, shipped kg, completed kg, scrap kg,
 // recovery and the quote win rate) comes from public.fs_kpi, the one SQL definition the analytics and dashboard
@@ -21,6 +22,7 @@ export default async function CommandCenterPage() {
 
   const supabase = await createClient();
   const { today, monthStart, lastMonthStart, lastMonthEnd } = getBusinessDateBoundaries(new Date());
+  const traceRequest = supabase.rpc("get_quality_monthly_trace");
 
   const activeProductionStages = [
     "order_confirmed", "die_ready", "billet_ready", "billet_heating", "extrusion_planned",
@@ -130,6 +132,8 @@ export default async function CommandCenterPage() {
     lowStockItems, totalInventoryItems, qualityHolds, qualityFails, dieCorrectionCount, dieInactiveCount,
     unreadAlerts, openTasks, urgentTasks, activeCustomers, recentOrders, topCustomers,
   ].map((r) => (r.error ? getErrorMessage(r.error) : "")).filter(Boolean);
+  const traceValues = monthlyTrace.safeParse((await traceRequest).data);
+  const currentTrace = traceValues.success ? traceValues.data.find(item => item.month === monthStart) : undefined;
 
   return (
     <div>
@@ -144,6 +148,12 @@ export default async function CommandCenterPage() {
         }
       />
       <QueryErrorNotice messages={queryErrors} />
+      <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
+        <div><h2 className="font-semibold text-slate-950">Shipment trace score this month</h2>
+          <p className="text-sm text-slate-600">{currentTrace ? `${currentTrace.average_percent}% across ${currentTrace.shipments} shipments`
+            : traceValues.success ? "Awaiting shipments" : "Trace score unavailable"}</p></div>
+        <Link href={`${tracePath}?view=health`} className={qualityLink}>Open data health</Link>
+      </section>
       <CommandCenterClient
         metrics={{
           monthlyQuoteValue,

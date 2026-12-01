@@ -21,7 +21,7 @@ test("characteristic rules mirror the database checks", () => {
   assert.match(itemProblem({ unit: "mm", nominal: null, lower_limit: null, upper_limit: null }), /at least one limit/);
   assert.match(itemProblem({ unit: "mm", nominal: null, lower_limit: 2, upper_limit: 1 }), /lower limit is above/);
   assert.match(itemProblem({ unit: "mm", nominal: 2, lower_limit: 1, upper_limit: 1.8 }), /nominal value is outside/);
-  const sql = readFileSync("supabase/migrations/20261022320000_inspection_plans.sql", "utf8");
+  const sql = readFileSync("supabase/migrations/20261202100700_fs_quality_measurement_limits.sql", "utf8");
   for (const unit of Object.keys(UNITS)) assert.ok(sql.includes(`'${unit}'`), unit);
 });
 

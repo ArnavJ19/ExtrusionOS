@@ -834,6 +834,9 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
     if (moduleKey === "foundry") {
       formForSubmit = applyFoundryMix({ ...form, charge_basis: editing ? form.charge_basis ?? "legacy" : "weighed" });
     }
+    if (moduleKey === "quality") {
+      formForSubmit = { ...form, inspector_name: context.fullName || "Signed-in inspector" };
+    }
     const parsed = config.schema.safeParse(formValidationValues(moduleKey, formForSubmit));
     if (!parsed.success) {
       const nextIssues = formIssues(parsed.error.issues, config.fields ?? []);

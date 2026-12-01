@@ -668,33 +668,33 @@
    "id": "FS-10",
    "title": "Genealogy graph: one-click forward and backward trace",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-08"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Keyed upstream and downstream trace,  existing QR labels,  completeness score and customer genealogy PDF.", "See docs/implementation/FS_QUALITY_TRACE_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261202100000_fs_quality_trace_keys.sql"],
+   "tests": ["scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Mixed-source factory shipment and unresolved historical links still require reconciliation."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-11",
    "title": "Recall and containment workflow",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-10"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Rejected material contains its physical descendants and blocks downstream use. Shipped records create tasks with invoice references.", "See docs/implementation/FS_QUALITY_TRACE_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261202100200_fs_quality_recall.sql"],
+   "tests": ["scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Confirm factory containment and release policy before hosted activation."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-12",
@@ -822,31 +822,31 @@
    "id": "FS-17",
    "title": "Quality: specification master, sampling plans and certificates",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Versioned inspection specifications, calibrated-instrument enforcement, typed and keyboard-mode calliper measurements, samples, laboratory evidence and dispatch certificates.", "See docs/implementation/FS_QUALITY_TRACE_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261202100700_fs_quality_measurement_limits.sql", "components/modules/quality/inspection-results.tsx", "lib/ui/inspection-entry.ts"],
+   "tests": ["scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs", "tests/nov-batch2-browser.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Acceptance with Omalco's physical calliper and calibration records is pending."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-18",
    "title": "Finishing and job-work: a vendor custody ledger",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-08"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Vendor job-work movements reconcile in the central stock ledger and retain challans,  return policy,  shade evidence and scorecards.", "See docs/implementation/FS_QUALITY_TRACE_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261202101000_fs_vendor_stock_ledger.sql"],
+   "tests": ["scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Reconcile physical vendor stock and approve the return policy and challan format."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-19",
@@ -1738,18 +1738,18 @@
    "id": "FS-57",
    "title": "Rework, re-ageing and re-finishing as first-class flows",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-10",
     "FS-110"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["NCR-linked weighed rework,  passing re-inspection and a monthly report by cause.", "See docs/implementation/FS_QUALITY_TRACE_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261202100500_fs_quality_capa.sql"],
+   "tests": ["scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Verify a witnessed rework cycle and reconcile historical evidence."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-58",
@@ -2331,17 +2331,17 @@
    "id": "FS-80",
    "title": "Drawing and document revision control",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-17"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Controlled jobs pin drawing revisions. Approved plans retain the linked standard,  and superseded drawing PDFs are watermarked.", "See docs/implementation/FS_QUALITY_TRACE_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261202100600_fs_quality_operating_connections.sql"],
+   "tests": ["scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Reconcile older drawings lacking retained file bytes."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-81",
@@ -2951,24 +2951,24 @@
    "id": "FS-110",
    "title": "One quality record model instead of four",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-109",
     "FS-111"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Final QC,  plan readings,  press samples and lab results share a keyed decision projection and a downstream release gate.", "See docs/implementation/FS_QUALITY_TRACE_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261202100100_fs_quality_evidence.sql"],
+   "tests": ["scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Historical readings and the existing authoring surfaces remain available."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-111",
    "title": "Join inspections to stock batch, die, press and heat by key",
    "priority": "Critical",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-109"
    ],
@@ -2976,12 +2976,12 @@
     "safety_or_integrity",
     "authenticated_acceptance_required"
    ],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Inspections capture batch,  die,  press,  signed-in inspector,  drawing and billet identities. Batch decisions gate availability.", "See docs/implementation/FS_QUALITY_TRACE_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261202100100_fs_quality_evidence.sql"],
+   "tests": ["scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Historical text-only references need review."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-112",
@@ -3021,29 +3021,15 @@
    "id": "FS-113",
    "title": "A real key from production job to order line",
    "priority": "High",
-   "status": "PARTIAL",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [
-    "Company/order/profile/source-line composite keys and a trusted production_job_lines projection preserve the existing single-line job contract and exact split planning.",
-    "The existing commitment guard continues to own remaining-quantity arithmetic. Unchanged historical source links do not block scheduling/notes; new identity or quantity changes require a valid source.",
-    "Job detail shows the actual line evidence; new links/changes audit their prior source and planned kg."
-   ],
-   "modified_files": [
-    "supabase/migrations/20261117093000_fs_production_line_keys.sql",
-    "components/modules/production/job-line-evidence.tsx",
-    "app/(dashboard)/production/[id]/page.tsx"
-   ],
-   "tests": [
-    "tests/fs-batch2-sql.test.mjs",
-    "tests/nov-batch8-sql.test.mjs"
-   ],
+   "implementation_evidence": ["Composite job and order keys,  compatible shared line plans,  measured output and exact dispatch attribution are connected.", "See docs/implementation/FS_QUALITY_TRACE_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261202100800_fs_shared_production_lines.sql"],
+   "tests": ["scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs"],
    "commit_reference": null,
-   "blockers": [
-    "Several order lines per job and complete output/stock/packing attribution are not exposed. Reconcile unresolved historical source IDs before full constraint validation."
-   ],
-   "acceptance_status": "SINGLE_SOURCE_KEY_AND_SPLIT_STAGE_VERIFIED_MULTI_LINE_PENDING",
-   "last_batch": 2
+   "blockers": ["Review unresolved historical links in Data health."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-114",
@@ -3053,31 +3039,22 @@
    "prerequisites": [],
    "risk": [],
    "implementation_evidence": [
-    "Stored generated packed-line/dispatch keys derive from the canonical goods source IDs. Real composite company/dispatch/packed-row and invoice/dispatch foreign keys preserve charge lines and reject mismatches.",
-    "Existing database packing parity, exact-once coverage, one-active-invoice and immutable packing triggers enforce quantity/rate/bundle coverage; these rules are reused rather than duplicated.",
-    "Invoice detail shows packed-source links and explicit historical/error states. A paginated health RPC reports unresolved old links; clean history validates without firing historical invoice updates.",
-    "Canonical creation proves 25 kg x INR 300 = INR 7,500, exact generated keys, overbilling refusal and protected packed history."
+    "Stored generated packed-line and dispatch keys derive from the canonical goods source IDs. Composite foreign keys preserve charge lines and reject mismatches.",
+    "The existing packing parity, exact-once coverage, one-active-invoice and immutable packing triggers enforce quantity, rate and bundle coverage.",
+    "Invoice detail shows packed-source links and explicit historical errors. A paginated health RPC reports unresolved links. The earlier canonical creation check proved 25 kg x INR 300 = INR 7,500, exact generated keys, overbilling refusal and protected packed history.",
+    "This workstream feeds those invoice and packing links into trace, recall and data health. See docs/implementation/FS_QUALITY_TRACE_REPORT.md."
    ],
-   "modified_files": [
-    "supabase/migrations/20261117091000_fs_invoice_packed_keys.sql",
-    "app/(dashboard)/invoices/[id]/page.tsx",
-    "tests/nov-batch5-sql.test.mjs",
-    "tests/fs-batch2-sql.test.mjs",
-    "sql/fs-schema-contracts.sql"
-   ],
-   "tests": [
-    "tests/fs-batch2-sql.test.mjs",
-    "tests/nov-batch5-sql.test.mjs",
-    "npm run test:postgres"
-   ],
+   "modified_files": ["supabase/migrations/20261117091000_fs_invoice_packed_keys.sql", "app/(dashboard)/invoices/[id]/page.tsx", "tests/nov-batch5-sql.test.mjs", "tests/fs-batch2-sql.test.mjs", "sql/fs-schema-contracts.sql", "supabase/migrations/20261202100000_fs_quality_trace_keys.sql"],
+   "tests": ["tests/fs-batch2-sql.test.mjs", "tests/nov-batch5-sql.test.mjs", "npm run test:postgres", "scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "LOCAL_RUNTIME_AND_HOSTED_SCHEMA_VERIFIED_FACTORY_AND_AUTH_ACCEPTANCE_PENDING",
+   "blockers": ["Factory confirmation of actual, theoretical and conversion weights is pending."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING",
    "last_batch": 2,
    "hosted_schema_verification": {
     "date": "2026-11-17",
     "project_id": "pkawmdxtmsdgigsehcmb",
-    "receipt": "docs/evidence/SUPABASE_BATCH9_FS_APPLY/hosted-apply-receipt.json"
+    "receipt": "docs/evidence/SUPABASE_BATCH9_FS_APPLY/hosted-apply-receipt.json",
+    "scope": "Earlier invoice and packing constraints from FABLE batch 2. The quality trace integration was verified locally."
    }
   },
   {
@@ -3258,18 +3235,18 @@
    "id": "FS-122",
    "title": "Customer complaints, NCR and corrective action",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-10",
     "FS-11"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Issued invoice bundle complaints open an NCR with trace,  containment,  corrective tasks,  cost,  effectiveness,  return and credit links.", "See docs/implementation/FS_QUALITY_TRACE_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261202100500_fs_quality_capa.sql"],
+   "tests": ["scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Reconcile historical complaints and verify a real customer case."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-123",
@@ -3675,7 +3652,7 @@
    "id": "FS-139",
    "title": "A nightly connection-health check and a trace score",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-08",
     "FS-113",
@@ -3684,12 +3661,12 @@
     "FS-117"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Nightly stock reconciliation captures trace and balance exceptions. The owner cockpit shows the monthly shipment trace score.", "See docs/implementation/FS_QUALITY_TRACE_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261202100300_fs_quality_trace_registers.sql"],
+   "tests": ["scripts/verify-fs-quality-trace.mjs", "scripts/capture-fs-quality-trace.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Hosted scheduler execution and factory reconciliation are pending."],
+   "acceptance_status": "LOCAL_VERIFICATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   }
  ],
  "roadmap_sha256": "C7A64D529734A139BE1CB29C2DA452653AA823AC63271A101DB348FC60D3B3F6",
@@ -3780,8 +3757,8 @@
  "status_counts": {
   "PARTIAL": 26,
   "BLOCKED": 3,
-  "IMPLEMENTED": 36,
-  "NOT_STARTED": 73,
+  "IMPLEMENTED": 46,
+  "NOT_STARTED": 63,
   "SUPERSEDED": 1,
   "VERIFIED_EXISTING": 0,
   "IN_PROGRESS": 0
@@ -3959,6 +3936,7 @@
  ],
  "latest_hosted_migration_receipt": "docs/evidence/SUPABASE_BATCH9_FS_APPLY/hosted-apply-receipt.json",
  "parallel_workstreams": {
+  "quality_finishing_traceability_report": "docs/implementation/FS_QUALITY_TRACE_REPORT.md",
   "press_asset_performance_report": "docs/implementation/FS_PRESS_ASSETS_REPORT.md",
   "stock_ownership_report": "docs/implementation/FS_STOCK_OWNERSHIP_REPORT.md",
   "note": "This root tracker was seeded from the codex/v1 tracker at its batch-2 close-out. Codex is running FS batch 3 in .worktrees/codex-v1 concurrently on FS-06, 08, 43, 89, 109, 113, 115, 116, 117 and 133; that worktree's FS_PROGRESS.json is authoritative for those IDs. Reconcile both trackers when the branches are merged.",

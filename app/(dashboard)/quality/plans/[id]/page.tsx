@@ -6,6 +6,9 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils/format";
 import { canEditPlans, canReadPlans, limitText, planDetailSchema } from "@/lib/workflow/inspection-plans";
+import { QualityCard, QualityField } from "@/components/modules/quality/workstream-panels";
+import { QualityMutationForm } from "@/components/modules/quality/workstream-form";
+import { qualityDeciders, qualityInput, qualityLink, traceHref } from "@/lib/quality/workstream";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,7 +18,11 @@ export default async function InspectionPlanPage({ params }: { params: Promise<{
   if (context.dealerId || !canReadPlans(context.role)) redirect("/quality");
   if (!UUID.test(id)) notFound();
   const supabase = await createClient();
-  const result = await supabase.rpc("inspection_plan_command", { p_command: "plan.load", p_payload: { plan_id: id } });
+  const [result, metadata] = await Promise.all([
+    supabase.rpc("inspection_plan_command", { p_command: "plan.load", p_payload: { plan_id: id } }),
+    supabase.from("inspection_plans").select("drawing_revision_id, standard_reference, temper, surface_class")
+      .eq("company_id", context.companyId).eq("id", id).maybeSingle(),
+  ]);
   if (result.error?.message === "Inspection plan is unavailable") notFound();
   if (result.error) throw new Error("The plan could not be loaded. Refresh to retry.");
   const plan = planDetailSchema.parse(result.data);
@@ -28,6 +35,18 @@ export default async function InspectionPlanPage({ params }: { params: Promise<{
       <PageHeader title={`${plan.profile_code ?? "Company default"} · version ${plan.version}`}
         description={plan.status === "approved" ? `Approved by ${plan.approved_by_name ?? "-"} on ${formatDate(plan.approved_at)}. In use for new inspections.` : plan.status === "superseded" ? `Superseded on ${formatDate(plan.superseded_at)}.` : "Draft: not used until approved."}
         actions={<Link href="/quality/plans" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700">All plans</Link>} />
+      {plan.profile_id && (editable && qualityDeciders.includes(context.role) || metadata.data?.drawing_revision_id) &&
+        <QualityCard title="Drawing and profile specification">
+          {metadata.data?.drawing_revision_id && <p className="mb-3 text-sm">
+            <Link className={qualityLink} href={traceHref(metadata.data.drawing_revision_id, "drawing")}>Open drawing revision and affected work</Link>
+            {" · "}{[metadata.data.standard_reference, metadata.data.temper, metadata.data.surface_class].filter(Boolean).join(" · ")}
+          </p>}
+          {editable && qualityDeciders.includes(context.role) && <QualityMutationForm operation="plan.specification" label="Use current approved drawing" ids={{ id }}>
+            <QualityField label="Customer or drawing standard"><input className={qualityInput} name="standard" defaultValue={metadata.data?.standard_reference || ""} minLength={3} maxLength={120} required /></QualityField>
+            <QualityField label="Temper"><input className={qualityInput} name="temper" defaultValue={metadata.data?.temper || ""} maxLength={40} required /></QualityField>
+            <QualityField label="Surface class"><input className={qualityInput} name="surface" defaultValue={metadata.data?.surface_class || ""} maxLength={80} required /></QualityField>
+          </QualityMutationForm>}
+        </QualityCard>}
       {editable ? (
         <>
           <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">

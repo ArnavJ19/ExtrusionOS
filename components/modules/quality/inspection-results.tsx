@@ -7,7 +7,7 @@ import { FormActionBar } from "@/components/forms/form-action-bar";
 import { FormIssueSummary } from "@/components/forms/form-issue-summary";
 import { inspectionPlanAction } from "@/lib/actions/inspection-plans";
 import { evaluationSchema, judge, limitText, type Evaluation } from "@/lib/workflow/inspection-plans";
-import { buildInspectionEntry, inspectionDraftKey, observationMatches, restoreInspectionDraftState } from "@/lib/ui/inspection-entry";
+import { buildInspectionEntry, inspectionDraftKey, observationMatches, readCalliperMillimetres, restoreInspectionDraftState } from "@/lib/ui/inspection-entry";
 import { focusFormField, formFieldId, type FormIssue } from "@/lib/ui/form-workflow";
 import { formatDate } from "@/lib/utils/format";
 
@@ -26,6 +26,7 @@ function InspectionWorkspace({ inspectionId, initial, canRecord, contextScope, r
   const [issues, setIssues] = useState<FormIssue[]>([]);
   const [reviewing, setReviewing] = useState(false);
   const [oneAtATime, setOneAtATime] = useState(focused);
+  const [calliperMode, setCalliperMode] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
@@ -70,6 +71,7 @@ function InspectionWorkspace({ inspectionId, initial, canRecord, contextScope, r
   if (evaluation.state === "no_plan") return <section id="inspection-results" className="rounded-2xl border border-amber-300 bg-amber-50 p-4"><h3 className="font-bold">Inspection reference unavailable</h3><p className="mt-2 text-sm">No approved applicable inspection plan was returned. Open the full inspection and resolve its reference before recording planned observations.</p></section>;
   const entry = buildInspectionEntry(evaluation, values);
   const editable = canRecord && pending;
+  const hasDimensions = evaluation.items.some((item) => item.unit === "mm");
   const visibleItems = oneAtATime ? evaluation.items.slice(activeIndex, activeIndex + 1) : evaluation.items;
 
   function showIssue(issue: FormIssue) {
@@ -142,17 +144,54 @@ function InspectionWorkspace({ inspectionId, initial, canRecord, contextScope, r
       {issues.length ? <div onClick={(event) => { const anchor = (event.target as HTMLElement).closest("a"); const issue = anchor ? issues.find((item) => anchor.hash === `#${formFieldId(scope, item.path)}`) : null; if (issue) showIssue(issue); }}><FormIssueSummary issues={issues} scope={scope} container={form} /></div> : null}
       {!reviewing ? <>
         {editable ? <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" className="h-5 w-5" checked={oneAtATime} onChange={(event) => setOneAtATime(event.target.checked)} />One check at a time</label> : null}
+        {editable && hasDimensions ? (
+          <div>
+            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+              <input type="checkbox" className="h-5 w-5" checked={calliperMode} onChange={(event) => setCalliperMode(event.target.checked)} />
+              Use Bluetooth calliper
+            </label>
+            {calliperMode ? <p id={`${scope}-calliper`} className="text-sm text-neutral-600">Pair the calliper in keyboard mode with millimetres and an Enter suffix. Focus a dimension and press Send on the calliper.</p> : null}
+          </div>
+        ) : null}
         {visibleItems.map((item) => {
           const id = formFieldId(scope, item.item_id);
           const issue = issues.find((value) => value.path === item.item_id);
           const value = values[item.item_id] ?? "";
           const proposed = entry.results.find((row) => row.item_id === item.item_id);
           const preview = proposed && "observed" in proposed ? judge(proposed.observed, item.lower_limit, item.upper_limit) : proposed && "visual_ok" in proposed ? proposed.visual_ok ? "pass" : "fail" : null;
+          const captureCalliper = calliperMode && item.unit === "mm";
+          const describedBy = [`${id}-reference`, issue && `${id}-error`, captureCalliper && `${scope}-calliper`].filter(Boolean).join(" ");
           return <div key={item.item_id} className="grid items-start gap-3 rounded-2xl border border-neutral-200 p-4 md:grid-cols-2">
             <div><label htmlFor={id} className="font-bold">{item.characteristic}{item.critical ? "" : " (non-critical)"}</label><p className="mt-2 text-sm">Saved: {item.unit === "visual" ? item.visual_ok === null ? "Not recorded" : item.visual_ok ? "Pass" : "Fail" : item.observed === null ? "Not recorded" : `${item.observed} ${item.unit}`}</p><p className="text-xs">Recorded outcome: {item.outcome}</p>{item.recorded_by_name ? <p className="mt-1 text-xs text-neutral-600">{item.recorded_by_name}, {formatDate(item.recorded_at)}</p> : null}</div>
             <div id={`${id}-reference`} className="rounded-xl bg-neutral-50 p-3 text-sm"><p className="font-semibold">Approved plan v{evaluation.plan_version}: {limitText(item)}</p>{item.nominal !== null ? <p>Nominal: {item.nominal} {item.unit}</p> : null}{item.method ? <p className="mt-1">Method: {item.method}</p> : null}<p className="mt-1 text-xs">This is the plan returned for this inspection, with its recorded version.</p></div>
             {editable ? <div className="md:col-span-2">
-              {item.unit === "visual" ? <select id={id} aria-label={`${item.characteristic} result`} aria-describedby={`${id}-reference${issue ? ` ${id}-error` : ""}`} aria-invalid={Boolean(issue) || undefined} className="form-input min-h-12" value={value} disabled={busy || uncertain || blocked} onChange={(event) => { setValues({ ...values, [item.item_id]: event.target.value }); setIssues(issues.filter((entry) => entry.path !== item.item_id)); }}><option value="">{item.visual_ok === null ? "Choose an observed result" : "Keep saved result"}</option><option value="pass">Pass</option><option value="fail">Fail</option></select> : <input id={id} className="form-input min-h-12" inputMode="decimal" aria-label={`Measured ${item.characteristic}`} aria-describedby={`${id}-reference${issue ? ` ${id}-error` : ""}`} aria-invalid={Boolean(issue) || undefined} placeholder={`Measured (${item.unit})`} value={value} disabled={busy || uncertain || blocked} onChange={(event) => { setValues({ ...values, [item.item_id]: event.target.value }); setIssues(issues.filter((entry) => entry.path !== item.item_id)); }} />}
+              {item.unit === "visual" ? <select id={id} aria-label={`${item.characteristic} result`} aria-describedby={describedBy} aria-invalid={Boolean(issue) || undefined} className="form-input min-h-12" value={value} disabled={busy || uncertain || blocked} onChange={(event) => { setValues({ ...values, [item.item_id]: event.target.value }); setIssues(issues.filter((entry) => entry.path !== item.item_id)); }}><option value="">{item.visual_ok === null ? "Choose an observed result" : "Keep saved result"}</option><option value="pass">Pass</option><option value="fail">Fail</option></select> : (
+                <input
+                  id={id}
+                  className="form-input min-h-12"
+                  inputMode="decimal"
+                  aria-label={`Measured ${item.characteristic}`}
+                  aria-describedby={describedBy}
+                  aria-invalid={Boolean(issue) || undefined}
+                  placeholder={`Measured (${item.unit})`}
+                  value={value}
+                  disabled={busy || uncertain || blocked}
+                  onChange={(event) => { setValues({ ...values, [item.item_id]: event.target.value }); setIssues(issues.filter((entry) => entry.path !== item.item_id)); }}
+                  onFocus={captureCalliper ? (event) => event.currentTarget.select() : undefined}
+                  onKeyDown={captureCalliper ? (event) => {
+                    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                    event.preventDefault();
+                    const reading = readCalliperMillimetres(event.currentTarget.value);
+                    const remaining = issues.filter((issue) => issue.path !== item.item_id);
+                    if (reading === null) {
+                      setIssues([...remaining, { path: item.item_id, label: item.characteristic, message: "Set the calliper to millimetres and send a decimal reading." }]);
+                      return;
+                    }
+                    setValues((previous) => ({ ...previous, [item.item_id]: reading }));
+                    setIssues(remaining);
+                  } : undefined}
+                />
+              )}
               {issue ? <p id={`${id}-error`} className="mt-1 text-sm font-semibold text-red-800">{issue.message}</p> : null}
               {preview ? <p className={`mt-1 text-sm font-bold ${preview === "pass" ? "text-emerald-800" : "text-red-800"}`}>Proposed observation would {preview}</p> : null}
             </div> : null}
