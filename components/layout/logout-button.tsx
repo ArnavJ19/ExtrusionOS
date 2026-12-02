@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
+import { clearFloorDeviceData } from "@/lib/floor/device";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -11,6 +12,7 @@ export function LogoutButton() {
     const supabase = createClient();
     await supabase.rpc("record_current_login_event", { p_event_type: "logout" });
     await supabase.auth.signOut();
+    clearFloorDeviceData();
     router.replace("/login");
     router.refresh();
   }

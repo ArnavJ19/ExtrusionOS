@@ -126,3 +126,15 @@ body {
   }
 
 }
+
+/* FS-33: bright-light theme for floor screens (sunlit yard, gate, furnace glare): black on white, thick borders,
+   no soft greys. Toggled per device from the floor screens. */
+.floor-high-contrast { color: #000; }
+.floor-high-contrast .floor-btn { border: 3px solid #000 !important; box-shadow: none !important; }
+.floor-high-contrast .floor-flash { border-width: 4px; }
+.floor-high-contrast p, .floor-high-contrast span, .floor-high-contrast label, .floor-high-contrast legend { color: inherit; }
+.floor-high-contrast .text-slate-500, .floor-high-contrast .text-slate-600, .floor-high-contrast .text-slate-700, .floor-high-contrast .text-slate-300 { color: #000 !important; }
+.floor-high-contrast .bg-slate-950, .floor-high-contrast .bg-slate-900 { background-color: #000 !important; }
+.floor-high-contrast .bg-slate-950 *, .floor-high-contrast .bg-slate-900 * { color: #fff !important; }
+.floor-high-contrast .bg-amber-500 { background-color: #ffb000 !important; }
+.floor-high-contrast .bg-amber-500 * { color: #000 !important; }

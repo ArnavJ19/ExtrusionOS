@@ -15,6 +15,7 @@ import { PACKAGING_FLOW_MUTATIONS, packagingFlowCommandSchema } from "@/lib/work
 import {
   CLOSURE_MUTATIONS, COMPLAINT_MUTATIONS, DELIVERY_MUTATIONS, RECEIVABLE_MUTATIONS, closureCommandSchema, complaintCommandSchema, deliveryCommandSchema, receivableCommandSchema
 } from "@/lib/workflow/delivery-closure";
+import { EXCEPTION_MUTATIONS, exceptionCommandSchema } from "@/lib/workflow/exception-register";
 
 const UNAVAILABLE = "Order lifecycle orchestration needs the database upgrade 20261120100000 to be applied first. Existing workflows remain available.";
 
@@ -168,4 +169,12 @@ export async function receivableFollowupAction(input: unknown): Promise<ActionRe
 export async function orderClosureAction(input: unknown): Promise<ActionResult> {
   return runCommand("order_closure_command", closureCommandSchema as unknown as Schema, CLOSURE_MUTATIONS, input,
     ["/orders/closure", "/orders/lifecycle", "/tasks/orchestration", "/tasks/lifecycle"], UNAVAILABLE_P7);
+}
+
+// Orchestration Phase 8 (migration 20261127100000): the exception register. The RPC rechecks the role; records change
+// only through the engine, acknowledgements and notes.
+const UNAVAILABLE_P8 = "The exception register needs the database upgrade 20261127100000 to be applied first. Existing workflows remain available.";
+export async function exceptionRegisterAction(input: unknown): Promise<ActionResult> {
+  return runCommand("exception_register_command", exceptionCommandSchema as unknown as Schema, EXCEPTION_MUTATIONS, input,
+    ["/orders/exceptions", "/orders/lifecycle", "/orders/closure"], UNAVAILABLE_P8);
 }

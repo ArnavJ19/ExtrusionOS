@@ -12,6 +12,7 @@ import { getFloorLanguage } from "@/lib/i18n/floor-server";
 import { formatDate, formatWeight } from "@/lib/utils/format";
 import { canReadOrchestration, departmentLabel, lifecycleSchema, overallLabel } from "@/lib/workflow/orchestration";
 import { qualityFlowSchema } from "@/lib/workflow/final-qc";
+import { SEVERITY_STYLE, orderExceptionsSchema } from "@/lib/workflow/exception-register";
 
 const at = (value: string | null | undefined) => (value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "—");
 const statusText = (value: string) => value.replace(/_/g, " ");
@@ -61,6 +62,8 @@ export default async function OrderLifecycleDetailPage({ params }: { params: Pro
     const dispatched = ledger.findIndex(([key]) => key === "olo.lc.l.dispatched") + 1;
     ledger.splice(dispatched, 0, ["olo.lc.l.replacement", q.replacement_dispatched_kg, "olo.lc.s.replacement"]);
   }
+  // Phase 8: the order's open exceptions (shown once the database reports them).
+  const exceptions = orderExceptionsSchema.safeParse((result.data as { exceptions?: unknown }).exceptions);
   const flowOf = (job: Record<string, unknown>) => {
     const parsed = qualityFlowSchema.safeParse(job.quality_flow);
     return parsed.success ? parsed.data : null;
@@ -93,6 +96,16 @@ export default async function OrderLifecycleDetailPage({ params }: { params: Pro
         <p className="text-sm text-slate-600">{t("olo.lc.ledgerHelp")}</p>
         <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">{ledger.map(([key, kg, source]) => <div key={key} className="rounded-xl bg-slate-50 p-3"><dt className="text-xs font-semibold text-slate-600">{t(key)}</dt><dd className="text-lg font-bold">{formatWeight(kg)}</dd><dd className="text-[11px] text-slate-500">{t(source)}</dd></div>)}</dl>
       </section>
+
+      {exceptions.success ? (
+        <section className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold">{t("olo.lc.exceptions")}</h2>
+            <Link className="text-sm font-bold underline" href={`/orders/exceptions/database?order_id=${id}&view=all`}>{t("olo.lc.exceptionsBoard")}</Link></div>
+          {exceptions.data.length === 0 ? <p className="mt-1 text-sm">{t("olo.lc.exceptionNone")}</p> : <ul className="mt-2 space-y-2">{exceptions.data.map(x => (
+            <li key={x.id} className={`rounded-xl border p-2 text-sm ${SEVERITY_STYLE[x.severity]}`}><Link className="font-semibold underline [overflow-wrap:anywhere]" href={`/orders/exceptions/${x.id}`}>{x.exception_number} · {x.title}</Link>
+              <p className="text-xs">{x.type} · {x.severity} · {t("olo.lc.exceptionLine", { owner: dept(x.owner_department), at: at(x.due_at) })}{x.escalation_level ? t("olo.lc.escalated", { n: x.escalation_level }) : ""}</p></li>))}</ul>}
+        </section>
+      ) : null}
 
       {d.open_tasks.length ? (
         <section className="rounded-2xl border border-slate-200 bg-white p-4">

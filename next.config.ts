@@ -19,6 +19,9 @@ const contentSecurityPolicy = [
   `img-src 'self' data: blob: https://*.supabase.co${localImageSource}`,
   `connect-src 'self' https://*.supabase.co wss://*.supabase.co${localConnectionSources}`,
   "worker-src 'self' blob:",
+  // FS-87: voice notes play from the private bucket (signed URLs) or from the recording in memory.
+  `media-src 'self' blob: https://*.supabase.co${localImageSource}`,
+  "manifest-src 'self'",
   "upgrade-insecure-requests",
 ].join("; ");
 
@@ -48,7 +51,9 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // FS-33 / FS-87: this site may use the camera (QR scan to select, photos) and the microphone (voice notes, dictation);
+          // other sites framed or linked cannot. Location stays off.
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
           { key: "Content-Security-Policy", value: contentSecurityPolicy },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },

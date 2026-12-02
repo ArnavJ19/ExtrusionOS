@@ -6,6 +6,7 @@ import { ORCHESTRATION_EN, ORCHESTRATION_HI } from "./floor-orchestration.ts";
 import { QUALITY_FLOW_EN, QUALITY_FLOW_HI } from "./floor-quality-flow.ts";
 import { PACKAGING_FLOW_EN, PACKAGING_FLOW_HI } from "./floor-packaging-flow.ts";
 import { DELIVERY_CLOSURE_EN, DELIVERY_CLOSURE_HI } from "./floor-delivery-closure.ts";
+import { SHOP_FLOOR_EN, SHOP_FLOOR_HI } from "./floor-shop.ts";
 
 export type FloorLanguage = "en" | "hi";
 export const FLOOR_LANGUAGES: Record<FloorLanguage, string> = { en: "English", hi: "हिंदी" };
@@ -348,7 +349,8 @@ const en = {
   ...ORCHESTRATION_EN,
   ...QUALITY_FLOW_EN,
   ...PACKAGING_FLOW_EN,
-  ...DELIVERY_CLOSURE_EN
+  ...DELIVERY_CLOSURE_EN,
+  ...SHOP_FLOOR_EN
 } as const;
 
 export type FloorKey = keyof typeof en;
@@ -690,7 +692,8 @@ const hi: Record<FloorKey, string> = {
   ...ORCHESTRATION_HI,
   ...QUALITY_FLOW_HI,
   ...PACKAGING_FLOW_HI,
-  ...DELIVERY_CLOSURE_HI
+  ...DELIVERY_CLOSURE_HI,
+  ...SHOP_FLOOR_HI
 };
 
 export const FLOOR_MESSAGES: Record<FloorLanguage, Record<FloorKey, string>> = { en, hi };
@@ -709,4 +712,12 @@ export function floorText(language: FloorLanguage | null | undefined): FloorText
     const value = vars?.[name];
     return value === null || value === undefined || value === "" ? "—" : String(value);
   });
+}
+
+/** FS-35 "show both": the label in the chosen language plus the other language underneath (null when single-language
+ * mode is on or both read the same). Used on the key floor buttons, so an operator can read either. */
+export type FloorPair = (key: FloorKey, vars?: Record<string, string | number | null | undefined>) => { main: string; other: string | null };
+export function floorPair(language: FloorLanguage | null | undefined, bilingual: boolean): FloorPair {
+  const lang = parseFloorLanguage(language), main = floorText(lang), second = floorText(lang === "hi" ? "en" : "hi");
+  return (key, vars) => { const a = main(key, vars), b = second(key, vars); return { main: a, other: bilingual && b !== a ? b : null }; };
 }

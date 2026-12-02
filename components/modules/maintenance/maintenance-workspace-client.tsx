@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordMedia } from "@/components/modules/floor/media-capture";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Calendar, CircleDot, Clock, DollarSign, Plus, X } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
@@ -595,6 +596,8 @@ export function MaintenanceWorkspaceClient() {
                   <div className="mt-2"><Button type="button" onClick={() => resolveBreakdown(selectedBreakdown)}>Mark resolved</Button></div>
                 </div>
               ) : null}
+              {/* FS-87: photos of the failure and a spoken description, kept with the breakdown. */}
+              <RecordMedia parentKind="breakdown" parentId={selectedBreakdown.id} canAdd={selectedBreakdown.status !== "resolved"} />
               {selectedBreakdown.usage.length ? (
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
                   <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Spare Usage</p>

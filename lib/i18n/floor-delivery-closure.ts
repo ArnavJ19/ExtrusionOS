@@ -30,7 +30,12 @@ export const DELIVERY_CLOSURE_EN = {
   "olo.lc.l.replacement": "Replacement dispatched",
   "olo.lc.s.replacement": "Complaint replacements (not order quantity)",
   "olo.lc.closureRecord": "Closure record",
-  "olo.lc.closureBoard": "Order closure"
+  "olo.lc.closureBoard": "Order closure",
+  // ---------------------------------------------------------------- Phase 8: the exception register on the lifecycle screens
+  "olo.lc.exceptionsBoard": "Exceptions",
+  "olo.lc.exceptions": "Open exceptions",
+  "olo.lc.exceptionLine": "{owner} · due {at}",
+  "olo.lc.exceptionNone": "No open exception on this order."
 } as const;
 
 export type DeliveryClosureKey = keyof typeof DELIVERY_CLOSURE_EN;
@@ -60,5 +65,9 @@ export const DELIVERY_CLOSURE_HI: Record<DeliveryClosureKey, string> = {
   "olo.lc.l.replacement": "बदला माल भेजा",
   "olo.lc.s.replacement": "शिकायत का बदला माल (ऑर्डर मात्रा नहीं)",
   "olo.lc.closureRecord": "समापन रिकॉर्ड",
-  "olo.lc.closureBoard": "ऑर्डर समापन"
+  "olo.lc.closureBoard": "ऑर्डर समापन",
+  "olo.lc.exceptionsBoard": "अपवाद रजिस्टर",
+  "olo.lc.exceptions": "खुले अपवाद",
+  "olo.lc.exceptionLine": "{owner} · नियत समय {at}",
+  "olo.lc.exceptionNone": "इस ऑर्डर पर कोई खुला अपवाद नहीं है।"
 };

@@ -88,7 +88,7 @@ export const cashForecastCommands = {
 
 export const languageCommands = {
   get: z.object({}).strict(),
-  set: z.object({ language: z.enum(["en", "hi"]) }).strict()
+  set: z.object({ language: z.enum(["en", "hi"]), bilingual: z.boolean().optional() }).strict()
 };
 
 export const ENQUIRY_ROLES = ["owner", "admin", "sales_manager", "sales"] as const;

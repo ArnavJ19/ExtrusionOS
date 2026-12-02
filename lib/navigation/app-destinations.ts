@@ -18,6 +18,9 @@ export const APP_DESTINATIONS = [
   { href: "/barcode", label: "QR Gen", icon: "QrCode", roles: ["owner", "admin", "production_manager", "dispatch_manager"] },
   { href: "/scan", label: "Scanner", icon: "Search", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "quality"] },
   { href: "/mobile", label: "Mobile", icon: "Smartphone", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "quality"], module: "mobile_floor_app" },
+  // FS-33 shop-floor stations and FS-60 safety (incidents, permits, daily checks, PPE).
+  { href: "/floor", label: "Shop floor", icon: "Factory", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales", "accounts", "viewer"] },
+  { href: "/safety", label: "Safety", icon: "ShieldCheck", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales", "accounts", "viewer"] },
   // FS-13 event console, FS-48 WhatsApp Business, FS-78 scheduled reports.
   { href: "/events", label: "Events", icon: "Activity", roles: ["owner", "admin", "factory_manager"] },
   { href: "/communications/business", label: "WhatsApp Business", icon: "MessageCircle", roles: ["owner", "admin", "sales_manager", "sales", "accounts"] },
