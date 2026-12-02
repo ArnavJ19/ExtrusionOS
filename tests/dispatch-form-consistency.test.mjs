@@ -108,10 +108,10 @@ test("uncertain dispatch confirmation blocks a second write and directs the oper
   assert.deepEqual(fixture.errors,[]);assert.ok(await fixture.save().isDisabled());assert.equal(await page.getByRole("link",{name:"Check dispatch records",exact:true}).count(),1);
   assert.equal((await saves()).length,1);assert.deepEqual(await page.evaluate(()=>window.__dispatch.navigation),[]);
 });
-test("a successful dispatch confirmation locks the submitted form and navigates to its exact record",async()=>{
+test("manifest approval locks the submitted form and opens the loading gate for that dispatch",async()=>{
   await fixture.ready("A");await fixture.fillBundle("A");await fixture.review();await fixture.confirm().click();await page.waitForFunction(()=>window.__dispatch.saveRequests.length===1);
   await page.evaluate(id=>window.__dispatch.saveRequests[0].resolve({success:true,dispatchId:id}),f.dispatch);await fixture.flush();
-  assert.deepEqual(await page.evaluate(()=>window.__dispatch.navigation),[`/dispatches/${f.dispatch}`]);assert.ok(await fixture.save().isDisabled());
+  assert.deepEqual(await page.evaluate(()=>window.__dispatch.navigation),[`/dispatches/${f.dispatch}/load`]);assert.ok(await fixture.save().isDisabled());
 });
 
 test("returning A to B to A still rejects the first A request despite matching order identity",async()=>{
@@ -134,7 +134,7 @@ test("a complete manifest remains blocked when any one source quantity is exceed
 test("duplicate tags and combined source use are checked across multiple bundle rows",async()=>{
   await fixture.ready("A");await fixture.fillBundle("A");await page.getByRole("button",{name:"Add bundle",exact:true}).click();
   const row=page.getByText("Bundle 2",{exact:true}).locator("..").locator("..");await row.getByPlaceholder("Select production job or stock batch").click();
-  await page.getByRole("option",{name:/A profile.*A source/}).click();
+  await row.getByRole("option",{name:/A profile.*A source/}).click();
   for(const [label,value] of [["Scan / Bundle ID *","A-MANIFEST"],["Actual pieces *","1"],["Actual metres *","2.5"],["Gross kg *","6"],["Tare kg *","1"]])await row.getByText(label,{exact:true}).locator("..").locator("input").fill(value);
   assert.ok(await fixture.save().isDisabled());await row.getByText("Scan / Bundle ID *",{exact:true}).locator("..").locator("input").fill("A-SECOND");
   assert.ok(await fixture.save().isEnabled());await row.getByText("Actual metres *",{exact:true}).locator("..").locator("input").fill("3");assert.ok(await fixture.save().isDisabled());

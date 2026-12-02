@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { LoadingState } from "@/components/ui/loading";
-import { SearchableSelect } from "@/components/ui/searchable-select";
 import { DieServiceHint } from "@/components/modules/press/die-service-hint";
 import { BilletWeightEstimate } from "@/components/modules/foundry/billet-weight-estimate";
+import { HeatChemistryFields } from "@/components/modules/foundry/heat-chemistry-fields";
+import { PackagingMaterialFields } from "@/components/modules/packaging/packaging-material-fields";
 import { saveDispatchAction } from "@/lib/actions/dispatches";
-import { saveManualExpenseAction } from "@/lib/actions/expenses";
 import { saveFoundryBatchAction } from "@/lib/actions/foundry";
 import { getApprovedAlloySpecificationAction } from "@/lib/actions/fs-foundation";
 import type { ApprovedAlloySpecification } from "@/lib/quality/alloy-specifications";
@@ -24,13 +24,13 @@ import { hasDuplicates, warnDuplicates } from "@/components/modules/order-to-cas
 import { createClient } from "@/lib/supabase/browser";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
-import { deriveExpenseTotals } from "@/lib/financials/expenses";
 import { isUsableProductionDieForProfile, usableProductionDieStatuses } from "@/lib/workflow/production-dies";
 import { isAcceptedFinishingReceiptForJob } from "@/lib/workflow/finishing-receipts";
 import { calculateFoundryFurnaceMix, calculateRequiredBilletCount, calculateTotalBilletWeightKg, inchesToMm } from "@/lib/calculations/foundry";
 import { compositionToEditableRows, compositionsMatch, getStandardAlloyComposition, normalizeCompositionRows, type AlloyComposition } from "@/lib/calculations/alloy-composition";
 import type { SessionContext } from "@/types/app";
 import { getModuleConfig, type FieldConfig, type ModuleKey } from "./module-config";
+import { moduleFormProjection } from "./read-projections";
 import { LocationGuidance } from "./operator-tools";
 import { FormDraftRecovery, useFormDraft } from "@/components/forms/form-draft-recovery";
 import { draftDefinition, isDraftModule, type DraftValue } from "@/lib/forms/form-draft";
@@ -48,6 +48,8 @@ import { FormActionBar } from "@/components/forms/form-action-bar";
 import { lookupOptionContext } from "@/lib/ui/lookup-option";
 import { displayValue, getPath, titleValue } from "./value";
 import { FormIssueSummary } from "@/components/forms/form-issue-summary";
+import { FormLeaveGuard } from "@/components/forms/form-leave-guard";
+import { RecordField } from "@/components/forms/record-field";
 import { PlanningQuantityEntry } from "@/components/forms/planning-quantity-entry";
 import { applyFieldSuggestions, focusFormField, formFieldId, formIssues, formSection, formValidationValues, markFieldOverride, stageRequirementIssues, type FieldProvenance, type FormIssue } from "@/lib/ui/form-workflow";
 import type { PlanningQuantityBasis } from "@/lib/calculations/planning-quantity";
@@ -105,6 +107,13 @@ function normalizeRow(row: Record<string, any>, defaults: Record<string, any>) {
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+type InspectionStockBatch = { id: string; profile_id: string; bundle_number: string | null; total_weight_kg: number | string };
+
+function inspectionStockValues(batch?: InspectionStockBatch) {
+  return { profile_stock_batch_id: batch?.id ?? "", production_job_id: "", finishing_job_id: "", profile_id: batch?.profile_id ?? "",
+    batch_number: batch?.bundle_number ?? "", quantity_checked_kg: batch?.total_weight_kg ?? 0 };
+}
+
 function initialFormValues(config: ReturnType<typeof getModuleConfig>) {
   const defaults = { ...(config.defaultValues ?? {}) };
   const businessToday = getBusinessDateBoundaries().today;
@@ -114,16 +123,20 @@ function initialFormValues(config: ReturnType<typeof getModuleConfig>) {
   return defaults;
 }
 
-export function RecordFormClient({ moduleKey, context, recordId, sourceOrderId }: { moduleKey: ModuleKey; context: SessionContext; recordId?: string; sourceOrderId?: string | null }) {
+export function RecordFormClient({ moduleKey, context, recordId, sourceOrderId, inspectionStockBatch }: { moduleKey: ModuleKey; context: SessionContext; recordId?: string; sourceOrderId?: string | null; inspectionStockBatch?: InspectionStockBatch }) {
   const prefillOrderId = !recordId && moduleKey === "production" && sourceOrderId && uuidPattern.test(sourceOrderId) ? sourceOrderId : null;
-  return <RecordFormWorkspace key={`${context.companyId}:${context.userId}:${context.role}:${moduleKey}:${recordId ?? "new"}:${prefillOrderId ?? ""}`} moduleKey={moduleKey} context={context} recordId={recordId} prefillOrderId={prefillOrderId} />;
+  return <RecordFormWorkspace key={`${context.companyId}:${context.userId}:${context.role}:${moduleKey}:${recordId ?? "new"}:${prefillOrderId ?? inspectionStockBatch?.id ?? ""}`} moduleKey={moduleKey} context={context} recordId={recordId} prefillOrderId={prefillOrderId} inspectionStockBatch={inspectionStockBatch} />;
 }
 
-function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: { moduleKey: ModuleKey; context: SessionContext; recordId?: string; prefillOrderId?: string | null }) {
+function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId, inspectionStockBatch }: { moduleKey: ModuleKey; context: SessionContext; recordId?: string; prefillOrderId?: string | null; inspectionStockBatch?: InspectionStockBatch }) {
   const config = getModuleConfig(moduleKey);
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
-  const [form, setForm] = useState<Record<string, any>>(() => initialFormValues(config));
+  const { control, getValues, reset, formState: { isDirty } } = useForm<Record<string, any>>({ defaultValues: initialFormValues(config) });
+  const form = useWatch({ control });
+  const setForm = useCallback((update: Record<string, any> | ((previous: Record<string, any>) => Record<string, any>)) => {
+    reset(typeof update === "function" ? update(getValues()) : update, { keepDefaultValues: true });
+  }, [getValues, reset]);
   const [lookups, setLookups] = useState<LookupMap>({});
   const [lookupSearching, setLookupSearching] = useState<Record<string, boolean>>({});
   const [lookupErrors, setLookupErrors] = useState<Record<string, string | null>>({});
@@ -136,7 +149,7 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
   const [packagingAutofillSummary, setPackagingAutofillSummary] = useState<string | null>(null);
   const [packagingSourceLocked, setPackagingSourceLocked] = useState(false);
   const packagingAutofillRequest = useRef(0);
-  const expenseCreateKey = useRef<string | null>(null);
+  const auditedSaveRequestId = useRef<string | null>(null);
   const [availableBillets, setAvailableBillets] = useState<any[]>([]);
   const [selectedBillets, setSelectedBillets] = useState<Set<string>>(new Set());
   const [billetsLoading, setBilletsLoading] = useState(false);
@@ -246,6 +259,9 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
       if (moduleKey === "packaging" && values.order_id) request = request.eq("order_id", values.order_id);
     }
     if (moduleKey === "packaging" && field.name === "production_job_id" && values.order_id) request = request.eq("order_id", values.order_id);
+    if (moduleKey === "quality" && field.name === "profile_stock_batch_id") {
+      request = request.is("dealer_id", null).in("status", ["available", "reserved", "rejected"]).in("qc_status", ["on_hold", "released", "rejected"]);
+    }
     return request;
   }
 
@@ -265,7 +281,9 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
     const [result, selectedResult] = await Promise.all([searchRequest, selectedRequest]);
     const lookupError = result.error ?? selectedResult.error;
     if (lookupError) throw lookupError;
-    return toLookupOptions([...(selectedResult.data ?? []), ...(result.data ?? [])], lookup.labelFields);
+    const rows = [...(selectedResult.data ?? []), ...(result.data ?? [])];
+    return toLookupOptions(moduleKey === "quality" && field.name === "profile_stock_batch_id"
+      ? rows.filter(row => row.id === selectedValue || Number(row.total_weight_kg) > 0) : rows, lookup.labelFields);
   }
 
   function searchLookup(field: FieldConfig, query: string, values = form) {
@@ -300,18 +318,26 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
     setError(null);
     let loadedForm = initialFormValues(config);
     if (recordId) {
-      const { data, error: recordError } = await supabase.from(config.table as any).select("*").eq("id", recordId).eq("company_id", context.companyId).single();
+      const { data: record, error: recordError } = await supabase.from((config.readTable ?? config.table) as any)
+        .select(moduleFormProjection(config)).eq("id", recordId).eq("company_id", context.companyId).single();
       if (recordError) throw recordError;
+      const data = record as Record<string, any>;
       setSavedIdentity(data);
       loadedForm = normalizeRow(data, config.defaultValues ?? {});
+      if (moduleKey === "quality" && data.inspection_date) {
+        loadedForm.inspection_date = getBusinessDateBoundaries(new Date(data.inspection_date)).today;
+      }
       if (moduleKey === "packaging") setPackagingSourceLocked(Boolean(data.finishing_job_id));
-      setForm(loadedForm);
+      reset(loadedForm);
     } else if (prefillOrderId) {
       // Read the selected order by exact ID so its label is available even outside the first lookup page.
       loadedForm = { ...loadedForm, order_id: prefillOrderId };
+    } else if (inspectionStockBatch) {
+      loadedForm = { ...loadedForm, ...inspectionStockValues(inspectionStockBatch) };
+      reset(loadedForm);
     }
 
-    const lookupFields = (config.fields ?? []).filter((field) => field.lookup);
+    const lookupFields = (config.fields ?? []).filter((field) => field.lookup && (field.name !== "profile_stock_batch_id" || context.role !== "production_manager"));
     const lookupEntries = await Promise.all(lookupFields.map(async (field) => [
       field.name,
       await fetchLookupOptions(field, "", String(loadedForm[field.name] ?? ""), loadedForm)
@@ -801,6 +827,7 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
       setForm((current) => ({
         ...current,
         production_job_id: value,
+        profile_stock_batch_id: "",
         finishing_job_id: needsFinishing ? finishing?.value ?? "" : "",
         profile_id: job?.profile_id ?? "",
         batch_number: current.batch_number || job?.job_number || "",
@@ -810,6 +837,15 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
       }));
       const finishingField = config.fields?.find((candidate) => candidate.name === "finishing_job_id");
       if (finishingField && needsFinishing) searchLookup(finishingField, "", {...form, production_job_id: value, finishing_job_id: ""});
+      return;
+    }
+    if (moduleKey === "quality" && field.name === "profile_stock_batch_id" && typeof value === "string") {
+      const selected = lookups.profile_stock_batch_id?.find((option) => option.value === value);
+      const batch = selected?.profile_id ? { id: selected.value, profile_id: selected.profile_id, bundle_number: selected.bundle_number, total_weight_kg: selected.total_weight_kg } : undefined;
+      const next = inspectionStockValues(batch);
+      setForm((current) => ({ ...current, ...next }));
+      const profileField = config.fields?.find((candidate) => candidate.name === "profile_id");
+      if (profileField && batch) searchLookup(profileField, "", { ...form, ...next });
       return;
     }
     if (moduleKey === "quality" && field.name === "finishing_job_id" && typeof value === "string") {
@@ -868,16 +904,6 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
       const receipt = lookups.finishing_job_id?.find((option) => option.value === value && option.order_id === form.order_id
         && isAcceptedFinishingReceiptForJob(option, String(form.production_job_id ?? "")));
       setForm((current) => ({...current, finishing_job_id: receipt?.value ?? "", profile_weight_kg: receipt?.output_weight_kg ?? 0}));
-      return;
-    }
-    if (moduleKey === "expenses" && ["quantity", "rate", "base_amount", "tax_amount", "freight_amount", "discount_amount"].includes(field.name)) {
-      // Preview only: the database derives and verifies the same total on save.
-      setForm((current) => {
-        const next = { ...current, [field.name]: value };
-        const totals = deriveExpenseTotals(next);
-        const rateDriven = Number(next.quantity || 0) > 0 && Number(next.rate || 0) > 0;
-        return { ...next, base_amount: rateDriven && field.name !== "base_amount" ? totals.base : next.base_amount, total_amount: totals.error && totals.total <= 0 ? 0 : totals.total };
-      });
       return;
     }
     if (moduleKey === "packaging_materials" && field.name === "consumption_rate" && typeof value === "string") {
@@ -951,20 +977,6 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
     if (moduleKey === "profiles" && !sanitized.standard_length_m) {
       setSaving(false);
       return showSaveFailure("Profile standard length is missing. Add stock length before using this profile for BOM, cutting list, or inventory planning.");
-    }
-    if (moduleKey === "expenses") {
-      if (!editing && !expenseCreateKey.current) expenseCreateKey.current = crypto.randomUUID();
-      const result = await saveManualExpenseAction({
-        ...(parsed.data as Record<string, any>),
-        expense_id: editing ? recordId : null,
-        idempotency_key: editing ? null : expenseCreateKey.current
-      } as any);
-      setSaving(false);
-      if (!result.success) return showSaveFailure(result.error);
-      toast.success(`${result.data.expense_number} saved as ${result.data.approval_status.replace(/_/g, " ")}`);
-      router.push(`${config.basePath}/${result.data.expense_id}`);
-      router.refresh();
-      return;
     }
     if (config.uniqueField && sanitized[config.uniqueField]) {
       let duplicateRequest = supabase
@@ -1040,7 +1052,9 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
       return;
     }
     if (moduleKey === "foundry") {
-      const result = await saveFoundryBatchAction({ ...sanitized, editing_id: editing ? recordId : null } as any);
+      auditedSaveRequestId.current ??= crypto.randomUUID();
+      const result = await saveFoundryBatchAction({ ...sanitized, editing_id: editing ? recordId : null,
+        request_id: auditedSaveRequestId.current, expected_updated_at: savedIdentity?.updated_at });
       setSaving(false);
       if (!result.success) return showSaveFailure(result.error);
       toast.success(editing ? `${config.title} updated` : `${config.title} saved`);
@@ -1051,7 +1065,10 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
     const observedStock = moduleKey === "packaging_materials" && editing && savedIdentity?.current_stock != null
       ? Number(savedIdentity.current_stock)
       : undefined;
-    const result = await saveOperationalRecordAction({ module: moduleKey, recordId, record: parsed.data, observedStock });
+    const auditedSave = moduleKey === "quality" || moduleKey === "foundry_external_sources" || moduleKey === "foundry_scrap";
+    if (auditedSave) auditedSaveRequestId.current ??= crypto.randomUUID();
+    const result = await saveOperationalRecordAction({ module: moduleKey, recordId, record: parsed.data, observedStock,
+      ...(auditedSave ? { requestId: auditedSaveRequestId.current ?? undefined, expectedUpdatedAt: savedIdentity?.updated_at } : {}) });
     setSaving(false);
     if (!result.success) return showSaveFailure(result.error);
     if (!editing) await recordRepeatLineage(result.data.id, sanitized);
@@ -1070,12 +1087,18 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
   }
 
   function renderField(field: FieldConfig) {
+    if (moduleKey === "quality") {
+      if (field.name === "profile_stock_batch_id" && context.role === "production_manager") return null;
+      if (form.profile_stock_batch_id && ["production_job_id", "finishing_job_id", "batch_number"].includes(field.name)) return null;
+      if (field.name === "profile_stock_batch_id" && (editing || inspectionStockBatch)) {
+        if (!form.profile_stock_batch_id) return null;
+        field = { ...field, readOnly: true };
+      }
+    }
     const value = form[field.name] ?? "";
     const id = formFieldId(fieldScope, field.name);
     const issue = issues.find((entry) => entry.path.split(".")[0] === field.name);
     const source = provenance[field.name];
-    const describedBy = [issue ? `${id}-error` : "", source ? `${id}-source` : ""].filter(Boolean).join(" ") || undefined;
-    const accessibility = { id, "aria-invalid": issue ? true as const : undefined, "aria-describedby": describedBy, "aria-required": field.required || undefined };
     const options: LookupOption[] = field.lookup ? lookups[field.name] ?? [] : field.options ?? [];
     const productionDieField = (moduleKey === "production" && field.name === "die_id") || (moduleKey === "orders" && field.name === "production_die_id");
     const dieProfileId = moduleKey === "production" ? form.profile_id : form.production_profile_id;
@@ -1094,10 +1117,10 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
           ? options.filter((option) => option.order_id === form.order_id)
         : options;
     return (
-      <div key={field.name} className={field.type === "textarea" ? "block space-y-1.5 md:col-span-2" : "block space-y-1.5"} style={{ scrollMarginTop: "12rem" }}>
-        <label htmlFor={id} className="form-label">{field.label}{field.required ? <span aria-hidden="true"> *</span> : null}</label>
-        {field.type === "textarea" ? <textarea {...accessibility} className="form-input min-h-24" value={value} placeholder={field.placeholder} readOnly={field.readOnly} onChange={(event) => handleFieldChange(field, event.target.value)} /> : field.type === "select" ? <SearchableSelect inputId={id} ariaDescribedBy={describedBy} invalid={Boolean(issue)} ariaLabel={field.label} value={String(value)} options={fieldOptions} placeholder="Select" onChange={(nextValue) => handleFieldChange(field, nextValue)} onSearchChange={field.lookup ? (query) => searchLookup(field, query) : undefined} searching={Boolean(field.lookup && lookupSearching[field.name])} error={lookupErrors[field.name]} onRetry={field.lookup ? () => searchLookup(field, "") : undefined} disabled={field.readOnly || receiptReadOnly} /> : field.type === "checkbox" ? <input {...accessibility} className="h-6 w-6 accent-orange" type="checkbox" checked={Boolean(value)} disabled={field.readOnly} onChange={(event) => handleFieldChange(field, event.target.checked)} /> : <input {...accessibility} className="form-input" inputMode={field.type === "number" ? (field.step === "1" ? "numeric" : "decimal") : undefined} type={field.type ?? "text"} step={field.step} value={value} placeholder={field.placeholder} readOnly={field.readOnly} onChange={(event) => handleFieldChange(field, event.target.value)} />}
-        {issue ? <p id={`${id}-error`} className="text-sm font-semibold text-red-800">{issue.message}</p> : null}
+      <RecordField key={field.name} field={field} id={id} value={value} onChange={next => handleFieldChange(field, next)}
+        describedBy={source ? `${id}-source` : undefined} error={issue?.message} disabled={receiptReadOnly}
+        select={{ options: fieldOptions, onSearchChange: field.lookup ? query => searchLookup(field, query) : undefined,
+          searching: Boolean(field.lookup && lookupSearching[field.name]), error: lookupErrors[field.name], onRetry: field.lookup ? () => searchLookup(field, "") : undefined }}>
         {moduleKey === "production" && field.name === "die_id" && value ? <DieServiceHint dieId={String(value)} /> : null}
         {source ? <div id={`${id}-source`} className="text-xs leading-5 text-neutral-600">
           {source.kind === "default"
@@ -1117,7 +1140,7 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
         {field.lookup && !field.readOnly && field.lookup.table === "customers" ? <InTaskCustomer context={context} taskLabel={config.title.toLowerCase()} onSelected={(customer) => selectCreatedMaster(field, customer)} /> : null}
         {receiptField ? <p className="text-xs font-semibold text-slate-500">Select accepted output from one final receipt. Its rejected remainder stays separate.</p> : null}
         {receiptField && receiptReadOnly && value ? <p className="break-words text-xs font-semibold text-slate-700">Recorded receipt: {fieldOptions.find((option) => option.value === value)?.label ?? "Receipt details unavailable. Refresh before completing packaging."}</p> : null}
-      </div>
+      </RecordField>
     );
   }
 
@@ -1153,6 +1176,7 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
 
   return (
     <form ref={formElement} noValidate onSubmit={(event) => { event.preventDefault(); void submitOnce(); }} className="operational-record-form space-y-6">
+      <FormLeaveGuard dirty={isDirty} />
       <PageHeader title={editing ? `Edit ${config.title}` : config.primaryAction} description="Enter the facts for this record, then review your entries before saving." backHref={editing && recordId ? `${config.basePath}/${recordId}` : config.basePath} backLabel={`Back to ${config.title}`} />
       <RecordIdentityStrip kind={config.title} unsaved={!editing} number={savedIdentity ? titleValue(savedIdentity, config.card.titlePath) : undefined} context={savedIdentity && config.card.subtitlePath ? String(getPath(savedIdentity, config.card.subtitlePath) ?? "") : undefined} status={savedIdentity && config.card.badgePath ? String(getPath(savedIdentity, config.card.badgePath) ?? "") : undefined} quantity={savedIdentity && identityQuantity ? <span>Saved {identityQuantity.label}: {displayValue(savedIdentity, identityQuantity.path, identityQuantity.type)}</span> : undefined} />
       <Card>
@@ -1163,6 +1187,7 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
           {repeatSource?.draft.warnings.length ? <ul role="status" aria-label="Check before saving" className="mb-4 space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">{repeatSource.draft.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul> : null}
           <FormIssueSummary issues={issues} scope={fieldScope} container={formElement} />
           {operationMessage ? <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{operationMessage} Your entries are retained.</p> : null}
+          {moduleKey === "quality" && form.profile_stock_batch_id ? <p className="mb-4 text-sm text-slate-700">Inspect the full on-hand weight. Saving a pending inspection or rework places this batch on hold. An approved result releases the batch.</p> : null}
           {moduleKey === "production" ? <PlanningQuantityEntry key={`${form.profile_id ?? "none"}:${form.source_line_id ?? "direct"}`} weightSourceLabel={form.source_line_id ? "Order-line technical reference" : "Current profile section weight for a direct-order planning estimate"} sourceLengthM={selectedPlanningLine?.length_per_piece_m} sectionWeight={planningWeight === null || planningWeight === undefined || planningWeight === "" || !Number.isFinite(Number(planningWeight)) || Number(planningWeight) <= 0 ? null : Number(planningWeight)} onApply={(basis, quantity) => {
             setForm((current) => ({ ...current, pieces: quantity.pieces, length_per_piece_m: quantity.lengthPerPieceM, planned_quantity_kg: quantity.theoreticalKg }));
             setQuantityBasis(basis);
@@ -1255,78 +1280,12 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId }: {
             </div>
           ) : null}
           {moduleKey === "foundry" ? <BilletWeightEstimate lengthMm={form.billet_length_mm} diameterMm={form.billet_diameter_mm} densityKgPerM3={form.alloy_density_kg_m3} count={form.billet_count} alloy={String(form.alloy ?? "")} source={editing ? "Saved batch configuration with current draft changes" : "Current planned batch configuration"} /> : null}
-          {moduleKey === "foundry" ? (
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h3 className="text-sm font-black text-slate-950">Alloy Chemistry</h3>
-                  <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">Limits come from the approved database specification. Ranges saved here are planning notes; measured chemistry and release are checked separately against the approved revision.</p>
-                  {alloySpecificationError ? <p role="alert" className="mt-2 text-sm font-semibold text-amber-800">{alloySpecificationError}</p> : null}
-                  {form.alloy_composition_source ? <p className="mt-1 break-all text-xs font-semibold text-slate-500">Source: {form.alloy_composition_source}</p> : null}
-                </div>
-                <Button type="button" variant="secondary" className="px-3 py-1.5 text-xs" onClick={addChemistryRow}><Plus className="h-4 w-4" /> Add Element</Button>
-              </div>
-              {form.alloy_composition_altered ? <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black text-amber-800">Warning: chemistry was altered from the standard alloy composition and will be saved on this batch.</div> : null}
-              <div className="mt-4 space-y-2">
-                <div className="grid grid-cols-[1.2fr_1fr_1fr_auto] gap-2 text-xs font-black uppercase tracking-[0.12em] text-slate-500"><span>Element</span><span>Min %</span><span>Max %</span><span>Action</span></div>
-                {chemistryRows.map((row, index) => (
-                  <div key={`${row.element}-${index}`} className="grid grid-cols-[1.2fr_1fr_1fr_auto] gap-2">
-                    <input className="form-input" value={row.element} onChange={(event) => updateChemistryRow(index, "element", event.target.value)} />
-                    <input className="form-input" type="number" step="0.001" value={row.min} onChange={(event) => updateChemistryRow(index, "min", event.target.value)} />
-                    <input className="form-input" type="number" step="0.001" value={row.max} onChange={(event) => updateChemistryRow(index, "max", event.target.value)} />
-                    <Button type="button" variant="ghost" className="px-2 py-2 text-slate-400 hover:text-red-500" onClick={() => removeChemistryRow(index)}><Trash2 className="h-4 w-4" /></Button>
-                  </div>
-                ))}
-                {!chemistryRows.length ? <div className="rounded-xl border border-dashed border-slate-300 p-4 text-sm font-semibold text-slate-500">No standard chemistry exists for this alloy. Add lab chemistry manually if required.</div> : null}
-              </div>
-            </div>
-          ) : null}
-          {moduleKey === "packaging" ? (
-            <div className="mt-6 border-t border-slate-200 pt-5">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-slate-900">Packaging Materials</h3>
-                <Button type="button" variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => setSelectedPackagingMaterials([...selectedPackagingMaterials, { id: Math.random().toString(), material_id: "", quantity_required: 1 }])}><Plus className="h-4 w-4 mr-1" /> Add Material</Button>
-              </div>
-              {materialsLoading ? (
-                <div className="text-sm text-slate-500">Loading materials...</div>
-              ) : materialsLoadError ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                  <p className="font-semibold">Packaging material stock was not loaded. Availability is unknown.</p>
-                  <p className="mt-1">{materialsLoadError}</p>
-                  <Button type="button" variant="secondary" className="mt-3 px-3 py-1.5 text-xs" onClick={() => void loadPackagingMaterials()}>Retry material lookup</Button>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {selectedPackagingMaterials.map((item, index) => (
-                    <div key={item.id} className="flex flex-col sm:flex-row sm:items-center gap-3">
-                      <SearchableSelect className="flex-1" value={item.material_id} placeholder="Select material" options={availablePackagingMaterials.map((m) => ({ value: m.id, label: `${m.material_name} (${m.material_code}) - Stock: ${m.current_stock} ${m.unit}` }))} onChange={(nextValue) => {
-                        const next = [...selectedPackagingMaterials];
-                        next[index].material_id = nextValue;
-                        setSelectedPackagingMaterials(next);
-                      }} />
-                      <div className="flex items-center gap-3 w-full sm:w-auto">
-                        <input type="number" step="0.001" className="form-input w-32" value={item.quantity_required} onChange={(e) => {
-                          const next = [...selectedPackagingMaterials];
-                          next[index].quantity_required = Number(e.target.value);
-                          setSelectedPackagingMaterials(next);
-                        }} />
-                        <Button type="button" variant="ghost" className="px-2 py-2 text-slate-400 hover:text-red-500 shrink-0" onClick={() => {
-                          const next = [...selectedPackagingMaterials];
-                          next.splice(index, 1);
-                          setSelectedPackagingMaterials(next);
-                        }}><Trash2 className="h-4 w-4" /></Button>
-                      </div>
-                    </div>
-                  ))}
-                  {selectedPackagingMaterials.length === 0 && (
-                    <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
-                      No materials selected. Click &quot;Add Material&quot; to include packaging.
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          ) : null}
+          {moduleKey === "foundry" ? <HeatChemistryFields rows={chemistryRows} source={form.alloy_composition_source}
+            altered={Boolean(form.alloy_composition_altered)} error={alloySpecificationError} add={addChemistryRow}
+            update={updateChemistryRow} remove={removeChemistryRow} /> : null}
+          {moduleKey === "packaging" ? <PackagingMaterialFields rows={selectedPackagingMaterials} materials={availablePackagingMaterials}
+            loading={materialsLoading} error={materialsLoadError} onRetry={() => void loadPackagingMaterials()}
+            onChange={setSelectedPackagingMaterials} /> : null}
           {moduleKey === "packaging" && packagingAutofillSummary ? (
             <div className="mt-4 rounded-2xl border border-orange/20 bg-orange/5 px-4 py-3 text-sm font-semibold text-slate-700">{packagingAutofillSummary}</div>
           ) : null}

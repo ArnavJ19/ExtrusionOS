@@ -18,6 +18,11 @@ export default defineConfig([
     }
   },
   {
+    files: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}", "lib/**/*.{ts,tsx}"],
+    plugins: { fs: fsBoundaries },
+    rules: { "fs/no-wildcard-select": "error" }
+  },
+  {
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
       "react-hooks/set-state-in-effect": "off",

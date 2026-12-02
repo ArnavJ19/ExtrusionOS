@@ -11,6 +11,7 @@ import { BilletLaboratoryPanel } from "@/components/modules/foundry/billet-labor
 import type { DetailSearch } from "@/components/modules/shared/detail-record-pages";
 import { Suspense } from "react";
 import Link from "next/link";
+import { heatRecallRoles } from "@/lib/workflow/heat-recall";
 
 export default async function FoundryBatchDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<DetailSearch> }) {
   const { id } = await params;
@@ -22,6 +23,9 @@ export default async function FoundryBatchDetailPage({ params, searchParams }: {
   const specification = batch ? await getApprovedAlloySpecificationAction(String(batch.alloy ?? "")) : null;
   return <div className="space-y-6">
     <RecordDetailClient moduleKey="foundry" context={context} recordId={id} canEdit={can(context.role, "update", "foundry")} />
+    {batch && !context.dealerId ? <Link href={`/production/metal-trace?kind=heat&q=${id}`} className="inline-block text-sm font-semibold underline">Trace bundles and invoices from this heat</Link> : null}
+    {batch && !context.dealerId && heatRecallRoles.includes(context.role) ?
+      <Link href={"/foundry/" + id + "/recall"} className="block text-sm font-semibold underline">Open heat recall and NCR</Link> : null}
     <ErpControlPanel title="Cast result and chemistry release" actions={controls} />
     {["owner", "admin", "quality", "factory_manager", "production_manager"].includes(context.role) && batch && !["planned", "cancelled"].includes(batch.status) ? <section className="space-y-4 rounded-2xl border bg-white p-5">
       <h2 className="text-lg font-bold">Measured chemistry</h2>

@@ -23,7 +23,7 @@ export async function DieRunHistory({ dieId, search = {} }: { dieId: string; sea
     showRecovery ? db.from("production_jobs").select("id, job_number, actual_quantity_kg, completed_at", { count: "exact" })
       .eq("company_id", company).eq("die_id", dieId).eq("status", "completed")
       .order("completed_at", { ascending: false, nullsFirst: false }).order("id").range(runPage.from, runPage.to) : null,
-    showQuality ? db.from("quality_inspections").select("id, batch_number, status, inspection_date, job:production_jobs!inner(company_id, die_id)", { count: "exact" })
+    showQuality ? db.from("quality_inspections").select("id, batch_number, status, inspection_date, job:production_jobs!quality_inspections_production_job_id_fkey!inner(company_id, die_id)", { count: "exact" })
       .eq("company_id", company).eq("job.company_id", company).eq("job.die_id", dieId).in("status", ["rejected", "rework"])
       .order("inspection_date", { ascending: false }).order("id").range(inspectionPage.from, inspectionPage.to) : null,
   ]);

@@ -118,18 +118,21 @@ test("NOV-069: quality decides every received portion; certificates, concessions
 
 test("NOV-069: release creates billet stock once, never beyond accepted quantity, and reversals respect downstream use", async () => {
   confirmed(await dispose({ quantity: 700, certificate_ref: "MTC-7781" }));
-  await assert.rejects(() => f.prepare({ action: "incoming.release", receipt_line_id: i.receiptLine, quantity_kg: 800, batch_number: "BB-1", alloy: "6063", temper: "F", note }, i.inventory), /Only 700 kg/);
-  const preview = await f.prepare({ action: "incoming.release", receipt_line_id: i.receiptLine, quantity_kg: 500, batch_number: "bb-1", alloy: "6063", temper: "f", heat_number: "H-22", note }, i.inventory);
+  const accept = (await one("select id from incoming_dispositions where disposition='accept'")).id;
+  const release = { action: "incoming.release_physical", receipt_line_id: i.receiptLine, receipt_acceptance_id: accept,
+    receipt_lot_label: "BB-1", alloy: "6063", temper: "F", heat_number: "H-22", diameter_inch: 7, diameter_mm: 177.8,
+    length_mm: 1000, billet_weights_kg: [200, 300], note };
+  await assert.rejects(() => f.prepare({ ...release, billet_weights_kg: [400, 400] }, i.inventory), /Only 700 kg/);
+  const preview = await f.prepare(release, i.inventory);
   confirmed(await f.commit(preview, i.inventory));
   assert.equal((await f.commit(preview, i.inventory)).state, "confirmed", "a retried commit returns the recorded outcome");
-  const batches = (await f.db.query("select batch_number,status,total_weight_kg::float8 kg,available_weight_kg::float8 available,supplier_id from billet_batches where notes like 'Released from incoming%'")).rows;
-  assert.deepEqual(batches, [{ batch_number: "BB-1", status: "available", kg: 500, available: 500, supplier_id: i.vendor }]);
-  await assert.rejects(() => f.prepare({ action: "incoming.release", receipt_line_id: i.receiptLine, quantity_kg: 10, batch_number: "BB-1", alloy: "6063", temper: "F", note }, i.inventory), /already exists/);
-  const accept = (await one("select id from incoming_dispositions where disposition='accept'")).id;
-  await assert.rejects(() => f.prepare({ action: "incoming.reverse", id: accept, note }, i.quality), /Released billet stock depends/);
+  const batches = (await f.db.query("select receipt_lot_label,status,weight_kg::float8 kg,vendor_id from outsourced_billet_batches where purchase_receipt_line_id=$1", [i.receiptLine])).rows;
+  assert.deepEqual(batches, [{ receipt_lot_label: "BB-1", status: "received", kg: 500, vendor_id: i.vendor }]);
+  await assert.rejects(() => f.prepare({ ...release, billet_weights_kg: [10] }, i.inventory), /already exists/);
+  await assert.rejects(() => f.prepare({ action: "incoming.reverse", id: accept, note }, i.quality), /physical billet lot depends/);
   await assert.rejects(() => f.prepare({ action: "incoming.return", receipt_line_id: i.receiptLine, quantity: 60, evidence: "Gate pass RG-4", note }, i.inventory), /Only 50 kg/);
   confirmed(await f.apply({ action: "incoming.return", receipt_line_id: i.receiptLine, quantity: 50, evidence: "Gate pass RG-4", note }, i.inventory));
-  await assert.rejects(() => f.prepare({ action: "incoming.release", receipt_line_id: i.receiptLineMetres, quantity_kg: 1, batch_number: "BB-2", alloy: "6063", temper: "F", note }, i.inventory), /measured in kg/);
+  await assert.rejects(() => f.prepare({ ...release, receipt_line_id: i.receiptLineMetres }, i.inventory), /measured in kg/);
 });
 
 test("NOV-069: a stale review is rejected and a reversed decision returns quantity for retest", async () => {

@@ -31,8 +31,8 @@ export async function createNov7Fixture() {
   await job(ids.jobX, "cancelled", "J-NOV7-X", 0, null);
   await db.query("insert into production_output_corrections(id,company_id,production_job_id,changed_by,reason,prior_weight_kg,prior_pieces,prior_meters,corrected_weight_kg,corrected_pieces,corrected_meters,created_at) values($1,$2,$3,$4,'Weighbridge slip re-read',450,60,360,400,55,330,now()-interval '9 days')",
     [ids.outputCorrection1, ids.company, ids.jobC1, ids.productionManager]);
-  await db.query("insert into die_corrections(id,company_id,die_id,correction_date,correction_reason,correction_type,result_status) values($1,$2,$3,current_date-15,'bearing_issue','polishing','success')", [ids.correction1, ids.company, ids.dieA]);
-  await db.query("insert into die_nitriding_history(id,company_id,die_id,nitriding_cycle_number,nitriding_date,status) values($1,$2,$3,1,current_date-5,'completed')", [ids.nitriding1, ids.company, ids.dieA]);
+  await db.query("insert into die_corrections(id,company_id,die_id,correction_date,correction_reason,correction_type,result_status) values($1,$2,$3,private.ist_today()-15,'bearing_issue','polishing','success')", [ids.correction1, ids.company, ids.dieA]);
+  await db.query("insert into die_nitriding_history(id,company_id,die_id,nitriding_cycle_number,nitriding_date,status) values($1,$2,$3,1,private.ist_today()-5,'completed')", [ids.nitriding1, ids.company, ids.dieA]);
   await db.query("insert into operator_location_history(company_id,entity_type,entity_id,previous_location,location,reason,recorded_by,recorded_at) values($1,'die',$2,'Rack D9','Rack D1','Returned after nitriding',$3,now()-interval '4 days')", [ids.company, ids.dieA, ids.production]);
   // NOV-053 and NOV-054: inspections in a baseline window (15 and 12 days ago) and a recent one.
   const inspection = (id, jobId, status, hours, batch) => db.query("insert into quality_inspections(id,company_id,production_job_id,profile_id,batch_number,quantity_checked_kg,status,inspection_date) values($1,$2,$3,$4,$5,100,$6,$7)",

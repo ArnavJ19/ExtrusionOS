@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+.control-room[data-display="dark"] {
+  color-scheme: dark;
+  --room-base: #101720;
+  --room-card: #1a2532;
+  --room-border: #455467;
+  --room-text: #f1f5f9;
+  --room-muted: #bac8d8;
+  padding: clamp(.75rem, 2vw, 1.5rem);
+  border-radius: 1.5rem;
+  background: var(--room-base);
+  color: var(--room-text);
+}
+.control-room[data-display="dark"] :is(.glass-panel, .metric-card, .bg-white, .bg-slate-50, .bg-neutral-50, .bg-neutral-100) { background: var(--room-card); }
+.control-room[data-display="dark"] :is(.border-neutral-100, .border-neutral-200, .border-slate-100, .border-slate-200) { border-color: var(--room-border); }
+.control-room[data-display="dark"] :is(.text-slate-950, .text-slate-900, .text-neutral-950, .text-neutral-900, .text-neutral-800) { color: var(--room-text); }
+.control-room[data-display="dark"] :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-neutral-700, .text-neutral-600, .text-neutral-500, .text-neutral-400) { color: var(--room-muted); }
+
 :root {
   color-scheme: light;
   --charcoal: #111111;

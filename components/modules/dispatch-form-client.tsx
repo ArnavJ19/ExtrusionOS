@@ -32,7 +32,7 @@ import { measureDispatchBundle, summarizeDispatchBundles } from "@/lib/calculati
 
 
 type OrderOption = { value: string; label: string };
-type SourceState = {orderId:string;status:"loading"|"ready"|"error";rows:DispatchPreparationSource[];error:string|null};
+type SourceState = {orderId:string;status:"loading"|"ready"|"error";rows:DispatchPreparationSource[];error:string|null;qualityNotice?:string};
 type OrderState = {search:string;status:"loading"|"ready"|"error";rows:OrderOption[];error:string|null};
 type BundleRow = {
   key: string;
@@ -153,7 +153,7 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
           setSourceState({orderId,status:"error",rows:[],error:result.error||"Dispatch sources are unavailable."});
           return;
         }
-        setSourceState({orderId,status:"ready",rows:readDispatchPreparationSources(result),error:null});
+        setSourceState({orderId,status:"ready",rows:readDispatchPreparationSources(result),error:null,qualityNotice:result.qualityNotice});
       }catch{
         if(!cancelled&&selectedOrderId.current===orderId)setSourceState({orderId,status:"error",rows:[],error:"Could not verify dispatch sources. Retry the source check."});
       }
@@ -252,7 +252,7 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
       if (orderResult.balance.orderId !== orderId) throw new Error("Order quantities do not match this load. Select the order again.");
       const latest = readDispatchPreparationSources(result);
       const manifest = buildDispatchReview(latest, context.companyId, orderId, bundles);
-      setSourceState({ orderId, status: "ready", rows: latest, error: null });
+      setSourceState({ orderId, status: "ready", rows: latest, error: null, qualityNotice: result.qualityNotice });
       setReview({ manifest, fingerprint, orderBalance: orderResult.balance });
     } catch (error) { if (mounted.current) setSubmitError(error instanceof Error ? error.message : "Dispatch preview is unavailable. Recheck the source before confirming."); }
     finally { reviewingRef.current = false; if (mounted.current) setReviewing(false); }
@@ -286,7 +286,7 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
         driver_phone: driverPhone,
         eway_bill_number: ewayBillNumber,
         lr_number: lrNumber,
-        delivery_status: "dispatched",
+        delivery_status: "pending",
         proof_of_delivery_url: "",
         packing_list_url: "",
         remarks,
@@ -305,8 +305,8 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
         }
         draft.confirmed();
         setReview(null);
-        toast.success("Dispatch recorded from operator-verified physical bundles");
-        router.push(`/dispatches/${confirmation.dispatchId}`);router.refresh();
+        toast.success("Manifest approved for loading");
+        router.push(`/dispatches/${confirmation.dispatchId}/load`);router.refresh();
       }catch{
         if(mounted.current){setReview(null);setConfirmationUnknown(true);setSubmitError("Dispatch confirmation could not be received. Check dispatch records before trying again.");}
       }finally{saving.current=false;}
@@ -317,8 +317,8 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
     <div className="space-y-6">
       <div>
         <Link href="/dispatches" className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-neutral-500 hover:text-neutral-950"><ArrowLeft className="h-4 w-4" /> Back to dispatches</Link>
-        <h1 className="text-3xl font-black tracking-tight text-slate-950">Load Physical Dispatch</h1>
-        <p className="mt-2 max-w-4xl text-sm font-medium leading-6 text-slate-500">Scan each bundle tag, select where that material physically came from, then enter the weighbridge gross, tare, and actual piece count. Stock is consumed from these rows only.</p>
+        <h1 className="text-3xl font-black tracking-tight text-slate-950">Prepare Dispatch Manifest</h1>
+        <p className="mt-2 max-w-4xl text-sm font-medium leading-6 text-slate-500">Choose each measured bundle and its released material source. Approve the expected load, then scan the bundles as they go onto the vehicle.</p>
       </div>
 
       <TaskGuidance task="dispatch" />
@@ -353,9 +353,10 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
       </Card>
 
       <Card>
-        <CardHeader><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="section-title">Operator-Verified Bundle Manifest</h2><p className="mt-1 text-sm font-medium text-slate-500">One row must represent one tagged physical bundle loaded on the vehicle.</p></div><div className="flex flex-wrap gap-2">{sourceReady?<Button type="button" variant="secondary" onClick={retrySources}>Refresh sources</Button>:null}<Button type="button" variant="secondary" disabled={!sourceReady || !sources.length} onClick={() => setBundles((current) => [...current, newBundle()])}><Plus className="mr-2 h-4 w-4" /> Add bundle</Button></div></div></CardHeader>
+        <CardHeader><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="section-title">Operator-Verified Bundle Manifest</h2><p className="mt-1 text-sm font-medium text-slate-500">Enter one row for each tagged bundle expected on the vehicle.</p></div><div className="flex flex-wrap gap-2">{sourceReady?<Button type="button" variant="secondary" onClick={retrySources}>Refresh sources</Button>:null}<Button type="button" variant="secondary" disabled={!sourceReady || !sources.length} onClick={() => setBundles((current) => [...current, newBundle()])}><Plus className="mr-2 h-4 w-4" /> Add bundle</Button></div></div></CardHeader>
         <CardContent className="space-y-4">
           {sourceError ? <div role="alert" className="space-y-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800"><p>{sourceError}</p><Button type="button" variant="secondary" onClick={retrySources}>Retry source check</Button></div> : null}
+          {sourceReady && sourceState?.qualityNotice ? <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{sourceState.qualityNotice}</p> : null}
           {loadingSources ? <p className="text-sm font-semibold text-slate-500">Checking QC, finishing, packaging, reservations, and previously shipped quantities...</p> : null}
           {sourceReady&&!sources.length?<p className="text-sm text-slate-500">This order has no dispatch-ready material yet. Complete its stock or production handoffs, then refresh sources.</p>:null}
           {sourceReady&&sources.length?<BundlePaste sources={sources} existingTags={bundles.map((row) => row.bundle_number)} disabled={locked} onAdd={appendBundles} />:null}
@@ -388,7 +389,7 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
         <div className="space-y-4 text-sm">
           <p className="break-words font-bold">{review.orderBalance.orderLabel}</p>
           <p>{dispatchDate} / {vehicleNumber || "Vehicle not recorded"} / {transporterName || "Transporter not recorded"}</p>
-          <p className="rounded-xl bg-amber-50 p-3 text-amber-950">Confirming records this dispatch and consumes the selected material. Availability was rechecked for this preview and will be checked again when posting. This preview does not reserve stock.</p>
+          <p className="rounded-xl bg-amber-50 p-3 text-amber-950">Approval locks this manifest for loading. The gate rechecks the material and posts stock when the scanned load and weighbridge result clear.</p>
           <div className="grid grid-cols-2 gap-3 rounded-xl bg-neutral-950 p-4 text-white sm:grid-cols-3">
             <Metric label="Bundles / pieces" value={`${review.manifest.bundles.length} / ${review.manifest.totals.pieces}`} />
             <Metric label="Actual length" value={`${formatFixedDecimal(review.manifest.totals.metres, 3)} m`} />
@@ -408,7 +409,7 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
             {review.manifest.balances.map((balance) => <p key={balance.id} className="mt-2 break-words">{balance.label}: {formatWeight(balance.kg)} / {balance.pieces} pcs / {formatFixedDecimal(balance.metres, 3)} m</p>)}
           </section>
           {submitError ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{submitError}</p> : null}
-          <Button type="button" disabled={pending} onClick={() => submit()}>{pending ? "Verifying and posting stock..." : "Confirm dispatch and consume stock"}</Button>
+          <Button type="button" disabled={pending} onClick={() => submit()}>{pending ? "Approving manifest..." : "Approve manifest and open loading"}</Button>
         </div>
       </ReviewDialog> : null}
     </div>

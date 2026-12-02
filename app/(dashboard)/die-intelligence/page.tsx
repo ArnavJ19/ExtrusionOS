@@ -5,37 +5,25 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { getErrorMessage } from "@/lib/utils/errors";
+import { z } from "zod";
+import Link from "next/link";
 
-export default async function DieIntelligencePage() {
+export default async function DieIntelligencePage({ searchParams }: { searchParams: Promise<{ die?: string }> }) {
   const context = await getSessionContext();
   const supabase = await createClient();
+  const selection = z.uuid().safeParse((await searchParams).die);
+  const scoped = <Projection extends string>(table: string, columns: Projection, idColumn: "id" | "die_id") => {
+    const query = supabase.from(table).select(columns).eq("company_id", context.companyId);
+    return selection.success ? query.eq(idColumn, selection.data) : query;
+  };
 
   const [diesResult, metricsResult, trialsResult, correctionsResult, nitridingDueResult] = await Promise.all([
-    supabase
-      .from("dies")
-      .select("id, die_number, die_code, die_status, die_type, ownership_type, performance_grade, total_production_kg, total_runs, last_used_date, die_manufacturer, die_cost, correction_history, average_recovery_percent, die_diameter_mm, number_of_cavities, priority_level, profile_id, customer_id, aluminium_profiles!dies_profile_id_fkey(profile_code, profile_name), customers(customer_name, company_name)")
-      .eq("company_id", context.companyId)
+    scoped("dies", "id, die_number, die_code, die_status, die_type, ownership_type, performance_grade, total_production_kg, total_runs, last_used_date, die_manufacturer, die_cost, correction_history, average_recovery_percent, die_diameter_mm, number_of_cavities, priority_level, profile_id, customer_id, aluminium_profiles!dies_profile_id_fkey(profile_code, profile_name), customers(customer_name, company_name)", "id")
       .order("die_number", { ascending: true }),
-    supabase
-      .from("die_health_metrics")
-      .select("*")
-      .eq("company_id", context.companyId),
-    supabase
-      .from("die_trials")
-      .select("*")
-      .eq("company_id", context.companyId)
-      .order("trial_date", { ascending: false })
-      .limit(200),
-    supabase
-      .from("die_corrections")
-      .select("*")
-      .eq("company_id", context.companyId)
-      .order("correction_date", { ascending: false })
-      .limit(200),
-    supabase
-      .from("die_nitriding_history")
-      .select("die_id, next_nitriding_due_date")
-      .eq("company_id", context.companyId)
+    scoped("die_health_metrics", "*", "die_id"),
+    scoped("die_trials", "*", "die_id").order("trial_date", { ascending: false }).limit(200),
+    scoped("die_corrections", "*", "die_id").order("correction_date", { ascending: false }).limit(200),
+    scoped("die_nitriding_history", "die_id, next_nitriding_due_date", "die_id")
       .not("next_nitriding_due_date", "is", null)
       .order("nitriding_date", { ascending: false })
       .limit(200),
@@ -88,6 +76,7 @@ export default async function DieIntelligencePage() {
     <div className="space-y-6">
       <PageHeader title="Die Intelligence" description="Health scores, trial history, corrections, and lifecycle optimization from your die database only." />
       <QueryErrorNotice messages={queryErrors} />
+      {selection.success ? <Link className="inline-flex min-h-11 items-center font-semibold underline" href="/die-intelligence">Show all dies</Link> : null}
       <DieIntelligenceClient dies={dies} trials={trialsResult.data ?? []} corrections={correctionsResult.data ?? []} />
     </div>
   );

@@ -26,7 +26,7 @@ export async function createDieReadinessBrowserFixture({styled=false}={}){
     if(params.get('crowded'))rows.unshift(...Array.from({length:45},(_,n)=>({id:id(100+n),company_id:f.company,profile_id:f.profile,die_status:'design',die_number:'A-DESIGN-'+n})));
     if(params.get('otherProfiles'))rows.unshift(...Array.from({length:45},(_,n)=>({id:id(300+n),company_id:f.company,profile_id:id(99),die_status:'active',die_number:'A-OTHER-'+n})));
     const preferred=params.get('preferred'),linked=preferred==='correction'?f.die:preferred==='approved'?id(11):null;
-    const tables={dies:rows,orders_authorized:[{id:f.order,company_id:f.company,order_number:'ORDER-R15',quote_id:null,production_profile_id:f.profile}],
+    const tables={dies:rows,orders_authorized:[{id:f.order,company_id:f.company,order_number:'ORDER-R15',quote_id:null,production_profile_id:f.profile,production_die_id:linked}],
       orders:[{id:f.order,company_id:f.company,order_number:'ORDER-R15',current_stage:'extrusion_planned',production_profile_id:f.profile,production_die_id:linked}],
       order_items_authorized:[{id:id(16),company_id:f.company,order_id:f.order,profile_id:f.profile,die_id:linked,quantity_kg:10,manufacturing_weight_kg:10,quantity_pieces:2,length_per_piece_m:5}],
       aluminium_profiles:[{id:f.profile,company_id:f.company,is_active:true,profile_code:'R15',profile_name:'Synthetic section',section_weight_kg_per_m:1}],

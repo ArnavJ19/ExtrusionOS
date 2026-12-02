@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-type ShipmentReceiptItem = {
+export type ShipmentReceiptItem = {
   id: string;
   inventory_item_id: string;
   item_description: string | null;

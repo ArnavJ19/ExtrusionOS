@@ -8,12 +8,12 @@ Ten recommendations were selected. FS-98, FS-113 and FS-129 are implemented loca
 
 | FS | Priority gap and implementation | Status | Remaining acceptance |
 | --- | --- | --- | --- |
-| FS-08 | Shared plans and completions account for active and consumed factory coverage before committing line kilograms. Real packaging issues debit the ledger. A certified purchase receipt posts each weighed billet to the existing physical ledger, and the laboratory hold leaves those balances intact. | PARTIAL | Signed opening counts, custody coverage and ledger reconciliation. Grouped surplus needs exact lot allocation and release. |
-| FS-43 | The database derives staff and company, restricts shared planning and receipt release by role, and refuses direct writes to release records. Browser checks cover restricted financial and Foundry links and a bundle key from another dispatch. | PARTIAL | Full table, RPC, portal, hosted identity and actual Storage API coverage. |
-| FS-89 | Shared planning, measured output and the purchased billet release use authenticated, audited commands behind server actions. The existing guard refuses whole-job completion when it would omit shared line details. | PARTIAL | The older operations table writers and direct grant closure need a matching release with the separate foundry receiving work. |
+| FS-08 | Certified receipt and signed cut-over use the physical billet ledger. The owner dashboard sums its stores balances and the purchasing plan uses matching free, quality-cleared pieces. Shared work and packaging already use measured line and stock evidence. | PARTIAL | Actual signed opening acceptance, custody coverage and reconciliation for other material types. Grouped surplus needs exact lot allocation and release. |
+| FS-43 | Staff and company scope are derived on the server. The billet archive preserves tenant reads and rejects direct edits. Browser checks cover restricted financial and Foundry links and a bundle key from another dispatch. | PARTIAL | Full table, RPC, portal, hosted identity and actual Storage API coverage. |
+| FS-89 | Shared planning, measured output, certified receipt and new billet lab requests use guarded, audited commands. The aggregate release writer is closed and historical corrections retain the existing authorization checks. | PARTIAL | The older operations table writers and direct grant closure need a matching release with the separate foundry receiving work. |
 | FS-98 | Replaced browser prompts in production, finishing, transport and scanner discard. The consequence reviews display quantities, preserve the finishing rejection reason and suppress overlapping confirmation clicks. Chromium checks focus, dismissal, measured values, an action failure and duplicate clicks. | IMPLEMENTED | Signed-in operator walkthrough. |
-| FS-108 | Added database and browser checks for shared work, source permissions, exact measurement, pagination and the complete production-to-invoice path. The receipt tests cover separate certificates, exact stock postings, stale reviews, duplicate confirmation and the physical laboratory-to-press path. | PARTIAL | Replace remaining text-only checks and add independent cases for historical reconciliation and opening stock. |
-| FS-109 | A certified incoming receipt now creates the actual purchased lot and measured billets. The receipt, laboratory, stock, production and linked press commands use that physical identity. Dispatch can trace the run to its source lots. | PARTIAL | Reconcile historical and signed openings, migrate the older release API and cut-over writers and readers, and verify retirement of the aggregate model. |
+| FS-108 | Database and browser cases cover shared work, permissions, exact measurement, the receipt-to-press path, stock and purchasing balances, and historical correction and reversal guards. A fixture applied the archive migration to an existing row and verified its identity and foreign keys. | PARTIAL | Replace remaining text-only checks and complete signed-in factory acceptance. |
+| FS-109 | Certified receipt, signed cut-over, new lab requests, the owner dashboard and purchasing plan use physical billets. Production and dispatch follow their exact ancestors. The original aggregate rows are held in a private table and the existing name resolves to a read-only compatibility view. | PARTIAL | Reconcile verified historical records where present, verify the staged release with operators and retire the compatibility view after its remaining readers move. |
 | FS-113 | A keyed plan serves compatible lines on the same order. Measured output feeds order progress, verified packs and invoice lineage. Exact three-decimal whole-run QC and the shared database release check now govern the picker, tag recording and dispatch. The historical report retains unresolved jobs for review. | IMPLEMENTED | Grouped finishing, individual partial QC release and shared surplus need their own exact lot controls. Historical rows without trustworthy evidence need review. |
 | FS-117 | The job, heat, purchased lot, invoice and payment links use the shared registry. Bundle links use a persisted packing row and its matching dispatch. The trace command follows the actual released lot and receipt in both directions. | PARTIAL | Registration and existence checks for the remaining producers and recurring stale-link checks. |
 | FS-129 | Connected the seven catalogue detail pages. Customer and order show permitted invoices and receipts. Customer also shows dispatches and support tickets. Order and job show QC, finishing and packing handoffs. Dispatch and invoice resolve the exact bundle and links to its source records. Profile shows stock, QC and customer order lines. Die history links run recovery and exceptions to their source records. Existing panels show customer outstanding balances, job stock, dispatch weighbridge evidence and die location. | IMPLEMENTED | Signed-in operator walkthrough on staging. |
@@ -132,24 +132,69 @@ For operator acceptance, open an accepted purchase receipt under Assurance, choo
 | Lint and typecheck | Both passed. Lint reported five existing warnings. |
 | `npm run build` | The default Turbopack build passed with synthetic loopback Supabase settings. TypeScript completed and all 266 static pages were generated. |
 | First `npm test` receipt snapshot | 3,537 of 3,540 passed across 397 files. Two FS Batch 2 cases hit the PGlite stack limit after the expanded role matrix and the runner also counted their parent as failed. Payment, invoice and role assertions passed after the role matrix moved to an independent fixture. |
+| Final `npm test` receipt snapshot | All 3,540 passed across 397 files. No skips or cancellations. At launch 2,140 application, test, migration and configuration inputs matched the receipt-stage checkout. |
 | Signed-in staging | The runner returned disabled. |
 
-The historical release API remains available for the transition. The cut-over billet section still accepts aggregate opening data without a physical piece list. Closing those paths and reconciling historical supplier, heat and custody evidence are required before retiring the old model. The new receipt path requires a current certificate-backed decision and measured pieces.
+This receipt stage retained the historical API. The following stock-reader cut-over closes new aggregate releases and preserves recorded outcomes. Legacy supplier, heat and custody evidence still needs reconciliation wherever such records exist.
 
 The first workflow tests exposed the inherited attempt to allocate each new physical billet during insertion and the generated Foundry number replacing the entered label. The receipt now leaves allocation to Production and stores the receipt label alongside the generated number. Both paths passed the focused and independent-session reruns.
 
 The payment case reached the stack limit during invoice activity logging after reversal. The invoice case reached it during order numbering at setup. Payment recording, reversal and retry passed in a clean fixture. The separated batch verifies all the same role and business assertions with the stack settings unchanged.
 
+### Signed physical billet counts, 24 November 2026
+
+`20261123125000_fs_counted_billet_cutover.sql` changes the billet cut-over section to match one measured weight per exact physical billet code. It verifies the signed count and total, locks the identified billet rows at sign-off and checks both the current ledger and the ledger through the cut-over date. Unknown codes, duplicate lines, missing signed weight and stale measurements are refused. The generated company-scoped FK protects the physical key. Stores can see the signed count and date on the billet reconciliation page.
+
+Sign-off records count evidence in the existing cut-over flow. It leaves stores and the stock ledger unchanged. Reversal retains the original signed rows and physical IDs in the existing archive. Prior signed aggregate sheets retain their original references. Reversing an unused historical aggregate marks it cancelled and preserves its recorded total.
+
+For operator acceptance, download the revised billet-stock template from Data → Cut-over, enter the existing billet codes and measured weights from the signed sheet, load the file and have the authorized second person sign off. Compare the recorded weight and date under Inventory → Reconciliation → Billets. For historical aggregate sheets, confirm the source count and exact lot identities before migration.
+
+| Check | Counted opening result |
+| --- | --- |
+| Focused application and SQL | 26 passed, including the receipt, specialist, cut-over and existing physical-ledger cases. The cutoff reader shows the signed weight and clears the active count after reversal. |
+| Chromium at 375 and 1,280 px | Both passed. Stores uploaded the revised sheet and a second person signed the real record without recording a second stock movement. |
+| Standalone and combined history | Standalone PGlite applied all 345 files. AP-007 passed after replay of the 358-migration combined history. |
+| `npm run test:postgres` | PostgreSQL 17.12 applied two baselines and 343 migrations. The verifier used the same 65.670 kg piece for the concurrent receipt case, signed count, reversal and laboratory hold. The receipt remained its only stock movement before allocation. The disposable cluster shut down. |
+| Independent cut-over retry on PostgreSQL | A second session held the physical row. Sign-off returned a retry message and preserved the loaded document. The retry signed one count, exposed its exact weight to Stores and preserved the sole 65.670 kg stock movement. |
+| Lint, TypeScript and production build | Passed. Lint reported five existing warnings and default Turbopack generated all 266 static pages. |
+| Final `npm test` | All 3,540 tests across 397 files passed. No skips or cancellations. The isolated copy matched 2,142 application, migration, test and configuration inputs, including the restored build-managed TypeScript references. |
+
+The counted sheet verifies pieces already recorded in Foundry. Register a missing lot with verified receiving or casting evidence before counting it. The ledger still reports ownership as unverified where there is no custody evidence.
+
+The final development checkout remains detached at `3bd03b4` with local work uncommitted. Local `main` is 25 commits ahead of that baseline. The separate root checkout was last observed on `feat/olo-phase4-5` at `f4dfbf3`. Signed-in staging, use of actual factory count sheets and hosted migration acceptance remain pending.
+
+### Physical Stock And Historical Billets, 24 November 2026
+
+`20261123130000_fs_physical_billet_stock_readers.sql` moves the owner stock snapshot and purchasing plan onto the existing physical billet ledger. The dashboard shows exact recorded kilograms, billet and lot counts, and a reconciliation link when there are unmapped historical lots. Cast and allocated pieces stay in the stores total. Purchasing counts free pieces with a compatible alloy, diameter and temper and current quality evidence. The plan records the eligible lots, stock weight applied to demand and safety stock, and missing historical evidence. A lab hold changes purchasing coverage while its weight stays in stores.
+
+New receipts use **Release measured billets**. New billet samples use **Cast billet heat** or **Purchased billet lot**. The old route can still return a confirmed receipt outcome. A previously prepared aggregate release is refused with instructions to reopen the receipt in the measured workflow. Historical lab records retain their custody, results, review and retest.
+
+`20261123131000_fs_billet_batch_history.sql` moves the existing table into the private schema and provides a tenant-scoped, read-only view at its original public name. The original rows, three foreign keys, audit triggers and historical identifiers are retained. The reviewed lot reconciliation commands can still lock and correct verified evidence. Cut-over can reverse an unused historical opening and refuses reversal when a lab request or another dependent record refers to it.
+
+For operator acceptance, post a certified measured receipt in Assurance and compare its pieces and weight with the owner dashboard. Generate a purchasing plan, allocate a billet and place the lot on laboratory hold. Check the resulting free-stock weight and recorded proposal. Open any historical receipt and review its source identifiers under Inventory → Billet Reconciliation. Record verified identity and signed count evidence for any unmapped rows before retiring their compatibility readers.
+
+| Check | Result |
+| --- | --- |
+| Stock-reader SQL and browser | 69 focused checks passed before the archive move. Chromium passed the stock and purchasing views and the lot-based laboratory form at 375 and 1,280 px. |
+| Archive upgrade | An existing 65.670 kg lot retained its values, storage object ID and all three foreign keys after the migration. |
+| Standalone and combined history | Standalone PGlite applied all 347 files. All 52 focused archive checks passed. All 12 targeted cases passed on the combined 360-migration history. |
+| Native PostgreSQL 17.12 | Two baselines and 345 migrations passed. The verifier recorded 2,448 direct-write refusals, 170 read RPC role checks and 306 Storage policy assertions. Independent sessions verified the receipt, laboratory hold and allocation while the stores and purchasing readers kept their respective quantities. The disposable cluster shut down. |
+| Lint, typecheck and build | Passed. Lint reported five existing warnings. The default Turbopack build generated all 266 static pages after the local build worker was allowed to start. |
+| `npm test` | Both the stock-reader and final archive snapshots passed 3,545 tests across 397 files. The final run had zero failures, skips and cancellations. The final archive snapshot matched 2,245 inputs at capture. A subsequent check matched all 2,118 application, migration, test and configuration inputs. |
+| Hosted catalog and staging | Read-only AlExMS PostgreSQL 17.6 showed `billet_batches` still as a table, zero legacy lots, receipt links or lab links, and neither migration applied. Dedicated signed-in staging is disabled. |
+
+An unfiltered combined-history run passed 49 of 53 cases. The four failures reproduced before both migrations. AP-001 expected 10 nightly jobs and the combined history ran 28. AP-059 expected an actor the combined month-close rules refuse. The catalogue check expected 20 callable Autopilot commands, and the TypeScript registry check stopped in the combined overlay loader. The 12 cases that exercise the affected billet workflows passed after replay.
+
 ## Next candidates
 
 | FS | Dependency and next work |
 | --- | --- |
-| FS-109 | Move the cut-over writer and remaining historical callers to physical lots after reconciling signed opening counts and verified source evidence. |
+| FS-109 | Reconcile verified historical openings and receipts where present. Verify the release with operators and migrate remaining compatibility readers before retiring the view. |
 | FS-111 | Key QC dispositions to the physical stock batches and job lineage before permitting individual partial releases from a shared run. |
-| FS-08 | Expand finished-stock and custody coverage for explicit lot quantities. Reconcile signed opening balances when factory counts are available. |
+| FS-08 | Extend the ledger to finished-profile stock using existing dispatch consumptions, cutting runs and transfer history. Verify that reservations only change availability and that transformations account for each lot once. Reconcile signed opening balances when factory counts are available. |
 | FS-89 | Move the remaining legacy writers through audited commands and close their table grants with the matching foundry release. |
 | FS-43 | Expand role, command and Storage coverage in the intended signed-in environment. |
-| FS-108 | Extend independent-session fixtures through historical receipt reconciliation and opening-stock work. Replace inherited source assertions with behaviour checks. |
+| FS-108 | Extend independent-session fixtures through the remaining finished-stock transfer and custody paths. Replace inherited source assertions with behaviour checks and complete signed-in factory acceptance. |
 | FS-110 | Read final and in-process inspection evidence through a common release query after the physical lot keys are in place. |
 | FS-117 | Register the remaining document and event producers with their access rules and recurring link checks. |
 | FS-139 | Report unresolved production, packing and invoice keys and calculate dispatch trace coverage from the links now available. |

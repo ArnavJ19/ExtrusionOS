@@ -33,7 +33,7 @@ export function JobLinePlan({ jobId, primaryLine, version, plannedKg, plannedPie
 
   return <div className="space-y-3 border-t pt-4">
     <h3 className="font-bold">Allocate this press run</h3>
-    <p className="text-sm text-slate-600">Group matching mill-finish lines before releasing the job to a press. The operator will record output separately for each line.</p>
+    <p className="text-sm text-slate-600">Group lines with the same finish and specifications. Record press output separately for each line.</p>
     <ul className="space-y-2">
       {Object.entries(weights).map(([id, weight]) => <li key={id} className="flex flex-wrap items-end gap-2">
         <label className="block min-w-40 flex-1"><span className="form-label">{labels.get(id) ?? "Order line"} planned kg</span>

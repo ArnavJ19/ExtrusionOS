@@ -17,6 +17,19 @@ import { roundQuantity, roundWeight } from "@/lib/calculations/pcda/rounding";
 import { measureDispatchBundle, summarizeDispatchBundles } from "@/lib/calculations/dispatch-measurements";
 
 const deliveryStatusSchema = dispatchSchema.shape.delivery_status;
+const dispatchQualityHoldSchema = z.array(z.object({
+  source_kind: z.enum(["production", "reservation", "dealer_stock"]), source_id: z.uuid(),
+  reason: z.enum(["stock_hold", "sample_due", "sample_failed", "laboratory_hold", "finishing_receipt_open", "finishing_custody_mismatch", "finishing_inspection_hold"]),
+}));
+const qualityHoldText = {
+  stock_hold: "A finished-stock source is on QC hold or has been rejected.",
+  sample_due: "A production source has required in-process samples awaiting review.",
+  sample_failed: "A production source needs a passing retest for a failed sample.",
+  laboratory_hold: "A production source is waiting for laboratory release.",
+  finishing_receipt_open: "A stock source is waiting for a final accepted finishing receipt.",
+  finishing_custody_mismatch: "A finishing receipt differs from its custody ledger.",
+  finishing_inspection_hold: "The latest inspection has placed a finishing receipt on hold.",
+};
 
 type SaveDispatchInput = Omit<z.input<typeof dispatchSchema>, "number_of_bundles" | "total_weight_kg" | "bundle_tare_weights_kg"> & {
   editing_id?: string | null;
@@ -76,7 +89,7 @@ async function loadDispatchSourceLines(
 
   const jobs = productionResult.data ?? [];
   const millJobs = jobs.filter((job: any) => String(job.finishing_type ?? "mill_finish") === "mill_finish");
-  const jobIds = millJobs.map((job: any) => job.id);
+  const jobIds = jobs.map((job: any) => job.id);
   const finishedJobs = jobs.filter((job: any) => String(job.finishing_type ?? "mill_finish") !== "mill_finish");
   type JobLine = {
     allocation_id: string; production_job_id: string; order_item_id: string; actual_quantity_kg: number | null;
@@ -98,8 +111,9 @@ async function loadDispatchSourceLines(
   const sharedSources = new Map([...linesByJob].filter(([, lines]) => lines.length > 1)
     .map(([id, lines]) => [id, new Map(lines.map(line => [line.order_item_id, line.allocation_id]))]));
 
-  const singleJobIds = jobIds.filter((id: string) => !sharedSources.has(id));
-  const [qualityResult, packagingResult, packingTotals, consumptionTotals, finishingReadiness, sharedRelease] = await Promise.all([
+  const singleJobIds = millJobs.map((job: any) => job.id).filter((id: string) => !sharedSources.has(id));
+  const sharedFinishingJobs = finishedJobs.filter((job: any) => sharedSources.has(job.id));
+  const [qualityResult, packagingResult, packingTotals, consumptionTotals, finishingReadiness, sharedRelease, qualityHolds, lotRelease] = await Promise.all([
     singleJobIds.length
       ? supabase.from("quality_inspections").select("production_job_id, finishing_job_id, quantity_checked_kg, status, profile_id").eq("company_id", companyId).in("production_job_id", singleJobIds)
       : Promise.resolve({ data: [], error: null }),
@@ -110,14 +124,24 @@ async function loadDispatchSourceLines(
       ? loadDispatchPackingTotals(supabase, companyId, orderId, editingId, sharedSources)
       : Promise.resolve(new Map<string, {weightKg: number; lengthM: number; pieces: number}>()),
     loadReservationConsumptionTotals(supabase, (reservationResult.data ?? []).map((reservation: any) => String(reservation.id))),
-    loadFinishedProductionReadiness(supabase, companyId, orderId, finishedJobs),
+    loadFinishedProductionReadiness(supabase, companyId, orderId, finishedJobs.filter((job: any) => !sharedSources.has(job.id))),
     sharedSources.size ? supabase.rpc("get_shared_dispatch_release", { p_order_id: orderId }) : { data: [], error: null },
+    jobs.length || (reservationResult.data ?? []).length || (fulfillmentResult.data ?? []).length
+      ? supabase.rpc("get_dispatch_quality_holds", { p_order_id: orderId }, { count: "exact" }) : { data: [], error: null, count: 0 },
+    sharedFinishingJobs.length ? supabase.rpc("get_shared_finishing_release", { p_order: orderId }, { count: "exact" }) : { data: [], count: 0, error: null },
   ]);
-  for (const result of [qualityResult, packagingResult, sharedRelease]) {
+  for (const result of [qualityResult, packagingResult, sharedRelease, qualityHolds, lotRelease]) {
     if (result.error) throw result.error;
   }
   const sharedReadiness = z.array(z.object({ production_job_id: z.uuid(), released: z.boolean() })).parse(sharedRelease.data);
+  const lotReadiness = z.array(z.object({ allocation_id: z.uuid(), released_kg: z.number().positive() })).parse(lotRelease.data);
+  if (lotRelease.count !== lotReadiness.length) throw new Error("Finishing lot release evidence is incomplete. Refresh before preparing dispatch.");
+  const releasedByAllocation = new Map(lotReadiness.map(row => [row.allocation_id, row.released_kg]));
   const releasedSharedJobs = new Set(sharedReadiness.filter(row => row.released).map(row => row.production_job_id));
+  const holds = dispatchQualityHoldSchema.parse(qualityHolds.data);
+  if (qualityHolds.count !== holds.length) throw new Error("Quality hold evidence is incomplete. Refresh before preparing dispatch.");
+  const heldSources = new Set(holds.map(row => `${row.source_kind}:${row.source_id}`));
+  const qualityNotice = [...new Set(holds.map(row => qualityHoldText[row.reason]))].join(" ");
 
   const packagingJobs = packagingResult.data ?? [];
   const packagingIds = packagingJobs.map((job: any) => job.id);
@@ -132,8 +156,9 @@ async function loadDispatchSourceLines(
   const readiness = indexDispatchReadiness(qualityResult.data ?? [], packagingJobs, materialsResult.data ?? []);
 
   const qualityRequired = featureResult.data?.is_enabled ?? true;
-  const blockers: string[] = [];
+  const blockers: string[] = qualityNotice ? [qualityNotice] : [];
   const reservationSources = (reservationResult.data ?? []).flatMap((reservation: any) => {
+    if (heldSources.has(`reservation:${reservation.id}`)) return [];
     const consumed = consumptionTotals.get(String(reservation.id));
     if (!consumed) throw new Error("Reservation consumption totals are incomplete. Refresh before preparing dispatch.");
     const availableWeight = Math.max(Number(reservation.reserved_weight_kg ?? 0) - consumed.weightKg, 0);
@@ -150,6 +175,7 @@ async function loadDispatchSourceLines(
       : [];
   });
   const stockSources = (fulfillmentResult.data ?? []).flatMap((fulfillment: any) => {
+    if (heldSources.has(`dealer_stock:${fulfillment.id}`)) return [];
     const availableWeight = Math.max(
       Number(fulfillment.fulfilled_weight_kg ?? 0) - (packingTotals.get(fulfillment.id)?.weightKg ?? 0),
       0
@@ -165,6 +191,7 @@ async function loadDispatchSourceLines(
       : [];
   });
   const productionSources = jobs.flatMap((job: any) => {
+    if (heldSources.has(`production:${job.id}`)) return [];
     const actualWeight = Number(job.actual_quantity_kg ?? 0);
     if (!job.profile_id || actualWeight <= 0) {
       blockers.push(`${job.job_number ?? "Production job"} has no actual output.`);
@@ -172,13 +199,16 @@ async function loadDispatchSourceLines(
     }
 
     if (sharedSources.has(job.id)) {
+      const needsReceipt = (job.finishing_type ?? "mill_finish") !== "mill_finish";
       if (!releasedSharedJobs.has(job.id)) {
-        blockers.push(`${job.job_number} needs release and completed packaging for the whole shared run before its lines can ship.`);
+        blockers.push(needsReceipt ? `${job.job_number} needs a released finishing lot with completed packaging.`
+          : `${job.job_number} needs release and completed packaging for the whole shared run before its lines can ship.`);
         return [];
       }
       return (linesByJob.get(job.id) ?? []).flatMap((line, index) => {
         const used = packingTotals.get(line.allocation_id);
-        const lineWeight = roundWeight(Number(line.actual_quantity_kg ?? 0) - (used?.weightKg ?? 0));
+        const unusedWeight = roundWeight(Number(line.actual_quantity_kg ?? 0) - (used?.weightKg ?? 0));
+        const lineWeight = needsReceipt ? Math.min(unusedWeight, releasedByAllocation.get(line.allocation_id) ?? 0) : unusedWeight;
         const linePieces = Number(line.actual_pieces ?? 0) - (used?.pieces ?? 0);
         const lineMetres = roundQuantity(Number(line.actual_meters ?? 0) - (used?.lengthM ?? 0));
         if (lineWeight <= 0 || linePieces <= 0 || lineMetres <= 0) return [];
@@ -235,7 +265,7 @@ async function loadDispatchSourceLines(
       `Only ${readyWeight.toFixed(3)} kg is ready and unshipped for this order.${reason ? ` ${reason}` : ""}`
     );
   }
-  return readySources;
+  return { readySources, qualityNotice };
 }
 
 export async function getDispatchSourcesAction(orderId: string, editingId?: string | null) {
@@ -247,7 +277,7 @@ export async function getDispatchSourcesAction(orderId: string, editingId?: stri
       return { success: false as const, error: "You do not have permission to prepare dispatch bundles." };
     }
     const supabase = await createClient();
-    const sourceLines = await loadDispatchSourceLines(supabase, context.companyId, parsedOrderId.data, editingId ?? null);
+    const { readySources: sourceLines, qualityNotice } = await loadDispatchSourceLines(supabase, context.companyId, parsedOrderId.data, editingId ?? null);
     const profileIds = Array.from(new Set(sourceLines.map((line: any) => line.profile_id).filter(Boolean)));
     const batchIds = Array.from(new Set(sourceLines.map((line: any) => line.profile_stock_batch_id).filter(Boolean)));
     const [profilesResult, batchesResult] = await Promise.all([
@@ -264,6 +294,7 @@ export async function getDispatchSourcesAction(orderId: string, editingId?: stri
     const batches = new Map((batchesResult.data ?? []).map((row: any) => [row.id, row]));
     return {
       success: true as const,
+      qualityNotice,
       sources: sourceLines.map((line: any) => {
         const profile = profiles.get(line.profile_id) as any;
         const batch = batches.get(line.profile_stock_batch_id) as any;
@@ -281,6 +312,7 @@ export async function getDispatchSourcesAction(orderId: string, editingId?: stri
           availableWeightKg,
           availablePieces,
           availableLengthM,
+          ...(line.source_kind === "production" && line.finishing_type && line.finishing_type !== "mill_finish" ? { needsFinishingReceipt: true } : {}),
           ...(line.production_job_id ? { exactProductionLine: true } : {})
         };
       })
@@ -333,7 +365,7 @@ export async function saveDispatchAction(input: SaveDispatchInput): Promise<Disp
       remarks: parsed.data.remarks || null,
       ...(editingId ? { dispatch_number: currentDispatch?.dispatch_number } : {})
     };
-    const sourceLines = await loadDispatchSourceLines(
+    const { readySources: sourceLines } = await loadDispatchSourceLines(
       supabase,
       context.companyId,
       parsed.data.order_id,
@@ -353,7 +385,7 @@ export async function saveDispatchAction(input: SaveDispatchInput): Promise<Disp
       p_dispatch_id: editingId,
       p_dispatch: {
         ...payload,
-        delivery_status: editingId ? currentDispatch?.delivery_status : "dispatched"
+        delivery_status: "pending"
       },
       p_items: verifiedManifest.items
     });

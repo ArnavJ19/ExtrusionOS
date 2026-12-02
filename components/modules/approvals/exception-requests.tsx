@@ -88,12 +88,18 @@ export function ExceptionDecisionRow({ row }: { row: ExceptionRequestRow }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [firstApproval, setFirstApproval] = useState(false);
   async function decide(decision: "approve" | "reject") {
     setBusy(true); setMessage("");
     const result = await exceptionAction({ command: "request.decide", id: row.id, decision, version: row.version, note });
     setBusy(false);
     if (!result.success) { setMessage(result.error); return; }
     const data = result.data as { status: string; message: string | null };
+    if (data.status === "pending") {
+      setFirstApproval(true);
+      setNote("");
+      return;
+    }
     if (data.message) { setMessage(data.message); return; }
     router.refresh();
   }
@@ -108,9 +114,10 @@ export function ExceptionDecisionRow({ row }: { row: ExceptionRequestRow }) {
       {row.blocker ? <p className="text-xs font-semibold text-red-800">{row.blocker}</p> : null}
       <div className="flex flex-wrap items-center gap-2">
         <input className="form-input w-64" maxLength={500} aria-label="Decision note" placeholder="Note (required to reject)" value={note} disabled={busy} onChange={(e) => setNote(e.target.value)} />
-        <Button type="button" disabled={busy || Boolean(row.blocker)} onClick={() => void decide("approve")}>Approve</Button>
+        <Button type="button" disabled={busy || firstApproval || Boolean(row.blocker)} onClick={() => void decide("approve")}>Approve</Button>
         <Button type="button" variant="secondary" disabled={busy || note.trim().length < 3} onClick={() => void decide("reject")}>Reject</Button>
       </div>
+      {firstApproval ? <p role="status" className="text-xs font-semibold text-amber-900">First approval recorded. A different person must give the second approval.</p> : null}
       {message ? <p role="alert" className="text-xs font-semibold text-red-700">{message}</p> : null}
       <Link href="/tasks/control/database?view=authority" className="inline-flex min-h-11 items-center text-xs font-semibold underline">Approval limits by role</Link>
     </li>

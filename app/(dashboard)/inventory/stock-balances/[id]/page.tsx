@@ -6,6 +6,12 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatWeight } from "@/lib/utils/format";
 import { balanceExplanationSchema, canExplainStock, exclusionText, withdrawalText } from "@/lib/inventory/stock-balance";
 import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+import { StockQualityHistory } from "@/components/modules/quality/quality-evidence";
+import { can } from "@/lib/auth/permissions";
+import { canRunErpControl } from "@/lib/workflow/erp-control-roles";
+import { StockCustodyLedger } from "@/components/modules/inventory/stock-custody-ledger";
+import { LotReleaseEvidence } from "@/components/modules/quality/lot-release-evidence";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,7 +19,9 @@ const metres = (value: number) => `${formatFixedDecimal(value, 3)} m`;
 const signed = (value: number, format: (v: number) => string) => (value > 0 ? `+${format(value)}` : value < 0 ? `−${format(-value)}` : format(0));
 
 // UPGRADE_EOS feature 51: one batch's available balance expanded into the records behind it.
-export default async function StockBalanceDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function StockBalanceDetailPage({ params, searchParams }: {
+  params: Promise<{ id: string }>; searchParams: Promise<{ ledgerPage?: string }>;
+}) {
   const { id } = await params;
   const context = await getSessionContext();
   if (!canExplainStock(context.role)) redirect("/inventory");
@@ -25,6 +33,9 @@ export default async function StockBalanceDetailPage({ params }: { params: Promi
   const parsed = balanceExplanationSchema.safeParse(result.data);
   if (!parsed.success) throw new Error("The stock balance did not reconcile, so it is not shown. Refresh and report it if this repeats.");
   const data = parsed.data;
+  const ledgerPage = Math.min(100000, Math.max(1, Number.parseInt((await searchParams).ledgerPage ?? "1", 10) || 1));
+  const release = !context.dealerId && ["owner", "admin", "factory_manager", "production_manager", "production", "inventory_manager", "dispatch_manager", "dispatch"].includes(context.role)
+    ? await supabase.rpc("get_lot_release_evidence", { p_profile_stock_batch: id, p_finishing_job: null }) : null;
   const lines = [
     { label: "On hand now", value: data.on_hand, sign: 1, note: "Current batch quantity after recorded dispatches and dealer debits." },
     { label: `Open reservations (${data.open_reserved.count})`, value: data.open_reserved, sign: -1, note: "Reserved minus what dispatch has already taken; the taken part has already left on hand." },
@@ -39,6 +50,13 @@ export default async function StockBalanceDetailPage({ params }: { params: Promi
         description={`${data.batch.profile_code ?? "Profile"} ${data.batch.profile_name ?? ""} · ${data.batch.finish ?? "finish not set"} · ${data.batch.location ?? "no location"} · QC ${data.batch.qc_status.replace(/_/g, " ")}`}
         actions={<Link href="/inventory/stock-balances" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700">All balances</Link>}
       />
+      {!context.dealerId ? <RecordHistory type="profile_stock_batches" id={id} /> : null}
+      {!context.dealerId && (can(context.role, "read", "quality") || canRunErpControl(context.role, "stock_qc_release")) ? <StockQualityHistory batchId={id} companyId={context.companyId}
+        mayInspect={canRunErpControl(context.role, "stock_qc_release") && data.batch.qc_status !== "not_required" && data.on_hand.weight_kg > 0
+          && ["available", "reserved", "rejected"].includes(data.batch.status)} /> : null}
+      {!context.dealerId && ["owner", "admin", "inventory_manager", "factory_manager", "production_manager"].includes(context.role) ?
+        <StockCustodyLedger batchId={id} page={ledgerPage} maySign={["owner", "admin", "inventory_manager"].includes(context.role)} /> : null}
+      {release ? <LotReleaseEvidence result={release} showFinishingLink={can(context.role, "read", "production")} mayOpenQuality={can(context.role, "read", "quality")} /> : null}
       <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="font-bold text-slate-900">How the available balance is made up</h2>
         <div className="mt-3 overflow-x-auto">

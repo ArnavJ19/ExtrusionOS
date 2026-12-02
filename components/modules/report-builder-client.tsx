@@ -11,9 +11,6 @@ import { createClient } from "@/lib/supabase/browser";
 import { saveReportConfigurationAction } from "@/lib/actions/commercial-records";
 import { formatDate } from "@/lib/utils/format";
 import { recordsToCsv } from "@/lib/utils/csv";
-import { browserFontLoader } from "@/lib/pdf/unicode-text";
-import { loadLogoInBrowser } from "@/lib/pdf/logo";
-import { buildReportBuilderPdf } from "@/lib/reports/report-builder-pdf";
 import { computeReportTotals, deriveReportRow, reportFieldMap, reportFilterOperators as filterOperatorsFor, reportImplicitFilters, reportQueryFields, reportSelectFields, reportSourceDateFieldMap, reportSourceTableMap } from "@/lib/reports/report-builder";
 
 type SavedReportRow = {
@@ -180,8 +177,8 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
     const selectedFields = grouping && !selected.includes(grouping) ? [grouping, ...selected] : selected;
     if (!selectedFields.length) throw new Error("This saved report has no valid fields. Edit it and select at least one field.");
 
-    const selectClause = reportSelectFields(effectiveSource, selectedFields).join(",");
-    let query: any = supabase.from(tableName).select(selectClause, { count: "exact" }).eq("company_id", companyId).limit(REPORT_EXPORT_MAX_ROWS);
+    const selectClause = [...new Set(["id", ...reportSelectFields(effectiveSource, selectedFields)])].join(",");
+    let query: any = supabase.from(tableName).select(selectClause, { count: "exact" }).eq("company_id", companyId);
     // Finance sources follow the authoritative collection, spend and document rules (RPT-03, RPT-04).
     const implicitFilters = reportImplicitFilters(effectiveSource, filters);
     for (const implicit of implicitFilters) {
@@ -211,14 +208,25 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
     if (dateRange.to) query = query.lt(dateField, nextIsoDate(dateRange.to));
     if (grouping) query = query.order(grouping, { ascending: true, nullsFirst: false });
     if (grouping !== dateField) query = query.order(dateField, { ascending: true, nullsFirst: false });
+    query = query.order("id", { ascending: true });
 
-    const result = await query;
+    const result = await query.range(0, 499);
     if (result.error) throw new Error(result.error.message || "Could not fetch report rows");
-    const rows = ((result.data ?? []) as unknown as Record<string, unknown>[]).map((row) => deriveReportRow(effectiveSource, row));
-    const rowCount = typeof result.count === "number" ? result.count : rows.length;
-    if (rowCount > rows.length) {
-      throw new Error(`This report matches ${rowCount.toLocaleString("en-IN")} rows, but only ${rows.length.toLocaleString("en-IN")} can be exported safely. Add a date range or filters and try again.`);
+    const rawRows = [...(result.data ?? [])] as Record<string, unknown>[];
+    const rowCount = typeof result.count === "number" ? result.count : rawRows.length;
+    if (rowCount > REPORT_EXPORT_MAX_ROWS) {
+      throw new Error(`This report matches ${rowCount.toLocaleString("en-IN")} rows. Narrow the date range or filters to ${REPORT_EXPORT_MAX_ROWS.toLocaleString("en-IN")} rows for export.`);
     }
+    while (rawRows.length < rowCount) {
+      const next = await query.range(rawRows.length, rawRows.length + 499);
+      if (next.error) throw new Error(next.error.message || "Could not fetch the next report page.");
+      if (!next.data?.length || next.count !== rowCount) throw new Error("The report changed while loading. Run the export again.");
+      rawRows.push(...next.data);
+    }
+    if (rawRows.length !== rowCount || new Set(rawRows.map((row) => row.id)).size !== rowCount) {
+      throw new Error("The report changed while loading. Run the export again.");
+    }
+    const rows = rawRows.map((row) => deriveReportRow(effectiveSource, row));
     return { rows, selectedFields, grouping, source: effectiveSource, implicitFilters };
   }
 
@@ -277,12 +285,14 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
       const cfg = idDisplayFieldMap[field];
       const ids = Array.from(new Set(rows.map((row) => row[field]).filter((value): value is string => typeof value === "string" && value.length > 0)));
       if (!ids.length) continue;
-      const result = await supabase.from(cfg.table).select(cfg.select).in("id", ids);
-      if (result.error || !result.data) continue;
       const map: Record<string, string> = {};
-      for (const item of (result.data as unknown as Record<string, unknown>[])) {
-        if (!item.id) continue;
-        map[String(item.id)] = cfg.build(item);
+      for (let start = 0; start < ids.length; start += 100) {
+        const result = await supabase.from(cfg.table).select(cfg.select).eq("company_id", companyId).in("id", ids.slice(start, start + 100));
+        if (result.error || !result.data) continue;
+        for (const item of (result.data as unknown as Record<string, unknown>[])) {
+          if (!item.id) continue;
+          map[String(item.id)] = cfg.build(item);
+        }
       }
       lookups.set(field, map);
     }
@@ -315,7 +325,10 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
 
   async function exportPdf(report: SavedReportRow) {
     try {
-      const { rows, selectedFields, grouping, source, implicitFilters } = await fetchReportRows(report);
+      const [{ rows, selectedFields, grouping, source, implicitFilters }, { buildReportBuilderPdf }, { browserFontLoader }, { loadLogoInBrowser }] = await Promise.all([
+        fetchReportRows(report), import("@/lib/reports/report-builder-pdf"),
+        import("@/lib/pdf/unicode-text"), import("@/lib/pdf/logo"),
+      ]);
       const displayRows = await enrichRowsForStakeholders(rows, selectedFields);
       const config = report.config_json ?? {};
       const filters = Array.isArray(config.filters) ? config.filters as { field?: string; operator?: string; value?: string }[] : [];

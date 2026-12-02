@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/layout/page-header";
 import { ConfiguratorForm } from "@/components/modules/systems-configurator/configurator-form";
 import { createClient } from "@/lib/supabase/server";
+import { customerIdentities } from "@/lib/data/record-reads";
 import { getSystemsConfiguratorContext } from "@/lib/systems-configurator/access";
 import { updateSystemConfigurationDraft } from "@/lib/systems-configurator/actions";
 import { loadCompleteSystemProfileSeries } from "@/lib/systems-configurator/profile-library";
@@ -25,7 +26,7 @@ export default async function EditSystemProjectPage({ params }: { params: Promis
   }
 
   const [customers, series, selectedSeries, templates, systemProfiles, hardwareItems, glassItems, finishOptions] = await Promise.all([
-    supabase.from("customers").select("id, customer_name, company_name").eq("company_id", context.companyId).order("customer_name", { ascending: true }).limit(200),
+    customerIdentities(supabase, context.companyId).order("customer_name", { ascending: true }).limit(200),
     supabase.from("system_series").select("id, series_code, series_name, system_type, stock_length_mm, is_active").eq("company_id", context.companyId).order("series_code", { ascending: true }).limit(200),
     configuration.series_id
       ? supabase.from("system_series").select("id, series_code, series_name, system_type, stock_length_mm, is_active").eq("company_id", context.companyId).eq("id", configuration.series_id).maybeSingle()

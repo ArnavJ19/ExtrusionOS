@@ -15,7 +15,9 @@ import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatWeight } from "@/lib/utils/format";
 import { DispatchPackingPanel } from "@/components/modules/dispatches/dispatch-packing-panel";
+import { DispatchHeatTrace } from "@/components/modules/dispatches/dispatch-heat-trace";
 import { manifestPage } from "@/lib/dispatches/manifest";
+import { canLoadDispatch } from "@/lib/dispatches/loading-gate";
 import { getReservationLedgerOptions, loadDispatchReservationLedgerPage, type DispatchReservationLedgerPage } from "@/lib/inventory/reservation-ledger";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -46,7 +48,11 @@ export default async function DispatchDetailPage({ params, searchParams }: {
     <Suspense fallback={<p role="status">Loading the bundle manifest...</p>}>
       <DispatchPackingPanel dispatchId={id} page={manifestPage(query.manifestPage)} selectedBundle={query.bundle} reservationPage={reservationPage} />
     </Suspense>
+    {!context.dealerId && ["owner", "admin", "factory_manager", "inventory_manager", "dispatch_manager", "dispatch", "viewer"].includes(context.role)
+      ? <Suspense fallback={<p role="status">Loading bundle trace coverage...</p>}><DispatchHeatTrace dispatchId={id} page={manifestPage(query.tracePage)} /></Suspense> : null}
     <DocumentWeighingPanel kind="dispatch" id={id} />
+    {!context.dealerId && ["owner","admin","factory_manager","dispatch_manager","dispatch","inventory_manager","accounts","viewer"].includes(context.role)
+      ? <Link href={`/production/metal-balance?stage=dispatch&id=${id}`} className="inline-block text-sm font-semibold underline">Review packed and weighbridge weights</Link> : null}
     <DispatchReservationPanel dispatchId={id} page={reservationPage} />
     <DispatchControlsPanel dispatchId={id} />
     <DispatchCreditNotePanel dispatchId={id} />
@@ -111,14 +117,21 @@ async function DispatchDeliveryPanel({ dispatchId, canUpdate }: { dispatchId: st
       .limit(12)
   ]);
   if (dispatchResult.error || !dispatchResult.data) return null;
+  if (dispatchResult.data.delivery_status === "pending") {
+    return canLoadDispatch(context.role, context.dealerId) ?
+      <Link href={`/dispatches/${dispatchId}/load`} className="inline-flex rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white">Open loading gate</Link> :
+      <p className="text-sm text-slate-600">This dispatch is awaiting loading and gate release.</p>;
+  }
 
-  return (
+  return <div className="space-y-3">
+    {canLoadDispatch(context.role, context.dealerId) ?
+      <Link href={`/dispatches/${dispatchId}/load`} className="inline-block text-sm font-semibold underline">View loading and weighbridge record</Link> : null}
     <DispatchDeliveryWorkflow
       dispatch={dispatchResult.data as any}
       history={(historyResult.data ?? []) as any}
       canUpdate={canUpdate}
     />
-  );
+  </div>;
 }
 
 async function DispatchReservationPanel({ dispatchId, page }: { dispatchId: string; page: number }) {

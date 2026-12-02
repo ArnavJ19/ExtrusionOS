@@ -16,15 +16,20 @@ const suspendedPage = readFileSync(new URL("../app/(auth)/access-suspended/page.
 const dashboardPage = readFileSync(new URL("../app/(dashboard)/dashboard/page.tsx", import.meta.url), "utf8");
 const dashboardClient = readFileSync(new URL("../components/modules/dashboard-client.tsx", import.meta.url), "utf8");
 const searchPage = readFileSync(new URL("../app/(dashboard)/search/page.tsx", import.meta.url), "utf8");
+const searchSource = readFileSync(new URL("../lib/entities/search.ts", import.meta.url), "utf8");
+const searchResults = readFileSync(new URL("../components/search/instant-find.tsx", import.meta.url), "utf8");
 const mobileHome = readFileSync(new URL("../app/(dashboard)/mobile/page.tsx", import.meta.url), "utf8");
 const mobileTasks = readFileSync(new URL("../app/(dashboard)/mobile/tasks/page.tsx", import.meta.url), "utf8");
 const tasksPage = readFileSync(new URL("../app/(dashboard)/tasks/page.tsx", import.meta.url), "utf8");
+const taskListScope = readFileSync(new URL("../lib/operations/task-list-scope.ts", import.meta.url), "utf8");
 const notificationsPage = readFileSync(new URL("../app/(dashboard)/notifications/page.tsx", import.meta.url), "utf8");
 const enterpriseClient = readFileSync(new URL("../components/modules/enterprise-foundation-client.tsx", import.meta.url), "utf8");
 const shell = readFileSync(new URL("../components/layout/app-shell.tsx", import.meta.url), "utf8") + readFileSync(new URL("../lib/navigation/app-destinations.ts", import.meta.url), "utf8");
 
 test("inactive users have a stable suspended destination and remain blocked from protected pages", () => {
-  assert.match(proxy, /appUser && !appUser\.is_active[\s\S]*url\.pathname = "\/access-suspended"/);
+  assert.match(proxy, /rpc\("get_staff_session_profile"\)/);
+  assert.match(proxy, /!\["active", "no_staff"\]\.includes\(appUser\.status\)/);
+  assert.match(proxy, /url\.pathname = appUser\.status === "inactive" \? "\/access-suspended"/);
   assert.match(auth, /appUser && !appUser\.is_active[\s\S]*redirect\("\/access-suspended"\)/);
   assert.doesNotMatch(auth, /eq\("is_active", true\)/);
   assert.match(suspendedPage, /Your access is suspended/);
@@ -57,11 +62,10 @@ test("search resources are derived from read permissions and results open exact 
   assert.deepEqual(getSearchResourceKeys("dealer_admin"), ["dealer_orders"]);
   assert.deepEqual(getSearchResourceKeys("dealer_staff"), ["dealer_orders"]);
 
-  assert.match(searchPage, /allowedResources\.map/);
-  assert.match(searchPage, /href=\{`\/profiles\/\$\{item\.id\}`\}/);
-  assert.match(searchPage, /href=\{`\/dies\/\$\{item\.id\}`\}/);
-  assert.match(searchPage, /href=\{`\/dispatches\/\$\{item\.id\}`\}/);
-  assert.match(searchPage, /href=\{`\/dealer-orders\/\$\{item\.id\}`\}/);
+  assert.match(searchPage, /searchIndexedRecords\(context, query/);
+  assert.match(searchSource, /entityLink\(row\.type_key, row\.record_id\)/);
+  assert.match(searchSource, /hasRouteAccess\(link\.href, context\.role\)/);
+  assert.match(searchResults, /href=\{item\.href\}/);
 });
 
 test("mobile shortcuts and direct subpages share the same module permissions", () => {
@@ -86,7 +90,8 @@ test("notification and task badges match the records an operator can open", () =
   assert.match(shell, /assigned_to\.eq\.\$\{context\.userId\},assigned_to\.is\.null/);
   assert.match(mobileHome, /assigned_to\.eq\.\$\{context\.userId\},assigned_to\.is\.null/);
   assert.match(mobileTasks, /assigned_to\.eq\.\$\{context\.userId\},assigned_to\.is\.null/);
-  assert.match(tasksPage, /assigned_to\.eq\.\$\{context\.userId\},assigned_to\.is\.null/);
+  assert.match(tasksPage, /taskListVisibility\(context\)/);
+  assert.match(taskListScope, /assigned_to\.eq\.\$\{context\.userId\},assigned_to\.is\.null/);
   assert.match(notificationsPage, /QueryErrorNotice/);
   assert.match(mobileTasks, /Could not load assigned mobile tasks/);
 });

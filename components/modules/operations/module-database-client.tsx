@@ -23,6 +23,7 @@ import { RecordPreview } from "./record-preview";
 import { ActiveFilters } from "@/components/data/active-filters";
 import { databaseFilterChips, parseDatabaseView, type DatabaseViewRules } from "@/lib/ui/database-view";
 import { classifyReadFailure, readStateMessage, type ReadFailure } from "@/lib/ui/read-state";
+import { downloadTableCsv } from "@/components/data/download-table-csv";
 
 const pageSize = 10;
 const relationFilterFields = ["customer_id", "profile_id", "order_id", "quote_id", "production_job_id", "inventory_item_id", "expense_ledger_id", "source_record_id", "material_id", "job_id"];
@@ -263,8 +264,15 @@ function ModuleDatabaseWorkspace({ moduleKey, context, canCreate, initialStatus 
     persistWorkspace({ ...workspace, columns: { ...workspace.columns, [moduleKey]: layout } });
   }
 
+  function exportPage() {
+    if (!loadedForView || loading || error || !rows.length) return;
+    downloadTableCsv(`${moduleKey}-page-${page}.csv`, visibleColumns.map(column => column.header),
+      rows.map(row => visibleColumns.map(column => getPath(row, column.path))));
+  }
+
   return (
     <DataPageLayout title={config.databaseTitle} description={`Search, filter, sort, and paginate ${config.title.toLowerCase()} records. The overview remains focused on what needs attention now.`} backHref={config.basePath} backLabel={`Back to ${config.title}`} actions={<>
+      <Button type="button" variant="secondary" disabled={!loadedForView || loading || Boolean(error) || !rows.length} onClick={exportPage}>Export this page as CSV</Button>
       {workspace ? <Button type="button" variant="secondary" onClick={pinCurrentView}><Bookmark className="mr-2 h-4 w-4" />{workspace.pinned.some((item) => item.href === listHref) ? "Unpin view" : "Pin view"}</Button> : null}
       {workspace ? <div className="flex items-center gap-1"><input aria-label="Saved view name" value={viewName} onChange={(event) => setViewName(event.target.value)} placeholder="Name this view" maxLength={100} className="w-36 rounded-xl border border-neutral-200 px-3 py-2 text-sm" /><Button type="button" variant="secondary" onClick={saveNamedView} disabled={!viewName.trim()}>Save view</Button></div> : null}
       {canCreate && (config.fields || config.createHref) ? <Link href={config.createHref ?? `${config.basePath}/new`} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800"><Plus className="h-4 w-4" /> {config.primaryAction}</Link> : null}

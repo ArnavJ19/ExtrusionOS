@@ -24,7 +24,7 @@ const unusableDieStatuses = ["inactive", "dead", "blocked", "retired", "scrapped
 
 type SaveQuoteInput = z.input<typeof quoteSchema> & { editing_id?: string | null; edit_token?: QuoteEditToken | null; confirm_duplicate?: DuplicateConfirmation };
 type SaveOrderInput = z.input<typeof orderSchema> & { editing_id?: string | null; confirm_duplicate?: DuplicateConfirmation };
-type ActionResult = { success: true; quoteId?: string; orderId?: string } | { success: false; error: string; conflict?: QuoteEditConflict; duplicates?: DuplicateMatch[] };
+type ActionResult = { success: true; quoteId?: string; orderId?: string; approvalPending?: boolean } | { success: false; error: string; conflict?: QuoteEditConflict; duplicates?: DuplicateMatch[] };
 
 function isLowMarginApprover(role: string) {
   return lowMarginApprovalRoles.includes(role);
@@ -205,13 +205,13 @@ export async function updateQuoteStatusAction(quoteId: string, status: QuoteStat
       .eq("id", quoteId)
       .eq("company_id", context.companyId)
       .eq("status", currentStatus)
-      .select("id")
+      .select("id, status")
       .maybeSingle();
     if (updateResult.error) throw updateResult.error;
     if (!updateResult.data) return { success: false, error: "The quote changed while you were reviewing it. Refresh and try again." };
 
     revalidateQuoteOrderPaths(quoteId);
-    return { success: true, quoteId };
+    return { success: true, quoteId, approvalPending: updateResult.data.status !== parsedStatus.data };
   } catch (error) {
     return { success: false, error: getErrorMessage(error, "Could not update quote status") };
   }

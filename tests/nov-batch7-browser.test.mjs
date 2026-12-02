@@ -186,6 +186,7 @@ test("NOV-017: a typed code opens the record's permitted task, and a session lis
   await page.screenshot({ path: `${evidence}/scan-result-phone.png`, fullPage: true });
   await page.getByRole("button", { name: "Scan another label" }).click();
   await page.getByLabel("What are you doing?").selectOption("loaded_for_dispatch");
+  await expect(page.getByRole("link", { name: "Choose an open dispatch to load" })).toHaveAttribute("href", "/mobile/dispatch");
   for (const value of ["SB-1", "SB-2", "SB-1"]) { await code.fill(value); await page.getByRole("button", { name: "Check code" }).click(); await expect(code).toHaveValue(""); }
   await expect(page.getByText(/SB-1 was already scanned at/)).toBeVisible();
   await expect(page.getByText(/Dispatch loading check: 2 label\(s\) scanned/)).toBeVisible();

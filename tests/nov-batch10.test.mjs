@@ -96,8 +96,11 @@ test("the form builder keeps lines in pasted text, converts rows, lists, sets an
   assert.equal(normalizeRegistration("mh-12 ab 1234"), "MH12AB1234");
 });
 
-test("the hub is linked from Tasks, the action is server-only and the legacy builder is retired", () => {
-  assert.match(readFileSync("app/(dashboard)/tasks/layout.tsx", "utf8"), /\/tasks\/specialist/);
+test("specialist workflows have business routes, server-only actions and a retired legacy builder", () => {
+  const routes = readFileSync("lib/navigation/business-workflows.ts", "utf8");
+  assert.match(routes, /lab: \["quality", "lab"/);
+  assert.match(routes, /weighing: \["dispatches", "weighbridge"/);
+  assert.doesNotMatch(readFileSync("app/(dashboard)/tasks/page.tsx", "utf8"), /\/tasks\/specialist/);
   const action = readFileSync("lib/actions/specialist.ts", "utf8");
   assert.match(action, /^"use server";/);
   assert.doesNotMatch(action, /SERVICE_ROLE/);

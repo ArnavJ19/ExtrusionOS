@@ -8,22 +8,22 @@ test("QC and packaging forms keep accepted finishing receipt identities and quan
   const ui=await createFinishingReceiptsBrowserFixture(),{page,field}=ui;
   try{
     await context.test("QC offers the original accepted receipt and corrective retry as distinct choices",async()=>{
-      await ui.open();await ui.choose("Completed production job *","PROD-R18");
+      await ui.open();await ui.choose("Completed production job","PROD-R18");
       assert.equal(await field("Quantity checked kg *").inputValue(),"40");
       await field("Accepted finishing receipt").click();await page.getByRole("option",{name:/Original receipt/}).waitFor();assert.equal(await page.getByRole("option",{name:/Original receipt/}).count(),1);assert.equal(await page.getByRole("option",{name:/Corrective retry/}).count(),1);
       assert.equal(await page.getByRole("option",{name:/20$/}).count(),0);await page.getByRole("option",{name:/Corrective retry/}).click();assert.equal(await field("Quantity checked kg *").inputValue(),"50");
       await ui.choose("Accepted finishing receipt",/Original receipt/);assert.equal(await field("Quantity checked kg *").inputValue(),"40");
     });
     await context.test("changing the production job clears the previous receipt and uses only that job's output",async()=>{
-      await ui.open();await ui.choose("Completed production job *","PROD-R18");await ui.choose("Accepted finishing receipt",/Corrective retry/);
-      await ui.choose("Completed production job *","PROD-OTHER");assert.equal(await field("Quantity checked kg *").inputValue(),"0");
+      await ui.open();await ui.choose("Completed production job","PROD-R18");await ui.choose("Accepted finishing receipt",/Corrective retry/);
+      await ui.choose("Completed production job","PROD-OTHER");assert.equal(await field("Quantity checked kg *").inputValue(),"0");
       await field("Accepted finishing receipt").click();await page.getByRole("option",{name:/Original receipt/}).waitFor();assert.equal(await page.getByRole("option",{name:/Corrective retry/}).count(),0);
       await page.getByRole("option",{name:/Original receipt/}).click();assert.equal(await field("Quantity checked kg *").inputValue(),"20");
     });
     await context.test("non-final, zero-output and unrelated receipts never appear in the selected job's choices",async()=>{
       await ui.open();await page.evaluate(()=>{const s=window.__receipts,r=s.tables.finishing_accepted_outputs[0];s.tables.finishing_accepted_outputs.unshift(...[
         {...r,id:r.id+'a',status:'received',receipt_kind:'PENDING'}, {...r,id:r.id+'b',output_weight_kg:0,receipt_kind:'ZERO'}, {...r,id:r.id+'c',received_date:null,receipt_kind:'NO-RECEIPT'}]);});
-      await ui.choose("Completed production job *","PROD-R18");await field("Accepted finishing receipt").click();
+      await ui.choose("Completed production job","PROD-R18");await field("Accepted finishing receipt").click();
       await page.waitForFunction(()=>window.__receipts.queries.filter(q=>q.table==='finishing_accepted_outputs').length>=2);
       for(const name of [/PENDING/,/ZERO/,/NO-RECEIPT/])assert.equal(await page.getByRole('option',{name}).count(),0);await page.keyboard.press("Escape");
     });
@@ -76,21 +76,51 @@ test("QC and packaging forms keep accepted finishing receipt identities and quan
   }finally{await ui.close();}
 });
 
+test("the inspection form saves the selected stock batch without a production receipt or typed inspector", async () => {
+  const ui = await createFinishingReceiptsBrowserFixture();
+  try {
+    for (const width of [375, 1280]) {
+      await ui.page.setViewportSize({ width, height: 900 });
+      await ui.open();
+      await ui.choose("Completed production job", "PROD-R18");
+      await ui.choose("Finished-stock batch", "R18-HELD-STOCK");
+      await ui.page.getByText(/Saving a pending inspection or rework places this batch on hold/).waitFor();
+      assert.equal(await ui.field("Quantity checked kg *").inputValue(), "21.037");
+      assert.equal(await ui.page.getByText("Accepted finishing receipt", { exact: true }).count(), 0);
+      await ui.page.getByRole("button", { name: "Save record", exact: true }).click();
+      await ui.page.waitForFunction(() => window.__receipts.writes.length === 1);
+      const written = await ui.page.evaluate(() => window.__receipts.writes[0]);
+      assert.equal(written.input.profile_stock_batch_id, id(79));
+      assert.equal(written.input.production_job_id, "");
+      assert.equal(written.input.finishing_job_id, "");
+      assert.equal(written.input.quantity_checked_kg, 21.037);
+      assert.equal(written.input.status, "pending");
+      assert.match(written.requestId, /^[0-9a-f-]{36}$/);
+      assert.deepEqual(ui.errors, []);
+    }
+  } finally {
+    await ui.close();
+  }
+});
+
 test("actual browser payloads preserve receipt identity through QC SQL and the packaging server action",async()=>{
   const sql=await createPartialFinishingFixture();let ui;
   try{
     await sql.reset();const original=await sql.partial();await sql.retryComplete();const before=await sql.snapshot();
     const receipts=(await sql.db.query('select * from finishing_accepted_outputs order by output_weight_kg')).rows,job=(await sql.db.query('select * from production_jobs where id=$1',[f.job])).rows[0];
     ui=await createFinishingReceiptsBrowserFixture({tables:{production_jobs:[{...job,job_number:'PROD-R18'}],finishing_accepted_outputs:receipts,packaging_jobs:before.packaging}});
-    await ui.open();await ui.choose('Completed production job *','PROD-R18');await ui.choose('Accepted finishing receipt',/Original receipt/);
-    await ui.choose('Inspection result','Approved');await ui.field('Inspector').fill('Synthetic browser inspector');await ui.page.getByRole('button',{name:'Save record',exact:true}).click();
+    await ui.open();await ui.choose('Completed production job','PROD-R18');await ui.choose('Accepted finishing receipt',/Original receipt/);
+    await ui.choose('Inspection result','Approved');await ui.page.getByRole('button',{name:'Save record',exact:true}).click();
     await ui.page.waitForFunction(()=>window.__receipts.writes.length===1).catch(async error=>{throw new Error(`${error.message}\n${await ui.page.locator('body').innerText()}`);});const quality=await ui.page.evaluate(()=>window.__receipts.writes[0]);
     assert.equal(quality.kind,'quality-action');assert.equal(quality.input.finishing_job_id,original);assert.equal(quality.input.quantity_checked_kg,40);
     assert.equal(Object.hasOwn(quality.input,'company_id'),false);
-    await sql.attempt(()=>sql.db.query("select private.insert_jsonb_row('public.quality_inspections'::regclass,$1) id",[{...quality.input,company_id:f.company,created_by:f.actor}]));
+    assert.equal(Object.hasOwn(quality.input,'inspector_name'),false);
+    const { profile_stock_batch_id: unusedStock, ...productionInspection } = quality.input;
+    assert.ok(!unusedStock);
+    await sql.attempt(()=>sql.db.query("select private.insert_jsonb_row('public.quality_inspections'::regclass,$1) id",[{...productionInspection,company_id:f.company,created_by:f.actor,inspector_name:'Synthetic fixture inspector'}]));
     const pkg=before.packaging.find(row=>row.finishing_job_id===original);
-    await ui.open(`mode=packaging&edit=${pkg.id}`);await ui.choose('Status','Completed');await ui.page.getByRole('button',{name:'Add Material',exact:true}).click();
-    await ui.page.getByPlaceholder('Select material',{exact:true}).click();await ui.page.getByRole('option',{name:/Synthetic packing film/}).click();
+    await ui.open(`mode=packaging&edit=${pkg.id}`);await ui.choose('Status','Completed');await ui.page.getByRole('button',{name:'Add material',exact:true}).click();
+    await ui.page.getByRole('combobox',{name:'Material 1',exact:true}).click();await ui.page.getByRole('option',{name:/Synthetic packing film/}).click();
     await ui.page.getByRole('button',{name:'Update record',exact:true}).click();await ui.page.waitForFunction(()=>window.__receipts.writes.length===1);
     const packaging=await ui.page.evaluate(()=>window.__receipts.writes[0]);assert.equal(packaging.input.finishing_job_id,original);
     const action=createPackagingActionFixture(sql.db),saved=await action.actions.savePackagingJobAction(packaging.input);assert.equal(saved.success,true,JSON.stringify(saved));assert.equal(saved.jobId,pkg.id);

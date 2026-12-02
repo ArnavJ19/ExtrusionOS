@@ -12,18 +12,19 @@ export default async function DealerOrderDetailPage({ params }: { params: Promis
   if (!can(context.role, "read", "dealer_orders")) redirect("/dashboard");
   const { id } = await params;
   const supabase = await createClient();
-  const { data: order } = await supabase.from("dealer_orders").select("*, dealers(dealer_name, dealer_code)").eq("id", id).eq("company_id", context.companyId).single();
+  const { data: order } = await supabase.from("dealer_orders").select("id, dealer_id, order_number, status, priority, expected_delivery_date, clarification_required_at, clarification_resolved_at, factory_committed_date, last_factory_update_at, dealers(dealer_name)")
+    .eq("id", id).eq("company_id", context.companyId).single();
   if (!order || (context.dealerId && order.dealer_id !== context.dealerId)) notFound();
   const [items, history, shipments, comments] = await Promise.all([
-    supabase.from("dealer_order_items").select("*").eq("dealer_order_id", id).eq("company_id", context.companyId),
-    supabase.from("dealer_order_status_history").select("*").eq("dealer_order_id", id).eq("company_id", context.companyId).order("created_at", { ascending: false }),
+    supabase.from("dealer_order_items").select("id, item_description, item_type, quantity, unit, finish").eq("dealer_order_id", id).eq("company_id", context.companyId),
+    supabase.from("dealer_order_status_history").select("id, new_status, notes, created_at").eq("dealer_order_id", id).eq("company_id", context.companyId).order("created_at", { ascending: false }),
     supabase.from("shipments").select("id, shipment_number, status, dispatched_at").eq("dealer_order_id", id).eq("company_id", context.companyId).order("created_at", { ascending: false }),
-    supabase.from("dealer_order_comments").select("*").eq("dealer_order_id", id).eq("company_id", context.companyId).order("created_at", { ascending: false })
+    supabase.from("dealer_order_comments").select("id, comment_text, visibility, created_at, created_by_role").eq("dealer_order_id", id).eq("company_id", context.companyId).order("created_at", { ascending: false })
   ]);
 
   return (
     <div>
-      <PageHeader title={order.order_number} description={`${order.dealers?.dealer_name ?? "Dealer"} order workflow and accountability timeline.`} />
+      <PageHeader title={order.order_number} description={`${(order.dealers as unknown as { dealer_name: string } | null)?.dealer_name ?? "Dealer"} order workflow and accountability timeline.`} />
       <div className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
         <Card><CardHeader><h2 className="text-lg font-bold">Requested Items</h2></CardHeader><CardContent><table className="industrial-table min-w-full"><thead><tr><th>Item</th><th>Type</th><th>Quantity</th><th>Finish</th></tr></thead><tbody>{(items.data ?? []).map((item) => <tr key={item.id}><td>{item.item_description}</td><td>{item.item_type}</td><td>{item.quantity} {item.unit}</td><td>{item.finish ?? "-"}</td></tr>)}</tbody></table></CardContent></Card>
         <Card><CardHeader><h2 className="text-lg font-bold">Status</h2></CardHeader><CardContent><Badge value={order.status} /><p className="mt-4 text-sm font-medium text-neutral-500">Priority: {order.priority}</p><p className="mt-1 text-sm font-medium text-neutral-500">Expected: {order.expected_delivery_date ?? "Not set"}</p></CardContent></Card>

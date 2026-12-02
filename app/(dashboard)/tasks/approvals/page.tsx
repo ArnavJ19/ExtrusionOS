@@ -48,7 +48,10 @@ export default async function ApprovalInboxPage({ searchParams }: { searchParams
   return (
     <div className="space-y-5">
       <PageHeader title="Approval Inbox" description="Quotations awaiting review and expenses awaiting approval that you may decide. Each decision is applied through the record's own workflow and covers only the version shown."
-        actions={<Link href="/tasks" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700">All tasks</Link>} />
+        actions={<div className="flex flex-wrap gap-3">
+          <Link href="/tasks" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700">All tasks</Link>
+          {["owner", "admin"].includes(context.role) ? <Link href="/settings/authority" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700">Approval authority</Link> : null}
+        </div>} />
       <nav className="flex flex-wrap gap-2" aria-label="Request type">
         {Object.entries(types).map(([value, text]) => (
           <Link key={value} href={href({ type: value })} className={`rounded-xl border px-3 py-1.5 text-sm font-bold ${type === value ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700"}`}>{text}</Link>
@@ -92,7 +95,7 @@ export default async function ApprovalInboxPage({ searchParams }: { searchParams
           <ul className="mt-2 divide-y divide-slate-100 text-sm">
             {history.rows.map((row) => (
               <li key={row.id} className="flex flex-wrap justify-between gap-2 py-2">
-                <span><Link href={row.source_type === "quote" ? `/quotes/${row.source_id}` : `/expenses/${row.source_id}`} className="font-bold underline-offset-2 hover:underline">{row.source_reference ?? row.source_type}</Link> · {DECISIONS[row.decision]}{row.note ? ` — ${row.note}` : ""}</span>
+                <span><Link href={row.source_type === "quote" ? `/quotes/${row.source_id}` : `/expenses/${row.source_id}`} className="font-bold underline-offset-2 hover:underline">{row.source_reference ?? row.source_type}</Link> · {row.applied === false ? "First approval recorded" : DECISIONS[row.decision]}{row.note ? ` · ${row.note}` : ""}</span>
                 <span className="text-xs text-slate-500">{row.actor_name} · {formatDate(row.decided_at)}</span>
               </li>
             ))}

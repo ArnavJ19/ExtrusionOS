@@ -99,7 +99,8 @@ export default function QuotationAssistantPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="AI Quotation Assistant" description="Convert real customer requests into structured quote suggestions saved to your company records." />
+      <PageHeader title="AI Quotation Assistant" description="Convert real customer requests into structured quote suggestions saved to your company records."
+        actions={<Link href="/ai/factory-assistant" className="rounded-xl border bg-white px-4 py-2 text-sm font-semibold">Factory Assistant</Link>} />
       <QueryErrorNotice messages={error ? [error] : []} />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">

@@ -41,7 +41,7 @@ test("NOV-088: disclosure and nested controls do not open the record, with keybo
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByRole("button", { name: "Nested action", exact: true }).click();
   assert.deepEqual(await page.evaluate(() => window.navigations), ["record"]);
-  await page.getByRole("link", { name: "Open record ROW-1", exact: true }).focus();
+  await page.getByRole("button", { name: "Open record ROW-1", exact: true }).focus();
   await page.keyboard.press("Enter");
   assert.deepEqual(await page.evaluate(() => window.navigations), ["record", "record"]);
 });

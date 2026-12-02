@@ -48,7 +48,7 @@ export function DieFormClient({ context, dieId }: { context: SessionContext; die
     const [profileResult, customerResult, dieResult] = await Promise.all([
       supabase.from("aluminium_profiles").select("id, profile_code, profile_name, billet_diameter_required_inch").eq("company_id", context.companyId).order("profile_code"),
       supabase.from("customers").select("id, customer_name, company_name").eq("company_id", context.companyId).order("customer_name"),
-      dieId ? supabase.from("dies").select("*").eq("id", dieId).eq("company_id", context.companyId).single() : Promise.resolve({ data: null, error: null })
+      dieId ? supabase.from("dies").select(Object.keys(emptyDieForm).join(", ")).eq("id", dieId).eq("company_id", context.companyId).single() : Promise.resolve({ data: null, error: null })
     ]);
 
     if (profileResult.error) throw profileResult.error;
@@ -58,7 +58,7 @@ export function DieFormClient({ context, dieId }: { context: SessionContext; die
     setProfiles((profileResult.data ?? []).map((profile: any) => ({ id: profile.id, label: `${profile.profile_code} · ${profile.profile_name}`, billet_diameter_required_inch: profile.billet_diameter_required_inch })));
     setCustomers((customerResult.data ?? []).map((customer: any) => ({ id: customer.id, label: customer.company_name || customer.customer_name })));
     if (dieResult.data) {
-      const d = dieResult.data;
+      const d = dieResult.data as Record<string, any>;
       setForm({
         die_number: d.die_number ?? "",
         die_code: d.die_code ?? "",

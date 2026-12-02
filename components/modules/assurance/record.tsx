@@ -79,6 +79,7 @@ export function AssuranceRecord({ view, detail, context }: { view: AssuranceView
       <p className="text-sm text-slate-700">{row.summary}</p>
       {row.owner || row.due_date ? <p className="text-sm font-semibold">{row.owner ?? "Not assigned"}{row.due_date ? ` · ${formatDate(row.due_date)}` : ""}</p> : null}
       {row.source_href ? <Link href={row.source_href} className="inline-flex min-h-11 items-center text-sm font-bold underline">Open the source workflow</Link> : null}
+      {view === "instruments" && ["owner", "admin", "quality"].includes(role) ? <Link href={`/compliance?instrument=${row.id}#calibration-records`} className="inline-flex min-h-11 items-center text-sm font-bold underline">Open calibration records</Link> : null}
       <Facts details={d} />
       <p className="text-xs text-slate-500">Current authorized read as of {readable(detail.as_of)}. Every action rechecks current sources before it is recorded.</p>
     </section>

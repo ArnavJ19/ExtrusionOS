@@ -5,6 +5,8 @@ import { resolve,relative } from 'node:path';
 const root=resolve(import.meta.dirname,'../..');
 const file=resolve(import.meta.dirname,'client-write-baseline.json');
 const baseline=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{};
+const projectionFile=resolve(import.meta.dirname,'select-projection-baseline.json');
+const projectionBaseline=existsSync(projectionFile)?JSON.parse(readFileSync(projectionFile,'utf8')):{};
 const prop=node=>node?.computed?(node.property?.value??null):node?.property?.name;
 const hash=text=>createHash('sha256').update(text.replace(/\s+/g,'')).digest('hex');
 function fromTable(node,source,seen=new Set()) {
@@ -40,5 +42,29 @@ export const noClientTableWrites={
     };
   }
 };
-const plugin={rules:{'no-client-table-writes':noClientTableWrites}};
+export const noWildcardSelect = {
+  meta: { type: "problem", schema: [], messages: { projection: "List the fields this read uses. Legacy key: {{key}}" } },
+  create(context) {
+    const source = context.sourceCode;
+    const file = relative(root, context.filename).replaceAll("\\", "/");
+    const remaining = context.settings.fsProjectionBaseline === false ? [] : [...(projectionBaseline[file] ?? [])];
+    return {
+      CallExpression(node) {
+        if (node.callee.type !== "MemberExpression" || prop(node.callee) !== "select") return;
+        const arg = node.arguments[0];
+        const value = arg?.type === "Literal" ? arg.value
+          : arg?.type === "TemplateLiteral" ? arg.quasis.map(part => part.value.cooked).join("field")
+          : null;
+        const wildcard = typeof value === "string" && /(?:^|[,(])\s*\*\s*(?:[,)]|$)/.test(value);
+        const implicitWildcard = !arg && fromTable(node.callee.object, source);
+        if (!wildcard && !implicitWildcard) return;
+        const key = hash(source.getText(node));
+        const index = remaining.indexOf(key);
+        if (index >= 0) { remaining.splice(index, 1); return; }
+        context.report({ node, messageId: "projection", data: { key } });
+      },
+    };
+  },
+};
+const plugin={rules:{'no-client-table-writes':noClientTableWrites,'no-wildcard-select':noWildcardSelect}};
 export default plugin;

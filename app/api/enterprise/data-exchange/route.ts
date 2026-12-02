@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { branchSchema, dataExchangeJobSchema, profileSchema } from "@/lib/validations/schemas";
 import { getErrorMessage } from "@/lib/utils/errors";
+import { masterPickerTag } from "@/lib/data/master-pickers";
 import { recordsToCsv } from "@/lib/utils/csv";
 
 type ModuleConfig = {
@@ -130,6 +132,7 @@ export async function POST(request: Request) {
     const insertResult = await supabase.from(config.table as any)
       .insert(payload.map((record) => ({ ...record, company_id: context.companyId }))).select("id");
     if (insertResult.error) throw insertResult.error;
+    if (config.table === "customers") revalidateTag(masterPickerTag(context.companyId, "customers"), { expire: 0 });
     const completedJob = await completeJob(supabase, jobId, context.companyId, { rows: insertResult.data?.length ?? 0 });
     return NextResponse.json({ job: completedJob, message: `Imported ${insertResult.data?.length ?? 0} records` });
   } catch (error) {
@@ -147,6 +150,7 @@ async function importCatalog(
   async function rejectImport(message: string, status: number, uncertain = false) {
     const job = await failJob(supabase, jobId, companyId, message);
     if (uncertain && job?.status === "completed" && typeof job.result_json?.rows === "number") {
+      if (kind === "profile") revalidateTag(masterPickerTag(companyId, "profiles"), { expire: 0 });
       return NextResponse.json({ job, message: `Imported ${job.result_json.rows} records` });
     }
     return NextResponse.json({ error: message, job }, { status });
@@ -175,6 +179,7 @@ async function importCatalog(
     return rejectImport(getErrorMessage(error, "Could not confirm the catalog import."), 500, true);
   }
   const job = await readJob(supabase, jobId, companyId);
+  if (kind === "profile") revalidateTag(masterPickerTag(companyId, "profiles"), { expire: 0 });
   return NextResponse.json({ job, message: `Imported ${records.length} records` });
 }
 

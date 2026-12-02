@@ -166,7 +166,7 @@ export const manualExpenseInputSchema = z.object({
   tax_amount: money("Tax amount"),
   freight_amount: money("Freight amount"),
   discount_amount: money("Discount amount"),
-  total_amount: z.union([z.coerce.number().finite(), z.literal(""), z.null()]).optional()
+  total_amount: z.union([z.literal(""), z.null(), z.coerce.number().finite()]).optional()
     .transform((value) => (value === "" || value == null ? null : Number(value))),
   currency: z.literal("INR", { error: "Expenses are recorded in INR. Convert the bill to INR at the booked rate." }).default("INR"),
   payment_method: optionalText,

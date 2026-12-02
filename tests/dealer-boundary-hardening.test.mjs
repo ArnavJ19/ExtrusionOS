@@ -119,9 +119,11 @@ test("auth and invite failures preserve tenant boundaries and avoid false onboar
   assert.match(auth, /appUserError.*account-unavailable/);
   assert.match(proxy, /appUserError/);
   assert.match(proxy, /pathname = "\/account-unavailable"/);
-  assert.match(inviteRoute, /from\("roles"\).*company_id/);
-  assert.match(inviteRoute, /from\("dealers"\).*company_id/);
-  assert.match(inviteRoute, /from\("branches"\).*company_id/);
+  assert.match(inviteRoute, /rpc\("create_staff_invitation"/);
+  const invitationCommand = read("supabase/migrations/20261128203823_fs_staff_privacy_and_identity.sql");
+  assert.match(invitationCommand, /from public\.roles where.*company_id=c/);
+  assert.match(invitationCommand, /from public\.dealers where.*company_id=c/);
+  assert.match(invitationCommand, /from public\.branches where.*company_id=c/);
   assert.match(errors, /jwt\|invalid api key\|supabase/);
 });
 

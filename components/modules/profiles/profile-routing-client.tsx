@@ -45,7 +45,7 @@ export function ProfileRoutingClient({ context, profileId, canEdit }: { context:
     try {
       const { data, error } = await supabase
         .from("profile_routing_steps")
-        .select("*")
+        .select("id, step_order, stage_name, is_required, department, estimated_duration_hours, notes")
         .eq("company_id", context.companyId)
         .eq("profile_id", profileId)
         .order("step_order", { ascending: true });

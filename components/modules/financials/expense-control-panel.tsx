@@ -77,7 +77,14 @@ export function ExpenseControlPanel({ expense, payments, credits, role, today }:
   }
 
   function transition(action: ExpenseApprovalAction) {
-    run(() => transitionExpenseApprovalAction({ expense_id: expense.id, action, note: note || null }), `${actionLabels[action]} recorded`);
+    startTransition(async () => {
+      const result = await transitionExpenseApprovalAction({ expense_id: expense.id, action, note: note || null });
+      if (!result.success) { toast.error(result.error); return; }
+      toast.success(result.data.authority_pending
+        ? "First approval recorded. A second approver is required."
+        : `${actionLabels[action]} recorded`);
+      router.refresh();
+    });
   }
 
   function postCredit() {

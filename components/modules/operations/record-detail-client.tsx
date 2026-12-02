@@ -17,8 +17,10 @@ import { canReadAssurance } from "@/lib/workflow/assurance";
 import type { SessionContext } from "@/types/app";
 import { displayValue, getPath, titleValue } from "./value";
 import { getModuleConfig, type ModuleKey } from "./module-config";
+import { moduleReadProjection } from "./read-projections";
 import { LocationGuidance } from "./operator-tools";
 import { RecordNextAction } from "@/components/modules/shared/record-next-action";
+import { RecordContextLinks } from "@/components/modules/shared/record-context-links";
 import type { NextActionRecord } from "@/lib/workflow/record-next-action";
 import { RecordDiscussion } from "./collaboration-tools";
 import { canUseCollaboration, type DiscussionType } from "@/lib/operations/collaboration-workflows";
@@ -26,6 +28,12 @@ import { getWorkspaceStorage, isSafeWorkspaceHref, readWorkspacePreferences, ups
 import { PageHeader } from "@/components/layout/page-header";
 import { RecordIdentityStrip } from "@/components/forms/record-identity-strip";
 import { classifyReadFailure, readStateMessage } from "@/lib/ui/read-state";
+import { historyTables, RecordHistory } from "@/components/modules/shared/record-history";
+
+const nextActionKinds: Partial<Record<ModuleKey, NextActionRecord["kind"]>> = {
+  production: "production", dispatches: "dispatch", invoices: "invoice", quality: "quality", packaging: "packaging",
+  vendors: "vendor", inventory: "inventory_item", machines: "machine",
+};
 
 export function RecordDetailClient({ moduleKey, context, recordId, canEdit }: { moduleKey: ModuleKey; context: SessionContext; recordId: string; canEdit: boolean }) {
   return <RecordDetailWorkspace key={`${context.companyId}:${context.userId}:${context.role}:${moduleKey}:${recordId}`} moduleKey={moduleKey} context={context} recordId={recordId} canEdit={canEdit} />;
@@ -47,7 +55,8 @@ function RecordDetailWorkspace({ moduleKey, context, recordId, canEdit }: { modu
     setLoading(true);
     setError(null);
     try {
-    const { data, error: queryError } = await supabase.from(config.table as any).select(config.select).eq("id", recordId).eq("company_id", context.companyId).single();
+    const { data, error: queryError } = await supabase.from((config.readTable ?? config.table) as any)
+      .select(moduleReadProjection(config, true)).eq("id", recordId).eq("company_id", context.companyId).single();
     if (queryError) throw queryError;
     setRow(data);
     if (config.relatedRecords?.length) {
@@ -119,11 +128,16 @@ function RecordDetailWorkspace({ moduleKey, context, recordId, canEdit }: { modu
 
   const purchaseReceipt = moduleKey === "outsourced_billets" ? row.purchase_receipt_line_id : null;
   const editable = canEdit && config.fields && !purchaseReceipt && !(moduleKey === "expenses" && !canEditManualExpense(row as any)) && moduleKey !== "expense_payments";
+  const nextActionKind = moduleKey === "quality" && row.profile_stock_batch_id ? undefined : nextActionKinds[moduleKey];
   return (
     <div className="space-y-6">
       <RecordIdentityStrip kind={config.title} number={titleValue(row, config.card.titlePath)} context={config.card.subtitlePath ? String(getPath(row, config.card.subtitlePath) ?? "") : undefined} status={config.card.badgePath ? String(getPath(row, config.card.badgePath) ?? "") : undefined} quantity={identityQuantity ? <span>{identityQuantity.label}: {displayValue(row, identityQuantity.path, identityQuantity.type)}</span> : undefined} />
-      {(["production", "dispatches", "invoices", "quality", "packaging"] as string[]).includes(moduleKey) ? <RecordNextAction context={context} record={{ kind: ({ production: "production", dispatches: "dispatch", invoices: "invoice", quality: "quality", packaging: "packaging" } as Record<string, NextActionRecord["kind"]>)[moduleKey], id: recordId, status: String(row.status ?? row.delivery_status ?? ""), updatedAt: row.updated_at ?? null }} /> : null}
+      {nextActionKind ? <RecordNextAction context={context} record={{ kind: nextActionKind, id: recordId,
+        status: String(row.status ?? row.delivery_status ?? ""), updatedAt: row.updated_at ?? null }} /> : null}
       <PageHeader title={titleValue(row, config.card.titlePath)} description={config.detailIntro ?? "Review this record and its connected work."} backHref={returnTo} backLabel={`Back to ${config.title}`} status={config.card.badgePath ? <Badge value={String(getPath(row, config.card.badgePath) || "unknown")} /> : undefined} actions={editable ? <Link href={`${config.basePath}/${recordId}/edit`} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800"><Pencil className="h-4 w-4" /> Edit</Link> : undefined} />
+      {moduleKey === "machines" && !context.dealerId && hasRouteAccess("/maintenance", context.role) && hasRouteAccess("/energy", context.role) ?
+        <RecordContextLinks role={context.role} links={[{ href: `/machines/${recordId}/energy`, label: "Energy readings" }]} /> : null}
+      {!context.dealerId && historyTables.has(config.table) ? <RecordHistory type={config.table} id={recordId} /> : null}
 
       {purchaseReceipt ? <div className="flex flex-wrap items-center gap-x-4 text-sm">
         <span>Receipt lot label {String(row.receipt_lot_label)}</span>
@@ -132,7 +146,9 @@ function RecordDetailWorkspace({ moduleKey, context, recordId, canEdit }: { modu
       </div> : null}
 
       {moduleKey === "invoices" ? <a className="inline-flex rounded-xl border border-neutral-200 px-4 py-2 text-sm font-semibold" href={`/api/pdf/invoice/${recordId}`} target="_blank" rel="noreferrer">Open Invoice PDF</a> : null}
-      {moduleKey === "inventory" ? <LocationGuidance key={`${context.companyId}:${context.userId}:${context.role}:${recordId}`} context={context} entityType="inventory_item" entityId={recordId} /> : null}
+      {moduleKey === "inventory" ? <div id="stock-locations" className="scroll-mt-28">
+        <LocationGuidance key={`${context.companyId}:${context.userId}:${context.role}:${recordId}`} context={context} entityType="inventory_item" entityId={recordId} />
+      </div> : null}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {config.card.meta.slice(0, 4).map((item) => <div key={item.label} className="metric-card"><p className="relative z-[1] text-xs font-semibold uppercase tracking-[0.14em] text-neutral-500">{item.label}</p><p className="relative z-[1] mt-3 text-xl font-bold text-neutral-950">{displayValue(row, item.path, item.type)}</p></div>)}
       </div>

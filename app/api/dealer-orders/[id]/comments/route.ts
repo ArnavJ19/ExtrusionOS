@@ -31,7 +31,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       visibility: parsed.data.visibility,
       created_by: context.userId,
       created_by_role: context.role
-    }).select("*").single();
+    }).select("id, comment_text, visibility, created_at, created_by_role").single();
     if (result.error || !result.data) return NextResponse.json({ error: getErrorMessage(result.error, "Could not add comment") }, { status: 500 });
 
     await logEnterpriseAuditEvent(supabase, {

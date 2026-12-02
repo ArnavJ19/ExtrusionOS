@@ -29,7 +29,8 @@ function ApprovalCard({ item }: { item: ApprovalItem }) {
     const result = await approvalInboxAction({ command: "inbox.decide", source_type: item.source_type, source_id: item.source_id, version: item.version, decision, note, request_id: requestId.current });
     setBusy(false);
     if (!result.success) { setError(result.error); setUncertain(result.uncertain === true); if (!result.uncertain) requestId.current = null; return; }
-    setDone(doneText[decision]);
+    const applied = (result.data as { applied?: boolean } | null)?.applied;
+    setDone(applied === false ? "First approval recorded. A second approver is required." : doneText[decision]);
     requestId.current = null; setUncertain(false); setDecision(null); setNote("");
     router.refresh();
   }
@@ -47,6 +48,9 @@ function ApprovalCard({ item }: { item: ApprovalItem }) {
           </p>
           {item.detail ? <p className="mt-1 text-sm text-slate-500">{item.detail}</p> : null}
           <p className="mt-1 text-xs font-semibold text-slate-500">Requested by {item.requester_name ?? "unknown"} · last changed {formatDate(item.requested_at)}</p>
+          {item.first_approver ? <p className="mt-2 rounded-lg bg-amber-50 px-2 py-1 text-sm font-semibold text-amber-900">
+            First approved by {item.first_approver}. Awaiting a second approver.
+          </p> : null}
         </div>
         <div className="text-right">
           <p className="text-lg font-black text-slate-900">{formatCurrency(item.amount)}</p>
@@ -59,7 +63,7 @@ function ApprovalCard({ item }: { item: ApprovalItem }) {
         </p>
       ) : null}
       {done ? <p role="status" className="text-sm font-bold text-emerald-700">{done}</p> : !item.can_decide ? (
-        <p className="text-sm font-semibold text-slate-500">{item.blocked_reason ?? "Not yours to decide"}: another approver must decide it.</p>
+        <p className="text-sm font-semibold text-slate-500">{item.blocked_reason ?? "Another approver must decide this request."}</p>
       ) : (
         <div className="space-y-2">
           <div className="flex flex-wrap gap-2">

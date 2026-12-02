@@ -52,5 +52,8 @@ test("pages gate on the plan roles; the inspection page shows the panel for inte
   assert.match(readFileSync("app/(dashboard)/quality/plans/page.tsx", "utf8"), /context\.dealerId \|\| !canReadPlans\(context\.role\)/);
   assert.match(readFileSync("app/(dashboard)/quality/plans/new/page.tsx", "utf8"), /context\.dealerId \|\| !canEditPlans\(context\.role\)/);
   assert.match(readFileSync("app/(dashboard)/quality/plans/[id]/page.tsx", "utf8"), /plan\.created_by !== context\.userId/);
-  assert.match(readFileSync("app/(dashboard)/quality/[id]/page.tsx", "utf8"), /inspection && !context\.dealerId \? await supabase\.rpc\("inspection_plan_command"/);
+  const inspectionPage = readFileSync("app/(dashboard)/quality/[id]/page.tsx", "utf8");
+  assert.match(inspectionPage, /if \(context\.dealerId \|\| \(!mayReadQuality && !mayInspectStock\)\) redirect/);
+  assert.match(inspectionPage, /if \(!mayReadQuality && !stockInspection\) redirect/);
+  assert.match(inspectionPage, /inspection && !context\.dealerId \? await Promise\.all\(\[\s*supabase\.rpc\("inspection_plan_command", \{ p_command: "inspection\.plan"/);
 });

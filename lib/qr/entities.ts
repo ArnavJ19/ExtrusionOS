@@ -20,7 +20,7 @@ export const QR_ENTITY_TYPES = [
 export const QR_ENTITY_TABLES: Record<QrEntityType, string> = {
   profile: "aluminium_profiles",
   die: "dies",
-  billet_batch: "billet_batches",
+  billet_batch: "billet_label_sources",
   inventory_batch: "profile_stock_batches",
   inventory_item: "inventory_items",
   order: "orders",
@@ -37,7 +37,7 @@ export const QR_ENTITY_TABLES: Record<QrEntityType, string> = {
 export const QR_ENTITY_SELECT: Record<QrEntityType, string> = {
   profile: "id, profile_code, profile_name, section_weight_kg_per_m",
   die: "id, die_number, die_status, die_manufacturer, rack_location",
-  billet_batch: "id, batch_number, alloy, temper, status",
+  billet_batch: "id, batch_number, alloy, temper, status, source_type, source_id",
   inventory_batch: "id, bundle_number, status, quantity_pieces, total_weight_kg",
   inventory_item: "id, item_code, item_name, item_category, current_stock, unit, location",
   order: "id, order_number, current_stage, expected_dispatch_date",

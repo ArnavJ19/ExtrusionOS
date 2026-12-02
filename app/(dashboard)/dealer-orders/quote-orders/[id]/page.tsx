@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
 import { getSessionContext } from "@/lib/auth";
+import { profileIdentities } from "@/lib/data/record-reads";
 import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency, formatDate, formatWeight } from "@/lib/utils/format";
@@ -19,7 +20,7 @@ export default async function DealerQuoteOrderDetailPage({ params }: { params: P
   const supabase = await createClient();
   const { data: order, error: orderError } = await supabase
     .from("orders_authorized")
-    .select("*")
+    .select("id, dealer_id, order_number, company_name, customer_name, current_stage, order_value, dealer_fulfilled_weight_kg, manufacturing_weight_kg")
     .eq("id", id)
     .eq("company_id", context.companyId)
     .single();
@@ -34,7 +35,7 @@ export default async function DealerQuoteOrderDetailPage({ params }: { params: P
   const profileIds = [...new Set(fulfillments.map((row: any) => row.profile_id).filter(Boolean))];
   const quoteItemIds = [...new Set(fulfillments.map((row: any) => row.quote_item_id).filter(Boolean))];
   const [profilesResult, quoteItemsResult] = await Promise.all([
-    profileIds.length ? supabase.from("aluminium_profiles").select("id, profile_code, profile_name").eq("company_id", context.companyId).in("id", profileIds) : { data: [], error: null },
+    profileIds.length ? profileIdentities(supabase, context.companyId).in("id", profileIds) : { data: [], error: null },
     quoteItemIds.length ? supabase.from("quote_items_authorized").select("id, item_description").eq("company_id", context.companyId).in("id", quoteItemIds) : { data: [], error: null },
   ]);
   const profilesById = new Map((profilesResult.data ?? []).map((row: any) => [row.id, row]));

@@ -74,6 +74,8 @@ type Profile = {
 type Die = { id: string; die_number: string; profile_id: string; die_status: string; rack_location?: string | null };
 type QuoteRow = Record<string, any>;
 type CompanySettingsRow = Record<string, any>;
+const quoteEditorColumns = "id, customer_id, quote_number, quote_date, valid_until, status, revision_number, updated_at, gst_percent, grand_total, total_margin_amount, estimated_profit_amount, low_margin_approval_required, terms_and_conditions, delivery_timeline, payment_terms, approval_notes, notes";
+const quoteDefaultsColumns = "default_quote_validity_days, default_gst_percent, default_terms_and_conditions, default_quote_terms, default_delivery_terms, default_payment_terms, default_conversion_charge_per_kg, default_packing_charge, default_transport_charge, default_margin_percent, minimum_margin_percent";
 
 type FormItem = QuoteItemInput & { profile_id: string; technical_option_id?: string | null; die_id: string; item_description: string; finishing_type: FinishingType; die_amortization_type: DieAmortizationType };
 
@@ -214,8 +216,8 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId }:
       supabase.from("customers").select("id, customer_name, company_name, gst_number, billing_address, shipping_address").eq("company_id", context.companyId).order("customer_name").limit(40),
       supabase.from("aluminium_profiles").select("id, profile_code, profile_name, section_weight_kg_per_m, section_perimeter_mm, section_number, section_code, section_name, cross_section_image_url, circumscribing_circle_diameter_mm, nominal_wall_thickness_mm, number_of_voids, drawing_document_id, drawing_revision, drawing_approval_status, alloy_standard_id, alloy_id, temper_id, min_weight, max_weight, weight_tolerance, actual_weight_kg_per_m, standard_length, bundle_quantity, pieces_per_bundle, meter_per_bundle, kg_per_bundle").eq("company_id", context.companyId).eq("is_active", true).order("profile_code").limit(40),
       supabase.from("dies").select("id, die_number, profile_id, die_status, rack_location").eq("company_id", context.companyId).order("die_number").limit(40),
-      supabase.from("quotes_authorized").select("*").eq("company_id", context.companyId).order("created_at", { ascending: false }).limit(100),
-      supabase.from("company_settings_authorized").select("*").eq("company_id", context.companyId).maybeSingle()
+      supabase.from("quotes_authorized").select(quoteEditorColumns).eq("company_id", context.companyId).order("created_at", { ascending: false }).limit(100),
+      supabase.from("company_settings_authorized").select(quoteDefaultsColumns).eq("company_id", context.companyId).maybeSingle()
     ]);
     setLoading(false);
     if (customerResult.error) toast.error(getErrorMessage(customerResult.error));
@@ -584,7 +586,8 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId }:
 
   async function editQuote(quote: QuoteRow) {
     if (!canManageQuoteCosting) return toast.error("Only owners and admins can edit priced quote lines. Ask an owner or admin to revise this quote.");
-    const { data, error } = await supabase.from("quote_items_authorized").select("*").eq("quote_id", quote.id).eq("company_id", context.companyId).order("created_at");
+    const { data, error } = await supabase.from("quote_items_authorized").select(Object.keys(emptyItem).join(", "))
+      .eq("quote_id", quote.id).eq("company_id", context.companyId).order("created_at");
     if (error) return toast.error(getErrorMessage(error));
     const quoteItems = data ?? [];
     const profileIds = Array.from(new Set(quoteItems.map((item: any) => item.profile_id).filter(Boolean))) as string[];
@@ -619,7 +622,7 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId }:
     async function loadInitialEdit() {
       const existing = quotes.find((quote) => quote.id === initialEditId);
       if (existing) return editQuote(existing);
-      const { data, error } = await supabase.from("quotes_authorized").select("*").eq("id", initialEditId).eq("company_id", context.companyId).single();
+      const { data, error } = await supabase.from("quotes_authorized").select(quoteEditorColumns).eq("id", initialEditId).eq("company_id", context.companyId).single();
       if (error || !data) return toast.error(getErrorMessage(error, "Could not load quote for editing"));
       await editQuote(data);
     }
@@ -632,7 +635,7 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId }:
     }
     const result = await updateQuoteStatusAction(quote.id, status);
     if (!result.success) return toast.error(result.error);
-    toast.success("Quote status updated");
+    toast.success(result.approvalPending ? "First approval recorded. A different person must give the second approval." : "Quote status updated");
     await loadAll();
   }
 

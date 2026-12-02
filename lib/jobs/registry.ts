@@ -15,6 +15,8 @@ export const JOBS = [
   { job_key: "bank.rematch", schedule: "hourly", label: "Rematch bank lines" },
   { job_key: "billing.prepare_drafts", schedule: "hourly", label: "Prepare invoice drafts" },
   { job_key: "calendar.check", schedule: "nightly", label: "Check the factory calendar" },
+  { job_key: "compliance.renewals", schedule: "nightly", label: "Check compliance renewals" },
+  { job_key: "connections.health", schedule: "nightly", label: "Reconcile connection health" },
   { job_key: "dies.predict_service", schedule: "hourly", label: "Propose die service" },
   { job_key: "maintenance.propose_pm", schedule: "hourly", label: "Propose preventive maintenance" },
   { job_key: "navigation.propose", schedule: "nightly", label: "Propose role navigation" },

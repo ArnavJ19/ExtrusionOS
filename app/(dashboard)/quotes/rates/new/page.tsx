@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { CostingRateForm, type DraftInitial } from "@/components/modules/quotes/costing-rates";
 import { getSessionContext } from "@/lib/auth";
+import { listCustomersForPicker } from "@/lib/data/master-pickers";
+import { customerIdentities } from "@/lib/data/record-reads";
 import { createClient } from "@/lib/supabase/server";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { canWriteRates } from "@/lib/workflow/costing-rates";
@@ -15,7 +17,7 @@ export default async function NewCostingRatePage({ searchParams }: { searchParam
   const editId = edit && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(edit) ? edit : null;
   const supabase = await createClient();
   const [customersResult, draftResult] = await Promise.all([
-    supabase.from("customers").select("id, customer_name, company_name").eq("company_id", context.companyId).order("customer_name").limit(500),
+    listCustomersForPicker(500),
     editId
       ? supabase.from("costing_rates").select("id, rate_type, basis, customer_id, alloy, finishing_type, rate, effective_from, effective_to, note, status").eq("company_id", context.companyId).eq("id", editId).maybeSingle()
       : Promise.resolve({ data: null, error: null })
@@ -24,6 +26,10 @@ export default async function NewCostingRatePage({ searchParams }: { searchParam
   const draft: DraftInitial | undefined = row && row.status === "draft" ? { ...row, rate: Number(row.rate) } : undefined;
   if (editId && !draft) redirect("/quotes/rates?status=draft");
   const customers = (customersResult.data ?? []).map((customer: { id: string; customer_name: string | null; company_name: string | null }) => ({ value: customer.id, label: customer.company_name || customer.customer_name || "Customer" }));
+  if (draft?.customer_id && !customers.some((customer) => customer.value === draft.customer_id)) {
+    const { data: previous } = await customerIdentities(supabase, context.companyId).eq("id", draft.customer_id).maybeSingle();
+    customers.push({ value: draft.customer_id, label: previous?.company_name || previous?.customer_name || "Current customer agreement" });
+  }
 
   return (
     <div className="space-y-5">

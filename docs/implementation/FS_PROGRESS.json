@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "roadmap_source": "../../../../FABLE_SUGEGSTIONS.md",
-  "date": "2026-11-23",
-  "batch_number": 7,
+  "date": "2026-11-25",
+  "batch_number": 10,
   "initial_commit": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
-  "reference_root_commit": "8a691bf937d3aa1f7b608e4904d39cf849ab5856",
+  "reference_root_commit": "f4dfbf3a83c810fb1bad94dd0de308382441da72",
   "working_branch": "codex/v1",
   "notes": [
     "Initial inventory of all 139 recommendations; NOT_STARTED means not yet reconciled, not a claim that capability is absent.",
@@ -25,19 +25,26 @@
     "Batch 5 follow-through moves quotation, WhatsApp and saved-report record writes behind audited commands. The commercial full suite was interrupted after 2,186 top-level checks. Its focused, application and database gates produced separate evidence.",
     "Batch 5 catalog and drawing follow-through moves profiles, branches, their CSV jobs and drawing metadata behind audited commands. Four direct browser writes remain across two files. The corrected full suite passed 3,513 of 3,513 checks. Focused, combined and native replays, lint, build and typecheck passed. Real Storage uploads and signed-in staging remain pending.",
     "Batch 6 continues the ten development candidates from Batch 5. It records local implementation and evidence without moving a Git ref or applying a hosted migration.",
-    "Batch 7 treats Phase 7 as the seventh implementation batch. It closes local job-to-order-line attribution, consequence reviews and connected detail pages. The follow-through preserves whole-run QC at measured precision and advances seven partial recommendations. Verification is recorded in the Batch 7 report."
+    "Batch 7 treats Phase 7 as the seventh implementation batch. It closes local job-to-order-line attribution, consequence reviews and connected detail pages. The follow-through preserves whole-run QC at measured precision and advances seven partial recommendations. Verification is recorded in the Batch 7 report.",
+    "Phase 8 is FABLE implementation batch 8. The ten recommendations share the finished-stock inspection to dispatch workflow. FS-111 is implemented locally. Other recommendation scopes and signed-in staging are recorded in the batch report.",
+    "Batch 9 connects finished-stock and finishing custody, exact packing release, historical billet verification and nightly reconciliation. The user directed local verification. The report records the wider parent scopes and deployment prerequisites.",
+    "Batch 10 follows the supplied connected acceptance steps. Actual signed counts, approved plant tolerances, hosted integration and external compatibility consumers remain operational acceptance.",
+    "The dealer, customer and export service workstream covers FS-23, FS-32, FS-69, FS-85 and FS-128. Local and rollout evidence are recorded in FS_CUSTOMER_SERVICE_REPORT.md."
   ],
   "selected": [
     "FS-08",
-    "FS-43",
-    "FS-89",
-    "FS-98",
-    "FS-108",
     "FS-109",
+    "FS-118",
+    "FS-18",
+    "FS-110",
     "FS-113",
+    "FS-120",
+    "FS-09",
+    "FS-10",
     "FS-117",
-    "FS-129",
-    "FS-133"
+    "FS-139",
+    "FS-43",
+    "FS-108"
   ],
   "batch_history": [
     {
@@ -1598,6 +1605,357 @@
           "differences": 0
         }
       ]
+    },
+    {
+      "batch_number": 8,
+      "date": "2026-11-24",
+      "report": "docs/implementation/FS_BATCH_8_REPORT.md",
+      "initial_commit": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+      "selected": [
+        "FS-111",
+        "FS-110",
+        "FS-17",
+        "FS-08",
+        "FS-89",
+        "FS-43",
+        "FS-108",
+        "FS-117",
+        "FS-118",
+        "FS-139"
+      ],
+      "counts": {
+        "selected": 10,
+        "implemented": 1,
+        "partial": 9,
+        "blocked": 0,
+        "verified_existing": 0
+      },
+      "commit_reference": null,
+      "final_git": {
+        "scope": "FABLE Batch 8",
+        "head": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+        "branch": null,
+        "intended_branch": "codex/v1",
+        "detached": true,
+        "worktree_dirty": true,
+        "committed": false,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "hosted_migrations_applied": false,
+        "root_head_observed": "f4dfbf3a83c810fb1bad94dd0de308382441da72",
+        "root_branch_observed": "feat/olo-phase4-5",
+        "root_preserved": true,
+        "owned_postgres_stopped": true,
+        "named_branch_head": "5fbfae8b44cf65b24566b8570e63384c40cd6798",
+        "main_commits_ahead_of_detached_baseline": 25,
+        "detached_baseline_commits_ahead_of_main": 0
+      },
+      "quality_gates": [
+        {
+          "batch_number": 8,
+          "command": "Focused pre-change regression baseline",
+          "status": "PASS",
+          "tests": 47
+        },
+        {
+          "batch_number": 8,
+          "command": "Focused quality release SQL and access tests",
+          "status": "PASS",
+          "tests": 26
+        },
+        {
+          "batch_number": 8,
+          "command": "Focused dispatch, finishing and invoice tests",
+          "status": "PASS",
+          "tests": 91
+        },
+        {
+          "batch_number": 8,
+          "command": "Chromium finishing and stock inspection workflow",
+          "status": "PASS",
+          "tests": 13,
+          "viewports": [
+            375,
+            1280
+          ],
+          "scope": "Local fixture session"
+        },
+        {
+          "batch_number": 8,
+          "command": "npm run test:replay",
+          "status": "PASS",
+          "engine": "PGlite",
+          "files": 350,
+          "baselines": 2,
+          "migrations": 348
+        },
+        {
+          "batch_number": 8,
+          "command": "npm run test:postgres",
+          "status": "PASS",
+          "version": "17.12",
+          "files": 350,
+          "baselines": 2,
+          "migrations": 348,
+          "direct_write_refusals": 2448,
+          "read_rpc_role_checks": 170,
+          "storage_database_assertions": 306,
+          "independent_quality_hold_and_reservation": "PASS",
+          "owned_postgres_stopped": true
+        },
+        {
+          "batch_number": 8,
+          "command": "npm run lint",
+          "status": "PASS",
+          "errors": 0,
+          "existing_warnings": 5,
+          "rechecked_after_fixture_changes": true
+        },
+        {
+          "batch_number": 8,
+          "command": "npm run typecheck -- --incremental false",
+          "status": "PASS"
+        },
+        {
+          "batch_number": 8,
+          "command": "npm run build",
+          "status": "PASS",
+          "engine": "Turbopack",
+          "static_pages": 266,
+          "environment": "Loopback Supabase settings",
+          "evidence": ".next-fs8-qa/accepted-build.log"
+        },
+        {
+          "batch_number": 8,
+          "command": "npm run test:e2e:staging",
+          "status": "UNAVAILABLE",
+          "reason": "Dedicated signed-in staging disabled"
+        },
+        {
+          "batch_number": 8,
+          "command": "Hosted migration ledger and schema read",
+          "status": "READ_ONLY",
+          "postgres_version": "17.6",
+          "ledger_head": "20261123091910_order_lifecycle_orchestration_review_fixes",
+          "absent": [
+            "get_shared_dispatch_release",
+            "get_physical_billet_laboratory",
+            "save_quality_inspection",
+            "get_dispatch_heat_trace"
+          ],
+          "last_checked_date": "2026-11-25",
+          "session_timezone": "UTC"
+        },
+        {
+          "batch_number": 8,
+          "command": "git diff --check",
+          "status": "PASS"
+        },
+        {
+          "batch_number": 8,
+          "command": "npm test",
+          "stage": "Before fixture corrections",
+          "status": "FAIL",
+          "files": 398,
+          "tests": 3554,
+          "passed": 3547,
+          "failed": 7,
+          "skipped": 0,
+          "cancelled": 0,
+          "exit_code": 1,
+          "duration_ms": 1305661.2742,
+          "evidence": ".next-fs8-final/full-current.log",
+          "failure_evidence": [
+            {
+              "file": "tests/inspection-plan.test.mjs",
+              "reason": "Source assertion expected a standalone plan request before the batched read."
+            },
+            {
+              "file": "tests/lookup-search-scalability.test.mjs",
+              "reason": "Source assertion expected an inline lookup merge before filtered stock options."
+            },
+            {
+              "file": "tests/nov-batch4-sql.test.mjs",
+              "reason": "Procedure fixture used the session date rather than the IST effective date."
+            },
+            {
+              "file": "tests/nov-batch7-sql.test.mjs",
+              "count": 2,
+              "reason": "Seeded die service dates used the session date while report ages use IST."
+            },
+            {
+              "file": "tests/nov-batch9-sql-b.test.mjs",
+              "reason": "Preserved supplier date was compared to a date recomputed in IST."
+            },
+            {
+              "file": "tests/subscription.test.mjs",
+              "reason": "Role assertion assumed a stock-scoped route conferred general subscription rights."
+            }
+          ]
+        },
+        {
+          "batch_number": 8,
+          "command": "Focused assertion and date fixture reruns",
+          "status": "PASS",
+          "tests": 63,
+          "passed": 63
+        },
+        {
+          "batch_number": 8,
+          "command": "Reservation ledger diagnostic rerun",
+          "status": "PASS",
+          "tests": 18,
+          "passed": 18
+        },
+        {
+          "batch_number": 8,
+          "command": "npm test",
+          "stage": "After fixture corrections",
+          "status": "FAIL",
+          "files": 398,
+          "tests": 3554,
+          "passed": 3546,
+          "failed": 8,
+          "skipped": 0,
+          "cancelled": 0,
+          "exit_code": 1,
+          "duration_ms": 1064424.4874,
+          "capture_inputs": 3220,
+          "input_files_compared": 2113,
+          "input_differences": 0,
+          "synchronized_subscription_test": true,
+          "previous_failures_passing": 7,
+          "current_failures_passing_before_date_boundary": 8,
+          "evidence": ".next-fs8-final/full-accepted.log",
+          "failure_reason": "Eight existing Autopilot Batch 3 receipt checks ran while the default PGlite session date was behind the IST business date. The legacy receipt guard uses session current_date.",
+          "failure_details": {
+            "sql_cases": 6,
+            "chromium_cases": 2,
+            "session_timezone": "Etc/GMT-5",
+            "session_date": "2026-11-24",
+            "ist_date": "2026-11-25",
+            "names": [
+              "AP-024 / AP-058 a bank match is accepted on the card, an unknown remitter is assigned, and money is received by hand oldest first, at 375px",
+              "AP-024 / AP-058 a bank match is accepted on the card, an unknown remitter is assigned, and money is received by hand oldest first, at 1280px",
+              "AP-032 / AP-098 a payment that brings the customer within limit clears the hold by itself and records why",
+              "AP-058 a reviewed receipt posts the allocated part and keeps the rest on account; retries are idempotent; on-account money is applied later oldest first",
+              "AP-024 a match goes stale when the customer's open invoices change before it is accepted",
+              "AP-084 the morning queue prepares one reminder per customer; commitments skip invoices; nothing is sent automatically",
+              "AP-097 possible duplicates are reported before saving and the person's decision is logged",
+              "AP-098 a trigger task closes itself when its invoice is paid, and a failing-job alert resolves after the job succeeds"
+            ]
+          }
+        },
+        {
+          "batch_number": 8,
+          "command": "Autopilot Batch 3 receipts SQL and Chromium rerun after date alignment",
+          "status": "PASS",
+          "tests": 37,
+          "passed": 37,
+          "failed": 0,
+          "viewports": [
+            375,
+            1280
+          ],
+          "session_date": "2026-11-25",
+          "ist_date": "2026-11-25",
+          "evidence": ".next-fs8-final/receipt-recheck.log"
+        }
+      ],
+      "status_counts": {
+        "IMPLEMENTED": 13,
+        "VERIFIED_EXISTING": 5,
+        "PARTIAL": 21,
+        "BLOCKED": 3,
+        "SUPERSEDED": 1,
+        "NOT_STARTED": 96,
+        "IN_PROGRESS": 0
+      },
+      "quality_evidence": [
+        {
+          "name": "Final full-suite input comparison",
+          "compared_files": 2113,
+          "differences": 0
+        },
+        {
+          "name": "Final rerun capture",
+          "compared_files": 3220,
+          "differences": 0,
+          "synchronized_test": "tests/subscription.test.mjs"
+        },
+        {
+          "name": "Closed test input comparison",
+          "compared_files": 2113,
+          "differences": 0
+        }
+      ],
+      "verification_date": "2026-11-25"
+    },
+    {
+      "batch_number": 9,
+      "date": "2026-11-25",
+      "report": "docs/implementation/FS_BATCH_9_REPORT.md",
+      "initial_commit": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+      "selected": ["FS-109", "FS-08", "FS-18", "FS-110", "FS-117", "FS-139", "FS-89", "FS-43", "FS-108", "FS-118"],
+      "counts": {"selected": 10, "implemented": 0, "partial": 10, "blocked": 0, "verified_existing": 0},
+      "acceptance": "LOCAL_CUSTODY_AND_CONNECTION_HEALTH",
+      "environment": "Local-only verification at user direction",
+      "verification": {
+        "standalone_sql_files_applied": 359,
+        "combined_migrations_applied": 392,
+        "native_postgres_version": "17.12",
+        "native_receipt_races": 2,
+        "storage_policy_checks": 306,
+        "static_pages_built": 266,
+        "full_suite": {"files": 399, "passed": 3544, "failed_fixture_cases": 13, "failed_fixture_teardown": 1},
+        "corrected_browser_rerun": {"passed": 19, "previously_affected_cases_passed": 13}
+      },
+      "commit_reference": null
+    },
+    {
+      "batch_number": 10,
+      "date": "2026-11-25",
+      "report": "docs/implementation/FS_BATCH_10_REPORT.md",
+      "initial_commit": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+      "selected": [
+        "FS-08",
+        "FS-109",
+        "FS-118",
+        "FS-18",
+        "FS-110",
+        "FS-113",
+        "FS-120",
+        "FS-09",
+        "FS-10",
+        "FS-117",
+        "FS-139",
+        "FS-43",
+        "FS-108"
+      ],
+      "counts": {
+        "selected": 13,
+        "implemented": 1,
+        "partial": 12,
+        "blocked": 0,
+        "verified_existing": 0
+      },
+      "acceptance": "LOCAL_MATERIAL_BALANCE_AND_TRACE",
+      "environment": "Disposable native PostgreSQL and Supabase",
+      "verification": {
+        "standalone_sql_files_applied": 363,
+        "native_postgres_version": "17.12",
+        "independent_batch_10_races": 3,
+        "local_auth_signed_in_users": 5,
+        "local_storage_transfer_checks": 39,
+        "focused_regressions_passed": 40,
+        "signed_in_browser_viewports_px": [375, 1280],
+        "full_suite_tests": 3557,
+        "full_suite_passed": 3556,
+        "full_suite_failed": 1,
+        "evidence_file_rerun_passed": 7
+      },
+      "commit_reference": null
     }
   ],
   "items": [
@@ -2016,9 +2374,23 @@
         "Batch 7. Shared press allocations and measured output account for active and consumed factory reservations before committing kilograms. Shared production requires attributable stock-lot evidence before surplus can enter stock.",
         "Batch 7 follow-through. The shared-stock scenario runs the real packaging command. It refuses unreconciled opening stock and posts one packaging issue and the matching central inventory debit after reconciliation.",
         "Physical billet laboratory stage. The hold changes eligibility for the exact lot; its stores weight and ledger entries remain intact. A successful issue posts one 65.670 kg debit. The linked press tap and its retry create no further movement.",
-        "Measured purchased receipts. The release records individual measured weights in the existing physical billet ledger. The focused case posts 34.002 and 46.001 kg once, with no aggregate, generic inventory or expense duplication."
+        "Measured purchased receipts. The release records individual measured weights in the existing physical billet ledger. The focused case posts 34.002 and 46.001 kg once, with no aggregate, generic inventory or expense duplication.",
+        "Signed physical billet counts. The revised cut-over sheet verifies the exact pieces and dates against the stores ledger. Confirmation and reversal add no stock entries. Inventory reconciliation displays the active signed weight and date.",
+        "Physical stock readers. The owner dashboard totals exact ledger balances for stores, and the purchasing plan separates on-hand weight from free quality-cleared coverage by alloy, diameter and temper.",
+        "Finished-stock QC projects into the existing batch and constrains open reservations and previously tagged bundles. A QC hold retains the exact physical on-hand weight and consumption history.",
+        "Finished-stock creation, cutting, warehouse custody, dispatch and reversal post exact signed quantities. Stores can confirm measured kilograms, pieces, metres and custody against the latest opening ledger evidence.",
+        "Signed opening reviews retain measured quantities, compared balances, the signer and any discrepancy."
       ],
       "modified_files": [
+        "supabase/migrations/20261125120000_fs_finished_stock_ledger.sql",
+        "supabase/migrations/20261125121000_fs_finished_stock_commands.sql",
+        "supabase/migrations/20261125130000_fs_custody_reconciliation.sql",
+        "supabase/migrations/20261123130000_fs_physical_billet_stock_readers.sql",
+        "components/modules/dashboard-client.tsx",
+        "components/modules/control/record.tsx",
+        "lib/dashboard/stock-snapshot.ts",
+        "supabase/migrations/20261123125000_fs_counted_billet_cutover.sql",
+        "app/(dashboard)/inventory/reconciliation/billets/page.tsx",
         "supabase/migrations/20261123124000_fs_purchased_billet_receipt.sql",
         "tests/fs-batch7-purchased-billet-receipt-sql.test.mjs",
         "supabase/migrations/20261123123000_fs_physical_billet_laboratory.sql",
@@ -2030,7 +2402,6 @@
         "supabase/migrations/20261117095000_fs_stock_ledger_capture.sql",
         "app/(dashboard)/inventory/reconciliation/ledger/page.tsx",
         "supabase/migrations/20261117111000_fs_physical_billet_ledger.sql",
-        "app/(dashboard)/inventory/reconciliation/billets/page.tsx",
         "app/(dashboard)/inventory/reconciliation/billets/loading.tsx",
         "supabase/migrations/20261118115944_fs_batch4_reconciliation_evidence.sql",
         "app/(dashboard)/inventory/reconciliation/ledger/[id]/page.tsx",
@@ -2043,7 +2414,12 @@
         "components/modules/operations/record-form-client.tsx",
         "supabase/migrations/20261123120000_fs_production_line_output.sql",
         "supabase/migrations/20261123121000_fs_production_line_handoffs.sql",
-        "app/(dashboard)/production/[id]/page.tsx"
+        "app/(dashboard)/production/[id]/page.tsx",
+        "supabase/migrations/20261124120000_fs_keyed_quality_inspections.sql",
+        "supabase/migrations/20261124121000_fs_quality_release_evidence.sql",
+        "lib/actions/dispatches.ts",
+        "components/modules/dispatch-form-client.tsx",
+        "supabase/migrations/20261125143000_fs_signed_opening_review.sql"
       ],
       "tests": [
         "tests/fs-foundation-sql.test.mjs",
@@ -2061,11 +2437,15 @@
         "stale-count.log",
         "tests/fs-batch6-operations-actions.test.mjs",
         "tests/fs-batch7-production-lines-sql.test.mjs",
-        "tests/fs-batch7-billet-laboratory-sql.test.mjs"
+        "tests/fs-batch7-billet-laboratory-sql.test.mjs",
+        "tests/fs-batch8-quality-release-sql.test.mjs",
+        "tests/dispatch-reservation-availability.test.mjs",
+        "scripts/verify-fs-batch8-postgres.mjs",
+        "scripts/verify-fs-batch10-postgres.mjs"
       ],
       "commit_reference": null,
       "blockers": [
-        "Signed opening counts, full stock, custody and ownership reconciliation, and exact grouped-surplus lot allocation remain open."
+        "Reconcile actual signed opening counts. Other material families and grouped surplus remain open."
       ],
       "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
       "acceptance_checklist": [
@@ -2194,13 +2574,14 @@
           "report": "docs/implementation/FS_BATCH_6_REPORT.md",
           "commit_reference": null
         }
-      ]
+      ],
+      "last_worked_batch": 10
     },
     {
       "id": "FS-09",
       "title": "A metal mass-balance engine across the plant",
       "priority": "Critical",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [
         "FS-08"
       ],
@@ -2208,28 +2589,46 @@
         "safety_or_integrity",
         "authenticated_acceptance_required"
       ],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "The first scoped balance reports issued billet, extrusion and scrap, finishing and finalized dispatch weights against approved tolerance revisions."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261125142000_fs_metal_balance_trace.sql"
+      ],
+      "tests": [
+        "scripts/verify-fs-batch10-postgres.mjs"
+      ],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": [
+        "Record Omalco's approved limits. Melting and plant-wide month-end reconciliation remain open."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
+      "last_worked_batch": 10
     },
     {
       "id": "FS-10",
       "title": "Genealogy graph: one-click forward and backward trace",
       "priority": "High",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [
         "FS-08"
       ],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "Trace a cast heat and its affected bundles and invoices in both directions, with unresolved links and heat evidence identified."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261125142000_fs_metal_balance_trace.sql"
+      ],
+      "tests": [
+        "scripts/verify-fs-batch10-postgres.mjs"
+      ],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": [
+        "Verify a real shipment. Broader graph entry points and customer-facing exports remain open."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
+      "last_worked_batch": 10
     },
     {
       "id": "FS-11",
@@ -2361,31 +2760,56 @@
       "id": "FS-17",
       "title": "Quality: specification master, sampling plans and certificates",
       "priority": "High",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "New inspections keep the approved plan revision. The approval guard requires the recorded observations against that plan and retains failed outcomes."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261124120000_fs_keyed_quality_inspections.sql",
+        "app/(dashboard)/quality/[id]/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch8-quality-release-sql.test.mjs",
+        "tests/inspection-plan.test.mjs"
+      ],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": [
+        "Approved Omalco drawings and manufacturing limits, complete instrument acceptance, certificates and linked NCR follow-through remain."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
+      "last_worked_batch": 8
     },
     {
       "id": "FS-18",
       "title": "Finishing and job-work: a vendor custody ledger",
       "priority": "High",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [
         "FS-08"
       ],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "Sent, accepted, rejected and outstanding finishing kilograms post to the shared ledger. Rework and rejects consume their exact retained balance.",
+        "Operators can allocate measured shared-run output by exact line to its finishing receipt and record accepted pieces and metres."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261125122000_fs_finishing_custody.sql",
+        "app/(dashboard)/production/finishing/[id]/page.tsx",
+        "supabase/migrations/20261125140000_fs_shared_finishing_lots.sql"
+      ],
+      "tests": [
+        "scripts/verify-fs-batch9-postgres.mjs",
+        "tests/finishing-workload-page.test.mjs",
+        "scripts/verify-fs-batch10-postgres.mjs"
+      ],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": [
+        "Reconcile actual vendor material and weigh sheets in the plant."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
+      "last_worked_batch": 10
     },
     {
       "id": "FS-19",
@@ -2454,17 +2878,20 @@
       "id": "FS-23",
       "title": "Dealer network: stock visibility and scheme management",
       "priority": "Medium",
-      "status": "NOT_STARTED",
+      "status": "IMPLEMENTED",
       "prerequisites": [
         "FS-08"
       ],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "The dealer portal reads reconciled stock by dealer and company, publishes price slabs and quarterly schemes, and sends stock requests through dealer order review.",
+        "docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md"
+      ],
+      "modified_files": ["supabase/migrations/20261128111000_fs_dealer_catalog_and_compliance.sql", "app/portal/dealer"],
+      "tests": ["tests/fs-customer-service.test.mjs"],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": ["Enrol production dealer accounts and confirm opening balances in the factory pilot."],
+      "acceptance_status": "LOCAL_IMPLEMENTED_STAGING_PENDING"
     },
     {
       "id": "FS-24",
@@ -2641,15 +3068,18 @@
       "id": "FS-32",
       "title": "Compliance calendar and document vault",
       "priority": "Medium",
-      "status": "NOT_STARTED",
+      "status": "IMPLEMENTED",
       "prerequisites": [],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "Company obligations have accountable owners, private certificate revisions and a nightly deduplicated renewal job.",
+        "docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md"
+      ],
+      "modified_files": ["supabase/migrations/20261128111000_fs_dealer_catalog_and_compliance.sql", "app/(dashboard)/compliance/renewals"],
+      "tests": ["tests/fs-customer-service.test.mjs"],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": ["Register real obligations and confirm reminder delivery on the hosted scheduler."],
+      "acceptance_status": "LOCAL_IMPLEMENTED_STAGING_PENDING"
     },
     {
       "id": "FS-33",
@@ -2903,7 +3333,11 @@
         "Batch 7. Verified the database planning/output scope and refusal of direct allocation DML. Repaired the inherited PGlite executor for the shared Storage policy matrix. Both engines executed all 306 Storage policy assertions.",
         "Batch 7 follow-through. The shared release reader returns only job keys and readiness to authorized dispatch roles. Tests refuse sales, dealer, suspended and foreign identities and check access and scope when opening connected records.",
         "Physical billet laboratory stage. The role matrix covers lab_requests and lab_results mutation refusals and the new scoped history RPC. The workflow test also refuses wrong company, dealer, viewer, inactive and unauthorized review or remapping.",
-        "Measured purchased receipts. The Stores action derives company and actor and checks the matching receipt, certificate and supplier. The command refuses Quality, Production, dealer, viewer and foreign actors, and the role matrix includes incoming release table writes."
+        "Measured purchased receipts. The Stores action derives company and actor and checks the matching receipt, certificate and supplier. The command refuses Quality, Production, dealer, viewer and foreign actors, and the role matrix includes incoming release table writes.",
+        "Historical billet access. The compatibility view retains tenant reads, exposes no direct write path, and keeps the underlying archive under the role mutation matrix.",
+        "Stock inspections preserve factory management's scoped access. Inspection, retest and trace commands enforce staff, company and source scope. Denied calls fail before writing.",
+        "Local PostgreSQL exercises 17 identities across new custody, finishing, foundry and history boundaries and three private Storage bucket policies. The native and PGlite runners use the same role checks.",
+        "Five synthetic users signed in through local Supabase Auth and exercised role-scoped RPCs and actual private Storage transfers."
       ],
       "modified_files": [
         "supabase/migrations/20261123124000_fs_purchased_billet_receipt.sql",
@@ -2933,7 +3367,13 @@
         "tests/role-aware-sensitive-rls.test.mjs",
         "supabase/migrations/20261120210000_fs_batch6_enterprise_work.sql",
         "supabase/migrations/20261123120000_fs_production_line_output.sql",
-        "supabase/migrations/20261123121000_fs_production_line_handoffs.sql"
+        "supabase/migrations/20261123121000_fs_production_line_handoffs.sql",
+        "supabase/migrations/20261124120000_fs_keyed_quality_inspections.sql",
+        "supabase/migrations/20261124121000_fs_quality_release_evidence.sql",
+        "supabase/migrations/20261124122000_fs_dispatch_heat_trace.sql",
+        "lib/auth/route-permissions.ts",
+        "app/(dashboard)/quality/[id]/edit/page.tsx",
+        "scripts/verify-fs-batch10-local-supabase.mjs"
       ],
       "tests": [
         "npm run test:postgres",
@@ -2952,11 +3392,17 @@
         "tests/fs-batch5-catalog-sql.test.mjs",
         "tests/fs-batch5-catalog-browser.test.mjs",
         "tests/fs-batch6-enterprise-sql.test.mjs",
-        "tests/fs-batch7-production-lines-sql.test.mjs"
+        "tests/fs-batch7-production-lines-sql.test.mjs",
+        "tests/fs-batch8-quality-release-sql.test.mjs",
+        "tests/collaboration-workflows-sql.test.mjs",
+        "tests/route-permissions.test.mjs",
+        "scripts/verify-fs-batch8-postgres.mjs",
+        "tests/subscription.test.mjs",
+        "scripts/verify-fs-batch10-local-supabase.mjs"
       ],
       "commit_reference": null,
       "blockers": [
-        "Complete table, RPC and portal coverage plus hosted Auth and Storage API acceptance remain open."
+        "Broader application and target environment acceptance remains open."
       ],
       "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
       "last_batch": 6,
@@ -3104,23 +3550,24 @@
           "report": "docs/implementation/FS_BATCH_6_REPORT.md",
           "commit_reference": null
         }
-      ]
+      ],
+      "last_worked_batch": 10
     },
     {
       "id": "FS-44",
       "title": "Performance at five years of data",
       "priority": "Medium",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [
         "FS-02"
       ],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": ["docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md", "docs/evidence/FS_PERFORMANCE_ASSISTED_WORK/performance-results.json"],
+      "modified_files": ["scripts/run-local-performance-assistance.mjs", "scripts/lib/factory-performance-fixtures.sql", "scripts/lib/factory-performance-report-fixtures.sql", "supabase/migrations/20261126111000_fs_indexed_read_paths.sql", "supabase/migrations/20261126111500_fs_database_page_fast_path.sql", "supabase/migrations/20261126112500_fs_finance_read_plans.sql"],
+      "tests": ["Five-year local Supabase workload, concurrent requests and full native PostgreSQL replay"],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": ["Hosted timing and usage telemetry, cursor paging beyond Audit Logs, scheduled summaries and canonical ledger partitioning remain open."],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
     },
     {
       "id": "FS-45",
@@ -3206,17 +3653,17 @@
       "id": "FS-50",
       "title": "AI that does real work, safely",
       "priority": "Medium",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [
         "FS-89"
       ],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": ["docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md", "docs/evidence/FS_PERFORMANCE_ASSISTED_WORK/browser-results.json"],
+      "modified_files": ["app/api/ai/factory-assistant/route.ts", "app/(dashboard)/ai/factory-assistant/page.tsx", "components/modules/factory-assistant.tsx", "lib/ai/factory-assistant.ts", "lib/ai/factory-assistant-server.ts", "lib/data/factory-assistant-records.ts", "lib/ai/providers/document-vision.ts", "supabase/migrations/20261126110000_fs_performance_and_assisted_work.sql", "supabase/migrations/20261126112000_fs_assistant_source_measurements.sql"],
+      "tests": ["Signed-in browser for all five modes and both review handoffs", "tests/fs-performance-assistance.test.mjs", "tests/fs-performance-assistance-sql.test.mjs"],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": ["Direct mailbox forwarding and live image-provider acceptance remain open. The image adapter has a mocked contract test."],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
     },
     {
       "id": "FS-51",
@@ -3536,15 +3983,18 @@
       "id": "FS-69",
       "title": "Customer portal: approvals, live tracking, reorder",
       "priority": "Medium",
-      "status": "NOT_STARTED",
+      "status": "IMPLEMENTED",
       "prerequisites": [],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "The scoped portal connects the order, issued documents, payment link, drawing or shade revision, reorder source lines and complaint NCR.",
+        "docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md"
+      ],
+      "modified_files": ["supabase/migrations/20261128110000_fs_customer_portal_service.sql", "app/portal/self-service"],
+      "tests": ["tests/fs-customer-service.test.mjs"],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": ["Verify real Supabase sign-in and Storage boundaries and an approved payment provider link in staging."],
+      "acceptance_status": "LOCAL_IMPLEMENTED_STAGING_PENDING"
     },
     {
       "id": "FS-70",
@@ -3830,15 +4280,18 @@
       "id": "FS-85",
       "title": "Outbound API and webhooks for large customers",
       "priority": "Polish",
-      "status": "NOT_STARTED",
+      "status": "IMPLEMENTED",
       "prerequisites": [],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "The customer API uses hashed expiring credentials, request limits and access logs. The database queues signed dispatch and invoice events by customer.",
+        "docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md"
+      ],
+      "modified_files": ["supabase/migrations/20261128112000_fs_customer_api_and_webhooks.sql", "app/api/customer/v1/[...resource]/route.ts"],
+      "tests": ["tests/fs-customer-service.test.mjs"],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": ["Provision the approved HTTPS receiver and signing configuration, and confirm hosted cron delivery with the customer."],
+      "acceptance_status": "LOCAL_IMPLEMENTED_STAGING_PENDING"
     },
     {
       "id": "FS-86",
@@ -3914,9 +4367,14 @@
         "The browser-write lint exception list is empty. Manual work uses audited SQL commands, and nine older operations forms use a validated session-scoped server action with existing RLS.",
         "Batch 7. Shared planning, completion and correction are server actions backed by authenticated commands. The database rejects the legacy whole-job completion when it would omit the line actuals.",
         "Batch 7 follow-through. The dispatch server action consumes the typed release result and the existing write commands recheck the same release predicate inside the transaction.",
-        "Measured purchased receipts. The receipt form uses the existing validated server action and reviewed assurance command. The receipt, physical billets, stock ledger and audit commit together."
+        "Measured purchased receipts. The receipt form uses the existing validated server action and reviewed assurance command. The receipt, physical billets, stock ledger and audit commit together.",
+        "Physical billet commands. The retired release command preserves old confirmed outcomes and refuses new and prepared aggregate stock writes. New laboratory samples require an exact physical lot. Existing history corrections and retests use the reviewed commands.",
+        "Inspection saves use a server-owned command with approved source, actor, optimistic version and exact request replay. Direct authenticated writes on the inspection table are revoked.",
+        "Heat entry, external metal and scrap use an audited foundry command with record version and request identity. Authenticated stock, transfer, finishing and foundry writes go through reviewed commands."
       ],
       "modified_files": [
+        "supabase/migrations/20261125125000_fs_foundry_commands.sql",
+        "lib/actions/foundry.ts",
         "lib/actions/assurance.ts",
         "supabase/migrations/20261123124000_fs_purchased_billet_receipt.sql",
         "lib/actions/dispatches.ts",
@@ -3997,7 +4455,8 @@
         "lib/actions/production-line-plan.ts",
         "lib/actions/production-completion.ts",
         "lib/actions/production.ts",
-        "supabase/migrations/20261123120000_fs_production_line_output.sql"
+        "supabase/migrations/20261123120000_fs_production_line_output.sql",
+        "supabase/migrations/20261124120000_fs_keyed_quality_inspections.sql"
       ],
       "tests": [
         "tests/fs-batch2-actions.test.mjs",
@@ -4038,11 +4497,13 @@
         "tests/finishing-receipts-browser.test.mjs",
         "tests/fs-batch7-production-lines-sql.test.mjs",
         "tests/production-order-acceptance-browser.test.mjs",
-        "npm run lint"
+        "npm run lint",
+        "tests/fs-batch8-quality-release-sql.test.mjs",
+        "scripts/verify-fs-batch8-postgres.mjs"
       ],
       "commit_reference": null,
       "blockers": [
-        "Close the grants on the nine older operations tables with all matched writers and the separate foundry release. Signed-in Storage acceptance and hosted release parity remain open."
+        "The remaining legacy command conversions outside stock and foundry, and hosted release parity, remain open."
       ],
       "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
       "last_batch": 6,
@@ -4252,7 +4713,8 @@
           "report": "docs/implementation/FS_BATCH_6_REPORT.md",
           "commit_reference": null
         }
-      ]
+      ],
+      "last_worked_batch": 9
     },
     {
       "id": "FS-90",
@@ -4359,29 +4821,29 @@
       "id": "FS-94",
       "title": "Ask only for the columns a screen needs",
       "priority": "High",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": ["docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md"],
+      "modified_files": ["components/modules/operations/read-projections.ts", "components/modules/operations/module-config.ts", "scripts/eslint/fs-boundaries.mjs", "scripts/eslint/select-projection-baseline.json", "eslint.config.mjs"],
+      "tests": ["Lint and 71 form, detail and overview projections compared with the replayed PostgreSQL schema"],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": ["Legacy wildcard reads remain in the lint baseline."],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
     },
     {
       "id": "FS-95",
       "title": "Streaming, lazy loading and cached reads",
       "priority": "High",
-      "status": "NOT_STARTED",
+      "status": "IMPLEMENTED",
       "prerequisites": [],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": ["docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md", "docs/evidence/FS_PERFORMANCE_ASSISTED_WORK/browser-results.json"],
+      "modified_files": ["app/(dashboard)/orders/page.tsx", "app/(dashboard)/scan/page.tsx", "components/modules/report-builder-client.tsx", "components/modules/systems-configurator/configurator-form.tsx", "lib/data/master-pickers.ts", "scripts/check-first-load-budget.mjs", ".github/workflows/fs-quality.yml"],
+      "tests": ["Signed-in streaming, lazy controls, PDF download and customer cache invalidation", "400 KiB first-load budget on six production routes"],
       "commit_reference": null,
       "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "acceptance_status": "LOCAL_IMPLEMENTED_STAGING_PENDING"
     },
     {
       "id": "FS-96",
@@ -4604,9 +5066,16 @@
         "Batch 7 follow-through. Added the shared-run packaging and three-decimal invoice regression, paginated Chromium trace checks and the native concurrent prepared-tag case. The existing dispatch browser payload contract is covered.",
         "Physical billet laboratory stage. Added a real reviewed request, retest, lab hold, allocation, issue and press workflow check, the two-width specialist browser case and an independent-session laboratory versus allocation verifier. Fixture setup now preserves the original seed error.",
         "Measured purchased receipts. Verified exact certified intake, duplicate and stale confirmation, preserved historical release, and the connected receipt through recorded press push. Chromium exercises the new form at both supported verification widths.",
-        "The expanded role matrix and history cases use separate disposable databases. Both formerly failing PGlite cases pass without changing financial logic, stack settings or assertions."
+        "The expanded role matrix and history cases use separate disposable databases. Both formerly failing PGlite cases pass without changing financial logic, stack settings or assertions.",
+        "New SQL behaviors and phone and desktop form coverage supplement independent PostgreSQL lock and duplicate checks.",
+        "Independent native sessions race on transfer and finishing receipts. Cutting and foundry tests exercise database posting and guarded saves. Chromium records the selected finishing receipt on the measured bundle.",
+        "Competing finishing allocations and scrap withdrawals were exercised with independent PostgreSQL sessions."
       ],
       "modified_files": [
+        "scripts/verify-fs-batch9-postgres.mjs",
+        "scripts/lib/fs-permission-matrix.mjs",
+        "tests/fs-batch9-custody-sql.test.mjs",
+        "tests/mobile-bundle-browser.test.mjs",
         "tests/fs-batch2-sql.test.mjs",
         "tests/fs-batch7-purchased-billet-receipt-sql.test.mjs",
         "tests/nov-batch5-browser.test.mjs",
@@ -4626,7 +5095,14 @@
         "tests/role-aware-access-usability.test.mjs",
         "tests/order-edit-server-owned.test.mjs",
         "scripts/verify-fs-batch7-postgres.mjs",
-        "scripts/fs-batch5-migration-overlay.mjs"
+        "scripts/fs-batch5-migration-overlay.mjs",
+        "tests/fs-batch8-quality-release-sql.test.mjs",
+        "tests/finishing-receipts-browser.test.mjs",
+        "tests/fs-batch7-production-lines-sql.test.mjs",
+        "tests/autopilot-batch2-sql.test.mjs",
+        "tests/dispatch-reservation-availability.test.mjs",
+        "scripts/verify-fs-batch8-postgres.mjs",
+        "scripts/verify-fs-batch10-postgres.mjs"
       ],
       "tests": [
         "tests/fs-batch5-replay.test.mjs",
@@ -4643,11 +5119,13 @@
         "tests/dispatch-packing-availability.test.mjs",
         "npm run test:postgres",
         "tests/invoice-packing-parity.test.mjs",
-        "tests/fs-batch7-billet-laboratory-sql.test.mjs"
+        "tests/fs-batch7-billet-laboratory-sql.test.mjs",
+        "tests/lookup-search-scalability.test.mjs",
+        "scripts/verify-fs-batch10-postgres.mjs"
       ],
       "commit_reference": null,
       "blockers": [
-        "Historical receipt reconciliation and signed opening-stock cases remain open, alongside inherited source-only assertions."
+        "Broader test consolidation and factory workflow acceptance remain open."
       ],
       "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
       "last_batch": 6,
@@ -4716,7 +5194,8 @@
           "report": "docs/implementation/FS_BATCH_6_REPORT.md",
           "commit_reference": null
         }
-      ]
+      ],
+      "last_worked_batch": 10
     },
     {
       "id": "FS-109",
@@ -4742,9 +5221,23 @@
         "Batch 7. Job detail links issued or consumed physical billets to their company-scoped cast heat or purchased lot for permitted readers. Missing material ancestry remains visible.",
         "Batch 7 follow-through. Authorized dispatch and job readers follow cast and purchased billet keys through the same evidence loader. Missing or ambiguous keys remain visible as unresolved and are never inferred from lot numbers.",
         "Physical billet laboratory stage. New laboratory requests and retests retain the exact cast or purchased lot. One check governs the stock and linked press commands. Reconciled receipts and the lab record link to the physical lot, and the current test evidence governs release.",
-        "Measured purchased receipts. The incoming receipt form now creates the canonical Foundry lot and measured billets from a current Quality certificate. The receipt and physical lot share exact keys, show the receipt label and supplier heat, and connect to the laboratory and press workflow."
+        "Measured purchased receipts. The incoming receipt form now creates the canonical Foundry lot and measured billets from a current Quality certificate. The receipt and physical lot share exact keys, show the receipt label and supplier heat, and connect to the laboratory and press workflow.",
+        "Signed physical billet counts. New opening sheets use directly linked measured pieces. Signing compares weighed evidence to the current and dated ledger. Reversal retains the exact physical and historical aggregate evidence.",
+        "Physical stock and history. Operational stock and purchasing read the physical ledger. New releases and billet lab samples use physical lots. The public aggregate name holds a tenant-scoped, read-only view backed by the original table in the private schema with all three historical foreign keys.",
+        "Reviewed historical receipt corrections, lab retests, stock holds, referenced opening reversals and tenant reads continue to work after the archive move.",
+        "Historical SQL readers use the archive. Labels resolve canonical physical lots. Stores can sign a link when measured pieces, the historical quantity and the ledger agree. The read-only hosted check found no aggregate lots.",
+        "Stores can retain signed historical lot count reviews. The compatibility audit finds local application consumers and database dependencies."
       ],
       "modified_files": [
+        "supabase/migrations/20261125124000_fs_billet_history_readers.sql",
+        "lib/qr/entities.ts",
+        "supabase/migrations/20261123131000_fs_billet_batch_history.sql",
+        "supabase/migrations/20261123130000_fs_physical_billet_stock_readers.sql",
+        "supabase/migrations/20261123125000_fs_counted_billet_cutover.sql",
+        "components/modules/autopilot/cutover-client.tsx",
+        "lib/master-data/import/definitions.ts",
+        "lib/master-data/import/upload.ts",
+        "lib/cutover/cutover.ts",
         "supabase/migrations/20261123124000_fs_purchased_billet_receipt.sql",
         "components/modules/assurance/mutation-form.tsx",
         "components/modules/operations/record-detail-client.tsx",
@@ -4772,7 +5265,8 @@
         "supabase/migrations/20261118124700_fs_batch5_production_source_integrity.sql",
         "supabase/migrations/20261122101000_fs_batch6_receipt_billet_identity.sql",
         "app/(dashboard)/production/[id]/page.tsx",
-        "components/modules/production/job-line-evidence.tsx"
+        "components/modules/production/job-line-evidence.tsx",
+        "sql/fs-billet-compatibility-consumers.sql"
       ],
       "tests": [
         "tests/fs-batch2-sql.test.mjs",
@@ -4787,11 +5281,12 @@
         "tests/fs-batch7-purchased-billet-receipt-sql.test.mjs",
         "tests/nov-batch5-browser.test.mjs",
         "tests/nov-batch10-browser.test.mjs",
-        "scripts/verify-fs-batch7-postgres.mjs"
+        "scripts/verify-fs-batch7-postgres.mjs",
+        "scripts/verify-fs-batch10-postgres.mjs"
       ],
       "commit_reference": null,
       "blockers": [
-        "Reconcile historical supplier and heat evidence and signed openings, migrate the retained older release API and the cut-over aggregate writer and readers, and verify retirement of the historical model."
+        "Reconcile factory count sheets and confirm external report and integration consumers before view retirement."
       ],
       "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
       "last_batch": 7,
@@ -4935,30 +5430,54 @@
           "report": "docs/implementation/FS_BATCH_7_REPORT.md",
           "commit_reference": null
         }
-      ]
+      ],
+      "last_worked_batch": 10
     },
     {
       "id": "FS-110",
       "title": "One quality record model instead of four",
       "priority": "High",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [
         "FS-109",
         "FS-111"
       ],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "One job-level quality timeline shows final and stock decisions, plan observations, in-process samples and external lab reviews. Current evidence blocks release until unresolved samples and lab holds clear.",
+        "The four result writers append a shared evidence record in their transaction. Prepared and dispatched bundles retain the exact finishing receipt and apply its own release and packing limit.",
+        "Receipt-specific QC, completed packaging and accepted dimensions gate bundle preparation and manifest release."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261125123000_fs_lot_release_results.sql",
+        "supabase/migrations/20261125130500_fs_packed_finishing_lots.sql",
+        "components/modules/quality/lot-release-evidence.tsx",
+        "supabase/migrations/20261124121000_fs_quality_release_evidence.sql",
+        "components/modules/quality/quality-evidence.tsx",
+        "components/modules/quality/sample-retest-form.tsx",
+        "app/(dashboard)/production/[id]/quality/page.tsx",
+        "app/(dashboard)/quality/samples/[id]/page.tsx",
+        "supabase/migrations/20261125140000_fs_shared_finishing_lots.sql"
+      ],
+      "tests": [
+        "tests/fs-batch8-quality-release-sql.test.mjs",
+        "tests/autopilot-batch2-sql.test.mjs",
+        "tests/mobile-bundle-browser.test.mjs",
+        "scripts/verify-fs-batch9-postgres.mjs",
+        "scripts/verify-fs-batch10-postgres.mjs"
+      ],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": [
+        "Review ambiguous historical rows and continue consolidating the original authoring projections."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
+      "last_worked_batch": 10
     },
     {
       "id": "FS-111",
       "title": "Join inspections to stock batch, die, press and heat by key",
       "priority": "Critical",
-      "status": "NOT_STARTED",
+      "status": "IMPLEMENTED",
       "prerequisites": [
         "FS-109"
       ],
@@ -4966,12 +5485,27 @@
         "safety_or_integrity",
         "authenticated_acceptance_required"
       ],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "Keyed finished-stock inspections project an exact batch disposition to availability. New inspection records capture signed-in staff, producing job, press, die and the known consumed billet issues and lot keys. Reservation, tag and dispatch writers use current evidence."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261124120000_fs_keyed_quality_inspections.sql",
+        "supabase/migrations/20261124121000_fs_quality_release_evidence.sql",
+        "components/modules/operations/record-form-client.tsx",
+        "app/(dashboard)/quality/[id]/page.tsx",
+        "app/(dashboard)/inventory/stock-balances/[id]/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch8-quality-release-sql.test.mjs",
+        "tests/finishing-receipts-browser.test.mjs",
+        "scripts/verify-fs-batch8-postgres.mjs"
+      ],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": [
+        "Signed-in operator acceptance and evidence-led reconciliation of historical rows remain pending."
+      ],
+      "acceptance_status": "LOCAL_IMPLEMENTED_STAGING_PENDING",
+      "last_worked_batch": 8
     },
     {
       "id": "FS-112",
@@ -5049,7 +5583,8 @@
         "The commitment guard and order-line updates share the same total for active planned work, completed actuals, and credited stock policy. A line cannot shrink below its committed quantity. Split jobs retain their original keyed quantities.",
         "New exact stock and direct packing attribution points to the keyed production allocation. A quantity-only plan edit preserves its key. The job panel shows recent evidence.",
         "Batch 7. The exact job/order-line keys now support several compatible lines on the same job and many jobs per line. Versioned allocation sums drive the job total. Explicit weighed output, including zero, feeds progress, packed bundles and their invoice. The historical check reports unresolved pointers and evaluates the summed plan without guessed data.",
-        "Batch 7 follow-through. Shared release compares three-decimal disposition weight to measured output and refuses unresolved rework, rejection and active holds. A permitted operator can follow the same decision from dispatch preparation through the exact tagged bundle and invoice."
+        "Batch 7 follow-through. Shared release compares three-decimal disposition weight to measured output and refuses unresolved rework, rejection and active holds. A permitted operator can follow the same decision from dispatch preparation through the exact tagged bundle and invoice.",
+        "The original allocation key follows matching shared-finish lines through finishing and packing to the manifest."
       ],
       "modified_files": [
         "supabase/migrations/20261123122000_fs_shared_dispatch_release.sql",
@@ -5072,7 +5607,8 @@
         "lib/orders/order-progress.ts",
         "lib/dispatches/packing-history.ts",
         "lib/pcda/dispatch.ts",
-        "lib/dispatches/preparation.ts"
+        "lib/dispatches/preparation.ts",
+        "supabase/migrations/20261125140000_fs_shared_finishing_lots.sql"
       ],
       "tests": [
         "tests/fs-batch2-sql.test.mjs",
@@ -5083,13 +5619,14 @@
         "scripts/verify-fs-batch6-postgres.mjs",
         "tests/fs-batch7-production-lines-sql.test.mjs",
         "tests/production-order-acceptance-browser.test.mjs",
-        "tests/dispatch-packing-availability.test.mjs"
+        "tests/dispatch-packing-availability.test.mjs",
+        "scripts/verify-fs-batch10-postgres.mjs"
       ],
       "commit_reference": null,
       "blockers": [
-        "Grouped jobs are limited to compatible fixed-length mill finish with whole-run release. Line-specific finishing, partial QC and grouped surplus await exact lot controls. Historical repair needs approved evidence and authenticated staging."
+        "Cross-order and mixed-finish runs, grouped surplus, historical repair and factory acceptance remain open."
       ],
-      "acceptance_status": "LOCAL_IMPLEMENTATION_VERIFIED_SIGNED_IN_AND_FACTORY_ACCEPTANCE_PENDING",
+      "acceptance_status": "LOCAL_IMPLEMENTATION_VERIFIED_FACTORY_ACCEPTANCE_PENDING",
       "last_batch": 6,
       "batch_evidence": [
         {
@@ -5203,7 +5740,8 @@
           "report": "docs/implementation/FS_BATCH_6_REPORT.md",
           "commit_reference": null
         }
-      ]
+      ],
+      "last_worked_batch": 10
     },
     {
       "id": "FS-114",
@@ -5504,9 +6042,14 @@
         "Manual task sources resolve through the registry under company scope. Shared dealer comments use a valid order source; private comments create no dealer notice.",
         "Batch 7. New dispatch, production and billet-source links use registered entities with current row visibility. The exact order-line anchor is built from the stored provenance.",
         "Batch 7 follow-through. Invoice and dispatch links resolve the matching packed row under the existing entity registry. The same billet-source reader checks company scope and row visibility for both the production job and dispatch.",
-        "Measured purchased receipts. The receipt and Foundry lot resolve the same persisted release in both directions, including in the material trace query."
+        "Measured purchased receipts. The receipt and Foundry lot resolve the same persisted release in both directions, including in the material trace query.",
+        "Registered finished-stock batches, press samples and laboratory requests. Quality evidence links use the shared registry and active route permissions.",
+        "Registered custody, cutting, stock, finishing and packing producers. Deferred checks validate new custody and known inventory sources. Nightly checks report missing and unregistered references.",
+        "Registered scrap postings and withdrawals retain keyed movement sources and nightly findings link to operational records."
       ],
       "modified_files": [
+        "supabase/migrations/20261125130000_fs_custody_reconciliation.sql",
+        "supabase/migrations/20261125131000_fs_nightly_connection_health.sql",
         "supabase/migrations/20261123124000_fs_purchased_billet_receipt.sql",
         "components/modules/operations/record-detail-client.tsx",
         "components/modules/assurance/record.tsx",
@@ -5531,7 +6074,11 @@
         "app/(dashboard)/production/[id]/page.tsx",
         "app/(dashboard)/dispatches/[id]/page.tsx",
         "app/(dashboard)/orders/[id]/page.tsx",
-        "components/modules/production/job-line-evidence.tsx"
+        "components/modules/production/job-line-evidence.tsx",
+        "supabase/migrations/20261124121000_fs_quality_release_evidence.sql",
+        "components/modules/quality/quality-evidence.tsx",
+        "app/(dashboard)/quality/[id]/page.tsx",
+        "supabase/migrations/20261125141000_fs_weighed_scrap_lots.sql"
       ],
       "tests": [
         "tests/fs-batch3.test.mjs",
@@ -5545,11 +6092,14 @@
         "tests/fs-batch5-catalog-sql.test.mjs",
         "tests/fs-batch6-enterprise-sql.test.mjs",
         "tests/fs-batch7-production-lines-sql.test.mjs",
-        "tests/production-order-acceptance-browser.test.mjs"
+        "tests/production-order-acceptance-browser.test.mjs",
+        "tests/fs-batch8-quality-release-sql.test.mjs",
+        "tests/route-permissions.test.mjs",
+        "scripts/verify-fs-batch10-postgres.mjs"
       ],
       "commit_reference": null,
       "blockers": [
-        "Register the remaining polymorphic producers and verify their source access and aliases. A recurring stale-link check is still needed."
+        "Review remaining unregistered historical references and producer types."
       ],
       "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
       "batch_evidence": [
@@ -5679,21 +6229,43 @@
           "commit_reference": null
         }
       ],
-      "last_batch": 6
+      "last_batch": 6,
+      "last_worked_batch": 10
     },
     {
       "id": "FS-118",
       "title": "One user identity target; names as keys, not text",
       "priority": "Medium",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "New inspection records use a company-scoped app_users key for the inspector, with the display name kept for history. Earlier paper names remain visible.",
+        "Custody events and finishing sign-offs record staff keys. Sampling, laboratory, prepared bundles and billet issue use company-scoped staff references for new work.",
+        "Opening count reviews preserve an active staff key and signer display name alongside the source document."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261125120000_fs_finished_stock_ledger.sql",
+        "supabase/migrations/20261125122000_fs_finishing_custody.sql",
+        "supabase/migrations/20261125123000_fs_lot_release_results.sql",
+        "supabase/migrations/20261125130500_fs_packed_finishing_lots.sql",
+        "supabase/migrations/20261124120000_fs_keyed_quality_inspections.sql",
+        "components/modules/operations/module-config.ts",
+        "app/(dashboard)/quality/[id]/page.tsx",
+        "supabase/migrations/20261125143000_fs_signed_opening_review.sql"
+      ],
+      "tests": [
+        "tests/fs-batch8-quality-release-sql.test.mjs",
+        "tests/finishing-receipts-browser.test.mjs",
+        "scripts/verify-fs-batch9-postgres.mjs",
+        "scripts/verify-fs-batch10-postgres.mjs"
+      ],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": [
+        "Resolve historical unmatched staff IDs and the remaining identity domains."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
+      "last_worked_batch": 10
     },
     {
       "id": "FS-119",
@@ -5720,17 +6292,26 @@
       "id": "FS-120",
       "title": "One scrap lot ledger",
       "priority": "High",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [
         "FS-08"
       ],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "Foundry scrap lots retain press, cutting and finishing receipts and measured remelt, rework and sale movements in the stock ledger."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261125141000_fs_weighed_scrap_lots.sql"
+      ],
+      "tests": [
+        "scripts/verify-fs-batch10-postgres.mjs"
+      ],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": [
+        "Reconcile actual yard bins and historical scrap openings. Commercial sale documents remain in their existing workflows."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
+      "last_worked_batch": 10
     },
     {
       "id": "FS-121",
@@ -5845,15 +6426,18 @@
       "id": "FS-128",
       "title": "Connect or hide tenders and export orders",
       "priority": "Medium",
-      "status": "NOT_STARTED",
+      "status": "IMPLEMENTED",
       "prerequisites": [],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "Both registers use keyed quotation and sales order links with role and feature-flag controls. Export files retain a separate verification status.",
+        "docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md"
+      ],
+      "modified_files": ["supabase/migrations/20261128113000_fs_tender_export_lineage.sql", "app/(dashboard)/exports/register"],
+      "tests": ["tests/fs-customer-service.test.mjs"],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": ["Review legacy unlinked records and confirm enabled tender and export operations with the owner."],
+      "acceptance_status": "LOCAL_IMPLEMENTED_STAGING_PENDING"
     },
     {
       "id": "FS-129",
@@ -6201,17 +6785,17 @@
       "id": "FS-134",
       "title": "Shared data-access functions for the hot tables",
       "priority": "Medium",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [
         "FS-94"
       ],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": ["docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md", "docs/evidence/FS_PERFORMANCE_ASSISTED_WORK/browser-results.json"],
+      "modified_files": ["lib/data/record-reads.ts", "lib/data/master-pickers.ts", "lib/data/factory-assistant-records.ts", "app/(dashboard)/quality/plans/new/page.tsx", "app/(dashboard)/quotes/rates/new/page.tsx", "app/(dashboard)/search/page.tsx", "app/(dashboard)/production/[id]/page.tsx", "app/(dashboard)/systems-configurator/new/page.tsx"],
+      "tests": ["Signed-in customer save and tag invalidation, scoped picker, signed-in assistant and cross-tenant denial"],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": ["Compatible direct readers remain outside the shared data layer."],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
     },
     {
       "id": "FS-135",
@@ -6294,7 +6878,7 @@
       "id": "FS-139",
       "title": "A nightly connection-health check and a trace score",
       "priority": "High",
-      "status": "NOT_STARTED",
+      "status": "PARTIAL",
       "prerequisites": [
         "FS-08",
         "FS-113",
@@ -6303,84 +6887,86 @@
         "FS-117"
       ],
       "risk": [],
-      "implementation_evidence": [],
-      "modified_files": [],
-      "tests": [],
+      "implementation_evidence": [
+        "A per-dispatch score counts bundles with keyed consumed billet and heat evidence. Data Health shows the last three IST months and distinguishes unscored manifests.",
+        "The nightly Autopilot registry gathers ledger discrepancies and missing lineage. Data Health displays owner-scoped snapshots and run history. The native replay verifies one snapshot for repeat calls in the same window.",
+        "The nightly job records missing trace links, unexplained weight and signed count discrepancies."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261125131000_fs_nightly_connection_health.sql",
+        "components/modules/settings/connection-health-trend.tsx",
+        "supabase/migrations/20261124122000_fs_dispatch_heat_trace.sql",
+        "components/modules/dispatches/dispatch-heat-trace.tsx",
+        "app/(dashboard)/dispatches/[id]/page.tsx",
+        "app/(dashboard)/settings/data-health/page.tsx",
+        "supabase/migrations/20261125142000_fs_metal_balance_trace.sql"
+      ],
+      "tests": [
+        "tests/fs-batch8-quality-release-sql.test.mjs",
+        "tests/autopilot-batch1-sql.test.mjs",
+        "scripts/verify-fs-batch9-postgres.mjs",
+        "scripts/verify-fs-batch10-postgres.mjs"
+      ],
       "commit_reference": null,
-      "blockers": [],
-      "acceptance_status": "NOT_ASSESSED"
+      "blockers": [
+        "Observe the first scheduled run on the target data."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE",
+      "last_worked_batch": 10
     }
   ],
   "roadmap_sha256": "C7A64D529734A139BE1CB29C2DA452653AA823AC63271A101DB348FC60D3B3F6",
   "workspace": "C:/Users/arnav/OneDrive/Desktop/ExtrusionOS/.worktrees/codex-v1",
-  "verification_state": "BATCH_7_PURCHASED_BILLET_RECEIPT_FINAL_GATES_RUNNING",
-  "batch_report": "docs/implementation/FS_BATCH_7_REPORT.md",
+  "verification_state": "BATCH_10_METAL_MATERIALS_LOCAL_CORE_GATES_PASS",
+  "batch_report": "docs/implementation/FS_BATCH_10_REPORT.md",
   "next_batch": [
     {
       "id": "FS-109",
-      "why": "Move the cut-over writer and remaining historical callers to physical lots after reconciling signed openings and verified source evidence.",
-      "prerequisites": []
+      "why": "Reconcile signed stock counts and confirm any remaining external billet compatibility consumers.",
+      "prerequisites": [
+        "FS-08"
+      ]
     },
     {
-      "id": "FS-111",
-      "why": "Link inspections to exact physical and job identities before enabling partial release from a shared run.",
+      "id": "FS-18",
+      "why": "Verify the lot handoff with measured press output, vendor challans, receipts and released packaging in the plant.",
       "prerequisites": [
-        "FS-109",
+        "FS-08"
+      ]
+    },
+    {
+      "id": "FS-120",
+      "why": "Reconcile physical scrap bins with cutting waste, finishing dispositions and remelt or sale movements.",
+      "prerequisites": [
+        "FS-08"
+      ]
+    },
+    {
+      "id": "FS-09",
+      "why": "Record Omalco's approved tolerance revisions and reconcile the first real press, finishing and dispatch records.",
+      "prerequisites": [
+        "FS-08"
+      ]
+    },
+    {
+      "id": "FS-10",
+      "why": "Trace a real heat and its invoices and check each linked physical source.",
+      "prerequisites": [
         "FS-113"
       ]
     },
     {
-      "id": "FS-08",
-      "why": "Expand exact lot and custody coverage. Reconcile signed openings when factory counts arrive.",
-      "prerequisites": []
-    },
-    {
-      "id": "FS-89",
-      "why": "Move remaining legacy writers through audited commands and close table grants with the matched foundry release.",
-      "prerequisites": []
-    },
-    {
-      "id": "FS-43",
-      "why": "Extend the role and Storage checks through the linked workflows and verify them in signed-in staging when available.",
-      "prerequisites": [
-        "FS-90"
-      ]
-    },
-    {
-      "id": "FS-108",
-      "why": "Cover historical receipt reconciliation and opening-stock concurrency and replace inherited source checks with behaviour.",
-      "prerequisites": []
-    },
-    {
-      "id": "FS-110",
-      "why": "Unify the release read path for final and in-process inspection evidence after exact lot keys are in use.",
-      "prerequisites": [
-        "FS-111",
-        "FS-112"
-      ]
-    },
-    {
-      "id": "FS-117",
-      "why": "Register the remaining document and event producers and check their access and source existence.",
-      "prerequisites": []
-    },
-    {
       "id": "FS-139",
-      "why": "Report unresolved production, packing and invoice keys and trace coverage through recorded billet sources.",
+      "why": "Observe the target nightly run and review unresolved source or weight discrepancies.",
       "prerequisites": [
-        "FS-113",
-        "FS-114",
+        "FS-09",
+        "FS-10",
         "FS-117"
       ]
-    },
-    {
-      "id": "FS-133",
-      "why": "Align costing and printed figures with stored transactions and documented rounding.",
-      "prerequisites": []
     }
   ],
   "final_git": {
-    "scope": "FABLE Batch 7",
+    "scope": "FABLE Batch 10",
     "head": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
     "branch": null,
     "intended_branch": "codex/v1",
@@ -6391,27 +6977,28 @@
     "merged": false,
     "deployed": false,
     "hosted_migrations_applied": false,
-    "root_head_observed": "8a691bf937d3aa1f7b608e4904d39cf849ab5856",
-    "root_branch_observed": "feat/foundry-scrap-receiving",
+    "root_head_observed": "94e8cc74abacadc28c9f8c0cb565460d4ab0aa54",
+    "root_branch_observed": "feat/olo-phase7",
     "root_preserved": true,
     "owned_postgres_stopped": true,
+    "named_branch_head": "5fbfae8b44cf65b24566b8570e63384c40cd6798",
     "main_commits_ahead_of_detached_baseline": 25,
     "detached_baseline_commits_ahead_of_main": 0
   },
   "batch_counts": {
-    "selected": 10,
-    "implemented": 3,
-    "partial": 7,
+    "selected": 13,
+    "implemented": 1,
+    "partial": 12,
     "blocked": 0,
     "verified_existing": 0
   },
   "status_counts": {
-    "IMPLEMENTED": 12,
+    "IMPLEMENTED": 19,
     "VERIFIED_EXISTING": 5,
-    "PARTIAL": 17,
+    "PARTIAL": 29,
     "BLOCKED": 3,
     "SUPERSEDED": 1,
-    "NOT_STARTED": 101,
+    "NOT_STARTED": 82,
     "IN_PROGRESS": 0
   },
   "quality_gates": [
@@ -7177,7 +7764,10 @@
       "stage": "Follow-through",
       "checks": 69,
       "browser_checks": 5,
-      "viewports": [375, 1280],
+      "viewports": [
+        375,
+        1280
+      ],
       "dispatch_browser_regression_checks": 33
     },
     {
@@ -7236,7 +7826,10 @@
       "stage": "Physical billet laboratory",
       "database_tests": 16,
       "role_and_integrity_tests": 13,
-      "browser_viewports": [375, 1280],
+      "browser_viewports": [
+        375,
+        1280
+      ],
       "issue_weight_kg": "65.670",
       "duplicate_stock_movements": 0
     },
@@ -7328,7 +7921,10 @@
       "stage": "Measured purchased billet receipts",
       "baseline_tests": 29,
       "focused_tests": 32,
-      "measured_pieces_kg": ["34.002", "46.001"],
+      "measured_pieces_kg": [
+        "34.002",
+        "46.001"
+      ],
       "stock_ledger_receipt_kg": "80.003",
       "duplicate_movements": 0
     },
@@ -7337,7 +7933,10 @@
       "status": "PASS",
       "batch_number": 7,
       "stage": "Measured purchased billet receipts",
-      "browser_viewports": [375,1280],
+      "browser_viewports": [
+        375,
+        1280
+      ],
       "browser_tests": 2,
       "standalone_files": 344,
       "combined_migrations": 357,
@@ -7401,11 +8000,397 @@
       }
     },
     {
+      "command": "npm test",
+      "status": "PASS",
+      "batch_number": 7,
+      "stage": "Measured purchased billet receipts",
+      "scope": "Final receipt stage before signed billet counts",
+      "source_files": 2140,
+      "snapshot_manifest_sha256": "10db6cfd0997dd46b3a3d37ee132b60e17a2f1cd5b12afc197875ef66748b189",
+      "files": 397,
+      "passed": 3540,
+      "failed": 0,
+      "tests": 3540,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit_code": 0,
+      "duration_ms": 1049179.2704
+    },
+    {
       "command": "npm run test:e2e:staging",
       "status": "UNAVAILABLE",
       "batch_number": 7,
       "stage": "Measured purchased billet receipts",
       "reason": "Dedicated signed-in staging is disabled"
+    },
+    {
+      "command": "Focused cut-over, certified receipt, laboratory and physical ledger checks",
+      "status": "PASS",
+      "batch_number": 7,
+      "stage": "Signed physical billet counts",
+      "tests": 26,
+      "browser_tests": 2,
+      "browser_viewports": [
+        375,
+        1280
+      ],
+      "records_linked_at_exact_kg": "65.670",
+      "extra_movement_count": 0
+    },
+    {
+      "command": "npm run test:replay and recorded combined-history AP-007",
+      "status": "PASS",
+      "batch_number": 7,
+      "stage": "Signed physical billet counts",
+      "standalone_files": 345,
+      "combined_migrations": 358,
+      "combined_tests": 1,
+      "migration_sha256": "DA26B52231DE0BFA730C728139D9B575BCB7D244592999FCEC7145FD07CD03AA"
+    },
+    {
+      "command": "npm run test:postgres",
+      "status": "PASS",
+      "batch_number": 7,
+      "stage": "Signed physical billet counts",
+      "version": "17.12",
+      "baselines": 2,
+      "migrations": 343,
+      "direct_mutation_refusals": 2448,
+      "read_rpc_role_checks": 170,
+      "storage_role_assertions": 306,
+      "receipt_count_reversal_laboratory_and_allocation": "PASS",
+      "count_sign_off_refused_independent_physical_row_lock": "PASS",
+      "count_sign_off_retry_preserved_one_stock_movement": "PASS",
+      "exit_code": 0,
+      "owned_postgres_stopped": true
+    },
+    {
+      "command": "npm run lint, npm run typecheck -- --incremental false and npm run build",
+      "status": "PASS",
+      "batch_number": 7,
+      "stage": "Signed physical billet counts",
+      "lint_existing_warnings": 5,
+      "builder": "Turbopack",
+      "static_pages": 266,
+      "exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "status": "PASS",
+      "batch_number": 7,
+      "stage": "Signed physical billet counts",
+      "source_files": 2142,
+      "source_differences": 0,
+      "snapshot_manifest_sha256": "d0dfe9e247ab555985f1695eae1e5c5d639ba28cb5d333507d2a2e5be7d12800",
+      "files": 397,
+      "tests": 3540,
+      "passed": 3540,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit_code": 0,
+      "duration_ms": 974916.6106
+    },
+    {
+      "command": "Focused SQL, Chromium, migration upgrade and combined-history billet checks",
+      "status": "PASS",
+      "batch_number": 7,
+      "stage": "Physical stock and historical billets",
+      "focused_archive_checks": 52,
+      "chromium_viewports": [
+        375,
+        1280
+      ],
+      "referencing_foreign_keys_retained": 3,
+      "standalone_files": 347,
+      "combined_migrations": 360,
+      "combined_targeted_checks": 12,
+      "wider_combined_run": {
+        "passed": 49,
+        "failed": 4,
+        "failures_reproduced_at_prior_migration_boundary": true
+      }
+    },
+    {
+      "command": "npm run test:postgres",
+      "status": "PASS",
+      "batch_number": 7,
+      "stage": "Physical stock and historical billets",
+      "version": "17.12",
+      "baselines": 2,
+      "migrations": 345,
+      "direct_mutation_refusals": 2448,
+      "rpc_role_checks": 170,
+      "storage_assertions": 306,
+      "owned_postgres_stopped": true
+    },
+    {
+      "command": "npm run lint, npm run typecheck and npm run build",
+      "status": "PASS",
+      "batch_number": 7,
+      "stage": "Physical stock and historical billets",
+      "lint_existing_warnings": 5,
+      "builder": "Turbopack",
+      "static_pages": 266
+    },
+    {
+      "command": "Read-only AlExMS catalog and staging entry point",
+      "status": "HOSTED_MIGRATIONS_ABSENT_STAGING_UNAVAILABLE",
+      "batch_number": 7,
+      "stage": "Physical stock and historical billets",
+      "hosted_postgres": "17.6",
+      "hosted_billet_batches_relation": "table",
+      "legacy_lots": 0,
+      "legacy_receipt_links": 0,
+      "legacy_lab_links": 0,
+      "migrations_applied": []
+    },
+    {
+      "command": "npm test",
+      "status": "PASS",
+      "batch_number": 7,
+      "stage": "Physical stock and historical billets",
+      "prior_stock_reader_snapshot_passed": 3545,
+      "source_files": 2245,
+      "source_differences": 0,
+      "snapshot_manifest_sha256": "6a1233739f710260e74713b7fb51e7802b367f5cbb43f012ac196cc814dfd16f",
+      "runtime_inputs_rechecked": 2118,
+      "runtime_input_differences": 0,
+      "files": 397,
+      "tests": 3545,
+      "passed": 3545,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit_code": 0,
+      "duration_ms": 954973.4802
+    },
+    {
+      "batch_number": 8,
+      "command": "Focused pre-change regression baseline",
+      "status": "PASS",
+      "tests": 47
+    },
+    {
+      "batch_number": 8,
+      "command": "Focused quality release SQL and access tests",
+      "status": "PASS",
+      "tests": 26
+    },
+    {
+      "batch_number": 8,
+      "command": "Focused dispatch, finishing and invoice tests",
+      "status": "PASS",
+      "tests": 91
+    },
+    {
+      "batch_number": 8,
+      "command": "Chromium finishing and stock inspection workflow",
+      "status": "PASS",
+      "tests": 13,
+      "viewports": [
+        375,
+        1280
+      ],
+      "scope": "Local fixture session"
+    },
+    {
+      "batch_number": 8,
+      "command": "npm run test:replay",
+      "status": "PASS",
+      "engine": "PGlite",
+      "files": 350,
+      "baselines": 2,
+      "migrations": 348
+    },
+    {
+      "batch_number": 8,
+      "command": "npm run test:postgres",
+      "status": "PASS",
+      "version": "17.12",
+      "files": 350,
+      "baselines": 2,
+      "migrations": 348,
+      "direct_write_refusals": 2448,
+      "read_rpc_role_checks": 170,
+      "storage_database_assertions": 306,
+      "independent_quality_hold_and_reservation": "PASS",
+      "owned_postgres_stopped": true
+    },
+    {
+      "batch_number": 8,
+      "command": "npm run lint",
+      "status": "PASS",
+      "errors": 0,
+      "existing_warnings": 5,
+      "rechecked_after_fixture_changes": true
+    },
+    {
+      "batch_number": 8,
+      "command": "npm run typecheck -- --incremental false",
+      "status": "PASS"
+    },
+    {
+      "batch_number": 8,
+      "command": "npm run build",
+      "status": "PASS",
+      "engine": "Turbopack",
+      "static_pages": 266,
+      "environment": "Loopback Supabase settings",
+      "evidence": ".next-fs8-qa/accepted-build.log"
+    },
+    {
+      "batch_number": 8,
+      "command": "npm run test:e2e:staging",
+      "status": "UNAVAILABLE",
+      "reason": "Dedicated signed-in staging disabled"
+    },
+    {
+      "batch_number": 8,
+      "command": "Hosted migration ledger and schema read",
+      "status": "READ_ONLY",
+      "postgres_version": "17.6",
+      "ledger_head": "20261123091910_order_lifecycle_orchestration_review_fixes",
+      "absent": [
+        "get_shared_dispatch_release",
+        "get_physical_billet_laboratory",
+        "save_quality_inspection",
+        "get_dispatch_heat_trace"
+      ],
+      "last_checked_date": "2026-11-25",
+      "session_timezone": "UTC"
+    },
+    {
+      "batch_number": 8,
+      "command": "git diff --check",
+      "status": "PASS"
+    },
+    {
+      "batch_number": 8,
+      "command": "npm test",
+      "stage": "Before fixture corrections",
+      "status": "FAIL",
+      "files": 398,
+      "tests": 3554,
+      "passed": 3547,
+      "failed": 7,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit_code": 1,
+      "duration_ms": 1305661.2742,
+      "evidence": ".next-fs8-final/full-current.log",
+      "failure_evidence": [
+        {
+          "file": "tests/inspection-plan.test.mjs",
+          "reason": "Source assertion expected a standalone plan request before the batched read."
+        },
+        {
+          "file": "tests/lookup-search-scalability.test.mjs",
+          "reason": "Source assertion expected an inline lookup merge before filtered stock options."
+        },
+        {
+          "file": "tests/nov-batch4-sql.test.mjs",
+          "reason": "Procedure fixture used the session date rather than the IST effective date."
+        },
+        {
+          "file": "tests/nov-batch7-sql.test.mjs",
+          "count": 2,
+          "reason": "Seeded die service dates used the session date while report ages use IST."
+        },
+        {
+          "file": "tests/nov-batch9-sql-b.test.mjs",
+          "reason": "Preserved supplier date was compared to a date recomputed in IST."
+        },
+        {
+          "file": "tests/subscription.test.mjs",
+          "reason": "Role assertion assumed a stock-scoped route conferred general subscription rights."
+        }
+      ]
+    },
+    {
+      "batch_number": 8,
+      "command": "Focused assertion and date fixture reruns",
+      "status": "PASS",
+      "tests": 63,
+      "passed": 63
+    },
+    {
+      "batch_number": 8,
+      "command": "Reservation ledger diagnostic rerun",
+      "status": "PASS",
+      "tests": 18,
+      "passed": 18
+    },
+    {
+      "batch_number": 8,
+      "command": "npm test",
+      "stage": "After fixture corrections",
+      "status": "FAIL",
+      "files": 398,
+      "tests": 3554,
+      "passed": 3546,
+      "failed": 8,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit_code": 1,
+      "duration_ms": 1064424.4874,
+      "capture_inputs": 3220,
+      "input_files_compared": 2113,
+      "input_differences": 0,
+      "synchronized_subscription_test": true,
+      "previous_failures_passing": 7,
+      "current_failures_passing_before_date_boundary": 8,
+      "evidence": ".next-fs8-final/full-accepted.log",
+      "failure_reason": "Eight existing Autopilot Batch 3 receipt checks ran while the default PGlite session date was behind the IST business date. The legacy receipt guard uses session current_date.",
+      "failure_details": {
+        "sql_cases": 6,
+        "chromium_cases": 2,
+        "session_timezone": "Etc/GMT-5",
+        "session_date": "2026-11-24",
+        "ist_date": "2026-11-25",
+        "names": [
+          "AP-024 / AP-058 a bank match is accepted on the card, an unknown remitter is assigned, and money is received by hand oldest first, at 375px",
+          "AP-024 / AP-058 a bank match is accepted on the card, an unknown remitter is assigned, and money is received by hand oldest first, at 1280px",
+          "AP-032 / AP-098 a payment that brings the customer within limit clears the hold by itself and records why",
+          "AP-058 a reviewed receipt posts the allocated part and keeps the rest on account; retries are idempotent; on-account money is applied later oldest first",
+          "AP-024 a match goes stale when the customer's open invoices change before it is accepted",
+          "AP-084 the morning queue prepares one reminder per customer; commitments skip invoices; nothing is sent automatically",
+          "AP-097 possible duplicates are reported before saving and the person's decision is logged",
+          "AP-098 a trigger task closes itself when its invoice is paid, and a failing-job alert resolves after the job succeeds"
+        ]
+      }
+    },
+    {
+      "batch_number": 8,
+      "command": "Autopilot Batch 3 receipts SQL and Chromium rerun after date alignment",
+      "status": "PASS",
+      "tests": 37,
+      "passed": 37,
+      "failed": 0,
+      "viewports": [
+        375,
+        1280
+      ],
+      "session_date": "2026-11-25",
+      "ist_date": "2026-11-25",
+      "evidence": ".next-fs8-final/receipt-recheck.log"
+    },
+    {
+      "batch_number": 10,
+      "command": "Standalone replay, independent native transactions, and local Supabase Auth and Storage",
+      "status": "PASS",
+      "standalone_sql_files_applied": 363,
+      "native_postgres_version": "17.12",
+      "independent_batch_10_races": 3,
+      "local_auth_signed_in_users": 5,
+      "local_storage_transfer_checks": 39,
+      "focused_regressions_passed": 40,
+      "signed_in_browser_viewports_px": [375, 1280],
+      "full_suite_tests": 3557,
+      "full_suite_passed": 3556,
+      "full_suite_failed": 1,
+      "full_suite_failure": "OneDrive read error on the November Batch 10 agreements desktop screenshot. The seven-test file passed with its evidence directory in local temporary storage.",
+      "evidence": "docs/implementation/FS_BATCH_10_REPORT.md"
     }
   ],
   "preserved_evidence": {
@@ -7454,7 +8439,7 @@
       "evidence": "catalog-evidence-restoration.json"
     }
   },
-  "current_batch_report": "docs/implementation/FS_BATCH_7_REPORT.md",
+  "current_batch_report": "docs/implementation/FS_BATCH_10_REPORT.md",
   "catalog_and_drawing_stage": {
     "date": "2026-11-20",
     "development_head": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
@@ -7466,65 +8451,47 @@
   "next_candidates": [
     {
       "id": "FS-109",
-      "why": "Move the cut-over writer and remaining historical callers to physical lots after reconciling signed openings and verified source evidence.",
-      "prerequisites": []
+      "why": "Reconcile signed stock counts and confirm any remaining external billet compatibility consumers.",
+      "prerequisites": [
+        "FS-08"
+      ]
     },
     {
-      "id": "FS-111",
-      "why": "Link inspections to exact physical and job identities before enabling partial release from a shared run.",
+      "id": "FS-18",
+      "why": "Verify the lot handoff with measured press output, vendor challans, receipts and released packaging in the plant.",
       "prerequisites": [
-        "FS-109",
+        "FS-08"
+      ]
+    },
+    {
+      "id": "FS-120",
+      "why": "Reconcile physical scrap bins with cutting waste, finishing dispositions and remelt or sale movements.",
+      "prerequisites": [
+        "FS-08"
+      ]
+    },
+    {
+      "id": "FS-09",
+      "why": "Record Omalco's approved tolerance revisions and reconcile the first real press, finishing and dispatch records.",
+      "prerequisites": [
+        "FS-08"
+      ]
+    },
+    {
+      "id": "FS-10",
+      "why": "Trace a real heat and its invoices and check each linked physical source.",
+      "prerequisites": [
         "FS-113"
       ]
     },
     {
-      "id": "FS-08",
-      "why": "Expand exact lot and custody coverage. Reconcile signed openings when factory counts arrive.",
-      "prerequisites": []
-    },
-    {
-      "id": "FS-89",
-      "why": "Move remaining legacy writers through audited commands and close table grants with the matched foundry release.",
-      "prerequisites": []
-    },
-    {
-      "id": "FS-43",
-      "why": "Extend the role and Storage checks through the linked workflows and verify them in signed-in staging when available.",
-      "prerequisites": [
-        "FS-90"
-      ]
-    },
-    {
-      "id": "FS-108",
-      "why": "Cover historical receipt reconciliation and opening-stock concurrency and replace inherited source checks with behaviour.",
-      "prerequisites": []
-    },
-    {
-      "id": "FS-110",
-      "why": "Unify the release read path for final and in-process inspection evidence after exact lot keys are in use.",
-      "prerequisites": [
-        "FS-111",
-        "FS-112"
-      ]
-    },
-    {
-      "id": "FS-117",
-      "why": "Register the remaining document and event producers and check their access and source existence.",
-      "prerequisites": []
-    },
-    {
       "id": "FS-139",
-      "why": "Report unresolved production, packing and invoice keys and trace coverage through recorded billet sources.",
+      "why": "Observe the target nightly run and review unresolved source or weight discrepancies.",
       "prerequisites": [
-        "FS-113",
-        "FS-114",
+        "FS-09",
+        "FS-10",
         "FS-117"
       ]
-    },
-    {
-      "id": "FS-133",
-      "why": "Align costing and printed figures with stored transactions and documented rounding.",
-      "prerequisites": []
     }
   ],
   "hosted_migration_runs": [
@@ -7563,12 +8530,15 @@
   ],
   "latest_hosted_migration_receipt": "docs/implementation/SUPABASE_FABLE_PHASE3_4_APPLY_2026-11-18.md",
   "previous_verification_states": [
+    "BATCH_7_COUNTED_BILLET_CUTOVER_LOCAL_GATES_PASS_STAGING_UNAVAILABLE",
     "LOCAL_GATES_PASSED_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING",
     "LOCAL_BATCH_3_FINAL_GATES_IN_PROGRESS",
     "BATCH_3_LOCAL_TESTS_PASS_WEBPACK_BUILD_PASS_DEFAULT_TURBOPACK_FAIL_STAGING_AND_FACTORY_PENDING",
     "BATCH_4_LOCAL_TESTS_AND_BUILD_PASS_STAGING_AND_FACTORY_PENDING",
     "BATCH_5_CATALOG_AND_DRAWINGS_LOCAL_VERIFICATION_PASSED",
-    "BATCH_6_LOCAL_VERIFICATION_IN_PROGRESS"
+    "BATCH_6_LOCAL_VERIFICATION_IN_PROGRESS",
+    "BATCH_7_PHYSICAL_STOCK_AND_BILLET_HISTORY_LOCAL_GATES_PASS_STAGING_UNAVAILABLE",
+    "BATCH_9_CUSTODY_AND_CONNECTION_HEALTH_LOCAL"
   ],
   "previous_final_git_records": [
     {
@@ -7650,6 +8620,47 @@
       "root_branch_observed": "feat/foundry-scrap-receiving",
       "root_preserved": true,
       "owned_postgres_stopped": false
+    },
+    {
+      "scope": "FABLE Batch 7",
+      "head": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+      "branch": null,
+      "intended_branch": "codex/v1",
+      "detached": true,
+      "worktree_dirty": true,
+      "committed": false,
+      "pushed": false,
+      "merged": false,
+      "deployed": false,
+      "hosted_migrations_applied": false,
+      "root_head_observed": "8a691bf937d3aa1f7b608e4904d39cf849ab5856",
+      "root_branch_observed": "feat/foundry-scrap-receiving",
+      "root_head_at_closeout": "f4dfbf3a83c810fb1bad94dd0de308382441da72",
+      "root_branch_at_closeout": "feat/olo-phase4-5",
+      "root_preserved": true,
+      "owned_postgres_stopped": true,
+      "main_commits_ahead_of_detached_baseline": 25,
+      "detached_baseline_commits_ahead_of_main": 0
+    },
+    {
+      "scope": "FABLE Batch 9",
+      "head": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+      "branch": null,
+      "intended_branch": "codex/v1",
+      "detached": true,
+      "worktree_dirty": true,
+      "committed": false,
+      "pushed": false,
+      "merged": false,
+      "deployed": false,
+      "hosted_migrations_applied": false,
+      "root_head_observed": "f4dfbf3a83c810fb1bad94dd0de308382441da72",
+      "root_branch_observed": "feat/olo-phase4-5",
+      "root_preserved": true,
+      "owned_postgres_stopped": true,
+      "named_branch_head": "5fbfae8b44cf65b24566b8570e63384c40cd6798",
+      "main_commits_ahead_of_detached_baseline": 25,
+      "detached_baseline_commits_ahead_of_main": 0
     }
   ],
   "batch_3_quality": "docs/evidence/FS_BATCH_3/final-quality.json"

@@ -33,7 +33,13 @@ function client() {
         then(resolve, reject) { return Promise.resolve(result()).then(resolve, reject); }
       };
     },
-    async rpc(name, args) {
+    async rpc(name, args, options) {
+      if (name === "get_dispatch_quality_holds") {
+        assert.equal(args.p_order_id, order);
+        assert.equal(options?.count, "exact");
+        const data = state.qualityHolds ?? [];
+        return { data, count: state.qualityHoldCount ?? data.length, error: null };
+      }
       state.calls.push({ name, args });
       if (name === "save_ready_dispatch_atomic" && state.allowDispatchWrite) return { data: id(9), error: null };
       // AP-097: the duplicate check runs once the load is valid, just before the write.
@@ -55,6 +61,23 @@ function client() {
     }
   };
 }
+
+test("current stock quality removes a previously reservable source from dispatch preparation", async () => {
+  reset();
+  state.qualityHolds = [{ source_kind: "reservation", source_id: reservation, reason: "stock_hold" }];
+  const response = await actions.getDispatchSourcesAction(order);
+  assert.equal(response.success, true);
+  assert.deepEqual(response.sources, []);
+  assert.match(response.qualityNotice, /QC hold/);
+});
+
+test("dispatch refuses to treat a truncated quality hold list as released stock", async () => {
+  reset();
+  state.qualityHoldCount = 1001;
+  const response = await actions.getDispatchSourcesAction(order);
+  assert.equal(response.success, false);
+  assert.match(response.error, /quality hold evidence is incomplete/i);
+});
 
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {

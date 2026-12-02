@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { uuid_ossp } from "@electric-sql/pglite/contrib/uuid_ossp";
 
 // Rebuilds a database from nothing: Supabase platform stand-ins, the declared baseline
@@ -10,7 +11,7 @@ const supabaseDir = new URL("../../supabase/", import.meta.url);
 export const baselineFiles = ["schema.sql", "rls.sql"];
 export const migrationFiles = () => readdirSync(new URL("migrations/", supabaseDir)).filter(name => name.endsWith(".sql")).sort();
 const migrationSource = file => readFileSync(new URL(file, supabaseDir), "utf8");
-const extensions = { pgcrypto, uuid_ossp };
+const extensions = { pgcrypto, pg_trgm, uuid_ossp };
 
 export const platform = `
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
@@ -24,8 +25,18 @@ export const platform = `
   create extension pgcrypto schema extensions; create extension "uuid-ossp" schema extensions;
   set search_path = "$user", public, extensions;
   create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb, raw_app_meta_data jsonb, created_at timestamptz default now());
-  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  create function auth.role() returns text language sql stable as $$ select current_setting('request.jwt.claim.role', true) $$;
+  create table auth.sessions(
+    id uuid primary key, user_id uuid not null references auth.users(id) on delete cascade,
+    created_at timestamptz not null default now(), refreshed_at timestamp, not_after timestamptz,
+    aal text, user_agent text, ip inet
+  );
+  create table auth.mfa_factors(id uuid primary key, user_id uuid not null references auth.users(id) on delete cascade);
+  create function auth.uid() returns uuid language sql stable as $$
+    select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''),
+      nullif(current_setting('request.jwt.claims', true), '')::jsonb->>'sub')::uuid $$;
+  create function auth.role() returns text language sql stable as $$
+    select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''),
+      nullif(current_setting('request.jwt.claims', true), '')::jsonb->>'role') $$;
   create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
   create function auth.email() returns text language sql stable as $$ select auth.jwt()->>'email' $$;
   create table storage.buckets(id text primary key, name text, owner uuid, public boolean default false,

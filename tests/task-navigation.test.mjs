@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { buildTaskNavigation } from "../lib/navigation/task-navigation.ts";
 import { hasRouteAccess } from "../lib/auth/route-permissions.ts";
 import { defaultFeatureFlags, isFeatureEnabled } from "../lib/enterprise/features.ts";
+import { businessWorkflows, workflowRedirects, workflowRewrites } from "../lib/navigation/business-workflows.ts";
+import { accessibleBusinessWorkflows, canReadHubView } from "../lib/navigation/hub-permissions.ts";
 
 const roles = [
   "owner", "admin", "sales_manager", "sales", "production_manager", "production",
@@ -82,4 +84,23 @@ test("route access honors exact path segment boundaries", () => {
   assert.equal(hasRouteAccess("/settings/access", "admin"), true);
   assert.equal(hasRouteAccess("/quality/alloy-specifications", "production"), true);
   assert.equal(hasRouteAccess("/quality/alloy-specifications-extra", "production"), false);
+});
+
+test("each legacy workflow list and detail has a unique business route under its existing access rules", () => {
+  const redirects = workflowRedirects();
+  const rewrites = workflowRewrites();
+  const record = "a9130000-0000-4000-8000-000000000020";
+  assert.equal(new Set(businessWorkflows.map(workflow => workflow.hub)).size, 8);
+  assert.equal(new Set(businessWorkflows.map(workflow => workflow.href)).size, businessWorkflows.length);
+  for (const { hub, view, href } of businessWorkflows) {
+    assert.ok(redirects.some(route => route.source === `/tasks/${hub}/database` && route.destination === href
+      && route.has?.some(query => query.key === "view" && query.value === view)));
+    assert.ok(rewrites.some(route => route.source === href && route.destination === `/tasks/${hub}/database?view=${view}`));
+    assert.ok(rewrites.some(route => route.source.startsWith(`${href}/:id`) && route.destination === `/tasks/${hub}/${view}/:id`));
+    for (const role of roles) {
+      assert.equal(hasRouteAccess(href, role), canReadHubView(hub, role, view), `${role} / ${href}`);
+      assert.equal(hasRouteAccess(`${href}/${record}`, role), hasRouteAccess(href, role));
+    }
+  }
+  for (const role of roles) assert.ok(accessibleBusinessWorkflows(role).every(workflow => workflow.label && hasRouteAccess(workflow.href, role)));
 });

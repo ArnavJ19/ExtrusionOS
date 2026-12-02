@@ -7,7 +7,8 @@ import { entityLink } from "@/lib/entities/registry";
 import { PageHeader } from "@/components/layout/page-header";
 
 const schema = z.object({ total: z.number().int().nonnegative(), scope: z.string(), rows: z.array(z.object({
-  source_table: z.enum(["tasks", "notifications", "documents", "technical_documents"]), id: z.string().uuid(), entity_type: z.string().nullable(), entity_id: z.string().uuid().nullable(),
+  source_table: z.enum(["tasks", "notifications", "documents", "technical_documents", "outbound_messages", "technical_drawings", "stock_custody_events", "inventory_movements"]),
+  id: z.string().uuid(), entity_type: z.string().nullable(), entity_id: z.string().uuid().nullable(),
   state: z.enum(["valid", "unregistered", "missing_source"]), canonical_type: z.string().nullable()
 })) });
 export default async function EntityReferenceHealthPage({ searchParams }: { searchParams: Promise<{ page?: string; q?: string; direction?: string }> }) {
@@ -22,7 +23,7 @@ export default async function EntityReferenceHealthPage({ searchParams }: { sear
   const parsed = schema.safeParse(result.data);
   const href = (next: number, order = direction) => `?${new URLSearchParams({ page: String(next), q, direction: order })}`;
   if (parsed.success && page > Math.max(1, Math.ceil(parsed.data.total / 10))) redirect(href(Math.max(1, Math.ceil(parsed.data.total / 10))));
-  return <div className="space-y-5"><PageHeader title="Entity link review" description="Check whether tasks, notifications, and documents resolve to their company-scoped source." />
+  return <div className="space-y-5"><PageHeader title="Entity link review" description="Check whether record and stock movement links resolve within this company." />
     <Link className="font-bold underline" href="/settings/data-health">Structural reference health</Link>
     <form className="flex flex-wrap gap-3"><label><span className="form-label">Record type</span><input className="form-input" name="q" defaultValue={q} maxLength={100} /></label><button className="rounded-xl border px-4 font-bold">Search</button></form>
     {result.error || !parsed.success ? <p role="alert">Entity link evidence is unavailable. Reload before relying on these links.</p> : <>

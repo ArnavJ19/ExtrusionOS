@@ -30,14 +30,12 @@ export default async function DashboardPage() {
   const snapshot = result.error ? null : parseDashboardSnapshot(result.data, today, now);
   const stock = stockResult.error ? null : parseStockSnapshot(stockResult.data);
 
-  // Owners and admins open on the business snapshot; everyone else opens on their own work.
-  const snapshotFirst = context.role === "owner" || context.role === "admin";
   const myWork = <LiveMyWork initial={work} scope={`${context.companyId}:${context.userId}:${context.role}`} name={context.fullName || ""} role={context.role} />;
 
   return (
     <div className="space-y-8">
-      {snapshotFirst ? null : myWork}
-      <details open={snapshotFirst} className="rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
+      {myWork}
+      <details className="rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
         <summary className="cursor-pointer text-base font-bold text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Business snapshot</summary>
         <div className="mt-6">
           {snapshot ? <>
@@ -54,7 +52,6 @@ export default async function DashboardPage() {
           </> : <QueryErrorNotice messages={["Dashboard data is unavailable. Please retry; no totals or health conclusions can be established."]} />}
         </div>
       </details>
-      {snapshotFirst ? myWork : null}
     </div>
   );
 }

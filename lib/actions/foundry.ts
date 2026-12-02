@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +11,8 @@ import { foundryBatchSchema } from "@/lib/validations/schemas";
 type SaveFoundryBatchInput = {
   [key: string]: unknown;
   editing_id?: string | null;
+  request_id?: string;
+  expected_updated_at?: string;
 };
 
 type FoundryBatchActionResult =
@@ -29,7 +32,7 @@ export async function saveFoundryBatchAction(input: SaveFoundryBatchInput): Prom
   try {
     const context = await getSessionContext();
     const editingId = typeof input.editing_id === "string" ? input.editing_id : null;
-    if (!can(context.role, editingId ? "update" : "create", "foundry")) {
+    if (context.dealerId || !can(context.role, editingId ? "update" : "create", "foundry")) {
       return { success: false, error: "You do not have permission to save foundry batches." };
     }
 
@@ -41,34 +44,24 @@ export async function saveFoundryBatchAction(input: SaveFoundryBatchInput): Prom
       return { success: false, error: "New foundry batches must start as planned." };
     }
 
-    const supabase = await createClient();
-    const payload = {
+    const review = z.object({ request_id: z.uuid(), editing_id: z.uuid().nullable(), expected_updated_at: z.iso.datetime({ offset: true }).optional() })
+      .safeParse({ request_id: input.request_id, editing_id: editingId, expected_updated_at: input.expected_updated_at });
+    if (!review.success || (editingId && !review.data.expected_updated_at)) {
+      return { success: false, error: "Reopen the foundry record to review its current version before saving." };
+    }
+    const payload: Record<string, unknown> = {
       ...parsed.data,
       scrap_id: parsed.data.scrap_id || null,
-      external_source_id: parsed.data.external_source_id || null,
-      company_id: context.companyId,
-      ...(editingId ? {} : { created_by: context.userId })
+      external_source_id: parsed.data.external_source_id || null
     };
-
-    if (editingId) {
-      const result = await supabase
-        .from("foundry_batches")
-        .update(payload)
-        .eq("company_id", context.companyId)
-        .eq("id", editingId)
-        .select("id")
-        .single();
-      if (result.error || !result.data) throw result.error ?? new Error("Could not update foundry batch.");
-      const batchId = String(result.data.id);
-      revalidateFoundryPaths(batchId);
-      return { success: true, batchId };
-    }
-
-    const insertPayload = { ...payload };
-    delete (insertPayload as Record<string, unknown>).batch_number;
-    const result = await supabase.from("foundry_batches").insert(insertPayload).select("id").single();
+    if (!editingId) delete payload.batch_number;
+    const supabase = await createClient();
+    const result = await supabase.rpc("save_foundry_record", {
+      p_kind: "heat", p_request: review.data.request_id, p_id: editingId,
+      p_expected_updated_at: editingId ? review.data.expected_updated_at : null, p_record: payload
+    });
     if (result.error || !result.data) throw result.error ?? new Error("Could not create foundry batch.");
-    const batchId = String(result.data.id);
+    const batchId = z.uuid().parse(result.data);
     revalidateFoundryPaths(batchId);
     return { success: true, batchId };
   } catch (error) {

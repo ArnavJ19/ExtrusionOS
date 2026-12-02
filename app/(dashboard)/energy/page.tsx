@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { entityLink } from "@/lib/entities/registry";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, BarChart3, Flame, Plus, Save, TrendingUp, Wind, X, Zap } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
@@ -113,8 +116,10 @@ export default function EnergyPage() {
       return;
     }
     const [readingsResult, sourcesResult] = await Promise.all([
-      supabase.from("energy_readings").select("*").eq("company_id", companyId).order("reading_date", { ascending: false }).limit(500),
-      supabase.from("energy_sources").select("*").eq("company_id", companyId).order("source_name", { ascending: true }),
+      supabase.from("energy_readings").select("id, machine_id, reading_date, energy_type, opening_reading, closing_reading, consumption, unit, rate_per_unit, total_cost, production_kg, cost_per_kg, source_name, energy_source_id")
+        .eq("company_id", companyId).order("reading_date", { ascending: false }).limit(500),
+      supabase.from("energy_sources").select("id, source_name, energy_type, unit, default_rate_per_unit, is_active")
+        .eq("company_id", companyId).order("source_name", { ascending: true }),
     ]);
 
     if (readingsResult.error) setErrorMessage(readingsResult.error.message);
@@ -439,7 +444,9 @@ export default function EnergyPage() {
                   return (
                     <tr key={row.id} className="hover:bg-slate-50">
                       <td className="px-5 py-3">
-                        <p className="text-xs font-bold text-slate-900">{row.machine_id || "-"}</p>
+                        <p className="text-xs font-bold text-slate-900">{entityLink("machine", row.machine_id)
+                          ? <Link className="underline" href={`${entityLink("machine", row.machine_id)!.href}/energy`}>Open machine readings</Link>
+                          : row.machine_id || "-"}</p>
                         <p className="text-[10px] font-semibold text-slate-500">{row.source_name || "Unspecified source"}</p>
                       </td>
                       <td className="px-5 py-3">

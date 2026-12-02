@@ -32,6 +32,7 @@ export function createDispatchActionBoundaryFixture(){
   },async rpc(name,args){
     state.calls.push({name,args});
     if(state.rpcOverride){const result=await state.rpcOverride(name,args);if(result!==undefined)return result;}
+    if(name==="get_dispatch_quality_holds")return {data:[],error:null,count:0};
     if(name==="get_profile_stock_consumption_totals")return {data:args.p_reservation_ids.map(reservation=>({reservation_id:reservation,
       consumed_weight_kg:state.consumed,consumed_length_m:state.consumed/2,consumed_pieces:state.consumed?1:0})),error:null};
     assert.equal(name,"save_ready_dispatch_atomic");return {data:f.dispatch,error:null};

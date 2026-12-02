@@ -18,7 +18,7 @@ export function isTypingTarget(target: EventTarget | null) {
 
 // NOV-003: find a permitted record from any screen. "/" or Ctrl/Cmd+K opens it; results are the
 // server's authorized matches for the latest query only, and actions are rechecked on the target page.
-export function GlobalFind({ placeholder }: { placeholder: string }) {
+export function GlobalFind({ placeholder, shortcuts = [] }: { placeholder: string; shortcuts?: { href: string; label: string }[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -68,12 +68,17 @@ export function GlobalFind({ placeholder }: { placeholder: string }) {
   // A response for an earlier query is never shown or opened.
   const current = valid && result?.query === cleanFindQuery(query) ? result : null;
   const items = current?.items ?? [];
+  const activeAction = items[active]?.action;
   function close() { setOpen(false); setQuery(""); setResult(null); setPending(false); }
   function go(href: string) { close(); router.push(href); }
   function onKeyDown(event: ReactKeyboardEvent) {
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
-    if (event.key === "ArrowDown" && items.length) { event.preventDefault(); setActive(index => (index + 1) % items.length); }
-    if (event.key === "ArrowUp" && items.length) { event.preventDefault(); setActive(index => (index - 1 + items.length) % items.length); }
+    if (event.target === input.current && items.length && ["ArrowDown", "ArrowUp"].includes(event.key)) {
+      event.preventDefault();
+      const next = (active + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      setActive(next);
+      document.getElementById(`${listId}-${next}`)?.scrollIntoView({ block: "nearest" });
+    }
     if (event.key === "Enter" && event.target === input.current) {
       event.preventDefault();
       if (items[active]) go(items[active].href); else if (valid) go(`/search?${new URLSearchParams({ q: query.trim() })}`);
@@ -89,7 +94,7 @@ export function GlobalFind({ placeholder }: { placeholder: string }) {
 
   return <>
     <button ref={trigger} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" aria-label="Find a record"
-      className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-3 rounded-2xl border border-neutral-200 bg-white px-3 text-sm font-medium text-neutral-500 shadow-sm transition hover:border-neutral-300 hover:text-neutral-800 md:max-w-xl md:flex-1 md:justify-start md:px-4">
+      className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-3 rounded-2xl border border-neutral-200 bg-white px-3 text-sm font-medium text-neutral-600 shadow-sm transition hover:border-neutral-300 hover:text-neutral-800 md:max-w-xl md:flex-1 md:justify-start md:px-4">
       <Search className="h-4 w-4 shrink-0" aria-hidden="true" /><span aria-hidden="true" className="hidden truncate md:inline">{placeholder}</span>
       <span aria-hidden="true" className="ml-auto hidden rounded-md border border-neutral-200 px-1.5 text-[11px] font-semibold text-neutral-400 lg:inline">/</span>
     </button>
@@ -97,25 +102,29 @@ export function GlobalFind({ placeholder }: { placeholder: string }) {
       <div ref={dialog} role="dialog" aria-modal="true" aria-label="Find a record" onKeyDown={onKeyDown} className="flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl">
         <div className="flex items-center gap-2 border-b border-neutral-200 p-3">
           <Search className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
-          <input ref={input} value={query} maxLength={80} autoComplete="off" role="combobox" aria-expanded={items.length > 0} aria-controls={listId} aria-label="Find records"
-            aria-activedescendant={items[active] ? `${listId}-${active}` : undefined} className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none"
-            placeholder="Order, customer, phone, profile, die or vehicle" onChange={event => { setQuery(event.target.value); setResult(null); setPending(false); }} />
-          <button type="button" onClick={close} className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-neutral-600 hover:bg-neutral-100" aria-label="Close search"><X className="h-4 w-4" aria-hidden="true" /></button>
+          <input ref={input} value={query} maxLength={80} autoComplete="off" role="combobox" aria-autocomplete="list" aria-expanded={items.length > 0} aria-controls={listId} aria-label="Find records"
+            aria-activedescendant={items[active] ? `${listId}-${active}` : undefined} className="min-h-11 min-w-0 flex-1 rounded-lg bg-transparent px-2 text-base focus-visible:ring-2 focus-visible:ring-neutral-900"
+            placeholder="Order, invoice, bundle tag, or customer" onChange={event => { setQuery(event.target.value); setResult(null); setPending(false); }} />
+          <button type="button" onClick={close} className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-neutral-600 hover:bg-neutral-100" aria-label="Close search"><X className="h-4 w-4" aria-hidden="true" /></button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
-          <p role="status" aria-live="polite" className="px-1 pb-2 text-sm text-neutral-600">{!valid ? "Type at least 2 letters or digits. Up/Down to move, Enter to open." : pending || (!current && !result?.error) ? "Finding permitted records..." : current ? `${items.length} match(es); at most 6 per record type.` : result?.error}</p>
+          <p role="status" aria-live="polite" className="px-1 pb-2 text-sm text-neutral-600">{!valid ? "Type at least 2 letters or digits. Up/Down to move, Enter to open." : result?.error ?? (pending || !current ? "Finding permitted records..." : `${items.length} matching ${items.length === 1 ? "record" : "records"}`)}</p>
           {result?.error && valid ? <button type="button" className="px-1 text-sm font-bold underline" onClick={() => setRetry(value => value + 1)}>Retry search</button> : null}
           {current?.unavailable.length ? <p role="alert" className="mb-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Not checked: {current.unavailable.map(labelize).join(", ")}. These are not verified empty results.</p> : null}
-          {current && !items.length && !current.unavailable.length ? <p className="rounded-xl bg-neutral-50 p-3 text-sm text-neutral-700">No permitted record matches. Try an order number, profile code, die number, customer name, phone or vehicle number.</p> : null}
-          <ul id={listId} role="listbox" aria-label="Matching records" className="space-y-1">{items.map((item, index) => <li key={`${item.resource}:${item.id}`} id={`${listId}-${index}`} role="option" aria-selected={index === active}
-            className={`min-w-0 rounded-xl border p-3 ${index === active ? "border-neutral-900 bg-neutral-50" : "border-transparent"}`} onMouseEnter={() => setActive(index)}>
-            <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">{labelize(item.resource)} · {labelize(item.status)}</p>
-            <Link href={item.href} onClick={close} className="mt-0.5 block break-words font-bold text-neutral-950 underline decoration-neutral-200 underline-offset-4">{item.title}</Link>
+          {current && !result?.error && !items.length && !current.unavailable.length ? <p className="rounded-xl bg-neutral-50 p-3 text-sm text-neutral-700">No permitted record matches. Try a shorter number, tag, or name.</p> : null}
+          <ul id={listId} role="listbox" hidden={!items.length} aria-label="Matching records" className="space-y-1">{items.map((item, index) => <li key={`${item.resource}:${item.id}`} id={`${listId}-${index}`} role="option" aria-selected={index === active}
+            className={`min-w-0 cursor-pointer rounded-xl border p-3 ${index === active ? "border-neutral-900 bg-neutral-50" : "border-transparent"}`} onMouseEnter={() => setActive(index)} onClick={() => go(item.href)}>
+            <p className="text-xs font-bold uppercase tracking-wide text-neutral-600">{item.label ?? labelize(item.resource)}{item.status ? ` · ${labelize(item.status)}` : ""}</p>
+            <p className="mt-0.5 block break-words font-bold text-neutral-950">{item.title}</p>
             {item.detail ? <p className="break-words text-sm text-neutral-600">{item.detail}</p> : null}
-            {item.action ? <Link href={item.action.href} onClick={close} className="mt-1 inline-flex min-h-9 items-center text-sm font-bold text-orange">{item.action.label}</Link> : null}
           </li>)}</ul>
+          {!query.trim() && shortcuts.length ? <nav aria-label="Quick actions" className="grid gap-2 sm:grid-cols-2">{shortcuts.map(item =>
+            <Link key={item.href} href={item.href} onClick={close} className="flex min-h-11 items-center rounded-xl border px-3 text-sm font-semibold hover:bg-neutral-50">{item.label}</Link>)}</nav> : null}
         </div>
-        <div className="border-t border-neutral-200 p-3 text-sm"><Link href={valid ? `/search?${new URLSearchParams({ q: query.trim() })}` : "/search"} onClick={close} className="font-bold underline">Open full search results</Link></div>
+        <div className="flex flex-wrap items-center gap-x-4 border-t border-neutral-200 px-3 text-sm">
+          <Link href={valid ? `/search?${new URLSearchParams({ q: query.trim() })}` : "/search"} onClick={close} className="inline-flex min-h-11 items-center font-bold underline">Open full search results</Link>
+          {activeAction ? <Link href={activeAction.href} onClick={close} className="inline-flex min-h-11 items-center font-bold underline">{activeAction.label}</Link> : null}
+        </div>
       </div>
     </div>, document.body) : null}
   </>;

@@ -27,11 +27,12 @@ type SearchableSelectProps = {
   inputId?: string;
   ariaDescribedBy?: string;
   invalid?: boolean;
+  required?: boolean;
   error?: string | null;
   onRetry?: () => void;
 };
 
-export function SearchableSelect({ value, options, onChange, placeholder = "Select", disabled, className, emptyText = "No matching options", onSearchChange, searching = false, ariaLabel, inputId, ariaDescribedBy, invalid, error, onRetry }: SearchableSelectProps) {
+export function SearchableSelect({ value, options, onChange, placeholder = "Select", disabled, className, emptyText = "No matching options", onSearchChange, searching = false, ariaLabel, inputId, ariaDescribedBy, invalid, required, error, onRetry }: SearchableSelectProps) {
   const id = useId();
   const listId = `${id}-options`;
   const selected = options.find((option) => option.value === value) ?? null;
@@ -107,6 +108,7 @@ export function SearchableSelect({ value, options, onChange, placeholder = "Sele
           aria-label={ariaLabel ?? placeholder}
           aria-autocomplete="list"
           aria-expanded={open && !disabled}
+          aria-required={required || undefined}
           aria-controls={open && !disabled ? listId : undefined}
           aria-activedescendant={open && !searching && !error && filteredOptions[activeIndex] ? `${listId}-${activeIndex}` : undefined}
           aria-describedby={[value ? `${id}-selection` : "", ariaDescribedBy].filter(Boolean).join(" ") || undefined}

@@ -12,6 +12,7 @@ export function createFinishingBoardPageFixture({island=false,originalPage=false
     const call={table,filters:[],sort:[],limit:null,range:null,count:false};state.queries.push(call);
     const query={select(columns,options){call.columns=columns;call.count=options?.count==='exact';return query;},eq(key,value){call.filters.push(['eq',key,value]);return query;},
       in(key,value){call.filters.push(['in',key,value]);return query;},order(key,options={}){call.sort.push({key,...options});return query;},limit(value){call.limit=value;return query;},range(start,end){call.range=[start,end];return query;},
+      async maybeSingle(){const result=read();assert.ok(result.error||result.data.length<=1,'Expected a single finishing record');return {...result,data:result.data?.[0]??null};},
       then(yes,no){return Promise.resolve(read()).then(yes,no);}};
     function read(){assert.ok(call.filters.some(([op,key,value])=>op==='eq'&&key==='company_id'&&value===f.company),'Company scope');
       let rows=table==='finishing_jobs'?state.rows:table==='vendors'?state.vendors:[];
@@ -53,8 +54,14 @@ export function createFinishingBoardPageFixture({island=false,originalPage=false
 export function createFinishingActionFixture(sql){
   const state={role:'production_manager',calls:[],paths:[]};const client={async rpc(name,args){
     state.calls.push({name,args});await sql.db.query("select set_config('test.role',$1,false)",[state.role]);
-    try{const result=await sql.attempt(()=>name==='transition_finishing_job_atomic'?sql.db.query('select public.transition_finishing_job_atomic($1,$2,$3,$4,$5,$6,$7,$8) id',
-      [args.p_job_id,args.p_status,args.p_vendor_id,args.p_sent_date,args.p_received_date,args.p_output_weight_kg,args.p_rejection_weight_kg,args.p_remarks]):name==='retry_rejected_finishing_job_atomic'?sql.db.query('select public.retry_rejected_finishing_job_atomic($1,$2,$3) id',[args.p_rejected_job_id,args.p_planned_date,args.p_remarks]):assert.fail(name));return {data:result.rows[0].id,error:null};
+    try{const result=await sql.attempt(async()=>{
+      if(name==='retry_rejected_finishing_job_atomic')return sql.db.query('select public.retry_rejected_finishing_job_atomic($1,$2,$3) id',[args.p_rejected_job_id,args.p_planned_date,args.p_remarks]);
+      assert.equal(name,'record_finishing_transition');
+      const current=await sql.db.query('select updated_at=$2::timestamptz current from finishing_jobs where id=$1',[args.p_job_id,args.p_expected_updated_at]);
+      if(!current.rows[0]?.current)throw Error('Finishing receipt changed. Reload and review the recorded quantities.');
+      return sql.db.query('select public.transition_finishing_job_atomic($1,$2,$3,$4,$5,$6,$7,$8) id',
+        [args.p_job_id,args.p_status,args.p_vendor_id,args.p_sent_date,args.p_received_date,args.p_output_weight_kg,args.p_rejection_weight_kg,args.p_remarks]);
+    });return {data:result.rows[0].id,error:null};
     }catch(error){return {data:null,error:{message:error.message}};}
   }};
   const require=createRequire(import.meta.url);require('tsx/cjs');const Module=require('node:module'),original=Module._load;

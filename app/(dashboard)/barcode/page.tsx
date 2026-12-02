@@ -69,8 +69,8 @@ export default function QRGeneratorPage() {
       return;
     }
     const [qrResult, scanResult] = await Promise.all([
-      supabase.from("qr_codes").select("*").eq("company_id", actor.companyId).order("created_at", { ascending: false }).limit(200),
-      supabase.from("scan_events").select("*").eq("company_id", actor.companyId).order("created_at", { ascending: false }).limit(50),
+      supabase.from("qr_codes").select("id, entity_type, entity_id, qr_value, status, created_at, expires_at, label").eq("company_id", actor.companyId).order("created_at", { ascending: false }).limit(200),
+      supabase.from("scan_events").select("id, entity_type, entity_id, action_type, scan_location, scanned_by, created_at").eq("company_id", actor.companyId).order("created_at", { ascending: false }).limit(50),
     ]);
     if (qrResult.error) setErrorMessage(qrResult.error.message);
     if (scanResult.error) setErrorMessage((prev) => prev || scanResult.error.message);

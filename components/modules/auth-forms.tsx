@@ -3,10 +3,9 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/browser";
+import { signInStaffAction } from "@/lib/actions/staff-security";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { getErrorMessage } from "@/lib/utils/errors";
 
 export function AuthForm() {
   const router = useRouter();
@@ -18,14 +17,16 @@ export function AuthForm() {
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email") || "");
     const password = String(form.get("password") || "");
-    const supabase = createClient();
-    const result = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (result.error) return toast.error(getErrorMessage(result.error));
-    await supabase.rpc("record_current_login_event", { p_event_type: "login_success" });
-    toast.success("Logged in");
-    router.replace("/dashboard");
-    router.refresh();
+    try {
+      const result = await signInStaffAction({ email, password });
+      if (result.error) return toast.error(result.error);
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      toast.error("Sign-in is temporarily unavailable.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -37,7 +38,7 @@ export function AuthForm() {
             <h1 className="mt-2 text-3xl font-bold text-slate-950">Login</h1>
             <p className="mt-2 text-sm text-slate-600">Quotation accuracy, die tracking, production visibility, and dispatch control for Omalco Extrusion.</p>
           </div>
-          <form onSubmit={submit} className="space-y-4">
+          <form method="post" onSubmit={submit} className="space-y-4">
             <label className="block space-y-1.5">
               <span className="form-label">Email</span>
               <input className="form-input" name="email" type="email" required autoComplete="email" />

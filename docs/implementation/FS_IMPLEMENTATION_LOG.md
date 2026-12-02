@@ -215,3 +215,59 @@ Native PostgreSQL 17.12 replayed 342 migrations after the two baselines. Competi
 Lint, typecheck and the default Turbopack build passed. The build generated all 266 static pages. The staging command reported that signed-in acceptance is disabled.
 
 The first receipt-stage full run passed 3,537 of 3,540 checks. The expanded role fixture and two payment and invoice cases shared a PGlite instance. The two cases hit its stack limit and their parent was marked failed. Giving the role matrix its own database preserved all assertions and restored all 13 results in the affected file using the same replay template.
+
+The corrected receipt-stage snapshot passed all 3,540 tests across 397 files. Its 2,140 inputs matched the checkout at launch.
+
+### Signed physical billet counts, 24 November 2026
+
+The billet cut-over section now records signed evidence against exact, measured physical pieces. The upload requires a unique code per line, and sign-off verifies each weight against the stores ledger through the cut-over date and again at confirmation. Reversal archives the signed reference. The reconciliation screen shows the signed weight and date alongside the current ledger balance.
+
+The 26 focused SQL checks, both Chromium widths, standalone PGlite replay and the combined AP-007 replay passed. Real signed counts and historical aggregate mappings remain open. The [Batch 7 report](FS_BATCH_7_REPORT.md) contains the operator workflow and remaining migration dependencies.
+
+Native PostgreSQL 17.12 replayed 343 migrations after the two baselines. Stores received a 65.670 kg billet, signed and reversed its opening count, and carried the same physical record through laboratory hold and allocation. The count did not create a stock movement and the disposable instance shut down.
+
+Lint, TypeScript and the default production build passed on the signed-count runtime source. The build generated all 266 static pages.
+
+The final signed-count snapshot passed all 3,540 tests across 397 files. All 2,142 test inputs matched the development worktree. Signed-in staging and factory acceptance remain open.
+
+### Physical stock and historical billets, 24 November 2026
+
+The dashboard and purchasing plan now use the physical billet ledger. Holds and allocations remove weight from purchasing coverage while stores retains it. The purchasing record reports exact eligible lot weights and records how much covers orders and safety stock. Missing temper and unmapped historical lots remain visible.
+
+New receipt releases and billet lab requests use physical lots. Existing receipt outcomes and lab retests still work. The aggregate table moved into the private schema and the public name now serves a tenant-scoped, read-only view. An upgrade test preserved the original row, table identity and all three dependent keys. Existing historical correction commands retain their role checks and use the original storage relation.
+
+Standalone replay applied all 347 files, 52 focused archive checks passed, and 12 relevant cases passed on the 360-migration combined history. Chromium verified stock, purchasing and the physical lot form at both widths. Lint, TypeScript and the default production build passed. The [Batch 7 report](FS_BATCH_7_REPORT.md) records the workflows, checks and remaining factory evidence.
+
+Native PostgreSQL 17.12 applied two baselines and 345 migrations and passed the role, Storage, concurrent receipt and lab hold checks. Its stores and purchasing readers agreed at each state change for the 65.670 kg receipt. The server shut down. AlExMS still exposes the original table and reports zero legacy lots, receipt links and lab links. The hosted schema has neither local migration.
+
+Both stock-reader and archive snapshots passed all 3,545 tests across 397 files. The final archive run had zero failures, skips and cancellations. Its 2,245 capture inputs matched the development checkout, and all 2,118 application, migration, test and configuration files still matched at closeout.
+
+## Batch 8 - 24 November 2026
+
+Selected FS-111, FS-110, FS-17, FS-08, FS-89, FS-43, FS-108, FS-117, FS-118 and FS-139 for the inspection-to-dispatch workflow. The exact stock batch and measured quantity now determine what the inspection can release. The command captures the signed-in staff member, approved plan revision, producing job, die, press and known consumed billet issues. An in-process failure can be resolved through the original plan's linked retest. Dispatch checks the current hold when reviewing a source, tagging a bundle and activating a manifest.
+
+The dispatch detail and Data Health page report bundle-to-heat evidence and identify missing links. The batch stays in the detached development checkout. Hosted AlExMS lacks the new functions and the checked Batch 7 prerequisites. The [Batch 8 report](FS_BATCH_8_REPORT.md) records the acceptance scope, execution instructions and remaining work.
+
+The exact stock inspection recommendation, FS-111, is implemented locally. The nine related recommendations have verified work in this batch and remain partial. Focused behavior and access tests, the 375 px and 1280 px Chromium fixtures, lint, TypeScript and the default production build passed. PGlite and PostgreSQL 17.12 applied all 350 files. Independent database sessions verified that concurrent reservation and hold activity left one inspection and no duplicate stock movement.
+
+The first full suite passed 3,547 of 3,554 checks. The corrected suite on 25 November passed all seven checks that had failed in the first run and finished with 3,546 of 3,554 passing. The eight failures were in the existing receipt workflow during the mismatch between the database session date and IST. All eight checks also passed before the date rollover in the first run.
+
+The 37-check receipt SQL and Chromium rerun passed once the dates agreed. The underlying receipt guard still compares against the session date. Final lint reported zero errors and five existing warnings. The closeout verified 2,113 matching application, migration, test and configuration inputs and recorded the full outcomes in the tracker. Signed-in staging and factory acceptance remain open.
+
+## Batch 9 - 25 November 2026
+
+The finished-stock ledger records kilograms, pieces, metres and custody. Warehouse transfers post both positions. Finishing keeps accepted, rejected and outstanding vendor quantities separate and ties direct packing to the actual receipt. Count sign-off and foundry entry use audited commands and company-scoped staff. The existing nightly job catalog now schedules connection health and the owner can review its history in Data Health.
+
+The [Batch 9 report](FS_BATCH_9_REPORT.md) records the ten selected recommendations, local acceptance and remaining parent requirements. Verification uses disposable PostgreSQL and loopback Chromium at the user's direction.
+
+## Batch 10 - 25 November 2026
+
+Signed opening count review, shared-run finishing allocation, accepted lot dimensions, weighed scrap movements, metal balance and bidirectional trace feed the existing nightly Data Health workflow. The [Batch 10 report](FS_BATCH_10_REPORT.md) records local verification with native PostgreSQL and signed-in Supabase and identifies the remaining plant evidence and integration work.
+
+## Performance and assisted work - 26 November 2026
+
+Five assistant modes use the same company records and review forms as the rest of the app. Indexed lists and the Orders aggregate were exercised on a synthetic five-year workload. Narrow projections, deferred JavaScript and tagged master reads connect the assisted and manual paths. The [workstream report](FS_PERFORMANCE_ASSISTED_WORK_REPORT.md) records the local acceptance, screenshots and remaining catalogue items.
+
+## Dealer, customer and export service - 28 November 2026
+
+FS-23, FS-32, FS-69, FS-85 and FS-128 share sales and customer identities across scoped dealer stock and pricing, customer approvals and complaints, private documents, customer integrations and keyed tender and export records. The [workstream report](FS_CUSTOMER_SERVICE_REPORT.md) records the implementation, local verification and rollout dependencies.

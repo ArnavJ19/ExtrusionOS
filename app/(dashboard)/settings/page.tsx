@@ -10,6 +10,7 @@ import Link from "next/link";
 // Autopilot batch 1 setup pages.
 const AUTOPILOT_LINKS = [
   { href: "/settings/about", label: "About this release" }, { href: "/settings/access", label: "Staff access" },
+  { href: "/settings/security", label: "Security Center" }, { href: "/settings/authority", label: "Approval authority" },
   { href: "/settings/data-health", label: "Reference health" }, { href: "/inventory/reconciliation", label: "Packaging reconciliation" },
   { href: "/quality/alloy-specifications", label: "Approved alloy specifications" },
   { href: "/settings/data/import", label: "Import masters from Excel" }, { href: "/settings/data/cutover", label: "Opening balances and cut-over" },

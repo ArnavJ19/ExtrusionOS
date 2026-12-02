@@ -7,6 +7,8 @@ import { isFeatureEnabled } from "../enterprise/features.ts";
 import { getBusinessDateBoundaries } from "../utils/business-date.ts";
 import { nextRecordAction, type NextActionRecord } from "../workflow/record-next-action.ts";
 import { proposalHref, type ProposalRow } from "../proposals/proposals.ts";
+import { approvalInboxSchema, canUseApprovalInbox, sourceHref } from "../workflow/approval-inbox.ts";
+import { entityLink } from "../entities/registry.ts";
 
 export const MY_WORK_LIMIT = 10;
 
@@ -124,7 +126,6 @@ async function resolveTaskLinks(supabase: SupabaseClient, context: SessionContex
     try {
       let query = supabase.from(source.table).select(source.statusField === "id" ? "id" : `id, ${source.statusField}`).eq("company_id", context.companyId).in("id", ids);
       if (["orders", "quotes", "invoices"].includes(source.table)) query = query.is("deleted_at", null);
-      if (source.table === "production_jobs") query = query.eq("is_active", true);
       const { data, error } = await query.limit(ids.length);
       if (error || !data) throw new Error("Linked records unavailable");
       const records = new Map((data as Row[]).map((row) => [row.id, row]));
@@ -156,15 +157,31 @@ const SAMPLE_ROLES: UserRole[] = ["owner", "admin", "quality", "factory_manager"
 async function loadAutopilotQueues(supabase: SupabaseClient, role: UserRole): Promise<WorkQueue[]> {
   if (typeof supabase.rpc !== "function") return [];
   let proposals: { data: any; error: { code?: string } | null }, attention: { data: any; error: { code?: string } | null };
+  let approvals: { data: unknown; error: { code?: string } | null } | null;
   let samples: { data: any; error: { code?: string } | null } | null = null;
   try {
-    [proposals, attention, samples] = await Promise.all([
+    [proposals, attention, samples, approvals] = await Promise.all([
       supabase.rpc("ap_proposals", { p_command: "list", p_payload: { status: "open" } }),
       supabase.rpc("ap_home_work", { p_command: "attention", p_payload: { limit: MY_WORK_LIMIT } }),
-      SAMPLE_ROLES.includes(role) ? supabase.rpc("ap_sampling", { p_command: "queue", p_payload: { limit: MY_WORK_LIMIT } }) : Promise.resolve(null)
+      SAMPLE_ROLES.includes(role) ? supabase.rpc("ap_sampling", { p_command: "queue", p_payload: { limit: MY_WORK_LIMIT } }) : Promise.resolve(null),
+      canUseApprovalInbox(role) ? supabase.rpc("approval_inbox_command", { p_command: "inbox.list", p_payload: { page: 1 } }) : Promise.resolve(null),
     ]);
   } catch { return []; }
   const queues: WorkQueue[] = [];
+  if (approvals && (approvals.error || approvals.data != null) && !unavailableCodes.has(approvals.error?.code ?? "")) {
+    const target = queue("approvals", "Approvals waiting for me", "Quotations and expenses awaiting a decision by your role.", "/tasks/approvals");
+    const parsed = approvalInboxSchema.safeParse(approvals.data);
+    if (approvals.error || !parsed.success) target.error = "Approvals could not be loaded. Open the Approval Inbox to retry.";
+    else {
+      target.items = parsed.data.rows.filter(item => item.can_decide).map(item => ({
+        id: item.source_id, title: item.reference ?? (item.source_type === "quote" ? "Quotation" : "Expense"),
+        status: "Awaiting approval", date: item.requested_at.slice(0, 10), dateLabel: "Requested", priority: null,
+        href: sourceHref(item), actionLabel: "Review record", blocker: null,
+      }));
+      target.hasMore = parsed.data.total_count > parsed.data.rows.length;
+    }
+    queues.push(target);
+  }
   if (!unavailableCodes.has(proposals.error?.code ?? "")) {
     const target = queue("proposals", "Waiting for your confirmation", "Prepared by the system from existing records. Nothing changes until you accept; stale proposals cannot be accepted.", "/dashboard");
     if (proposals.error) target.error = "Could not load proposals. Refresh to retry.";
@@ -236,9 +253,9 @@ export async function loadMyWork(supabase: SupabaseClient, context: SessionConte
   };
   const taskItem = (row: Row): WorkItem => {
     const source = permitted.find((value) => value.aliases.includes(row.related_entity_type));
-    const linked = source && uuid.test(row.related_entity_id ?? "");
+    const linked = source && uuid.test(row.related_entity_id ?? "") ? entityLink(source.table, row.related_entity_id) : null;
     return { id: row.id, title: row.title, status: row.status, date: row.due_date, dateLabel: "Due", priority: row.priority,
-      href: linked ? `${source.route}/${row.related_entity_id}` : `/tasks/${row.id}`, actionLabel: linked ? source.action : "Open task", blocker: null };
+      href: linked ? linked.href : `/tasks/${row.id}`, actionLabel: linked && source ? source.action : "Open task", blocker: null };
   };
   const reads: Promise<void>[] = [];
   if (can(context.role, "read", "tasks") && hasRouteAccess("/tasks", context.role)) {
@@ -253,7 +270,6 @@ export async function loadMyWork(supabase: SupabaseClient, context: SessionConte
     reads.push(readQueue(target, () => {
       let query = supabase.from(source.table).select(definition.select).eq("company_id", context.companyId);
       if (definition.statuses) query = query.in(source.statusField, definition.statuses);
-      if (source.table === "production_jobs") query = query.eq("is_active", true);
       if (source.table === "invoices") query = query.is("deleted_at", null).gt("balance_due", 0);
       if (source.table === "quotes") query = query.is("deleted_at", null);
       if (source.table === "inventory_items") query = query.eq("is_active", true).lte("current_stock", 0);

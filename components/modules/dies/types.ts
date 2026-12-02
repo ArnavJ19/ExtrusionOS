@@ -25,6 +25,13 @@ export type DieRow = Record<string, any> & {
   customers?: { customer_name: string | null; company_name: string | null } | null;
 };
 
+export type DieListRow = Pick<DieRow, "id" | "die_number" | "die_status" | "ownership_type" | "rack_location" |
+  "total_production_kg" | "last_used_date" | "customers"> & {
+  aluminium_profiles?: { profile_code: string | null; profile_name: string | null } | null;
+  created_at?: string;
+  billet_diameter_required_inch?: number | null;
+};
+
 export type DieFormValues = {
   die_number: string;
   die_code: string;
@@ -164,11 +171,11 @@ export const emptyDieForm: DieFormValues = {
   notes: ""
 };
 
-export function customerName(row: DieRow) {
+export function customerName(row: Pick<DieListRow, "customers">) {
   return row.customers?.company_name || row.customers?.customer_name || "-";
 }
 
-export function profileLabel(row: DieRow) {
+export function profileLabel(row: Pick<DieListRow, "aluminium_profiles">) {
   const code = row.aluminium_profiles?.profile_code || "-";
   const name = row.aluminium_profiles?.profile_name || "";
   return `${code}${name ? ` · ${name}` : ""}`;

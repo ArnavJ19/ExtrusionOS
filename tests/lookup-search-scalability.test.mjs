@@ -10,6 +10,7 @@ const { getModuleConfig } = require("../components/modules/operations/module-con
 
 const repoRoot = process.cwd();
 const recordForm = readFileSync(join(repoRoot, "components/modules/operations/record-form-client.tsx"), "utf8");
+const recordField = readFileSync(join(repoRoot, "components/forms/record-field.tsx"), "utf8");
 const moduleConfig = readFileSync(join(repoRoot, "components/modules/operations/module-config.ts"), "utf8");
 const quotesClient = readFileSync(join(repoRoot, "components/modules/quotes-client.tsx"), "utf8");
 const inventoryPage = readFileSync(join(repoRoot, "app/(dashboard)/inventory/page.tsx"), "utf8");
@@ -20,13 +21,15 @@ test("shared operation lookups use bounded tenant-scoped remote search", () => {
   assert.match(recordForm, /\.eq\("company_id", context\.companyId\)/);
   assert.match(recordForm, /searchRequest = searchRequest\.or\(/);
   assert.match(recordForm, /\.limit\(40\)/);
-  assert.match(recordForm, /onSearchChange={field\.lookup \? \(query\) => searchLookup\(field, query\)/);
-  assert.match(recordForm, /searching={Boolean\(field\.lookup && lookupSearching\[field\.name\]\)}/);
+  assert.match(recordForm, /onSearchChange: field\.lookup \? query => searchLookup\(field, query\)/);
+  assert.match(recordForm, /searching: Boolean\(field\.lookup && lookupSearching\[field\.name\]\)/);
+  assert.match(recordField, /<SearchableSelect \{\.\.\.select\}/);
 });
 
 test("shared lookups preserve saved values and apply profile-compatible die search", () => {
   assert.match(recordForm, /\.eq\("company_id", context\.companyId\)\.eq\("id", selectedValue\)\.limit\(1\)/);
-  assert.match(recordForm, /toLookupOptions\(\[\.\.\.\(selectedResult\.data \?\? \[\]\), \.\.\.\(result\.data \?\? \[\]\)\]/);
+  assert.match(recordForm, /const rows = \[\.\.\.\(selectedResult\.data \?\? \[\]\), \.\.\.\(result\.data \?\? \[\]\)\]/);
+  assert.match(recordForm, /toLookupOptions\(moduleKey === "quality" && field\.name === "profile_stock_batch_id"\s*\? rows\.filter\(row => row\.id === selectedValue \|\| Number\(row\.total_weight_kg\) > 0\) : rows/);
   assert.match(recordForm, /lookup\.table === "dies"/);
   assert.match(recordForm, /request = request\.eq\("profile_id", profileId\)/);
   const customerLookup = getModuleConfig("orders").fields.find((field) => field.name === "customer_id").lookup;

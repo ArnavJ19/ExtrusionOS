@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { invalidateMasterPicker } from "@/lib/data/master-pickers";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -73,6 +74,7 @@ export async function inTaskCustomerAction(input: InTaskCustomerRequest): Promis
     if (!inserted.data || inserted.data.id !== request.request_id || inserted.data.company_id !== context.companyId) throw new Error("The customer confirmation is unavailable.");
     revalidatePath("/customers");
     revalidatePath("/customers/database");
+    invalidateMasterPicker(context.companyId, "customers");
     return { kind: "created", customer: customerOption(inserted.data) };
   } catch {
     return { kind: "error", error: writeAttempted ? "The customer could not be confirmed. Retry these same details to check the result." : "Customer details could not be checked. Review your connection and account access, then retry.", uncertain: writeAttempted };

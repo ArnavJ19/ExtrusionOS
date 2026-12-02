@@ -3,7 +3,7 @@ import { canReadImprovement } from "./improvement";
 import type { UserRole } from "../../types/app";
 
 export type FindResource = "customers" | "profiles" | "dies" | "quotes" | "orders" | "dispatches" | "dealer_orders";
-export type FindResult = { id: string; resource: FindResource; title: string; detail: string; status: string; href: string; action?: { label: string; href: string } };
+export type FindResult = { id: string; resource: string; label?: string; title: string; detail: string; status: string; href: string; action?: { label: string; href: string } };
 export type FindResponse = { query: string; items: FindResult[]; unavailable: string[]; error?: string };
 type FindDefinition = { table: string; columns: string; search: readonly string[]; phones?: readonly string[]; title: string; status: string; path: string };
 // NOV-003: identifiers employees actually know, per resource. Snippets carry no costing or margin.
@@ -62,8 +62,11 @@ export function findResult(resource: FindResource, row: Record<string, any>, rol
   const status = String(row[definition.status] ?? "");
   const result: FindResult = { id: row.id, resource, title: String(row[definition.title] || resource), status, href,
     detail: [row.company_name, row.profile_name, row.customer_name, row.contact_person, row.city, row.gst_number, row.die_code, row.customer_die_reference, row.rack_location, row.vehicle_number].filter(Boolean).join(" / ") };
-  if (resource === "quotes" && ["owner", "admin"].includes(role) && can(role, "create", "quotes")) result.action = { label: "Repeat quotation", href: `/quotes/new?repeat_from=${encodeURIComponent(row.id)}` };
-  if (resource === "orders" && !["cancelled", "delivered"].includes(status) && can(role, "create", "dispatches")) result.action = { label: "Check dispatch readiness", href: `/dispatches/new?order_id=${encodeURIComponent(row.id)}` };
-  if (resource === "dies" && canReadImprovement(role, "dies")) result.action = { label: "View operating history", href: `/tasks/improvement/dies/${encodeURIComponent(row.id)}` };
-  return result;
+  return { ...result, action: findNextAction(resource, row.id, status, role) };
+}
+
+export function findNextAction(resource: string, id: string, status: string, role: UserRole): FindResult["action"] {
+  if (resource === "quotes" && ["owner", "admin"].includes(role) && can(role, "create", "quotes")) return { label: "Repeat quotation", href: `/quotes/new?repeat_from=${encodeURIComponent(id)}` };
+  if (resource === "orders" && !["cancelled", "delivered"].includes(status) && can(role, "create", "dispatches")) return { label: "Check dispatch readiness", href: `/dispatches/new?order_id=${encodeURIComponent(id)}` };
+  if (resource === "dies" && canReadImprovement(role, "dies")) return { label: "View operating history", href: `/tasks/improvement/dies/${encodeURIComponent(id)}` };
 }

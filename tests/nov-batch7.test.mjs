@@ -51,21 +51,25 @@ test("NOV-003: the find dialog does not open while typing in a field", async () 
   assert.equal(isTypingTarget(null), false);
 });
 
-test("NOV-003: instant find searches phones and loose codes inside the session company only", async () => {
+test("NOV-003: instant find searches phones and loose codes inside the session company only", async t => {
+  const searchModule = require.resolve("../lib/entities/search.ts");
+  delete require.cache[searchModule];
+  t.after(() => { delete require.cache[searchModule]; });
   const f = createNov7ActionsFixture("../../lib/actions/instant-search.ts");
   f.state.context.role = "sales_manager";
-  f.state.tables.customers = [
-    { id: n7(20), company_id: ids.company, customer_name: "Kaveri Windows", phone: "+91 98765 43210", deleted_at: null, customer_type: "fabricator" },
-    { id: n7(21), company_id: ids.otherCompany, customer_name: "Other Kaveri", phone: "9876543210", deleted_at: null, customer_type: "fabricator" }
-  ];
-  f.state.tables.orders_authorized = [{ id: n7(22), company_id: ids.company, order_number: "SO-26-100", current_stage: "packing" }];
+  f.state.rpcHandler = (name, args) => {
+    assert.equal(name, "search_records");
+    assert.deepEqual(Object.keys(args).sort(), ["p_limit", "p_query"]);
+    const data = args.p_query === "98765 43210" ? [{ type_key: "customer", record_id: n7(20), record_number: "", title: "Kaveri Windows", status: "fabricator" }]
+      : args.p_query === "SO 26 100" ? [{ type_key: "order", record_id: n7(22), record_number: "SO-26-100", title: "SO-26-100", status: "packing" }] : null;
+    return { data, error: data ? null : { message: "Synthetic index outage" } };
+  };
   const phone = await f.actions.instantFindAction("98765 43210");
   assert.deepEqual(phone.items.map(item => item.id), [n7(20)]);
   const loose = await f.actions.instantFindAction("SO 26 100");
   assert.deepEqual(loose.items.filter(item => item.resource === "orders").map(item => item.title), ["SO-26-100"]);
-  f.state.failTables.add("customers");
   const partial = await f.actions.instantFindAction("Kaveri");
-  assert.ok(partial.unavailable.includes("customers"), "a failed source is reported, not shown as empty");
+  assert.match(partial.error, /unavailable/, "a failed lookup reports an error");
 });
 
 // NOV-089 ---------------------------------------------------------------------------------------

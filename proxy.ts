@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { UserRole } from "@/types/app";
 import { hasRouteAccess, isProtectedPath } from "@/lib/auth/route-permissions";
+import { contentSecurityPolicy } from "@/lib/security/content-security-policy";
+import { isSameOriginRequest } from "@/lib/security/origin";
 import { getSupabasePublishableKey, getSupabaseUrl } from "@/lib/supabase/config";
 import { checkRateLimit } from "@/lib/utils/rate-limit";
 
@@ -12,6 +14,8 @@ const rateLimitedPaths: { prefix: string; limit: number; windowSeconds: number }
   { prefix: "/api/ai/quotation-assistant", limit: 10, windowSeconds: 60 },
   { prefix: "/api/email/send", limit: 10, windowSeconds: 60 },
   { prefix: "/api/enterprise/data-exchange", limit: 5, windowSeconds: 60 },
+  { prefix: "/api/pdf/", limit: 30, windowSeconds: 60 },
+  { prefix: "/api/reports/", limit: 30, windowSeconds: 60 },
 ];
 
 function getClientIp(request: NextRequest): string {
@@ -29,6 +33,21 @@ async function hashRateLimitIdentifier(value: string): Promise<string> {
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const host = request.headers.get("host") ?? request.nextUrl.host;
+  const protocol = process.env.VERCEL === "1" ? "https:" : request.nextUrl.protocol;
+  if (!isSameOriginRequest(request.method, request.headers, `${protocol}//${host}`)) {
+    return NextResponse.json({ error: "This request must originate from ExtrusionOS." }, { status: 403 });
+  }
+
+  const nonce = Buffer.from(crypto.getRandomValues(new Uint8Array(18))).toString("base64");
+  const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV, getSupabaseUrl());
+  function next() {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("content-security-policy", policy);
+    const result = NextResponse.next({ request: { headers: requestHeaders } });
+    result.headers.set("content-security-policy", policy);
+    return result;
+  }
 
   // Rate limiting for sensitive API endpoints
   const matchedLimit = rateLimitedPaths.find((rule) => pathname.startsWith(rule.prefix));
@@ -52,7 +71,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Redirect authenticated users away from guest-only routes
-  let response = NextResponse.next({ request });
+  let response = next();
   const supabase = createServerClient(
     getSupabaseUrl(),
     getSupabasePublishableKey(),
@@ -63,7 +82,7 @@ export async function proxy(request: NextRequest) {
         },
         setAll(cookiesToSet: { name: string; value: string; options?: any }[]) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = next();
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         }
       }
@@ -107,29 +126,28 @@ export async function proxy(request: NextRequest) {
   }
 
   if (user && isProtectedPath(pathname)) {
-    const { data: appUser, error: appUserError } = await supabase
-      .from("app_users")
-      .select("role, company_id, is_active")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (appUserError) {
+    const { data: appUser, error: appUserError } = await supabase.rpc("get_staff_session_profile");
+    if (appUserError || !appUser) {
       const url = request.nextUrl.clone();
       url.pathname = "/account-unavailable";
       url.search = "";
       return NextResponse.redirect(url);
     }
 
-    if (appUser && !appUser.is_active) {
+    if (!["active", "no_staff"].includes(appUser.status)) {
       const url = request.nextUrl.clone();
-      url.pathname = "/access-suspended";
+      url.pathname = appUser.status === "inactive" ? "/access-suspended" : "/verify-access";
       url.search = "";
-      return NextResponse.redirect(url);
+      const redirect = NextResponse.redirect(url, ["GET", "HEAD"].includes(request.method) ? 307 : 303);
+      response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie));
+      return redirect;
     }
 
     if (!appUser?.company_id) {
       const url = request.nextUrl.clone();
-      url.pathname = "/onboarding";
+      const portal = await supabase.rpc("portal_self_service_command", { p_command: "identity.load", p_payload: {} });
+      url.pathname = portal.data?.kind === "identity" && !portal.error ? "/portal/self-service" : "/onboarding";
+      url.search = "";
       return NextResponse.redirect(url);
     }
 

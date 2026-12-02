@@ -1,6 +1,8 @@
 export type StockSnapshot = {
   billetKg: number;
   billetBatchCount: number;
+  billetPieceCount: number | null;
+  billetUnmappedLegacyCount: number;
   billetByAlloy: { alloy: string; kg: number }[];
   finishedKg: number;
   finishedPieces: number;
@@ -29,6 +31,8 @@ export function parseStockSnapshot(data: unknown): StockSnapshot | null {
   return {
     billetKg: num(d.billetKg),
     billetBatchCount: num(d.billetBatchCount),
+    billetPieceCount: d.billetPieceCount == null ? null : num(d.billetPieceCount),
+    billetUnmappedLegacyCount: num(d.billetUnmappedLegacyCount),
     billetByAlloy: rows(d.billetByAlloy, "alloy"),
     finishedKg: num(d.finishedKg),
     finishedPieces: num(d.finishedPieces),
@@ -45,4 +49,8 @@ export function parseStockSnapshot(data: unknown): StockSnapshot | null {
 export function formatStockWeight(kg: number): string {
   if (Math.abs(kg) >= 1000) return `${(kg / 1000).toLocaleString("en-IN", { maximumFractionDigits: 2 })} t`;
   return `${kg.toLocaleString("en-IN", { maximumFractionDigits: 0 })} kg`;
+}
+
+export function formatBilletStockWeight(kg: number): string {
+  return `${kg.toLocaleString("en-IN", { maximumFractionDigits: 3 })} kg`;
 }

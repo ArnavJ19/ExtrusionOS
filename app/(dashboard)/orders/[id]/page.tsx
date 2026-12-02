@@ -1,6 +1,10 @@
 import { RestrictionPanel } from "@/components/modules/approvals/exception-requests";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 import { canRequestException } from "@/lib/workflow/exception-requests";
 import { RecordFollow } from "@/components/modules/notifications/record-follow";
+import { RecordShortcut } from "@/components/layout/record-shortcut";
+import { RecordContextLinks } from "@/components/modules/shared/record-context-links";
+import { OrderJourney } from "@/components/modules/orders/order-journey";
 import { canFollow } from "@/lib/workflow/subscriptions";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
@@ -10,6 +14,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatDate, formatWeight } from "@/lib/utils/format";
 import Link from "next/link";
+import { CommercialServiceLinks, loadCommercialServiceLinks } from "@/components/modules/customer-service/commercial-links";
 import { can } from "@/lib/auth/permissions";
 import { Pencil } from "lucide-react";
 import { PcdaLineReportControls } from "@/components/modules/shared/pcda-line-report-controls";
@@ -44,6 +49,8 @@ import { ProductionHandoffPanel } from "@/components/modules/production/producti
 import { RelatedBillingRecords } from "@/components/modules/financials/related-billing-records";
 import type { DetailSearch } from "@/components/modules/shared/detail-record-pages";
 import { Suspense } from "react";
+import { profileIdentities } from "@/lib/data/record-reads";
+import { FactoryAssistantDraftLink } from "@/components/modules/factory-assistant-link";
 
 
 const ORDER_JOB_LIMIT = 200;
@@ -58,7 +65,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
 
   const { data: orderRow, error } = await supabase
     .from("orders_authorized")
-    .select("*")
+    .select("id, order_number, quote_id, quote_number, quote_revision_number, customer_name, company_name, order_date, expected_dispatch_date, current_stage, order_value, notes, requested_weight_kg, dealer_fulfilled_weight_kg, manufacturing_weight_kg, fulfillment_notes, production_quantity_kg, billets_required, billets_allocated, billets_short, billet_allocation_status")
     .eq("id", id)
     .eq("company_id", context.companyId)
     .single();
@@ -72,7 +79,9 @@ export default async function OrderDetailPage({ params, searchParams }: { params
   }
 
   const [itemsResult, billetRequirementsResult, billetsResult, historyResult, fulfillmentsResult, dispatchesResult] = await Promise.all([
-    supabase.from("order_items_authorized").select("*").eq("company_id", context.companyId).eq("order_id", id),
+    supabase.from("order_items_authorized")
+      .select("id, profile_id, section_code, component_description, item_description, finishing_type, cut_length, length_per_piece_m, quantity_pieces, order_quantity, quantity_kg, total_meters, net_rate, invoice_calc_uom")
+      .eq("company_id", context.companyId).eq("order_id", id),
     supabase.from("order_billet_requirements").select("id, alloy, temper, billet_diameter_inch, required_weight_kg, billets_required, billets_allocated, billets_short, status, profile_id").eq("company_id", context.companyId).eq("order_id", id),
     supabase.from("foundry_billets").select("id, billet_code, source_type, alloy, billet_diameter_inch, status, production_job_id").eq("company_id", context.companyId).eq("order_id", id),
     supabase.from("order_stage_history").select("id, stage, changed_at, remarks, changed_by").eq("company_id", context.companyId).eq("order_id", id),
@@ -89,7 +98,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
     ...(fulfillmentsResult.data ?? []).map((row: any) => row.profile_id)
   ].filter(Boolean))];
   const profilesResult = profileIds.length
-    ? await supabase.from("aluminium_profiles").select("id, profile_code, profile_name").eq("company_id", context.companyId).in("id", profileIds)
+    ? await profileIdentities(supabase, context.companyId).in("id", profileIds)
     : { data: [], error: null };
   const profilesById = new Map((profilesResult.data ?? []).map((profile: any) => [profile.id, profile]));
   const quoteItemsById = new Map((fulfillmentQuoteItems.data ?? []).map((item: any) => [item.id, item]));
@@ -174,13 +183,20 @@ export default async function OrderDetailPage({ params, searchParams }: { params
     const line = items.find((item: any) => item.id === orderItemId);
     return line?.section_code || line?.aluminium_profiles?.profile_code || line?.item_description || "Line";
   };
+  const serviceLinks = await loadCommercialServiceLinks(supabase, context, id, "order");
 
   return (
     <div className="space-y-6">
+      {!context.dealerId ? <RecordHistory type="orders" id={id} /> : null}
       <RecordNextAction context={context} record={{ kind: "order", id, status: order.current_stage }} />
+      <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/orders/${id}`} label={order.order_number} moduleKey="orders" recordId={id} />
+      <RecordContextLinks role={context.role} links={[
+        { href: `/profitability/orders/${id}`, label: "Order profitability" },
+      ]} />
+      <CommercialServiceLinks links={serviceLinks} />
       {!context.dealerId && ["owner","admin","production_manager","production","factory_manager","inventory_manager"].includes(context.role) ? <Link href={`/orders/${id}/cutting`} className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Plan and record stock cutting</Link> : null}
       {!context.dealerId && ["owner","admin","production_manager","factory_manager","inventory_manager"].includes(context.role) ? <Link href={`/orders/${id}/stock-plan`} className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Plan stock and manufacturing requirement</Link> : null}
-      {!context.dealerId && !context.role.startsWith("dealer") ? <TransactionProgressPanel key={`${context.companyId}:${context.userId}:${context.role}:${id}`} orderId={id} scope={`${context.companyId}:${context.userId}:${context.role}`} /> : null}
+      {!context.dealerId && !context.role.startsWith("dealer") ? <TransactionProgressPanel key={`progress:${context.companyId}:${context.userId}:${context.role}:${id}`} orderId={id} scope={`${context.companyId}:${context.userId}:${context.role}`} /> : null}
       {!context.dealerId && !context.role.startsWith("dealer") ? <LinkedDocumentsPanel key={`documents:${context.companyId}:${context.userId}:${context.role}:${id}`} entityType="order" entityId={id} canLink={["owner","admin"].includes(context.role)}/> : null}
       {!context.dealerId && canFollow(context.role, "order") ? <RecordFollow entityType="order" entityId={id} /> : null}
       {!context.dealerId && canRequestException(context.role, "overdue_dispatch") ? <RestrictionPanel exceptionType="overdue_dispatch" entityId={id} /> : null}
@@ -196,7 +212,11 @@ export default async function OrderDetailPage({ params, searchParams }: { params
         </div>
       </div>
 
+      <Suspense fallback={null}><FactoryAssistantDraftLink kind="follow_up" id={order.id}>Draft order follow-up</FactoryAssistantDraftLink></Suspense>
       <ErpControlPanel title="Delivery closure" actions={deliveryControls} />
+      {showProgress ? <Suspense fallback={<p role="status">Loading order timeline...</p>}>
+        <OrderJourney context={context} id={id} date={order.order_date} quoteId={order.quote_id} search={search} />
+      </Suspense> : null}
       <OrderResponsibility orderId={order.id} context={context} />
       <OrderFulfilmentLedger orderId={order.id} context={context} />
       <Suspense fallback={<p role="status">Loading invoices and receipts...</p>}>
@@ -332,9 +352,9 @@ export default async function OrderDetailPage({ params, searchParams }: { params
                           </td>
                           <td>{item.order_quantity ?? item.quantity_pieces ?? "-"}</td>
                           <td>{(item.cut_length ?? item.length_per_piece_m) != null ? `${item.cut_length ?? item.length_per_piece_m}m` : "-"}</td>
-                          <td>{formatWeight(item.quantity_kg ?? item.billing_weight_kg ?? item.total_weight_kg)}</td>
+                          <td>{formatWeight(item.quantity_kg)}</td>
                           <td>{item.finishing_type?.replace(/_/g, " ") ?? "-"}</td>
-                          {canSeeValue ? <td>{formatCurrency(item.net_rate ?? item.price_per_kg)}/kg actual</td> : null}
+                          {canSeeValue ? <td>{formatCurrency(item.net_rate)}{item.net_rate != null && item.invoice_calc_uom ? ` / ${item.invoice_calc_uom}` : ""}</td> : null}
                           <td>
                             <PcdaLineReportControls
                               templateKey="order_line"

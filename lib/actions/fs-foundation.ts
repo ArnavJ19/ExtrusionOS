@@ -6,6 +6,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { alloySpecDraftSchema, approvedAlloySpecSchema } from "@/lib/quality/alloy-specifications";
+import { getApprovedAlloySpecification, invalidateMasterPicker } from "@/lib/data/master-pickers";
 
 const id = z.string().uuid();
 const reason = z.string().trim().min(10).max(2000);
@@ -46,7 +47,9 @@ export async function approveAlloySpecificationAction(specificationId: string) {
   if (!["owner", "quality"].includes(context.role)) return { success: false as const, error: "Only quality or an owner can approve a specification" };
   const parsed = id.safeParse(specificationId);
   if (!parsed.success) return { success: false as const, error: "Invalid specification" };
-  return command("approve_alloy_specification", { p_id: parsed.data }, ["/quality/alloy-specifications/database", `/quality/alloy-specifications/${parsed.data}`]);
+  const result = await command("approve_alloy_specification", { p_id: parsed.data }, ["/quality/alloy-specifications/database", `/quality/alloy-specifications/${parsed.data}`]);
+  if (result.success) invalidateMasterPicker(context.companyId, "alloys");
+  return result;
 }
 
 export async function getApprovedAlloySpecificationAction(alloy: string) {
@@ -55,11 +58,8 @@ export async function getApprovedAlloySpecificationAction(alloy: string) {
     return { success: false as const, error: "Permission denied to view alloy specifications" };
   }
   if (typeof alloy !== "string" || alloy.trim().length > 80) return { success: false as const, error: "Invalid alloy" };
-  const db = await createClient();
-  const result = await db.from("alloy_specifications")
-    .select("id, alloy, revision, source_reference, limits, status, approved_by, approved_at")
-    .eq("company_id", context.companyId).eq("alloy", alloy.trim().toUpperCase()).eq("status", "approved").maybeSingle();
-  if (result.error) return { success: false as const, error: getErrorMessage(result.error, "Could not load the approved specification") };
+  const result = await getApprovedAlloySpecification(await createClient(), context, alloy.trim().toUpperCase());
+  if (result.error) return { success: false as const, error: result.error };
   if (!result.data) return { success: true as const, specification: null };
   const parsed = approvedAlloySpecSchema.safeParse(result.data);
   if (!parsed.success) return { success: false as const, error: "The approved specification could not be verified. Reload it or ask quality to check the saved limits." };
@@ -85,7 +85,12 @@ export async function dataCenterAction(input: unknown) {
     z.object({ command: z.literal("restore"), table: z.enum(["customers", "aluminium_profiles", "dies", "quotes", "orders", "invoices", "documents"]), id })
   ]).safeParse(input);
   if (!parsed.success) return { success: false as const, error: parsed.error.issues[0].message };
-  return command("data_center_command", { p_command: parsed.data.command, p_payload: parsed.data }, ["/settings/data"]);
+  const result = await command("data_center_command", { p_command: parsed.data.command, p_payload: parsed.data }, ["/settings/data"]);
+  if (result.success && parsed.data.command === "restore") {
+    if (parsed.data.table === "customers") invalidateMasterPicker(context.companyId, "customers");
+    if (parsed.data.table === "aluminium_profiles") invalidateMasterPicker(context.companyId, "profiles");
+  }
+  return result;
 }
 
 export async function recordSoftwareReleaseAction(input: unknown) {

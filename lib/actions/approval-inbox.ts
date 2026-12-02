@@ -37,6 +37,7 @@ export async function approvalInboxAction(input: unknown): Promise<ApprovalActio
       const message = result.error.message ?? "";
       if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "The approval inbox is not available on this database yet. The database upgrade must be applied first." };
       if (businessErrors.includes(message)) return { success: false, error: message };
+      if (code === "42501" && message.startsWith("AP: ")) return { success: false, error: message.slice(4) };
       if (code === "42501") return { success: false, error: "This decision is not permitted for your current session." };
       if (code === "P0001" || code === "23514" || code === "23505") return { success: false, error: "The decision was rejected by the record's current rules. Refresh and review it." };
       return { success: false, uncertain: decide, error: decide ? "Confirmation is unavailable. Retry the same decision to check whether it was recorded." : "The inbox could not be loaded. Retry." };

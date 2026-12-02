@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createAutopilotFixture, apIds as i, istDay } from "../scripts/lib/autopilot-batch1-fixture.mjs";
+import { createAutopilotFixture, apIds as i, istDay, nid } from "../scripts/lib/autopilot-batch1-fixture.mjs";
 
 let f;
 test.before(async () => { f = await createAutopilotFixture(); });
@@ -52,8 +52,13 @@ test("AP-038 GSTIN check digit, state fill and the explicit unregistered choice 
 
 test("AP-001 scheduled jobs run once per window, manual runs are labelled, and three failed windows raise one alert", async () => {
   const first = await f.cron("nightly");
-  assert.equal(first.runs.length, 10, "five nightly jobs (three from batch 1, press.idle_reconcile from batch 2, quotes.expire from batch 3) for each of the two companies");
+  const nightlyJobs = (await f.db.query("select job_key from private.ap_job_registry() where schedule='nightly'")).rows.map(row => row.job_key);
+  assert.ok(nightlyJobs.includes("connections.health"));
+  assert.deepEqual(first.runs.map(run => run.job_key).sort(), [...nightlyJobs, ...nightlyJobs].sort());
   assert.ok(first.runs.every(run => run.state === "succeeded"), JSON.stringify(first.runs));
+  const snapshots = first.runs.filter(run => run.job_key === "connections.health");
+  assert.equal(snapshots.length, 2);
+  assert.ok(snapshots.every(run => Array.isArray(run.result.details.groups)));
   const again = await f.cron("nightly");
   assert.ok(again.runs.every(run => run.state === "already_ran"), "a retried cron call in the same window does nothing");
   assert.equal(await count("select count(*) c from system_job_runs where trigger_source='cron'"), first.runs.length);
@@ -365,8 +370,37 @@ test("AP-007 opening balances post only when they equal the signed sheet, then l
   assert.equal(await count("select count(*) c from backdated_entry_flags where table_name='invoices'"), 0, "opening receivables are not back-dating exceptions");
   assert.equal((await asActor("insert into invoices(company_id,customer_id,invoice_date,subtotal,tax_total,grand_total,status,place_of_supply_state_code) values($1,$2,$3,1,0,1,'draft','07') returning invoice_number", [i.company, i.customer, cutover], i.accounts))[0].invoice_number.startsWith("OMX/"), true);
   // Billets, consumables, payables, open orders and die custody.
-  await f.call("ap_cutover", "load", { section: "billet_stock", file_name: "billets.xlsx", file_sha256: "1".repeat(64), rows: [{ row: 2, values: { batch_number: "HB-7781", alloy: "6063", weight_kg: 5400.5 } }], control: { count: 1, quantity: 5400.5 } }, i.inventory);
-  await f.call("ap_cutover", "sign_off_section", { section: "billet_stock" }, i.owner);
+  const openingLot = nid(99150), openingPiece = nid(99151);
+  await f.db.exec("set local session_replication_role=replica");
+  await f.db.query(`insert into outsourced_billet_batches(id,company_id,batch_number,alloy,temper,billet_count,
+    billet_diameter_inch,billet_diameter_mm,billet_length_mm,weight_kg) values($1,$2,'FS7-OPEN-LOT','6063','T6',1,7,178,1000,65.670)`, [openingLot, i.company]);
+  await f.db.exec("set local session_replication_role=origin");
+  await asActor(`insert into foundry_billets(id,company_id,source_type,outsourced_batch_id,billet_code,billet_number,
+    billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,measured_weight_kg,status)
+    values($1,$2,'outsourced',$3,'FS7-OPEN-BILLET',1,7,178,1000,'6063','T6',65.670,65.670,'cast')`, [openingPiece, i.company, openingLot], i.owner);
+  const billetSheet = { section: "billet_stock", file_name: "billets.xlsx", file_sha256: "1".repeat(64),
+    rows: [{ row: 2, values: { billet_code: "FS7-OPEN-BILLET", weight_kg: 65.670 } }], control: { count: 1, quantity: 65.670 } };
+  const oldSheet = await f.call("ap_cutover", "load", { ...billetSheet, rows: [{ row: 2, values: { batch_number: "HB-7781", weight_kg: 65.670 } }] }, i.inventory);
+  assert.equal(oldSheet.state, "rejected");
+  assert.match(oldSheet.errors[0].errors[0], /physical billet code/);
+  await assert.rejects(f.call("ap_cutover", "load", { ...billetSheet, control: { count: 1 } }, i.inventory), /signed billet weight/);
+  await assert.rejects(f.call("ap_cutover", "load", {
+    ...billetSheet, rows: [...billetSheet.rows, { ...billetSheet.rows[0], row: 3 }], control: { count: 2, quantity: 131.340 }
+  }, i.inventory), /only once on the signed sheet/);
+  await f.call("ap_cutover", "load", billetSheet, i.inventory);
+  await assert.rejects(f.call("ap_cutover", "sign_off_section", { section: "billet_stock" }, i.inventory), /Another person/);
+  await asActor("update foundry_billets set measured_weight_kg=65.671 where id=$1", [openingPiece], i.owner);
+  await assert.rejects(f.call("ap_cutover", "sign_off_section", { section: "billet_stock" }, i.owner), /measured weight differs/);
+  assert.equal((await f.one("select status from cutover_sections where section='billet_stock'")).status, "loaded");
+  assert.equal(await count("select count(*) c from cutover_opening_lines where counted_billet_id is not null"), 0);
+  await asActor("update foundry_billets set measured_weight_kg=65.670 where id=$1", [openingPiece], i.owner);
+  const signedBillets = await f.call("ap_cutover", "sign_off_section", { section: "billet_stock" }, i.owner);
+  assert.deepEqual(signedBillets.ledger_totals, { count: 1, quantity: 65.670, amount: 0 });
+  assert.equal((await f.one("select counted_billet_id from cutover_opening_lines where posted_table='foundry_billets'")).counted_billet_id, openingPiece);
+  const openingStock = async () => (await f.asUser("select public.get_physical_billet_stock_reconciliation(1,'FS7-OPEN-BILLET') result", [], i.inventory))[0].result.rows[0];
+  assert.equal((await openingStock()).opening_count_date, cutover);
+  assert.equal((await openingStock()).opening_count_kg, 65.670);
+  assert.equal((await openingStock()).state, "opening_count_verified");
   await f.call("ap_cutover", "load", { section: "consumable_stock", file_name: "stores.xlsx", file_sha256: "2".repeat(64), rows: [{ row: 2, values: { item_code: "PK-STRETCH", item_name: "Stretch film", category: "packing_material", unit: "kg", quantity: 120, rate: 180 } }], control: { count: 1, quantity: 120, amount: 21600 } }, i.inventory);
   await f.call("ap_cutover", "sign_off_section", { section: "consumable_stock" }, i.admin);
   assert.equal(await count("select count(*) c from inventory_movements where reference_type='opening_stock'"), 1);
@@ -398,8 +432,30 @@ test("AP-007 opening balances post only when they equal the signed sheet, then l
   await f.call("ap_cutover", "sign_off_section", { section: "die_custody" }, i.productionManager);
   assert.deepEqual(await f.one("select die_status, rack_location like 'With Shree Nitriding Works%' w from dies where id=$1", [i.die]), { die_status: "nitriding", w: true });
   // A signed section can be reversed with a reason while nothing has used it.
-  await f.call("ap_cutover", "reverse_section", { section: "billet_stock", reason: "Heat number column was wrong" }, i.inventory);
-  assert.equal(await count("select count(*) c from billet_batches where batch_number='HB-7781'"), 0);
+  await f.call("ap_cutover", "reverse_section", { section: "billet_stock", reason: "The physical count sheet was replaced" }, i.inventory);
+  assert.equal(await count("select count(*) c from foundry_billets where id=$1", [openingPiece]), 1);
+  assert.equal(await count("select count(*) c from billet_stock_events where foundry_billet_id=$1", [openingPiece]), 3, "the opening sign-off and reversal post no movements");
+  assert.equal((await f.one("select sum(quantity_kg)::text kg from billet_stock_events where foundry_billet_id=$1", [openingPiece])).kg, "65.670");
+  assert.equal((await f.one("select opening_evidence->'lines'->0->>'counted_billet_id' id from cutover_reversal_records where section='billet_stock'")).id, openingPiece);
+  assert.equal((await openingStock()).opening_count_date, null);
+  assert.equal((await openingStock()).state, "observed_opening_pending_acceptance");
+  const historicalLot = nid(99152);
+  const { id: billetSection } = await f.one("select id from cutover_sections where section='billet_stock'");
+  await f.db.query(`insert into private.billet_batches(id,company_id,batch_number,alloy,temper,received_date,total_weight_kg,available_weight_kg)
+    values($1,$2,'FS7-HISTORICAL','6063','T6',$3,20.002,20.002)`, [historicalLot, i.company, cutover]);
+  await f.db.query(`insert into cutover_opening_lines(company_id,section_id,row_number,payload,posted_table,posted_id)
+    values($1,$2,2,'{"batch_number":"FS7-HISTORICAL","weight_kg":20.002}','billet_batches',$3)`, [i.company, billetSection, historicalLot]);
+  await f.db.query("update cutover_sections set status='signed_off' where id=$1", [billetSection]);
+  await f.db.exec("savepoint historical_lot_in_use");
+  await f.db.query(`insert into lab_requests(id,company_id,request_number,sample_ref,material_kind,billet_batch_id,lab_vendor_id,tests,promised_date,created_by)
+    values(gen_random_uuid(),$1,'LAB-OPENING-HISTORICAL','OPENING-HISTORICAL','billet_batch',$2,$3,'[{"code":"hardness","method":"Synthetic method"}]',current_date,$4)`,
+    [i.company, historicalLot, i.vendor, i.owner]);
+  await assert.rejects(() => f.call("ap_cutover", "reverse_section", { section: "billet_stock", reason: "This lot has an existing sample" }, i.inventory), /Opening entries are already used in lab requests/);
+  await f.db.exec("rollback to savepoint historical_lot_in_use; release savepoint historical_lot_in_use");
+  await f.call("ap_cutover", "reverse_section", { section: "billet_stock", reason: "The historical opening was superseded" }, i.inventory);
+  assert.deepEqual(await f.one("select status,total_weight_kg::text total,available_weight_kg::text available from billet_batches where id=$1", [historicalLot]),
+    { status: "cancelled", total: "20.002", available: "0.000" });
+  assert.equal(await count("select count(*) c from cutover_reversal_records where section='billet_stock' and opening_evidence->'lines'->0->>'posted_id'=$1", [historicalLot]), 1);
   await assert.rejects(() => f.call("ap_cutover", "sign_off_plan", {}, i.owner), /Confirm that they are empty/);
   const final = await f.call("ap_cutover", "sign_off_plan", { empty_sections_confirmed: true }, i.owner);
   assert.equal(final.status, "signed_off");

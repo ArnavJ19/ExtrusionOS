@@ -17,6 +17,44 @@ async function review() { await page.getByRole("button", { name: "Review this ac
 async function confirm() { await page.getByRole("button", { name: "Confirm reviewed action", exact: true }).click(); await expect(page.getByRole("heading", { name: "Action confirmed", exact: true })).toBeVisible(); }
 const observations = async () => Number((await fixture.f.db.query("select count(*) n from wip_location_observations where production_job_id=$1", [i.job3])).rows[0].n);
 
+test("FS-08 and FS-109: owners see exact billet stock and purchasers see which lots cover shortages", async () => {
+  const { f } = fixture;
+  const lot = f.nextId();
+  await f.seed(`insert into outsourced_billet_batches(id,company_id,batch_number,vendor_id,alloy,temper,billet_count,
+    billet_diameter_inch,billet_diameter_mm,billet_length_mm,weight_kg,status)
+    values($1,$2,'VISIBLE-LOT',$3,'6063','T6',2,7,178,1000,80.003,'received')`, [lot, i.company, i.vendor]);
+  await f.asSystem(`insert into foundry_billets(company_id,outsourced_batch_id,source_type,billet_code,billet_number,
+    billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,measured_weight_kg,status)
+    values($1,$2,'outsourced','VISIBLE-1',1,7,178,1000,'6063','T6',34.002,34.002,'cast'),
+      ($1,$2,'outsourced','VISIBLE-2',2,7,178,1000,'6063','T6',46.001,46.001,'cast')`, [i.company, lot]);
+  await f.seed(`insert into private.billet_batches(company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,received_date,status)
+    values($1,'HISTORIC-VISIBLE','6063','T6',500,500,current_date,'available')`, [i.company]);
+  await f.seed(`insert into order_billet_requirements(company_id,order_id,profile_id,alloy,temper,billet_diameter_inch,
+    billet_length_mm,required_weight_kg,billet_weight_kg,extrusion_efficiency_percent,billets_required,billets_allocated,billets_short,status)
+    values($1,$2,$3,'6063','T6',7,1000,250,50,85,5,0,5,'shortage')`, [i.company, i.order, i.profile]);
+  assert.equal((await f.apply({ action: "plan.generate", note: "Synthetic stores balance review" }, i.inventory)).state, "confirmed");
+  const [proposal] = (await f.command("list", { view: "procurement", state: "active" }, i.inventory)).rows;
+  const [{ stock }] = await f.asUser("select public.get_stock_snapshot() stock", [], i.owner);
+
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(stock => window.mount({ screen: "stock", stock }), stock);
+    const card = page.getByRole("link", { name: /Billets in stock/ });
+    await expect(card).toContainText("80.003 kg");
+    await expect(card).toContainText("2 billets in 1 lot");
+    await expect(page.getByRole("link", { name: /Reconcile 1 historical billet lot/ })).toHaveAttribute("href", "/inventory/billet-reconciliation");
+    await noOverflow();
+    await page.evaluate(async id => {
+      window.mount({ role: "inventory_manager", userId: window.ids.inventory });
+      await window.loadDetail("procurement", id);
+    }, proposal.id);
+    await expect(page.getByText("Stock applied to shortage and safety stock (kg)", { exact: true })).toBeVisible();
+    await expect(page.getByText("VISIBLE-LOT · T6 · 80.003 kg", { exact: true })).toBeVisible();
+    await expect(page.getByText(/1 historical 6063 lot.*need physical reconciliation/)).toBeVisible();
+    await noOverflow();
+  }
+});
+
 test("NOV-028: a phone user records a WIP location through review and the stage is unchanged", async () => {
   await page.getByRole("combobox", { name: "Observed location" }).click();
   await page.getByRole("option", { name: /Bay 2 ageing rack/ }).click();

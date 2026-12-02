@@ -15,6 +15,7 @@ const migration = readFileSync(join(repoRoot, "supabase/migrations/2026072200000
 const businessWorkflowMigration = readFileSync(join(repoRoot, "supabase/migrations/20260715000000_atomic_business_workflows.sql"), "utf8");
 const scheduleIntegrityMigration = readFileSync(join(repoRoot, "supabase/migrations/20260723010000_production_schedule_integrity.sql"), "utf8");
 const recordForm = readFileSync(join(repoRoot, "components/modules/operations/record-form-client.tsx"), "utf8");
+const packagingFields = readFileSync(join(repoRoot, "components/modules/packaging/packaging-material-fields.tsx"), "utf8");
 
 const routePages = {
   orders: readFileSync(join(repoRoot, "app/(dashboard)/orders/page.tsx"), "utf8"),
@@ -127,8 +128,9 @@ test("material lookup failures cannot masquerade as genuine stock shortages", ()
   assert.match(recordForm, /Do not treat this as a stock shortage/);
   assert.match(recordForm, /Retry billet lookup/);
   assert.match(recordForm, /setMaterialsLoadError\(message\)/);
-  assert.match(recordForm, /Packaging material stock was not loaded\. Availability is unknown/);
-  assert.match(recordForm, /Retry material lookup/);
+  assert.match(recordForm, /<PackagingMaterialFields[\s\S]*?error=\{materialsLoadError\}/);
+  assert.match(packagingFields, /Packaging material stock is unavailable/);
+  assert.match(packagingFields, /onClick=\{onRetry\}>Retry material lookup/);
 });
 
 test("order-to-press routes are protected and backed by page-level permissions", () => {

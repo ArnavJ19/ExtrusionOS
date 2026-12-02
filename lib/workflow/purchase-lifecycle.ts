@@ -209,6 +209,7 @@ export const purchaseLifecycleResultSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("bill_loaded"), bill: loadedBillSchema }).strict(),
   z.object({ kind: z.literal("order_created"), id: uuid, po_number: z.string(), status: z.enum(["draft", "open"]), idempotent_replay: z.boolean() }).strict(),
   z.object({ kind: z.literal("order_issued"), id: uuid, po_number: z.string(), status: z.literal("open"), idempotent_replay: z.boolean() }).strict(),
+  z.object({ kind: z.literal("order_approval_pending"), id: uuid, po_number: z.string() }).strict(),
   z.object({ kind: z.literal("receipt_recorded"), id: uuid, idempotent_replay: z.boolean() }).strict(),
   documentResultSchema,
   z.object({ kind: z.literal("document_reviewed"), source_id: uuid, review_revision: z.number().int(), review_hash: z.string().regex(/^[0-9a-f]{32}$/), bill_id: uuid.nullable(), idempotent_replay: z.boolean() }).strict(),

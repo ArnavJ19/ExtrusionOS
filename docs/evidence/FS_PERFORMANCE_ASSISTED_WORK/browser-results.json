@@ -1,0 +1,19 @@
+{
+  "scope": "Local Supabase Auth and PostgreSQL 17 with the complete migration replay. Synthetic data only.",
+  "lists": [],
+  "reports": [],
+  "checks": [
+    "Owner gets source-linked overdue orders and weighted die recovery with real Auth and REST.",
+    "Profile recovery, cast balance, late payments and die corrections each flag the expected source record.",
+    "Order follow-up, NCR and shift handover drafts quote recorded facts and refuse foreign source IDs.",
+    "Customer PO and supplier bill handoffs populate their existing, human-reviewed drafts.",
+    "Mobile drawing proposal displays verified inputs, calculated section weight and explicit CCD.",
+    "Orders renders its frame before the delayed aggregate and loads the revenue chart on demand.",
+    "Customer picker reuses a scoped cached read and reloads immediately after a real customer save.",
+    "Unauthenticated, unprivileged and cross-company access is refused, and assistant prompts are logged in the restricted table.",
+    "The floor scanner and the configurator elevation initialize after the operator opens them.",
+    "Report Builder downloads a valid PDF from the saved, signed-in report configuration.",
+    "Audit Logs loads two distinct ten-row pages using the timestamp and ID cursor while preserving the active filter."
+  ],
+  "passed": true
+}

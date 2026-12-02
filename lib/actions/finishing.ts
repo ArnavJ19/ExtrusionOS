@@ -9,6 +9,7 @@ import { getErrorMessage } from "@/lib/utils/errors";
 
 const finishingTransitionSchema = z.object({
   job_id: z.string().uuid("Select a finishing job"),
+  expected_updated_at: z.iso.datetime({ offset: true }),
   status: z.enum(["sent_to_vendor", "in_process", "received", "rejected", "completed"]),
   vendor_id: z.string().uuid("Select a finishing vendor").optional().nullable().or(z.literal("")),
   sent_date: z.string().optional().nullable(),
@@ -22,6 +23,62 @@ type FinishingActionResult =
   | { success: true; jobId: string }
   | { success: false; error: string };
 
+const measuredQuantity = z.string().regex(/^\d{1,8}(\.\d{1,3})?$/).refine(value => Number(value) > 0);
+const sharedLotSchema = z.strictObject({
+  request: z.uuid(), allocation: z.uuid(), kg: measuredQuantity, length: measuredQuantity,
+  pieces: z.string().regex(/^[1-9]\d{0,8}$/), reference: z.string().trim().min(5).max(500)
+});
+
+const measurementSchema = z.strictObject({
+  lot: z.uuid(), version: z.iso.datetime({ offset: true }), length: measuredQuantity,
+  pieces: z.string().regex(/^[1-9]\d{0,8}$/), reference: z.string().trim().min(5).max(500)
+});
+
+export async function recordSharedFinishingMeasurementsAction(input: unknown): Promise<FinishingActionResult> {
+  try {
+    const context = await getSessionContext();
+    if (context.dealerId || !can(context.role, "update", "production")) {
+      return { success: false, error: "You do not have permission to record accepted finishing measurements." };
+    }
+    const parsed = measurementSchema.safeParse(input);
+    if (!parsed.success) return { success: false, error: "Enter measured accepted pieces and metres with a receipt reference." };
+    const value = parsed.data;
+    const result = await (await createClient()).rpc("record_shared_finishing_measurements", {
+      p_lot: value.lot, p_version: value.version, p_pieces: Number(value.pieces), p_length_m: value.length, p_reference: value.reference
+    });
+    if (result.error) throw result.error;
+    const jobId = z.uuid().parse(result.data);
+    revalidatePath(`/production/finishing/${jobId}`);
+    return { success: true, jobId };
+  } catch (error) {
+    return { success: false, error: getErrorMessage(error, "Could not confirm the accepted measurements.") };
+  }
+}
+
+export async function recordSharedFinishingLotAction(input: unknown): Promise<FinishingActionResult> {
+  try {
+    const context = await getSessionContext();
+    if (context.dealerId || !can(context.role, "update", "production")) {
+      return { success: false, error: "You do not have permission to assign finishing lots." };
+    }
+    const parsed = sharedLotSchema.safeParse(input);
+    if (!parsed.success) return { success: false, error: "Enter a source document and positive measured kilograms, pieces and metres." };
+    const value = parsed.data;
+    const result = await (await createClient()).rpc("record_shared_finishing_lot", {
+      p_request: value.request, p_allocation: value.allocation, p_kg: value.kg, p_pieces: Number(value.pieces),
+      p_length_m: value.length, p_reference: value.reference
+    });
+    if (result.error) throw result.error;
+    const jobId = z.uuid().parse(result.data);
+    revalidatePath("/production/[id]", "page");
+    revalidatePath("/production/finishing");
+    revalidatePath("/production/finishing/database");
+    return { success: true, jobId };
+  } catch (error) {
+    return { success: false, error: getErrorMessage(error, "Could not confirm the finishing lot. Retry with the same measurements.") };
+  }
+}
+
 const finishingRetrySchema = z.object({
   rejected_job_id: z.string().uuid("Select a rejected finishing job"),
   planned_date: z.string().min(1, "Retry planned date is required"),
@@ -33,7 +90,7 @@ export async function transitionFinishingJobAction(
 ): Promise<FinishingActionResult> {
   try {
     const context = await getSessionContext();
-    if (!can(context.role, "update", "production")) {
+    if (context.dealerId || !can(context.role, "update", "production")) {
       return { success: false, error: "You do not have permission to update finishing jobs." };
     }
 
@@ -49,8 +106,9 @@ export async function transitionFinishingJobAction(
     }
 
     const supabase = await createClient();
-    const result = await supabase.rpc("transition_finishing_job_atomic", {
+    const result = await supabase.rpc("record_finishing_transition", {
       p_job_id: parsed.data.job_id,
+      p_expected_updated_at: parsed.data.expected_updated_at,
       p_status: parsed.data.status,
       p_vendor_id: parsed.data.vendor_id || null,
       p_sent_date: parsed.data.sent_date || null,

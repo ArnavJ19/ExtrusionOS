@@ -88,7 +88,7 @@ export async function verifyFsLotMappingConcurrency(pg){
       values('${lot}','${company}','FS3-MAPPING-CONCURRENT', '${vendor}',current_date,'6063','T5',1,7,178,1000,65.670,'received');
     insert into foundry_billets(id,company_id,outsourced_batch_id,source_type,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status)
       values('${billet}','${company}','${lot}','outsourced','FS3-MAPPING-BILLET',1,7,178,1000,'6063','T5',65.670,'cast');
-    insert into billet_batches(id,company_id,batch_number,supplier_id,alloy,temper,diameter_mm,length_mm,total_weight_kg,available_weight_kg,received_date,coa_document_url)
+    insert into private.billet_batches(id,company_id,batch_number,supplier_id,alloy,temper,diameter_mm,length_mm,total_weight_kg,available_weight_kg,received_date,coa_document_url)
       values('${legacy}','${company}','FS3-MAPPING-LEGACY','${vendor}','6063','T5',178,1000,65.670,65.670,current_date,'https://example.invalid/synthetic-certificate');
     insert into lab_requests(id,company_id,request_number,sample_ref,material_kind,billet_batch_id,lab_vendor_id,tests,promised_date,status,created_by)
       values('${lab}','${company}','FS3-MAPPING-LAB','FS3-MAPPING-SAMPLE','billet_batch','${legacy}','${vendor}','[]',current_date+1,'requested','${quality}');commit;`);

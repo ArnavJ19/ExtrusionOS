@@ -80,7 +80,6 @@ export async function POST(request: Request) {
 
     if (settings.ai_enabled && settings.allow_external_ai && settings.ai_provider === "nvidia") {
       const nvidiaResult = await getNvidiaQuotationInsight({
-        redactedInputText: output.redactedInputText,
         localOutput: output,
         model: settings.ai_model && settings.ai_model !== "local-rules-v1" ? settings.ai_model : null
       });

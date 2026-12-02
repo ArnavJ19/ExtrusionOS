@@ -1,4 +1,5 @@
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DieRunHistory } from "@/components/modules/dies/die-run-history";
@@ -21,6 +22,8 @@ import { RevisionHistory } from "@/components/modules/shared/revision-history";
 import { LocationGuidance } from "@/components/modules/operations/operator-tools";
 import { RelatedWorkPanel } from "@/components/modules/home-work/related-work-panel";
 import { DieServicePanel } from "@/components/modules/press/die-service";
+import { RecordShortcut } from "@/components/layout/record-shortcut";
+import { RecordNextAction } from "@/components/modules/shared/record-next-action";
 function DetailItem({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
@@ -68,6 +71,10 @@ export default async function DieDetailPage({ params, searchParams }: { params: 
 
   return (
     <div className="space-y-6">
+      {!context.dealerId ? <RecordHistory type="dies" id={id} /> : null}
+      <div className="flex flex-wrap gap-3">
+        <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/dies/${id}`} label={die.die_number} moduleKey="dies" recordId={id} />
+      </div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <Link href="/dies" className="mb-3 inline-flex items-center gap-2 text-sm font-black text-slate-500 transition hover:text-orange"><ArrowLeft className="h-4 w-4" /> Back to Dies</Link>
@@ -85,6 +92,7 @@ export default async function DieDetailPage({ params, searchParams }: { params: 
         )}
       </div>
 
+      <RecordNextAction context={context} record={{ kind: "die", id, status: die.die_status }} />
       {/* Metrics */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <div className="metric-card"><p className="relative z-[1] text-xs font-black uppercase tracking-[0.14em] text-slate-500">Total Production</p><p className="relative z-[1] mt-3 text-2xl font-black text-slate-950">{formatWeight(die.total_production_kg)}</p></div>
@@ -112,7 +120,7 @@ export default async function DieDetailPage({ params, searchParams }: { params: 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           {/* Main Details */}
-          <Card>
+          <Card id="die-identity" className="scroll-mt-28">
             <CardHeader><h2 className="section-title">Die Identity</h2></CardHeader>
             <CardContent className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               <DetailItem label="Die code" value={die.die_code} />

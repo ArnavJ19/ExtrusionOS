@@ -1,5 +1,7 @@
 import type { UserRole } from "@/types/app";
 import { canAccessMobileApp, canAccessMobileDestination } from "./role-experience.ts";
+import { businessWorkflowForPath, isBusinessWorkflowPath } from "../navigation/business-workflows.ts";
+import { canReadHubView, canUseHubAction } from "../navigation/hub-permissions.ts";
 
 export const protectedPrefixes = [
   "/ai",
@@ -62,7 +64,10 @@ const roleRules: RoleRule[] = [
   { prefix: "/vendors/purchasing", roles: ["owner", "admin", "accounts", "inventory_manager"] },
   { prefix: "/tasks/changes", roles: ["owner", "admin", "sales_manager", "production_manager", "factory_manager", "inventory_manager", "dispatch_manager", "quality", "accounts"] },
   { prefix: "/customers/portal-responses", roles: ["owner", "admin", "sales_manager", "sales"] },
+  { prefix: "/customers/service", roles: ["owner", "admin", "sales_manager", "sales", "accounts", "quality"] },
   { prefix: "/production/usage", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "accounts"] },
+  { prefix: "/production/metal-balance", roles: ["owner", "admin", "factory_manager", "production_manager", "production", "inventory_manager", "quality", "accounts", "dispatch_manager", "dispatch", "viewer"] },
+  { prefix: "/production/metal-trace", roles: ["owner", "admin", "factory_manager", "production_manager", "production", "inventory_manager", "quality", "accounts", "dispatch_manager", "dispatch", "viewer"] },
   { prefix: "/production/cutting/rules", roles: ["owner", "admin", "production_manager", "quality"] },
   // AP-013: the scrap yard (stores) records monthly weighings against derived scrap.
   { prefix: "/production/scrap-standards", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "inventory_manager"] },
@@ -88,6 +93,7 @@ const roleRules: RoleRule[] = [
   { prefix: "/barcode", roles: ["owner", "admin", "production_manager", "dispatch_manager"] },
   { prefix: "/energy", roles: ["owner", "admin", "production_manager"] },
   { prefix: "/maintenance", roles: ["owner", "admin", "production_manager"] },
+  { prefix: "/ai/factory-assistant", roles: ["owner", "admin", "sales_manager", "sales", "accounts", "factory_manager", "production_manager", "quality"] },
   { prefix: "/ai", roles: ["owner", "admin", "sales_manager", "sales"] },
   { prefix: "/crm", roles: ["owner", "admin", "sales_manager", "sales"] },
   { prefix: "/communications", roles: ["owner", "admin", "sales_manager", "sales"] },
@@ -95,6 +101,8 @@ const roleRules: RoleRule[] = [
   { prefix: "/analytics", roles: ["owner", "admin", "sales_manager", "accounts"] },
   { prefix: "/report-builder", roles: ["owner", "admin", "sales_manager", "accounts"] },
   { prefix: "/profitability", roles: ["owner", "admin", "accounts"] },
+  { prefix: "/compliance/renewals", roles: ["owner", "admin", "quality", "sales_manager", "sales", "accounts", "production_manager",
+    "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "viewer"] },
   { prefix: "/compliance", roles: ["owner", "admin", "quality"] },
   { prefix: "/tenders", roles: ["owner", "admin", "sales_manager"] },
   { prefix: "/exports", roles: ["owner", "admin", "sales_manager", "dispatch_manager"] },
@@ -114,11 +122,13 @@ const roleRules: RoleRule[] = [
   { prefix: "/orders", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer"] },
   { prefix: "/production/handover", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "dispatch_manager", "viewer"] },
   { prefix: "/production", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "viewer"] },
+  { prefix: "/foundry/scrap", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "viewer"] },
   { prefix: "/foundry", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "viewer"] },
   { prefix: "/packaging", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "viewer"] },
   { prefix: "/quality/alloy-specifications", roles: ["owner", "admin", "quality", "factory_manager", "production_manager", "production", "inventory_manager"] },
   { prefix: "/quality", roles: ["owner", "admin", "production_manager", "quality", "viewer"] },
   { prefix: "/inventory/stock-balances", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "inventory_manager", "dispatch_manager", "dispatch", "dealer_admin", "dealer_staff"] },
+  { prefix: "/inventory/billet-reconciliation", roles: ["owner", "admin", "inventory_manager", "factory_manager", "production_manager", "quality"] },
   { prefix: "/inventory", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "inventory_manager", "viewer", "dealer_admin", "dealer_staff"] },
   { prefix: "/dealer-inventory", roles: ["owner", "admin", "sales_manager", "factory_manager", "inventory_manager", "viewer", "dealer_admin", "dealer_staff"] },
   { prefix: "/vendors", roles: ["owner", "admin", "sales_manager", "production_manager", "accounts", "viewer"] },
@@ -162,6 +172,15 @@ export function isProtectedPath(pathname: string) {
 }
 
 export function hasRouteAccess(pathname: string, role: UserRole) {
+  if (isBusinessWorkflowPath(pathname)) {
+    if (role === "dealer_admin" || role === "dealer_staff") return false;
+    const workflow = businessWorkflowForPath(pathname);
+    if (!workflow) return true;
+    return pathname.endsWith("/new")
+      ? workflow.actions.some(action => canUseHubAction(workflow.hub, role, action))
+      : canReadHubView(workflow.hub, role, workflow.view);
+  }
+  if (role === "factory_manager" && /^\/quality\/(new|[a-f0-9-]{36}(\/edit)?)$/i.test(pathname)) return true;
   if (/^\/dispatches\/[^/]+\/returns$/.test(pathname)) return ["owner", "admin", "quality", "inventory_manager", "dispatch_manager", "accounts"].includes(role);
   if (startsWithPrefix(pathname, "/mobile/jobs")) return canAccessMobileDestination(role, "jobs");
   if (startsWithPrefix(pathname, "/mobile/scan")) return canAccessMobileDestination(role, "scan");

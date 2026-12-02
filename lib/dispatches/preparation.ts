@@ -10,7 +10,7 @@ export function readDispatchOrderOptions(data:unknown){
 const source=z.object({id:z.string().uuid(),sourceKind:z.enum(["reservation","dealer_stock","production"]),sourceLabel:z.string().min(1),
   profileId:z.string().uuid(),profileLabel:z.string().min(1),stockBatchId:z.string().uuid().nullable(),stockBatchLabel:z.string().nullable(),
   availableWeightKg:z.number().finite().positive(),availablePieces:z.number().int().nonnegative().safe(),availableLengthM:z.number().finite().nonnegative(),
-  exactProductionLine:z.boolean().optional()});
+  exactProductionLine:z.boolean().optional(),needsFinishingReceipt:z.boolean().optional()});
 export type DispatchPreparationSource=z.infer<typeof source>;
 export function readDispatchPreparationSources(data:unknown){
   const parsed=z.object({success:z.literal(true),sources:z.array(source)}).parse(data);

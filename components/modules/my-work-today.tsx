@@ -41,7 +41,7 @@ function Queue({ work, today, personal = false, embedded = false }: { work: Work
   return (
     <section aria-label={work.title} className={embedded ? "px-5 pb-5" : "overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm"}>
       <div className={embedded ? "mb-4" : "border-b border-neutral-100 p-5"}>
-        {!embedded ? <div className="flex items-start justify-between gap-3"><h2 className="flex min-w-0 items-center gap-2 text-base font-bold text-neutral-950"><Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-400" />{work.title}</h2><span className="shrink-0 rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-500">{queueCountLabel(work)}</span></div> : null}
+        {!embedded ? <div className="flex items-start justify-between gap-3"><h2 className="flex min-w-0 items-center gap-2 text-base font-bold text-neutral-950"><Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-600" />{work.title}</h2><span className="shrink-0 rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-700">{queueCountLabel(work)}</span></div> : null}
         <p className="mt-2 text-sm leading-6 text-neutral-500">{work.description}</p>
       </div>
       {work.error ? (
@@ -53,7 +53,7 @@ function Queue({ work, today, personal = false, embedded = false }: { work: Work
             const dateLabel = workDateLabel(item, today);
             return (
               <li key={item.id} className="p-4 sm:p-5">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold capitalize text-neutral-500">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold capitalize text-neutral-700">
                   <span className="rounded-md bg-neutral-100 px-2 py-1">{item.status.replaceAll("_", " ")}</span>
                   {item.priority && ["urgent", "high"].includes(item.priority) ? <span className="rounded-md bg-amber-50 px-2 py-1 text-amber-900">{item.priority} priority</span> : null}
                 </div>

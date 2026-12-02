@@ -22,11 +22,7 @@ export type DataTableColumn<T> = {
   mobileWhen?: (row: T) => boolean;
 };
 
-export function isRowActivationKey(key: string): boolean {
-  return key === "Enter" || key === " ";
-}
-
-type DataTableProps<T> = {
+export type DataTableProps<T> = {
   rows: T[];
   columns: DataTableColumn<T>[];
   mobileColumns?: DataTableColumn<T>[];
@@ -73,6 +69,7 @@ export function DataTable<T>({ rows, columns, mobileColumns = columns, getRowId,
     return !label || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(label) ? "this record" : label;
   };
   const identity = mobileColumns.find((column) => column.mobile === "identity") ?? mobileColumns[0];
+  const canOpen = Boolean(onRowClick || getRowHref);
 
   function isNestedControl(target: EventTarget, current: EventTarget) {
     return target !== current && target instanceof Element && Boolean(target.closest("a,button,input,select,textarea,summary,details,[role='button']"));
@@ -121,18 +118,20 @@ export function DataTable<T>({ rows, columns, mobileColumns = columns, getRowId,
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column.id} scope="col" className={cn(column.className, column.numeric && "text-right tabular-nums [&_button]:ml-auto", "sticky top-0 z-30 bg-neutral-50 shadow-[inset_0_-1px_0_rgb(229,229,229)]", column.sticky && "left-0 z-40 border-r border-neutral-200")} style={column.width ? { width: column.width, minWidth: column.width } : undefined}>
+                <th key={column.id} scope="col" aria-sort={column.id === sortColumn ? (sortDirection === "desc" ? "descending" : "ascending") : undefined} className={cn(column.className, column.numeric && "text-right tabular-nums [&_button]:ml-auto", "sticky top-0 z-30 bg-neutral-50 shadow-[inset_0_-1px_0_rgb(229,229,229)]", column.sticky && "left-0 z-40 border-r border-neutral-200")} style={column.width ? { width: column.width, minWidth: column.width } : undefined}>
                   {column.sortable ? <SortableColumnHeader label={column.header} column={column.id} sortColumn={sortColumn} sortDirection={sortDirection} onSort={onSort} /> : column.header}
                 </th>
               ))}
+              {canOpen ? <th scope="col" className="sticky top-0 z-30 bg-neutral-50"><span className="sr-only">Record link</span></th> : null}
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => {
-              const clickable = Boolean(onRowClick || getRowHref);
               return (
-                 <tr key={getRowId(row)} role={clickable ? "link" : undefined} tabIndex={clickable ? 0 : undefined} aria-label={clickable ? `Open record ${rowLabel(row)}` : undefined} className={cn(clickable && "cursor-pointer transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange")} onClick={clickable ? (event) => { if (!isNestedControl(event.target, event.currentTarget)) openRow(row); } : undefined} onKeyDown={clickable ? (event) => { if (event.target === event.currentTarget && isRowActivationKey(event.key)) { event.preventDefault(); openRow(row); } } : undefined}>
+                <tr key={getRowId(row)} className={cn(canOpen && "cursor-pointer transition hover:bg-neutral-50 focus-within:bg-neutral-50")} onClick={canOpen ? (event) => { if (!isNestedControl(event.target, event.currentTarget)) openRow(row); } : undefined}>
                   {columns.map((column) => <td key={column.id} className={cn(column.cellClassName, column.numeric && "text-right tabular-nums", column.sticky && "sticky left-0 z-10 border-r border-neutral-200 bg-white")} style={column.width ? { width: column.width, minWidth: column.width } : undefined}>{column.accessor(row)}</td>)}
+                  {canOpen ? <td>{onRowClick ? <button type="button" aria-label={`Open record ${rowLabel(row)}`} onClick={() => openRow(row)} className="min-h-11 rounded-lg px-2 text-sm font-semibold underline">Open</button>
+                    : <a href={getRowHref?.(row)} aria-label={`Open record ${rowLabel(row)}`} className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold underline">Open</a>}</td> : null}
                 </tr>
               );
             })}

@@ -14,41 +14,28 @@ Module._load = function(request, parent, isMain) {
   if (request === "./sortable-column-header") return { SortableColumnHeader: () => null };
   return originalLoad(request, parent, isMain);
 };
-const { DataTable, isRowActivationKey } = require("../components/data/data-table.tsx");
+const { DataTable } = require("../components/data/data-table.tsx");
 Module._load = originalLoad;
 
-test("clickable table rows activate with Enter or Space only", () => {
-  assert.equal(isRowActivationKey("Enter"), true);
-  assert.equal(isRowActivationKey(" "), true);
-  assert.equal(isRowActivationKey("Tab"), false);
-  assert.equal(isRowActivationKey("Escape"), false);
-});
-
-test("desktop rows guard keyboard activation and mobile identity uses a native button", () => {
+test("desktop table retains row semantics and both layouts use native activation buttons", () => {
   let opens = 0;
   const tree = DataTable({ rows: [{ id: "order-1" }], columns: [{ id: "id", header: "Order", accessor: row => row.id }], getRowId: row => row.id, onRowClick: () => opens++, emptyTitle: "Empty", emptyDescription: "Empty" });
   const rows = [];
   const mobileButtons = [];
   function visit(element) {
     if (!element || typeof element !== "object") return;
-    if (["button", "link"].includes(element.props?.role)) rows.push(element);
+    if (element.type === "tr" && element.props?.onClick) rows.push(element);
     if (element.type === "button" && element.props?.onClick) mobileButtons.push(element);
     const children = element.props?.children;
     for (const child of Array.isArray(children) ? children.flat(Infinity) : [children]) visit(child);
   }
   visit(tree);
   assert.equal(rows.length, 1);
-  assert.equal(mobileButtons.length, 1);
-  assert.equal(mobileButtons[0].props.type, "button");
-  mobileButtons[0].props.onClick();
-  for (const row of rows) {
-    assert.equal(row.props.tabIndex, 0);
-    const target = {};
-    let prevented = false;
-    row.props.onKeyDown({ key: " ", target, currentTarget: target, preventDefault() { prevented = true; } });
-    assert.equal(prevented, true);
-    row.props.onKeyDown({ key: "Enter", target: {}, currentTarget: target, preventDefault() { throw new Error("Nested control intercepted"); } });
-    row.props.onKeyDown({ key: "Tab", target, currentTarget: target, preventDefault() { throw new Error("Tab intercepted"); } });
+  assert.equal(rows[0].props.role, undefined);
+  assert.equal(mobileButtons.length, 2);
+  for (const button of mobileButtons) {
+    assert.equal(button.props.type, "button");
+    button.props.onClick();
   }
   assert.equal(opens, 2);
 });

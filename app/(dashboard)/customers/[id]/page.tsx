@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 import { getSessionContext } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -13,9 +14,12 @@ import { canManageCustomerRequirements } from "@/lib/workflow/customer-step-requ
 import { RelatedWorkPanel } from "@/components/modules/home-work/related-work-panel";
 import { CustomerCreditPanel } from "@/components/modules/order-to-cash/credit";
 import { CustomerDeliveryHistory } from "@/components/modules/customers/customer-delivery-history";
+import { CustomerCommercialHistory } from "@/components/modules/customers/customer-commercial-history";
 import { RelatedBillingRecords } from "@/components/modules/financials/related-billing-records";
 import type { DetailSearch } from "@/components/modules/shared/detail-record-pages";
 import { Suspense } from "react";
+import { RecordShortcut } from "@/components/layout/record-shortcut";
+import { RecordNextAction } from "@/components/modules/shared/record-next-action";
 
 function addQuoteWeight(weights: Map<string, number>, item: { quote_id?: string | null; billing_weight_kg?: number | string | null; total_weight_kg?: number | string | null }) {
   if (!item.quote_id) return;
@@ -34,7 +38,7 @@ export default async function CustomerDetailPage({ params, searchParams }: { par
 
   const { data: customer, error } = await supabase
     .from("customers")
-    .select("*")
+    .select("id, customer_name, company_name, billing_address, contact_person, phone, gst_number, created_at, is_active")
     .eq("id", id)
     .eq("company_id", context.companyId)
     .maybeSingle();
@@ -88,12 +92,22 @@ export default async function CustomerDetailPage({ params, searchParams }: { par
 
   return (
     <div className="space-y-6">
-      {!context.dealerId && canManageCustomerRequirements(context.role) ? <Link href={`/customers/${id}/requirements`} className="inline-flex rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Customer work requirements</Link> : null}
+      {!context.dealerId ? <RecordHistory type="customers" id={id} /> : null}
+      <div className="flex flex-wrap gap-3">
+        <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/customers/${id}`} label={customer.company_name || customer.customer_name} moduleKey="customers" recordId={id} />
+        {!context.dealerId && canManageCustomerRequirements(context.role) ? <Link href={`/customers/${id}/requirements`} className="inline-flex rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Customer work requirements</Link> : null}
+        {!context.dealerId && ["owner", "admin"].includes(context.role) && <Link href={`/customers/service?tab=integrations&customer=${id}`}
+          className="inline-flex rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Customer API and webhooks</Link>}
+      </div>
       <PageHeader 
         title={customer.company_name || customer.customer_name} 
         description={`Customer since ${formatDate(customer.created_at)}`}
       />
+      <RecordNextAction context={context} record={{ kind: "customer", id, status: customer.is_active ? "active" : "inactive" }} />
       <QueryErrorNotice messages={relatedErrors} />
+      <Suspense fallback={<p role="status">Loading commercial history...</p>}>
+        <CustomerCommercialHistory id={id} context={context} search={search} />
+      </Suspense>
 
       <div className="grid gap-6 md:grid-cols-3">
         <Card className="md:col-span-1 h-fit">

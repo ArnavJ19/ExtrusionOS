@@ -8,7 +8,9 @@ import {createFinishingBoardPageFixture,createFinishingActionFixture} from './fi
 
 export async function createFinishingWorkloadBrowserFixture(sql,{styled=false,development=false}={}){
   const reader=createFinishingBoardPageFixture({island:true}),writer=createFinishingActionFixture(sql),control={unavailable:false};
-  reader.state.rpcOverride=async(name,args)=>{assert.equal(name,'get_finishing_workload');if(control.unavailable)return {data:null,error:{message:'Synthetic reader unavailable'}};
+  reader.state.rpcOverride=async(name,args)=>{
+    if(name==='get_finishing_custody'||name==='get_lot_release_evidence')return {data:null,error:{message:'Custody evidence is covered by the current PostgreSQL fixture'}};
+    assert.equal(name,'get_finishing_workload');if(control.unavailable)return {data:null,error:{message:'Synthetic reader unavailable'}};
     await sql.db.query("select set_config('test.role',$1,false)",[reader.state.role]);
     try{const data=await sql.workload({order:args.p_order_id,production:args.p_production_job_id,record:args.p_finishing_job_id,status:args.p_status,search:args.p_search,sort:args.p_sort,direction:args.p_direction,page:args.p_page});return {data:JSON.parse(JSON.stringify(data)),error:null};
     }catch(error){return {data:null,error:{message:error.message}};}

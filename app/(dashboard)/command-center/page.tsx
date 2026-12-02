@@ -9,6 +9,7 @@ import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+import { ControlRoomDisplay } from "@/components/layout/control-room-display";
 
 
 export default async function CommandCenterPage() {
@@ -278,7 +279,7 @@ export default async function CommandCenterPage() {
   ].map((r) => (r.error ? getErrorMessage(r.error) : "")).filter(Boolean);
 
   return (
-    <div>
+    <ControlRoomDisplay key={`${context.companyId}:${context.userId}`} scope={`${context.companyId}:${context.userId}`}>
       <PageHeader
         title="Command Center"
         description="Owner-level intelligence dashboard — revenue, production, dispatch, receivables, quality, inventory, and AI-powered business insights."
@@ -340,6 +341,6 @@ export default async function CommandCenterPage() {
         topCustomers={topCustomersList}
         insights={insights}
       />
-    </div>
+    </ControlRoomDisplay>
   );
 }

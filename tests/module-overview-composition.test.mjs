@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { readFile } from "node:fs/promises";
 
 const richModules = [
-  { name: "orders", dashboard: "OrdersDashboard" },
+  { name: "orders", dashboard: "OrderOverview", streamedDashboard: "OrdersDashboard" },
   { name: "dispatches", dashboard: "DispatchesDashboard" },
   { name: "inventory", dashboard: "InventoryDashboard" },
   { name: "production", dashboard: "ProductionDashboard" },
@@ -11,7 +11,7 @@ const richModules = [
 ];
 
 describe("rich module overview composition", () => {
-  for (const { name, dashboard } of richModules) {
+  for (const { name, dashboard, streamedDashboard } of richModules) {
     it(`renders ${name} with one overview shell and no duplicate generic analytics`, async () => {
       const page = await readFile(new URL(`../app/(dashboard)/${name}/page.tsx`, import.meta.url), "utf8");
       const overviewStart = page.indexOf("<ModuleOverviewClient");
@@ -25,6 +25,11 @@ describe("rich module overview composition", () => {
       assert.ok(dashboardStart > overviewStart && dashboardStart < overviewEnd, `${dashboard} must be inside the overview shell`);
       assert.match(openingTag, /hideMetricsAndCharts=\{true\}/);
       assert.equal(page.match(/<ModuleOverviewClient/g)?.length, 1);
+      if (streamedDashboard) {
+        assert.match(page.slice(openingTagEnd, overviewEnd), /<Suspense[\s\S]*<OrderOverview \/>[\s\S]*<\/Suspense>/);
+        const panel = page.indexOf(`async function ${dashboard}()`);
+        assert.ok(panel > overviewEnd && page.indexOf(`<${streamedDashboard}`, panel) > panel);
+      }
     });
   }
 });

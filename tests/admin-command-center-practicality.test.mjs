@@ -75,7 +75,7 @@ test("factory date defaults use the shared business calendar", () => {
     "components/modules/task-create-form.tsx",
     "app/(dashboard)/orders/page.tsx",
     "app/portal/dashboard/page.tsx",
-    "components/modules/tasks-dashboard-client.tsx",
+    "app/(dashboard)/tasks/page.tsx",
     "components/modules/dies/die-nitriding-form.tsx",
     "components/modules/dies/dies-overview-client.tsx",
     "components/modules/orders/quote-order-form-client.tsx",

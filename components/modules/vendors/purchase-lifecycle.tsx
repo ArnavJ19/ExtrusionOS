@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   extractSupplierDocumentAction,
@@ -48,7 +48,7 @@ type CurrentBill = {
 };
 type OrderView = Extract<PurchaseLifecycleResult, { kind: "order_loaded" }>['order'];
 type BillView = Extract<PurchaseLifecycleResult, { kind: "bill_loaded" }>['bill'];
-type PurchaseSelection = Extract<PurchaseLifecycleResult, { kind: "order_loaded" | "bill_loaded" }>;
+type PurchaseSelection = Extract<PurchaseLifecycleResult, { kind: "order_loaded" | "bill_loaded" | "document" }>;
 type WorkspaceView = "overview" | "new-order" | "order-detail" | "receipt" | "bill-review";
 type PendingMutation =
   | { kind: "command"; input: PurchaseLifecycleInput; afterSuccess?: (result: PurchaseLifecycleResult) => Promise<void> | void }
@@ -80,12 +80,14 @@ export function PurchaseLifecycle({
   initialData,
   initialError,
   role,
-  initialSelection = null
+  initialSelection = null,
+  sourceText = null,
 }: {
   initialData: Dashboard | null;
   initialError: string | null;
   role: string;
   initialSelection?: PurchaseSelection | null;
+  sourceText?: string | null;
 }) {
   const canManage = ["owner", "admin", "accounts"].includes(role);
   const canReceive = ["owner", "admin", "inventory_manager"].includes(role);
@@ -200,6 +202,9 @@ export function PurchaseLifecycle({
     const input: PurchaseLifecycleInput = { command: "order.issue", payload: { purchase_order_id: id } };
     const completed = async (result: PurchaseLifecycleResult) => {
       if (result.kind === "order_issued") await reload();
+      if (result.kind === "order_approval_pending") {
+        setNotice(`First approval recorded for ${result.po_number}. A second approver is required before issue.`);
+      }
     };
     const result = await send(input, completed);
     if (result) await completed(result);
@@ -295,8 +300,13 @@ export function PurchaseLifecycle({
       })));
     }
     setWorkspace("bill-review");
-    setNotice(`Text saved as ${data.source_name}. Check every suggested value against the source before saving the bill.`);
+    setNotice(`Review ${data.source_name}. Check every suggested value against the source before saving the bill.`);
   }
+
+  useEffect(() => {
+    if (initialSelection?.kind !== "document") return;
+    applyExtractedDocument({ ...initialSelection, source_id: initialSelection.id });
+  }, [initialSelection]);
 
   async function extractDocument(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -620,6 +630,10 @@ export function PurchaseLifecycle({
     </form> : null}
 
     {workspace === "bill-review" ? <section className="grid gap-6 xl:grid-cols-[minmax(18rem,0.7fr)_minmax(0,1.3fr)]">
+      {sourceText && source?.id === (initialSelection?.kind === "document" ? initialSelection.id : null) ? <details className="rounded-xl border bg-white p-4 xl:col-span-2">
+        <summary className="cursor-pointer font-semibold">Read the assisted transcription</summary>
+        <pre className="mt-3 whitespace-pre-wrap break-words text-sm">{sourceText}</pre>
+      </details> : null}
       <fieldset disabled={!canManage || currentBill?.status === "posted"} className="contents">
       <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-700">Supplier document</p><h2 className="mt-1 text-xl font-extrabold text-slate-950">Extract text for review</h2>

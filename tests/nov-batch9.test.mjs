@@ -279,7 +279,9 @@ test("source audit: the hub is server-guarded, client files never touch privileg
     assert.match(source, /getSessionContext\(\)/, page);
     assert.match(source, /canReadCommercial|canUseCommercialAction/, page);
   }
-  assert.match(read("app/(dashboard)/tasks/commercial/database/page.tsx"), /density-row/);
+  assert.match(read("app/(dashboard)/tasks/commercial/database/page.tsx"), /<BusinessWorkflowTable/);
+  assert.match(read("components/data/business-workflow-table.tsx"), /<DataTable/);
+  assert.match(read("app/globals.css"), /\.industrial-table td\s*{[^}]*var\(--density-row-y\)/);
   assert.match(read("components/layout/app-shell.tsx"), /<DensityControl scope=/);
   assert.equal(COMMERCIAL_ROLES.includes("dealer_admin"), false);
 });

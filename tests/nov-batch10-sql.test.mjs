@@ -319,11 +319,25 @@ test("NOV-071: overdue requests, revised dates, lost shipments and material iden
   confirmed(await f.apply({ action: "lab.stop", id, outcome: "lost", note }, i.quality));
   await assert.rejects(() => f.prepare({ action: "lab.stop", id, outcome: "cancelled", note }, i.quality), /cannot be stopped/);
   confirmed(await f.apply(labBody({ sample_ref: "S-OVERDUE" }), i.quality));
-  await assert.rejects(() => f.prepare(labBody({ sample_ref: "S-B1", material_kind: "billet_batch", production_job_id: undefined }), i.quality), /Identify the material/);
-  confirmed(await f.apply(labBody({ sample_ref: "S-B1", material_kind: "billet_batch", production_job_id: undefined, billet_batch_id: i.billet }), i.quality));
+  await assert.rejects(() => f.prepare(labBody({ sample_ref: "S-B1", material_kind: "billet_batch", production_job_id: undefined, billet_batch_id: i.billet }), i.quality), /Choose the exact cast heat or purchased lot/);
   await assert.rejects(() => f.prepare(labBody({ sample_ref: "S-O", material_kind: "other", production_job_id: undefined }), i.quality), /Describe the material/);
   await assert.rejects(() => f.prepare(labBody({ sample_ref: "S-X", production_job_id: i.foreignJob }), i.quality), /production job of this company/);
   await assert.rejects(() => f.prepare(labBody({ sample_ref: "S-X", promised_date: day(-1) }), i.quality), /cannot be in the past/);
   await assert.rejects(() => f.prepare(labBody({ sample_ref: "S-X", tests: [{ code: "tensile", method: "A" }] }), i.quality), /method revision|Review/);
   assert.equal((await list("lab", i.sales).catch(error => error.message)).toString().includes("Not permitted"), true);
+});
+
+test("NOV-071: an existing legacy laboratory sample keeps its results and can be retested", async () => {
+  const id = f.nextId();
+  await f.seed(`insert into lab_requests(id,company_id,request_number,sample_ref,material_kind,billet_batch_id,lab_vendor_id,tests,promised_date,created_by)
+    values($1,$2,'LAB-HISTORICAL','OLD-LAB-SAMPLE','billet_batch',$3,$4,'[{"code":"hardness","method":"Webster B"}]',$5,$6)`,
+    [id, i.company, i.billet, i.vendor, day(5), i.quality]);
+  confirmed(await f.apply({ action: "lab.custody", id, stage: "dispatched", reference: "Historic sample shipment", note }, i.quality));
+  confirmed(await f.apply({ action: "lab.custody", id, stage: "received", reference: "OLD-LAB-SAMPLE", note }, i.quality));
+  confirmed(await f.apply({ action: "lab.result", id, test_code: "hardness", statement: "Synthetic outcome 13 HW", lab_outcome: "pass", report_ref: "OLD-LAB-1" }, i.quality));
+  confirmed(await f.apply({ action: "lab.review", id, decision: "retest", retest_promised_date: day(9), note }, i.quality));
+  const fresh = await one("select sample_ref,material_kind,billet_batch_id,retest_of from lab_requests where retest_of=$1", [id]);
+  assert.deepEqual(fresh, { sample_ref: "OLD-LAB-SAMPLE", material_kind: "billet_batch", billet_batch_id: i.billet, retest_of: id });
+  assert.equal((await row("lab", id)).details.billet_batch, "BB-NOV10");
+  assert.equal((await row("lab", id)).details.results.length, 1);
 });
