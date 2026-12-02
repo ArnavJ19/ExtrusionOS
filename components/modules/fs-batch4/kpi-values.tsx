@@ -22,7 +22,8 @@ export function kpiText(item: KpiItem | undefined) {
   return `${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })} ${item.unit}`;
 }
 
-/** The "i" beside a number: the dictionary definition and what it excludes. */
+/** The "i" beside a number: the dictionary definition and what it excludes. A <details> is flow content: put it in a
+ * <div> or <span> row, never inside a <p>. */
 export function KpiInfo({ metric }: { metric: MetricDefinition }) {
   return <details className="group inline-block align-middle">
     <summary aria-label={`How ${metric.label} is calculated`} className="inline-flex min-h-8 min-w-8 cursor-pointer list-none items-center justify-center rounded-full text-neutral-500 hover:text-neutral-900"><Info size={15} /></summary>
@@ -35,7 +36,7 @@ export function KpiInfo({ metric }: { metric: MetricDefinition }) {
 
 const ORDER = ["shipped_kg", "on_time_dispatch", "otif", "production_planned_kg", "production_completed_kg", "recovery", "process_scrap_percent", "scrap_kg", "qc_rejected_kg",
   "oee_quality", "oee_availability", "oee_performance", "oee", "kwh_per_tonne", "die_life_kg", "quote_win_rate", "order_intake", "collections", "receivables_outstanding",
-  "receivables_overdue", "dso_days", "conversion_cost_per_tonne"];
+  "receivables_overdue", "dso_days", "invoiced_value", "conversion_cost_per_tonne"];
 
 export function KpiValues() {
   const today = businessToday();
@@ -54,7 +55,7 @@ export function KpiValues() {
       {ORDER.filter(k => k in data).map(k => {
         const item = data[k] as KpiItem, metric = metricFor(k);
         return <div key={k} className="relative rounded-xl border border-neutral-200 p-3">
-          <p className="flex items-center gap-1 text-xs font-bold uppercase text-neutral-500">{metric?.label ?? k.replaceAll("_", " ")}{metric ? <KpiInfo metric={metric} /> : null}</p>
+          <div className="flex items-center gap-1 text-xs font-bold uppercase text-neutral-500">{metric?.label ?? k.replaceAll("_", " ")}{metric ? <KpiInfo metric={metric} /> : null}</div>
           <p className="mt-1 text-xl font-black tabular-nums">{kpiText(item)}</p>
           {item.status !== "measured" ? <p className="mt-1"><Pill value={item.status === "not_measurable" ? "unknown" : "held"} label={item.status.replace("_", " ")} /></p> : null}
           {item.note ? <p className="mt-1 text-xs text-neutral-600">{item.note}</p> : null}

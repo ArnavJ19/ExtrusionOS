@@ -12,5 +12,15 @@ export default defineConfig([
       "react-hooks/exhaustive-deps": "off"
     }
   },
+  {
+    // FS-133: screens of the costing and MIS workstream compute nothing themselves. Ratios come from
+    // lib/calculations/costing (shared half-up rounding) and money from lib/utils/format.
+    files: ["components/modules/costing/**/*.tsx", "app/(dashboard)/insights/costing/**/*.tsx", "app/(dashboard)/insights/mis/**/*.tsx", "lib/reports/mis-pack.ts", "lib/pdf/mis-pack-pdf.ts"],
+    rules: {
+      "no-restricted-syntax": ["error",
+        { selector: "CallExpression[callee.object.name='Math'][callee.property.name='round']", message: "Round in lib/calculations (FS-133), not in a screen." },
+        { selector: "CallExpression[callee.property.name='toFixed']", message: "Format with lib/utils/format or lib/reports/mis-pack (FS-133)." }]
+    }
+  },
   globalIgnores([".next/**", ".next-*/**", "next-build/**", "node_modules/**", "coverage/**", ".claude/worktrees/**", ".worktrees/**", "types/database.generated.ts"])
 ]);

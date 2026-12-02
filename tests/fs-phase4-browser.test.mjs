@@ -94,7 +94,7 @@ for (const width of [375, 1280]) {
   test(`FS-38 cockpit and FS-36 wall render; a live change refreshes the screen at ${width}px`, async () => {
     const c = await open(width, "cockpit", i.owner);
     await expect(c.page.getByText("Yesterday").first()).toBeVisible();
-    await expect(c.page.getByRole("link", { name: "Open in WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=Omalco%20owner%20brief/);
+    await expect(c.page.getByRole("link", { name: "Open in WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=Yesterday%20.*Omalco%20owner%20brief/); // FS-38: the short WhatsApp line comes first
     await c.done("cockpit");
     const w = await open(width, "wall", i.production);
     await expect(w.page.getByText(/Live · updated/)).toBeVisible();

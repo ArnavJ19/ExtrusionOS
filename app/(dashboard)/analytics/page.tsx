@@ -6,6 +6,8 @@ import { getAnalyticsEvidenceState, parseAdvancedAnalyticsSnapshot } from "@/lib
 import { createClient } from "@/lib/supabase/server";
 import { formatCompactCurrency, formatCurrency, formatDate, formatPercent } from "@/lib/utils/format";
 import { labelize } from "@/types/app";
+import { KpiInfo } from "@/components/modules/fs-batch4/kpi-values";
+import { METRICS } from "@/lib/insights/metrics";
 import { AlertTriangle, CheckCircle2, IndianRupee, TrendingUp, Truck } from "lucide-react";
 import { redirect } from "next/navigation";
 
@@ -72,7 +74,7 @@ export default async function AnalyticsPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-white">
           <CardContent>
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-300">Order Intake MTD</p>
+            <div className="relative flex items-center gap-1 text-xs font-black uppercase tracking-[0.14em] text-slate-300">Order Intake MTD <KpiInfo metric={METRICS.order_intake} /></div>
             <p className="mt-3 text-3xl font-black">{formatCompactCurrency(snapshot.kpis.bookedRevenueMtd)}</p>
             <p className="mt-1 text-xs text-slate-300">{snapshot.kpis.activeOrders} active orders in pipeline</p>
           </CardContent>
@@ -80,7 +82,7 @@ export default async function AnalyticsPage() {
         <Card>
           <CardContent>
             <div className="flex items-center justify-between">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Quote Conversion MTD</p>
+              <div className="relative flex items-center gap-1 text-xs font-black uppercase tracking-[0.14em] text-slate-500">Quote Conversion MTD <KpiInfo metric={METRICS.quote_win_rate} /></div>
               <TrendingUp className="h-4 w-4 text-emerald-600" />
             </div>
             <p className="mt-3 text-3xl font-black text-slate-900">{formatPercent(snapshot.kpis.quoteConversionRateMtd)}</p>
@@ -90,7 +92,7 @@ export default async function AnalyticsPage() {
         <Card>
           <CardContent>
             <div className="flex items-center justify-between">
-              <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Dispatch Performance</p>
+              <div className="relative flex items-center gap-1 text-xs font-black uppercase tracking-[0.14em] text-slate-500">Dispatch Performance <KpiInfo metric={METRICS.on_time_dispatch} /></div>
               <Truck className="h-4 w-4 text-cyan-600" />
             </div>
             <p className="mt-3 text-3xl font-black text-slate-900">{formatPercent(snapshot.kpis.dispatchOnTimeRate)}</p>
@@ -205,17 +207,17 @@ export default async function AnalyticsPage() {
       <div className="grid gap-6 xl:grid-cols-4">
         <Card>
           <CardContent>
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Production Against MTD Plan</p>
+            <div className="relative flex items-center gap-1 text-xs font-black uppercase tracking-[0.14em] text-slate-500">Production Against MTD Plan <KpiInfo metric={METRICS.production_completed_kg} /></div>
             <p className="mt-2 text-2xl font-black text-slate-900">{Math.round(snapshot.kpis.productionActualKgMtd).toLocaleString("en-IN")} kg</p>
             <p className="mt-1 text-xs text-slate-500">Plan through the as-of date: {Math.round(snapshot.kpis.productionPlannedKgMtd).toLocaleString("en-IN")} kg. Actual counts jobs completed through that date.</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent>
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Gross Invoiced MTD</p>
+            <div className="relative flex items-center gap-1 text-xs font-black uppercase tracking-[0.14em] text-slate-500">Gross Invoiced MTD <KpiInfo metric={METRICS.invoiced_value} /></div>
             <p className="mt-2 text-2xl font-black text-slate-900">{formatCompactCurrency(snapshot.kpis.invoicedValueMtd)}</p>
             {snapshot.kpis.netInvoicedMtd !== undefined ? <p className="mt-1 text-xs text-slate-500">Credit notes {formatCompactCurrency(snapshot.kpis.creditNotesMtd ?? 0)}; net billed {formatCompactCurrency(snapshot.kpis.netInvoicedMtd)}</p> : null}
-            <p className="mt-1 text-xs text-slate-500">Cash collections (net of refunds): {formatCompactCurrency(snapshot.kpis.collectionsMtd)}</p>
+            <div className="relative mt-1 flex items-center gap-1 text-xs text-slate-500">Cash collections (net of refunds): {formatCompactCurrency(snapshot.kpis.collectionsMtd)} <KpiInfo metric={METRICS.collections} /></div>
           </CardContent>
         </Card>
         <Card>

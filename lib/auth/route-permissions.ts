@@ -21,6 +21,7 @@ export const protectedPrefixes = [
   "/discrepancies",
   "/documents",
   "/energy",
+  "/events",
   "/expenses",
   "/exports",
   "/foundry",
@@ -60,11 +61,21 @@ type RoleRule = {
 const roleRules: RoleRule[] = [
   { prefix: "/dealer-inventory/short-lengths", roles: ["owner", "admin", "sales_manager", "sales", "inventory_manager", "factory_manager", "production_manager", "accounts", "dealer_admin", "dealer_staff"] },
   { prefix: "/payments/collections", roles: ["owner", "admin", "accounts"] },
+  // Events and communication (FS-13/48/78/86/127; roles mirror lib/comms/commands.ts and public.fs_comms).
+  { prefix: "/events", roles: ["owner", "admin", "factory_manager"] },
+  { prefix: "/notifications/review", roles: ["owner", "admin"] },
+  { prefix: "/notifications/preferences", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales", "accounts", "viewer"] },
+  { prefix: "/notifications/deliveries", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales", "accounts", "viewer"] },
+  { prefix: "/communications/business", roles: ["owner", "admin", "sales_manager", "sales", "accounts"] },
+  { prefix: "/reports/scheduled", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales", "accounts", "viewer"] },
   // FABLE_SUGGESTIONS Phase 4 screens (roles mirror lib/intelligence/commands; each database gateway re-checks them).
   { prefix: "/insights/otif", roles: ["owner", "admin", "sales_manager", "accounts", "factory_manager", "production_manager", "dispatch_manager"] },
   { prefix: "/insights/order-book", roles: ["owner", "admin", "sales_manager", "accounts", "factory_manager"] },
   { prefix: "/insights/metal-exposure", roles: ["owner", "admin", "accounts"] },
   { prefix: "/insights/cockpit", roles: ["owner", "admin"] },
+  // Cost, KPIs and management reporting (FS-12/74/123; roles mirror lib/fs-costing/commands and public.fs_costing / public.fs_mis).
+  { prefix: "/insights/costing", roles: ["owner", "admin", "accounts"] },
+  { prefix: "/insights/mis", roles: ["owner", "admin", "accounts"] },
   // FS-77: the KPI dictionary with values (finance KPIs are withheld by the database for other roles).
   { prefix: "/insights/kpis", roles: ["owner", "admin", "accounts", "sales_manager", "factory_manager", "production_manager", "quality", "dispatch_manager"] },
   { prefix: "/production/material-plan", roles: ["owner", "admin", "factory_manager", "inventory_manager", "accounts", "production_manager"] },
@@ -86,8 +97,22 @@ const roleRules: RoleRule[] = [
   { prefix: "/tasks/orchestration", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer"] },
   { prefix: "/quality/containment", roles: ["owner", "admin", "quality", "factory_manager", "production_manager", "production", "viewer"] },
   { prefix: "/quality/trace", roles: ["owner", "admin", "quality", "factory_manager", "production_manager", "production", "inventory_manager", "dispatch_manager", "accounts"] },
+  { prefix: "/quality/reversals", roles: ["owner", "admin", "quality", "factory_manager", "production_manager", "production", "viewer"] },
+  // Phase 5: the ageing team (production) and packaging (dispatch manager) follow what final QC released.
+  { prefix: "/quality/final-qc", roles: ["owner", "admin", "quality", "factory_manager", "production_manager", "production", "dispatch_manager", "viewer"] },
+  // Phase 6: the bundle register and trace serve QA (recalls), stores and accounts too; finished-goods receipt is
+  // done by dispatch and stores; packaging release is read by QA and planning.
+  { prefix: "/packaging/bundles", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "quality", "accounts", "viewer"] },
+  { prefix: "/packaging/fg-transfers", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "viewer"] },
+  { prefix: "/packaging/release", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "quality", "viewer"] },
   { prefix: "/foundry/remelt", roles: ["owner", "admin", "factory_manager", "production_manager", "production", "inventory_manager", "quality", "dispatch_manager", "viewer"] },
   { prefix: "/orders/lifecycle", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer"] },
+  // Phase 7: delivery monitoring serves dispatch, sales (customer follow-up), QA and accounts; complaints are worked by
+  // every internal department; payment follow-up shows amounts, so finance only; the closure board is read by all staff.
+  { prefix: "/dispatches/deliveries", roles: ["owner", "admin", "factory_manager", "inventory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales", "accounts", "quality", "viewer"] },
+  { prefix: "/quality/complaints", roles: ["owner", "admin", "quality", "factory_manager", "production_manager", "production", "sales_manager", "sales", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "viewer"] },
+  { prefix: "/payments/follow-up", roles: ["owner", "admin", "accounts"] },
+  { prefix: "/orders/closure", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer"] },
   { prefix: "/vendors/purchasing", roles: ["owner", "admin", "accounts", "inventory_manager"] },
   { prefix: "/tasks/changes", roles: ["owner", "admin", "sales_manager", "production_manager", "factory_manager", "inventory_manager", "dispatch_manager", "quality", "accounts"] },
   { prefix: "/customers/portal-responses", roles: ["owner", "admin", "sales_manager", "sales"] },

@@ -14,14 +14,23 @@ export default async function NotificationsPage({ searchParams = Promise.resolve
   const requested = Number((await searchParams).page ?? 1);
   const page = Number.isSafeInteger(requested) && requested > 0 ? Math.min(requested, 100000) : 1;
 
-  const { data: notifications, error, count } = await supabase
-    .from("notifications")
-    .select("id, recipient_user_id, title, body, severity, is_read, created_at, notification_type, related_entity_type, related_entity_id, entity_reference, notification_read_receipts(user_id, read_at)", { count: "exact" })
-    .eq("company_id", context.companyId)
-    .or(`recipient_user_id.eq.${context.userId},recipient_user_id.is.null`)
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
-    .range((page - 1) * 10, page * 10 - 1);
+  const base = "id, recipient_user_id, title, body, severity, resolved_at, is_read, created_at, notification_type, related_entity_type, related_entity_id, entity_reference, notification_read_receipts(user_id, read_at)";
+  const inboxQuery = (levels: boolean) => {
+    const query = supabase.from("notifications").select(levels ? `${base}, urgency, acknowledged_at` : base, { count: "exact" }).eq("company_id", context.companyId);
+    // FS-86: a type the owner switched off is not shown.
+    return (levels ? query.eq("suppressed", false) : query)
+      .or(`recipient_user_id.eq.${context.userId},recipient_user_id.is.null`)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range((page - 1) * 10, page * 10 - 1);
+  };
+  // Until migration 20261129100000 is applied the urgency columns do not exist; the inbox then works as before.
+  let result = await inboxQuery(true);
+  if (result.error?.code === "42703") result = await inboxQuery(false);
+  const { error, count } = result;
+  const notifications = (result.data ?? []) as unknown as Array<{ id: string; recipient_user_id: string | null; title: string; body: string | null; severity: string; resolved_at: string | null; is_read: boolean;
+    created_at: string; notification_type: string; related_entity_type: string | null; related_entity_id: string | null; entity_reference: string | null;
+    notification_read_receipts: { user_id: string; read_at: string }[] | null; urgency?: string | null; acknowledged_at?: string | null }>;
 
   const actions = await loadNotificationActions(supabase, context, notifications ?? [], getBusinessDateBoundaries().today);
 
@@ -31,6 +40,9 @@ export default async function NotificationsPage({ searchParams = Promise.resolve
     body: notification.body,
     severity: notification.severity,
     createdAt: notification.created_at,
+    urgency: notification.urgency ?? null,
+    acknowledgedAt: notification.acknowledged_at ?? null,
+    canAcknowledge: notification.urgency === "act_now" && !notification.resolved_at && !context.dealerId,
     action: actions[notification.id],
     isRead: notification.recipient_user_id
       ? notification.is_read
@@ -44,7 +56,7 @@ export default async function NotificationsPage({ searchParams = Promise.resolve
       <PageHeader 
         title="Notifications" 
         description="Your recent alerts and system messages."
-        actions={!context.dealerId ? <div className="flex gap-2"><Link href="/notifications/following" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold">Following</Link><Link href="/notifications/requests" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold">Action requests</Link></div> : null}
+        actions={!context.dealerId ? <div className="flex flex-wrap gap-2"><Link href="/notifications/preferences" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold">My alert settings</Link><Link href="/notifications/deliveries" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold">Deliveries</Link>{["owner", "admin"].includes(context.role) ? <Link href="/notifications/review" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold">Review</Link> : null}<Link href="/notifications/following" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold">Following</Link><Link href="/notifications/requests" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold">Action requests</Link></div> : null}
       />
       <QueryErrorNotice messages={error ? [error.message] : []} />
 

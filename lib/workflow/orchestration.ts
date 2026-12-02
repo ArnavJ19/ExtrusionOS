@@ -16,6 +16,9 @@ export const ESCALATION_STAGES = ["Receives the work", "Department supervisor", 
 
 export const OVERALL_LABELS: Record<string, string> = {
   cancelled: "Cancelled", fully_closed: "Fully closed", operationally_closed_financially_open: "Operationally closed — financial closure pending",
+  // Phase 7 (migration 20261126100000): the closure states of directive section 30.
+  operationally_fulfilled: "Operationally fulfilled — closure review due", operationally_closed_financially_settled: "Operationally closed — financially settled",
+  partially_closed_by_authorization: "Partially closed by authorisation",
   operationally_closed: "Operationally closed", awaiting_commercial_clearance: "Awaiting commercial clearance", delivered_acceptance_pending: "Delivered — acceptance pending",
   dispatched_awaiting_delivery: "Dispatched — delivery pending", partially_fulfilled: "Partially fulfilled", in_production: "In production",
   awaiting_quality: "Awaiting QC decision", in_process: "In process", planned: "Planned", awaiting_production_planning: "Awaiting production planning"
@@ -27,7 +30,16 @@ export const RISK_LABELS: Record<string, string> = { late: "Late", at_risk: "At 
 export const TASK_KIND_LABELS: Record<string, string> = {
   billet_allocation: "Billet allocation", die_preparation: "Die preparation", billet_shortage: "Billet shortage", reproduction: "Reproduction",
   delivery_confirmation: "Delivery confirmation", delivery_followup: "Customer acceptance", containment: "QC containment", remelt_approval: "Remelt approval",
-  remelt_receipt: "Remelt receipt", priority_approval: "Priority approval", dispatch_clearance: "Dispatch finance clearance", dispatch_intimation: "Customer dispatch update"
+  remelt_receipt: "Remelt receipt", priority_approval: "Priority approval", dispatch_clearance: "Dispatch finance clearance", dispatch_intimation: "Customer dispatch update",
+  // Phase 5 (migration 20261124100000): production runs, ageing and final QC.
+  initial_qc: "Initial QC after the run", ageing_release: "Material released for ageing", ageing_cycle: "Ageing cycle overdue", ageing_review: "Ageing treatment review",
+  final_qc: "Final QC after ageing",
+  // Phase 6 (migration 20261125100000): finished goods and invoicing.
+  fg_transfer: "Move bundles to finished goods", fg_receipt: "Receive a finished-goods transfer", dispatch_invoice: "Invoice a dispatch that left",
+  // Phase 7 (migration 20261126100000): delivery and closure.
+  delivery_discrepancy: "Delivery discrepancy", complaint_investigation: "Investigate a customer complaint", complaint_resolution: "Agree a complaint resolution",
+  complaint_replacement: "Plan complaint replacement", complaint_credit_note: "Credit note for a complaint", complaint_closure: "Verify and close a complaint",
+  payment_followup: "Customer payment follow-up", closure_review: "Operational closure review", final_closure: "Final order closure"
 };
 
 /** Where the work of a workflow task is done, and the label of that action. */
@@ -45,6 +57,19 @@ export function taskWorkLink(task: { kind: string; order_id: string | null; job_
     case "priority_approval": return { href: "/orders/priority-requests", label: "Decide priority" };
     case "dispatch_clearance": return { href: task.source_id ? `/dispatches/clearance/${task.source_id}` : "/dispatches/clearance", label: "Clear dispatch" };
     case "dispatch_intimation": return { href: task.source_id ? `/dispatches/communications/${task.source_id}` : "/dispatches/communications", label: "Send customer update" };
+    case "initial_qc": return { href: "/quality/new", label: "Record QC" };
+    case "ageing_release": return { href: "/tasks/specialist/new?action=treat.create", label: "Load ageing batch" };
+    case "ageing_cycle": return { href: task.source_id ? `/tasks/specialist/treatment/${task.source_id}` : "/tasks/specialist/database?view=treatment", label: "End the cycle" };
+    case "ageing_review": return { href: task.source_id ? `/tasks/specialist/treatment/${task.source_id}` : "/tasks/specialist/database?view=treatment", label: "Review the batch" };
+    case "final_qc": return { href: task.job_id ? `/quality/final-qc/${task.job_id}` : "/quality/final-qc", label: "Record final QC" };
+    case "fg_transfer": return { href: task.order_id ? `/packaging/fg-transfers/new?order_id=${task.order_id}` : "/packaging/fg-transfers/new", label: "Send to finished goods" };
+    case "fg_receipt": return { href: task.source_id ? `/packaging/fg-transfers/${task.source_id}` : "/packaging/fg-transfers", label: "Scan bundles in" };
+    case "dispatch_invoice": return { href: "/invoices/drafts", label: "Issue the invoice" };
+    case "delivery_discrepancy": return { href: task.source_id ? `/dispatches/deliveries/${task.source_id}` : "/dispatches/deliveries", label: "Resolve the discrepancy" };
+    case "complaint_investigation": case "complaint_resolution": case "complaint_replacement": case "complaint_credit_note": case "complaint_closure":
+      return { href: task.source_id ? `/quality/complaints/${task.source_id}` : "/quality/complaints", label: "Open the complaint" };
+    case "payment_followup": return { href: task.source_id ? `/payments/follow-up/${task.source_id}` : "/payments/follow-up", label: "Follow up the payment" };
+    case "closure_review": case "final_closure": return { href: task.order_id ? `/orders/closure/${task.order_id}` : "/orders/closure", label: "Review the closure" };
     default: return { href: task.order_id ? `/orders/${task.order_id}/lifecycle` : "/orders/lifecycle", label: "Open order" };
   }
 }
@@ -84,7 +109,16 @@ export const orchestrationCommandSchema = z.discriminatedUnion("command", [
     command: z.literal("settings.save"),
     billet_rank_threshold: z.number().int().min(1).max(50).optional(), die_rank_threshold: z.number().int().min(1).max(50).optional(),
     material_risk_horizon_days: z.number().int().min(1).max(120).optional(), ack_sla_hours: z.number().int().min(1).max(168).optional(),
-    action_sla_hours: z.number().int().min(1).max(720).optional(), enforce_die_preparation: z.boolean().optional(), enforce_preheat: z.boolean().optional()
+    action_sla_hours: z.number().int().min(1).max(720).optional(), enforce_die_preparation: z.boolean().optional(), enforce_preheat: z.boolean().optional(),
+    // Phase 4 (migration 20261123100000): batch 2 settings and the finance release validity.
+    delivery_confirmation_days: z.number().int().min(1).max(60).optional(), reproduction_tolerance_kg: z.number().min(0).max(1000).optional(),
+    dispatch_release_hours: z.number().int().min(4).max(168).optional(),
+    // Phase 5 (migration 20261124100000): the QC route control and the ageing overdue grace.
+    enforce_qc_route: z.boolean().optional(), ageing_overdue_grace_minutes: z.number().int().min(0).max(720).optional(),
+    // Phase 6 (migration 20261125100000): finished-goods transfer and invoice reminders, and the receipt control.
+    fg_transfer_hours: z.number().int().min(1).max(168).optional(), invoice_due_hours: z.number().int().min(0).max(168).optional(), enforce_fg_receipt: z.boolean().optional(),
+    // Phase 7 (migration 20261126100000): payment follow-up lead before the due date.
+    payment_followup_lead_days: z.number().int().min(0).max(30).optional()
   }).strict(),
   z.object({ command: z.literal("routing.save"), department: departmentEnum, stage: z.number().int().min(0).max(3), roles: z.array(roleEnum).min(1).max(8).optional(), reset: z.boolean().optional() }).strict(),
   z.object({
@@ -154,7 +188,15 @@ const blocker = z.object({ label: z.string().nullable(), department: z.string() 
 const quantities = z.object({
   ordered_kg: z.coerce.number(), produced_kg: z.coerce.number(), qc_accepted_kg: z.coerce.number(), qc_pending_kg: z.coerce.number(), qc_rejected_kg: z.coerce.number(),
   packed_kg: z.coerce.number(), dispatched_kg: z.coerce.number(), delivered_kg: z.coerce.number(), outstanding_kg: z.coerce.number(),
-  qc_held_kg: z.coerce.number().optional(), reproduction_shortfall_kg: z.coerce.number().optional()
+  qc_held_kg: z.coerce.number().optional(), reproduction_shortfall_kg: z.coerce.number().optional(),
+  // Phase 5: absent before migration 20261124100000.
+  awaiting_qc_decision_kg: z.coerce.number().optional(), awaiting_ageing_kg: z.coerce.number().optional(), in_ageing_kg: z.coerce.number().optional(),
+  awaiting_final_qc_kg: z.coerce.number().optional(), final_released_kg: z.coerce.number().optional(), final_rejected_kg: z.coerce.number().optional(),
+  // Phase 6: absent before migration 20261125100000.
+  released_for_packing_kg: z.coerce.number().optional(), to_pack_kg: z.coerce.number().optional(), in_fg_kg: z.coerce.number().optional(),
+  in_fg_transfer_kg: z.coerce.number().optional(), invoiced_kg: z.coerce.number().optional(), dispatches_not_invoiced: z.coerce.number().optional(),
+  // Phase 7: absent before migration 20261126100000.
+  replacement_dispatched_kg: z.coerce.number().optional()
 });
 const orderHeader = z.object({
   id: z.string(), order_number: z.string(), customer_name: z.string().nullable(), priority: z.string().nullable(), current_stage: z.string(),
@@ -238,7 +280,11 @@ export type PrepDetail = z.infer<typeof prepDetailSchema>;
 
 export const settingsSchema = z.object({
   settings: z.object({ billet_rank_threshold: z.number(), die_rank_threshold: z.number(), material_risk_horizon_days: z.number(), ack_sla_hours: z.number(),
-    action_sla_hours: z.number(), enforce_die_preparation: z.boolean(), enforce_preheat: z.boolean() }).passthrough(),
+    action_sla_hours: z.number(), enforce_die_preparation: z.boolean(), enforce_preheat: z.boolean(),
+    delivery_confirmation_days: z.number().optional(), reproduction_tolerance_kg: z.coerce.number().optional(), dispatch_release_hours: z.number().optional(),
+    enforce_qc_route: z.boolean().optional(), ageing_overdue_grace_minutes: z.number().optional(),
+    fg_transfer_hours: z.number().optional(), invoice_due_hours: z.number().optional(), enforce_fg_receipt: z.boolean().optional(),
+    payment_followup_lead_days: z.number().optional() }).passthrough(),
   can_edit: z.boolean(), can_edit_routing: z.boolean(), can_edit_standards: z.boolean(),
   routing: z.array(z.object({ department: z.string(), stage: z.number(), roles: z.array(z.string()), customised: z.boolean() })),
   standards: z.array(z.object({ id: z.string(), name: z.string(), die_type: z.string().nullable(), min_temperature_c: z.coerce.number(), max_temperature_c: z.coerce.number(),

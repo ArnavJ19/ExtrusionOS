@@ -5,6 +5,7 @@
 // (AP-083) files are built here from database facts and recorded as exported only after the file is built.
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { FINANCE_HELD_MESSAGE } from "@/lib/workflow/dispatch-orchestration";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -45,7 +46,7 @@ async function completedLoadingId(supabase: Awaited<ReturnType<typeof createClie
 /** AP-018: writes the dispatch from the session's scanned bundles, then closes the session against it. Safe to retry. */
 export async function completeLoadingAction(input: { sessionId: string; confirmDuplicate?: DuplicateConfirmation }): Promise<Result<{ dispatchId: string }>> {
   try {
-    await context(DISPATCH_FLOOR_ROLES);
+    const ctx = await context(DISPATCH_FLOOR_ROLES);
     const sessionId = z.string().uuid().parse(input.sessionId);
     const supabase = await createClient();
     const read = await supabase.rpc("ap_dispatch", { p_command: "bundles_for_dispatch", p_payload: { id: sessionId } });
@@ -73,7 +74,18 @@ export async function completeLoadingAction(input: { sessionId: string; confirmD
       }
       if (!saved.dispatchId) return { success: false, error: "The dispatch was not created. Refresh the session and try again." };
       dispatchId = saved.dispatchId;
+      if (saved.held === "finance") {
+        for (const path of ["/dispatches", "/dispatches/loading", "/dispatches/clearance"]) { try { revalidatePath(path); } catch { /* outcome stands */ } }
+        return { success: false, error: `${FINANCE_HELD_MESSAGE} Tap Complete again once this dispatch has left.` };
+      }
     } else {
+      const state = await supabase.from("dispatches").select("delivery_status, dispatch_number")
+        .eq("company_id", ctx.companyId).eq("id", dispatchId).maybeSingle();
+      if (state.error || !state.data) return { success: false, error: "The dispatch could not be checked. Refresh and try again." };
+      if (state.data.delivery_status === "pending") {
+        for (const path of ["/dispatches", "/dispatches/loading", "/dispatches/clearance"]) { try { revalidatePath(path); } catch { /* outcome stands */ } }
+        return { success: false, error: `${FINANCE_HELD_MESSAGE} Tap Complete again once dispatch ${state.data.dispatch_number ?? "it"} has left.` };
+      }
       // Recover a dispatch written by the former two-call loading flow.
       const done = await supabase.rpc("ap_dispatch", { p_command: "complete", p_payload: { id: sessionId, dispatch_id: dispatchId } });
       if (done.error) return { success: false, error: dbMessage(done.error, "Refresh the session before retrying completion.") };

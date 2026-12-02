@@ -18,6 +18,10 @@ export const APP_DESTINATIONS = [
   { href: "/barcode", label: "QR Gen", icon: "QrCode", roles: ["owner", "admin", "production_manager", "dispatch_manager"] },
   { href: "/scan", label: "Scanner", icon: "Search", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "quality"] },
   { href: "/mobile", label: "Mobile", icon: "Smartphone", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "quality"], module: "mobile_floor_app" },
+  // FS-13 event console, FS-48 WhatsApp Business, FS-78 scheduled reports.
+  { href: "/events", label: "Events", icon: "Activity", roles: ["owner", "admin", "factory_manager"] },
+  { href: "/communications/business", label: "WhatsApp Business", icon: "MessageCircle", roles: ["owner", "admin", "sales_manager", "sales", "accounts"] },
+  { href: "/reports/scheduled", label: "Scheduled reports", icon: "CalendarRange", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales", "accounts", "viewer"] },
   { href: "/documents", label: "Documents", icon: "FolderSearch", roles: ["owner", "admin", "sales_manager", "production_manager", "quality"] },
   { href: "/energy", label: "Energy", icon: "Zap", roles: ["owner", "admin", "production_manager"], module: "energy_monitoring" },
   { href: "/maintenance", label: "Maintenance", icon: "Wrench", roles: ["owner", "admin", "production_manager"], module: "machine_maintenance" },

@@ -1,0 +1,6 @@
+Yesterday 1.20 t at recovery not captured; dispatched 0.00 t; invoiced INR 0; cash in INR 0; overdue INR 30,000; 0 exception(s). Owner cockpit has the detail.
+Omalco owner brief - 29 Nov 2026
+Order book 1.2 t; billet stock 0.0 days
+OTIF (30 days) no lines due; metal position 0.0 t flat
+Exceptions: none
+Figures as of 29 Nov 02:30 IST, by the KPI dictionary. Internal management summary.

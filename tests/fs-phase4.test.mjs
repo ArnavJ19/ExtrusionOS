@@ -95,5 +95,6 @@ test("FS-38 the morning route hands each queued brief to the provider once and r
   const down = await deliverOwnerBriefs({ rpc: async () => ({ data: null, error: { code: "42501" } }) }, async () => ({ success: true, provider: "resend" }));
   assert.equal(down.sent, 0);
   const vercel = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
-  assert.deepEqual(vercel.crons, [{ path: "/api/cron/morning", schedule: "40 2 * * *" }], "after the 02:30 UTC pg_cron morning run, once a day");
+  assert.deepEqual(vercel.crons.find(c => c.path === "/api/cron/morning"), { path: "/api/cron/morning", schedule: "40 2 * * *" }, "after the 02:30 UTC pg_cron morning run, once a day");
+  assert.ok(vercel.crons.every(c => /^\d+ \d+ \* \* \*$/.test(c.schedule)), "Vercel Hobby allows daily crons only");
 });

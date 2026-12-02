@@ -12,6 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { markNotificationReadAction } from "@/lib/actions/notifications";
 import { offerUndo, recordUndo } from "@/components/ui/undo-toast";
 import { formatDate } from "@/lib/utils/format";
+import { AckButton, UrgencyBadge } from "@/components/modules/comms/ack";
 
 export type NotificationInboxItem = {
   id: string;
@@ -20,6 +21,10 @@ export type NotificationInboxItem = {
   severity: string;
   createdAt: string;
   isRead: boolean;
+  /** FS-86 urgency level; null on notifications written before levels existed. */
+  urgency?: string | null;
+  acknowledgedAt?: string | null;
+  canAcknowledge?: boolean;
   action?: NotificationAction;
 };
 
@@ -70,6 +75,7 @@ export function NotificationsClient({ notifications }: { notifications: Notifica
                   <h3 className={`font-semibold ${notification.isRead ? "text-neutral-700" : "text-neutral-900"}`}>
                     {notification.title}
                   </h3>
+                  <UrgencyBadge urgency={notification.urgency} />
                   {!notification.isRead ? <span className="text-xs font-semibold text-blue-700">New</span> : null}
                   {notification.severity !== "info" && notification.action?.state !== "resolved" ? <Badge value={notification.severity} /> : null}
                   {notification.action?.state === "resolved" ? <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-800">Resolved in source</span> : null}
@@ -79,6 +85,7 @@ export function NotificationsClient({ notifications }: { notifications: Notifica
               </div>
               <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end">
                 <span className="whitespace-nowrap text-xs text-neutral-400">{formatDate(notification.createdAt)}</span>
+                {notification.canAcknowledge ? <AckButton notificationId={notification.id} acknowledgedAt={notification.acknowledgedAt ?? null} /> : null}
                 {!notification.isRead ? (
                   <Button
                     type="button"

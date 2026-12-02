@@ -32,6 +32,28 @@ test("verified loading checks the captured manifest, posts one exact dispatch, a
   await assert.rejects(actorRpc("select public.transition_dispatch_delivery_atomic($1,'in_transit',null,null) value",[dispatch],i.dispatchUser),/verified vehicle release/i);
 });
 
+test("a finance-held scanned load remains open until its dispatch is cleared", async () => {
+  const { session, order } = await openLoad(f);
+  await f.call("dispatch_finance_command", "terms.set", {
+    scope: "order", order_id: order, terms: "payment_before_dispatch", reason: "Agreed in the order confirmation"
+  }, i.accounts);
+  await gate("scan", { session_id: session.id, tag });
+  const dispatch = await f.writeDispatch(session.id, i.dispatchUser, { verified: true });
+  const held = await sql(`select s.status, s.require_release_evidence, d.delivery_status, d.actual_dispatched_at
+    from loading_sessions s join dispatches d on d.id=$2 where s.id=$1`, [session.id, dispatch]);
+  assert.deepEqual(held, { status: "open", require_release_evidence: true, delivery_status: "pending", actual_dispatched_at: null });
+  assert.equal((await gate("bundles_for_dispatch", { id: session.id })).already_dispatched, dispatch);
+  assert.equal(await f.writeDispatch(session.id, i.dispatchUser, { verified: true }), dispatch);
+  assert.equal(Number((await sql("select count(*) c from dispatches where order_id=$1", [order])).c), 1);
+  await assert.rejects(actorRpc("select public.transition_dispatch_delivery_atomic($1,'dispatched',null,null) value", [dispatch], i.dispatchUser), /Finance clearance is needed/);
+  await f.call("dispatch_finance_command", "release", {
+    dispatch_id: dispatch, basis: "payment_confirmed", reference: "UTR-TEST-001", note: "Payment confirmed in the bank statement"
+  }, i.accounts);
+  await actorRpc("select public.transition_dispatch_delivery_atomic($1,'dispatched',null,null) value", [dispatch], i.dispatchUser);
+  assert.equal(await f.writeDispatch(session.id, i.dispatchUser, { verified: true }), dispatch);
+  assert.equal((await sql("select status from loading_sessions where id=$1", [session.id])).status, "completed");
+});
+
 test("the gate rejects incomplete evidence, snapshots weighing and documents, and closes one vehicle visit", async () => {
   const { session } = await openLoad(f);
   await gate("scan",{session_id:session.id,tag});
