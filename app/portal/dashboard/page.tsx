@@ -80,6 +80,9 @@ export default async function PortalDashboardPage() {
             <Link href="/portal/configurator" className="rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold shadow-sm">
               System projects
             </Link>
+            <Link href="/portal/dealer" className="rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold shadow-sm">
+              Stock, prices and schemes
+            </Link>
             <Link href="/dealer-orders/new" className="rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold shadow-sm">
               New Dealer Order
             </Link>

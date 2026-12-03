@@ -50,7 +50,8 @@ export default function ProfitabilityPage() {
     // silently cover only a recent page of history.
     const [summaryRes, alertRes] = await Promise.all([
       supabase.rpc("get_profitability_summary" as any, { p_dimension: nextDimension }),
-      supabase.from("profitability_alerts").select("*").order("created_at", { ascending: false }).limit(300)
+      supabase.from("profitability_alerts").select("id, alert_type, severity, entity_type, entity_name, description, metric_value, threshold_value, is_acknowledged")
+        .order("created_at", { ascending: false }).limit(300)
     ]);
     const parsed = summaryRes.error ? null : parseProfitabilitySummary(summaryRes.data);
     if (summaryRes.error || !parsed || alertRes.error) {

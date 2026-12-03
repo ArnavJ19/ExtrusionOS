@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, Moon } from "lucide-react";
+import { Bell } from "lucide-react";
 import { GlobalFind } from "@/components/search/global-find";
 import { DensityControl } from "./density-control";
 import { SuggestImprovementLink } from "@/components/layout/suggest-improvement";
@@ -14,12 +14,22 @@ import { ModuleNavigator } from "./module-navigator";
 import { TaskNavigation } from "./task-navigation";
 import { WorkspaceShortcuts } from "./workspace-shortcuts";
 import { hasRouteAccess } from "@/lib/auth/route-permissions";
-import { getSearchResourceKeys } from "@/lib/auth/role-experience";
+import { can, type Resource } from "@/lib/auth/permissions";
 import { buildTaskNavigation } from "@/lib/navigation/task-navigation";
 import { APP_DESTINATIONS } from "@/lib/navigation/app-destinations";
+import { accessibleBusinessWorkflows } from "@/lib/navigation/hub-permissions";
 import { NavVisitBeacon } from "./nav-visit-beacon";
 import { RecentScopeProvider } from "@/components/ui/recent-scope";
 import { WedgeScanner } from "@/components/ui/wedge-scanner";
+
+const createShortcuts = [
+  { href: "/orders/new", label: "Create order", resource: "orders" },
+  { href: "/quotes/new", label: "Create quotation", resource: "quotes" },
+  { href: "/customers/new", label: "Add customer", resource: "customers" },
+  { href: "/production/new", label: "Plan production job", resource: "production" },
+  { href: "/dispatches/new", label: "Prepare dispatch", resource: "dispatches" },
+  { href: "/quality/new", label: "Record inspection", resource: "quality" },
+] satisfies { href: string; label: string; resource: Resource }[];
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
   const context = await getSessionContext();
@@ -35,10 +45,6 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   const approvedItems = Array.isArray(layoutResult.data?.items) ? (layoutResult.data.items as unknown[]).filter((item): item is string => typeof item === "string") : null;
   const notificationCount = Number(notificationResult.data ?? 0);
   const taskCount = taskResult.count ?? 0;
-  const searchableResources = getSearchResourceKeys(context.role);
-  const searchPlaceholder = searchableResources.length
-    ? `Search ${searchableResources.slice(0, 4).join(", ")}...`
-    : "Search accessible records...";
   const navigation = buildTaskNavigation({
     items: [...APP_DESTINATIONS],
     role: context.role,
@@ -50,6 +56,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   });
   const visibleDestinations = [...navigation.primary, ...navigation.more.flatMap((group) => group.items)];
   const moduleNavigation = visibleDestinations.map(({ href, label, aliases }) => ({ href, label, aliases }));
+  const shortcuts = createShortcuts.filter(item => hasRouteAccess(item.href, context.role) && can(context.role, "create", item.resource));
+  const workflowAreas = [...new Set(accessibleBusinessWorkflows(context.role).map(workflow => workflow.area))];
 
   return (
     <div className="min-h-screen bg-[#f7f7f8] text-neutral-950 lg:grid lg:grid-cols-[280px_1fr]">
@@ -58,7 +66,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
           <Image src="/brand/omalco-logo.png" alt="Omalco" width={1000} height={226} priority className="h-auto w-full max-w-[190px]" />
         </Link>
         <div className="hidden shrink-0 px-4 pb-3 pt-7 lg:block">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400">Workspace</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-600">Workspace</p>
         </div>
         <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 lg:min-h-0 lg:flex-col lg:gap-6 lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-contain lg:pb-6">
           <TaskNavigation
@@ -66,33 +74,32 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
             desktopShortcuts={<WorkspaceShortcuts context={context} placement="full" allowedRoutes={visibleDestinations.flatMap(({ href, aliases }) => [href, ...(aliases ?? [])])} />}
             mobileShortcuts={<WorkspaceShortcuts context={context} placement="compact" allowedRoutes={visibleDestinations.flatMap(({ href, aliases }) => [href, ...(aliases ?? [])])} />}
           />
-          <div className="mt-auto hidden space-y-1 lg:block">
-            <div className="flex w-full items-center justify-between rounded-2xl px-3 py-2.5 text-sm font-semibold text-neutral-400" aria-disabled="true"><span className="flex items-center gap-3"><Moon className="h-4 w-4" /> Dark mode</span><span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.12em] text-neutral-400">Unavailable</span></div>
-          </div>
         </div>
       </aside>
       <main className="min-w-0 pb-24 lg:pb-0">
         <header className="sticky top-0 z-20 flex flex-col gap-3 border-b border-neutral-200/70 bg-[#fafafa]/85 px-4 py-3 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between lg:px-8">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap sm:justify-end">
-            <GlobalFind placeholder={searchPlaceholder} />
+            <div className="w-full min-w-0 sm:contents">
+              <GlobalFind placeholder="Search by record number, tag, or name" shortcuts={shortcuts} />
+            </div>
             <DensityControl scope={{ companyId: context.companyId, userId: context.userId }} />
             {!context.dealerId && canUseImprovementAction(context.role, "suggestion.submit") ? <SuggestImprovementLink /> : null}
-            <Link href="/notifications" className="relative inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-neutral-200 bg-white text-neutral-600 shadow-sm transition hover:border-neutral-300 hover:text-neutral-950">
-              <Bell className="h-4 w-4" />
+            <Link href="/notifications" aria-label="Notifications" className="relative inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-neutral-200 bg-white text-neutral-600 shadow-sm transition hover:border-neutral-300 hover:text-neutral-950">
+              <Bell className="h-4 w-4" aria-hidden="true" />
               {notificationCount + taskCount > 0 ? <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#f43f5e] ring-2 ring-white" /> : null}
             </Link>
             <div className="hidden items-center gap-3 rounded-2xl border border-neutral-200 bg-white px-3 py-2 shadow-sm sm:flex">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-950 text-xs font-bold text-white">{(context.fullName || context.email || "U").slice(0, 1).toUpperCase()}</div>
               <div className="hidden lg:block">
                 <p className="max-w-32 truncate text-xs font-bold text-neutral-950">{context.fullName || context.email}</p>
-                <p className="text-[11px] font-medium capitalize text-neutral-400">{context.role.replaceAll("_", " ")}</p>
+                <p className="text-[11px] font-medium capitalize text-neutral-600">{context.role.replaceAll("_", " ")}</p>
               </div>
             </div>
             <LogoutButton />
           </div>
         </header>
         <div className="min-h-[calc(100vh-73px)] bg-[#f7f7f8] p-4 lg:p-8">
-          <ModuleNavigator items={moduleNavigation} />
+          <ModuleNavigator items={moduleNavigation} workflowAreas={workflowAreas} />
           <NavVisitBeacon destinations={moduleNavigation} />
           <WedgeScanner />
           <RecentScopeProvider scope={`${context.companyId}:${context.userId}`}>{children}</RecentScopeProvider>

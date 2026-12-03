@@ -35,12 +35,15 @@ test("every role gets only its permitted department queues", async () => {
     quality: ["quality_inspections"], inventory_manager: ["inventory_items"], viewer: [],
   };
   for (const [role, tables] of Object.entries(expected)) {
-    const fixture = client();
+    const fixture = client(({ table }) => table === "approval_inbox_command" ? { rows: [], total_count: 0 } : []);
     const result = await loadMyWork(fixture.supabase, context(role), {}, now);
-    assert.deepEqual(result.departments.map((queue) => queue.key), tables, role);
+    const approvals = ["owner", "admin", "sales_manager", "accounts"].includes(role);
+    assert.deepEqual(result.departments.map((queue) => queue.key), approvals ? ["approvals", ...tables] : tables, role);
+    assert.equal(fixture.requests.some(request => request.table === "approval_inbox_command"), approvals);
     // The Autopilot queues (AP-002 proposals, AP-041 linked work) are read through two RPCs for every role.
-    assert.deepEqual(fixture.requests.filter((request) => request.table !== "tasks" && !request.table.startsWith("ap_")).map((request) => request.table), tables, role);
-    for (const { params } of fixture.requests.filter((request) => !request.table.startsWith("ap_"))) {
+    const reads = fixture.requests.filter(request => request.table !== "approval_inbox_command" && !request.table.startsWith("ap_"));
+    assert.deepEqual(reads.filter(request => request.table !== "tasks").map(request => request.table), tables, role);
+    for (const { params } of reads) {
       assert.equal(params.get("company_id"), `eq.${companyId}`);
       assert.equal(params.get("limit"), String(MY_WORK_LIMIT + 1));
       assert.doesNotMatch(params.get("select"), /\*|grand_total|balance_due|order_value|margin|cost|amount_paid/);
@@ -153,11 +156,11 @@ test("queues are bounded at ten without presenting a sample as the total workloa
   }
 });
 
-test("department reads exclude inactive jobs, unissued invoices and inactive stock", async () => {
+test("department reads restrict jobs to active statuses, invoices to issued balances and stock to active items", async () => {
   const owner = client();
   await loadMyWork(owner.supabase, context("owner"), {}, now);
   const production = owner.requests.find(({ table }) => table === "production_jobs").params;
-  assert.equal(production.get("is_active"), "eq.true");
+  assert.equal(production.has("is_active"), false);
   assert.equal(production.get("status"), "in.(planned,ready,in_progress,on_hold)");
   const invoice = owner.requests.find(({ table }) => table === "invoices").params;
   assert.equal(invoice.get("balance_due"), "gt.0");

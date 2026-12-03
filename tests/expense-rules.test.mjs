@@ -89,6 +89,8 @@ test("edit and payment eligibility match the database guards", () => {
 test("manual expense input rejects client-owned totals, foreign currency and backdated due dates", () => {
   const base = { expense_category: "utilities", description: "Power bill", base_amount: 100, tax_amount: 18 };
   assert.equal(manualExpenseInputSchema.safeParse(base).success, true);
+  assert.equal(manualExpenseInputSchema.parse({ ...base, total_amount: null }).total_amount, null);
+  assert.equal(manualExpenseInputSchema.parse({ ...base, total_amount: "" }).total_amount, null);
   assert.equal(manualExpenseInputSchema.safeParse({ ...base, total_amount: 118 }).success, true);
   assert.match(manualExpenseInputSchema.safeParse({ ...base, total_amount: 100 }).error.issues[0].message, /Total must equal/);
   assert.match(manualExpenseInputSchema.safeParse({ ...base, currency: "USD" }).error.issues[0].message, /INR/);

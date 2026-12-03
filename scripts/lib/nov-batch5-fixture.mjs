@@ -1,4 +1,5 @@
 import { replayMigrationChain } from "./migration-chain-replay.mjs";
+import { captureObservedFinishedStock } from "./finished-stock-test-openings.mjs";
 
 export const nid = n => `be500000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 export const nids = {
@@ -79,6 +80,7 @@ export async function createNov5Fixture() {
       values($1,$2,$3,'mill_finish',$4,$5,$6,$7,'Rack 4','available','opening_balance','released',6,now()-interval '1 day')`, [id, ids.company, ids.profile, pieces * 6, pieces, kg, bundle]);
   }
   await db.exec("set session_replication_role = origin");
+  await captureObservedFinishedStock(db, ids.company);
   await db.query("select set_config('request.jwt.claim.sub',$1,false)", [ids.owner]);
 
   let sequence = 1000;

@@ -1,17 +1,21 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ShoppingCart, CircleDollarSign, Clock, AlertTriangle, Zap, BarChart3, Layers } from "lucide-react";
 import { CardContent, CollapsibleCard, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { StatCard, DonutChart, ProgressItem, TaskCard } from "@/components/modules/dashboard-primitives";
-import { TogglableBarChart } from "./togglable-bar-chart";
 import { formatCurrency, formatDate, formatWeight } from "@/lib/utils/format";
 import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 
 type OrderRow = { id: string; order_number: string; order_value: number; order_date: string; expected_dispatch_date?: string; current_stage: string; priority: string; manufacturing_weight_kg?: number; dealer_fulfilled_weight_kg?: number; customers?: { customer_name?: string; company_name?: string } };
+
+const OrderTrend = dynamic(() => import("./togglable-bar-chart").then((module) => module.TogglableBarChart), {
+  loading: () => <p role="status" className="p-4 text-sm">Loading revenue chart...</p>
+});
 
 type Props = {
   showOrderValues: boolean;
@@ -24,10 +28,9 @@ type Props = {
   stageBreakdown: { status: string; count: number }[];
   priorityBreakdown: { priority: string; count: number }[];
   recentOrders: OrderRow[];
-  monthlyValue: number;
   monthlyCount: number;
   orderTrend: { date: string; value: number }[];
-  allOrders: { status: string; grand_total: number }[];
+  valueBandCounts: [number, number, number, number, number];
 };
 
 const stageColors: Record<string, string> = {
@@ -52,35 +55,22 @@ export function OrdersDashboard({
   recentOrders,
   monthlyCount,
   orderTrend,
-  allOrders,
+  valueBandCounts,
 }: Props) {
+  const [showTrend, setShowTrend] = useState(false);
   const nonEmpty = stageBreakdown.filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
   const total = nonEmpty.reduce((sum, s) => sum + s.count, 0);
   const priorityTotal = priorityBreakdown.reduce((sum, p) => sum + p.count, 0);
 
   // Order Value Distribution
-  const valueDistribution = useMemo(() => {
-    const buckets = [
-      { label: "< ₹1L", min: 0, max: 100000, count: 0, color: "bg-slate-400" },
-      { label: "₹1L - ₹5L", min: 100000, max: 500000, count: 0, color: "bg-blue-400" },
-      { label: "₹5L - ₹15L", min: 500000, max: 1500000, count: 0, color: "bg-indigo-400" },
-      { label: "₹15L - ₹50L", min: 1500000, max: 5000000, count: 0, color: "bg-purple-400" },
-      { label: "₹50L+", min: 5000000, max: Infinity, count: 0, color: "bg-emerald-500" },
-    ];
-
-    allOrders.forEach((o) => {
-      const val = o.grand_total;
-      for (const b of buckets) {
-        if (val >= b.min && val < b.max) {
-          b.count++;
-          break;
-        }
-      }
-    });
-
-    const totalO = allOrders.length || 1;
-    return buckets.map((b) => ({ ...b, pct: roundHalfUp((b.count / totalO) * 100) }));
-  }, [allOrders]);
+  const valueTotal = valueBandCounts.reduce((sum, count) => sum + count, 0) || 1;
+  const valueDistribution = [
+    { label: "< ₹1L", color: "bg-slate-400" },
+    { label: "₹1L - ₹5L", color: "bg-blue-400" },
+    { label: "₹5L - ₹15L", color: "bg-indigo-400" },
+    { label: "₹15L - ₹50L", color: "bg-purple-400" },
+    { label: "₹50L+", color: "bg-emerald-500" },
+  ].map((band, index) => ({ ...band, count: valueBandCounts[index], pct: roundHalfUp(valueBandCounts[index] * 100 / valueTotal) }));
 
   return (
     <div className="space-y-6 mb-8">
@@ -95,14 +85,18 @@ export function OrdersDashboard({
       {/* Main Charts Row */}
       <div className="grid gap-6 xl:grid-cols-3">
         {showOrderValues ? <div className="xl:col-span-2">
-          <TogglableBarChart
+          <button type="button" className="mb-3 rounded-xl border bg-white px-4 py-2 text-sm font-semibold"
+            aria-expanded={showTrend} aria-controls="order-revenue-trend" onClick={() => setShowTrend(!showTrend)}>
+            {showTrend ? "Hide revenue trend" : "Show revenue trend"}
+          </button>
+          <div id="order-revenue-trend">{showTrend ? <OrderTrend
             data={orderTrend}
             title="Revenue Booking Trend"
             subtitle="Value of confirmed orders booked over time"
             valueType="currency"
             color="#4338ca"
             hoverColor="#4f46e5"
-          />
+          /> : null}</div>
         </div> : null}
 
         {/* Priority Mix */}

@@ -14,23 +14,28 @@ async function waitFor(condition, description) {
   throw new Error(description);
 }
 
-async function serialize(pg, statement, competingStatement, expectedRejection, app) {
+export async function serialize(pg, statement, competingStatement, expectedRejection, app, { waitsForLock = true } = {}) {
   const first = pg.session();
   const firstEnd = first.completed.catch(error => error);
   let secondEnd;
   try {
-    first.child.stdin.write(`${statement}\n\\echo FS7_FIRST_READY\n`);
-    await waitFor(() => first.output().includes("FS7_FIRST_READY") || first.child.exitCode !== null, `${app}: first transaction did not reach the barrier`);
-    if (!first.output().includes("FS7_FIRST_READY")) throw await firstEnd;
+    first.child.stdin.write(`${statement}\n\\echo FS_FIRST_READY\n`);
+    await waitFor(() => first.output().includes("FS_FIRST_READY") || first.child.exitCode !== null, `${app}: first transaction did not reach the barrier`);
+    if (!first.output().includes("FS_FIRST_READY")) throw await firstEnd;
     const second = pg.session();
     secondEnd = second.completed.catch(error => error);
     second.child.stdin.end(`begin; set local application_name='${app}'; ${competingStatement} commit;`);
-    await waitFor(() => pg.sql(`select exists(select 1 from pg_stat_activity where application_name='${app}' and cardinality(pg_blocking_pids(pid))>0)`) === "t",
-      `${app}: the competing transaction did not wait for the first`);
+    let immediateResult;
+    if (waitsForLock) {
+      await waitFor(() => pg.sql(`select exists(select 1 from pg_stat_activity where application_name='${app}' and cardinality(pg_blocking_pids(pid))>0)`) === "t",
+        `${app}: the competing transaction did not wait for the first`);
+    } else {
+      immediateResult = await secondEnd;
+    }
     first.child.stdin.end("commit;\n");
     const committed = await firstEnd;
     if (committed instanceof Error) throw committed;
-    const competing = await secondEnd;
+    const competing = immediateResult ?? await secondEnd;
     if (expectedRejection instanceof RegExp) {
       assert.ok(competing instanceof Error, `${app}: competing write unexpectedly committed`);
       assert.match(competing.message, expectedRejection);
@@ -142,6 +147,8 @@ async function verifyPhysicalBilletLaboratory(pg, profile, customer) {
   assert.equal(JSON.parse(pg.sql(`begin; ${receiptCommit(accepted, quality)} commit;`)).state, "confirmed");
   const decision = pg.sql(`select id from incoming_dispositions where receipt_line_id='${receiptLine}' and disposition='accept'`);
   assert.match(decision, /^[0-9a-f-]{36}$/);
+  const stock = () => JSON.parse(pg.sql(`begin; ${actor(owner)} select public.get_stock_snapshot(); commit;`));
+  const beforeReceipt = stock();
   const release = { action: "incoming.release_physical", receipt_line_id: receiptLine, receipt_acceptance_id: decision,
     receipt_lot_label: "FS7-LAB-LOT", heat_number: "FS7-NATIVE-HEAT", alloy: "6063", temper: "T6",
     diameter_inch: 7, diameter_mm: 178, length_mm: 1000, billet_weights_kg: [65.670], note };
@@ -157,8 +164,27 @@ async function verifyPhysicalBilletLaboratory(pg, profile, customer) {
   assert.equal(pg.sql(`select count(*) from outsourced_billet_batches where purchase_receipt_line_id='${receiptLine}'`), "1");
   const billet = pg.sql(`select id from foundry_billets where company_id='${company}' and outsourced_batch_id='${lot}'`);
   assert.match(billet, /^[0-9a-f-]{36}$/);
+  const batchNumber = pg.sql(`select batch_number from outsourced_billet_batches where id='${lot}'`);
+  const freeLot = () => pg.sql(`select kg from private.fs_purchasing_billet_stock('${company}','6063',7) where batch='${batchNumber}'`);
+  assert.equal(freeLot(), "65.670");
+  assert.equal((stock().billetKg-beforeReceipt.billetKg).toFixed(3), "65.670");
   assert.equal(pg.sql(`select count(*)||'|'||sum(quantity_kg) from billet_stock_events where foundry_billet_id='${billet}' and movement_type='receipt'`), "1|65.670");
   console.log("FS batch 7: concurrent stores sessions posted one certified physical receipt and one 65.670 kg stock movement.");
+
+  const cutover = (command, payload, user) => JSON.parse(pg.sql(`begin; ${actor(user)} select public.ap_cutover('${command}','${JSON.stringify(payload)}'::jsonb); commit;`));
+  const cutoverDate = pg.sql("select private.business_today()::text");
+  const code = pg.sql(`select billet_code from foundry_billets where id='${billet}'`);
+  const section = "billet_stock";
+  cutover("start", { cutover_date: cutoverDate }, owner);
+  const counted = cutover("load", { section, file_name: "synthetic-count.csv", file_sha256: "a".repeat(64),
+    rows: [{ row: 2, values: { billet_code: code, weight_kg: 65.670 } }], control: { count: 1, quantity: 65.670 } }, inventory);
+  assert.equal(counted.state, "loaded");
+  assert.deepEqual(cutover("sign_off_section", { section }, owner).ledger_totals, { count: 1, quantity: 65.670, amount: 0 });
+  assert.equal(pg.sql(`select counted_billet_id from cutover_opening_lines where company_id='${company}' and counted_billet_id='${billet}'`), billet);
+  assert.equal(cutover("reverse_section", { section, reason: "Superseded synthetic counts" }, inventory).state, "open");
+  assert.equal(pg.sql(`select opening_evidence->'lines'->0->>'counted_billet_id' from cutover_reversal_records where section='billet_stock' and company_id='${company}'`), billet);
+  assert.equal(pg.sql(`select count(*)||'|'||sum(quantity_kg) from billet_stock_events where foundry_billet_id='${billet}'`), "1|65.670");
+  console.log("FS batch 7: the signed opening count used the received physical billet and reversal archived its identity without a new movement.");
 
   const due = pg.sql("select (private.ist_today()+3)::text");
   const review = mutation => `select public.specialist_command('preview','${JSON.stringify(mutation)}'::jsonb);`;
@@ -191,6 +217,8 @@ async function verifyPhysicalBilletLaboratory(pg, profile, customer) {
   }
 
   assert.throws(() => pg.sql(allocate), /held for laboratory review/i);
+  assert.equal(freeLot(), "");
+  assert.equal((stock().billetKg-beforeReceipt.billetKg).toFixed(3), "65.670");
   assert.equal(pg.sql(`select status from foundry_billets where id='${billet}'`), "cast");
   assert.equal(JSON.parse(pg.sql(`begin; ${actor(quality)} ${confirm(preview)} commit;`)).state, "confirmed");
   assert.equal(pg.sql(`select count(*) from lab_requests where canonical_outsourced_batch_id='${lot}'`), "1");
@@ -201,5 +229,7 @@ async function verifyPhysicalBilletLaboratory(pg, profile, customer) {
   const allocation = pg.sql(allocate);
   assert.match(allocation, /^[0-9a-f-]{36}$/);
   assert.equal(pg.sql(`select status||'|'||allocation_requirement_id from foundry_billets where id='${billet}'`), `allocated|${allocation}`);
+  assert.equal(freeLot(), "");
+  assert.equal((stock().billetKg-beforeReceipt.billetKg).toFixed(3), "65.670");
   console.log("FS batch 7: independent laboratory and stock sessions refused the competing allocation and allocated once after the sample was cancelled before testing.");
 }

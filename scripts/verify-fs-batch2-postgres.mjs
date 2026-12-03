@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fsPermissionMatrix as matrix } from './lib/fs-permission-matrix.mjs';
+import { buildFsRoleChecks, fsPermissionMatrix as matrix, fsProtectedRelation } from './lib/fs-permission-matrix.mjs';
 
 const u=n=>`f5200000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const c='f5170000-0000-4000-8000-000000000001',foreign='f5170000-0000-4000-8000-000000000002';
@@ -26,35 +26,13 @@ export async function verifyFsBatch2Postgres(pg){
   const hash=sql(silentAsRole(actors[0].id,"select public.get_staff_access_review()->>'hash'"));
   sql(silentAsRole(actors[0].id,`select public.sign_staff_access_review('${u(52)}','${hash}','SYNTHETIC native access review, not a factory sign-off')`));
   const columns=new Map();
-  for(const table of Object.keys(matrix.direct_mutations))columns.set(table,sql(`select attname from pg_attribute where attrelid='public.${table}'::regclass and attnum>0 and not attisdropped order by attnum limit 1`));
-  let denied=0,rpcChecks=0,rowChecks=0,writeChecks=0;
+  for(const table of Object.keys(matrix.direct_mutations))columns.set(table,sql(`select attname from pg_attribute
+    where attrelid='${fsProtectedRelation(table)}'::regclass and attnum>0 and not attisdropped and attidentity='' and attgenerated='' order by attnum limit 1`));
+  const roleCounts={direct_mutation_refusals:0,rpc_role_checks:0,rpc_input_and_role_checks:0,row_visibility_checks:0};
   for(const actor of actors){
-    const checks=[];
-    for(const [table,operations] of Object.entries(matrix.direct_mutations))for(const operation of operations){
-      const column=columns.get(table);assert.match(column,/^[a-z_][a-z0-9_]*$/);
-      const statement=operation==='insert'?`insert into public.${table} default values`:operation==='update'?`update public.${table} set ${column}=${column} where false`:`delete from public.${table} where false`;
-      checks.push(`begin execute ${quote(statement)};raise exception 'Unexpected allowed mutation: ${actor.role} ${table} ${operation}';exception when insufficient_privilege then null;end;`);denied++;
-    }
-    for(const rpc of matrix.rpc_reads){
-      checks.push(actor.active&&rpc.allowed.includes(actor.role)?`execute ${quote(rpc.sql)};`:
-        `begin execute ${quote(rpc.sql)};raise exception 'Unexpected allowed RPC: ${actor.role}';exception when insufficient_privilege then null;end;`);rpcChecks++;
-    }
-    for (const rpc of matrix.rpc_write_boundaries) {
-      if (actor.active && rpc.allowed.includes(actor.role)) {
-        checks.push(`begin execute ${quote(rpc.sql)}; raise exception 'Invalid input was allowed'; exception when others then
-          if position(${quote(rpc.invalid_input)} in lower(sqlerrm))=0 then raise; end if; end;`);
-      } else {
-        checks.push(`begin execute ${quote(rpc.sql)}; raise exception 'Unexpected allowed RPC: ${actor.role}'; exception when insufficient_privilege then null; end;`);
-      }
-      writeChecks++;
-    }
-    for(const [table,allowed] of Object.entries(matrix.reads)){
-      const expected=actor.active&&actor.company===c&&allowed.includes(actor.role);
-      checks.push(`if exists(select 1 from public.${table} where company_id='${c}') is distinct from ${expected} then raise exception 'Incorrect row visibility: ${actor.role} ${table}';end if;`);rowChecks++;
-    }
-    // Each DO executes as authenticated, never SECURITY DEFINER. Exceptions are
-    // caught only for SQLSTATE 42501; a malformed statement cannot count as denied.
-    sql(asRole(actor.id,`do $matrix$ begin ${checks.join('\n')} end $matrix$`));
+    const checks = buildFsRoleChecks({actor, columns, companyWithRows:c});
+    sql(asRole(actor.id,checks.sql));
+    for(const key of Object.keys(roleCounts))roleCounts[key]+=checks.counts[key];
   }
   assert.throws(()=>sql('begin;set local role anon;select public.get_staff_access_review();commit;'),/permission denied/i);
 
@@ -77,7 +55,7 @@ export async function verifyFsBatch2Postgres(pg){
   assert.equal(sql(`select count(*) from dies where company_id='${c}' and die_number='FS2-NATIVE-CONCURRENT'`),'1');
   assert.equal(sql(`select count(*) from audit_logs where company_id='${c}' and action='die_created' and metadata_json->>'request_id'='${request}'`),'1');
   const lotQuality=await verifyLinkedLotConcurrency(pg,actors);
-  console.log(JSON.stringify({fs_batch:2,postgres_version:Number(sql("select current_setting('server_version_num')")),roles:matrix.roles.length,identities:actors.length,direct_mutation_refusals:denied,rpc_role_checks:rpcChecks,rpc_input_and_role_checks:writeChecks,row_visibility_checks:rowChecks,overlapping_backend_pids:backends,concurrent_die_rows:1,concurrent_die_audits:1,...lotQuality,scope:matrix.scope}));
+  console.log(JSON.stringify({fs_batch:2,postgres_version:Number(sql("select current_setting('server_version_num')")),roles:matrix.roles.length,identities:actors.length,...roleCounts,overlapping_backend_pids:backends,concurrent_die_rows:1,concurrent_die_audits:1,...lotQuality,scope:matrix.scope}));
 }
 
 async function verifyLinkedLotConcurrency(pg,actors){
@@ -89,7 +67,7 @@ async function verifyLinkedLotConcurrency(pg,actors){
       values('${lot}','${c}','FS2-NATIVE-PHYSICAL','${vendor}',current_date,'6063','T5',1,7,177.8,1000,67.037,'received');
     insert into foundry_billets(id,company_id,outsourced_batch_id,source_type,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status)
       values('${billet}','${c}','${lot}','outsourced','FS2-NATIVE-BILLET',1,7,177.8,1000,'6063','T5',67.037,'cast');
-    insert into billet_batches(id,company_id,batch_number,supplier_id,alloy,temper,diameter_mm,length_mm,total_weight_kg,available_weight_kg,received_date,coa_document_url)
+    insert into private.billet_batches(id,company_id,batch_number,supplier_id,alloy,temper,diameter_mm,length_mm,total_weight_kg,available_weight_kg,received_date,coa_document_url)
       values('${legacy}','${c}','FS2-NATIVE-LEGACY','${vendor}','6063','T5',177.8,1000,67.037,67.037,current_date,'https://example.invalid/synthetic-certificate');
     insert into lab_requests(id,company_id,request_number,sample_ref,material_kind,billet_batch_id,lab_vendor_id,tests,promised_date,status,decision,created_by)
       values('${lab}','${c}','FS2-NATIVE-LAB','SYNTHETIC SAMPLE','billet_batch','${legacy}','${vendor}','[]',current_date,'reviewed','release','${quality}');

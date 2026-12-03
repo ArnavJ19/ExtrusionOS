@@ -5,6 +5,7 @@ import { OrderToCashLinks } from "@/components/modules/home-work/module-workflow
 import { canReadRates } from "@/lib/workflow/costing-rates";
 import { QuotesDashboard } from "@/components/modules/dashboards/quotes-dashboard";
 import { getSessionContext } from "@/lib/auth";
+import { customerIdentities } from "@/lib/data/record-reads";
 import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
@@ -31,7 +32,7 @@ export default async function QuotesPage() {
 
   const recentCustomerIds = [...new Set((recentQuotes.data ?? []).map((quote: any) => quote.customer_id).filter(Boolean))];
   const customersResult = recentCustomerIds.length
-    ? await supabase.from("customers").select("id, customer_name, company_name").eq("company_id", cid).in("id", recentCustomerIds)
+    ? await customerIdentities(supabase, cid).in("id", recentCustomerIds)
     : { data: [], error: null };
   const customerById = new Map((customersResult.data ?? []).map((customer: any) => [customer.id, customer]));
   const recentQuoteRows = (recentQuotes.data ?? []).map((quote: any) => ({

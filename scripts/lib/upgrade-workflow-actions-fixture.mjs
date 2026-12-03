@@ -6,7 +6,16 @@ export const workflowLine = { profile_id: workflowIds.profile, quantity_pieces: 
 
 export function createWorkflowActionsFixture() {
   const state = { context: { companyId: workflowIds.company, userId: workflowIds.user, role: "owner", dealerId: null }, authenticated: true, rows: {}, calls: [], errorTables: new Set() };
-  const client = { from(table) {
+  const client = { async rpc(name, args) {
+    state.calls.push({ rpc: name, args });
+    if (name !== "search_records" || state.errorTables.has(name)) return { data: null, error: { message: "Synthetic index outage" } };
+    const compact = value => String(value).toLowerCase().replace(/[^a-z0-9]/g, "");
+    const definitions = [["orders_authorized", "order", "order_number", "current_stage"], ["quotes_authorized", "quote", "quote_number", "status"]];
+    const data = definitions.flatMap(([table, type, number, status]) => (state.rows[table] ?? [])
+      .filter(row => row.company_id === state.context.companyId && compact(row[number]).includes(compact(args.p_query)))
+      .map(row => ({ type_key: type, record_id: row.id, record_number: row[number], title: row[number], status: row[status] })));
+    return { data: data.slice(0, args.p_limit), error: null };
+  }, from(table) {
     const call = { table, columns: "", filters: [], orders: [], limit: null, range: null, single: false, or: "" };
     const chain = {
       select(columns) { call.columns = columns; return chain; }, eq(key, value) { call.filters.push(["eq", key, value]); return chain; },

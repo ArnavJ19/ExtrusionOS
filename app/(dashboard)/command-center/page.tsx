@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { monthlyTrace, qualityLink, tracePath } from "@/lib/quality/workstream";
 import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+import { ControlRoomDisplay } from "@/components/layout/control-room-display";
 
 // FS-132: every KPI figure on this page (booked revenue, receivables, collections, shipped kg, completed kg, scrap kg,
 // recovery and the quote win rate) comes from public.fs_kpi, the one SQL definition the analytics and dashboard
@@ -137,7 +138,7 @@ export default async function CommandCenterPage() {
   const currentTrace = traceValues.success ? traceValues.data.find(item => item.month === monthStart) : undefined;
 
   return (
-    <div>
+    <ControlRoomDisplay key={`${context.companyId}:${context.userId}`} scope={`${context.companyId}:${context.userId}`}>
       <PageHeader
         title="Command Center"
         description="Owner-level view of revenue, production, dispatch, receivables, quality and inventory. Every KPI uses the KPI dictionary definition."
@@ -206,6 +207,6 @@ export default async function CommandCenterPage() {
         topCustomers={topCustomersList}
         insights={insights}
       />
-    </div>
+    </ControlRoomDisplay>
   );
 }

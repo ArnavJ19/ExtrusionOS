@@ -6,6 +6,14 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils/format";
 import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { z } from "zod";
+import { entityLink } from "@/lib/entities/registry";
+import { assuranceAction } from "@/lib/actions/assurance";
+import { assuranceDetailSchema } from "@/lib/workflow/assurance";
+import { hasRouteAccess } from "@/lib/auth/route-permissions";
+import { DetailRecordPages, detailPageRange } from "@/components/modules/shared/detail-record-pages";
 
 
 const STATUS_COLORS: Record<string, string> = {
@@ -20,12 +28,40 @@ const STATUS_COLORS: Record<string, string> = {
   closed: "bg-slate-100 text-slate-700"
 };
 
-export default async function CompliancePage() {
+export default async function CompliancePage({ searchParams }: { searchParams: Promise<{ instrument?: string; calibrationPage?: string }> }) {
   const context = await getSessionContext();
+  if (!hasRouteAccess("/compliance", context.role) || context.dealerId) redirect("/dashboard");
   const supabase = await createClient();
+  const search = await searchParams;
+  const calibrationQuery = (paged = false) => supabase.from("calibration_records")
+    .select("id,equipment_name,equipment_id_code,calibration_date,next_due_date,calibrated_by,status", paged ? { count: "exact" } : undefined)
+    .eq("company_id", context.companyId).order("next_due_date").order("id");
+  if (search.instrument !== undefined) {
+    const selected = z.string().uuid().safeParse(search.instrument);
+    if (!selected.success) notFound();
+    const result = await assuranceAction({ command: "detail", view: "instruments", id: selected.data, page: 1 });
+    const detail = result.success ? assuranceDetailSchema.safeParse(result.data) : null;
+    const instrument = z.object({ code: z.string(), name: z.string() }).safeParse(detail?.data?.row.details);
+    if (!instrument.success) return <div className="space-y-5">
+      <PageHeader title="Instrument unavailable" backHref="/quality/workflows/instruments" backLabel="Measuring instruments" />
+      <p role="alert" className="text-sm text-slate-700">The selected instrument could not be opened. Check the instrument register and try again.</p>
+    </div>;
+    const { from, to } = detailPageRange(search, "calibrationPage");
+    const records = await calibrationQuery(true).eq("equipment_id_code", instrument.data.code).range(from, to);
+    if (records.error) throw new Error("Could not load calibration history.");
+    return <div className="space-y-5">
+      <PageHeader title={`Calibration Records for ${instrument.data.name}`} description={instrument.data.code}
+        backHref={entityLink("measuring_instrument", selected.data)!.href} backLabel="Back to instrument"
+        actions={<Link href="/compliance" className="inline-flex min-h-11 items-center underline">Compliance overview</Link>} />
+      <section id="calibration-records" className="space-y-3 scroll-mt-32">
+        <CalibrationRecordList records={records.data ?? []} />
+        <DetailRecordPages search={search} field="calibrationPage" path="/compliance" anchor="calibration-records" count={records.count} label="calibrations" />
+      </section>
+    </div>;
+  }
   const [standardsResult, calibrationsResult, auditsResult] = await Promise.all([
     supabase.from("compliance_standards").select("id, standard_code, standard_name, product_category, is_applicable").eq("company_id", context.companyId).order("standard_code").limit(200),
-    supabase.from("calibration_records").select("id, equipment_name, equipment_id_code, calibration_date, next_due_date, calibrated_by, status").eq("company_id", context.companyId).order("next_due_date").limit(100),
+    calibrationQuery().limit(100),
     supabase.from("compliance_audit_records").select("id, audit_name, audit_type, audit_date, auditor_name, status, findings, corrective_actions").eq("company_id", context.companyId).order("audit_date", { ascending: false }).limit(100)
   ]);
 
@@ -39,7 +75,11 @@ export default async function CompliancePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="BIS/QCO Compliance Center" description="Tenant-scoped standards library, calibration records, audit records, and compliance readiness." />
+      <PageHeader title="BIS/QCO Compliance Center" description="Review standards, calibration evidence, audit records, and compliance readiness."
+        actions={<div className="flex flex-wrap gap-4">
+          <Link href="/compliance/renewals" className="inline-flex min-h-11 items-center underline">Renewals and certificates</Link>
+          <Link href="/quality/workflows/instruments" className="inline-flex min-h-11 items-center underline">Open measuring instruments</Link>
+        </div>} />
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
         <Metric label="Audit Readiness" value={`${readiness}%`} icon={Gauge} tone={readiness >= 80 ? "green" : "amber"} />
@@ -58,8 +98,8 @@ export default async function CompliancePage() {
 
       <Card>
         <CardContent className="space-y-3 p-4">
-          <SectionTitle title="Calibration Records" />
-          {calibrations.length ? calibrations.map((record) => <div key={record.id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4"><div><div className="mb-1 flex items-center gap-2"><span className="font-mono text-[10px] font-bold text-slate-500">{record.equipment_id_code}</span><Badge value={record.status} className={STATUS_COLORS[record.status] ?? STATUS_COLORS.valid} /></div><p className="text-sm font-black text-slate-900">{record.equipment_name}</p><p className="mt-0.5 text-xs text-slate-500">Calibrated: {formatDate(record.calibration_date)} · By: {record.calibrated_by || "Not captured"}</p></div><div className="text-right"><p className="text-[10px] font-bold uppercase text-slate-500">Next Due</p><p className="text-sm font-black text-slate-900">{formatDate(record.next_due_date)}</p></div></div>) : <EmptyState title="No calibration records" description="Calibration records appear here after QC equipment is registered." />}
+          <div id="calibration-records"><SectionTitle title="Calibration Records" /></div>
+          <CalibrationRecordList records={calibrations} />
         </CardContent>
       </Card>
 
@@ -71,6 +111,21 @@ export default async function CompliancePage() {
       </Card>
     </div>
   );
+}
+
+type CalibrationRecord = { id: string; equipment_name: string; equipment_id_code: string; calibration_date: string; next_due_date: string;
+  calibrated_by: string | null; status: string };
+
+function CalibrationRecordList({ records }: { records: CalibrationRecord[] }) {
+  if (!records.length) return <EmptyState title="No calibration records on this page" description="Calibration records appear when the equipment's calibration is recorded." />;
+  return <ul className="space-y-2">{records.map(record => <li key={record.id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+    <div><div className="mb-1 flex flex-wrap items-center gap-2"><span className="font-mono text-xs font-bold text-slate-600">{record.equipment_id_code}</span>
+      <Badge value={record.status} className={STATUS_COLORS[record.status] ?? STATUS_COLORS.valid} /></div>
+      <p className="font-bold">{record.equipment_name}</p>
+      <p className="text-sm text-slate-700">Calibrated {formatDate(record.calibration_date)} · {record.calibrated_by || "Technician unavailable"}</p>
+    </div>
+    <div><p className="text-xs font-semibold text-slate-600">Next due</p><p className="text-sm font-bold">{formatDate(record.next_due_date)}</p></div>
+  </li>)}</ul>;
 }
 
 function readinessScore(standards: any[], calibrations: any[], audits: any[]) {

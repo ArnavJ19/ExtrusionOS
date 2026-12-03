@@ -26,6 +26,7 @@ export function scanWarnings(entityType: string, row: Record<string, unknown>): 
   if (entityType === "die" && !["active", "approved"].includes(text(row, "die_status"))) warnings.push({ tone: "critical", text: `Die is ${words(text(row, "die_status") || "not set")}; it cannot be planned for production.` });
   if (entityType === "production_job" && ["on_hold", "cancelled", "completed"].includes(text(row, "status"))) warnings.push({ tone: text(row, "status") === "completed" ? "warning" : "critical", text: `Job is ${words(text(row, "status"))}.` });
   if (entityType === "billet_batch" && ["consumed", "scrap", "cancelled", "rejected"].includes(text(row, "status"))) warnings.push({ tone: "critical", text: `Billet batch is ${words(text(row, "status"))}.` });
+  if (entityType === "billet_batch" && text(row, "source_type") === "legacy_history") warnings.push({ tone: "warning", text: "This historical aggregate label still needs a verified physical lot." });
   if (entityType === "order" && ["cancelled", "closed", "delivered"].includes(text(row, "current_stage"))) warnings.push({ tone: "warning", text: `Order is ${words(text(row, "current_stage"))}.` });
   if (entityType === "machine" && ["breakdown", "maintenance", "inactive", "under_maintenance"].includes(text(row, "status"))) warnings.push({ tone: "critical", text: `Machine is ${words(text(row, "status"))}.` });
   if (entityType === "inventory_item" && Number(row.current_stock ?? 0) <= 0) warnings.push({ tone: "warning", text: "No stock is recorded for this item." });
@@ -53,6 +54,13 @@ export function scanActions(entityType: string, row: Record<string, unknown>, ca
       add(can.read("inventory") && Boolean(text(row, "bundle_number")), "Put away or pick this bundle", `/inventory/warehouse?q=${encodeURIComponent(text(row,"bundle_number"))}`);
       add(can.read("inventory"), "Stock balances", "/inventory/stock-balances");
       break;
+    case "billet_batch": {
+      const source = encodeURIComponent(text(row, "source_id"));
+      const kind = text(row, "source_type");
+      add(Boolean(source) && can.read("foundry") && kind === "foundry_batch", "Open foundry heat", `/foundry/${source}`);
+      add(Boolean(source) && can.read("foundry") && kind === "outsourced_billet_batch", "Open purchased billet lot", `/foundry/outsourced-billets/${source}`);
+      break;
+    }
     case "production_job":
       add(can.read("production"), "Open job", `/production/${id(row)}`);
       add(can.read("production") && !["completed","cancelled","on_hold"].includes(text(row,"status")), "Open billet issue for this job", `/production/${id(row)}#production-controls`);

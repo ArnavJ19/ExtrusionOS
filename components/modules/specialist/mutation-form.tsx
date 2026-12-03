@@ -31,7 +31,7 @@ export const SPECIALIST_ACTION_FORMS: Record<SpecialistAction, { title: string; 
   "automation.simulate": { title: "Simulate the rule", fields: [] },
   "automation.execute": { title: "Run the rule", fields: [] },
   "lab.request": { title: "Request external laboratory testing", fields: [{ key: "sample_ref", label: "Sample reference (as labelled)" }, { key: "material_kind", label: "Material", options: MATERIAL_KINDS },
-    { key: "production_job_id", label: "Production job", lookup: "jobs", when: { material_kind: ["production_job"] } }, { key: "billet_batch_id", label: "Legacy billet batch", lookup: "billets", when: { material_kind: ["billet_batch"] } },
+    { key: "production_job_id", label: "Production job", lookup: "jobs", when: { material_kind: ["production_job"] } },
     { key: "canonical_foundry_batch_id", label: "Cast billet heat", lookup: "cast_billet_lot", when: { material_kind: ["cast_billet_lot"] } },
     { key: "canonical_outsourced_batch_id", label: "Purchased billet lot", lookup: "purchased_billet_lot", when: { material_kind: ["purchased_billet_lot"] } },
     { key: "material_note", label: "Material description", when: { material_kind: ["other"] } }, { key: "lab_vendor_id", label: "Laboratory", lookup: "vendors" },

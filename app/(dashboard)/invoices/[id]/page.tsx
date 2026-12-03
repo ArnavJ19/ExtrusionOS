@@ -35,6 +35,8 @@ export default async function InvoiceDetailPage({ params, searchParams }: {
     <div id="receipt-history" className="space-y-6">
       <RecordDetailClient moduleKey="invoices" context={context} recordId={id} canEdit={can(context.role, "update", "financials")} />
       {!context.dealerId && traceReaders.includes(context.role) && <Link href={traceHref(id, "invoice")} className={qualityLink}>Trace invoiced bundles</Link>}
+      {!context.dealerId && ["owner", "admin", "accounts", "viewer"].includes(context.role) ?
+        <Link className="inline-block text-sm font-semibold underline" href={`/production/metal-trace?kind=invoice&q=${id}`}>Trace this invoice to its material sources</Link> : null}
       {!context.dealerId && ["owner","admin","accounts"].includes(context.role) ? <TransactionCommunication invoiceId={id} /> : null}
       {!context.dealerId && canFollow(context.role, "invoice") ? <RecordFollow entityType="invoice" entityId={id} /> : null}
       <InvoiceSettlementPanel invoiceId={id} canManage={can(context.role, "create", "financials")} />

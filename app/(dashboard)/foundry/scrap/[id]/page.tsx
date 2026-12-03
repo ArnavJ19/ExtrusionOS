@@ -6,11 +6,16 @@ import { createClient } from "@/lib/supabase/server";
 import { ErpControlPanel } from "@/components/modules/erp-control-panel";
 import { alloyDeviationControls, metalSourceDispositionControls } from "@/lib/workflow/erp-control-panels";
 import { LotAssay, ScrapBinRegister } from "@/components/modules/foundry/foundry-registers";
+import { ScrapLotLedger } from "@/components/modules/foundry/scrap-lot-ledger";
+import { scrapWithdrawalRoles } from "@/lib/workflow/metal-materials";
 
-export default async function AluminiumScrapDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function AluminiumScrapDetailPage({ params, searchParams }: {
+  params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }>
+}) {
   const { id } = await params;
   const context = await getSessionContext();
-  if (!can(context.role, "read", "foundry")) redirect("/dashboard");
+  if (context.dealerId || (!can(context.role, "read", "foundry") && context.role !== "inventory_manager")) redirect("/dashboard");
+  const page = Math.min(100000, Math.max(1, Number.parseInt((await searchParams).page ?? "1", 10) || 1));
   const supabase = await createClient();
   const company = context.companyId;
   const [lot, ledger, counts, assay, packets] = await Promise.all([
@@ -31,6 +36,8 @@ export default async function AluminiumScrapDetailPage({ params }: { params: Pro
     {source ? <><ScrapBinRegister id={id} role={context.role} label={source.bin_label} category={source.scrap_category} balance={source.available_weight_kg}
       movements={ledger.data ?? []} counts={counts.data ?? []} packets={packets.data ?? []} />
       <LotAssay id={id} kind="scrap" role={context.role} assay={assay.data} /></> : null}
+    <ScrapLotLedger id={id} page={page} mayWithdraw={scrapWithdrawalRoles.includes(context.role)
+      && !!source && ["available", "reserved"].includes(source.status)} />
     <ErpControlPanel title="Lot disposition" actions={dispositions} />
     <ErpControlPanel title="Alloy segregation" actions={controls} />
   </div>;

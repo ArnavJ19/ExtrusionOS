@@ -115,13 +115,9 @@ export const CUTOVER_DEFINITIONS: Record<string, ImportDefinition> = {
     { key: "bundle_number", label: "Bundle number", kind: "text", max: 60, synonyms: ["bundle", "bundle no"] },
     { key: "alloy", label: "Alloy", kind: "text", max: 20 }, { key: "temper", label: "Temper", kind: "text", max: 20 }
   ] },
-  billet_stock: { key: "billet_stock", label: "Billet stock", description: "Billet batches on hand by alloy and weight.", controls: { quantity: "Total kg" }, fields: [
-    { key: "batch_number", label: "Batch number", required: true, kind: "text", max: 60, upper: true, synonyms: ["batch", "lot", "batch no"] },
-    { key: "alloy", label: "Alloy", kind: "text", max: 20 }, { key: "temper", label: "Temper", kind: "text", max: 20 },
-    { key: "diameter_mm", label: "Diameter (mm)", kind: "number", positive: true, max: 2000, synonyms: ["dia", "diameter"] },
-    { key: "length_mm", label: "Length (mm)", kind: "number", positive: true, max: 20000, synonyms: ["length"] },
-    { key: "weight_kg", label: "Weight (kg)", required: true, kind: "number", positive: true, max: 100000000, synonyms: ["kg", "weight"] },
-    { key: "heat_number", label: "Heat number", kind: "text", max: 60, synonyms: ["heat", "heat no"] }
+  billet_stock: { key: "billet_stock", label: "Billet stock", description: "Signed count with one line for each existing physical billet in stores.", controls: { quantity: "Signed total kg" }, fields: [
+    { key: "billet_code", label: "Billet code", required: true, kind: "text", max: 120, synonyms: ["physical billet code", "billet label"] },
+    { key: "weight_kg", label: "Measured weight (kg)", required: true, kind: "number", positive: true, max: 1000000, synonyms: ["kg", "weight", "weight (kg)"] },
   ] },
   consumable_stock: { key: "consumable_stock", label: "Stores and consumables", description: "Packing, hardware and coating material on hand.", controls: { quantity: "Total quantity", amount: "Total value (₹)" }, fields: [
     { key: "item_code", label: "Item code", required: true, kind: "text", max: 60, upper: true, synonyms: ["code"] },

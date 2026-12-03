@@ -11,7 +11,7 @@ test("instant find is bounded, scoped and excludes financial or private response
   const result = await f.instantFindAction("ORD-100");
   assert.equal(result.items.length, 1); assert.equal(result.items[0].id, ids.order);
   assert.equal(JSON.stringify(result).includes("999999"), false); assert.equal("order_value" in result.items[0], false);
-  for (const call of f.state.calls) { assert.equal(call.limit, 6); assert.ok(call.filters.some(([, key, value]) => key === "company_id" && value === ids.company)); assert.doesNotMatch(call.columns, /\*|cost|margin|grand_total|order_value|notes/); }
+  assert.deepEqual(f.state.calls, [{ rpc: "search_records", args: { p_query: "ORD-100", p_limit: 24 } }]);
 });
 test("quick actions point to an exact permitted source, with repricing restricted", async () => {
   const order = await f.instantFindAction("ORD-100"); assert.match(order.items[0].action.href, new RegExp(`order_id=${ids.order}`));
@@ -24,8 +24,8 @@ test("instant find retains slash and hyphen separators used in business record n
   const result = await f.instantFindAction("ORD/26-100");
   assert.equal(result.query, "ORD/26-100"); assert.equal(result.items[0].id, ids.order);
 });
-test("unavailable search resources are separate from verified empty matches", async () => {
-  f.state.errorTables.add("orders_authorized"); const result = await f.instantFindAction("ORD-100"); assert.ok(result.unavailable.includes("orders")); assert.deepEqual(result.items, []);
+test("an unavailable index is separate from a verified empty match", async () => {
+  f.state.errorTables.add("search_records"); const result = await f.instantFindAction("ORD-100"); assert.match(result.error, /unavailable/); assert.deepEqual(result.items, []);
 });
 test("malformed, short and unauthenticated reads perform no business query", async () => {
   await f.instantFindAction("x"); await f.instantFindAction("x".repeat(81)); await f.repeatQuoteAction("broken"); await f.orderStageAgeAction(["broken"]);

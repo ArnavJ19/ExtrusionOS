@@ -87,7 +87,7 @@ export async function createInTaskCustomerActionFixture() {
   Module._load=function(request,parent,isMain){
     if(request==="@/lib/auth")return {getSessionContext:async()=>{if(!state.authenticated)throw new Error("Auth required");return {userId:state.userId,companyId:state.companyId,role:state.role,dealerId:null}}};
     if(request==="@/lib/supabase/server")return {createClient:async()=>client};
-    if(request==="next/cache")return {revalidatePath:path=>state.paths.push(path)};
+    if(request==="next/cache")return {revalidatePath:path=>state.paths.push(path),updateTag() {}};
     return original(request,parent,isMain);
   };
   let action;try{const path=require.resolve("../../lib/actions/in-task-customers.ts");delete require.cache[path];action=require(path).inTaskCustomerAction;}finally{Module._load=original;}

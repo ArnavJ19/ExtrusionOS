@@ -7,7 +7,7 @@ test("A released receipt supplies billet identity evidence without creating meta
   try {
     await f.start();
     const legacy = nid(99200), lot = nid(99201), billet = nid(99202), decision = nid(99203);
-    await f.seed("insert into billet_batches(id,company_id,batch_number,supplier_id,alloy,temper,diameter_mm,total_weight_kg,available_weight_kg,received_date,status) values($1,$2,'FS6-LEGACY',$3,'6063','T5',178,65.670,65.670,current_date,'available')", [legacy, ids.company, ids.vendor]);
+    await f.seed("insert into private.billet_batches(id,company_id,batch_number,supplier_id,alloy,temper,diameter_mm,total_weight_kg,available_weight_kg,received_date,status) values($1,$2,'FS6-LEGACY',$3,'6063','T5',178,65.670,65.670,current_date,'available')", [legacy, ids.company, ids.vendor]);
     await f.seed("insert into incoming_dispositions(id,company_id,receipt_line_id,disposition,quantity,certificate_ref,evidence,decided_by,decided_role) values($1,$2,$3,'accept',65.670,'CERT-FS6','Synthetic certificate review',$4,'quality')", [decision, ids.company, ids.receiptLine, ids.quality]);
     await f.seed("insert into incoming_stock_releases(company_id,receipt_line_id,billet_batch_id,quantity_kg,released_by) values($1,$2,$3,65.670,$4)", [ids.company, ids.receiptLine, legacy, ids.inventory]);
     await f.seed(`insert into outsourced_billet_batches(id,company_id,batch_number,vendor_id,received_date,alloy,temper,billet_count,
@@ -31,6 +31,19 @@ test("A released receipt supplies billet identity evidence without creating meta
     const incoming = await f.command("detail", { view: "incoming", id: ids.receiptLine }, ids.quality);
     assert.equal(incoming.row.details.releases[0].physical_lot, "FS6-PURCHASED");
     assert.equal(incoming.row.details.releases[0].physical_href, `/foundry/outsourced-billets/${lot}`);
+    const label = await f.asUser("select batch_number,source_type,source_id from billet_label_sources where id=$1", [legacy], ids.production);
+    assert.deepEqual(label, [{ batch_number: "FS6-PURCHASED", source_type: "outsourced_billet_batch", source_id: lot }]);
+    assert.deepEqual(await f.asUser("select id from billet_label_sources where id=$1", [legacy], ids.foreign), []);
+    await assert.rejects(f.asUser("select public.verify_billet_history_lot($1,'Synthetic measured count FS6')", [legacy], ids.inventory), /measured physical pieces/i);
+    await f.seed("update foundry_billets set measured_weight_kg=65.670 where id=$1", [billet]);
+    await f.seed(`insert into stock_ledger_accounts(company_id,material_kind,foundry_billet_id,unit,observed_opening_quantity)
+      values($1,'foundry_billet',$2,'kg',65.670)`, [ids.company, billet]);
+    const verify = (evidence, actor = ids.inventory) => f.asUser("select public.verify_billet_history_lot($1,$2) id", [legacy,evidence], actor);
+    await assert.rejects(verify("Synthetic measured count FS6",ids.viewer), { code:"42501" });
+    const [signed] = await verify("Synthetic measured count FS6");
+    assert.deepEqual(await verify("Synthetic measured count FS6"),[signed]);
+    assert.deepEqual((await f.db.query("select physical_count,staff_id from billet_history_verifications where id=$1",[signed.id])).rows,
+      [{physical_count:1,staff_id:ids.inventory}]);
 
     // Model a historical reversal even if the normal incoming command's quantity guard would refuse it.
     await f.seed("update incoming_dispositions set reversed_at=now(),reversed_by=$2 where id=$1", [decision, ids.quality]);

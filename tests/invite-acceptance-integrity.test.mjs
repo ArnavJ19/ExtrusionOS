@@ -8,9 +8,11 @@ const createRoute = readFileSync(join(repoRoot, "app/api/access/invites/route.ts
 const acceptRoute = readFileSync(join(repoRoot, "app/api/access/invites/accept/route.ts"), "utf8");
 const accessClient = readFileSync(join(repoRoot, "components/modules/access-control-client.tsx"), "utf8");
 const migration = readFileSync(join(repoRoot, "supabase/migrations/20260812020000_invite_acceptance_integrity.sql"), "utf8");
+const inviteCommand = readFileSync(join(repoRoot, "supabase/migrations/20261128203823_fs_staff_privacy_and_identity.sql"), "utf8");
 
 test("invite routes reject unsupported custom roles before creating an Auth user", () => {
-  assert.match(createRoute, /!roleResult\.data\.is_system[\s\S]*Custom roles cannot be assigned by invitation yet/);
+  assert.match(createRoute, /rpc\("create_staff_invitation"/);
+  assert.match(inviteCommand, /and is_system and is_active[\s\S]*Custom roles cannot be assigned by invitation/);
   assert.match(acceptRoute, /!role\.is_system \|\| !CANONICAL_ROLE_KEYS\.has\(role\.role_key\)/);
   assert.ok(acceptRoute.indexOf("!role.is_system") < acceptRoute.indexOf("admin.auth.admin.createUser"));
   assert.match(accessClient, /disabled=\{!role\.is_system\}/);

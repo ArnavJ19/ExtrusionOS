@@ -5,7 +5,11 @@ import {createFinishingBoardPageFixture,finishingMetric} from '../scripts/lib/fi
 
 test('actual finishing pages consume complete SQL workload and suppress unverified controls',async context=>{
   const sql=await createFinishingWorkloadFixture(),page=createFinishingBoardPageFixture();let override=null;
-  page.state.rpcOverride=async(name,args)=>{assert.equal(name,'get_finishing_workload');if(override)return override;
+  page.state.rpcOverride=async(name,args)=>{
+    if(name==='get_finishing_custody')return {data:{basis:'created_with_ledger',sent_kg:55,vendor_kg:0,accepted_kg:50,rejected_in_custody_kg:5},error:null};
+    if(name==='get_lot_release_evidence')return {data:{current_inspection_id:null,inspection_status:null,finishing_job_id:args.p_finishing_job,
+      checked_kg:null,hold_reason:null,observation_count:0},error:null};
+    assert.equal(name,'get_finishing_workload');if(override)return override;
     const result=await sql.db.query('select public.get_finishing_workload($1,$2,$3,$4,$5,$6,$7,$8) data',[args.p_order_id,args.p_production_job_id,args.p_finishing_job_id,args.p_status,args.p_search,args.p_sort,args.p_direction,args.p_page]);
     return {data:JSON.parse(JSON.stringify(result.rows[0].data)),error:null};};
   try{
@@ -23,7 +27,8 @@ test('actual finishing pages consume complete SQL workload and suppress unverifi
       const html=await page.receipt(retry.id);
       assert.match(html,/50.000 kg/);assert.match(html,/5.000 kg/);assert.match(html,/Open rejected source/);assert.match(html,/This terminal receipt is retained as evidence/);assert.doesNotMatch(html,/Plan One Retry/);
       assert.match(html,/RAL 9016/);assert.match(html,/Open approved shade photo/);
-      assert.deepEqual(page.state.calls.at(-1),{name:'get_finishing_shade_evidence',args:{p_job:retry.id}});
+      assert.ok(page.state.calls.some(call=>call.name==='get_finishing_shade_evidence'&&call.args.p_job===retry.id));
+      assert.match(html,/Finishing Custody Ledger/);assert.match(html,/Still in vendor custody/);assert.match(html,/Current Lot Release Evidence/);
     });
     for(const label of ['RPC error','missing response','false integrity','malformed response'])await context.test(`${label} shows unavailable, without zero metrics or movement/retry controls`,async()=>{
       const data=await sql.workload();override=label==='RPC error'?{data:null,error:{message:'Synthetic read unavailable'}}:label==='missing response'?{data:null,error:null}:label==='false integrity'?{data:{...data,integrity_ok:false},error:null}:{data:{...data,summary:null},error:null};

@@ -5,9 +5,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/communications/email";
 import { deliverOwnerBriefs } from "@/lib/intelligence/brief-delivery";
 import { synchronizeBankFeed } from "@/lib/financials/bank-feed";
+import { deliverCustomerWebhooks } from "@/lib/customer-service/webhooks";
 
 // AP-001: Vercel Cron calls GET /api/cron/<hourly|nightly|morning> with "Authorization: Bearer $CRON_SECRET".
-// The job runner and configured bank feed only use the service role on this authenticated server route.
+// Service-only jobs and delivery queues run only on this authenticated server route.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
@@ -27,8 +28,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ sche
     const bankFeed = schedule.data === "morning" || schedule.data === "hourly"
       ? await synchronizeBankFeed(admin).catch(() => ({ state: "failed" }))
       : null;
-    return NextResponse.json({ schedule: schedule.data, runs, ...(briefs ? { briefs } : {}), ...(bankFeed ? { bankFeed } : {}) },
-      { status: runs.some(run => run.state === "failed") || bankFeed?.state === "failed" ? 207 : 200 });
+    const webhooks = schedule.data === "nightly" ? null : await deliverCustomerWebhooks(admin).catch(() => ({ errors: 1, state: "unavailable" }));
+    return NextResponse.json({ schedule: schedule.data, runs, webhooks, ...(briefs ? { briefs } : {}), ...(bankFeed ? { bankFeed } : {}) },
+      { status: runs.some(run => run.state === "failed") || bankFeed?.state === "failed" || (webhooks?.errors ?? 0) > 0 ? 207 : 200 });
   } catch {
     return NextResponse.json({ error: "The job runner is not configured on this deployment" }, { status: 500 });
   }

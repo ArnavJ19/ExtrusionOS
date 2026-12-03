@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 const dispatchMigration = readFileSync("supabase/migrations/20260723060000_exact_dispatch_manifest_and_consolidation.sql", "utf8");
+const dispatchGateMigration = readFileSync("supabase/migrations/20261126100500_fs_dispatch_loading_gate.sql", "utf8");
 const minimumQueueMigration = readFileSync("supabase/migrations/20260723055000_canonical_factory_minimum_queue.sql", "utf8");
 const creditMigration = readFileSync("supabase/migrations/20260723070000_dispatch_return_credit_notes.sql", "utf8");
 const dispatchAction = readFileSync("lib/actions/dispatches.ts", "utf8");
@@ -13,10 +14,12 @@ const creditAction = readFileSync("lib/actions/credit-notes.ts", "utf8");
 const creditPanel = readFileSync("components/modules/dispatch-credit-note-client.tsx", "utf8");
 
 describe("factory practicality closure", () => {
-  it("posts only operator-verified exact physical manifests", () => {
+  it("stages operator-verified manifests and requires every bundle to be loaded before posting", () => {
     assert.match(dispatchAction, /buildVerifiedPackingListItems/);
     assert.match(dispatchAction, /save_ready_dispatch_atomic/);
-    assert.match(dispatchForm, /one tagged physical bundle loaded on the vehicle/i);
+    assert.match(dispatchForm, /one row for each tagged bundle expected on the vehicle/i);
+    assert.match(dispatchForm, /Approve manifest and open loading/);
+    assert.match(dispatchGateMigration, /Scan every bundle on the approved manifest before dispatch/);
     assert.match(dispatchMigration, /validate_operator_dispatch_bundle/);
     assert.match(dispatchMigration, /operator_verified_by/);
     assert.match(dispatchMigration, /'bundle_number', v_bundle_number/);

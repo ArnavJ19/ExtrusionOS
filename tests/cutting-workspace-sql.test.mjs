@@ -12,6 +12,14 @@ test('93: actual usage consumes one bar once and retains measured QC-held output
   const first=await run('cut.record',payload),second=await run('cut.record',payload);assert.equal(first.output_batch_id,second.output_batch_id);assert.equal(second.replayed,true);
   const child=(await f.db.query('select * from profile_stock_batches where id=$1',[first.remnant_batch_id])).rows[0];assert.equal(child.origin_type,'cutting_remnant');assert.equal(child.qc_status,'on_hold');assert.equal(Number(child.piece_length_m),1.994);assert.equal(child.origin_reference,cid(1003));
   const balance=balanceExplanationSchema.parse(await f.command('profile_stock_balance_command','balance.explain',{batch_id:f.ids.batch}));assert.equal(balance.on_hand.weight_kg,955.2);assert.equal(balance.net_withdrawn.weight_kg,-4.8);assert.equal(balance.before_recorded_withdrawals.weight_kg,960);assert.equal(balance.withdrawals[0].kind,'cutting');
+  const movements=(await f.db.query(`select movement_type,quantity::float8 kg,quantity_pieces::int pieces,length_m::float8 metres
+    from public.stock_movements where source_type='cutting_run' and source_id=$1 order by movement_type`,[payload.id])).rows;
+  assert.deepEqual(movements,[
+    {movement_type:'cutting_input',kg:-4.8,pieces:-1,metres:-6},
+    {movement_type:'cutting_output',kg:3.2,pieces:2,metres:4},
+    {movement_type:'cutting_remnant',kg:1.595,pieces:1,metres:1.994},
+    {movement_type:'scrap_receipt',kg:.005,pieces:0,metres:0}
+  ]);
   assert.equal((await inputs()).remaining_pieces,2);await assert.rejects(run('cut.record',{...payload,cut_count:1}),/different observations/);
 });
 

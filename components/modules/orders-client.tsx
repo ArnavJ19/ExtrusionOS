@@ -33,7 +33,8 @@ export function OrdersClient({ context }: { context: SessionContext }) {
     const [customerResult, quoteResult, orderResult] = await Promise.all([
       supabase.from("customers").select("id, customer_name, company_name").eq("company_id", context.companyId).order("customer_name"),
       supabase.from("quotes_authorized").select("id, quote_number, customer_id, grand_total, status").eq("company_id", context.companyId).eq("status", "customer_approved").order("quote_date", { ascending: false }),
-      supabase.from("orders_authorized").select("*").eq("company_id", context.companyId).order("created_at", { ascending: false })
+      supabase.from("orders_authorized").select("id, order_number, customer_id, customer_name, company_name, quote_id, order_date, expected_dispatch_date, priority, current_stage, order_value, notes")
+        .eq("company_id", context.companyId).order("created_at", { ascending: false })
     ]);
     setLoading(false);
     if (customerResult.error) toast.error(getErrorMessage(customerResult.error));

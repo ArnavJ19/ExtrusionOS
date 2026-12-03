@@ -37,6 +37,17 @@ test("NOV-067: issued bundles are in transit at neither end; receipt and disposi
   await assert.rejects(() => f.prepare({ action: "transfer.receive", id, bundle_label: "S3" }, i.inventory), /S3 is not on this transfer/);
   confirmed(await f.apply({ action: "transfer.receive", id, bundle_label: "s1", condition_note: "Wrapping intact" }, i.inventory));
   assert.deepEqual(await batch(i.stock1), { status: "available", location: "Bhiwandi warehouse", qc_status: "released" });
+  const ledger = (await f.asUser("select public.get_finished_stock_ledger($1,1) ledger", [i.stock1], i.inventory))[0].ledger;
+  assert.equal(ledger.state, "observed_opening");
+  assert.deepEqual(ledger.projected, ledger.ledger);
+  assert.equal(ledger.custody, `location:${i.locWarehouse}`);
+  assert.equal(ledger.moves.length, 4);
+  for (const kind of ["transfer_issue", "transfer_receipt"]) {
+    const legs = ledger.moves.filter(move => move.event_kind === kind);
+    assert.equal(legs.length, 2);
+    assert.ok(legs.every(leg => leg.source_id === id));
+    for (const field of ["kg", "pieces", "metres"]) assert.equal(legs[0][field], -legs[1][field]);
+  }
   assert.equal((await row("transfers", id)).status, "partially_received");
   await assert.rejects(() => f.prepare({ action: "transfer.receive", id, bundle_label: "S1" }, i.inventory), /already resolved on this transfer \(received\)/);
   const hold = await f.prepare({ action: "transfer.receive", id, bundle_label: "S-HOLD" }, i.inventory);
@@ -50,6 +61,9 @@ test("NOV-067: issued bundles are in transit at neither end; receipt and disposi
   await assert.rejects(() => f.prepare({ action: "transfer.close", id, note }, i.factory), /every bundle is received or dispositioned/);
   confirmed(await f.apply({ action: "transfer.dispose", line_id: s2.id, disposition: "lost", note }, i.factory));
   assert.equal((await batch(i.stock2)).status, "scrap");
+  const lost = (await f.asUser("select public.get_finished_stock_ledger($1,1) ledger", [i.stock2], i.inventory))[0].ledger;
+  assert.deepEqual(lost.ledger, { kg: 0, pieces: 0, metres: 0 });
+  assert.equal(lost.moves.filter(move => move.event_kind === "transfer_lost").length, 1);
   assert.equal((await row("transfers", id)).status, "received");
   const close = await f.prepare({ action: "transfer.close", id, note }, i.factory);
   assert.deepEqual([close.review.facts.Issued, close.review.facts.Received, close.review.facts.Lost], [3, 2, 1]);

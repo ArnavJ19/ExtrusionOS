@@ -88,7 +88,7 @@ export const requestListSchema = z.object({
   total_count: z.number().int().nonnegative()
 }).strict();
 export type ExceptionRequestRow = z.infer<typeof requestListSchema>["rows"][number];
-export const decisionSchema = z.object({ id: uuid, status: z.enum(["approved", "rejected", "superseded"]), message: z.string().nullable() }).strict();
+export const decisionSchema = z.object({ id: uuid, status: z.enum(["pending", "approved", "rejected", "superseded"]), message: z.string().nullable() }).strict();
 
 export const STATUS_LABELS: Record<ExceptionStatus, string> = {
   pending: "Waiting for a decision", approved: "Approved", rejected: "Rejected", withdrawn: "Withdrawn", superseded: "Superseded: the record changed", expired: "Approval expired", used: "Used by a dispatch"

@@ -5,6 +5,8 @@ import { getSessionContext } from "@/lib/auth";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { SecurityCenterClient } from "@/components/modules/security-center-client";
 import { LoginHistory } from "@/components/modules/fs-batch4/login-history";
+import { StaffDevices } from "@/components/modules/settings/staff-devices";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 export default async function SecurityPage() {
@@ -82,6 +84,12 @@ export default async function SecurityPage() {
       <PageHeader
         title="Security Center"
         description="Login history, role changes, sensitive action logs, and data access audit for your company."
+        actions={<div className="flex flex-wrap items-center gap-3">
+          <StaffDevices id={context.userId} name={context.fullName || "your account"} canManage={false} />
+          <Link className="text-sm font-semibold underline" href="/settings/access">Users &amp; Roles</Link>
+          <Link className="text-sm font-semibold underline" href="/audit-logs?module=access">Access audit</Link>
+          {context.role === "owner" ? <Link className="text-sm font-semibold underline" href="/settings/privacy">Privacy &amp; retention</Link> : null}
+        </div>}
       />
       <QueryErrorNotice messages={queryErrors} />
       <div className="mb-6"><LoginHistory /></div>

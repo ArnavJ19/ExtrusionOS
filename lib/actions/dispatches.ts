@@ -20,6 +20,20 @@ const sharedDispatchLines = z.object({
   id: z.string().uuid(), job: z.string().uuid(), order_line: z.string().uuid(), label: z.string(),
   weight: z.number().nonnegative(), pieces: z.number().int().nonnegative(), metres: z.number().nonnegative(), released: z.boolean(),
 }).array();
+const dispatchQualityHoldSchema = z.array(z.object({
+  source_kind: z.enum(["production", "reservation", "dealer_stock"]), source_id: z.string().uuid(),
+  reason: z.enum(["stock_hold", "sample_due", "sample_failed", "laboratory_hold", "finishing_receipt_open", "finishing_custody_mismatch", "finishing_inspection_hold"]),
+}));
+const qualityHoldText = {
+  stock_hold: "A finished-stock source is on QC hold or has been rejected.",
+  sample_due: "A production source has required in-process samples awaiting review.",
+  sample_failed: "A production source needs a passing retest for a failed sample.",
+  laboratory_hold: "A production source is waiting for laboratory release.",
+  finishing_receipt_open: "A stock source is waiting for a final accepted finishing receipt.",
+  finishing_custody_mismatch: "A finishing receipt differs from its custody ledger.",
+  finishing_inspection_hold: "The latest inspection has placed a finishing receipt on hold.",
+};
+
 
 type SaveDispatchInput = Omit<z.input<typeof dispatchSchema>, "number_of_bundles" | "total_weight_kg" | "bundle_tare_weights_kg"> & {
   editing_id?: string | null;
@@ -28,7 +42,7 @@ type SaveDispatchInput = Omit<z.input<typeof dispatchSchema>, "number_of_bundles
   confirm_duplicate?: DuplicateConfirmation;
 };
 // `held: "finance"`: the dispatch is recorded but stays pending until its payment terms are met or accounts release it.
-type DispatchActionResult = { success: true; dispatchId?: string; held?: "finance" } | { success: false; error: string; duplicates?: DuplicateMatch[] };
+type DispatchActionResult = { success: true; dispatchId?: string; held?: "finance" | "loading" } | { success: false; error: string; duplicates?: DuplicateMatch[] };
 
 function revalidateDispatchPaths(dispatchId?: string, orderId?: string) {
   revalidatePath("/dispatches");
@@ -81,11 +95,33 @@ async function loadDispatchSourceLines(
 
   const jobs = productionResult.data ?? [];
   const millJobs = jobs.filter((job: any) => String(job.finishing_type ?? "mill_finish") === "mill_finish");
-  const jobIds = millJobs.map((job: any) => job.id);
+  const jobIds = jobs.map((job: any) => job.id);
   const finishedJobs = jobs.filter((job: any) => String(job.finishing_type ?? "mill_finish") !== "mill_finish");
-  const [qualityResult, packagingResult, packingTotals, consumptionTotals, finishingReadiness, sharedResult] = await Promise.all([
+  type JobLine = {
+    allocation_id: string; production_job_id: string; order_item_id: string; actual_quantity_kg: number | null;
+    actual_pieces: number | null; actual_meters: number | null;
+    order_items?: { section_number?: string | null; item_description?: string | null } | null;
+  };
+  const allocationResult = jobIds.length ? await supabase.from("production_job_lines")
+    .select("allocation_id, production_job_id, order_item_id, actual_quantity_kg, actual_pieces, actual_meters, order_items(section_number, item_description)", { count: "exact" })
+    .eq("company_id", companyId).in("production_job_id", jobIds) : { data: [], count: 0, error: null };
+  if (allocationResult.error) throw allocationResult.error;
+  const allocations: JobLine[] = allocationResult.data ?? [];
+  if (allocations.length !== allocationResult.count) throw new Error("Production line output is incomplete. Refresh before preparing dispatch.");
+  const linesByJob = new Map<string, JobLine[]>();
+  for (const line of allocations) {
+    const lines = linesByJob.get(line.production_job_id) ?? [];
+    lines.push(line);
+    linesByJob.set(line.production_job_id, lines);
+  }
+  const sharedSources = new Map([...linesByJob].filter(([, lines]) => lines.length > 1)
+    .map(([id, lines]) => [id, new Map(lines.map(line => [line.order_item_id, line.allocation_id]))]));
+
+  const sharedFinishingJobs = finishedJobs.filter((job: any) => sharedSources.has(job.id));
+  const [qualityResult, packagingResult, packingTotals, consumptionTotals, finishingReadiness, sharedRelease, qualityHolds, lotRelease, sharedResult] = await Promise.all([
     jobIds.length
-      ? supabase.from("quality_inspections").select("production_job_id, finishing_job_id, quantity_checked_kg, status").eq("company_id", companyId).in("production_job_id", jobIds)
+      ? supabase.from("quality_inspections").select("production_job_id, finishing_job_id, quantity_checked_kg, status, profile_id").eq("company_id", companyId).in("production_job_id", jobIds)
+
       : Promise.resolve({ data: [], error: null }),
     jobIds.length
       ? supabase.from("packaging_jobs").select("id, production_job_id, status, profile_weight_kg").eq("company_id", companyId).eq("order_id", orderId).in("production_job_id", jobIds)
@@ -95,18 +131,31 @@ async function loadDispatchSourceLines(
       : Promise.resolve(new Map<string, {weightKg: number; lengthM: number; pieces: number}>()),
     loadReservationConsumptionTotals(supabase, (reservationResult.data ?? []).map((reservation: any) => String(reservation.id))),
     loadFinishedProductionReadiness(supabase, companyId, orderId, finishedJobs),
-    jobs.length ? supabase.rpc("get_shared_dispatch_lines", { p_order: orderId, ...(editingId ? { p_edit: editingId } : {}) })
-      : Promise.resolve({ data: [], error: null }),
+    sharedSources.size ? supabase.rpc("get_shared_dispatch_release", { p_order_id: orderId }) : { data: [], error: null },
+    jobs.length || (reservationResult.data ?? []).length || (fulfillmentResult.data ?? []).length
+      ? supabase.rpc("get_dispatch_quality_holds", { p_order_id: orderId }, { count: "exact" }) : { data: [], error: null, count: 0 },
+    sharedFinishingJobs.length ? supabase.rpc("get_shared_finishing_release", { p_order: orderId }, { count: "exact" }) : { data: [], count: 0, error: null },
+    jobs.length ? supabase.rpc("get_shared_dispatch_lines", { p_order: orderId, ...(editingId ? { p_edit: editingId } : {}) }) : { data: [], error: null },
   ]);
-  for (const result of [qualityResult, packagingResult, sharedResult]) {
+  for (const result of [qualityResult, packagingResult, sharedRelease, qualityHolds, lotRelease, sharedResult]) {
     if (result.error) throw result.error;
   }
+  const sharedReadiness = z.array(z.object({ production_job_id: z.string().uuid(), released: z.boolean() })).parse(sharedRelease.data);
+  const lotReadiness = z.array(z.object({ allocation_id: z.string().uuid(), released_kg: z.number().positive() })).parse(lotRelease.data);
+  if (lotRelease.count !== lotReadiness.length) throw new Error("Finishing lot release evidence is incomplete. Refresh before preparing dispatch.");
+  const releasedByAllocation = new Map(lotReadiness.map(row => [row.allocation_id, row.released_kg]));
+  const releasedSharedJobs = new Set(sharedReadiness.filter(row => row.released).map(row => row.production_job_id));
+  const holds = dispatchQualityHoldSchema.parse(qualityHolds.data);
+  if (qualityHolds.count !== holds.length) throw new Error("Quality hold evidence is incomplete. Refresh before preparing dispatch.");
+  const heldSources = new Set(holds.map(row => `${row.source_kind}:${row.source_id}`));
+  const qualityNotice = [...new Set(holds.map(row => qualityHoldText[row.reason]))].join(" ");
   const sharedByJob = new Map<string, z.infer<typeof sharedDispatchLines>>();
   for (const line of sharedDispatchLines.parse(sharedResult.data ?? [])) {
     const rows = sharedByJob.get(line.job) ?? [];
     rows.push(line);
     sharedByJob.set(line.job, rows);
   }
+
 
   const packagingJobs = packagingResult.data ?? [];
   const packagingIds = packagingJobs.map((job: any) => job.id);
@@ -121,8 +170,9 @@ async function loadDispatchSourceLines(
   const readiness = indexDispatchReadiness(qualityResult.data ?? [], packagingJobs, materialsResult.data ?? []);
 
   const qualityRequired = featureResult.data?.is_enabled ?? true;
-  const blockers: string[] = [];
+  const blockers: string[] = qualityNotice ? [qualityNotice] : [];
   const reservationSources = (reservationResult.data ?? []).flatMap((reservation: any) => {
+    if (heldSources.has(`reservation:${reservation.id}`)) return [];
     const consumed = consumptionTotals.get(String(reservation.id));
     if (!consumed) throw new Error("Reservation consumption totals are incomplete. Refresh before preparing dispatch.");
     const availableWeight = Math.max(Number(reservation.reserved_weight_kg ?? 0) - consumed.weightKg, 0);
@@ -139,6 +189,7 @@ async function loadDispatchSourceLines(
       : [];
   });
   const stockSources = (fulfillmentResult.data ?? []).flatMap((fulfillment: any) => {
+    if (heldSources.has(`dealer_stock:${fulfillment.id}`)) return [];
     const availableWeight = Math.max(
       Number(fulfillment.fulfilled_weight_kg ?? 0) - (packingTotals.get(fulfillment.id)?.weightKg ?? 0),
       0
@@ -154,11 +205,13 @@ async function loadDispatchSourceLines(
       : [];
   });
   const productionSources = jobs.flatMap((job: any) => {
+    if (heldSources.has(`production:${job.id}`)) return [];
     const actualWeight = Number(job.actual_quantity_kg ?? 0);
     if (!job.profile_id || actualWeight <= 0) {
       blockers.push(`${job.job_number ?? "Production job"} has no actual output.`);
       return [];
     }
+
 
     const finishType = String(job.finishing_type ?? "mill_finish");
     let releasedWeight: number;
@@ -183,16 +236,24 @@ async function loadDispatchSourceLines(
     }
 
     const shared = sharedByJob.get(String(job.id));
+    if (sharedSources.has(job.id) && !shared?.length) {
+      blockers.push(`${job.job_number ?? "Shared job"} has incomplete line release evidence.`);
+      return [];
+    }
     if (shared?.length) {
-      if (releasedWeight + 0.001 < actualWeight || shared.some(line => !line.released)) {
+      if (releasedWeight + 0.001 < actualWeight || shared.some(line => !line.released)
+        || (sharedSources.has(job.id) && !releasedSharedJobs.has(job.id))) {
         blockers.push(`${job.job_number ?? "Shared job"} needs QC and packaging release for its full weighed output.`);
         return [];
       }
-      return shared.filter(line => line.weight > 0 && line.pieces > 0 && line.metres > 0).map(line => ({
-        ...job, id: line.id, job_number: `${job.job_number || "Production job"} / ${line.label}`,
-        production_job_id: job.id, production_order_item_id: line.order_line, order_item_id: line.order_line, source_kind: "production",
-        available_weight_kg: line.weight, available_pieces: line.pieces, available_length_m: line.metres,
-      }));
+      return shared.flatMap(line => {
+        const weight = finishType === "mill_finish" ? line.weight : Math.min(line.weight, releasedByAllocation.get(line.id) ?? 0);
+        return weight > 0 && line.pieces > 0 && line.metres > 0 ? [{
+          ...job, id: line.id, job_number: `${job.job_number || "Production job"} / ${line.label}`,
+          production_job_id: job.id, production_order_item_id: line.order_line, order_item_id: line.order_line, source_kind: "production",
+          available_weight_kg: weight, available_pieces: line.pieces, available_length_m: line.metres,
+        }] : [];
+      });
     }
 
     const availableWeight = Math.max(
@@ -218,7 +279,7 @@ async function loadDispatchSourceLines(
       `Only ${readyWeight.toFixed(3)} kg is ready and unshipped for this order.${reason ? ` ${reason}` : ""}`
     );
   }
-  return readySources;
+  return { readySources, qualityNotice };
 }
 
 export async function getDispatchSourcesAction(orderId: string, editingId?: string | null) {
@@ -230,7 +291,7 @@ export async function getDispatchSourcesAction(orderId: string, editingId?: stri
       return { success: false as const, error: "You do not have permission to prepare dispatch bundles." };
     }
     const supabase = await createClient();
-    const sourceLines = await loadDispatchSourceLines(supabase, context.companyId, parsedOrderId.data, editingId ?? null);
+    const { readySources: sourceLines, qualityNotice } = await loadDispatchSourceLines(supabase, context.companyId, parsedOrderId.data, editingId ?? null);
     const profileIds = Array.from(new Set(sourceLines.map((line: any) => line.profile_id).filter(Boolean)));
     const batchIds = Array.from(new Set(sourceLines.map((line: any) => line.profile_stock_batch_id).filter(Boolean)));
     const [profilesResult, batchesResult] = await Promise.all([
@@ -247,6 +308,7 @@ export async function getDispatchSourcesAction(orderId: string, editingId?: stri
     const batches = new Map((batchesResult.data ?? []).map((row: any) => [row.id, row]));
     return {
       success: true as const,
+      qualityNotice,
       sources: sourceLines.map((line: any) => {
         const profile = profiles.get(line.profile_id) as any;
         const batch = batches.get(line.profile_stock_batch_id) as any;
@@ -264,6 +326,7 @@ export async function getDispatchSourcesAction(orderId: string, editingId?: stri
           availableWeightKg,
           availablePieces,
           availableLengthM,
+          ...(line.source_kind === "production" && line.finishing_type && line.finishing_type !== "mill_finish" ? { needsFinishingReceipt: true } : {}),
           ...(line.production_job_id ? { exactProductionLine: true } : {})
         };
       })
@@ -316,7 +379,7 @@ export async function saveDispatchAction(input: SaveDispatchInput): Promise<Disp
       remarks: parsed.data.remarks || null,
       ...(editingId ? { dispatch_number: currentDispatch?.dispatch_number } : {})
     };
-    const sourceLines = await loadDispatchSourceLines(
+    const { readySources: sourceLines } = await loadDispatchSourceLines(
       supabase,
       context.companyId,
       parsed.data.order_id,
@@ -332,7 +395,7 @@ export async function saveDispatchAction(input: SaveDispatchInput): Promise<Disp
       const gate = await duplicateGate(supabase, "dispatch", { order_id: parsed.data.order_id, total_weight_kg: parsed.data.total_weight_kg }, input.confirm_duplicate);
       if (gate.blocked) return { success: false, error: duplicateMessage(gate.matches), duplicates: gate.matches };
     }
-    const dispatch = { ...payload, delivery_status: editingId ? currentDispatch?.delivery_status : "dispatched" };
+    const dispatch = { ...payload, delivery_status: editingId ? currentDispatch?.delivery_status : "pending" };
     const loadingSessionId = input.loading_session_id;
     if (loadingSessionId !== undefined && (editingId || !z.string().uuid().safeParse(loadingSessionId).success)) {
       return { success: false, error: "Select an open loading session for a new dispatch." };
@@ -344,16 +407,20 @@ export async function saveDispatchAction(input: SaveDispatchInput): Promise<Disp
       : await supabase.rpc("save_ready_dispatch_atomic", {
         p_dispatch_id: editingId, p_dispatch: dispatch, p_items: verifiedManifest.items
       });
+
     if (result.error || !result.data) throw result.error ?? new Error("Could not save dispatch");
     const dispatchId = String(result.data);
-    // The database keeps a dispatch pending when its payment terms are not met (finance clearance).
     const saved = await supabase.from("dispatches").select("delivery_status").eq("company_id", context.companyId).eq("id", dispatchId).maybeSingle();
-    // The writer activates every saved dispatch unless finance holds it, so pending after the save means held.
-    const held = saved.data?.delivery_status === "pending";
+    let held: "finance" | "loading" | undefined;
+    if (saved.data?.delivery_status === "pending") {
+      const clearance = await supabase.rpc("dispatch_finance_command", { p_command: "status", p_payload: { dispatch_id: dispatchId } });
+      if (!clearance.error && clearance.data?.state === "blocked") held = "finance";
+      else if (loadingSessionId) held = "loading";
+    }
 
     revalidateDispatchPaths(dispatchId, parsed.data.order_id);
     try { revalidatePath("/dispatches/clearance"); } catch { /* the dispatch is recorded either way */ }
-    return held ? { success: true, dispatchId, held: "finance" } : { success: true, dispatchId };
+    return held ? { success: true, dispatchId, held } : { success: true, dispatchId };
   } catch (error) {
     return { success: false, error: getErrorMessage(error, "Could not save dispatch") };
   }

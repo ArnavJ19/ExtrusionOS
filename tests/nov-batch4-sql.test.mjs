@@ -180,14 +180,20 @@ test("NOV-015: a reconciliation-cancelled handoff reopens when its source stands
 async function billetDemand() {
   await f.seed("delete from order_billet_requirements where company_id=$1", [i.company]);
   for (const [order, alloy, inch, short, weight] of [[i.order, "6063", 7, 10, 50], [i.order2, "6063", 7, 4, 50], [i.order, "6061", 8, 2, 60]]) {
-    await f.seed(`insert into order_billet_requirements(id,company_id,order_id,profile_id,alloy,billet_diameter_inch,billet_length_mm,required_weight_kg,billet_weight_kg,extrusion_efficiency_percent,billets_required,billets_allocated,billets_short,status)
-      values($1,$2,$3,$4,$5,$6,600,$7,$8,85,$9,0,$9,'shortage')`, [f.nextId(), i.company, order, i.profile, alloy, inch, short * weight, weight, short]);
+    await f.seed(`insert into order_billet_requirements(id,company_id,order_id,profile_id,alloy,temper,billet_diameter_inch,billet_length_mm,required_weight_kg,billet_weight_kg,extrusion_efficiency_percent,billets_required,billets_allocated,billets_short,status)
+      values($1,$2,$3,$4,$5,'T6',$6,600,$7,$8,85,$9,0,$9,'shortage')`, [f.nextId(), i.company, order, i.profile, alloy, inch, short * weight, weight, short]);
   }
   await f.seed("update orders set expected_dispatch_date=null where id=$1", [i.order2]);
-  for (const [diameter, status, kg] of [[177.8, "available", 150], [null, "available", 90], [177.8, "reserved", 500]]) {
-    await f.seed(`insert into billet_batches(id,company_id,batch_number,alloy,temper,diameter_mm,total_weight_kg,available_weight_kg,received_date,status) values($1,$2,$3,'6063','T6',$4,$5,$5,current_date,$6)`,
-      [f.nextId(), i.company, `BB-${f.nextId().slice(-4)}`, diameter, kg, status]);
-  }
+  const lot = f.nextId(), billet = f.nextId();
+  await f.seed(`insert into outsourced_billet_batches(id,company_id,batch_number,vendor_id,alloy,temper,billet_count,billet_diameter_inch,billet_diameter_mm,billet_length_mm,weight_kg)
+    values($1,$2,'REVIEWED-OPENING',$3,'6063','T6',1,7,177.8,600,150)`, [lot, i.company, i.vendor]);
+  await f.seed(`insert into foundry_billets(id,company_id,outsourced_batch_id,source_type,billet_code,billet_number,billet_diameter_inch,
+    billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status)
+    values($1,$2,$3,'outsourced','REVIEWED-OPENING-1',1,7,177.8,600,'6063','T6',150,'cast')`, [billet, i.company, lot]);
+  await f.seed(`insert into stock_ledger_accounts(company_id,material_kind,foundry_billet_id,unit,observed_opening_quantity)
+    values($1,'foundry_billet',$2,'kg',150)`, [i.company, billet]);
+  await f.seed(`insert into private.billet_batches(id,company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,received_date,status)
+    values($1,$2,'UNMAPPED-LEGACY','6063','T6',90,90,current_date,'available')`, [f.nextId(), i.company]);
   const receipt = f.nextId();
   await f.seed("insert into purchase_receipts(id,company_id,purchase_order_id,receipt_date,idempotency_key,request_hash,created_by) values($1,$2,$3,current_date,$4,'x',$5)", [receipt, i.company, i.po, f.nextId(), i.owner]);
   await f.seed("insert into purchase_receipt_lines(id,company_id,receipt_id,purchase_order_id,purchase_order_line_id,received_quantity,accepted_quantity,rejected_quantity,held_quantity) values($1,$2,$3,$4,$5,500,500,0,0)", [f.nextId(), i.company, receipt, i.po, i.poLine]);
@@ -202,9 +208,25 @@ test("NOV-022: plan nets demand against free stock and confirmed open supply onc
   const main = rows.find(entry => entry.label.startsWith("6063")).details, other = rows.find(entry => entry.label.startsWith("6061")).details;
   assert.deepEqual([main.demand_kg, main.free_stock_kg, main.open_supply_kg, main.safety_stock_kg, main.net_shortage_kg, main.proposed_kg].map(n), [700, 150, 300, 100, 350, 1000]);
   assert.equal(main.demand.length, 2);
-  assert.ok(main.warnings.some(text => /no dispatch date/.test(text))); assert.ok(main.warnings.some(text => /no recorded diameter/.test(text)));
+  assert.deepEqual(main.supply.free_batches, [{ batch: "REVIEWED-OPENING", temper: "T6", kg: 150, pieces: 1 }]);
+  assert.ok(main.warnings.some(text => /no dispatch date/.test(text))); assert.ok(main.warnings.some(text => /1 historical 6063 lot.*need physical reconciliation/.test(text)));
   assert.equal(main.order_by, (await f.db.query("select (current_date+5)::text d")).rows[0].d);
   assert.deepEqual([n(other.proposed_kg), other.policy], [120, null]); assert.ok(other.warnings.some(text => /No approved purchasing policy/.test(text)));
+});
+
+test("NOV-022: surplus of one temper does not cover another, and missing historical temper stays visible", async () => {
+  await billetDemand();
+  await f.seed(`update order_billet_requirements set billets_short=1,billets_required=1 where order_id=$1 and alloy='6063'`, [i.order]);
+  await f.seed(`update order_billet_requirements set billets_short=2,billets_required=2,temper='T5' where order_id=$1 and alloy='6063'`, [i.order2]);
+  await f.seed("update order_billet_requirements set temper=null where company_id=$1 and alloy='6061'", [i.company]);
+  confirmed(await f.apply({ action: "plan.generate", note }, i.inventory));
+  const rows = (await list("procurement", i.inventory)).rows;
+  const mixed = rows.find(entry => entry.label.startsWith("6063")).details;
+  const unknown = rows.find(entry => entry.label.startsWith("6061")).details;
+  assert.deepEqual([mixed.demand_kg, mixed.free_stock_kg, mixed.covering_stock_kg, mixed.net_shortage_kg], [150, 150, 50, 100]);
+  assert.match(mixed.warnings.join(" "), /another temper/);
+  assert.deepEqual([unknown.free_stock_kg, unknown.covering_stock_kg, unknown.net_shortage_kg], [0, 0, 120]);
+  assert.match(unknown.warnings.join(" "), /need a recorded temper/);
 });
 
 test("NOV-022: units, duplicates, tentative supply, regeneration, review and stale plans are controlled", async () => {
@@ -410,7 +432,8 @@ test("NOV-057: releasing a version records an informational rollout through the 
   const draft = f.nextId();
   await f.seed(`insert into procedure_versions(id,company_id,procedure_id,version_no,status,steps,change_summary,content_hash,author_id,author_name,submitted_at)
     values($1,$2,$3,3,'in_review','[{"text":"Wrap and label"}]','Label added',$4,$5,'Fixture factory',now())`, [draft, i.company, i.procedure, "3".repeat(32), i.factory]);
-  await f.asUser("select public.procedure_version_command('review.release',$1)", [{ version_id: draft, expected_hash: "3".repeat(32), effective_from: (await f.db.query("select current_date::text d")).rows[0].d, in_flight_policy: "keep_current", note: "" }], i.owner);
+  const [{ effective_from }] = (await f.db.query("select private.ist_today()::text effective_from")).rows;
+  await f.asUser("select public.procedure_version_command('review.release',$1)", [{ version_id: draft, expected_hash: "3".repeat(32), effective_from, in_flight_policy: "keep_current", note: "" }], i.owner);
   assert.equal((await f.db.query("select change_class from procedure_rollouts where version_id=$1", [draft])).rows[0].change_class, "informational");
 });
 

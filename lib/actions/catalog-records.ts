@@ -6,6 +6,7 @@ import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { branchSchema, profileSchema } from "@/lib/validations/schemas";
+import { invalidateMasterPicker } from "@/lib/data/master-pickers";
 
 const createCatalogRecordSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("profile"), requestId: z.string().uuid(), record: profileSchema }),
@@ -41,6 +42,7 @@ export async function createCatalogRecordAction(input: unknown) {
     if (result.error) throw result.error;
     const schema = kind === "profile" ? profileResult : branchResult;
     const [data] = z.tuple([schema]).parse(result.data);
+    if (kind === "profile") invalidateMasterPicker(context.companyId, "profiles");
     return { success: true as const, data };
   } catch (error) {
     return { success: false as const, error: getErrorMessage(error, "Could not confirm the catalog record. Retry the same details.") };

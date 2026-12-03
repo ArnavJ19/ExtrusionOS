@@ -26,3 +26,16 @@ test('5: actions remain on the selected production job, shipment or invoice',()=
   assert.match(nextRecordAction('accounts',record('invoice','draft')).href,new RegExp(`${id}/edit$`));
   assert.equal(nextRecordAction('viewer',record('order','packing')).href,`/orders/${id}#order-progress`);
 });
+
+test('master record next actions use the current record and the permitted read or edit route', () => {
+  assert.equal(nextRecordAction('sales', record('customer', 'active')).href, `/crm/customer/${id}`);
+  assert.equal(nextRecordAction('accounts', record('customer', 'active')).href, `/orders/database?customer_id=${id}`);
+  assert.equal(nextRecordAction('production_manager', record('die', 'active')).href, `/die-intelligence?die=${id}`);
+  assert.equal(nextRecordAction('quality', record('die', 'active')), null);
+  assert.equal(nextRecordAction('sales', record('die', 'active')).href, `/dies/${id}#die-identity`);
+  assert.equal(nextRecordAction('owner', record('profile', 'approved')).href, `/profiles/${id}/specifications`);
+  assert.equal(nextRecordAction('owner', record('machine', 'active')).href, `/machines/${id}/maintenance`);
+  assert.equal(nextRecordAction('viewer', record('vendor', 'active')), null);
+  assert.equal(nextRecordAction('owner', record('vendor', 'active')).href, `/vendors/${id}/edit`);
+  assert.equal(nextRecordAction('inventory_manager', record('inventory_item', 'active')).href, `/inventory/${id}#stock-locations`);
+});

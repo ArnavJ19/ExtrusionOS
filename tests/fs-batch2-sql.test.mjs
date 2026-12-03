@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCashFixture, cIds as i, nid, istDay } from '../scripts/lib/autopilot-batch3-fixture.mjs';
-import { fsPermissionMatrix,verifyFsMutationMatrix } from '../scripts/lib/fs-permission-matrix.mjs';
+import { buildFsRoleChecks, fsPermissionMatrix, fsProtectedRelation } from '../scripts/lib/fs-permission-matrix.mjs';
 import { roundHalfUp } from '../lib/calculations/pcda/rounding.ts';
 
 test('FS batch 2: all fifteen staff roles execute the denied-mutation and RPC matrix', { timeout: 300000 }, async () => {
@@ -19,24 +19,35 @@ test('FS batch 2: all fifteen staff roles execute the denied-mutation and RPC ma
     await f.db.query(`insert into feature_flags(company_id,module_name,is_enabled)
       values($1,'ai_assistant',true),($2,'ai_assistant',true),($1,'report_builder',true),($2,'report_builder',true)
       on conflict (company_id,module_name) do update set is_enabled=true`, [i.company, i.foreignCompany]);
-    const counts = await verifyFsMutationMatrix({
-      identities,
-      asUser: f.asUser,
-      columnFor: async table => (await f.one("select attname from pg_attribute where attrelid=('public.'||$1)::regclass and attnum>0 and not attisdropped order by attnum limit 1", [table])).attname,
-    });
+    await f.db.exec('commit');
     const directMutations = Object.values(fsPermissionMatrix.direct_mutations).flat().length;
     const readCommands = fsPermissionMatrix.rpc_reads.length;
     const writeCommands = fsPermissionMatrix.rpc_write_boundaries.length;
     assert.ok(directMutations >= 93 && readCommands >= 9 && writeCommands >= 7, "critical role coverage must retain the batch 5 baseline");
-    assert.deepEqual(counts, {
-      identities: 17,
-      direct_mutation_refusals: 17 * directMutations,
-      rpc_role_checks: 17 * readCommands,
-      rpc_input_and_role_checks: 17 * writeCommands,
-    });
-  } finally {
-    try { await f.rollback(); } finally { await f.close(); }
-  }
+    assert.equal(identities.length, 17);
+    const columns = new Map();
+    for (const table of Object.keys(fsPermissionMatrix.direct_mutations)) {
+      const relation = fsProtectedRelation(table);
+      const row = await f.one(`select attname from pg_attribute where attrelid=$1::regclass and attnum>0
+        and not attisdropped and attidentity='' and attgenerated='' order by attnum limit 1`, [relation]);
+      columns.set(table, row.attname);
+    }
+    for (const identity of identities) {
+      await f.start();
+      try {
+        const { sql, counts } = buildFsRoleChecks({ actor: identity, columns });
+        await assert.doesNotReject(() => f.asUser(sql, [], identity.id), identity.role);
+        assert.deepEqual(counts, {
+          direct_mutation_refusals: directMutations,
+          rpc_role_checks: readCommands,
+          rpc_input_and_role_checks: writeCommands,
+          row_visibility_checks: 0,
+        }, identity.role);
+      } finally {
+        await f.rollback();
+      }
+    }
+  } finally { await f.close(); }
 });
 
 test('FS batch 2: real history, source-key and authorization behavior', { timeout: 300000 }, async t => {
@@ -127,14 +138,14 @@ test('FS batch 2: real history, source-key and authorization behavior', { timeou
         values($1,$2,'FS2-PHYSICAL',$3,current_date,'6063','T5',1,7,178,1000,65.670,'received')`,[lot,i.company,i.vendor]);
       await f.seed(`insert into foundry_billets(id,company_id,outsourced_batch_id,source_type,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status)
         values($1,$2,$3,'outsourced','FS2-BILLET',1,7,178,1000,'6063','T5',65.670,'cast')`,[billet,i.company,lot]);
-      await f.seed(`insert into billet_batches(id,company_id,batch_number,supplier_id,alloy,temper,diameter_mm,length_mm,total_weight_kg,available_weight_kg,received_date,coa_document_url)
+      await f.seed(`insert into private.billet_batches(id,company_id,batch_number,supplier_id,alloy,temper,diameter_mm,length_mm,total_weight_kg,available_weight_kg,received_date,coa_document_url)
         values($1,$2,'FS2-LEGACY',$3,'6063','T5',178,1000,66,66,current_date,'https://example.invalid/synthetic-heat-certificate')`,[legacy,i.company,i.vendor]);
       await assert.rejects(f.asUser('select public.reconcile_billet_lot_identity($1,null,$2,$3)',[legacy,lot,'Source count and certificate reviewed'],i.inventory),/do not match/i);
-      await f.seed('update billet_batches set total_weight_kg=65.670,available_weight_kg=65.670 where id=$1',[legacy]);
+      await f.seed('update private.billet_batches set total_weight_kg=65.670,available_weight_kg=65.670 where id=$1',[legacy]);
       const args=[legacy,lot,'Source count and certificate reviewed'];
       const linked=(await f.asUser('select public.reconcile_billet_lot_identity($1,null,$2,$3) id',args,i.inventory))[0].id;
       assert.equal((await f.asUser('select public.reconcile_billet_lot_identity($1,null,$2,$3) id',args,i.inventory))[0].id,linked);
-      await assert.rejects(f.raw('update billet_batches set available_weight_kg=0 where id=$1',[legacy]),/historical/i);
+      await assert.rejects(f.raw('update private.billet_batches set available_weight_kg=0 where id=$1',[legacy]),/historical/i);
       await f.seed("insert into lab_requests(id,company_id,request_number,sample_ref,material_kind,billet_batch_id,lab_vendor_id,tests,promised_date,status,created_by) values($1,$2,'FS2-LAB','FS2-SAMPLE','billet_batch',$3,$4,'[]',current_date+1,'requested',$5)",[lab,i.company,legacy,i.vendor,i.quality]);
       await assert.rejects(f.asOwnerFor("update foundry_billets set status='allocated',order_id=$2 where id=$1",[billet,i.order],i.productionManager),/linked laboratory/i);
     });

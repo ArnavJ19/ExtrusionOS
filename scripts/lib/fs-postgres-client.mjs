@@ -5,9 +5,12 @@ export function localFsPostgres() {
   let executable=process.env.FS_REPLAY_PSQL||'psql',args=['-X','-qAt','-v','ON_ERROR_STOP=1'];
   if(container){
     if(!/^extrusionos-fs-[a-z0-9-]+$/.test(container))throw Error('Unexpected FS replay container name');
-    const inspected=spawnSync('docker',['inspect','--format','{{index .Config.Labels "codex.fs-replay"}}',container],{encoding:'utf8',timeout:15000,windowsHide:true});
-    if(inspected.status!==0||inspected.stdout.trim()!=='true')throw Error('The container must be labeled codex.fs-replay=true');
-    executable='docker';args=['exec','-i',container,'psql',...args,'-U','postgres','-d','fs_replay'];
+    const docker=process.env.FS_REPLAY_DOCKER_BIN||'docker';
+    const inspected=spawnSync(docker,['inspect','--type','container',container],{encoding:'utf8',timeout:15000,windowsHide:true});
+    if(inspected.status!==0||JSON.parse(inspected.stdout)[0]?.Config?.Labels?.['codex.fs-replay']!=='true'){
+      throw Error('The container must be labeled codex.fs-replay=true');
+    }
+    executable=docker;args=['exec','-i',container,'psql',...args,'-U','postgres','-d','fs_replay'];
   }else{
     const value=process.env.FS_REPLAY_DATABASE_URL;
     if(!value)throw Error('Set FS_REPLAY_DATABASE_URL to a fresh local PostgreSQL 17 database named fs_replay');
@@ -17,7 +20,10 @@ export function localFsPostgres() {
   }
   const sql=input=>{
     const result=spawnSync(executable,args,{input,encoding:'utf8',timeout:180000,maxBuffer:16*1024*1024,windowsHide:true});
-    if(result.status!==0)throw Error(result.stderr||result.error?.message||'PostgreSQL verification failed');
+    if(result.status!==0){
+      const migration=result.stdout?.split(/\r?\n/).findLast(line=>line.startsWith('Replay '));
+      throw Error([migration,result.stderr||result.error?.message||'PostgreSQL verification failed'].filter(Boolean).join('\n'));
+    }
     return result.stdout.trim();
   };
   const session=()=>{

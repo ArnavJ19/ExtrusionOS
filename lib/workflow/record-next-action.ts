@@ -2,8 +2,22 @@ import { can } from "../auth/permissions.ts";
 import { hasRouteAccess } from "../auth/route-permissions.ts";
 import type { UserRole } from "../../types/app.ts";
 
-export type NextActionRecord = { kind: "quote" | "order" | "production" | "dispatch" | "invoice" | "quality" | "packaging"; id: string; status: string; updatedAt?: string | null; linkedOrderId?: string | null; completeCosting?: boolean };
-export type NextRecordAction = { label: string; href?: string; reason: string; source?: { kind: NextActionRecord["kind"]; id: string; status: string; version: string | null }; readiness?: "review_required" | "restricted" };
+export type NextActionRecord = {
+  kind: "quote" | "order" | "production" | "dispatch" | "invoice" | "quality" | "packaging" |
+    "customer" | "die" | "profile" | "machine" | "vendor" | "inventory_item";
+  id: string;
+  status: string;
+  updatedAt?: string | null;
+  linkedOrderId?: string | null;
+  completeCosting?: boolean;
+};
+export type NextRecordAction = {
+  label: string;
+  href?: string;
+  reason: string;
+  source?: { kind: NextActionRecord["kind"]; id: string; status: string; version: string | null };
+  readiness?: "review_required" | "record_review" | "restricted";
+};
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const orderPlanningStages = ["order_confirmed", "die_ready", "billet_ready"];
 const orderProductionStages = ["billet_heating", "extrusion_planned", "extruded", "stretching", "cutting", "aging", "surface_treatment", "finishing"];
@@ -12,7 +26,8 @@ export function nextRecordAction(role: UserRole, record: NextActionRecord, deale
   const action = deriveNextRecordAction(role, record, dealerId);
   if (!action) return null;
   if (action.href && !hasRouteAccess(action.href.split(/[?#]/)[0], role)) return null;
-  return { ...action, source: { kind: record.kind, id: record.id, status: record.status, version: record.updatedAt ?? null }, readiness: action.href ? "review_required" : "restricted" };
+  return { ...action, source: { kind: record.kind, id: record.id, status: record.status, version: record.updatedAt ?? null },
+    readiness: action.readiness ?? (action.href ? "review_required" : "restricted") };
 }
 
 function deriveNextRecordAction(role: UserRole, record: NextActionRecord, dealerId?: string | null): NextRecordAction | null {
@@ -55,6 +70,37 @@ function deriveNextRecordAction(role: UserRole, record: NextActionRecord, dealer
     if (!can(role, "read", "packaging")) return null;
     if (["scheduled", "in_progress"].includes(record.status) && can(role, "update", "packaging")) return { label: "Review packing quantities and issued materials", href: `/packaging/${id}/edit`, reason: "Accepted source output and issued materials must reconcile before completion. Opening this form does not issue stock." };
     return { label: "Review packaging evidence", href: `/packaging/${id}`, reason: "Review the recorded quantities, material issues and completion state before preparing a dispatch." };
+  }
+  if (record.kind === "customer") {
+    if (!can(role, "read", "customers")) return null;
+    if (hasRouteAccess("/crm", role)) return { label: "Customer contact history", href: `/crm/customer/${id}`, reason: "Review the latest contact and open follow-ups for this customer.", readiness: "record_review" };
+    return hasRouteAccess("/orders", role)
+      ? { label: "Review customer orders", href: `/orders/database?customer_id=${id}`, reason: "Open the order register with this customer already selected.", readiness: "record_review" }
+      : null;
+  }
+  if (record.kind === "die") {
+    if (!can(role, "read", "dies")) return null;
+    return hasRouteAccess("/die-intelligence", role)
+      ? { label: "Die performance and intelligence", href: `/die-intelligence?die=${id}`, reason: "Review the die's recorded recovery, defects and usage before planning the next run.", readiness: "record_review" }
+      : { label: "Review die identity", href: `/dies/${id}#die-identity`, reason: "Check the recorded profile, tooling and press compatibility.", readiness: "record_review" };
+  }
+  if (record.kind === "profile") {
+    if (!can(role, "read", "profiles")) return null;
+    return { label: "Review approved alloy and temper specifications", href: `/profiles/${id}/specifications`, reason: "Check the approved requirements for this profile before preparing work.", readiness: "record_review" };
+  }
+  if (record.kind === "machine") {
+    if (!can(role, "read", "machine_maintenance")) return null;
+    if (hasRouteAccess("/maintenance", role)) return { label: "Maintenance history", href: `/machines/${id}/maintenance`, reason: "Review this machine's breakdowns and preventive maintenance work.", readiness: "record_review" };
+    if (hasRouteAccess("/energy", role)) return { label: "Energy readings", href: `/machines/${id}/energy`, reason: "Review the energy logged against this machine.", readiness: "record_review" };
+    return null;
+  }
+  if (record.kind === "vendor") {
+    if (!can(role, "update", "vendors")) return null;
+    return { label: "Review vendor details", href: `/vendors/${id}/edit`, reason: "Check the vendor identity and commercial contact details used by purchasing." };
+  }
+  if (record.kind === "inventory_item") {
+    if (!can(role, "read", "inventory")) return null;
+    return { label: "Review storage locations", href: `/inventory/${id}#stock-locations`, reason: "Check the recorded storage locations before picking or transferring the item.", readiness: "record_review" };
   }
   if (!can(role, "read", "financials")) return null;
   if (record.status === "draft" && can(role, "update", "financials")) return { label: "Review invoice before issue", href: `/invoices/${id}/edit`, reason: "Dispatch eligibility, commercial snapshots and duplicate billing are checked by invoice confirmation." };

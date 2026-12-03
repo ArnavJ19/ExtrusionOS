@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { entityLink } from "@/lib/entities/registry";
+
+import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, CheckCircle2, Target, TrendingUp, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 import { PageHeader } from "@/components/layout/page-header";
@@ -49,6 +51,7 @@ type Opportunity = {
 
 type Activity = {
   id: string;
+  customer_id: string | null;
   activity_type: string;
   activity_date: string;
   next_followup_date: string | null;
@@ -136,7 +139,7 @@ export default function CrmPage() {
     const [leadRes, oppRes, activityRes, targetRes, metricsRes] = await Promise.all([
       supabase.from("leads").select("id, lead_name, company_name, contact_person, city, lead_source, customer_type, estimated_value, status").eq("company_id", scopedCompanyId).order("created_at", { ascending: false }).limit(100),
       supabase.rpc("sales_demand_command", { p_command: "opportunities", p_payload: opportunity ? { id: opportunity } : { page, stage: filter } }),
-      supabase.from("sales_activities").select("id, activity_type, activity_date, next_followup_date, notes, leads(lead_name, company_name), customers(customer_name, company_name)").eq("company_id", scopedCompanyId).order("activity_date", { ascending: false }).limit(100),
+      supabase.from("sales_activities").select("id, customer_id, activity_type, activity_date, next_followup_date, notes, leads(lead_name, company_name), customers(customer_name, company_name)").eq("company_id", scopedCompanyId).order("activity_date", { ascending: false }).limit(100),
       supabase.from("sales_targets").select("id, salesperson_name, target_value, achieved_value, target_leads, achieved_leads, target_visits, achieved_visits").eq("company_id", scopedCompanyId).order("updated_at", { ascending: false }).limit(50),
       supabase.rpc("sales_demand_command", { p_command: "opportunity.metrics", p_payload: {} })
     ]);
@@ -276,6 +279,7 @@ export default function CrmPage() {
               <div key={item.id} className="rounded-2xl border border-orange/20 bg-orange/5 p-4">
                 <div className="flex items-center justify-between gap-3"><p className="font-black text-slate-950">{item.customers?.company_name || item.customers?.customer_name || item.leads?.company_name || item.leads?.lead_name || "Lead"}</p><Badge value={item.activity_type} /></div>
                 <p className="mt-1 text-xs font-bold text-slate-500">Next {item.next_followup_date ? formatDate(item.next_followup_date) : "-"}</p>
+                {item.customers && entityLink("customer", item.customer_id) ? <Link className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline" href={entityLink("customer", item.customer_id)!.href}>Open customer</Link> : null}
                 <p className="mt-1 text-sm text-slate-700">{item.notes || "No follow-up notes"}</p>
               </div>
             )) : <EmptyState title="No follow-ups due" description="Upcoming activities and reminders will appear here." />}

@@ -44,6 +44,7 @@ export async function createFinishingReceiptsBrowserFixture({tables={},styled=fa
         {id:id(60),company_id:f.company,order_id:id(61),job_number:'PROD-OTHER',profile_id:f.profile,status:'completed',finishing_type:'powder_coating',actual_quantity_kg:20,pieces:2,length_per_piece_m:5}],
       orders:[{id:f.order,company_id:f.company,order_number:'ORDER-R18'},{id:id(61),company_id:f.company,order_number:'ORDER-OTHER'}],
       aluminium_profiles:[{id:f.profile,company_id:f.company,is_active:true,profile_code:'R18',profile_name:'Synthetic section'}],
+      profile_stock_batches:[{id:id(79),company_id:f.company,profile_id:f.profile,bundle_number:'R18-HELD-STOCK',dealer_id:null,status:'available',qc_status:'on_hold',total_weight_kg:21.037}],
       finishing_accepted_outputs:[{id:id(51),company_id:f.company,production_job_id:f.job,order_id:f.order,finishing_type:'powder_coating',status:'rejected',output_weight_kg:40,received_date:'2026-10-18',receipt_kind:'Original receipt'},
         {id:id(52),company_id:f.company,production_job_id:f.job,order_id:f.order,finishing_type:'powder_coating',status:'completed',output_weight_kg:50,received_date:'2026-10-19',receipt_kind:'Corrective retry'},
         {id:id(53),company_id:f.company,production_job_id:id(60),order_id:id(61),finishing_type:'powder_coating',status:'completed',output_weight_kg:20,received_date:'2026-10-19',receipt_kind:'Original receipt'}],
@@ -69,7 +70,7 @@ export async function createFinishingReceiptsBrowserFixture({tables={},styled=fa
         return q}}}`:args.path==="actions"?`
       export const getApprovedAlloySpecificationAction=async()=>({success:true,specification:null});
       export const saveOperationalRecordAction=async input=>{
-        window.__receipts.writes.push({kind:'quality-action',input:input.record});
+        window.__receipts.writes.push({kind:'quality-action',input:input.record,requestId:input.requestId});
         return {success:true,data:{id:'00000000-0000-4000-8000-000000000801'}};
       };
       export const improvementAction=async()=>({success:false,unavailable:true,error:'Improvement reads are outside this fixture'});export const executionAction=async()=>({success:false,unavailable:true,error:'Execution reads are outside this fixture'});export const orderProgressAction=async()=>({success:false,error:'Progress is outside this fixture'});export const inTaskVendorAction=async()=>({kind:'error',error:'Vendor creation is outside this fixture'});export const inTaskCustomerAction=async()=>({kind:'error',error:'Customer creation is outside this fixture'});

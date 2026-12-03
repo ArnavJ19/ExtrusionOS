@@ -74,7 +74,7 @@ test('FS batch 3 executable credential, physical stock, source and permission co
     });
     await scenario('FS-109 reviewed mapping attaches laboratory records to physical lots without creating stock',async()=>{
       const {lot,billet}=await physicalLot();const legacy=nid(99520),lab=nid(99521);
-      await f.seed("insert into billet_batches(id,company_id,batch_number,supplier_id,alloy,temper,diameter_mm,length_mm,total_weight_kg,available_weight_kg,received_date,coa_document_url) values($1,$2,'FS3-LEGACY',$3,'6063','T5',178,1000,65.670,65.670,current_date,'https://example.invalid/synthetic-certificate')",[legacy,i.company,i.vendor]);
+      await f.seed("insert into private.billet_batches(id,company_id,batch_number,supplier_id,alloy,temper,diameter_mm,length_mm,total_weight_kg,available_weight_kg,received_date,coa_document_url) values($1,$2,'FS3-LEGACY',$3,'6063','T5',178,1000,65.670,65.670,current_date,'https://example.invalid/synthetic-certificate')",[legacy,i.company,i.vendor]);
       await f.seed("insert into lab_requests(id,company_id,request_number,sample_ref,material_kind,billet_batch_id,lab_vendor_id,tests,promised_date,status,created_by) values($1,$2,'FS3-LAB','FS3-SAMPLE','billet_batch',$3,$4,'[]',current_date+1,'requested',$5)",[lab,i.company,legacy,i.vendor,i.quality]);
       await f.asUser('select public.reconcile_billet_lot_identity($1,null,$2,$3)',[legacy,lot,'Certificate and physical source verified for synthetic fixture'],i.inventory);
       assert.equal((await f.one('select canonical_outsourced_batch_id from lab_requests where id=$1',[lab])).canonical_outsourced_batch_id,lot);

@@ -11,10 +11,15 @@ import { createSubscriptionFixture, sids } from "../scripts/lib/subscription-fix
 const id = "00000000-0000-4000-8000-000000000060";
 const ROLES = ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "dispatch_manager", "dispatch", "accounts", "quality", "viewer", "factory_manager", "inventory_manager"];
 
-test("following a kind of record is allowed exactly where the role may open its pages", () => {
+test("subscription roles match general record access and keep factory management stock access scoped", () => {
   for (const type of Object.keys(FOLLOW_TYPES)) {
-    for (const role of ROLES) assert.equal(canFollow(role, type), hasRouteAccess(`${FOLLOW_TYPES[type].href}/${id}`, role), `${role} ${type}`);
+    for (const role of ROLES) {
+      const stockInspectionAccess = type === "quality_inspection" && role === "factory_manager";
+      assert.equal(hasRouteAccess(`${FOLLOW_TYPES[type].href}/${id}`, role), stockInspectionAccess || canFollow(role, type), `${role} ${type}`);
+    }
   }
+  assert.equal(canFollow("factory_manager", "quality_inspection"), false);
+  assert.equal(hasRouteAccess("/quality/database", "factory_manager"), false);
   assert.equal(canFollow("dealer_admin", "order"), false);
   assert.deepEqual(requestTypesFor("order"), ["confirm_dispatch", "general"]);
   assert.deepEqual(requestTypesFor("invoice"), ["record_payment", "general"]);

@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { entityLink } from "@/lib/entities/registry";
 import { Activity, AlertTriangle, CheckCircle, Eye, Skull, Wrench, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -67,7 +69,7 @@ export function DieIntelligenceClient({ dies, trials, corrections }: { dies: Die
                   const Icon = cfg.icon;
                   return (
                     <tr key={die.id}>
-                      <td className="font-mono text-xs font-black text-slate-950">{die.die_number}</td>
+                      <td className="font-mono text-xs font-black text-slate-950"><Link href={entityLink("die", die.id)?.href ?? "/dies"} className="underline">{die.die_number}</Link></td>
                       <td><p className="font-bold text-slate-900">{die.profile_name}</p><p className="text-xs font-semibold text-slate-500">{die.customer_name}</p></td>
                       <td><HealthBar score={Number(die.health_score ?? 0)} /></td>
                       <td><span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${cfg.bg} ${cfg.color}`}><Icon className="h-3 w-3" /> {cfg.label}</span></td>

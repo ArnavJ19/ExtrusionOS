@@ -116,15 +116,18 @@ test("NOV-039: on-time, late and still-open promises are counted against the ori
 test("NOV-039: a revised promise keeps the original date, so rescheduling never erases lateness", async () => {
   const set = (promised_date, actor = i.inventory, order = i.vpo2) => f.apply({ action: "commitment.set", purchase_order_id: order, promised_date, note }, actor);
   // VPO-NOV9-2 was promised 30 days ago and received 28 days ago: late. Revising the promise later cannot change that.
-  confirmed(await set(day(-26)));
+  const original = await one("select original_date::text o,current_date_promised::text c from supplier_commitments where purchase_order_id=$1", [i.vpo2]);
+  assert.equal(original.o, original.c);
+  const revisedDate = day(-26);
+  confirmed(await set(revisedDate));
   const c = await one("select original_date::text o,current_date_promised::text c,revision_count r,jsonb_array_length(history) h from supplier_commitments where purchase_order_id=$1", [i.vpo2]);
-  assert.equal(c.o, day(-30));
-  assert.equal(c.c, day(-26));
+  assert.equal(c.o, original.o);
+  assert.equal(c.c, revisedDate);
   assert.equal(c.r, 1);
   assert.equal(c.h, 1);
   const m = (await row("reliability", i.vendor2, i.owner)).details.metrics;
   assert.equal(m.late, 2, "still late against the original promise");
-  await refused(set(day(-26)), /already promised/);
+  await refused(set(revisedDate), /already promised/);
   await refused(set(day(500)), /within a year of the order date/);
   await refused(set(day(-400)), /within a year of the order date/);
   await refused(set("2026-02-30"), /valid promised date/);

@@ -59,13 +59,26 @@ try {
     assert.equal(row.initial_reserved_pieces, 100);
   });
   await verify("activate one measured partial dispatch and debit its exact reservation once", ["R01", "R04", "C02", "R08"], async () => {
+    const bundle = `ACC-SHIP-${run.id}`;
+    const vehicle = "MH00AC0001";
+    const packedGross = 310;
     run.dispatchId = check(await owner.rpc("save_ready_dispatch_atomic", { p_dispatch_id: null,
       p_dispatch: { order_id: run.orderId, dispatch_date: today, number_of_bundles: 1, total_weight_kg: 300, total_tare_weight_kg: 10,
-        transporter_name: "[ACCEPTANCE] Synthetic transport", vehicle_number: "MH00AC0001", remarks: `[ACCEPTANCE] ${run.id}` },
+        transporter_name: "[ACCEPTANCE] Synthetic transport", vehicle_number: vehicle, remarks: `[ACCEPTANCE] ${run.id}` },
       p_items: [{ source_kind: "reservation", source_record_id: run.orderId, source_line_id: run.reservationId, reservation_id: run.reservationId,
         profile_stock_batch_id: run.stockId, profile_id: profile, order_item_id: run.orderLineId, finishing_type: "mill_finish",
-        bundle_number: `ACC-SHIP-${run.id}`, gross_weight_kg: 310, tare_weight_kg: 10, number_of_pieces: 50, net_length_m: 300,
-        net_rate: 250, gst_percent: 18, hsn_code: "760421" }] }), "Save measured dispatch");
+        bundle_number: bundle, gross_weight_kg: packedGross, tare_weight_kg: 10, number_of_pieces: 50, net_length_m: 300,
+        net_rate: 250, gst_percent: 18, hsn_code: "760421" }] }), "Approve measured dispatch manifest");
+    assert.equal(Number(stock().total_weight_kg), 1200);
+    check(await owner.rpc("scan_dispatch_bundle", { p_dispatch: run.dispatchId, p_code: bundle }), "Scan packed bundle");
+    check(await owner.rpc("approve_metal_tolerance", { p_request: randomUUID(), p_stage: "dispatch", p_kg: 0, p_percent: 0,
+      p_reference: "[ACCEPTANCE] Synthetic exact-match dispatch policy" }), "Record synthetic dispatch policy");
+    localSql(`insert into public.weighing_sessions(company_id,session_number,vehicle_registration,movement_kind,dispatch_id,instrument_ref,
+      calibration_valid_until,tolerance_kg,status,net_kg,opened_by,finalized_by,finalized_at)
+      values(${literal(company)},${literal(`ACC-WEIGH-${run.id}`)},${literal(vehicle)},'dispatch',${literal(run.dispatchId)},
+        '[ACCEPTANCE] Synthetic bridge',${literal(today)},0,'finalized',${packedGross},
+        ${literal(fixtures.users.owner_a.id)},${literal(fixtures.users.owner_a.id)},clock_timestamp());`);
+    check(await owner.rpc("transition_dispatch_delivery_atomic", { p_dispatch_id: run.dispatchId, p_status: "dispatched" }), "Release and post dispatch");
     assert.deepEqual(stock(), { total_weight_kg: 900, length_m: 900, quantity_pieces: 150, status: "reserved" });
     const posted = localRows(`select consumed_weight_kg,consumed_length_m,consumed_pieces from public.profile_stock_consumptions where dispatch_id=${literal(run.dispatchId)}`);
     assert.deepEqual(posted, [{ consumed_weight_kg: 300, consumed_length_m: 300, consumed_pieces: 50 }]);

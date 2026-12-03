@@ -100,7 +100,7 @@ export function SampleClient({ id, companyId = "local", userId = "local" }: { id
       <div className="flex flex-wrap items-start justify-between gap-2"><div><h1 className="text-2xl font-black">{sample.job_number ?? "Job"} · {SAMPLING_KINDS[sample.kind as SamplingKind] ?? sample.kind}</h1>
         <p className="text-sm text-neutral-600">{sample.machine} · {sample.profile_code ?? "—"} · due {fmtTime(sample.due_at)} · window {windowText(sample)}</p></div>
         <span className={`rounded-full px-3 py-1 text-sm font-bold ${statusStyle[sample.status]}`}>{statusLabel[sample.status]}{sample.recorded_late ? " (late)" : ""}</span></div>
-      {sample.blocks_release ? <p className="text-sm font-semibold text-rose-800">QC release of this job waits for this sample.</p> : null}
+      {sample.blocks_release && (sample.status === "open" || sample.status === "missed") ? <p className="text-sm font-semibold text-rose-800">QC release of this job waits for this sample.</p> : null}
       <Link className="text-sm font-semibold underline" href={`/production/${sample.job_id}`}>Open the job</Link>
     </section>
     <section className="space-y-3 rounded-2xl border bg-white p-4 sm:p-5" aria-labelledby="readings"><h2 id="readings" className="text-lg font-bold">Readings</h2>

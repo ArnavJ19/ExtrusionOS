@@ -4,14 +4,13 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { PlanEditor } from "@/components/modules/quality/inspection-plans";
 import { getSessionContext } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { listProfilesForPicker } from "@/lib/data/master-pickers";
 import { canEditPlans } from "@/lib/workflow/inspection-plans";
 
 export default async function NewInspectionPlanPage() {
   const context = await getSessionContext();
   if (context.dealerId || !canEditPlans(context.role)) redirect("/quality/plans");
-  const supabase = await createClient();
-  const profiles = await supabase.from("aluminium_profiles").select("id, profile_code, profile_name").eq("company_id", context.companyId).order("profile_code").limit(2000);
+  const profiles = await listProfilesForPicker(2000);
   if (profiles.error) throw new Error("Profiles could not be loaded. Refresh to retry.");
   return (
     <div className="space-y-5">

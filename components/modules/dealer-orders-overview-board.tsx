@@ -17,19 +17,21 @@ export type DealerOrderOverviewRow = {
 export function DealerOrdersOverviewBoard({
   statuses,
   records,
+  counts,
 }: {
   statuses: string[];
   records: DealerOrderOverviewRow[];
+  counts: Record<string, number>;
 }) {
   return (
     <StatusBoard
       statuses={statuses}
       records={records}
       getStatus={(order) => order.status}
-      getCount={(status) => records.filter((order) => order.status === status).length}
+      getCount={(status) => counts[status] ?? 0}
       sortRecords={(a, b) => String(b.created_at).localeCompare(String(a.created_at))}
       emptyText="No dealer orders in this status."
-      getViewMoreHref={() => "/dealer-orders/database"}
+      getViewMoreHref={status => `/dealer-orders/database?status=${encodeURIComponent(status)}`}
       renderCard={(order) => (
         <StatusCard
           href={order.href}

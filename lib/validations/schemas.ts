@@ -594,7 +594,7 @@ export const packagingJobMaterialSchema = z.object({
 });
 
 export const qualityInspectionSchema = z.object({
-  production_job_id: z.string().uuid("Select a completed production job"),
+  production_job_id: z.string().uuid("Select a completed production job").nullish().or(z.literal("")),
   finishing_job_id: z.string().uuid("Select an accepted finishing receipt").optional().nullable().or(z.literal("")),
   profile_stock_batch_id: z.string().uuid("Select the physical stock batch").optional().nullable().or(z.literal("")),
   profile_id: z.string().uuid("Select a profile"),
@@ -606,8 +606,10 @@ export const qualityInspectionSchema = z.object({
   surface_finish_ok: z.coerce.boolean().default(true),
   weight_per_meter_actual: z.preprocess((value) => value === "" ? null : value, z.coerce.number().positive().optional().nullable()),
   status: z.enum(["pending", "approved", "rejected", "rework"]).default("pending"),
-  inspector_name: optionalText,
   notes: optionalText
+}).refine(({ production_job_id, finishing_job_id, profile_stock_batch_id }) => profile_stock_batch_id
+  ? !production_job_id && !finishing_job_id : Boolean(production_job_id), {
+  path: ["production_job_id"], message: "Choose a completed production job or one finished-stock batch."
 });
 
 export const packingListItemSchema = z.object({

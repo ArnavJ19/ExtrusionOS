@@ -14,6 +14,7 @@ import { stockQcControls } from "@/lib/workflow/erp-control-panels";
 import { getReservationLedgerOptions, loadReservationLedgerPage, reservationSorts, reservationStatuses, type ReservationLedgerPage } from "@/lib/inventory/reservation-ledger";
 import { redirect } from "next/navigation";
 import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+import { canRunErpControl } from "@/lib/workflow/erp-control-roles";
 
 
 export default async function InventoryReservationsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -36,6 +37,7 @@ export default async function InventoryReservationsPage({ searchParams }: { sear
     <div className="space-y-6">
       <div><Link href="/inventory" className="mb-3 inline-flex items-center gap-2 text-sm font-black text-slate-500 transition hover:text-orange"><ArrowLeft className="h-4 w-4" /> Back to Inventory</Link><Link href="/inventory/stock-balances" className="mb-3 ml-4 inline-flex items-center gap-2 text-sm font-black text-slate-500 transition hover:text-orange">Explain batch balances</Link><PageHeader title="Stock Reservations" description="Trace reserved, consumed and released profile stock against its order. Open holds represent unconsumed commitments; releasing a hold does not add physical stock." /></div>
       <ErpControlPanel title="Finished stock origin and QC hold" actions={qcControls} />
+      {canRunErpControl(context.role, "stock_qc_release") ? <Link className="inline-flex min-h-11 items-center font-semibold underline" href="/inventory/stock-balances?filter=held">Review finished stock on hold</Link> : null}
       <form action="/inventory/reservations" className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4">
         <label className="text-xs font-semibold text-slate-600">Search<input name="q" defaultValue={options.search} placeholder="Profile, order, customer or bundle" className="form-input mt-1 block" /></label>
         <label className="text-xs font-semibold text-slate-600">Status<select name="status" defaultValue={options.status} className="form-input mt-1 block"><option value="">All statuses</option>{reservationStatuses.map(status => <option key={status} value={status}>{labelize(status)}</option>)}</select></label>

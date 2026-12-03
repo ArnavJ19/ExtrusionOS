@@ -27,7 +27,7 @@ export const reportFieldMap: Record<string, string[]> = {
 };
 
 export const reportSourceTableMap: Record<string, string> = {
-  customers: "customers", quotes: "quotes", orders: "orders", dispatches: "dispatches", invoices: "invoices", payments: "payments",
+  customers: "customers", quotes: "quotes_authorized", orders: "orders_authorized", dispatches: "dispatches", invoices: "invoices", payments: "payments",
   credit_notes: "credit_notes", expenses: "expense_ledger", expense_payments: "expense_payments", inventory: "inventory_items",
   production_jobs: "production_jobs", scrap_records: "scrap_records", dies: "dies", quality_tests: "quality_inspections",
   vendors: "vendors", packaging_material_purchases: "packaging_material_purchases"

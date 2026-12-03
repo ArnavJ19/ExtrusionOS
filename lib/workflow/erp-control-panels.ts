@@ -335,20 +335,7 @@ export async function stockQcControls(db: Db, context: SessionContext): Promise<
       ]
     });
   }
-  if (!canRunErpControl(context.role, "stock_qc_release")) return actions;
-  const { data } = await db.from("profile_stock_batches").select("id, bundle_number, total_weight_kg, origin_type, aluminium_profiles(profile_code)")
-    .eq("company_id", context.companyId).eq("qc_status", "on_hold").order("created_at", { ascending: false }).limit(50);
-  if (!(data ?? []).length) return actions;
-  return [...actions, {
-    key: "stock_qc_release", title: "Release stock on QC hold",
-    description: "Opening balances and customer returns start on QC hold and cannot be reserved until released.",
-    submitLabel: "Record QC decision", fixed: {},
-    fields: [
-      { name: "batch_id", label: "Stock batch", type: "select", required: true, options: (data ?? []).map((row: any) => ({ value: row.id, label: `${row.aluminium_profiles?.profile_code ?? "Profile"} · ${row.bundle_number ?? "no bundle"} · ${kg(row.total_weight_kg)} kg · ${String(row.origin_type).replace(/_/g, " ")}` })) },
-      { name: "decision", label: "Decision", type: "select", required: true, options: [{ value: "released", label: "Release" }, { value: "rejected", label: "Reject" }] },
-      { name: "note", label: "Note", type: "textarea" }
-    ]
-  }];
+  return actions;
 }
 
 export async function maintenanceControls(db: Db, context: SessionContext): Promise<ErpControlAction[]> {

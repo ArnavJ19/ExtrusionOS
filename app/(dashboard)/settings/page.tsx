@@ -12,6 +12,7 @@ const AUTOPILOT_LINKS = [
   { href: "/settings/master-cleanup", label: "Master data governance" }, { href: "/settings/data-health", label: "Reference health" },
   { href: "/settings/about", label: "About this release" }, { href: "/settings/access", label: "Staff access" },
   { href: "/inventory/reconciliation", label: "Packaging reconciliation" },
+  { href: "/settings/security", label: "Security Center" },
   { href: "/quality/alloy-specifications", label: "Approved alloy specifications" },
   { href: "/settings/data/import", label: "Import masters from Excel" }, { href: "/settings/data/cutover", label: "Opening balances and cut-over" },
   { href: "/settings/navigation", label: "Navigation by role" }, { href: "/invoices/numbering", label: "Document numbering" }, { href: "/invoices/periods", label: "Month close" },

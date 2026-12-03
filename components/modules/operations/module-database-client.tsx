@@ -26,6 +26,7 @@ import { classifyReadFailure, readStateMessage, type ReadFailure } from "@/lib/u
 import { SavedViewsMenu, useDefaultView } from "@/components/modules/autopilot-batch8/saved-views";
 import { PrintSelectedBar, SelectCheckbox, usePrintSelection, type PrintKind } from "@/components/modules/autopilot-batch8/print-selected";
 import { isExportableModule } from "@/lib/exports/exportable-modules";
+import { downloadTableCsv } from "@/components/data/download-table-csv";
 
 const pageSize = 10;
 // AP-091: database pages whose records print as documents, and which document.
@@ -279,8 +280,15 @@ function ModuleDatabaseWorkspace({ moduleKey, context, canCreate, initialStatus 
     persistWorkspace({ ...workspace, columns: { ...workspace.columns, [moduleKey]: layout } });
   }
 
+  function exportPage() {
+    if (!loadedForView || loading || error || !rows.length) return;
+    downloadTableCsv(`${moduleKey}-page-${page}.csv`, visibleColumns.map(column => column.header),
+      rows.map(row => visibleColumns.map(column => getPath(row, column.path))));
+  }
+
   return (
     <DataPageLayout title={config.databaseTitle} description={`Search, filter, sort, and paginate ${config.title.toLowerCase()} records. The overview remains focused on what needs attention now.`} backHref={config.basePath} backLabel={`Back to ${config.title}`} actions={<>
+      <Button type="button" variant="secondary" disabled={!loadedForView || loading || Boolean(error) || !rows.length} onClick={exportPage}>Export this page as CSV</Button>
       {workspace ? <Button type="button" variant="secondary" onClick={pinCurrentView}><Bookmark className="mr-2 h-4 w-4" />{workspace.pinned.some((item) => item.href === listHref) ? "Unpin view" : "Pin view"}</Button> : null}
       {!context.dealerId ? <SavedViewsMenu pageKey={moduleKey} query={savedQuery} onApply={(query) => applySavedQuery(query)} onSaved={saveNamedView} appliedDefault={appliedDefault} /> : null}
       {/* FS-78: the rows of this view as an Excel file, or sent on a schedule; both re-check the person's role on the server. */}

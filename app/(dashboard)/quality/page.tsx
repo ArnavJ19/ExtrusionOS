@@ -20,6 +20,8 @@ export default async function QualityPage() {
   if (!can(context.role, "read", "quality")) redirect("/dashboard");
   return (
     <div className="space-y-2">
+      {!context.dealerId && ["owner", "admin", "quality"].includes(context.role) &&
+        <Link href="/customers/service" className="inline-flex min-h-11 items-center rounded-xl border border-neutral-300 bg-white px-4 py-3 font-bold">Customer NCRs</Link>}
       {["owner", "admin", "quality", "production_manager"].includes(context.role) ? <Link href="/quality/alloy-specifications" className="inline-flex min-h-11 items-center rounded-xl border border-neutral-300 bg-white px-4 py-3 font-bold text-orange">Approved alloy specifications</Link> : null}
       <ModuleOverviewClient moduleKey="quality" context={context} canCreate={can(context.role, "create", "quality")} canUpdate={can(context.role, "update", "quality")} />
       {!context.dealerId && traceReaders.includes(context.role) && (

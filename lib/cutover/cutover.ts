@@ -9,7 +9,7 @@ export const SECTION_ROLES: Record<CutoverSectionKey, readonly string[]> = {
   receivables: ["owner", "admin", "accounts"], payables: ["owner", "admin", "accounts"], open_orders: ["owner", "admin"], die_custody: ["owner", "admin", "factory_manager", "production_manager"]
 };
 export const SECTION_LEDGER: Record<CutoverSectionKey, string> = {
-  profile_stock: "Finished stock bundles typed Opening balance", billet_stock: "Billet batches received on the cut-over date", consumable_stock: "Stores items with an opening-stock movement",
+  profile_stock: "Finished stock bundles typed Opening balance", billet_stock: "Signed counts linked to measured physical billets", consumable_stock: "Stores items with an opening-stock movement",
   receivables: "Receivables numbered OB-, outside the GST invoice series", payables: "Expense ledger entries from source opening_balance", open_orders: "Orders marked as opening, one per customer order",
   die_custody: "Die status and location (custody)"
 };

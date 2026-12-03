@@ -1,4 +1,5 @@
 import { createNov9Fixture, nid, nids as nov9Ids, day } from "./nov-batch9-fixture.mjs";
+import { captureObservedFinishedStock } from "./finished-stock-test-openings.mjs";
 
 export { nid, day };
 export const nids = {
@@ -33,7 +34,7 @@ export async function createNov10Fixture() {
   await db.query("update quotes set valid_until=current_date+3 where id=$1", [ids.quoteOpen]);
 
   // NOV-071: a billet batch, recorded output on the in-progress job.
-  await db.query("insert into billet_batches(id,company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,received_date,heat_number) values($1,$2,'BB-NOV10','6063','F',2000,2000,current_date-5,'H-77')", [ids.billet, ids.company]);
+  await db.query("insert into private.billet_batches(id,company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,received_date,heat_number) values($1,$2,'BB-NOV10','6063','F',2000,2000,current_date-5,'H-77')", [ids.billet, ids.company]);
   await db.query("update production_jobs set actual_quantity_kg=400 where id=$1", [ids.job2]);
   await db.query("update production_jobs set status='completed',actual_quantity_kg=300 where id=$1", [ids.job3]);
 
@@ -76,6 +77,7 @@ export async function createNov10Fixture() {
     await db.query("insert into production_jobs(id,company_id,order_id,profile_id,status,planned_quantity_kg,actual_quantity_kg,job_number,planned_date) values($1,$2,$3,$4,'planned',800,0,$5,current_date)", [id, ids.company, orderId, ids.profile, number]);
   }
   await db.exec("set session_replication_role = origin");
+  await captureObservedFinishedStock(db, ids.company);
 
   const command = async (name, payload, actor = ids.owner) => (await base.asUser("select public.specialist_command($1,$2) data", [name, payload], actor))[0].data;
   const prepare = (mutation, actor = ids.owner, request_id = base.nextId()) => command("preview", { mutation, request_id }, actor);

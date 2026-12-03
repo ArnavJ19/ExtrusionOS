@@ -17,10 +17,10 @@ import { getDieRisks } from "@/lib/calculations/operations";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { formatDate, formatWeight } from "@/lib/utils/format";
 import { dieStatuses, labelize, type SessionContext } from "@/types/app";
-import type { DieRow } from "./types";
+import type { DieListRow } from "./types";
 import { customerName, profileLabel } from "./types";
 
-type StatusGroup = { status: string; count: number; rows: DieRow[] };
+type StatusGroup = { status: string; count: number; rows: DieListRow[] };
 type Metric = { label: string; value: number; hint: string };
 
 const attentionStatusOrder = ["correction", "trial", "active", "nitriding", "inactive", "dead"];
@@ -38,7 +38,7 @@ export function DiesOverviewClient({ context, canCreate }: { context: SessionCon
     const statusResults = await Promise.all(attentionStatusOrder.map(async (status) => {
       const { data, error: statusError, count } = await supabase
         .from("dies")
-        .select("*, aluminium_profiles!dies_profile_id_fkey(profile_code, profile_name), customers(customer_name, company_name)", { count: "exact" })
+        .select("id, die_number, die_status, ownership_type, rack_location, total_production_kg, last_used_date, aluminium_profiles!dies_profile_id_fkey(profile_code, profile_name), customers(customer_name, company_name)", { count: "exact" })
         .eq("company_id", context.companyId)
         .eq("die_status", status)
         .order("last_used_date", { ascending: false, nullsFirst: false })
@@ -46,7 +46,7 @@ export function DiesOverviewClient({ context, canCreate }: { context: SessionCon
         .limit(50);
 
       if (statusError) throw statusError;
-      return { status, count: count ?? 0, rows: (data ?? []) as DieRow[] };
+      return { status, count: count ?? 0, rows: (data ?? []) as unknown as DieListRow[] };
     }));
 
     const [totalResult, customerOwnedResult, nitridingDueResult] = await Promise.all([

@@ -11,7 +11,7 @@ import { formatDate } from "@/lib/utils/format";
 const TITLES: Record<string, string> = {
   customer: "Customer", stage: "Order stage", job_status: "Job status", order_number: "Order", team: "Receiving team", kind: "Change recorded", outcome: "Automatic outcome",
   task_status: "Handoff task status", acceptance_state: "Acceptance when the source changed", previous_quantity_kg: "Handoff quantity (kg)", current_quantity_kg: "Source quantity now (kg)",
-  resolution_note: "Resolution", resolved_at: "Resolved at", demand_kg: "Order shortage demand (kg)", free_stock_kg: "Free billet stock (kg)", open_supply_kg: "Confirmed open purchase supply (kg)",
+  resolution_note: "Resolution", resolved_at: "Resolved at", demand_kg: "Order shortage demand (kg)", free_stock_kg: "Free billet stock (kg)", covering_stock_kg: "Stock applied to shortage and safety stock (kg)", open_supply_kg: "Confirmed open purchase supply (kg)",
   tentative_supply_kg: "Draft purchase supply, not netted (kg)", safety_stock_kg: "Safety stock (kg)", net_shortage_kg: "Net shortage (kg)", proposed_kg: "Proposed purchase (kg)",
   need_by: "Earliest need date", order_by: "Order by", review_note: "Review note", generated_at: "Plan generated", overdue_to_order: "Order-by date passed",
   stage_label: "Stage", entered_at: "Entered stage", age_hours: "Hours in stage", quantity_kg: "Quantity (kg)", quantity_basis: "Quantity basis", vendor: "Vendor",
@@ -43,6 +43,9 @@ function Facts({ details }: { details: Record<string, unknown> }) {
 export function ControlRecord({ view, detail, context }: { view: ControlView; detail: ControlDetail; context: SessionContext }) {
   const { row } = detail;
   const details = row.details;
+  const freeBilletLots = view === "procurement"
+    ? list<{ batch: string; temper?: string; kg: number }>((details.supply as { free_batches?: unknown } | null)?.free_batches)
+    : [];
   const ledgerFields = Object.fromEntries(Object.entries(details).filter(([key]) => key !== "customer" && key !== "stage"));
   const ledger = view === "ledger" ? ledgerSchema.safeParse({ ...ledgerFields, order_id: row.id, as_of: detail.as_of }) : null;
   return <div className="space-y-5">
@@ -62,7 +65,11 @@ export function ControlRecord({ view, detail, context }: { view: ControlView; de
         {item.overridden ? <p className="text-xs text-slate-600">Recorded as deliberate: {item.override_reason}</p> : null}</li>)}</ul> : <p className="text-sm text-slate-600">No differences. The job carries the order line&apos;s technical and packing facts.</p>}
       <p className="text-xs text-slate-600">Quantities, prices and status are never copied by a refresh. Started jobs keep the facts they were made with.</p></section> : null}
     {view === "procurement" ? <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4"><h2 className="font-bold">Why this purchase is proposed</h2>
-      <ul className="space-y-1 text-sm">{list<{ order_id: string; order_number: string; kg: number; need_by: string | null }>(details.demand).map(order => <li key={order.order_id}><Link className="font-semibold underline" href={`/orders/${order.order_id}`}>{order.order_number}</Link> · {readable(order.kg)} kg short · needed {order.need_by ? formatDate(order.need_by) : "date unknown"}</li>)}</ul>
+      <ul className="space-y-1 text-sm">{list<{ order_id: string; order_number: string; requirement_id?: string; kg: number; need_by: string | null }>(details.demand).map((order, index) => <li key={order.requirement_id ?? `${order.order_id}-${index}`}><Link className="font-semibold underline" href={`/orders/${order.order_id}`}>{order.order_number}</Link> · {readable(order.kg)} kg short · needed {order.need_by ? formatDate(order.need_by) : "date unknown"}</li>)}</ul>
+      {freeBilletLots.length ? <>
+        <h3 className="text-sm font-semibold text-slate-700">Free billet lots</h3>
+        <ul className="space-y-1 text-sm">{freeBilletLots.map(lot => <li key={`${lot.batch}-${lot.temper ?? ""}`} className="break-words">{lot.batch}{lot.temper ? ` · ${lot.temper}` : ""} · {readable(lot.kg)} kg</li>)}</ul>
+      </> : null}
       {list<string>(details.warnings).length ? <ul className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">{list<string>(details.warnings).map(text => <li key={text}>{text}</li>)}</ul> : null}</section> : null}
     {view === "custody" ? <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4"><h2 className="font-bold">Explained differences</h2>
       {list<{ id: string; category: keyof typeof CUSTODY_CATEGORIES; kg: number; evidence: string; recorded_at: string }>(details.explanations).length ? <ul className="space-y-3">{list<{ id: string; category: keyof typeof CUSTODY_CATEGORIES; kg: number; evidence: string; recorded_at: string }>(details.explanations).map(item => <li key={item.id} className="rounded-xl bg-slate-50 p-3 text-sm">

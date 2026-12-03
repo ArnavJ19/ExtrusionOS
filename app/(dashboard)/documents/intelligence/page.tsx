@@ -61,7 +61,8 @@ export default function DocumentIntelligencePage() {
     const load = async () => {
       const supabase = createClient();
       const [drawingsResult, tqsResult] = await Promise.all([
-        supabase.from("technical_drawings").select("*").order("created_at", { ascending: false }).limit(100),
+        supabase.from("technical_drawings").select("id, drawing_number, title, related_entity_type, related_entity_id, revision_number, approval_status, uploaded_by, notes, created_at, file_name, file_mime_type, storage_bucket, storage_path, file_url")
+          .order("created_at", { ascending: false }).limit(100),
         supabase.from("technical_queries").select("id, tq_number, related_drawing_id, query_text, response_text, status, priority, created_at").order("created_at", { ascending: false }).limit(100),
       ]);
       if (drawingsResult.error) setErrorMessage(drawingsResult.error.message);

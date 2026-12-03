@@ -34,9 +34,14 @@ function DecideHold({ hold, onDone, setMessage }: { hold: Hold; onDone: (text: s
   async function decide(decision: "approve" | "reject") {
     setBusy(true);
     const text = decision === "approve" ? `Credit approved for ${hold.order_number ?? "the order"}. Draft jobs can be released and the order dispatched within the approved exposure.` : `Credit refused for ${hold.order_number ?? "the order"}; sales is told.`;
-    const done = await apWrite("ap_credit", "decide", { hold_id: hold.id, decision, ...(note.trim() ? { note: note.trim() } : {}) }, setMessage, text);
+    const done = await apWrite<{ authority_pending?: boolean }>("ap_credit", "decide",
+      { hold_id: hold.id, decision, ...(note.trim() ? { note: note.trim() } : {}) }, setMessage);
     setBusy(false);
-    if (done) onDone(text);
+    if (done) {
+      const receipt = done.authority_pending ? "First approval recorded. Credit stays on hold until a second approver decides." : text;
+      setMessage({ tone: "ok", text: receipt });
+      onDone(receipt);
+    }
   }
   return <div className="space-y-2 rounded-xl bg-neutral-50 p-3">
     <label className="block text-sm font-semibold">Decision note<textarea value={note} onChange={e => setNote(e.target.value)} rows={2} className={`${inputClass} mt-1 py-2`} placeholder="Required when refusing (for example: wait for the cheque to clear)" /></label>

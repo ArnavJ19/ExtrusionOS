@@ -8,11 +8,12 @@ require("tsx/cjs");
 const { foundryBatchSchema } = require("../lib/validations/schemas.ts");
 const Module = require("node:module");
 const schemaSource = readFileSync("lib/validations/schemas.ts", "utf8");
-const actionSource = readFileSync("lib/actions/foundry.ts", "utf8");
 const formSource = readFileSync("components/modules/operations/record-form-client.tsx", "utf8");
 const scrapId = "00000000-0000-4000-8000-000000000001";
 const externalSourceId = "00000000-0000-4000-8000-000000000002";
 const testBatchId = "00000000-0000-4000-8000-000000000003";
+const requestId = "00000000-0000-4000-8000-000000000004";
+const expectedVersion = "2026-11-25T11:00:00+05:30";
 let mockContext;
 let permissionAllowed;
 let dbCalls;
@@ -23,28 +24,8 @@ function resetActionMocks() {
   mockContext = { companyId: "session-company", userId: "session-user", role: "owner" };
   permissionAllowed = true;
   dbCalls = [];
-  dbReply = { data: { id: testBatchId }, error: null };
+  dbReply = { data: testBatchId, error: null };
   revalidatedPaths = [];
-}
-
-function query(table, operation, payload) {
-  const builder = {
-    filters: [],
-    selected: null,
-    eq(column, value) {
-      this.filters.push([column, value]);
-      return this;
-    },
-    select(columns) {
-      this.selected = columns;
-      return this;
-    },
-    async single() {
-      dbCalls.push({ table, operation, payload, filters: this.filters, selected: this.selected });
-      return dbReply;
-    }
-  };
-  return builder;
 }
 
 const originalLoad = Module._load;
@@ -55,10 +36,10 @@ Module._load = function (request, parent, isMain) {
   if (request === "@/lib/supabase/server") {
     return {
       createClient: async () => ({
-        from: (table) => ({
-          insert: (payload) => query(table, "insert", payload),
-          update: (payload) => query(table, "update", payload)
-        })
+        rpc: async (name, args) => {
+          dbCalls.push({ name, args });
+          return dbReply;
+        }
       })
     };
   }
@@ -76,6 +57,7 @@ resetActionMocks();
 
 function batch(overrides = {}) {
   return {
+    request_id: requestId,
     batch_number: "",
     furnace_number: "F1",
     furnace_name: "",
@@ -218,36 +200,35 @@ describe("foundry batch server save", () => {
     });
     assert.deepEqual(result, { success: true, batchId: testBatchId });
     assert.equal(dbCalls.length, 1);
-    const call = dbCalls[0];
-    assert.equal(call.table, "foundry_batches");
-    assert.equal(call.operation, "insert");
-    assert.equal(call.payload.company_id, mockContext.companyId);
-    assert.equal(call.payload.created_by, mockContext.userId);
-    assert.equal(Object.hasOwn(call.payload, "order_id"), false);
-    assert.equal(Object.hasOwn(call.payload, "batch_number"), false);
-    assert.equal(call.payload.furnace_name, null);
-    assert.equal(call.payload.heat_number, null);
-    assert.equal(call.payload.notes, null);
+    const { name, args } = dbCalls[0];
+    assert.equal(name, "save_foundry_record");
+    assert.equal(args.p_request, requestId);
+    assert.equal(args.p_kind, "heat");
+    assert.equal(args.p_id, null);
+    for (const key of ["company_id", "created_by", "order_id", "batch_number"]) assert.equal(Object.hasOwn(args.p_record, key), false);
+    assert.equal(args.p_record.furnace_name, null);
+    assert.equal(args.p_record.heat_number, null);
+    assert.equal(args.p_record.notes, null);
   });
 
   it("normalizes an unused blank source ID to null on insert", async () => {
     resetActionMocks();
     const result = await saveFoundryBatchAction(batch({ scrap_percentage: 0, external_aluminium_percentage: 100, scrap_id: "" }));
     assert.equal(result.success, true);
-    assert.equal(dbCalls[0].payload.scrap_id, null);
-    assert.equal(dbCalls[0].payload.external_source_id, externalSourceId);
+    assert.equal(dbCalls[0].args.p_record.scrap_id, null);
+    assert.equal(dbCalls[0].args.p_record.external_source_id, externalSourceId);
   });
 
   it("tenant-scopes updates and surfaces database trigger rejections", async () => {
     resetActionMocks();
     dbReply = { data: null, error: { code: "P0001", message: "Billet is allocated or issued; physical changes are locked." } };
-    const result = await saveFoundryBatchAction({ ...batch(), editing_id: testBatchId, company_id: "forged-company" });
+    const result = await saveFoundryBatchAction({ ...batch(), editing_id: testBatchId, expected_updated_at: expectedVersion, company_id: "forged-company" });
     assert.equal(result.success, false);
     if (!result.success) assert.equal(result.error, "Billet is allocated or issued; physical changes are locked.");
     assert.equal(dbCalls.length, 1);
-    assert.equal(dbCalls[0].operation, "update");
-    assert.deepEqual(dbCalls[0].filters, [["company_id", mockContext.companyId], ["id", testBatchId]]);
-    assert.equal(dbCalls[0].payload.company_id, mockContext.companyId);
+    assert.equal(dbCalls[0].args.p_id, testBatchId);
+    assert.equal(dbCalls[0].args.p_expected_updated_at, expectedVersion);
+    assert.equal(Object.hasOwn(dbCalls[0].args.p_record, "company_id"), false);
   });
 
   it("rejects non-planned new batches before writing", async () => {

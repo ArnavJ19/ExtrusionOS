@@ -54,8 +54,9 @@ test("date ranges use each module's business date and an exclusive next-day boun
 
 test("exports fail honestly when rows are incomplete or PDF generation fails", () => {
   assert.match(component, /select\(selectClause, \{ count: "exact" \}\)/);
-  assert.match(component, /rowCount > rows\.length/);
-  assert.match(component, /Add a date range or filters and try again/);
+  assert.match(component, /rawRows\.length !== rowCount/);
+  assert.match(component, /rowCount > REPORT_EXPORT_MAX_ROWS/);
+  assert.match(component, /Narrow the date range or filters/);
   assert.doesNotMatch(component, /Report export fallback/);
   assert.doesNotMatch(component, /fallback\.pdf/);
   assert.match(component, /PDF export failed/);

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
 import { createAutopilotBrowserFixture } from "../scripts/lib/autopilot-batch1-browser-fixture.mjs";
-import { apIds as i, istDay } from "../scripts/lib/autopilot-batch1-fixture.mjs";
+import { apIds as i, istDay, nid } from "../scripts/lib/autopilot-batch1-fixture.mjs";
 
 let fixture, browser;
 const evidence = "docs/evidence/AUTOPILOT_BATCH_1";
@@ -144,6 +144,14 @@ for (const width of [375, 1280]) {
   });
 
   test(`AP-007 cut-over: stores loads stock, a second person signs it off, at ${width}px`, async () => {
+    const openingLot = nid(99150), openingPiece = nid(99151);
+    await fixture.f.db.exec("set local session_replication_role=replica");
+    await q(`insert into outsourced_billet_batches(id,company_id,batch_number,alloy,temper,billet_count,
+      billet_diameter_inch,billet_diameter_mm,billet_length_mm,weight_kg) values($1,$2,'FS7-OPEN-LOT','6063','T6',1,7,178,1000,65.670)`, [openingLot, i.company]);
+    await fixture.f.db.exec("set local session_replication_role=origin");
+    await q(`insert into foundry_billets(id,company_id,source_type,outsourced_batch_id,billet_code,billet_number,
+      billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,measured_weight_kg,status)
+      values($1,$2,'outsourced',$3,'FS7-OPEN-BILLET',1,7,178,1000,'6063','T6',65.670,65.670,'cast')`, [openingPiece, i.company, openingLot]);
     const accounts = await open(width, "cutover", i.accounts);
     await accounts.page.getByRole("button", { name: "Start cut-over plan" }).click();
     await expect(accounts.page.getByRole("status")).toContainText("Cut-over plan started");
@@ -156,6 +164,14 @@ for (const width of [375, 1280]) {
     await section.getByRole("button", { name: "Load section" }).click();
     await expect(stores.page.getByRole("status")).toContainText("Finished profile stock loaded: 2 line(s)");
     await expect(section.getByRole("button", { name: "Sign off and post" })).toBeVisible();
+    const billets = stores.page.getByRole("listitem", { name: "Billet stock" });
+    await billets.getByLabel("Section sheet (.xlsx or .csv)").setInputFiles({
+      name: "billets.csv", mimeType: "text/csv", buffer: Buffer.from("Billet code,Measured weight (kg)\nFS7-OPEN-BILLET,65.670\n")
+    });
+    await billets.getByLabel("Lines on sheet").fill("1");
+    await billets.getByLabel("Signed total kg").fill("65.670");
+    await billets.getByRole("button", { name: "Load section" }).click();
+    await expect(stores.page.getByRole("status")).toContainText("Billet stock loaded: 1 line(s)");
     await noOverflow(stores.page);
     await stores.page.screenshot({ path: `${evidence}/cutover-${width}.png`, fullPage: true });
     await stores.done();
@@ -164,6 +180,12 @@ for (const width of [375, 1280]) {
     await expect(admin.page.getByRole("status")).toContainText("signed off and posted as opening entries");
     await expect(admin.page.getByText("Posted to the ledgers: 2 line(s)", { exact: false })).toBeVisible();
     assert.equal(Number((await q("select count(*) c from profile_stock_batches where origin_type='opening_balance'")).rows[0].c), 2);
+    await admin.page.getByRole("button", { name: "Sign off billet count" }).click();
+    await expect(admin.page.getByRole("status")).toContainText("Billet count signed and linked to physical stock");
+    await expect(admin.page.getByText("Verified against the billet ledger: 1 line(s), 65.67 kg", { exact: false })).toBeVisible();
+    assert.deepEqual((await q("select counted_billet_id from cutover_opening_lines where counted_billet_id is not null")).rows, [{ counted_billet_id: openingPiece }]);
+    assert.equal((await q("select count(*)::int count from billet_stock_events where foundry_billet_id=$1", [openingPiece])).rows[0].count, 1);
+    await noOverflow(admin.page);
     await admin.done();
   });
 

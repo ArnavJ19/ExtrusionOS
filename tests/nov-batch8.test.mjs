@@ -256,10 +256,12 @@ test("the migration is additive, tenant-scoped, RLS-protected and keeps every fu
   assert.match(migration, /current_setting\('app\.execution_window_apply',true\)=old\.id::text/, "enforcement is bypassed only for the one reviewed job");
 });
 
-test("screens: the hub is guarded, the order page shows progress, the layout links the hub and nothing imports a privileged client", () => {
+test("screens: execution remains guarded and routes open in the business workflow that owns them", () => {
   const layout = read("app/(dashboard)/tasks/execution/layout.tsx");
   assert.match(layout, /context\.dealerId \|\| !canReadExecution/);
-  assert.match(read("app/(dashboard)/tasks/layout.tsx"), /Execution planning/);
+  assert.match(read("lib/navigation/business-workflows.ts"), /windows: \["production", "protected-schedule"/);
+  assert.match(read("lib/navigation/business-workflows.ts"), /appointments: \["dispatches", "delivery-appointments"/);
+  assert.doesNotMatch(read("app/(dashboard)/tasks/page.tsx"), /\/tasks\/execution/);
   assert.match(read("app/(dashboard)/orders/[id]/page.tsx"), /<OrderProgressStrip orderId=\{order\.id\} \/>/);
   assert.match(read("components/modules/operations/record-form-client.tsx"), /<DieCustodyNote dieId=/);
   for (const file of ["lib/actions/execution.ts", "components/modules/execution/record.tsx", "components/modules/execution/queue-panel.tsx", "components/modules/execution/progress-strip.tsx", "components/modules/execution/message-tools.tsx"]) {

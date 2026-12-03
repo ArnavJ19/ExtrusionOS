@@ -32,6 +32,7 @@ export const approvalInboxSchema = z.object({
     source_type: z.enum(["quote", "expense"]), source_id: uuid, reference: z.string().nullable(), requested_at: z.string(), requester_name: z.string().nullable(),
     counterparty: z.string().nullable(), amount: num, low_margin: z.boolean().nullable(), profit_percent: num, revision: z.number().int().nullable(),
     category: z.string().nullable(), detail: z.string().nullable(), version, can_decide: z.boolean(), blocked_reason: z.string().nullable(),
+    first_approver: z.string().nullable().optional(),
     clarifications: z.number().int().nonnegative(), last_clarification: z.object({ note: z.string().nullable(), by: z.string(), at: z.string() }).strict().nullable()
   }).strict()).max(10),
   total_count: z.number().int().nonnegative()
@@ -42,7 +43,7 @@ export type ApprovalItem = ApprovalInbox["rows"][number];
 export const approvalHistorySchema = z.object({
   rows: z.array(z.object({
     id: uuid, source_type: z.enum(["quote", "expense"]), source_id: uuid, source_reference: z.string().nullable(), decision: z.enum(["approve", "reject", "clarify"]),
-    note: z.string().nullable(), actor_name: z.string(), actor_role: z.string(), decided_at: z.string()
+    note: z.string().nullable(), actor_name: z.string(), actor_role: z.string(), decided_at: z.string(), applied: z.boolean().optional()
   }).strict()).max(10),
   total_count: z.number().int().nonnegative()
 }).strict();

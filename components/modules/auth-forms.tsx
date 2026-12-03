@@ -3,12 +3,12 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/browser";
+import { signInStaffAction } from "@/lib/actions/staff-security";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { onboardingSchema } from "@/lib/validations/schemas";
-import { signInAction } from "@/lib/actions/sign-in";
+import { createClient } from "@/lib/supabase/browser";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
@@ -20,20 +20,20 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email") || "");
     const password = String(form.get("password") || "");
-    if (mode === "login") {
-      // FS-51: sign-in runs on the server (rate limit, lockout after repeated failures, login history).
-      const signedIn = await signInAction({ email, password });
+    if (mode !== "login") {
       setLoading(false);
-      if (!signedIn.success) return toast.error(signedIn.error);
-    } else {
-      const supabase = createClient();
-      const result = await supabase.auth.signUp({ email, password });
-      setLoading(false);
-      if (result.error) return toast.error(getErrorMessage(result.error));
+      return toast.error("Access is by invitation only. Contact your administrator.");
     }
-    toast.success(mode === "login" ? "Logged in" : "Account created");
-    router.replace(mode === "login" ? "/dashboard" : "/onboarding");
-    router.refresh();
+    try {
+      const result = await signInStaffAction({ email, password });
+      if (result.error) return toast.error(result.error);
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      toast.error("Sign-in is temporarily unavailable.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -45,7 +45,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             <h1 className="mt-2 text-3xl font-bold text-slate-950">{mode === "login" ? "Login" : "Create account"}</h1>
             <p className="mt-2 text-sm text-slate-600">Quotation accuracy, die tracking, production visibility, and dispatch control for Omalco Extrusion.</p>
           </div>
-          <form onSubmit={submit} className="space-y-4">
+          <form method="post" onSubmit={submit} className="space-y-4">
             <label className="block space-y-1.5">
               <span className="form-label">Email</span>
               <input className="form-input" name="email" type="email" required autoComplete="email" />

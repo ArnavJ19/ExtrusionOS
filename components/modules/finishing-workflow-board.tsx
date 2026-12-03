@@ -13,6 +13,7 @@ import { labelize } from "@/types/app";
 
 type FinishingJob = {
   id: string;
+  updated_at: string;
   finishing_type: string;
   color_code: string | null;
   shade_name: string | null;
@@ -130,20 +131,22 @@ export function FinishingWorkflowBoard({
       return;
     }
     startTransition(async () => {
-      const result = await saveTransition(selected.id, nextStatus);
+      const result = await saveTransition(selected, nextStatus);
       if (!result.success) toast.error(result.error);
     });
   }
 
-  async function saveTransition(jobId: string, nextStatus: NextStatus) {
+  async function saveTransition(job: FinishingJob, nextStatus: NextStatus) {
+    const isReceipt = nextStatus === "received" || nextStatus === "completed" || nextStatus === "rejected";
     const result = await transitionFinishingJobAction({
-      job_id: jobId,
+      job_id: job.id,
+      expected_updated_at: job.updated_at,
       status: nextStatus,
       vendor_id: vendorId || null,
-      sent_date: sentDate || null,
-      received_date: receivedDate || null,
-      output_weight_kg: outputWeight ? Number(outputWeight) : null,
-      rejection_weight_kg: Number(rejectionWeight || 0),
+      sent_date: nextStatus === "sent_to_vendor" ? sentDate || null : null,
+      received_date: isReceipt ? receivedDate || null : null,
+      output_weight_kg: isReceipt && outputWeight ? Number(outputWeight) : null,
+      rejection_weight_kg: isReceipt ? Number(rejectionWeight || 0) : null,
       remarks: remarks || null
     });
     if (result.success) {
@@ -215,14 +218,14 @@ export function FinishingWorkflowBoard({
           <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <label className="block space-y-1.5">
               <span className="form-label">Finishing vendor</span>
-              <select className="form-input" value={vendorId} onChange={(event) => setVendorId(event.target.value)} disabled={!canUpdate || isPending || !transitions[selected.status]?.length}>
+              <select className="form-input" value={vendorId} onChange={(event) => setVendorId(event.target.value)} disabled={!canUpdate || isPending || selected.status !== "planned"}>
                 <option value="">In-house / not assigned</option>
                 {vendors.map((vendor) => <option key={vendor.id} value={vendor.id}>{vendor.vendor_name} - {labelize(vendor.vendor_type)}</option>)}
               </select>
             </label>
             <label className="block space-y-1.5">
               <span className="form-label">Sent date</span>
-              <input className="form-input" type="date" value={sentDate} onChange={(event) => setSentDate(event.target.value)} disabled={!canUpdate || isPending || !transitions[selected.status]?.length} />
+              <input className="form-input" type="date" value={sentDate} onChange={(event) => setSentDate(event.target.value)} disabled={!canUpdate || isPending || selected.status !== "planned"} />
             </label>
             <label className="block space-y-1.5">
               <span className="form-label">Received date</span>
@@ -297,7 +300,7 @@ export function FinishingWorkflowBoard({
         <ConsequenceReview title={review === "rejected" ? "Review finishing rejection" : "Review finishing completion"}
           variant={review === "rejected" ? "danger" : "primary"}
           confirmLabel={review === "rejected" ? "Confirm rejection" : "Confirm finishing completion"}
-          onClose={() => setReview(null)} onConfirm={() => saveTransition(selected.id, review)}>
+          onClose={() => setReview(null)} onConfirm={() => saveTransition(selected, review)}>
           <p>{review === "rejected" ? "The rejection closes this finishing job. Accepted material continues through quality release." : "This finishing job closes and the accepted output moves to quality release."}</p>
           <dl className="grid grid-cols-2 gap-3">
             <div><dt>Accepted weight</dt><dd className="font-bold">{formatWeight(Number(outputWeight || 0))}</dd></div>

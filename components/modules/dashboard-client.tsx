@@ -9,7 +9,7 @@ import { NumberTicker } from "@/components/ui/number-ticker";
 import { formatDate } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 import type { DashboardView } from "@/lib/auth/role-experience";
-import { formatStockWeight, type StockSnapshot } from "@/lib/dashboard/stock-snapshot";
+import { formatBilletStockWeight, formatStockWeight, type StockSnapshot } from "@/lib/dashboard/stock-snapshot";
 import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 
@@ -258,8 +258,11 @@ function StockPosition({ stock }: { stock: StockSnapshot | null }) {
       </Card>
     );
   }
+  const billetMeta = stock.billetPieceCount === null
+    ? `${stock.billetBatchCount} available batches`
+    : `${stock.billetPieceCount.toLocaleString("en-IN")} ${stock.billetPieceCount === 1 ? "billet" : "billets"} in ${stock.billetBatchCount.toLocaleString("en-IN")} ${stock.billetBatchCount === 1 ? "lot" : "lots"}`;
   const tiles = [
-    { label: "Billets in stock", value: formatStockWeight(stock.billetKg), meta: `${stock.billetBatchCount} available batches`, href: "/foundry", tone: "" },
+    { label: "Billets in stock", value: formatBilletStockWeight(stock.billetKg), meta: billetMeta, href: "/foundry", tone: "" },
     { label: "Finished profiles", value: formatStockWeight(stock.finishedKg), meta: `${stock.finishedPieces.toLocaleString("en-IN")} pieces, QC released`, href: "/inventory", tone: "" },
     { label: "Reserved for orders", value: formatStockWeight(stock.reservedKg), meta: "Held against confirmed orders", href: "/inventory", tone: "" },
     { label: "On QC hold", value: formatStockWeight(stock.holdKg), meta: "Not dispatchable until released", href: "/quality", tone: stock.holdKg > 0 ? "warn" : "" },
@@ -278,9 +281,14 @@ function StockPosition({ stock }: { stock: StockSnapshot | null }) {
             </Link>
           ))}
         </div>
+        {stock.billetUnmappedLegacyCount > 0 ? (
+          <Link href="/inventory/billet-reconciliation" className="mt-3 inline-block text-sm font-medium text-amber-800 underline">
+            Reconcile {stock.billetUnmappedLegacyCount} historical billet {stock.billetUnmappedLegacyCount === 1 ? "lot" : "lots"} to include their physical stock
+          </Link>
+        ) : null}
         {stock.billetByAlloy.length || stock.finishedByFinish.length ? (
           <div className="mt-5 grid gap-5 md:grid-cols-2">
-            <StockBreakdown title="Billets by alloy" rows={stock.billetByAlloy.map((r) => ({ label: r.alloy, kg: r.kg }))} total={stock.billetKg} />
+            <StockBreakdown title="Billets by alloy" rows={stock.billetByAlloy.map((r) => ({ label: r.alloy, kg: r.kg }))} total={stock.billetKg} formatWeight={formatBilletStockWeight} />
             <StockBreakdown title="Profiles by finish" rows={stock.finishedByFinish.map((r) => ({ label: r.finish, kg: r.kg }))} total={stock.finishedByFinish.reduce((sum, r) => sum + r.kg, 0)} />
           </div>
         ) : null}
@@ -289,7 +297,7 @@ function StockPosition({ stock }: { stock: StockSnapshot | null }) {
   );
 }
 
-function StockBreakdown({ title, rows, total }: { title: string; rows: { label: string; kg: number }[]; total: number }) {
+function StockBreakdown({ title, rows, total, formatWeight = formatStockWeight }: { title: string; rows: { label: string; kg: number }[]; total: number; formatWeight?: (kg: number) => string }) {
   return (
     <div>
       <p className="text-sm font-semibold text-neutral-950">{title}</p>
@@ -298,7 +306,7 @@ function StockBreakdown({ title, rows, total }: { title: string; rows: { label: 
           <div key={row.label}>
             <div className="flex items-center justify-between text-xs font-medium text-neutral-600">
               <span className="truncate">{row.label}</span>
-              <span>{formatStockWeight(row.kg)}</span>
+              <span>{formatWeight(row.kg)}</span>
             </div>
             <div className="mt-1 h-1.5 rounded-full bg-neutral-100">
               <div className="h-1.5 rounded-full bg-neutral-950" style={{ width: `${total > 0 ? Math.max(2, roundHalfUp((row.kg / total) * 100)) : 0}%` }} />

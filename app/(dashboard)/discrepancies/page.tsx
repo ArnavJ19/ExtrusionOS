@@ -12,9 +12,10 @@ export default async function DiscrepanciesPage() {
   const context = await getSessionContext();
   if (!can(context.role, "read", "dealer_inventory")) redirect("/dashboard");
   const supabase = await createClient();
-  const query = supabase.from("inventory_discrepancies").select("*, dealers(dealer_name), shipments(shipment_number)").eq("company_id", context.companyId).order("created_at", { ascending: false }).limit(100);
+  const query = supabase.from("inventory_discrepancies").select("id, shipment_id, expected_quantity, reported_quantity, recount_quantity, difference_quantity, reported_by_name, reported_by_user_id, status, dealers(dealer_name), shipments(shipment_number)")
+    .eq("company_id", context.companyId).order("created_at", { ascending: false }).limit(100);
   if (context.dealerId) query.eq("dealer_id", context.dealerId);
-  const result = await query;
+  const result = await query.overrideTypes<{ dealers: { dealer_name: string } | null; shipments: { shipment_number: string } | null }[]>();
   return (
     <div>
       <PageHeader title="Discrepancy Resolution" description="Review expected vs reported vs recount quantities, responsible users, timelines, notes, and authorized final resolution." />

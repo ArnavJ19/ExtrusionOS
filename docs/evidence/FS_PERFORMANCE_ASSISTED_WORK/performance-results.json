@@ -1,0 +1,353 @@
+{
+  "scope": "Local Supabase Auth and PostgreSQL 17 with the complete migration replay. Synthetic data only.",
+  "lists": [
+    {
+      "name": "orders",
+      "p95Ms": 320,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": 24001,
+      "bytes": 7440,
+      "passed": true
+    },
+    {
+      "name": "quotes",
+      "p95Ms": 287,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": 16000,
+      "bytes": 6473,
+      "passed": true
+    },
+    {
+      "name": "dispatches",
+      "p95Ms": 213,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": 2200,
+      "bytes": 8055,
+      "passed": true
+    },
+    {
+      "name": "production",
+      "p95Ms": 367,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": 24005,
+      "bytes": 12947,
+      "passed": true
+    },
+    {
+      "name": "foundry",
+      "p95Ms": 15,
+      "budgetMs": 1000,
+      "rows": 1,
+      "total": 1,
+      "bytes": 827,
+      "passed": true
+    },
+    {
+      "name": "foundry_external_sources",
+      "p95Ms": 14,
+      "budgetMs": 1000,
+      "rows": 0,
+      "total": 0,
+      "bytes": 21,
+      "passed": true
+    },
+    {
+      "name": "foundry_scrap",
+      "p95Ms": 12,
+      "budgetMs": 1000,
+      "rows": 0,
+      "total": 0,
+      "bytes": 21,
+      "passed": true
+    },
+    {
+      "name": "foundry_billets",
+      "p95Ms": 19,
+      "budgetMs": 1000,
+      "rows": 0,
+      "total": 0,
+      "bytes": 21,
+      "passed": true
+    },
+    {
+      "name": "outsourced_billets",
+      "p95Ms": 19,
+      "budgetMs": 1000,
+      "rows": 0,
+      "total": 0,
+      "bytes": 21,
+      "passed": true
+    },
+    {
+      "name": "packaging",
+      "p95Ms": 18,
+      "budgetMs": 1000,
+      "rows": 0,
+      "total": 0,
+      "bytes": 21,
+      "passed": true
+    },
+    {
+      "name": "inventory",
+      "p95Ms": 13,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": 800,
+      "bytes": 3721,
+      "passed": true
+    },
+    {
+      "name": "customers",
+      "p95Ms": 302,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": 241,
+      "bytes": 3022,
+      "passed": true
+    },
+    {
+      "name": "profiles",
+      "p95Ms": 15,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": 180,
+      "bytes": 6945,
+      "passed": true
+    },
+    {
+      "name": "quality",
+      "p95Ms": 32,
+      "budgetMs": 1000,
+      "rows": 1,
+      "total": 1,
+      "bytes": 748,
+      "passed": true
+    },
+    {
+      "name": "invoices",
+      "p95Ms": 208,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": 11902,
+      "bytes": 7114,
+      "passed": true
+    },
+    {
+      "name": "vendors",
+      "p95Ms": 12,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": 24,
+      "bytes": 3487,
+      "passed": true
+    },
+    {
+      "name": "payments",
+      "p95Ms": 16,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": 2200,
+      "bytes": 4499,
+      "passed": true
+    },
+    {
+      "name": "machines",
+      "p95Ms": 11,
+      "budgetMs": 1000,
+      "rows": 0,
+      "total": 0,
+      "bytes": 21,
+      "passed": true
+    },
+    {
+      "name": "stock_movement_history",
+      "p95Ms": 22,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": null,
+      "bytes": 1231,
+      "passed": true
+    },
+    {
+      "name": "enterprise_audit",
+      "p95Ms": 70,
+      "budgetMs": 1000,
+      "rows": 10,
+      "total": null,
+      "bytes": 2059,
+      "passed": true
+    }
+  ],
+  "reports": [
+    {
+      "name": "customers",
+      "p95Ms": 306,
+      "budgetMs": 3000,
+      "rows": 241,
+      "total": 241,
+      "bytes": 39546,
+      "passed": true
+    },
+    {
+      "name": "quotes",
+      "p95Ms": 37,
+      "budgetMs": 3000,
+      "rows": 1000,
+      "total": 16000,
+      "bytes": 190871,
+      "passed": true
+    },
+    {
+      "name": "orders",
+      "p95Ms": 41,
+      "budgetMs": 3000,
+      "rows": 1000,
+      "total": 24001,
+      "bytes": 203583,
+      "passed": true
+    },
+    {
+      "name": "dispatches",
+      "p95Ms": 22,
+      "budgetMs": 3000,
+      "rows": 1000,
+      "total": 2200,
+      "bytes": 156001,
+      "passed": true
+    },
+    {
+      "name": "invoices",
+      "p95Ms": 25,
+      "budgetMs": 3000,
+      "rows": 1000,
+      "total": 11902,
+      "bytes": 299055,
+      "passed": true
+    },
+    {
+      "name": "payments",
+      "p95Ms": 18,
+      "budgetMs": 3000,
+      "rows": 1000,
+      "total": 2200,
+      "bytes": 256001,
+      "passed": true
+    },
+    {
+      "name": "credit_notes",
+      "p95Ms": 147,
+      "budgetMs": 3000,
+      "rows": 88,
+      "total": 88,
+      "bytes": 23895,
+      "passed": true
+    },
+    {
+      "name": "expenses",
+      "p95Ms": 33,
+      "budgetMs": 3000,
+      "rows": 1000,
+      "total": 2200,
+      "bytes": 428626,
+      "passed": true
+    },
+    {
+      "name": "expense_payments",
+      "p95Ms": 24,
+      "budgetMs": 3000,
+      "rows": 1000,
+      "total": 2200,
+      "bytes": 239001,
+      "passed": true
+    },
+    {
+      "name": "inventory",
+      "p95Ms": 23,
+      "budgetMs": 3000,
+      "rows": 800,
+      "total": 800,
+      "bytes": 143893,
+      "passed": true
+    },
+    {
+      "name": "production_jobs",
+      "p95Ms": 19,
+      "budgetMs": 3000,
+      "rows": 1000,
+      "total": 24005,
+      "bytes": 173299,
+      "passed": true
+    },
+    {
+      "name": "scrap_records",
+      "p95Ms": 25,
+      "budgetMs": 3000,
+      "rows": 1000,
+      "total": 2200,
+      "bytes": 204001,
+      "passed": true
+    },
+    {
+      "name": "dies",
+      "p95Ms": 21,
+      "budgetMs": 3000,
+      "rows": 160,
+      "total": 160,
+      "bytes": 26561,
+      "passed": true
+    },
+    {
+      "name": "quality_tests",
+      "p95Ms": 12,
+      "budgetMs": 3000,
+      "rows": 1,
+      "total": 1,
+      "bytes": 199,
+      "passed": true
+    },
+    {
+      "name": "vendors",
+      "p95Ms": 10,
+      "budgetMs": 3000,
+      "rows": 24,
+      "total": 24,
+      "bytes": 4048,
+      "passed": true
+    },
+    {
+      "name": "packaging_material_purchases",
+      "p95Ms": 23,
+      "budgetMs": 3000,
+      "rows": 1000,
+      "total": 2200,
+      "bytes": 311001,
+      "passed": true
+    },
+    {
+      "name": "order_overview",
+      "p95Ms": 84,
+      "budgetMs": 3000,
+      "rows": null,
+      "total": null,
+      "bytes": 71601,
+      "passed": true
+    }
+  ],
+  "checks": [],
+  "volume": {
+    "orders": 24001,
+    "jobs": 24005,
+    "stock_movements": 240000,
+    "audit_rows": 240000
+  },
+  "concurrent": {
+    "requests": 18,
+    "wallMs": 1085,
+    "observedActiveRestConnections": 4
+  },
+  "passed": true
+}

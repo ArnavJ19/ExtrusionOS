@@ -54,7 +54,7 @@ export async function saveManualExpenseAction(input: ManualExpenseInput & { expe
 }
 
 export async function transitionExpenseApprovalAction(input: { expense_id: string; action: string; note?: string | null }):
-  Promise<ActionResult<{ expense_id: string; approval_status: string }>> {
+  Promise<ActionResult<{ expense_id: string; approval_status: string; authority_pending?: boolean }>> {
   try {
     await financeContext("update");
     const parsed = expenseTransitionInputSchema.safeParse(input);
@@ -65,7 +65,7 @@ export async function transitionExpenseApprovalAction(input: { expense_id: strin
     });
     if (result.error || !result.data) throw result.error ?? new Error("Approval was not updated");
     revalidateExpense(parsed.data.expense_id);
-    return { success: true, data: result.data as { expense_id: string; approval_status: string } };
+    return { success: true, data: result.data as { expense_id: string; approval_status: string; authority_pending?: boolean } };
   } catch (error) {
     return { success: false, error: getErrorMessage(error, "Could not update expense approval") };
   }

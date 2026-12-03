@@ -19,7 +19,8 @@ export async function createNovBrowserFixture() {
     "@/components/ui/table-column-preferences": noPanel,
     "@/components/modules/operations/operator-tools": noPanel,
     "@/components/modules/operations/collaboration-tools": noPanel,
-    "@/components/modules/shared/record-next-action": noPanel
+    "@/components/modules/shared/record-next-action": noPanel,
+    "@/components/modules/shared/record-history": "export const historyTables=new Set();export const RecordHistory=()=>null;"
   };
   const actionExports = ["saveDispatchAction", "saveManualExpenseAction", "saveFoundryBatchAction", "savePackagingJobAction", "saveProductionJobAction", "saveOrderAction", "productionHoldAction"];
   const actions = actionExports.map((name) => `export const ${name}=async input=>window.action(input);`).join("\n")

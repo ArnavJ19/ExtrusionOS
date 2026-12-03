@@ -6,7 +6,7 @@ import { getModuleConfig, moduleConfigs, type ModuleKey } from "@/components/mod
 import { moveWorkspaceLink, roleWorkspaceLinks } from "@/lib/preferences/role-workspace";
 import { createClient } from "@/lib/supabase/browser";
 import { can } from "@/lib/auth/permissions";
-import { getWorkspaceStorage, isRouteAllowedByNavigation, readWorkspacePreferences, upsertWorkspaceLink, workspacePreferenceKey, writeWorkspacePreferences, type WorkspaceLink, type WorkspacePreferences } from "@/lib/preferences/workspace-preferences";
+import { getWorkspaceStorage, isRouteAllowedByNavigation, readWorkspacePreferences, toggleWorkspacePin, workspacePreferenceKey, writeWorkspacePreferences, type WorkspaceLink, type WorkspacePreferences } from "@/lib/preferences/workspace-preferences";
 import type { SessionContext } from "@/types/app";
 
 export function WorkspaceShortcuts({ context, allowedRoutes, placement = "full" }: { context: SessionContext; allowedRoutes: readonly string[]; placement?: "compact" | "full" }) {
@@ -139,8 +139,5 @@ function ShortcutGroup({ title, icon, links, onRemove, onMove }: { title: string
 }
 
 export function togglePinnedWorkspaceLink(preferences: WorkspacePreferences, link: WorkspaceLink): WorkspacePreferences {
-  const pinned = preferences.pinned.some((item) => item.href === link.href)
-    ? preferences.pinned.filter((item) => item.href !== link.href)
-    : upsertWorkspaceLink(preferences.pinned, link, 24);
-  return { ...preferences, pinned };
+  return toggleWorkspacePin(preferences, link);
 }

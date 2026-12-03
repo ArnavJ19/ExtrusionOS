@@ -8,6 +8,9 @@ import { verifyFsBatch4Postgres } from "./verify-fs-batch4-postgres.mjs";
 import { verifyFsBatch5Postgres } from "./verify-fs-batch5-postgres.mjs";
 import { verifyFsBatch6Postgres } from "./verify-fs-batch6-postgres.mjs";
 import { verifyFsBatch7Postgres } from "./verify-fs-batch7-postgres.mjs";
+import { verifyFsBatch8Postgres } from "./verify-fs-batch8-postgres.mjs";
+import { verifyFsBatch9Postgres } from "./verify-fs-batch9-postgres.mjs";
+import { verifyFsBatch10Postgres } from "./verify-fs-batch10-postgres.mjs";
 
 // Only a fresh, local database named fs_replay is accepted. Never targets hosted Supabase.
 const pg = localFsPostgres();
@@ -23,19 +26,22 @@ sql("create schema supabase_migrations; create table supabase_migrations.schema_
 const supabase = new URL("../supabase/", import.meta.url);
 for (const file of baselineFiles) sql(readFileSync(new URL(file, supabase), "utf8"));
 const files = migrationFiles();
-for (const file of files) {
-  try {
-    sql(readFileSync(new URL(`migrations/${file}`, supabase), "utf8"));
-    const version = file.slice(0, 14), name = file.slice(15, -4).replaceAll("'", "''");
-    sql(`insert into supabase_migrations.schema_migrations(version,name) values('${version}','${name}');`);
-  } catch (error) { throw Error(`${file}: ${error.message}`); }
-}
+sql(files.map(file => {
+  const version = file.slice(0, 14), name = file.slice(15, -4).replaceAll("'", "''");
+  return `\\echo Replay ${file}\n${readFileSync(new URL(`migrations/${file}`, supabase), "utf8")}\n` +
+    `insert into supabase_migrations.schema_migrations(version,name) values('${version}','${name}');`;
+}).join("\n"));
 sql(readFileSync(new URL("../sql/fs-schema-contracts.sql", import.meta.url), "utf8"));
 console.log(`PostgreSQL ${version}: replayed ${baselineFiles.length} baselines and ${files.length} migrations; schema/security contracts passed.`);
-await verifyFsPostgres(pg);
-await verifyFsBatch2Postgres(pg);
-await verifyFsBatch3Postgres(pg);
-await verifyFsBatch4Postgres(pg);
-await verifyFsBatch5Postgres(pg);
-await verifyFsBatch6Postgres(pg);
-await verifyFsBatch7Postgres(pg);
+if (!process.argv.includes("--batch-10-only")) {
+  await verifyFsPostgres(pg);
+  await verifyFsBatch2Postgres(pg);
+  await verifyFsBatch3Postgres(pg);
+  await verifyFsBatch4Postgres(pg);
+  await verifyFsBatch5Postgres(pg);
+  await verifyFsBatch6Postgres(pg);
+  await verifyFsBatch7Postgres(pg);
+  await verifyFsBatch8Postgres(pg);
+  await verifyFsBatch9Postgres(pg);
+}
+await verifyFsBatch10Postgres(pg);

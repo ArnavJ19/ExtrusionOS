@@ -4,12 +4,20 @@ export {cid};
 export async function createBatch6CoreFixture(){
   const f=await createFactoryUpgradeFixture();
   await f.db.query("update companies set gst_number='27ABCDE1234F1Z0',gst_state_code='27' where id=$1",[f.ids.company]);
+  await f.db.query("select approve_metal_tolerance($1,'dispatch',0,0,'Synthetic exact-match fixture tolerance')",[cid(4201)]);
   const post=async({pieces=60,tag='PARTIAL-60',reservation=f.ids.reservation,batch=f.ids.batch}={})=>{
     const kg=pieces*4.8;
-    return (await f.db.query('select save_ready_dispatch_atomic(null,$1,$2) id',[
+    const dispatch = (await f.db.query('select save_ready_dispatch_atomic(null,$1,$2) id',[
       {order_id:f.ids.order,dispatch_date:'2026-10-29',total_weight_kg:kg,total_tare_weight_kg:1,transporter_name:'Synthetic transporter',vehicle_number:'DL01AB1234'},
       [{source_kind:'reservation',source_line_id:reservation,reservation_id:reservation,source_record_id:f.ids.order,profile_id:f.ids.profile,profile_stock_batch_id:batch,bundle_number:tag,number_of_pieces:pieces,net_length_m:pieces*6,gross_weight_kg:kg+1,tare_weight_kg:1}]
     ])).rows[0].id;
+    await f.db.query("select scan_dispatch_bundle($1,$2)", [dispatch, tag]);
+    await f.db.query(`insert into weighing_sessions(id,company_id,session_number,vehicle_registration,movement_kind,dispatch_id,instrument_ref,
+      calibration_valid_until,tolerance_kg,status,net_kg,opened_by,finalized_by,finalized_at)
+      values(gen_random_uuid(),$1,'FS-FIXTURE-'||$2::uuid::text,'DL01AB1234','dispatch',$2,'Synthetic fixture device',
+        private.business_today(),0,'finalized',$3,$4,$4,clock_timestamp())`, [f.ids.company, dispatch, kg + 1, f.ids.owner]);
+    await f.db.query("select transition_dispatch_delivery_atomic($1,'dispatched')", [dispatch]);
+    return dispatch;
   };
   const dispatch=await post();
   const packing=(await f.db.query('select * from packing_list_items where dispatch_id=$1',[dispatch])).rows;

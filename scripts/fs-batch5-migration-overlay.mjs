@@ -14,7 +14,7 @@ const hostedPhase4 = [
   "20261118130000_fs_phase4_completion.sql"
 ];
 const localStages = readdirSync(join(development, "supabase", "migrations"))
-  .filter(name => /^2026111711[0-4]\d{3}_fs_.*\.sql$|_fs_batch[456]_.*\.sql$|^20261123\d{6}_fs_(?:production_line_(?:output|handoffs)|shared_dispatch_release|physical_billet_laboratory|purchased_billet_receipt)\.sql$/.test(name)).sort();
+  .filter(name => /^2026111711[0-4]\d{3}_fs_.*\.sql$|_fs_batch[456]_.*\.sql$|^20261123\d{6}_fs_(?:production_line_(?:output|handoffs)|shared_dispatch_release|physical_billet_laboratory|purchased_billet_receipt|counted_billet_cutover|physical_billet_stock_readers|billet_batch_history)\.sql$/.test(name)).sort();
 const files = [...combinedFiles, ...hostedPhase4, ...localStages];
 const sources = {};
 for (const name of combinedFiles) {

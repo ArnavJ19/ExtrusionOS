@@ -1,4 +1,5 @@
 import { createNov5Fixture, nid, nids as nov5Ids } from "./nov-batch5-fixture.mjs";
+import { captureObservedFinishedStock } from "./finished-stock-test-openings.mjs";
 
 export { nid };
 export const nids = {
@@ -59,6 +60,7 @@ export async function createNov6Fixture() {
   await db.query(`insert into profile_stock_batches(id,company_id,profile_id,finish,length_m,quantity_pieces,total_weight_kg,bundle_number,location,status,origin_type,production_job_id,qc_status,piece_length_m)
     values($1,$2,$3,'mill_finish',72,12,86.4,'SJ-1','Rack 4','available','production_surplus',$4,'released',6)`, [ids.stockJob, ids.company, ids.profile, ids.job2]);
   await db.exec("set session_replication_role = origin");
+  await captureObservedFinishedStock(db, ids.company);
 
   const command = async (name, payload, actor = ids.owner) => (await base.asUser("select public.lifecycle_command($1,$2) data", [name, payload], actor))[0].data;
   const prepare = (mutation, actor = ids.owner, request_id = base.nextId()) => command("preview", { mutation, request_id }, actor);

@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { ShipmentReceiptForm } from "@/components/modules/shipment-receipt-form";
+import { ShipmentReceiptForm, type ShipmentReceiptItem } from "@/components/modules/shipment-receipt-form";
 import { can } from "@/lib/auth/permissions";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -12,9 +12,10 @@ export default async function ShipmentReceiptPage({ params }: { params: Promise<
   if (!can(context.role, "approve", "dealer_inventory")) redirect("/dashboard");
   const { id } = await params;
   const supabase = await createClient();
-  const { data: shipment } = await supabase.from("shipments").select("*, dealers(dealer_name)").eq("id", id).eq("company_id", context.companyId).single();
+  const { data: shipment } = await supabase.from("shipments").select("id, dealer_id, dealer_order_id, shipment_number, status").eq("id", id).eq("company_id", context.companyId).single();
   if (!shipment || (context.dealerId && shipment.dealer_id !== context.dealerId)) notFound();
-  const { data: items } = await supabase.from("shipment_items").select("*, inventory_items(item_name, item_code)").eq("shipment_id", id).eq("company_id", context.companyId);
+  const { data: items } = await supabase.from("shipment_items").select("id, inventory_item_id, item_description, expected_quantity, unit, status, inventory_items(item_name, item_code)")
+    .eq("shipment_id", id).eq("company_id", context.companyId).overrideTypes<ShipmentReceiptItem[], { merge: false }>();
 
   return (
     <div>

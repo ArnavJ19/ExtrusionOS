@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { invalidateMasterPicker } from "@/lib/data/master-pickers";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
@@ -96,6 +97,7 @@ export async function updateProfileWithVersioning(
 
     revalidatePath(`/profiles/${parsedId.data}`);
     revalidatePath("/profiles");
+    invalidateMasterPicker(context.companyId, "profiles");
     return { success: true };
   } catch (error) {
     return { success: false, error: getErrorMessage(error, "Could not update profile") };

@@ -97,8 +97,8 @@ test("a shared press run carries exact planned and measured output into tagged d
       await assert.rejects(recordTag(), /source is unavailable/i);
       await assert.rejects(send(), /whole job before dispatch/i);
       await f.seed("delete from quality_inspections where production_job_id=$1", [job.id]);
-      await f.asUser(`insert into quality_inspections(id,company_id,production_job_id,profile_id,batch_number,quantity_checked_kg,status,surface_finish_ok,inspector_name)
-        values($1,$2,$3,$4,'FS7-QC',95.001,'approved',true,'Factory quality inspector')`, [qc, ids.company, job.id, ids.profile2], ids.quality);
+      await f.asUser("select public.save_quality_inspection($1,null,null,$2)", [qc, { production_job_id: job.id, profile_id: ids.profile2,
+        batch_number: "FS7-QC", quantity_checked_kg: 95.001, status: "approved", surface_finish_ok: true, inspection_date: "2026-11-23T10:00:00+05:30" }], ids.quality);
       const inspection = await f.one("select quantity_checked_kg, dispositioned_by from quality_inspections where id=$1", [qc]);
       assert.deepEqual([Number(inspection.quantity_checked_kg), inspection.dispositioned_by], [95.001, ids.quality]);
       assert.deepEqual(await preview(), [{ production_job_id: job.id, released: false }]);

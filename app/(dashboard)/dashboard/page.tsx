@@ -32,7 +32,6 @@ export default async function DashboardPage() {
   const snapshot = result.error ? null : parseDashboardSnapshot(result.data, today, now);
   const stock = stockResult.error ? null : parseStockSnapshot(stockResult.data);
 
-  // Owners and admins open on the business snapshot; everyone else opens on their own work.
   const snapshotFirst = context.role === "owner" || context.role === "admin";
   const myWork = <LiveMyWork initial={work} scope={`${context.companyId}:${context.userId}:${context.role}`} name={context.fullName || ""} role={context.role} />;
 

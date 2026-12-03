@@ -117,6 +117,7 @@ test("FS-109: the laboratory form reviews the purchased lot and returns to the s
     await as("quality", i.quality, { screen: "form", action: "lab.request", initial: {
       material_kind: "purchased_billet_lot", canonical_outsourced_batch_id: lot
     } });
+    await expect(page.getByLabel("Material", { exact: true }).locator("option[value='billet_batch']")).toHaveCount(0);
     await expect(page.getByRole("combobox", { name: "Purchased billet lot", exact: true })).toHaveValue("LAB-BROWSER-LOT");
     await page.getByLabel("Sample reference (as labelled)", { exact: true }).fill(sample);
     await choose("Laboratory", "Billet Metals");

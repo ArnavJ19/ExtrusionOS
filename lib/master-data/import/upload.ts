@@ -48,6 +48,9 @@ export async function previewMasterUpload(supabase: SupabaseClient, input: { mas
 }
 
 export async function loadCutoverUpload(supabase: SupabaseClient, input: { section: CutoverSectionKey; fileName: string; buffer: Buffer; control: { count: number; quantity: number | null; amount: number | null } }) {
+  if (input.section === "billet_stock" && input.control.count > 0 && (input.control.quantity === null || input.control.quantity <= 0)) {
+    return { ok: false, status: 400, error: "Enter the signed total weight in kg from the billet count sheet." } as const;
+  }
   const definition = CUTOVER_DEFINITIONS[input.section];
   const read = sheetFrom(input.fileName, input.buffer);
   if (!read.sheet) return { ok: false, status: 400, error: read.error! } as const;

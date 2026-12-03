@@ -54,6 +54,9 @@ export async function createFsBrowserFixture({ maintenance = false, attachments 
     'sonner': `export const toast={success:message=>{document.getElementById('message').textContent=message},error:message=>{document.getElementById('message').textContent=message},warning:message=>{document.getElementById('message').textContent=message}};`,
     '@/lib/actions/fs-foundation':proxy(foundationNames),
     '@/lib/actions/fs-access-lifecycle':proxy(lifecycleNames),
+    '@/lib/actions/staff-security':`export async function readStaffDevicesAction(){throw Error('Device reads use the signed-in Supabase fixture')}
+      export async function manageStaffAccountSecurityAction(){throw Error('Device changes use the signed-in Supabase fixture')}`,
+    '@/lib/actions/record-history':`export async function readRecordHistoryAction(){throw Error('Record history uses the signed-in Supabase fixture')}`,
     '@/lib/actions/fs-source-integrity':proxy(sourceNames),
     '@/lib/actions/fs-nitriding':proxy(nitridingNames),
     '@/lib/actions/fs-reference-health':proxy(referenceNames),

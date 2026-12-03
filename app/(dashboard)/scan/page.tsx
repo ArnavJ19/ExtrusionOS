@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Camera, CameraOff, KeySquare, ShieldCheck, Trash2 } from "lucide-react";
-import { Html5QrcodeScanner } from "html5-qrcode";
+import type { Html5QrcodeScanner } from "html5-qrcode";
 import { Button } from "@/components/ui/button";
 import { ConsequenceReview } from "@/components/ui/consequence-review";
 import { recordScanSessionAction, resolveScanAction, type ScanResolution, type ScanSessionResult } from "@/lib/actions/scan";
@@ -71,12 +71,18 @@ export default function QRScannerPage() {
 
   useEffect(() => {
     if (!camera) return;
+    let active = true;
     let scanner: Html5QrcodeScanner | null = null;
-    try {
-      scanner = new Html5QrcodeScanner("qr-reader", { fps: 8, qrbox: { width: 240, height: 240 } }, false);
+    void import("html5-qrcode").then(({ Html5QrcodeScanner: Scanner }) => {
+      if (!active) return;
+      scanner = new Scanner("qr-reader", { fps: 8, qrbox: { width: 240, height: 240 } }, false);
       scanner.render(decoded => handler.current(decoded), () => undefined);
-    } catch { setCamera(false); setMessage({ tone: "error", text: "The camera could not start. Allow camera access, or type the code below." }); }
-    return () => { scanner?.clear().catch(() => undefined); };
+    }).catch(() => {
+      if (!active) return;
+      setCamera(false);
+      setMessage({ tone: "error", text: "The camera could not start. Allow camera access, or type the code below." });
+    });
+    return () => { active = false; void scanner?.clear().catch(() => undefined); };
   }, [camera]);
 
   function changeMode(next: Mode) {
@@ -111,6 +117,7 @@ export default function QRScannerPage() {
     <label className="block space-y-1"><span className="form-label">What are you doing?</span>
       <select className="form-input" value={mode} disabled={processing} onChange={event => changeMode(event.target.value as Mode)}><option value="lookup">Look up one record</option>
         {(Object.keys(SCAN_TASKS) as ScanTask[]).map(task => <option key={task} value={task}>{SCAN_TASKS[task].label} (several labels)</option>)}</select></label>
+    {mode === "loaded_for_dispatch" ? <Link href="/mobile/dispatch" className="block rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-semibold text-slate-900 underline">Choose an open dispatch to load</Link> : null}
     {message ? <p role={message.tone === "error" ? "alert" : "status"} className={`rounded-xl border px-3 py-2 text-sm font-semibold ${message.tone === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-slate-200 bg-slate-50 text-slate-800"}`}>{message.text}</p> : null}
 
     {!result ? <>

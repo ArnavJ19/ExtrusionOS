@@ -18,6 +18,7 @@ import { getOperationalRisks } from "@/lib/calculations/operations";
 import { labelize, type SessionContext } from "@/types/app";
 import { displayValue, getPath, titleValue } from "./value";
 import { getModuleConfig, type ModuleKey } from "./module-config";
+import { moduleReadProjection } from "./read-projections";
 
 type Group = { status: string; count: number; rows: Record<string, any>[] };
 
@@ -81,9 +82,11 @@ export function ModuleOverviewClient({
     setError(null);
     const groupValues = config.groups ?? [];
     const grouped = await Promise.all(groupValues.map(async (status) => {
-      let request = supabase.from(readTable as any).select(config.select, { count: "exact" }).eq("company_id", context.companyId);
+      let request = supabase.from(readTable as any).select(moduleReadProjection(config), { count: "exact" }).eq("company_id", context.companyId);
       if (config.groupField) request = request.eq(config.groupField, status);
-      const { data, error: groupError, count } = await request.order(config.defaultSort.column, { ascending: config.defaultSort.direction === "asc", nullsFirst: false }).limit(50);
+      const { data, error: groupError, count } = await request
+        .order(config.defaultSort.column, { ascending: config.defaultSort.direction === "asc", nullsFirst: false })
+        .order("id").limit(moduleKey === "orders" ? 10 : 50);
       if (groupError) throw groupError;
       return { status, count: count ?? 0, rows: data ?? [] };
     }));

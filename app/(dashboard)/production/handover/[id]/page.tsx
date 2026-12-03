@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
+import { Suspense } from "react";
+import { FactoryAssistantDraftLink } from "@/components/modules/factory-assistant-link";
 import { AcknowledgeHandover, HandoverSummaryView } from "@/components/modules/production/shift-handover";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -26,6 +28,7 @@ export default async function ShiftHandoverDetailPage({ params }: { params: Prom
         description={`${formatIst(record.period_start)} to ${formatIst(record.period_end)} IST · prepared by ${record.prepared_by_name} on ${formatIst(record.prepared_at)}`}
         actions={<Link href="/production/handover" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700">All handovers</Link>}
       />
+      <Suspense fallback={null}><FactoryAssistantDraftLink kind="handover" id={record.id}>Draft handover note</FactoryAssistantDraftLink></Suspense>
       {record.note ? (
         <section className="rounded-3xl border border-amber-200 bg-amber-50 p-5">
           <h2 className="text-sm font-black text-amber-950">Supervisor note</h2>

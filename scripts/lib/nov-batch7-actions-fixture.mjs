@@ -73,7 +73,12 @@ export function createNov7ActionsFixture(modulePath) {
   Module._load = function(request, parent, isMain) {
     if (request === "@/lib/auth") return { getSessionContext: async () => { if (!state.authenticated) throw Error("No session"); return state.context; } };
     if (request === "@/lib/supabase/server") return { createClient: async () => client() };
-    if (request === "next/cache") return { revalidatePath(path) { state.revalidated.push(path); } };
+    if (request === "next/cache") return {
+      revalidatePath(path) { state.revalidated.push(path); },
+      unstable_cache: (read) => read,
+      updateTag() {},
+      revalidateTag() {},
+    };
     if (request === "next/headers") return { headers: async () => new Headers(state.requestHeaders) };
     if (request === "@/lib/communications/email") return { sendInviteEmail: async input => { state.sentInvites.push(input); return state.emailResult; } };
     return original(request, parent, isMain);

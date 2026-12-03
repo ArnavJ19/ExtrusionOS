@@ -115,6 +115,93 @@ test("Each heat certificate has its own release limit and stale or unauthorized 
   const duplicate = release(otherDecision, { billet_weights_kg: [10] });
   await assert.rejects(f.prepare(duplicate, ids.inventory), /already exists/);
   const legacy = { action: "incoming.release", receipt_line_id: ids.receiptLine, quantity_kg: 10, batch_number: command.receipt_lot_label, alloy: "6063", temper: "T6", note };
-  await assert.rejects(f.prepare(legacy, ids.inventory), /already exists/);
+  await assert.rejects(f.prepare(legacy, ids.inventory), /use Release measured billets/);
   assert.equal((await f.asSystem("select count(*)::int n from incoming_stock_releases"))[0].n, 1);
+});
+
+test("A legacy prepared release cannot create stock, and its confirmed receipt history still resolves", async () => {
+  const mutation = { action: "incoming.release", receipt_line_id: ids.receiptLine, quantity_kg: 50,
+    batch_number: "OLD-RECEIPT", alloy: "6063", temper: "T6", note };
+  const legacyLot = f.nextId(), oldRequest = f.nextId(), pendingRequest = f.nextId();
+  const fingerprint = "12345678901234567890123456789012";
+  const result = { label: "Billet batch OLD-RECEIPT released", href: `/tasks/assurance/incoming/${ids.receiptLine}`, message: "Stock was released." };
+  await accept(75, "HISTORIC-MTC");
+  await f.seed(`insert into private.billet_batches(id,company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,received_date,status)
+    values($1,$2,'OLD-RECEIPT','6063','T6',50,50,current_date,'available')`, [legacyLot, ids.company]);
+  await f.seed(`insert into incoming_stock_releases(company_id,receipt_line_id,billet_batch_id,quantity_kg,released_by)
+    values($1,$2,$3,50,$4)`, [ids.company, ids.receiptLine, legacyLot, ids.inventory]);
+  await f.seed(`insert into assurance_requests(request_id,company_id,actor_id,mutation,fingerprint,review,state,result)
+    values($1,$3,$4,$5,$6,'{"title":"Historical release"}','confirmed',$7),
+      ($2,$3,$4,$5,$6,'{"title":"Historical release"}','prepared',null)`,
+    [oldRequest, pendingRequest, ids.company, ids.inventory, mutation, fingerprint, result]);
+
+  assert.deepEqual((await f.commit({ request_id: oldRequest, fingerprint }, ids.inventory)).result, result);
+  assert.equal((await f.command("outcome", { request_id: oldRequest }, ids.inventory)).state, "confirmed");
+  await assert.rejects(f.command("outcome", { request_id: oldRequest }, ids.foreign), { code: "42501" });
+  const pending = await f.commit({ request_id: pendingRequest, fingerprint }, ids.inventory);
+  assert.equal(pending.state, "rejected");
+  assert.match(pending.result.message, /use Release measured billets/);
+  await assert.rejects(f.prepare({ ...mutation, batch_number: "NEW-OLD-RECEIPT" }, ids.inventory), /use Release measured billets/);
+  const detail = await f.command("detail", { view: "incoming", id: ids.receiptLine }, ids.inventory);
+  assert.equal(detail.row.details.releases[0].batch_number, "OLD-RECEIPT");
+  assert.equal(detail.row.details.releases[0].kg, 50);
+  assert.deepEqual(await f.asSystem("select id from billet_batches"), [{ id: legacyLot }]);
+  assert.deepEqual(await f.asUser("select id from public.billet_batches", [], ids.inventory), [{ id: legacyLot }]);
+  assert.deepEqual(await f.asUser("select id from public.billet_batches", [], ids.foreign), []);
+  await assert.rejects(f.asUser("update public.billet_batches set available_weight_kg=0 where id=$1", [legacyLot], ids.owner),
+    error => error.code === "42501" || (error.code === "55000" && error.message.includes('cannot update view "billet_batches"')));
+  await assert.rejects(f.asUser("update private.billet_batches set available_weight_kg=0 where id=$1", [legacyLot], ids.owner), { code: "42501" });
+  const [{ is_updatable }] = await f.asSystem("select is_updatable from information_schema.views where table_schema='public' and table_name='billet_batches'");
+  assert.equal(is_updatable, "NO");
+  const [{ source }] = await f.asSystem("select private.ap_records_referenced('private.billet_batches'::regclass,array[$1]::uuid[]) source", [legacyLot]);
+  assert.equal(source, "incoming_stock_releases");
+  assert.equal((await f.asSystem("select count(*)::int n from incoming_stock_releases"))[0].n, 1);
+});
+
+test("Measured receipt reaches on-hand stock and purchasing, including allocation and laboratory changes", async () => {
+  await f.seed("update orders set production_profile_id=$2,production_quantity_kg=400,billet_diameter_required_inch=7 where id=$1", [ids.order, ids.profile]);
+  await f.asSystem("select public.rebuild_order_billet_requirements($1)", [ids.order]);
+  await f.seed(`insert into private.billet_batches(id,company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,received_date,status)
+    values($1,$2,'UNMAPPED-700','6063','T6',700,700,current_date,'available')`, [f.nextId(), ids.company]);
+  const decision = await accept(80.003, "STOCK-READERS-MTC");
+  const received = await f.apply(release(decision), ids.inventory);
+  assert.equal(received.state, "confirmed", JSON.stringify(received));
+  const snapshot = async (actor = ids.owner) => (await f.asUser("select public.get_stock_snapshot() stock", [], actor))[0].stock;
+  const stock = await snapshot();
+  assert.deepEqual([stock.billetKg, stock.billetPieceCount, stock.billetBatchCount, stock.billetUnmappedLegacyCount], [80.003, 2, 1, 1]);
+  assert.deepEqual(stock.billetByAlloy, [{ alloy: "6063", kg: 80.003 }]);
+  assert.equal((await snapshot(ids.foreign)).billetKg, 0);
+  assert.deepEqual(await f.asUser("select id from private.fs_physical_billet_balances", [], ids.foreign), []);
+  await assert.rejects(f.asUser("select * from private.fs_purchasing_billet_stock($1,'6063',7)", [ids.company], ids.foreign), { code: "42501" });
+
+  const control = async (name, payload, actor = ids.inventory) =>
+    (await f.asUser("select public.control_command($1,$2) result", [name, payload], actor))[0].result;
+  const preview = () => control("preview", { request_id: f.nextId(), mutation: { action: "plan.generate", note } });
+  const commit = prepared => control("commit", { request_id: prepared.request_id, fingerprint: prepared.fingerprint });
+  const plan = async () => (await f.asSystem("select private.control_billet_plan($1) plan", [ids.company]))[0].plan.shortages[0];
+  const prepared = await preview();
+  assert.equal((await commit(prepared)).state, "confirmed");
+  const purchasing = await control("list", { view: "procurement", state: "all" });
+  const details = purchasing.rows[0].details;
+  assert.deepEqual([details.free_stock_kg, details.covering_stock_kg], [80.003, 80.003]);
+  assert.equal(details.net_shortage_kg, Math.round((details.demand_kg - 80.003) * 1000) / 1000);
+  assert.match(details.warnings.join(" "), /1 historical 6063 lot.*need physical reconciliation/);
+
+  const [{ id: piece }] = await f.asSystem("select id from foundry_billets where outsourced_batch_id=$1 order by billet_number limit 1", [received.request_id]);
+  await f.asUser("select public.allocate_billet_to_order($1,$2)", [piece, ids.order], ids.productionManager);
+  assert.equal((await snapshot()).billetKg, 80.003);
+  assert.equal((await plan()).free_stock_kg, 46.001);
+
+  const stale = await preview();
+  const [{ due }] = await f.asSystem("select (private.ist_today()+3)::text due");
+  const sample = { action: "lab.request", sample_ref: "STOCK-READER-HOLD", material_kind: "purchased_billet_lot",
+    canonical_outsourced_batch_id: received.request_id, lab_vendor_id: ids.vendor,
+    tests: [{ code: "hardness", method: "Fixture method H rev 1" }], promised_date: due, note };
+  const specialist = async (name, payload) =>
+    (await f.asUser("select public.specialist_command($1,$2) result", [name, payload], ids.quality))[0].result;
+  const review = await specialist("preview", { request_id: f.nextId(), mutation: sample });
+  assert.equal((await specialist("commit", { request_id: review.request_id, fingerprint: review.fingerprint })).state, "confirmed");
+  assert.equal((await plan()).free_stock_kg, 0);
+  assert.equal((await snapshot()).billetKg, 80.003);
+  assert.match((await commit(stale)).result.message, /source changed/);
 });

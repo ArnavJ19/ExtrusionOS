@@ -19,7 +19,7 @@ const orderRecord = { id: order, company_id: company, order_number: "ORDER-7", c
 const packing = Array.from({ length: 12 }, (_, index) => ({
   id: id(index + 20), company_id: company, dispatch_id: dispatch,
   bundle_number: `BUNDLE-${String(index + 1).padStart(2, "0")}`,
-  source_kind: "production", production_job_id: job, order_item_id: line,
+  source_kind: "production",
   number_of_pieces: 6, gross_weight_kg: 39.001, tare_weight_kg: 1, net_weight_kg: 38.001,
   aluminium_profiles: { profile_code: "AL-100", profile_name: "Fixture extrusion" },
 }));
@@ -35,6 +35,8 @@ const tables = {
       total_tare_weight_kg: 0, order: { ...orderRecord, customer_id: otherCustomer } },
   ],
   packing_list_items: [...packing, { ...packing[0], id: id(99), company_id: otherCompany, bundle_number: "FOREIGN BUNDLE" }],
+  dispatch_manifest_lineage_authorized: packing.map(({ id, company_id, dispatch_id }) =>
+    ({ id, company_id, dispatch_id, production_job_id: job, order_item_id: line })),
   orders_authorized: [orderRecord],
   production_jobs: [jobRecord],
   foundry_billets: [
@@ -171,7 +173,7 @@ test("foreign and sibling dispatch bundles stay unavailable and staff read only 
     await page.goto(`${base}/dispatches/${dispatch}?bundle=${bundle}`);
     await expect(page.getByText("BUNDLE-12", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "PRESS-JOB-42" })).toHaveCount(0);
-    assert.ok(!reads.includes("production_jobs") && !reads.includes("foundry_billets"));
+    assert.ok(!reads.includes("dispatch_manifest_lineage_authorized") && !reads.includes("production_jobs") && !reads.includes("foundry_billets"));
     for (const [dispatchId, bundleId] of [[dispatch, id(99)], [otherDispatch, bundle]]) {
       await page.goto(`${base}/dispatches/${dispatchId}?bundle=${bundleId}`);
       await expect(page.getByText("This bundle is unavailable in the dispatch.")).toBeVisible();

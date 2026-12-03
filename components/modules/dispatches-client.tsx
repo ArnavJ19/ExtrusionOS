@@ -30,7 +30,8 @@ export function DispatchesClient({ context }: { context: SessionContext }) {
     setLoading(true);
     const [orderResult, dispatchResult] = await Promise.all([
       supabase.from("orders_authorized").select("id, order_number, customer_name, company_name, current_stage").eq("company_id", context.companyId).order("order_date", { ascending: false }),
-      supabase.from("dispatches").select("*").eq("company_id", context.companyId).order("dispatch_date", { ascending: false })
+      supabase.from("dispatches").select("id, order_id, dispatch_number, dispatch_date, number_of_bundles, total_weight_kg, transporter_name, vehicle_number, eway_bill_number, lr_number, delivery_status")
+        .eq("company_id", context.companyId).order("dispatch_date", { ascending: false })
     ]);
     const relatedOrderIds = [...new Set((dispatchResult.data ?? []).map((dispatch: any) => dispatch.order_id).filter(Boolean))];
     const relatedOrders = relatedOrderIds.length

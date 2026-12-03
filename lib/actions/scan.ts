@@ -5,7 +5,7 @@ import { getSessionContext } from "@/lib/auth";
 import { can, type Resource } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { parseScanInput, type QrEntityType } from "@/lib/qr/payload";
-import { QR_ENTITY_LABELS, QR_ENTITY_TABLES } from "@/lib/qr/entities";
+import { QR_ENTITY_LABELS, QR_ENTITY_SELECT, QR_ENTITY_TABLES } from "@/lib/qr/entities";
 import { SCAN_TASKS, scanActions, scanWarnings, type ScanAction, type ScanTask, type ScanWarning } from "@/lib/qr/scan-task";
 import { canReadImprovement } from "@/lib/workflow/improvement";
 import { canUseLifecycleAction } from "@/lib/workflow/lifecycle";
@@ -16,7 +16,7 @@ const SCAN_ROLES = ["owner", "admin", "production_manager", "production", "facto
 // Business-safe fields only: no prices, costs or customer contact details.
 const SCAN_FIELDS: Record<QrEntityType, string> = {
   profile: "id, profile_code, profile_name, section_weight_kg_per_m", die: "id, die_number, die_status, rack_location, die_type",
-  billet_batch: "id, batch_number, alloy, temper, status", inventory_batch: "id, bundle_number, status, qc_status, quantity_pieces, total_weight_kg, location",
+  billet_batch: QR_ENTITY_SELECT.billet_batch, inventory_batch: "id, bundle_number, status, qc_status, quantity_pieces, total_weight_kg, location",
   inventory_item: "id, item_code, item_name, item_category, current_stock, unit, location", order: "id, order_number, current_stage, expected_dispatch_date",
   quote: "id, quote_number, status, quote_date", production_job: "id, job_number, status, planned_date", dispatch_package: "id, bundle_number, number_of_pieces, net_weight_kg",
   dispatch: "id, dispatch_number, delivery_status, vehicle_number", certificate: "id, file_name, document_type, approval_status, expiry_date", machine: "id, machine_code, machine_name, status",

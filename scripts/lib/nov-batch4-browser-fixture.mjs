@@ -25,6 +25,8 @@ export async function createNov4BrowserFixture() {
     import {ControlActionCenter} from './components/modules/control/action-center';
     import {ControlMutationForm} from './components/modules/control/mutation-form';
     import {ControlRecord} from './components/modules/control/record';
+    import {DashboardTabs} from './components/modules/dashboard-client';
+    import {parseStockSnapshot} from './lib/dashboard/stock-snapshot';
     import {FormDraftRecovery,useFormDraft} from './components/forms/form-draft-recovery';
     import {draftDefinition} from './lib/forms/form-draft';
     import {controlAction} from '@/lib/actions/operations-control';
@@ -41,7 +43,9 @@ export async function createNov4BrowserFixture() {
     }
     window.config={action:'wip.observe',role:'production',userId:window.ids.production,companyId:window.ids.company,screen:'form',fixed:{job_id:window.ids.job3},initial:{}};
     window.mount=(patch={})=>{Object.assign(window.config,patch);const c=window.config,context={companyId:c.companyId,userId:c.userId,role:c.role,dealerId:null,companyName:'Synthetic factory',fullName:'Fixture employee',email:'fixture@invalid.test'};
-      root.render(<main className='mx-auto min-w-0 max-w-4xl space-y-5 p-4'><h1 className='text-2xl font-bold'>Operational control fixture</h1>{c.screen==='draft'?<DraftHarness key={c.companyId+':'+c.userId} context={context}/>:<ControlActionCenter key={c.companyId+':'+c.userId+':'+c.role} context={context}>
+      root.render(<main className='mx-auto min-w-0 max-w-4xl space-y-5 p-4'><h1 className='text-2xl font-bold'>Operational control fixture</h1>{c.screen==='draft'?<DraftHarness key={c.companyId+':'+c.userId} context={context}/>:c.screen==='stock'?<DashboardTabs
+        allowedViews={['owner']} initialView='owner' quoteRows={[]} orderRows={[]} productionCount={0} pendingDispatchCount={0} activeCustomerCount={0}
+        monthlyQuoteCount={0} monthlyOrderCount={0} dispatchCount={0} dieCorrectionCount={0} stock={parseStockSnapshot(c.stock)}/>:<ControlActionCenter key={c.companyId+':'+c.userId+':'+c.role} context={context}>
         {c.screen==='record'?<ControlRecord view={c.view} detail={c.detail} context={context}/>:<div className='rounded-2xl border bg-white p-4'><ControlMutationForm key={c.action+':'+c.userId+':'+JSON.stringify(c.fixed)} action={c.action} role={c.role} fixed={c.fixed} initial={c.initial}/></div>}
       </ControlActionCenter>}</main>)};
     window.loadDetail=async(view,id)=>{const result=await controlAction({command:'detail',view,id});if(!result.success)throw Error(result.error);window.mount({screen:'record',view,detail:result.data})};

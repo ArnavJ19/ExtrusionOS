@@ -34,7 +34,7 @@ export function ProfileQualityPlanClient({ context, profileId, canEdit }: { cont
     try {
       const { data, error } = await supabase
         .from("profile_quality_plans")
-        .select("*")
+        .select("id, inspection_stage, parameter_name, acceptance_criteria, rejection_criteria, inspection_frequency, is_mandatory")
         .eq("company_id", context.companyId)
         .eq("profile_id", profileId)
         .eq("is_active", true)

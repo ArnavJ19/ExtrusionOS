@@ -44,3 +44,21 @@ test("The legacy operations saver cannot bypass the dedicated order action", asy
   assert.equal(response.success, false);
   assert.equal(state.calls.length, 0);
 });
+
+test("Inventory creates with authenticated company scope and machine edits retain server-managed fields", async () => {
+  const { actions, state } = createNov7ActionsFixture("../../lib/actions/operational-records.ts");
+  const recordId = n7(92);
+  state.tableHandler = () => ({ data: { id: recordId }, error: null });
+  assert.equal((await actions.saveOperationalRecordAction({ module: "inventory", record: {
+    item_code: "NAV-001", item_name: "Test packing stock", item_category: "packing_material", unit: "kg",
+    company_id: ids.otherCompany, created_by: ids.production,
+  } })).success, true);
+  assert.equal(state.calls[0].insert.company_id, ids.company);
+  assert.equal(Object.hasOwn(state.calls[0].insert, "created_by"), false);
+  assert.equal((await actions.saveOperationalRecordAction({ module: "machines", recordId, record: {
+    machine_name: "Press 1", machine_type: "extrusion_press", press_capacity_ton: 1500,
+  } })).success, true);
+  const { update } = state.calls[1];
+  assert.equal(update.press_capacity_ton, 1500);
+  for (const field of ["location", "notes", "is_active"]) assert.equal(Object.hasOwn(update, field), false);
+});

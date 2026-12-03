@@ -2,15 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { createClient } from "@/lib/supabase/browser";
+import { toast } from "sonner";
+import { signOutStaffAction } from "@/lib/actions/staff-security";
 
 export function LogoutButton() {
   const router = useRouter();
 
   async function logout() {
-    const supabase = createClient();
-    await supabase.rpc("record_current_login_event", { p_event_type: "logout" });
-    await supabase.auth.signOut();
+    const result = await signOutStaffAction();
+    if (result.error) return toast.error(result.error);
     router.replace("/login");
     router.refresh();
   }

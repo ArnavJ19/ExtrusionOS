@@ -20,6 +20,8 @@ export const JOBS = [
   { job_key: "cash.forecast_snapshot", schedule: "nightly", label: "Keep the weekly cash forecast" },
   { job_key: "crm.customer_health", schedule: "nightly", label: "Score customer health" },
   { job_key: "dies.availability", schedule: "hourly", label: "Check die availability for planned jobs" },
+  { job_key: "compliance.renewals", schedule: "nightly", label: "Check compliance renewals" },
+  { job_key: "connections.health", schedule: "nightly", label: "Reconcile connection health" },
   { job_key: "dies.predict_service", schedule: "hourly", label: "Propose die service" },
   { job_key: "dies.weight_drift", schedule: "nightly", label: "Check section-weight drift" },
   { job_key: "intelligence.morning", schedule: "morning", label: "Check metal position and die life" },

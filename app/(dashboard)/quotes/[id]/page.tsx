@@ -1,5 +1,6 @@
 import { RestrictionPanel } from "@/components/modules/approvals/exception-requests";
 import { RecordHistory } from "@/components/modules/fs-batch4/record-history";
+import { RecordHistory as AccessRecordHistory } from "@/components/modules/shared/record-history";
 import { canRequestException } from "@/lib/workflow/exception-requests";
 import { RecordFollow } from "@/components/modules/notifications/record-follow";
 import { canFollow } from "@/lib/workflow/subscriptions";
@@ -7,12 +8,14 @@ import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
 import { salesDemandRoles, type QuoteOpportunity } from "@/lib/sales-demand";
 import { WinReason } from "@/components/modules/quotes/win-reason";
+import { profileIdentities } from "@/lib/data/record-reads";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatDate, formatWeight } from "@/lib/utils/format";
 import Link from "next/link";
+import { CommercialServiceLinks, loadCommercialServiceLinks } from "@/components/modules/customer-service/commercial-links";
 import { can } from "@/lib/auth/permissions";
 import { Download, Pencil } from "lucide-react";
 import { PcdaLineReportControls } from "@/components/modules/shared/pcda-line-report-controls";
@@ -69,7 +72,7 @@ export default async function QuoteDetailPage({
   searchParams
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ statusError?: string | string[]; compareFrom?: string | string[]; compareTo?: string | string[] }>;
+  searchParams: Promise<{ statusError?: string | string[]; approval?: string; compareFrom?: string | string[]; compareTo?: string | string[] }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -88,7 +91,7 @@ export default async function QuoteDetailPage({
       redirect(`/quotes/${id}?statusError=${quoteStatusErrorCode(result.error)}`);
     }
 
-    redirect(`/quotes/${id}`);
+    redirect(result.approvalPending ? `/quotes/${id}?approval=pending` : `/quotes/${id}`);
   }
   if (!can(context.role, "read", "quotes")) redirect("/dashboard");
 
@@ -115,7 +118,7 @@ export default async function QuoteDetailPage({
   ]);
   const profileIds = [...new Set((itemsResult.data ?? []).map((item: any) => item.profile_id).filter(Boolean))];
   const profilesResult = profileIds.length
-    ? await supabase.from("aluminium_profiles").select("id, profile_code, profile_name").eq("company_id", context.companyId).in("id", profileIds)
+    ? await profileIdentities(supabase, context.companyId).in("id", profileIds)
     : { data: [], error: null };
   const profileById = new Map((profilesResult.data ?? []).map((profile: any) => [profile.id, profile]));
   // Names for the approver and revision authors; an unreadable name shows as unrecorded, never a placeholder.
@@ -173,10 +176,12 @@ export default async function QuoteDetailPage({
   const opportunity = opportunityRead?.data as QuoteOpportunity | null;
   const rateCheckParsed = rateCheckResult && !rateCheckResult.error ? quoteRateCheckSchema.safeParse(rateCheckResult.data) : null;
   const rateCheck = rateCheckParsed?.success ? rateCheckParsed.data : null;
+  const serviceLinks = await loadCommercialServiceLinks(supabase, context, id, "quote");
 
   return (
     <div className="space-y-6">
       <RecordNextAction context={context} record={{ kind: "quote", id, status: quote.status, linkedOrderId: linkedOrder?.id, completeCosting: items.length > 0 && items.every((item: any) => item.costing_complete === true) }} />
+      <CommercialServiceLinks links={serviceLinks} />
       <div className="flex flex-col items-start justify-between gap-4 xl:flex-row">
         <PageHeader 
           title={`Quote ${quote.quote_number}`} 
@@ -205,12 +210,18 @@ export default async function QuoteDetailPage({
       </div> : null}
       {canRecordWin ? <WinReason quoteId={id} initial={winReasonRead?.data} /> : null}
 
+      {!context.dealerId ? <AccessRecordHistory type="quotes" id={id} anchor="audit-history" title="Detailed audit history" /> : null}
       {!context.dealerId && quote.low_margin_approval_required && canRequestException(context.role, "low_margin_quote") ? <RestrictionPanel exceptionType="low_margin_quote" entityId={quote.id} /> : null}
 
       {statusError ? (
         <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
           {statusError}
         </div>
+      ) : null}
+      {query.approval === "pending" && quote.status === "internal_review" ? (
+        <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+          First approval recorded. A different person must give the second approval.
+        </p>
       ) : null}
 
       {!context.dealerId && canFollow(context.role, "quote") ? <RecordFollow entityType="quote" entityId={quote.id} /> : null}

@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { AlertTriangle, Calculator, CheckCircle2, FileText, Layers, Ruler, Save, Settings2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { loadSystemProfilesForSeriesAction, saveSystemConfigurationDraft } from "@/lib/systems-configurator/actions";
 import { getConfigurationDataReadiness, type DataReadinessSummary } from "@/lib/systems-configurator/data-readiness";
 import { labelize, systemConfiguratorSystemTypes } from "@/types/app";
-import { SystemElevationPreview } from "./system-elevation-preview";
 import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 
@@ -25,6 +25,10 @@ type ConfiguratorFormProps = {
   action?: (formData: FormData) => void | Promise<void>;
   submitLabel?: string;
 };
+
+const SystemElevationPreview = dynamic(() => import("./system-elevation-preview").then((module) => module.SystemElevationPreview), {
+  loading: () => <p role="status" className="p-4 text-sm">Loading elevation preview...</p>
+});
 
 const measurementTypes = ["brick_to_brick", "frame_outer_size", "finished_size", "manufacturing_size"];
 const viewDirections = ["inside_view", "outside_view"];
@@ -99,6 +103,7 @@ export function ConfiguratorForm({ customers, series, templates, systemProfiles,
   const [trackCount, setTrackCount] = useState(Number(initialOptions.track_count ?? systemDefaults[initialSystemType]?.trackCount ?? 1));
   const [meshEnabled, setMeshEnabled] = useState(Boolean(initialOptions.mesh_enabled ?? initialLayout?.mesh?.enabled ?? false));
   const [viewDirection, setViewDirection] = useState(initialConfiguration?.view_direction ?? "inside_view");
+  const [showElevation, setShowElevation] = useState(false);
   const [selectedGlassId, setSelectedGlassId] = useState(initialConfiguration?.glass_id ?? "");
   const [selectedFinishId, setSelectedFinishId] = useState(initialConfiguration?.finish_id ?? "");
   const [layoutTouched, setLayoutTouched] = useState(false);
@@ -311,7 +316,9 @@ export function ConfiguratorForm({ customers, series, templates, systemProfiles,
           <Card className="overflow-hidden border-slate-200 shadow-sm xl:sticky xl:top-20">
             <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 bg-white/80"><div><h3 className="font-black text-slate-950">Elevation Preview</h3><p className="text-sm font-semibold text-slate-500">Scaled 2D system preview</p></div><span className="rounded-full bg-orange/10 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-orange">{labelize(viewDirection)}</span></CardHeader>
             <CardContent className="bg-[radial-gradient(circle_at_top,#ffffff,#f8fafc_55%,#eef2f7)] p-3 sm:p-5">
-              <SystemElevationPreview realWidthMm={safeWidthMm} realHeightMm={safeHeightMm} systemType={systemType} panelLayout={layout} panelCount={safePanelCount} trackCount={safeTrackCount} designReference={initialConfiguration?.design_reference ?? "W01"} viewDirection={viewDirection} className="min-h-[300px] md:min-h-[360px] xl:min-h-[460px]" />
+              <Button type="button" variant="secondary" aria-expanded={showElevation} aria-controls="configurator-elevation"
+                onClick={() => setShowElevation(!showElevation)}>{showElevation ? "Hide elevation" : "Show elevation"}</Button>
+              <div id="configurator-elevation">{showElevation ? <SystemElevationPreview realWidthMm={safeWidthMm} realHeightMm={safeHeightMm} systemType={systemType} panelLayout={layout} panelCount={safePanelCount} trackCount={safeTrackCount} designReference={initialConfiguration?.design_reference ?? "W01"} viewDirection={viewDirection} className="min-h-[300px] md:min-h-[360px] xl:min-h-[460px]" /> : null}</div>
             </CardContent>
           </Card>
         </div>

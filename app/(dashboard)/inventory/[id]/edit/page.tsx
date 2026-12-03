@@ -1,4 +1,4 @@
-import { RecordFormClient } from "@/components/modules/operations/record-form-client";
+import { InventoryItemForm } from "@/components/modules/operations/master-record-forms";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { redirect } from "next/navigation";
@@ -7,5 +7,5 @@ export default async function EditInventoryItemPage({ params }: { params: Promis
   const { id } = await params;
   const context = await getSessionContext();
   if (!can(context.role, "update", "inventory")) redirect(`/inventory/${id}`);
-  return <RecordFormClient moduleKey="inventory" context={context} recordId={id} />;
+  return <InventoryItemForm context={context} recordId={id} />;
 }

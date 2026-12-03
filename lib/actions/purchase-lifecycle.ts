@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
+import { factoryAssistantEnabled, readFactoryIntake } from "@/lib/ai/factory-assistant-server";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { PRICE_READERS, priceCommands } from "@/lib/autopilot-batch7/commands";
@@ -50,7 +51,7 @@ async function runPurchaseLifecycleCommand(input: PurchaseLifecycleInput): Promi
     });
     if (result.error || !result.data) throw result.error ?? new Error("Purchasing action returned no result");
     const data = purchaseLifecycleResultSchema.parse(result.data);
-    revalidatePath("/vendors/purchasing");
+    if (mutationSubmitted) revalidatePath("/vendors/purchasing");
     if (data.kind === "bill_posted") {
       revalidatePath("/expenses");
       revalidatePath("/expenses/database");
@@ -90,6 +91,31 @@ export async function purchasePriceAction(command: (typeof PRICE_COMMANDS)[numbe
     return { success: true, data: result.data };
   } catch {
     return { success: false, error: "The price check could not be read. Check your session and retry." };
+  }
+}
+
+export async function openAssistedSupplierReviewAction(requestId: string): Promise<ActionResult<{ href: string }>> {
+  const id = z.string().uuid().safeParse(requestId);
+  if (!id.success) return { success: false, error: "Select a current supplier proposal." };
+  try {
+    const actor = await getSessionContext();
+    if (actor.dealerId || !["owner", "admin", "accounts"].includes(actor.role)
+      || !await factoryAssistantEnabled(await createClient(), actor)) {
+      return { success: false, error: "Supplier bill review is unavailable to this session." };
+    }
+    const source = await readFactoryIntake(actor, id.data, "supplier_bill");
+    if (!source) return { success: false, error: "The supplier proposal is unavailable." };
+    const extracted = parseSupplierInvoiceText(source.text);
+    const result = await runPurchaseLifecycleCommand({ command: "document.create", payload: {
+      source_hash: source.sourceHash, source_name: source.sourceName,
+      proposal: supplierDocumentProposalSchema.parse(extracted.proposal), uncertain_fields: extracted.uncertainFields,
+    } });
+    if (!result.success) return result;
+    if (result.data.kind !== "document") return { success: false, error: "The proposal could not be opened for review." };
+    const query = new URLSearchParams({ source_id: result.data.id, source_hash: result.data.source_hash, assistant: id.data });
+    return { success: true, data: { href: `/vendors/purchasing?${query}` } };
+  } catch {
+    return { success: false, error: "The supplier review could not be opened. Retry the same proposal." };
   }
 }
 

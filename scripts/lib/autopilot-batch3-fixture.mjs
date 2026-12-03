@@ -87,7 +87,8 @@ export async function createCashFixture() {
         [l.id, i.company, id, l.profile ?? i.profile2, l.bundle ?? `B-${l.id.slice(-5)}`, l.pieces ?? 10, l.kg, l.length ?? 60, l.rate ?? 300, l.item ?? null, order, i.production]);
     }
   }
-  const DISPATCH_GUARDS = ["set_actual_dispatch_activation", "validate_dispatch_transition", "validate_dispatch_readiness", "zy_customer_requirements", "a_guard_dispatch_post_activation"];
+  const DISPATCH_GUARDS = ["set_actual_dispatch_activation", "validate_dispatch_transition", "validate_dispatch_readiness", "zy_customer_requirements",
+    "a_guard_dispatch_post_activation", "aa_fs_require_dispatch_gate_release"];
   async function gateOut(id, actor = nid(22)) {
     for (const t of DISPATCH_GUARDS) await db.exec(`alter table dispatches disable trigger ${t}`);
     try {

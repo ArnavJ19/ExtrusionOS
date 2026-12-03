@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -21,7 +22,8 @@ export const metadata: Metadata = {
   description: "Professional aluminium extrusion SaaS for quotation accuracy, die tracking, production visibility, dispatch, and owner analytics"
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  await connection();
   return (
     <html lang="en" className={jakarta.variable} suppressHydrationWarning>
       <body>

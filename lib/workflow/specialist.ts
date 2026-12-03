@@ -61,7 +61,6 @@ export const MATERIAL_KINDS = {
   production_job: "Production job output",
   cast_billet_lot: "Cast billet heat",
   purchased_billet_lot: "Purchased billet lot",
-  billet_batch: "Legacy billet batch",
   other: "Other material"
 } as const;
 export const LAB_OUTCOMES = { pass: "Pass", fail: "Fail", no_conclusion: "No conclusion" } as const;
@@ -95,7 +94,7 @@ export const specialistMutationSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("automation.state"), id: uuid, state: z.enum(["paused", "approved", "retired"]), note }).strict(),
   z.object({ action: z.literal("automation.simulate"), id: uuid }).strict(),
   z.object({ action: z.literal("automation.execute"), id: uuid, note }).strict(),
-  z.object({ action: z.literal("lab.request"), sample_ref: text(2, 60, "Sample reference"), material_kind: z.enum(keysOf(MATERIAL_KINDS)), production_job_id: uuid.optional(), billet_batch_id: uuid.optional(),
+  z.object({ action: z.literal("lab.request"), sample_ref: text(2, 60, "Sample reference"), material_kind: z.enum([...keysOf(MATERIAL_KINDS), "billet_batch"]), production_job_id: uuid.optional(), billet_batch_id: uuid.optional(),
     canonical_foundry_batch_id: uuid.optional(), canonical_outsourced_batch_id: uuid.optional(),
     material_note: text(5, 200, "Material description").optional(), lab_vendor_id: uuid, tests: z.array(test).min(1, "Add a test").max(10, "At most ten tests"), promised_date: day,
     estimated_charge: amount(0, 100000000, "Estimated charge", 2).optional(), note }).strict(),
@@ -167,7 +166,7 @@ export const specialistMutationSchema = z.discriminatedUnion("action", [
   if (value.action === "automation.define" && value.min_amount !== undefined && value.trigger_kind !== "invoice_overdue") issue("min_amount", "Only the overdue invoice trigger has a minimum amount");
   if (value.action === "lab.request") {
     if ((value.material_kind === "production_job") !== Boolean(value.production_job_id)) issue("production_job_id", "Choose the production job");
-    if ((value.material_kind === "billet_batch") !== Boolean(value.billet_batch_id)) issue("billet_batch_id", "Choose the billet batch");
+    if ((value.material_kind === "billet_batch") !== Boolean(value.billet_batch_id)) issue("billet_batch_id", "Choose the exact cast heat or purchased lot");
     if ((value.material_kind === "cast_billet_lot") !== Boolean(value.canonical_foundry_batch_id)) issue("canonical_foundry_batch_id", "Choose the exact cast heat");
     if ((value.material_kind === "purchased_billet_lot") !== Boolean(value.canonical_outsourced_batch_id)) issue("canonical_outsourced_batch_id", "Choose the exact purchased lot");
     if (value.material_kind === "other" && !value.material_note) issue("material_note", "Describe the material being tested");

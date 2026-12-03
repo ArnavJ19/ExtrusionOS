@@ -39,14 +39,14 @@ export function ProfileFormClient({ context, profileId }: { context: SessionCont
     setError(null);
     const [dieResult, profileResult] = await Promise.all([
       supabase.from("dies").select("id, die_number, die_status").eq("company_id", context.companyId).order("die_number"),
-      profileId ? supabase.from("aluminium_profiles").select("*").eq("id", profileId).eq("company_id", context.companyId).single() : Promise.resolve({ data: null, error: null })
+      profileId ? supabase.from("aluminium_profiles").select(Object.keys(emptyProfileForm).join(", ")).eq("id", profileId).eq("company_id", context.companyId).single() : Promise.resolve({ data: null, error: null })
     ]);
     if (dieResult.error) throw dieResult.error;
     if (profileResult.error) throw profileResult.error;
 
     setDies((dieResult.data ?? []).map((d: any) => ({ value: d.id, label: `${d.die_number} (${d.die_status})` })));
     if (profileResult.data) {
-      const d = profileResult.data;
+      const d = profileResult.data as Record<string, any>;
       const merged: ProfileFormValues = {};
       for (const key of Object.keys(emptyProfileForm)) {
         if (key === "finish_options") {

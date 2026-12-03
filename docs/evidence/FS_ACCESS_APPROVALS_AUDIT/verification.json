@@ -1,0 +1,36 @@
+{
+  "local_supabase": true,
+  "role_checks": [
+    "AAL1 Data API refused, AAL2 accepted, cross-tenant and anonymous devices refused",
+    "Cross-site mutation refused and an access token past the maximum session age denied",
+    "Changed costing, same-person second approval, other-tenant history and sensitive sales history fields refused",
+    "Low-margin exception refused unreleased and repeated first approvals, then let sales release the exact quote after an admin approved",
+    "Purchase issue and credit override held after the first decision and completed once by a second role",
+    "Dated purchase delegation issued the order and appeared in the monthly authority report",
+    "Expense submission followed the configured rule and only completion generated the approved audit outcome",
+    "Owner removed a verified factor and all sessions, next sign-in requires enrollment",
+    "Invite rotation rejected the old link, the new link activated staff, and role, deactivation and reactivation reached the real session",
+    "Scheduled contact policy removed only the expired driver data, retained delivery facts and was idempotent",
+    "Real Storage reads and writes passed in three private buckets, AAL1, revoked, foreign and anonymous reads refused",
+    "Authenticated roles and anonymous requests could neither insert a sign-in event nor invoke the server-only failure recorder"
+  ],
+  "browser_checks": [
+    "AAL1 routed to authenticator setup, real TOTP verified, dashboard opened, unique CSP nonce applied",
+    "Two live device sessions revoked in Users & Roles, both old JWTs denied, actor shown in History",
+    "Owner signed the exact roster and invitation snapshot",
+    "Quotation held after first decision and released by a different role, both names appear on its record",
+    "Low-margin exception showed the pending first decision in the approval inbox",
+    "Owner saved policy and downloaded exactly the selected contact, privacy export refused for other roles",
+    "Owner saw the successful and failed sign-ins in Security Center"
+  ],
+  "screenshots": [
+    "01-authenticator-required.png",
+    "02-device-revocation-and-history.png",
+    "03-quarterly-review-signed.png",
+    "04-approval-authority.png",
+    "05-approval-awaiting-second-person.png",
+    "06-quotation-approval-history.png",
+    "07-privacy-export.png",
+    "08-sign-in-audit.png"
+  ]
+}

@@ -21,6 +21,8 @@ const mixedOwnershipMigration = readFileSync(
 );
 const authForm = readFileSync(join(process.cwd(), "components/modules/auth-forms.tsx"), "utf8");
 const logoutButton = readFileSync(join(process.cwd(), "components/layout/logout-button.tsx"), "utf8");
+const securityActions = readFileSync(join(process.cwd(), "lib/actions/staff-security.ts"), "utf8");
+const sessionMigration = readFileSync(join(process.cwd(), "supabase/migrations/20261128203021_fs_access_approvals_audit.sql"), "utf8");
 
 function policyBody(name) {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -128,15 +130,21 @@ test("systems configurator management is no longer granted to every tenant user"
   assert.match(legacyMigration, /create policy "system_configurations_manager_update"[\s\S]*get_current_user_role\(\) in \('owner', 'admin', 'sales_manager'\)/);
 });
 
-test("login observability derives tenant ownership inside a restricted RPC", () => {
+test("the earlier login observability migration derives tenant ownership inside its restricted RPC", () => {
   assert.match(legacyMigration, /function public\.record_current_login_event\(p_event_type text\)[\s\S]*actor_id uuid := auth\.uid\(\)[\s\S]*from public\.app_users[\s\S]*insert into public\.login_events/);
   assert.match(legacyMigration, /p_event_type not in \('login_success', 'logout', 'password_reset'\)/);
   assert.match(legacyMigration, /revoke all on function public\.record_current_login_event\(text\) from anon/);
   assert.match(legacyMigration, /grant execute on function public\.record_current_login_event\(text\) to authenticated/);
-  // FS-51: sign-in moved to the server action, which records the success with the request's address and browser.
-  assert.match(authForm, /signInAction\(\{ email, password \}\)/);
-  assert.match(readFileSync(join(process.cwd(), "lib/actions/sign-in.ts"), "utf8"), /rpc\("fs_security", \{ p_command: "login_success"/);
-  assert.match(logoutButton, /record_current_login_event", \{ p_event_type: "logout" \}[\s\S]*auth\.signOut\(\)/);
+});
+
+test("login observability comes from new Auth sessions and a restricted server action", () => {
+  assert.match(sessionMigration, /create trigger fs_capture_staff_login after insert on auth\.sessions/);
+  assert.match(sessionMigration, /from public\.app_users u where u\.id = new\.user_id/);
+  assert.match(sessionMigration, /revoke execute on function public\.record_current_login_event\(text\) from public, anon, authenticated/);
+  assert.match(sessionMigration, /grant execute on function public\.record_staff_login_failure\(text,text,text\) to service_role/);
+  assert.match(authForm, /signInStaffAction\(/);
+  assert.match(logoutButton, /signOutStaffAction\(/);
+  assert.match(securityActions, /auth\.signOut\(\{ scope: "local" \}\)/);
 });
 
 test("sensitive action triggers derive actor and tenant and cannot be called as RPCs", () => {

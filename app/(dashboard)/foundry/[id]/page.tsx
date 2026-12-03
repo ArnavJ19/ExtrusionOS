@@ -16,6 +16,7 @@ import { ChemistryResultForm } from "@/components/modules/quality/chemistry-resu
 import { BilletLaboratoryPanel } from "@/components/modules/foundry/billet-laboratory-panel";
 import type { DetailSearch } from "@/components/modules/shared/detail-record-pages";
 import { Suspense } from "react";
+import { heatRecallRoles } from "@/lib/workflow/heat-recall";
 
 export default async function FoundryBatchDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<DetailSearch> }) {
   const { id } = await params;
@@ -60,6 +61,8 @@ export default async function FoundryBatchDetailPage({ params, searchParams }: {
       {can(context.role, "update", "foundry") && (heat.status === "planned" || heat.charge_basis === "legacy") ? <Link href={`/foundry/${id}/edit`}>Edit heat plan</Link> : null}
       <Link href="/foundry/specifications">Alloy specifications</Link>
       <Link href="/foundry/reconciliation">Metal reconciliation</Link>
+      {!context.dealerId ? <Link href={`/production/metal-trace?kind=heat&q=${id}`}>Trace bundles and invoices from this heat</Link> : null}
+      {!context.dealerId && heatRecallRoles.includes(context.role) ? <Link href={`/foundry/${id}/recall`}>Open heat recall and NCR</Link> : null}
     </div>
     {heat.notes ? <p className="text-sm text-slate-600">{heat.notes}</p> : null}
     {recycled?.data ? <section aria-label="Recycled content" className="rounded-2xl border bg-white p-4">

@@ -4,9 +4,9 @@
 // amount, leave delegations with dates, and the month's approvals under the matrix. The database enforces it in the
 // approval workflows listed as enforced; the others are recorded for when their workflow is connected.
 import { useState } from "react";
-import { AUTHORITY_TYPES, ENFORCED_AUTHORITY_TYPES, approverRolesFor, type AuthorityType } from "@/lib/fs-batch4/commands";
-import { businessToday } from "@/lib/utils/business-date";
-import { Empty, Failure, Loading, Message, Pill, Section, b4Write, buttonClass, inputClass, secondaryClass, useB4Read, when, type Note } from "./shared";
+import { AUTHORITY_TYPES, ENFORCED_AUTHORITY_TYPES, approverRolesFor, type AuthorityType } from "@/lib/workflow/approval-authority";
+import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
+import { Empty, Failure, Loading, Message, Pill, Section, writeAuthority, buttonClass, inputClass, secondaryClass, useAuthorityRead, when, type Note } from "./authority-client";
 
 type Rule = { id: string; transaction_type: AuthorityType; min_amount: number; max_amount: number | null; approver_roles: string[]; second_approver_from: number | null; second_approver_roles: string[] | null; reason: string; created_by_name: string; created_at: string };
 type Overview = { rules: Rule[]; delegations: { id: string; from: string; to: string; types: string[] | null; starts_on: string; ends_on: string; reason: string; active: boolean }[]; people: { id: string; name: string; role: string }[]; can_edit_rules: boolean };
@@ -15,11 +15,12 @@ type Report = { month: string; approvals: { at: string; type: string; reference:
 const inr = (v: number | null | undefined) => v === null || v === undefined ? "no limit" : `₹${Number(v).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const roleText = (roles: string[] | null | undefined) => (roles ?? []).map(r => r.replaceAll("_", " ")).join(", ");
 const num = (v: string) => v.trim() === "" ? null : Number(v);
+const businessToday = () => getBusinessDateBoundaries().today;
 
 export function AuthorityMatrix() {
-  const { data, error, loading, reload } = useB4Read<Overview>("fs_authority", "overview", {});
+  const { data, error, loading, reload } = useAuthorityRead<Overview>("overview", {});
   const [month, setMonth] = useState(`${businessToday().slice(0, 7)}-01`);
-  const report = useB4Read<Report>("fs_authority", "report", { month }, [month]);
+  const report = useAuthorityRead<Report>("report", { month }, [month]);
   const [message, setMessage] = useState<Note>(null);
   const [busy, setBusy] = useState(false);
   const [rule, setRule] = useState({ transaction_type: "quote" as AuthorityType, min: "0", max: "", roles: [] as string[], second: "", secondRoles: [] as string[], reason: "", replaces: "" });
@@ -33,7 +34,7 @@ export function AuthorityMatrix() {
 
   async function run(command: string, payload: Record<string, unknown>, ok: string) {
     setBusy(true);
-    const result = await b4Write("fs_authority", command, payload, setMessage, ok);
+    const result = await writeAuthority(command, payload, setMessage, ok);
     setBusy(false);
     if (result) { void reload(); void report.reload(); }
     return result;
@@ -79,7 +80,7 @@ export function AuthorityMatrix() {
             const type = e.target.value as AuthorityType, valid = approverRolesFor(type) as readonly string[];
             setRule({ ...rule, transaction_type: type, roles: rule.roles.filter(r => valid.includes(r)), secondRoles: rule.secondRoles.filter(r => valid.includes(r)) });
           }}>
-            {Object.entries(AUTHORITY_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {ENFORCED_AUTHORITY_TYPES.map(kind => <option key={kind} value={kind}>{AUTHORITY_TYPES[kind]}</option>)}
           </select></label>
         <label className="text-sm font-semibold">From ₹<input className={inputClass} inputMode="decimal" value={rule.min} onChange={e => setRule({ ...rule, min: e.target.value })} /></label>
         <label className="text-sm font-semibold">Up to ₹ (blank = no limit)<input className={inputClass} inputMode="decimal" value={rule.max} onChange={e => setRule({ ...rule, max: e.target.value })} /></label>
@@ -115,8 +116,8 @@ export function AuthorityMatrix() {
         <label className="text-sm font-semibold sm:col-span-2">Reason<input className={inputClass} value={del.reason} onChange={e => setDel({ ...del, reason: e.target.value })} /></label>
       </div>
       <fieldset className="text-sm"><legend className="font-semibold">Only these types (blank = all)</legend>
-        <div className="mt-1 flex flex-wrap gap-2">{Object.entries(AUTHORITY_TYPES).map(([k, v]) => <label key={k} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-300 px-3">
-          <input type="checkbox" checked={del.types.includes(k)} onChange={() => setDel({ ...del, types: toggle(del.types, k) })} />{v}</label>)}</div></fieldset>
+        <div className="mt-1 flex flex-wrap gap-2">{ENFORCED_AUTHORITY_TYPES.map(k => <label key={k} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-300 px-3">
+          <input type="checkbox" checked={del.types.includes(k)} onChange={() => setDel({ ...del, types: toggle(del.types, k) })} />{AUTHORITY_TYPES[k]}</label>)}</div></fieldset>
       <button type="button" className={buttonClass} disabled={busy || !del.from || !del.to || del.reason.trim().length < 5}
         onClick={async () => { const ok = await run("delegate", { from_user: del.from, to_user: del.to, starts_on: del.starts, ends_on: del.ends, ...(del.types.length ? { transaction_types: del.types } : {}), reason: del.reason }, "Delegation recorded."); if (ok) setDel({ ...del, reason: "" }); }}>Record the delegation</button>
     </Section>

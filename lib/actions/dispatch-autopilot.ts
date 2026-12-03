@@ -78,13 +78,17 @@ export async function completeLoadingAction(input: { sessionId: string; confirmD
         for (const path of ["/dispatches", "/dispatches/loading", "/dispatches/clearance"]) { try { revalidatePath(path); } catch { /* outcome stands */ } }
         return { success: false, error: `${FINANCE_HELD_MESSAGE} Tap Complete again once this dispatch has left.` };
       }
+      if (saved.held === "loading") {
+        for (const path of ["/dispatches", "/dispatches/loading", `/dispatches/${dispatchId}/load`]) { try { revalidatePath(path); } catch { /* outcome stands */ } }
+        return { success: false, error: `Manifest created. Complete the bundle scans and weighing on dispatch ${dispatchId}'s loading page, then retry.` };
+      }
     } else {
       const state = await supabase.from("dispatches").select("delivery_status, dispatch_number")
         .eq("company_id", ctx.companyId).eq("id", dispatchId).maybeSingle();
       if (state.error || !state.data) return { success: false, error: "The dispatch could not be checked. Refresh and try again." };
       if (state.data.delivery_status === "pending") {
         for (const path of ["/dispatches", "/dispatches/loading", "/dispatches/clearance"]) { try { revalidatePath(path); } catch { /* outcome stands */ } }
-        return { success: false, error: `${FINANCE_HELD_MESSAGE} Tap Complete again once dispatch ${state.data.dispatch_number ?? "it"} has left.` };
+        return { success: false, error: `Dispatch ${state.data.dispatch_number ?? "is"} still needs loading, weighing or finance clearance. Complete its loading and gate checks, then retry.` };
       }
       // Recover a dispatch written by the former two-call loading flow.
       const done = await supabase.rpc("ap_dispatch", { p_command: "complete", p_payload: { id: sessionId, dispatch_id: dispatchId } });

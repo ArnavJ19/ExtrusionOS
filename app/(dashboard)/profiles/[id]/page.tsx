@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RecordHistory } from "@/components/modules/fs-batch4/record-history";
+import { RecordHistory as AccessRecordHistory } from "@/components/modules/shared/record-history";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
@@ -25,6 +26,10 @@ import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { ProfileRelatedRecords } from "@/components/modules/profiles/profile-related-records";
 import type { DetailSearch } from "@/components/modules/shared/detail-record-pages";
 import { Suspense } from "react";
+import { ProfilePricingHistory } from "@/components/modules/profiles/profile-pricing-history";
+import { ProfileTreatmentHistory } from "@/components/modules/profiles/profile-treatment-history";
+import { RecordShortcut } from "@/components/layout/record-shortcut";
+import { RecordNextAction } from "@/components/modules/shared/record-next-action";
 
 function DetailItem({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -95,6 +100,8 @@ export default async function ProfileDetailPage({ params, searchParams }: { para
 
   return (
     <div className="space-y-6">
+      {!context.dealerId ? <AccessRecordHistory type="aluminium_profiles" id={id} anchor="audit-history" title="Detailed audit history" /> : null}
+      <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/profiles/${id}`} label={profile.profile_code} moduleKey="profiles" recordId={id} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <Link href="/profiles" className="mb-3 inline-flex items-center gap-2 text-sm font-black text-slate-500 transition hover:text-orange"><ArrowLeft className="h-4 w-4" /> Back to Profiles</Link>
@@ -110,7 +117,7 @@ export default async function ProfileDetailPage({ params, searchParams }: { para
         )}
       </div>
 
-      {!context.dealerId && !context.role.startsWith("dealer") ? <Link className="inline-block font-bold underline" href={`/profiles/${id}/specifications`}>Review approved alloy and temper specifications</Link> : null}
+      <RecordNextAction context={context} record={{ kind: "profile", id, status: profile.approval_status ?? "draft" }} />
       {/* Metrics */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <div className="metric-card"><p className="relative z-[1] text-xs font-black uppercase tracking-[0.14em] text-slate-500">Weight kg/m</p><p className="relative z-[1] mt-3 text-2xl font-black text-slate-950">{profile.section_weight_kg_per_m ? `${profile.section_weight_kg_per_m}` : "Not Captured"}</p></div>
@@ -252,6 +259,8 @@ export default async function ProfileDetailPage({ params, searchParams }: { para
       <Suspense fallback={<p role="status">Loading related profile records...</p>}>
         <ProfileRelatedRecords profileId={id} profileCode={profile.profile_code} search={search} />
       </Suspense>
+      <Suspense fallback={null}><ProfilePricingHistory id={id} context={context} /></Suspense>
+      <Suspense fallback={null}><ProfileTreatmentHistory id={id} context={context} search={search} /></Suspense>
       <ErpControlPanel title="Specification change control" actions={profileSpecControls(context, id)} />
 
       {/* Production Routing */}

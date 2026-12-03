@@ -93,8 +93,10 @@ begin
 end
 $workflow$;
 
-alter table public.billet_batches add constraint fs_billet_batch_status
-  check (status in ('available','allocated','consumed','reserved','quarantined','depleted','rejected')) not valid;
+-- The physical-stock cutover keeps aggregate billet batches as private history.
+-- Reversing a historical opening marks its old batch cancelled.
+alter table private.billet_batches add constraint fs_billet_batch_status
+  check (status in ('available','allocated','consumed','reserved','quarantined','depleted','rejected','cancelled')) not valid;
 alter table public.outbound_messages add constraint fs_outbound_message_status
   check (status in ('draft','queued','sent','delivered','read','failed','manually_logged','cancelled')) not valid;
 alter table public.quote_requests add constraint fs_portal_quote_request_status

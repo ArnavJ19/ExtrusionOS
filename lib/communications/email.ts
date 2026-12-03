@@ -62,11 +62,12 @@ export async function sendEmailWithResend(payload: EmailPayload): Promise<EmailR
 }
 
 export async function sendInviteEmail(input: { to: string; fullName: string; companyName: string; inviteLink: string; expiresAt: string }) {
+  const privacyLink = new URL("/privacy", input.inviteLink).href;
   return sendEmail({
     to: input.to,
     subject: `You're invited to ${input.companyName} on ExtrusionOS`,
-    text: `Hello ${input.fullName},\n\nYou have been invited to ${input.companyName} on ExtrusionOS. Accept your invite before ${input.expiresAt}:\n${input.inviteLink}\n\nIf you were not expecting this invite, ignore this email.`,
-    html: `<p>Hello ${escapeHtml(input.fullName)},</p><p>You have been invited to <strong>${escapeHtml(input.companyName)}</strong> on ExtrusionOS.</p><p><a href="${escapeHtml(input.inviteLink)}">Accept invite</a></p><p>This invite expires at ${escapeHtml(input.expiresAt)}.</p>`
+    text: `Hello ${input.fullName},\n\nYou have been invited to ${input.companyName} on ExtrusionOS. Accept your invite before ${input.expiresAt}:\n${input.inviteLink}\n\nPrivacy notice\n${privacyLink}\n\nIf you were not expecting this invite, ignore this email.`,
+    html: `<p>Hello ${escapeHtml(input.fullName)},</p><p>You have been invited to <strong>${escapeHtml(input.companyName)}</strong> on ExtrusionOS.</p><p><a href="${escapeHtml(input.inviteLink)}">Accept invite</a></p><p>This invite expires at ${escapeHtml(input.expiresAt)}.</p><p><a href="${escapeHtml(privacyLink)}">Privacy notice</a></p>`
   });
 }
 

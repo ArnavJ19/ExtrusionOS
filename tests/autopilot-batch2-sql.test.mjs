@@ -211,7 +211,11 @@ test("AP-016 sampling triggers create QC samples from pushes, missed samples blo
   const reqs = await f.db.query("select occurrence_key, status from qc_sample_requirements where production_job_id=$1 order by due_at, occurrence_key", [i.jobA]);
   assert.deepEqual(reqs.rows.map(r => `${r.occurrence_key}:${r.status}`), ["first:missed", "push:2:missed", "push:4:open"]);
   assert.ok(await count("select count(*) c from notifications where notification_type='qc_sample_due'") >= 3);
-  await assert.rejects(() => f.asUser("insert into quality_inspections(company_id,production_job_id,profile_id,status,inspection_date) values($1,$2,$3,'approved',now())", [i.company, i.jobA, i.profile2], i.quality), /in-process sample/);
+  const approve = () => f.asUser("select public.save_quality_inspection($1,null,null,$2)", [nid(398), {
+    production_job_id: i.jobA, profile_id: i.profile2, status: "approved", inspection_date: new Date().toISOString(),
+    quantity_checked_kg: 1, surface_finish_ok: true,
+  }], i.quality);
+  await assert.rejects(approve, /in-process sample/);
   const sample = await f.one("select id from qc_sample_requirements where occurrence_key='push:2'");
   const detail = await f.call("ap_sampling", "sample", { id: sample.id }, i.quality);
   assert.equal(detail.items.length, 2);
@@ -227,8 +231,7 @@ test("AP-016 sampling triggers create QC samples from pushes, missed samples blo
   }
   const summary = (await f.press("job", { job_id: i.jobA }, i.productionManager)).sampling;
   assert.deepEqual([summary.required, summary.late, summary.waived, summary.blocking_open].map(Number), [3, 1, 2, 0]);
-  await assert.rejects(() => f.asUser("insert into quality_inspections(company_id,production_job_id,profile_id,status,inspection_date) values($1,$2,$3,'approved',now())", [i.company, i.jobA, i.profile2], i.quality),
-    error => !/in-process sample/.test(error.message), "the sampling guard no longer refuses release");
+  await assert.rejects(approve, /passing linked retest/, "waiving missing samples leaves the recorded failure on hold");
 });
 
 test("AP-016 a last-piece sample is required when the job completes and is marked missed after its window", async () => {

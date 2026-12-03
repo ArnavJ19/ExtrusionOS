@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 
-// AP-043: Die Intelligence is part of the die module. Die health (scores, rejection, corrections, trials and cost per kg
-// for the roles that saw it here) is on the die overview; per-die performance is on each die record.
-export default function DieIntelligencePage() {
+export default async function DieIntelligencePage({ searchParams }: { searchParams: Promise<{ die?: string }> }) {
+  const { die } = await searchParams;
+  if (typeof die === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(die)) {
+    redirect(`/dies/${die}`);
+  }
   redirect("/dies#die-health");
 }

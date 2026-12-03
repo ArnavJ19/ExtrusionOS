@@ -15,11 +15,13 @@ const blankNumber = (value: string) => value.trim() === "" ? null : Number(value
 
 function SectionCard({ section, plan, onChange, busy, setBusy, setMessage }: { section: CutoverPlan["sections"][number]; plan: CutoverPlan; onChange: () => Promise<void>; busy: boolean; setBusy: (value: boolean) => void; setMessage: (value: { text: string; tone: "ok" | "error" } | null) => void }) {
   const definition = CUTOVER_DEFINITIONS[section.section];
+  const countedBillets = section.section === "billet_stock";
   const [file, setFile] = useState<File | null>(null);
   const [control, setControl] = useState({ count: "", quantity: "", amount: "" });
   const [errors, setErrors] = useState<Array<{ row: number; errors: string[] }>>([]);
   const [reason, setReason] = useState<string | null>(null);
   const matches = section.status === "loaded" && section.loaded_totals.count === section.control_count
+    && (!countedBillets || !section.control_count || section.control_quantity !== null)
     && (section.control_quantity === null || section.loaded_totals.quantity === section.control_quantity)
     && (section.control_amount === null || section.loaded_totals.amount === section.control_amount);
 
@@ -48,13 +50,13 @@ function SectionCard({ section, plan, onChange, busy, setBusy, setMessage }: { s
 
   return <li aria-label={definition.label} className="min-w-0 space-y-3 rounded-2xl border border-neutral-200 bg-white p-4">
     <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h3 className="font-bold">{definition.label}</h3><p className="text-sm text-neutral-600">{definition.description}</p>
-      <p className="text-xs text-neutral-500">Posts to: {SECTION_LEDGER[section.section]}</p></div>
+      <p className="text-xs text-neutral-500">{SECTION_LEDGER[section.section]}</p></div>
       <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${section.status === "signed_off" ? "bg-emerald-50 text-emerald-800" : section.status === "loaded" ? "bg-sky-50 text-sky-800" : "bg-neutral-100 text-neutral-700"}`}>{section.status === "signed_off" ? "Signed off" : section.status === "loaded" ? "Loaded, awaiting sign-off" : "Not loaded"}</span></div>
     {section.status !== "open" ? <dl className="grid grid-cols-3 gap-2 rounded-xl bg-neutral-50 p-3 text-sm">
       <div><dt className="text-xs text-neutral-500">Lines (sheet / loaded)</dt><dd className="font-semibold">{n(section.control_count, 0)} / {n(section.loaded_totals.count, 0)}</dd></div>
       {definition.controls?.quantity ? <div><dt className="text-xs text-neutral-500">{definition.controls.quantity}</dt><dd className="font-semibold">{n(section.control_quantity)} / {n(section.loaded_totals.quantity)}</dd></div> : null}
       {definition.controls?.amount ? <div><dt className="text-xs text-neutral-500">{definition.controls.amount}</dt><dd className="font-semibold">₹{n(section.control_amount, 2)} / ₹{n(section.loaded_totals.amount, 2)}</dd></div> : null}
-      {section.ledger_totals ? <div className="col-span-3 text-xs text-emerald-800">Posted to the ledgers: {n(section.ledger_totals.count, 0)} line(s){section.ledger_totals.quantity !== undefined ? `, ${n(section.ledger_totals.quantity)} qty` : ""}{section.ledger_totals.amount ? `, ₹${n(section.ledger_totals.amount, 2)}` : ""} · signed off by {section.signed_off_by}</div> : null}
+      {section.ledger_totals ? <div className="col-span-3 text-xs text-emerald-800">{countedBillets ? "Verified against the billet ledger" : "Posted to the ledgers"}: {n(section.ledger_totals.count, 0)} line(s){section.ledger_totals.quantity !== undefined ? `, ${n(section.ledger_totals.quantity)} ${countedBillets ? "kg" : "qty"}` : ""}{section.ledger_totals.amount ? `, ₹${n(section.ledger_totals.amount, 2)}` : ""} · signed off by {section.signed_off_by}</div> : null}
       {section.status === "loaded" && !matches ? <p className="col-span-3 text-xs font-semibold text-rose-700">The loaded totals do not equal the signed sheet. Fix the sheet or the control totals and load again.</p> : null}
     </dl> : null}
     {section.reversal_reason && section.status === "open" ? <p className="text-xs text-neutral-600">Last reversed: {section.reversal_reason}</p> : null}
@@ -72,7 +74,7 @@ function SectionCard({ section, plan, onChange, busy, setBusy, setMessage }: { s
       {errors.length ? <ul role="alert" className="max-h-48 space-y-1 overflow-y-auto text-sm text-rose-800">{errors.map(item => <li key={item.row}>Row {item.row}: {item.errors.join("; ")}</li>)}</ul> : null}
     </div> : null}
     {section.can_act ? <div className="flex flex-wrap gap-2">
-      {section.status === "loaded" ? <button type="button" disabled={busy || !matches} onClick={() => command("sign_off_section", {}, `${definition.label} signed off and posted as opening entries.`)} className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white disabled:opacity-50">Sign off and post</button> : null}
+      {section.status === "loaded" ? <button type="button" disabled={busy || !matches} onClick={() => command("sign_off_section", {}, countedBillets ? "Billet count signed and linked to physical stock." : `${definition.label} signed off and posted as opening entries.`)} className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white disabled:opacity-50">{countedBillets ? "Sign off billet count" : "Sign off and post"}</button> : null}
       {section.status !== "open" ? reason === null ? <button type="button" disabled={busy} onClick={() => setReason("")} className="min-h-11 rounded-xl border border-neutral-300 px-4 text-sm font-bold">Reverse with a reason…</button>
         : <div className="flex flex-wrap items-center gap-2"><input className="h-11 min-w-56 rounded-xl border border-neutral-300 px-3 text-sm" placeholder="Why is this section reversed?" value={reason} maxLength={300} onChange={event => setReason(event.target.value)} />
           <button type="button" disabled={busy || reason.trim().length < 10} onClick={() => command("reverse_section", { reason: reason.trim() }, `${definition.label} reversed.`)} className="min-h-11 rounded-xl bg-rose-600 px-4 text-sm font-bold text-white disabled:opacity-50">Reverse</button></div> : null}

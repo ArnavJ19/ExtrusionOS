@@ -4,7 +4,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+import { getFeatureFlagsForCompany, isFeatureEnabled } from "@/lib/enterprise/features";
+import { ModuleDisabled } from "@/components/ui/module-disabled";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { z } from "zod";
+import { entityLink } from "@/lib/entities/registry";
+import { hasRouteAccess } from "@/lib/auth/route-permissions";
 
 
 const STATUS_COLORS: Record<string, string> = {
@@ -30,31 +36,44 @@ const PAY_COLORS: Record<string, string> = {
 
 const SHIP_ICONS: Record<string, typeof Ship> = { sea: Ship, air: Plane, road: TruckIcon, courier: Package };
 
-export default async function ExportsPage() {
+export default async function ExportsPage({ searchParams }: { searchParams: Promise<{ order?: string }> }) {
   const context = await getSessionContext();
+  if (context.dealerId || !hasRouteAccess("/exports", context.role)) redirect("/dashboard");
   const supabase = await createClient();
-  const { data: orders } = await supabase
+  if (!isFeatureEnabled(await getFeatureFlagsForCompany(supabase, context.companyId), "export_docs")) {
+    return <ModuleDisabled moduleName="export_docs" title="Export Documentation" />;
+  }
+  const orderFilter = z.string().uuid().safeParse((await searchParams).order);
+  const query = supabase
     .from("export_orders")
-    .select("id, export_customer_name, destination_country, incoterm, port_of_loading, port_of_discharge, shipment_mode, container_number, seal_number, shipping_bill_number, commercial_invoice_number, total_value, currency, payment_status, status, estimated_ship_date, export_documents(document_type, status)")
+    .select("id, order_id, export_customer_name, destination_country, incoterm, port_of_loading, port_of_discharge, shipment_mode, container_number, seal_number, shipping_bill_number, commercial_invoice_number, total_value, currency, payment_status, status, estimated_ship_date, export_documents(document_type, status)")
     .eq("company_id", context.companyId)
     .order("created_at", { ascending: false })
     .limit(100);
+  if (orderFilter.success) query.eq("order_id", orderFilter.data);
+  const { data: orders, error } = await query;
+  if (error) throw new Error("Could not load export records.");
 
   const rows = orders ?? [];
   const stats = {
     active: rows.filter((order: any) => !["delivered", "completed", "cancelled"].includes(order.status)).length,
-    totalValue: rows.reduce((sum: number, order: any) => sum + Number(order.total_value ?? 0), 0),
+    currencies: [...new Set(rows.map(order => String(order.currency)))],
     shipped: rows.filter((order: any) => ["shipped", "in_transit"].includes(order.status)).length,
     docsComplete: rows.filter((order: any) => (order.export_documents ?? []).length && order.export_documents.every((doc: any) => doc.status === "verified")).length
   };
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Export Documentation" description="Manage real export orders, shipping documents, incoterms, container tracking, and payment status." />
+      <PageHeader title="Export Documentation" description={orderFilter.success ? "Export documents and shipment details for the selected order." : "Review shipping documents, incoterms, container tracking, and payment status."}
+        actions={<div className="flex flex-wrap gap-4">
+          <Link href={orderFilter.success ? `/exports/register?order=${orderFilter.data}` : "/exports/register"}
+            className="inline-flex min-h-11 items-center underline">Open export register</Link>
+          {orderFilter.success && <Link href="/exports" className="inline-flex min-h-11 items-center underline">Show all export orders</Link>}
+        </div>} />
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Metric label="Active Exports" value={String(stats.active)} icon={Globe} />
-        <Metric label="Total Value" value={formatCompactMoney(stats.totalValue)} icon={DollarSign} />
+        <Metric label="Currencies" value={stats.currencies.join(", ") || "–"} icon={DollarSign} />
         <Metric label="In Transit" value={String(stats.shipped)} icon={Ship} />
         <Metric label="Docs Complete" value={String(stats.docsComplete)} icon={FileCheck} />
       </div>
@@ -62,6 +81,7 @@ export default async function ExportsPage() {
       <div className="space-y-3">
         {rows.length ? rows.map((order: any) => {
           const ShipIcon = SHIP_ICONS[order.shipment_mode] || Ship;
+          const orderLink = entityLink("order", order.order_id);
           const docs = order.export_documents ?? [];
           const docsReady = docs.filter((doc: any) => doc.status === "verified").length;
           return (
@@ -88,6 +108,7 @@ export default async function ExportsPage() {
                   {order.container_number ? <span>Container: {order.container_number}</span> : null}
                   {order.commercial_invoice_number ? <span>Invoice: {order.commercial_invoice_number}</span> : null}
                   <span>Docs: {docsReady}/{docs.length} verified</span>
+                  {orderLink && hasRouteAccess(orderLink.href, context.role) ? <Link className="text-sm font-semibold text-slate-900 underline" href={orderLink.href}>Open sales order</Link> : null}
                 </div>
               </CardContent>
             </Card>
@@ -104,10 +125,4 @@ function Metric({ label, value, icon: Icon }: { label: string; value: string; ic
 
 function Badge({ value, className = "bg-slate-100 text-slate-700" }: { value: string; className?: string }) {
   return <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${className}`}>{String(value ?? "-").replace(/_/g, " ")}</span>;
-}
-
-function formatCompactMoney(value: number) {
-  if (value >= 10000000) return `₹${formatFixedDecimal((value / 10000000), 1)}Cr`;
-  if (value >= 100000) return `₹${formatFixedDecimal((value / 100000), 1)}L`;
-  return `₹${value.toLocaleString("en-IN")}`;
 }

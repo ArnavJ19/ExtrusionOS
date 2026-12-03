@@ -13,7 +13,7 @@ import { useDebounce } from "@/lib/hooks/use-debounce";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { formatDate, formatWeight } from "@/lib/utils/format";
 import { dieStatuses, labelize, type SessionContext } from "@/types/app";
-import type { DieRow } from "./types";
+import type { DieListRow } from "./types";
 import { customerName, profileLabel } from "./types";
 
 const pageSize = 10;
@@ -26,7 +26,7 @@ function escapeSearch(value: string) {
 export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: { context: SessionContext; canCreate: boolean; initialStatus?: string }) {
   const supabase = useMemo(() => createClient(), []);
   const searchParams = useSearchParams();
-  const [rows, setRows] = useState<DieRow[]>([]);
+  const [rows, setRows] = useState<DieListRow[]>([]);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 350);
   const [status, setStatus] = useState(initialStatus);
@@ -62,7 +62,7 @@ export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: {
 
     let request = supabase
       .from("dies")
-      .select("*, aluminium_profiles!dies_profile_id_fkey(profile_code, profile_name), customers(customer_name, company_name)", { count: "exact" })
+      .select("id, die_number, die_status, ownership_type, rack_location, total_production_kg, last_used_date, created_at, billet_diameter_required_inch, aluminium_profiles!dies_profile_id_fkey(profile_code, profile_name), customers(customer_name, company_name)", { count: "exact" })
       .eq("company_id", context.companyId);
 
     if (status) request = request.eq("die_status", status);
@@ -82,7 +82,7 @@ export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: {
       .range(from, to);
 
     if (queryError) throw queryError;
-    setRows((data ?? []) as DieRow[]);
+    setRows((data ?? []) as unknown as DieListRow[]);
     setTotalCount(count ?? null);
   }
 
@@ -96,7 +96,7 @@ export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: {
 
   useEffect(() => { setPage(1); }, [debouncedSearch, status, ownership, profileId, customerId]);
 
-  const columns: DataTableColumn<DieRow>[] = [
+  const columns: DataTableColumn<DieListRow>[] = [
     { id: "die_number", header: "Die Number", mobile: "identity", sortable: true, sticky: true, accessor: (die) => <span className="font-black text-slate-950">{die.die_number}</span> },
     { id: "profile", header: "Profile", mobile: "primary", accessor: (die) => profileLabel(die) },
     { id: "customer", header: "Customer", mobile: "secondary", accessor: (die) => customerName(die) },
