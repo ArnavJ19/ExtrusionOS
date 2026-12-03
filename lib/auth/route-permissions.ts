@@ -84,6 +84,7 @@ const roleRules: RoleRule[] = [
   { prefix: "/production/wall", roles: ["owner", "admin", "factory_manager", "production_manager", "production", "quality", "viewer", "dispatch_manager", "sales_manager"] },
   { prefix: "/dies/life", roles: ["owner", "admin", "production_manager", "factory_manager", "production", "quality", "sales_manager", "accounts"] },
   { prefix: "/profiles/development", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "factory_manager", "quality", "production"] },
+  { prefix: "/dashboard/kpis", roles: ["owner", "admin", "sales_manager", "production_manager", "factory_manager", "inventory_manager", "dispatch_manager", "accounts", "quality"] },
   { prefix: "/dispatches/loads", roles: ["owner", "admin", "factory_manager", "dispatch_manager", "dispatch", "production_manager", "production", "sales_manager", "sales"] },
   // Autopilot batch 7: AP-057 price checks, AP-064 delay notices, AP-079 statements, AP-003 automation quality.
   { prefix: "/vendors/purchasing/prices", roles: ["owner", "admin", "accounts", "inventory_manager", "factory_manager"] },
@@ -211,6 +212,7 @@ const roleRules: RoleRule[] = [
   { prefix: "/foundry/instruments", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "dispatch_manager", "dispatch"] },
   { prefix: "/foundry", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "inventory_manager", "viewer"] },
   { prefix: "/packaging", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "viewer"] },
+  { prefix: "/quality/alloy-specifications", roles: ["owner", "admin", "quality", "factory_manager", "production_manager", "production", "inventory_manager"] },
   { prefix: "/quality", roles: ["owner", "admin", "production_manager", "quality", "viewer"] },
   { prefix: "/inventory/stock-balances", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "inventory_manager", "dispatch_manager", "dispatch", "dealer_admin", "dealer_staff"] },
   { prefix: "/inventory", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "inventory_manager", "viewer", "dealer_admin", "dealer_staff"] },

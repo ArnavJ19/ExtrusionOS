@@ -132,8 +132,14 @@ function DevelopmentTrialEvidence({ p, writable, companyId, onSaved }: { p: DevP
     const corrections = String(form.get("corrections") ?? "").trim();
     setBusy(true);
     try {
-      const photo_path = companyId && file instanceof File && file.size > 0
-        ? await uploadTenantFile("documents", companyId, `development-trials/${p.id}`, file) : undefined;
+      let photo_path: string | undefined;
+      if (file instanceof File && file.size > 0) {
+        if (!companyId || file.size > 10 * 1024 * 1024 || !/\.(jpg|jpeg|png|webp)$/i.test(file.name)
+          || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Invalid trial photo");
+        const name = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-140);
+        photo_path = `${companyId}/development-trials/${p.id}/${crypto.randomUUID()}-${name}`;
+        await uploadTenantFile("documents", photo_path, file);
+      }
       const saved = await fsWrite("fs_development", "record_trial", {
         id: p.id, result: form.get("result"), dimensional_status: form.get("dimensions"), measurements: form.get("measurements"),
         ...(corrections ? { corrections } : {}), ...(photo_path ? { photo_path } : {})

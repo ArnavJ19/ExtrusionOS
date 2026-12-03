@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { StatCard, DonutChart, ProgressItem, TaskCard } from "@/components/modules/dashboard-primitives";
 import { TogglableBarChart } from "./togglable-bar-chart";
 import { formatCurrency, formatDate, formatWeight } from "@/lib/utils/format";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 type OrderRow = { id: string; order_number: string; order_value: number; order_date: string; expected_dispatch_date?: string; current_stage: string; priority: string; manufacturing_weight_kg?: number; dealer_fulfilled_weight_kg?: number; customers?: { customer_name?: string; company_name?: string } };
 
@@ -77,7 +79,7 @@ export function OrdersDashboard({
     });
 
     const totalO = allOrders.length || 1;
-    return buckets.map((b) => ({ ...b, pct: Math.round((b.count / totalO) * 100) }));
+    return buckets.map((b) => ({ ...b, pct: roundHalfUp((b.count / totalO) * 100) }));
   }, [allOrders]);
 
   return (
@@ -148,7 +150,7 @@ export function OrdersDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? Math.round((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
                     </div>
                   </div>
                 ))}

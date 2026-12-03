@@ -8,6 +8,7 @@ import { fmtWhen } from "@/lib/order-to-cash/commands";
 import { SPC_OUTCOMES, SPC_RULES } from "@/lib/autopilot-batch8/commands";
 import { spcScale } from "@/lib/calculations/spc";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 export type SpcPoint = { value: number; at: string; source: string; job_id: string | null; outside: boolean };
 export type SpcChartData = { item_id: string; chart_key: string; subgroup: string; subgroup_label: string; characteristic: string; unit: string; profile_code: string | null; plan_version: number;
@@ -16,7 +17,7 @@ export type SpcChartData = { item_id: string; chart_key: string; subgroup: strin
 type Alarm = { id: string; item_id: string; subgroup: string; subgroup_label: string; characteristic: string; rule: string; reading_at: string; reading_value: number;
   limits: { lower: number | null; upper: number | null; center: number | null; unit: string }; status: string; raised_at: string; review_outcome: string | null; review_note: string | null; reviewed_at: string | null; reviewed_by: string | null };
 type Note = { tone: "ok" | "error"; text: string } | null;
-const n = (v: number | null | undefined, d = 3) => v === null || v === undefined ? "—" : String(Number(Number(v).toFixed(d)));
+const n = (v: number | null | undefined, d = 3) => v === null || v === undefined ? "—" : String(roundHalfUp(Number(v), d));
 
 /** One control chart: plan limits (dashed), centre line, readings in time order; readings outside limits in red. */
 export function SpcChart({ chart }: { chart: SpcChartData }) {

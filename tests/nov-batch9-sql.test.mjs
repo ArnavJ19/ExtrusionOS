@@ -35,7 +35,7 @@ const price = (patch = {}, actor = i.sales) => f.prepare({ action: "pricing.pric
 
 test("the TypeScript role mirrors match the database matrix for every role, view and action", async () => {
   const roles = [...COMMERCIAL_ROLES, "dealer_admin", "dealer_staff", "unknown"];
-  const actions = commercialMutationSchema._def.schema.options.map(option => option.shape.action.value);
+  const actions = commercialMutationSchema.options.map(option => option.shape.action.value);
   assert.equal(actions.length, 35);
   for (const role of roles) {
     assert.equal((await one("select private.commercial_read_allowed($1,null) v", [role])).v, canReadCommercial(role), `${role} read`);

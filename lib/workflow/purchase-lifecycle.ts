@@ -135,7 +135,7 @@ const commandSchemas = [
   }) }).strict(),
   z.object({ command: z.literal("document.create"), payload: z.object({
     source_hash: z.string().regex(/^[0-9a-f]{64}$/), source_name: z.string().trim().min(1).max(180),
-    proposal: z.record(z.unknown()), uncertain_fields: z.array(z.string().max(120)).max(100)
+    proposal: z.record(z.string(), z.unknown()), uncertain_fields: z.array(z.string().max(120)).max(100)
   }).strict() }).strict(),
   z.object({ command: z.literal("document.load"), payload: z.object({ source_id: uuid, source_hash: z.string().regex(/^[0-9a-f]{64}$/) }).strict() }).strict(),
   z.object({ command: z.literal("document.review"), payload: z.object({
@@ -195,7 +195,7 @@ const loadedOrderSchema = orderSummarySchema.extend({ lines: z.array(orderLineVi
 const documentResultSchema = z.object({
   kind: z.literal("document"), id: uuid, source_hash: z.string().regex(/^[0-9a-f]{64}$/), source_name: z.string(),
   proposal: supplierDocumentProposalSchema, uncertain_fields: z.array(z.string()), review_revision: z.number().int(),
-  review_hash: z.string().regex(/^[0-9a-f]{32}$/).nullable(), reviewed_payload: z.record(z.unknown()).nullable(), idempotent_replay: z.boolean()
+  review_hash: z.string().regex(/^[0-9a-f]{32}$/).nullable(), reviewed_payload: z.record(z.string(), z.unknown()).nullable(), idempotent_replay: z.boolean()
 }).strict();
 const loadedBillSchema = z.object({
   id: uuid, vendor_id: uuid, purchase_order_id: uuid, invoice_number: z.string(), invoice_date: z.string(), due_date: z.string().nullable(),

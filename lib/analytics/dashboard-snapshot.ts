@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const metric = z.number().finite().nonnegative().nullable();
-const row = z.record(z.unknown());
+const row = z.record(z.string(), z.unknown());
 const schema = z.object({
   version: z.literal("20261008"),
   asOf: z.string(),

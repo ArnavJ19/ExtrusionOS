@@ -1,0 +1,14 @@
+{
+  "head": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+  "branch": "codex/v1",
+  "worktree_dirty": true,
+  "committed": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false,
+  "hosted_migrations_applied": false,
+  "root_preserved": true,
+  "root_head_observed": "71a17b1bce853707f62106ae71128080b9f5eb8f",
+  "root_branch_observed": "feat/autopilot-batch-9",
+  "owned_postgres_stopped": true
+}

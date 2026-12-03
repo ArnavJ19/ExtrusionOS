@@ -65,7 +65,7 @@ export type QualityFlow = z.infer<typeof qualityFlowSchema>;
 
 export const finalQcRecordSchema = z.object({
   id: z.string(), record_number: z.string(), job_id: z.string(), job_number: z.string().nullable(), order_id: z.string().nullable(), order_number: z.string().nullable(),
-  profile_code: z.string().nullable(), accepted_kg: kg, rejected_kg: kg, results: z.record(z.union([z.number(), z.boolean()])), method: z.string(), sampling_reference: z.string(),
+  profile_code: z.string().nullable(), accepted_kg: kg, rejected_kg: kg, results: z.record(z.string(), z.union([z.number(), z.boolean()])), method: z.string(), sampling_reference: z.string(),
   certificate_reference: z.string().nullable(), temper_verified: z.string().nullable(), rejection_reason: z.string().nullable(), note: z.string().nullable(), awaiting_before_kg: kg,
   recorded_by_name: z.string().nullable(), recorded_at: z.string(),
   reversals: z.array(z.object({ id: z.string(), reversal_number: z.string(), reversed_kg: kg })).default([])
@@ -84,7 +84,7 @@ export type FinalQcJob = z.infer<typeof finalQcJobSchema>;
 
 export const finalQcQueueSchema = z.object({
   view: z.enum(["awaiting", "recorded"]), page: z.number(), page_size: z.number(), total: z.number(), can_record: z.boolean(), enforced: z.boolean(),
-  rows: z.array(z.record(z.unknown()))
+  rows: z.array(z.record(z.string(), z.unknown()))
 }).passthrough();
 
 export type FinalQcSortValue = (typeof FINAL_QC_AWAITING_SORTS)[number] | (typeof FINAL_QC_RECORDED_SORTS)[number];

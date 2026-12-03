@@ -125,7 +125,7 @@ const refundInputSchema = z.object({
   invoice_id: z.string().uuid("Select an invoice"),
   amount: z.coerce.number().finite("Enter a finite refund amount").positive("Refund must be greater than zero"),
   refund_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Refund date is required"),
-  payment_method: z.enum(["bank_transfer", "upi", "cheque", "cash", "other"], { errorMap: () => ({ message: "Select how the refund was paid" }) }),
+  payment_method: z.enum(["bank_transfer", "upi", "cheque", "cash", "other"], { message: "Select how the refund was paid" }),
   reference_number: z.string().trim().max(120).optional().nullable(),
   notes: z.string().trim().min(5, "Enter a clear refund reason").max(2000),
   credit_note_id: z.string().uuid().optional().nullable(),

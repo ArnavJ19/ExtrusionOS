@@ -9,6 +9,8 @@ import { PROPOSAL_TYPES } from "@/lib/proposals/proposals";
 import { QUALITY_FLAGS } from "@/lib/autopilot-batch7/commands";
 import { fmtDay } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Pager, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 
 type Stats = { total: number; accepted: number; edited: number; rejected: number; ignored: number; stale: number; open: number; decided: number; acceptance_rate: number | null;
   edit_rate: number | null; reject_rate: number | null; ignored_rate: number | null; fields_typed: number | null; median_minutes: number | null };
@@ -17,7 +19,7 @@ type Comparison = { window_days: number; before: Stats; after: Stats | null; acc
 
 const label = (type: string) => (PROPOSAL_TYPES as Record<string, { label: string }>)[type]?.label ?? type;
 const pc = (v: number | null | undefined) => v === null || v === undefined ? "—" : `${v}%`;
-const minutes = (v: number | null) => v === null ? "—" : v < 60 ? `${Math.round(v)} min` : v < 1440 ? `${(v / 60).toFixed(1)} h` : `${(v / 1440).toFixed(1)} days`;
+const minutes = (v: number | null) => v === null ? "—" : v < 60 ? `${roundHalfUp(v)} min` : v < 1440 ? `${formatFixedDecimal(v / 60, 1)} h` : `${formatFixedDecimal(v / 1440, 1)} days`;
 const signed = (v: number | null, unit = "") => v === null ? "—" : `${v > 0 ? "+" : ""}${v}${unit}`;
 
 function StatsRow({ name, s, flags, onOpen, selected }: { name: string; s: Stats; flags?: string[]; onOpen?: () => void; selected?: boolean }) {

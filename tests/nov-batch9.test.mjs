@@ -119,7 +119,7 @@ test("the command envelope is strict, defaults filters and refuses unknown field
 });
 
 test("role mirrors: reading and acting are separate, a viewer never acts, and dealers have no access", () => {
-  const actions = commercialMutationSchema._def.schema.options.map(option => option.shape.action.value);
+  const actions = commercialMutationSchema.options.map(option => option.shape.action.value);
   assert.equal(actions.length, 35);
   for (const action of actions) {
     assert.ok(commercialMutationView(action) in COMMERCIAL_VIEWS, action);

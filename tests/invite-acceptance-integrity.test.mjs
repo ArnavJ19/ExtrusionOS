@@ -18,7 +18,8 @@ test("invite routes reject unsupported custom roles before creating an Auth user
 });
 
 test("invite acceptance claims authorization atomically and compensates Auth failures", () => {
-  assert.match(acceptRoute, /rpc\("accept_invitation_atomic"/);
+  assert.match(acceptRoute, /rpc\("accept_invitation_credential_atomic"/);
+  assert.match(acceptRoute, /expected_token_hash: tokenHash/);
   assert.match(acceptRoute, /admin\.auth\.admin\.deleteUser\(userId\)/);
   assert.doesNotMatch(acceptRoute, /from\("app_users"\)\.upsert/);
   assert.match(migration, /from public\.invitations invitation[\s\S]*for update/);

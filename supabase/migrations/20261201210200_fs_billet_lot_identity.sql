@@ -127,9 +127,17 @@ begin
     select b.id,b.batch_number,b.alloy,b.temper,b.total_weight_kg,b.available_weight_kg as historical_available_kg,
       l.foundry_batch_id,l.outsourced_batch_id,l.reconciled_at,
       case when l.id is null then null else (select coalesce(sum(coalesce(measured_weight_kg,weight_kg)) filter(where status in ('cast','allocated')),0) from public.foundry_billets fb where fb.company_id=c and (fb.foundry_batch_id=l.foundry_batch_id or fb.outsourced_batch_id=l.outsourced_batch_id)) end as physical_available_kg,
+      case when l.id is null then null else (select coalesce(sum(coalesce(measured_weight_kg,weight_kg)),0) from public.foundry_billets fb where fb.company_id=c and fb.status='cast' and (fb.foundry_batch_id=l.foundry_batch_id or fb.outsourced_batch_id=l.outsourced_batch_id)) end as physical_unallocated_kg,
+      case when l.id is null then 'unmapped'
+        when b.status is distinct from 'available' or (b.identity_receipt_disposition_id is not null and (certificate.id is null or certificate.reversed_at is not null)) then 'incoming_hold'
+        when private.fs_physical_billet_lab_hold(c,l.foundry_batch_id,l.outsourced_batch_id) then 'laboratory_hold'
+        else private.fs_linked_billet_quality_state(b.status,latest.status,latest.decision) end as linked_quality_state,
+      latest.id as latest_lab_request_id,
       (select count(*) from public.lab_requests where company_id=c and billet_batch_id=b.id) as laboratory_requests,
       (select count(*) from public.incoming_stock_releases where company_id=c and billet_batch_id=b.id) as incoming_releases
     from public.billet_batches b left join public.billet_lot_identity_links l on l.company_id=b.company_id and l.legacy_billet_batch_id=b.id
+    left join public.incoming_dispositions certificate on certificate.company_id=b.company_id and certificate.id=b.identity_receipt_disposition_id
+    left join lateral (select id,status,decision from public.lab_requests r where r.company_id=b.company_id and r.billet_batch_id=b.id and r.status<>'cancelled' order by r.created_at desc,r.id desc limit 1) latest on true
     where b.company_id=c and b.batch_number ilike '%'||p_search||'%' order by b.batch_number,b.id limit 10 offset(p_page-1)*10
   ) x;
   return jsonb_build_object('rows',rows,'total',total,'page',p_page,'page_size',10,'scope','Counted foundry billets are the physical source. Reconcile historical lots against the measured count and certificate.');

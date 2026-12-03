@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 type UploadFileInput = {
   name: string;
   size: number;
@@ -26,6 +28,61 @@ export const maintenanceBillUploadRules: UploadValidationOptions = {
   maxSizeBytes: 10 * 1024 * 1024,
   label: "maintenance bill",
 };
+
+export const technicalDocumentTypes = [
+  "die_drawing", "profile_drawing", "cad_file", "dxf_file", "dwg_file",
+  "trial_report", "nitriding_certificate", "die_correction_report",
+  "die_inspection_certificate", "material_test_certificate",
+  "chemical_composition_certificate", "quality_inspection_report",
+  "customer_approval_document", "production_route_sheet",
+  "costing_sheet", "technical_data_sheet", "compliance_certificate", "other"
+] as const;
+
+export const deliveryProofUploadRules: UploadValidationOptions = {
+  ...maintenanceBillUploadRules,
+  label: "proof of delivery",
+};
+
+const attachmentMimeTypes: Record<string, readonly string[]> = {
+  pdf: ["application/pdf"],
+  jpg: ["image/jpeg"],
+  jpeg: ["image/jpeg"],
+  png: ["image/png"],
+  webp: ["image/webp"],
+  dxf: ["image/vnd.dxf", "application/dxf"],
+  dwg: ["image/vnd.dwg", "application/acad"],
+  csv: ["text/csv", "application/vnd.ms-excel"],
+  xlsx: ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+};
+
+export const technicalDocumentUploadRules: UploadValidationOptions = {
+  allowedExtensions: Object.keys(attachmentMimeTypes),
+  allowedMimeTypes: [...new Set(Object.values(attachmentMimeTypes).flat())],
+  maxSizeBytes: maintenanceBillUploadRules.maxSizeBytes,
+  label: "technical document",
+};
+
+export function validateTechnicalAttachment(file: UploadFileInput, isDeliveryProof: boolean) {
+  const extension = getFileExtension(file.name);
+  const mimeTypes = attachmentMimeTypes[extension] ?? [];
+  const reportedType = file.type?.toLowerCase();
+  const mimeType = reportedType && reportedType !== "application/octet-stream" ? reportedType : mimeTypes[0] ?? "";
+  const validation = validateUploadFile({ name: file.name, size: file.size, type: mimeType },
+    isDeliveryProof ? deliveryProofUploadRules : technicalDocumentUploadRules);
+  if (!validation.ok) return { error: validation.error, mimeType: null };
+  if (!mimeTypes.includes(mimeType)) return { error: "The file extension does not match its type.", mimeType: null };
+  return { error: null, mimeType: extension === "dwg" || extension === "dxf" ? mimeTypes[0] : mimeType };
+}
+
+export const technicalAttachmentInput = z.strictObject({
+  operation: z.enum(["prepare", "register"]),
+  request: z.string().uuid(),
+  entityType: z.enum(["die", "profile", "dispatch"]),
+  entityId: z.string().uuid(),
+  documentType: z.enum([...technicalDocumentTypes, "proof_of_delivery"]),
+  fileName: z.string().trim().min(1).max(170),
+  notes: z.string().trim().max(2000),
+});
 
 export function validateUploadFile(file: UploadFileInput, options: UploadValidationOptions) {
   const extension = getFileExtension(file.name);

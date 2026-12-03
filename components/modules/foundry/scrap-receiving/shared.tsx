@@ -8,7 +8,7 @@ import { AttachmentDropZone } from "@/components/ui/attachment-drop-zone";
 import { billTotal, FILE_KINDS, type FileKind, type ReceiptFile } from "@/lib/foundry/scrap-receiving";
 import { inr } from "@/lib/order-to-cash/commands";
 import { createClient } from "@/lib/supabase/browser";
-import { getSignedFileUrl, uploadTenantFile } from "@/lib/utils/files";
+import { getSignedFileUrl, uploadCompanyFile } from "@/lib/utils/files";
 import { Message, apWrite, buttonClass, inputClass } from "../../order-to-cash/ui";
 
 export type Note = { tone: "ok" | "error"; text: string } | null;
@@ -31,7 +31,7 @@ export function FileAttach({ companyId, parent, parentKey, kind, label, hint, on
     if (file.size > 10 * 1024 * 1024) { setMessage({ tone: "error", text: "The file must be 10 MB or less." }); return; }
     setBusy(true); setMessage(null);
     try {
-      const path = await uploadTenantFile("documents", companyId, `${finance ? "scrap-receipt-bills" : "scrap-receipts"}/${parent}`, file);
+      const path = await uploadCompanyFile("documents", companyId, `${finance ? "scrap-receipt-bills" : "scrap-receipts"}/${parent}`, file);
       const out = await apWrite("ap_scrap_receipt", "add_file", { [parentKey]: parent, kind, storage_path: path, file_name: file.name.slice(0, 200), mime_type: mime, size_bytes: file.size }, setMessage);
       if (out) { setMessage({ tone: "ok", text: `${FILE_KINDS[kind]} attached.` }); onAdded(); }
     } catch {

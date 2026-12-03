@@ -1,0 +1,11 @@
+{
+  "command": [
+    "powershell",
+    "-NoProfile",
+    "-Command",
+    "npm.cmd test"
+  ],
+  "status": 1,
+  "signal": null,
+  "duration_ms": 2132915
+}

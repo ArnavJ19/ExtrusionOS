@@ -29,7 +29,7 @@ async function openProblem(actor = i.quality, patch = {}) {
 
 test("the TypeScript role mirrors match the database matrix for every role, view and action", async () => {
   const roles = [...IMPROVEMENT_ROLES, "dealer_admin", "dealer_staff", "unknown"];
-  const actions = improvementMutationSchema._def.schema.options.map(option => option.shape.action.value);
+  const actions = improvementMutationSchema.options.map(option => option.shape.action.value);
   assert.equal(actions.length, 20);
   for (const role of roles) {
     assert.equal((await one("select private.improvement_read_allowed($1,null) v", [role])).v, canReadImprovement(role), `${role} read`);

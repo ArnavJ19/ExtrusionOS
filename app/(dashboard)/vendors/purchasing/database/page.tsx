@@ -2,6 +2,8 @@ import { getSessionContext } from "@/lib/auth";
 import { purchaseLifecycleAction } from "@/lib/actions/purchase-lifecycle";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 type Query = { view?: string; page?: string; search?: string; status?: string; sort?: string; direction?: string };
 
@@ -68,7 +70,7 @@ export default async function VendorPurchasingDatabasePage({ searchParams }: { s
     </section> : null}
     {result.success && result.data.kind === "bills" ? <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4"><h2 className="text-lg font-extrabold text-slate-950">Supplier bills</h2><p className="text-sm text-slate-600">{total} records / 10 per page</p></div>
-      {result.data.items.length === 0 ? <p className="p-6 text-sm text-slate-600">No supplier bills match these filters.</p> : <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Invoice</th><th className="px-4 py-3">Supplier</th><th className="px-4 py-3">Invoice date</th><th className="px-4 py-3">Total INR</th><th className="px-4 py-3">Status / match</th><th className="px-4 py-3">Open</th></tr></thead><tbody className="divide-y divide-slate-100">{result.data.items.map((bill) => <tr key={bill.id} className="hover:bg-slate-50"><td className="px-4 py-3 font-bold text-slate-950">{bill.invoice_number}<span className="block text-xs font-normal text-slate-500">{bill.po_number}</span></td><td className="px-4 py-3">{bill.vendor_name}</td><td className="px-4 py-3">{bill.invoice_date}</td><td className="px-4 py-3">{bill.total_amount.toFixed(2)}</td><td className="px-4 py-3">{bill.status} / {bill.match_status}</td><td className="px-4 py-3"><a className="font-bold text-cyan-900 underline" href={`/vendors/purchasing?bill_id=${encodeURIComponent(bill.id)}`}>Open bill source</a></td></tr>)}</tbody></table></div>}
+      {result.data.items.length === 0 ? <p className="p-6 text-sm text-slate-600">No supplier bills match these filters.</p> : <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Invoice</th><th className="px-4 py-3">Supplier</th><th className="px-4 py-3">Invoice date</th><th className="px-4 py-3">Total INR</th><th className="px-4 py-3">Status / match</th><th className="px-4 py-3">Open</th></tr></thead><tbody className="divide-y divide-slate-100">{result.data.items.map((bill) => <tr key={bill.id} className="hover:bg-slate-50"><td className="px-4 py-3 font-bold text-slate-950">{bill.invoice_number}<span className="block text-xs font-normal text-slate-500">{bill.po_number}</span></td><td className="px-4 py-3">{bill.vendor_name}</td><td className="px-4 py-3">{bill.invoice_date}</td><td className="px-4 py-3">{formatFixedDecimal(bill.total_amount, 2)}</td><td className="px-4 py-3">{bill.status} / {bill.match_status}</td><td className="px-4 py-3"><a className="font-bold text-cyan-900 underline" href={`/vendors/purchasing?bill_id=${encodeURIComponent(bill.id)}`}>Open bill source</a></td></tr>)}</tbody></table></div>}
     </section> : null}
 
     <nav aria-label="Purchasing database pages" className="flex items-center justify-between gap-3">

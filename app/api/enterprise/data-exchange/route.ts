@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
-import { dataExchangeJobSchema } from "@/lib/validations/schemas";
+import { branchSchema, dataExchangeJobSchema, profileSchema } from "@/lib/validations/schemas";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { recordsToCsv } from "@/lib/utils/csv";
 
@@ -63,10 +64,18 @@ export async function POST(request: Request) {
     const parsed = dataExchangeJobSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid data exchange request" }, { status: 400 });
 
+    if (!Object.hasOwn(moduleConfigs, parsed.data.module_name)) {
+      return NextResponse.json({ error: "Unsupported data exchange module" }, { status: 400 });
+    }
     const config = moduleConfigs[parsed.data.module_name];
-    if (!config) return NextResponse.json({ error: "Unsupported data exchange module" }, { status: 400 });
+    const catalogKind = parsed.data.job_type !== "import" ? null
+      : config.table === "aluminium_profiles" ? "profile"
+      : config.table === "branches" ? "branch" : null;
+    const stableId = z.string().uuid().optional().safeParse(catalogKind ? body.requestId : undefined);
+    if (!stableId.success) return NextResponse.json({ error: "Invalid import request ID." }, { status: 400 });
 
     const jobResult = await supabase.from("data_exchange_jobs").insert({
+      ...(stableId.data ? { id: stableId.data } : {}),
       company_id: context.companyId,
       job_type: parsed.data.job_type,
       module_name: parsed.data.module_name,
@@ -74,42 +83,99 @@ export async function POST(request: Request) {
       started_by: context.userId,
       started_at: new Date().toISOString()
     }).select().single();
-    if (jobResult.error || !jobResult.data) return NextResponse.json({ error: getErrorMessage(jobResult.error, "Could not create data exchange job") }, { status: 500 });
+    let job = jobResult.data;
+    if (stableId.data && jobResult.error?.code === "23505") {
+      const existing = await supabase.from("data_exchange_jobs").select().eq("id", stableId.data)
+        .eq("company_id", context.companyId).eq("started_by", context.userId)
+        .eq("module_name", parsed.data.module_name).eq("job_type", "import").maybeSingle();
+      job = existing.data;
+      if (!job) return NextResponse.json({ error: "This import request ID is unavailable." }, { status: 409 });
+      if (job.status === "failed" || job.status === "cancelled") {
+        return NextResponse.json({ error: job.error_message ?? "This import job has ended.", job }, { status: 409 });
+      }
+    }
+    if (!job) return NextResponse.json({ error: getErrorMessage(jobResult.error, "Could not create data exchange job") }, { status: 500 });
+    const jobId = job.id;
 
     if (parsed.data.job_type === "export") {
       try {
         const rows = await fetchExportRows(supabase, config, context.companyId);
         const csv = recordsToCsv(config.columns, rows);
-        const completedJob = await completeJob(supabase, jobResult.data.id, context.companyId, { rows: rows.length });
+        const completedJob = await completeJob(supabase, jobId, context.companyId, { rows: rows.length });
         return NextResponse.json({ csv, filename: `${config.label}.csv`, job: completedJob, message: `Exported ${rows.length} records` });
       } catch (error) {
         const message = getErrorMessage(error, "Could not export records");
-        const failedJob = await failJob(supabase, jobResult.data.id, context.companyId, message);
+        const failedJob = await failJob(supabase, jobId, context.companyId, message);
         return NextResponse.json({ error: message, job: failedJob }, { status: error instanceof ExportLimitError ? 413 : 500 });
       }
     }
 
     const csvText = String(body.csv ?? "").trim();
     if (!csvText) {
-      const failedJob = await failJob(supabase, jobResult.data.id, context.companyId, "Paste CSV text before importing");
+      const failedJob = await failJob(supabase, jobId, context.companyId, "Paste CSV text before importing");
       return NextResponse.json({ error: "Paste CSV text before importing", job: failedJob }, { status: 400 });
     }
     const rows = parseCsv(csvText);
     const missingColumns = config.requiredForImport.filter((column) => !rows.headers.includes(column));
     if (missingColumns.length) {
       const message = `Missing required columns: ${missingColumns.join(", ")}`;
-      const failedJob = await failJob(supabase, jobResult.data.id, context.companyId, message);
+      const failedJob = await failJob(supabase, jobId, context.companyId, message);
       return NextResponse.json({ error: message, job: failedJob }, { status: 400 });
     }
 
-    const payload = rows.records.map((record) => sanitizeImportRecord(config, record, context.companyId));
-    const insertResult = await supabase.from(config.table as any).insert(payload).select("id");
+    const payload = rows.records.map((record) => sanitizeImportRecord(config, record));
+    if (catalogKind) {
+      return await importCatalog(supabase, context.companyId, jobId, catalogKind, payload);
+    }
+    const insertResult = await supabase.from(config.table as any)
+      .insert(payload.map((record) => ({ ...record, company_id: context.companyId }))).select("id");
     if (insertResult.error) throw insertResult.error;
-    const completedJob = await completeJob(supabase, jobResult.data.id, context.companyId, { rows: insertResult.data?.length ?? 0 });
+    const completedJob = await completeJob(supabase, jobId, context.companyId, { rows: insertResult.data?.length ?? 0 });
     return NextResponse.json({ job: completedJob, message: `Imported ${insertResult.data?.length ?? 0} records` });
   } catch (error) {
     return NextResponse.json({ error: getErrorMessage(error, "Data exchange failed") }, { status: 500 });
   }
+}
+
+async function importCatalog(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  companyId: string,
+  jobId: string,
+  kind: "profile" | "branch",
+  payload: Record<string, unknown>[],
+) {
+  async function rejectImport(message: string, status: number, uncertain = false) {
+    const job = await failJob(supabase, jobId, companyId, message);
+    if (uncertain && job?.status === "completed" && typeof job.result_json?.rows === "number") {
+      return NextResponse.json({ job, message: `Imported ${job.result_json.rows} records` });
+    }
+    return NextResponse.json({ error: message, job }, { status });
+  }
+
+  if (!payload.length) return rejectImport("Enter at least one record before importing.", 400);
+  const records = [];
+  for (const [index, record] of payload.entries()) {
+    const parsed = kind === "profile"
+      ? profileSchema.safeParse({ application_category: "other", ...record })
+      : branchSchema.safeParse(record);
+    if (!parsed.success) return rejectImport(`Record ${index + 1}: ${parsed.error.issues[0]?.message ?? "Check the record"}`, 400);
+    records.push(parsed.data);
+  }
+
+  try {
+    const result = await supabase.rpc("create_catalog_records", {
+      p_kind: kind, p_request: jobId, p_import_job: jobId, p_rows: records,
+    });
+    if (result.error) {
+      const status = result.error.code === "23505" ? 409 : ["22023", "23514"].includes(result.error.code) ? 400 : 500;
+      const uncertain = !/^[A-Z0-9]{5}$/.test(result.error.code ?? "");
+      return await rejectImport(getErrorMessage(result.error, "Could not import catalog records."), status, uncertain);
+    }
+  } catch (error) {
+    return rejectImport(getErrorMessage(error, "Could not confirm the catalog import."), 500, true);
+  }
+  const job = await readJob(supabase, jobId, companyId);
+  return NextResponse.json({ job, message: `Imported ${records.length} records` });
 }
 
 async function fetchExportRows(
@@ -158,7 +224,12 @@ async function failJob(supabase: Awaited<ReturnType<typeof createClient>>, jobId
     status: "failed",
     error_message: errorMessage,
     completed_at: new Date().toISOString()
-  }).eq("id", jobId).eq("company_id", companyId).select().single();
+  }).eq("id", jobId).eq("company_id", companyId).eq("status", "running").select().maybeSingle();
+  return data ?? await readJob(supabase, jobId, companyId);
+}
+
+async function readJob(supabase: Awaited<ReturnType<typeof createClient>>, jobId: string, companyId: string) {
+  const { data } = await supabase.from("data_exchange_jobs").select().eq("id", jobId).eq("company_id", companyId).maybeSingle();
   return data;
 }
 
@@ -198,8 +269,8 @@ function splitCsvLine(line: string) {
   return values;
 }
 
-function sanitizeImportRecord(config: ModuleConfig, record: Record<string, string>, companyId: string) {
-  const output: Record<string, unknown> = { company_id: companyId };
+function sanitizeImportRecord(config: ModuleConfig, record: Record<string, string>) {
+  const output: Record<string, unknown> = {};
   for (const column of config.columns) {
     const value = record[column];
     if (value === undefined || value === "") continue;

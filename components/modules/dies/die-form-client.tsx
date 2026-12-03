@@ -11,7 +11,7 @@ import { LoadingState } from "@/components/ui/loading";
 import { dieSchema } from "@/lib/validations/schemas";
 import { createClient } from "@/lib/supabase/browser";
 import { getErrorMessage } from "@/lib/utils/errors";
-import { updateDieWithVersioning } from "@/lib/actions/die-actions";
+import { createDieAction, updateDieWithVersioning } from "@/lib/actions/die-actions";
 import type { SessionContext } from "@/types/app";
 import { emptyDieForm, type DieFormValues } from "./types";
 import { DieFormTabs } from "./die-form-tabs";
@@ -27,6 +27,7 @@ function nextDieNumber(existingNumbers: string[]) {
 }
 
 export function DieFormClient({ context, dieId }: { context: SessionContext; dieId?: string }) {
+  const [requestId] = useState(() => crypto.randomUUID());
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [profiles, setProfiles] = useState<Option[]>([]);
@@ -161,8 +162,7 @@ export function DieFormClient({ context, dieId }: { context: SessionContext; die
     const payload = {
       ...parsed.data,
       customer_id: parsed.data.customer_id || null,
-      company_id: context.companyId,
-      created_by: context.userId
+      die_vendor_id: parsed.data.die_vendor_id || null
     };
 
     let resultId: string | undefined;
@@ -173,9 +173,9 @@ export function DieFormClient({ context, dieId }: { context: SessionContext; die
       if (!versionResult.success) { setSaving(false); return toast.error(versionResult.error ?? "Could not save die"); }
       resultId = dieId;
     } else {
-      const result = await supabase.from("dies").insert(payload).select("id").single();
-      if (result.error || !result.data) { setSaving(false); return toast.error(getErrorMessage(result.error, "Could not save die")); }
-      resultId = result.data.id;
+      const result = await createDieAction(requestId, payload);
+      if (!result.success) { setSaving(false); return toast.error(result.error); }
+      resultId = result.id;
     }
     setSaving(false);
 

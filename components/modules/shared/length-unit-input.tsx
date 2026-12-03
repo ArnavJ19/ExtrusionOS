@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { displayLength, lengthUnits, parseLengthEntry, type LengthUnit } from "@/lib/calculations/length-units";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
-const mmText = (metres: number) => `${(Math.round(metres * 1000 * 1000) / 1000).toLocaleString("en-IN", { maximumFractionDigits: 3 })} mm`;
+const mmText = (metres: number) => `${roundHalfUp(metres * 1000, 3).toLocaleString("en-IN", { maximumFractionDigits: 3 })} mm`;
 
 /**
  * Cut length entry. AP-040: type what the customer said — "21ft", "6.4m", "6400", "12' 6\"" — and the millimetre value

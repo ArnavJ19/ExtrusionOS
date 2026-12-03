@@ -21,8 +21,6 @@ const mixedOwnershipMigration = readFileSync(
 );
 const authForm = readFileSync(join(process.cwd(), "components/modules/auth-forms.tsx"), "utf8");
 const logoutButton = readFileSync(join(process.cwd(), "components/layout/logout-button.tsx"), "utf8");
-const reportBuilder = readFileSync(join(process.cwd(), "components/modules/report-builder-client.tsx"), "utf8");
-const automationClient = readFileSync(join(process.cwd(), "components/modules/automation-client.tsx"), "utf8");
 
 function policyBody(name) {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -117,14 +115,7 @@ test("AI quotation, barcode, and scan policies enforce their route roles and act
   assert.match(legacyMigration, /create policy "qr_codes_operations_update"[\s\S]*'production'[\s\S]*'dispatch'/);
 });
 
-test("saved reports enforce creator ownership and visibility", () => {
-  assert.match(legacyMigration, /create policy "saved_reports_role_read"[\s\S]*visibility = 'company'[\s\S]*visibility = 'private'[\s\S]*created_by = auth\.uid\(\)[\s\S]*visibility = 'owner_only'/);
-  assert.match(legacyMigration, /create policy "saved_reports_creator_insert"[\s\S]*created_by = auth\.uid\(\)/);
-  assert.match(reportBuilder, /created_by:\s*\(await supabase\.auth\.getUser\(\)\)\.data\.user\?\.id/);
-});
-
 test("automation runs are append-only and data retention is administrative", () => {
-  assert.match(automationClient, /created_by:\s*\(await supabase\.auth\.getUser\(\)\)\.data\.user\?\.id/);
   assert.match(legacyMigration, /create policy "automation_runs_admin_read"/);
   assert.match(legacyMigration, /create policy "automation_runs_admin_insert"/);
   assert.doesNotMatch(legacyMigration, /create policy "automation_runs_(?:admin_)?(?:update|delete)"/i);

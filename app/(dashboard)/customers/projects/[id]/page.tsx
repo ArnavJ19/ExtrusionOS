@@ -6,6 +6,8 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency, formatDate, formatWeight } from "@/lib/utils/format";
 import { ENTITY_LABELS, PROJECT_STATUSES, canManageProjects, canReadProjects, projectDetailSchema, projectDispatchShare, type ProjectEntity } from "@/lib/workflow/customer-projects";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const label = (value: string) => value.replace(/_/g, " ");
@@ -45,7 +47,7 @@ export default async function CustomerProjectPage({ params }: { params: Promise<
         {[
           ["Orders (not cancelled)", String(totals.order_count)],
           ["Ordered", formatWeight(totals.ordered_kg)],
-          ["Dispatched", `${formatWeight(totals.dispatched_kg)}${share === null ? "" : ` · ${Math.round(share * 100)}%`}`],
+          ["Dispatched", `${formatWeight(totals.dispatched_kg)}${share === null ? "" : ` · ${roundHalfUp(share * 100)}%`}`],
           data.can_see_values ? ["Order value", formatCurrency(totals.order_value)] : ["Open quotations", String(totals.open_quote_count)]
         ].map(([title, value]) => (
           <div key={title} className="rounded-2xl border border-slate-200 bg-white p-4">

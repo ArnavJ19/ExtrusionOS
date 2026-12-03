@@ -9,6 +9,7 @@ import { prepareCutCombinationAction, type CutPrepared } from "@/lib/actions/aut
 import type { CutPattern } from "@/lib/calculations/cut-combination";
 import { fmtDay, fmtWhen } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 type Note = { tone: "ok" | "error"; text: string } | null;
 type CutJob = { job_id: string; job_number: string | null; order_number: string | null; customer: string | null; machine_id: string | null; planned_date: string | null; cut_length_m: number; pieces: number; planned_kg: number | null };
@@ -76,7 +77,7 @@ function Prepare({ die, onRecorded }: { die: Candidate; onRecorded: () => void }
           <option value="">{d.presses.length ? "Choose the press" : "No press has billet settings"}</option>{d.presses.map(p => <option key={p.machine_id} value={p.machine_id}>{p.machine_name}</option>)}</select></label>
         <label className="block text-sm font-semibold">Billet length (mm)<input inputMode="decimal" className={`${inputClass} mt-1`} value={billet} placeholder={d.press ? `${d.press.standard_billet_mm ?? d.press.max_billet_mm} (press ${d.press.standard_billet_mm ? "standard" : "longest"})` : ""} onChange={e => setBillet(e.target.value)} /></label>
       </div>
-      <p className="text-xs text-neutral-500">{d.profile_code} at {d.kg_per_m ?? "?"} kg/m, billet diameter {d.billet_diameter_mm ? `${Math.round(Number(d.billet_diameter_mm))} mm` : "not set"}{d.press ? `, run-out ${d.press.runout_m} m` : ""}; saw kerf {d.standard ? `${d.standard.saw_kerf_mm} mm (scrap standard v${d.standard.version})` : "5 mm assumed"}.</p>
+      <p className="text-xs text-neutral-500">{d.profile_code} at {d.kg_per_m ?? "?"} kg/m, billet diameter {d.billet_diameter_mm ? `${roundHalfUp(Number(d.billet_diameter_mm))} mm` : "not set"}{d.press ? `, run-out ${d.press.runout_m} m` : ""}; saw kerf {d.standard ? `${d.standard.saw_kerf_mm} mm (scrap standard v${d.standard.version})` : "5 mm assumed"}.</p>
       <button type="button" className={buttonClass} disabled={busy || chosen.length < 2} onClick={prepare}>{busy ? "Working out..." : "Work out combined pattern"}</button>
     </> : null}
     <Message value={note} />

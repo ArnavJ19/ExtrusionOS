@@ -99,6 +99,12 @@ test("issuing an allocated billet by scan records and issues it once", async () 
   const issue = (code,actor = i.owner) => actorRpc("select fs_issue_scanned_billet($1,$2) value",[job,code],actor);
   await assert.rejects(issue(label,i.dispatchUser),/permitted|permission/i);
   await assert.rejects(issue("WRONG-011"),/not allocated/i);
+  await assert.rejects(issue(label),/approved.*chemistry|released heat/i);
+  const specification = await actorRpc("select public.draft_foundry_alloy_spec('6063','Synthetic approved standard',$1) value", [{ Si: { min: 0.2, max: 0.6 } }], i.owner);
+  await actorRpc("select public.approve_foundry_alloy_spec($1) value", [specification], i.quality);
+  const sample = await actorRpc("select public.record_foundry_sample($1,$2,'cast',$3,'Synthetic sample','') value", [heat, specification, { Si: 0.4 }], i.owner);
+  await actorRpc("select public.review_foundry_sample($1,null) value", [sample], i.quality);
+  await f.seed("update foundry_batches set status='ready' where id=$1", [heat]);
   assert.match((await issue(label)).message,/issued to the press/i);
   assert.match((await issue(label)).message,/already issued/i);
   assert.equal((await sql("select status from foundry_billets where id=$1",[billet])).status,"issued");

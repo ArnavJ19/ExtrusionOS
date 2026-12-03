@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { saveWhatsAppRecordAction } from "@/lib/actions/commercial-records";
 import { createClient } from "@/lib/supabase/browser";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -56,20 +57,28 @@ function firstRelation<Relation>(relation: Relation | Relation[] | null | undefi
   return relation ?? null;
 }
 
+const newTemplate = { template_name: "", template_category: "quote_followup", body: "" };
+const newCampaign = { campaign_name: "", trigger_event: "quote_sent", delay_hours: "0", template_id: "" };
+const newLog = { customer_id: "", template_id: "", related_entity_type: "quote", related_entity_id: "", message_body: "", recipient_phone: "" };
+
 export default function WhatsAppAutomationPage() {
   const supabase = createClient();
   const [tab, setTab] = useState<"templates" | "campaigns" | "logs">("templates");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [companyId, setCompanyId] = useState<string | null>(null);
+  const [role, setRole] = useState("");
   const [templates, setTemplates] = useState<TemplateRow[]>([]);
   const [campaigns, setCampaigns] = useState<CampaignRow[]>([]);
   const [logs, setLogs] = useState<MessageRow[]>([]);
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
-  const [templateForm, setTemplateForm] = useState({ template_name: "", template_category: "quote_followup", body: "" });
-  const [campaignForm, setCampaignForm] = useState({ campaign_name: "", trigger_event: "quote_sent", delay_hours: "0", template_id: "" });
-  const [logForm, setLogForm] = useState({ customer_id: "", template_id: "", related_entity_type: "quote", related_entity_id: "", message_body: "", recipient_phone: "" });
+  const [templateForm, setTemplateForm] = useState(newTemplate);
+  const [campaignForm, setCampaignForm] = useState(newCampaign);
+  const [logForm, setLogForm] = useState(newLog);
+  const requestIds = useRef(new Map<string, string>());
+  const inFlight = useRef(false);
+  const canManageRegistry = ["owner", "admin", "sales_manager"].includes(role);
+  const canLinkFinance = ["owner", "admin"].includes(role);
 
   async function loadData() {
     setLoading(true);
@@ -84,13 +93,13 @@ export default function WhatsAppAutomationPage() {
       return;
     }
 
-    const { data: appUser, error: appUserError } = await supabase.from("app_users").select("company_id").eq("id", user.id).single();
+    const { data: appUser, error: appUserError } = await supabase.from("app_users").select("company_id, role").eq("id", user.id).single();
     if (appUserError || !appUser?.company_id) {
       setError(appUserError?.message ?? "Could not resolve company");
       setLoading(false);
       return;
     }
-    setCompanyId(appUser.company_id);
+    setRole(appUser.role);
     const scopedCompanyId = appUser.company_id;
 
     const [templateRes, campaignRes, logRes, customerRes] = await Promise.all([
@@ -128,71 +137,49 @@ export default function WhatsAppAutomationPage() {
 
   const customerOptions = useMemo(() => customers.map((c) => ({ id: c.id, label: c.company_name || c.customer_name, phone: c.whatsapp_number || c.phone || "" })), [customers]);
 
-  async function createTemplate(event: React.FormEvent) {
-    event.preventDefault();
-    if (!companyId) return;
+  async function saveRecord(kind: "template" | "campaign" | "log", payload: object, onSaved: () => void) {
+    if (inFlight.current || !role) return;
+    const signature = JSON.stringify([kind, payload]);
+    const requestId = requestIds.current.get(signature) ?? crypto.randomUUID();
+    requestIds.current.set(signature, requestId);
+    inFlight.current = true;
     setSaving(true);
-    const { error: insertError } = await supabase.from("whatsapp_templates").insert({
-      company_id: companyId,
-      template_name: templateForm.template_name.trim(),
-      template_category: templateForm.template_category.trim(),
-      body: templateForm.body.trim(),
-      approval_status: "draft",
-      is_active: false
-    });
-    setSaving(false);
-    if (insertError) {
-      setError(insertError.message);
-      return;
+    setError("");
+    try {
+      const result = await saveWhatsAppRecordAction({ kind, requestId, payload });
+      if (!result.success) {
+        setError(result.error);
+        return;
+      }
+      requestIds.current.delete(signature);
+      onSaved();
+      try {
+        await loadData();
+      } catch {
+        setLoading(false);
+        setError("Record saved. Reload this page to refresh the list.");
+      }
+    } catch {
+      setError("Could not confirm the save. Try again with the same details.");
+    } finally {
+      inFlight.current = false;
+      setSaving(false);
     }
-    setTemplateForm({ template_name: "", template_category: "quote_followup", body: "" });
-    await loadData();
   }
 
-  async function createCampaign(event: React.FormEvent) {
+  function createTemplate(event: React.FormEvent) {
     event.preventDefault();
-    if (!companyId) return;
-    setSaving(true);
-    const { error: insertError } = await supabase.from("message_campaigns").insert({
-      company_id: companyId,
-      campaign_name: campaignForm.campaign_name.trim(),
-      trigger_event: campaignForm.trigger_event.trim(),
-      delay_hours: Number(campaignForm.delay_hours || 0),
-      template_id: campaignForm.template_id || null,
-      is_active: true
-    });
-    setSaving(false);
-    if (insertError) {
-      setError(insertError.message);
-      return;
-    }
-    setCampaignForm({ campaign_name: "", trigger_event: "quote_sent", delay_hours: "0", template_id: "" });
-    await loadData();
+    void saveRecord("template", templateForm, () => setTemplateForm(newTemplate));
   }
 
-  async function logMessage(event: React.FormEvent) {
+  function createCampaign(event: React.FormEvent) {
     event.preventDefault();
-    if (!companyId) return;
-    setSaving(true);
-    const { error: insertError } = await supabase.from("outbound_messages").insert({
-      company_id: companyId,
-      customer_id: logForm.customer_id || null,
-      related_entity_type: logForm.related_entity_type || null,
-      related_entity_id: logForm.related_entity_id || null,
-      channel: "whatsapp",
-      template_id: logForm.template_id || null,
-      message_body: logForm.message_body.trim(),
-      recipient_phone: logForm.recipient_phone.trim(),
-      status: "manually_logged",
-      sent_at: new Date().toISOString()
-    });
-    setSaving(false);
-    if (insertError) {
-      setError(insertError.message);
-      return;
-    }
-    setLogForm({ customer_id: "", template_id: "", related_entity_type: "quote", related_entity_id: "", message_body: "", recipient_phone: "" });
-    await loadData();
+    void saveRecord("campaign", { ...campaignForm, delay_hours: Number(campaignForm.delay_hours || 0) }, () => setCampaignForm(newCampaign));
+  }
+
+  function logMessage(event: React.FormEvent) {
+    event.preventDefault();
+    void saveRecord("log", logForm, () => setLogForm(newLog));
   }
 
   return (
@@ -219,12 +206,12 @@ export default function WhatsAppAutomationPage() {
         <Card>
           <CardHeader><h2 className="section-title">Template Registry</h2></CardHeader>
           <CardContent className="space-y-4">
-            <form onSubmit={createTemplate} className="grid gap-3 md:grid-cols-2">
+            {canManageRegistry ? <form onSubmit={createTemplate} className="grid gap-3 md:grid-cols-2">
               <label className="block space-y-1.5"><span className="form-label">Template name</span><input className="form-input" value={templateForm.template_name} required onChange={(event) => setTemplateForm({ ...templateForm, template_name: event.target.value })} /></label>
               <label className="block space-y-1.5"><span className="form-label">Category</span><input className="form-input" value={templateForm.template_category} required onChange={(event) => setTemplateForm({ ...templateForm, template_category: event.target.value })} /></label>
               <label className="block space-y-1.5 md:col-span-2"><span className="form-label">Body</span><textarea className="form-input min-h-24" value={templateForm.body} required onChange={(event) => setTemplateForm({ ...templateForm, body: event.target.value })} /></label>
               <div className="md:col-span-2"><Button type="submit" disabled={saving}>{saving ? "Saving..." : "Create Template"}</Button></div>
-            </form>
+            </form> : null}
             {loading ? <LoadingState title="Loading templates" description="Fetching provider template registry." /> : templates.length ? (
               <div className="space-y-3">
                 {templates.map((item) => (
@@ -246,18 +233,18 @@ export default function WhatsAppAutomationPage() {
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold leading-6 text-amber-900">
               WhatsApp campaign execution is not enabled in this release. Saved trigger records stay paused until a provider-backed executor is configured and audited.
             </div>
-            <form onSubmit={createCampaign} className="grid gap-3 md:grid-cols-2">
+            {canManageRegistry ? <form onSubmit={createCampaign} className="grid gap-3 md:grid-cols-2">
               <label className="block space-y-1.5"><span className="form-label">Campaign name</span><input className="form-input" value={campaignForm.campaign_name} required onChange={(event) => setCampaignForm({ ...campaignForm, campaign_name: event.target.value })} /></label>
               <label className="block space-y-1.5"><span className="form-label">Trigger event</span><input className="form-input" value={campaignForm.trigger_event} required onChange={(event) => setCampaignForm({ ...campaignForm, trigger_event: event.target.value })} /></label>
               <label className="block space-y-1.5"><span className="form-label">Delay (hours)</span><input className="form-input" type="number" min={0} value={campaignForm.delay_hours} onChange={(event) => setCampaignForm({ ...campaignForm, delay_hours: event.target.value })} /></label>
-              <label className="block space-y-1.5"><span className="form-label">Template</span><select className="form-input" value={campaignForm.template_id} onChange={(event) => setCampaignForm({ ...campaignForm, template_id: event.target.value })}><option value="">No template</option>{templates.map((item) => <option key={item.id} value={item.id}>{item.template_name}</option>)}</select></label>
+              <div className="space-y-1.5"><label className="form-label" htmlFor="campaign-template">Template</label><select id="campaign-template" className="form-input" value={campaignForm.template_id} onChange={(event) => setCampaignForm({ ...campaignForm, template_id: event.target.value })}><option value="">No template</option>{templates.map((item) => <option key={item.id} value={item.id}>{item.template_name}</option>)}</select></div>
               <div className="md:col-span-2"><Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Paused Trigger"}</Button></div>
-            </form>
+            </form> : null}
             {loading ? <LoadingState title="Loading campaign registry" description="Fetching paused trigger records and template links." /> : campaigns.length ? (
               <div className="space-y-3">
                 {campaigns.map((item) => (
                   <div key={item.id} className="rounded-2xl border border-slate-200 bg-white p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3"><p className="font-black text-slate-900">{item.campaign_name}</p><Badge value={item.is_active ? "execution enabled" : "paused registry"} /></div>
+                    <div className="flex flex-wrap items-center justify-between gap-3"><p className="font-black text-slate-900">{item.campaign_name}</p><Badge value={item.is_active ? "legacy active flag" : "paused registry"} /></div>
                     <p className="mt-1 text-sm text-slate-600">Trigger: {item.trigger_event.replace(/_/g, " ")} · Delay: {item.delay_hours}h</p>
                     <p className="mt-1 text-xs font-bold text-slate-500">Template: {item.whatsapp_templates?.template_name || "Not linked"}</p>
                   </div>
@@ -275,11 +262,11 @@ export default function WhatsAppAutomationPage() {
             <form onSubmit={logMessage} className="grid gap-3 md:grid-cols-2">
               <label className="block space-y-1.5"><span className="form-label">Customer</span><select className="form-input" value={logForm.customer_id} onChange={(event) => { const selected = customerOptions.find((item) => item.id === event.target.value); setLogForm({ ...logForm, customer_id: event.target.value, recipient_phone: selected?.phone || logForm.recipient_phone }); }}><option value="">No customer link</option>{customerOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
               <label className="block space-y-1.5"><span className="form-label">Template</span><select className="form-input" value={logForm.template_id} onChange={(event) => setLogForm({ ...logForm, template_id: event.target.value })}><option value="">No template</option>{templates.map((item) => <option key={item.id} value={item.id}>{item.template_name}</option>)}</select></label>
-              <label className="block space-y-1.5"><span className="form-label">Related entity type</span><select className="form-input" value={logForm.related_entity_type} onChange={(event) => setLogForm({ ...logForm, related_entity_type: event.target.value })}>{["quote", "order", "dispatch", "invoice", "payment", "task"].map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+              <label className="block space-y-1.5"><span className="form-label">Related entity type</span><select className="form-input" value={logForm.related_entity_type} onChange={(event) => setLogForm({ ...logForm, related_entity_type: event.target.value })}>{(canLinkFinance ? ["quote", "order", "dispatch", "invoice", "payment", "task"] : ["quote", "order", "dispatch", "task"]).map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
               <label className="block space-y-1.5"><span className="form-label">Related entity UUID</span><input className="form-input" value={logForm.related_entity_id} onChange={(event) => setLogForm({ ...logForm, related_entity_id: event.target.value })} /></label>
               <label className="block space-y-1.5"><span className="form-label">Recipient phone</span><input className="form-input" value={logForm.recipient_phone} required onChange={(event) => setLogForm({ ...logForm, recipient_phone: event.target.value })} /></label>
               <label className="block space-y-1.5 md:col-span-2"><span className="form-label">Message body</span><textarea className="form-input min-h-24" value={logForm.message_body} required onChange={(event) => setLogForm({ ...logForm, message_body: event.target.value })} /></label>
-              <div className="md:col-span-2"><Button type="submit" disabled={saving}>{saving ? "Saving..." : "Log Outbound Message"}</Button></div>
+              <div className="md:col-span-2"><Button type="submit" disabled={saving || !role}>{saving ? "Saving..." : "Log Outbound Message"}</Button></div>
             </form>
             {loading ? <LoadingState title="Loading logs" description="Fetching outbound delivery history." /> : logs.length ? (
               <div className="overflow-x-auto">

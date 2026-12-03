@@ -4,7 +4,8 @@
 import { roundWeight } from "../calculations/pcda/rounding.ts";
 
 export type ProgressOrderLine = { id: string; label: string; quantity_kg?: unknown; quantity_pieces?: unknown; total_meters?: unknown };
-export type ProgressJob = { id: string; job_number?: string | null; status: string; source_line_id?: string | null; planned_quantity_kg?: unknown; actual_quantity_kg?: unknown };
+export type ProgressJob = { id: string; job_number?: string | null; status: string; source_line_id?: string | null; planned_quantity_kg?: unknown; actual_quantity_kg?: unknown;
+  production_job_lines?: { order_item_id: string; planned_quantity_kg: unknown; actual_quantity_kg: unknown }[] };
 export type ProgressFulfillment = { order_item_id?: string | null; fulfilled_weight_kg?: unknown; credited_at?: string | null };
 
 function amount(value: unknown): number | null {
@@ -35,17 +36,20 @@ export function buildOrderProgress(input: {
   const singleLine = input.lines.length === 1;
   const lineIds = new Set(input.lines.map((line) => line.id));
   const liveJobs = input.jobs.filter((job) => job.status !== "cancelled");
+  const lineJobs = liveJobs.flatMap(job => (job.production_job_lines?.length ?? 0) > 1
+    ? job.production_job_lines!.map(line => ({ ...job, source_line_id: line.order_item_id, planned_quantity_kg: line.planned_quantity_kg,
+      actual_quantity_kg: line.actual_quantity_kg, shared: true })) : [{ ...job, shared: false }]);
   const activeFulfillments = input.fulfillments.filter((row) => !row.credited_at);
   const lines: LineProgress[] = input.lines.map((line) => {
     // As in the database guard, a single-line order may fall back to the order-level production quantity.
     const orderedKg = amount(line.quantity_kg) ?? (singleLine ? amount(input.orderLevelTargetKg) : null);
-    const lineJobs = liveJobs.filter((job) => job.source_line_id === line.id);
+    const matchingJobs = lineJobs.filter((job) => job.source_line_id === line.id);
     let openPlannedKg = 0;
     let producedKg = 0;
-    const jobs = lineJobs.map((job) => {
+    const jobs = matchingJobs.map((job) => {
       const actual = amount(job.actual_quantity_kg);
       const planned = amount(job.planned_quantity_kg);
-      const completed = job.status === "completed" && actual !== null && actual > 0;
+      const completed = job.status === "completed" && actual !== null && (job.shared || actual > 0);
       if (completed) producedKg += actual;
       else openPlannedKg += planned ?? 0;
       return { id: job.id, jobNumber: job.job_number || "Production job", status: job.status, kg: completed ? actual : planned };
@@ -66,9 +70,9 @@ export function buildOrderProgress(input: {
       jobs
     };
   });
-  const unlinkedJobs = liveJobs
+  const unlinkedJobs = [...new Map(lineJobs
     .filter((job) => !job.source_line_id || !lineIds.has(job.source_line_id))
-    .map((job) => ({ id: job.id, jobNumber: job.job_number || "Production job", status: job.status }));
+    .map((job) => [job.id, { id: job.id, jobNumber: job.job_number || "Production job", status: job.status }])).values()];
   return { lines, unlinkedJobs };
 }
 

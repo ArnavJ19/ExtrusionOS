@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { qualityReversalAction } from "@/lib/actions/orchestration";
 import { floorText, type FloorLanguage } from "@/lib/i18n/floor";
 import { reversibleKg, type ReversalPreview } from "@/lib/workflow/quality-reversal";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 
@@ -19,7 +20,7 @@ export function ReversalForm({ preview, lang = "en" }: { preview: ReversalPrevie
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const kg = Number(v.reversed_kg);
-  const retained = Number.isFinite(kg) ? Math.max(0, Math.round((preview.quantity_kg - kg) * 1000) / 1000) : null;
+  const retained = Number.isFinite(kg) ? Math.max(0, roundHalfUp(preview.quantity_kg - kg, 3)) : null;
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!Number.isFinite(kg) || kg <= 0 || kg > max + 0.0005) { setError(t("olo.rev.kgRange", { max })); return; }

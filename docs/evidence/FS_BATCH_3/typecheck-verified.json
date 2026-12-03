@@ -1,0 +1,11 @@
+{
+  "command": [
+    "powershell",
+    "-NoProfile",
+    "-Command",
+    "npm.cmd run typecheck"
+  ],
+  "status": 0,
+  "signal": null,
+  "duration_ms": 25554
+}

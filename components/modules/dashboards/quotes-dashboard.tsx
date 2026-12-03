@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { StatCard, DonutChart, TaskCard } from "@/components/modules/dashboard-primitives";
 import { TogglableBarChart } from "./togglable-bar-chart";
 import { formatCurrency, formatDate } from "@/lib/utils/format";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 type QuoteRow = { id: string; quote_number: string; grand_total: number; quote_date: string; valid_until?: string; status: string; customers?: { customer_name?: string; company_name?: string } };
 
@@ -48,7 +50,7 @@ export function QuotesDashboard({
   salesHistory,
   allQuotes,
 }: Props) {
-  const conversionRate = totalQuoteCount > 0 ? Math.round((convertedCount / totalQuoteCount) * 100) : 0;
+  const conversionRate = totalQuoteCount > 0 ? roundHalfUp((convertedCount / totalQuoteCount) * 100) : 0;
   const nonEmpty = statusBreakdown.filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
   const total = nonEmpty.reduce((sum, s) => sum + s.count, 0);
 
@@ -61,9 +63,9 @@ export function QuotesDashboard({
 
     return [
       { stage: "Created", count: allQuotes.length, pct: 100, color: "bg-slate-500" },
-      { stage: "Sent to Client", count: sent, pct: Math.round((sent / totalQ) * 100), color: "bg-sky-500" },
-      { stage: "Approved", count: approved, pct: Math.round((approved / totalQ) * 100), color: "bg-teal-500" },
-      { stage: "Converted to Order", count: converted, pct: Math.round((converted / totalQ) * 100), color: "bg-emerald-600" },
+      { stage: "Sent to Client", count: sent, pct: roundHalfUp((sent / totalQ) * 100), color: "bg-sky-500" },
+      { stage: "Approved", count: approved, pct: roundHalfUp((approved / totalQ) * 100), color: "bg-teal-500" },
+      { stage: "Converted to Order", count: converted, pct: roundHalfUp((converted / totalQ) * 100), color: "bg-emerald-600" },
     ];
   }, [allQuotes]);
 
@@ -88,7 +90,7 @@ export function QuotesDashboard({
     });
 
     const totalQ = allQuotes.length || 1;
-    return buckets.map((b) => ({ ...b, pct: Math.round((b.count / totalQ) * 100) }));
+    return buckets.map((b) => ({ ...b, pct: roundHalfUp((b.count / totalQ) * 100) }));
   }, [allQuotes]);
 
   return (
@@ -179,7 +181,7 @@ export function QuotesDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? Math.round((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
                     </div>
                   </div>
                 ))}

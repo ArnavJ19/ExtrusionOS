@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { ConfiguratorOutputNav } from "@/components/modules/systems-configurator/output-nav";
 import { createClient } from "@/lib/supabase/server";
 import { getSystemsConfiguratorContext } from "@/lib/systems-configurator/access";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 export default async function ProfileOptimizationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,7 +33,7 @@ export default async function ProfileOptimizationPage({ params }: { params: Prom
 
       <ConfiguratorOutputNav projectId={id} active="optimization" />
 
-      {run ? <div className="grid gap-3 md:grid-cols-4"><Metric label="Run" value={`#${run.run_number}`} /><Metric label="Stock Bars" value={String(run.total_stock_bars)} /><Metric label="Waste" value={`${Number(run.total_waste_mm ?? 0).toFixed(0)} mm`} /><Metric label="Waste %" value={`${Number(run.waste_percent ?? 0).toFixed(2)}%`} highlight /></div> : null}
+      {run ? <div className="grid gap-3 md:grid-cols-4"><Metric label="Run" value={`#${run.run_number}`} /><Metric label="Stock Bars" value={String(run.total_stock_bars)} /><Metric label="Waste" value={`${formatFixedDecimal(Number(run.total_waste_mm ?? 0), 0)} mm`} /><Metric label="Waste %" value={`${formatFixedDecimal(Number(run.waste_percent ?? 0), 2)}%`} highlight /></div> : null}
 
       {!run ? <Card><CardContent><p className="text-sm font-semibold text-slate-500">No optimization run yet. Go back to the project detail page and click Optimize after calculating the cutting list.</p></CardContent></Card> : null}
 
@@ -40,7 +42,7 @@ export default async function ProfileOptimizationPage({ params }: { params: Prom
           <Card key={JSON.stringify([profile.profileCode, profile.profileName, profile.stockLengthMm])}>
             <CardHeader>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div><h3 className="font-black text-slate-950">{profile.profileCode} - {profile.profileName}</h3><p className="text-sm font-semibold text-slate-500">{profile.totalStockBars} bars · {Number(profile.totalWasteMm).toFixed(0)}mm waste · {Number(profile.wastePercent).toFixed(2)}%</p></div>
+                <div><h3 className="font-black text-slate-950">{profile.profileCode} - {profile.profileName}</h3><p className="text-sm font-semibold text-slate-500">{profile.totalStockBars} bars · {formatFixedDecimal(Number(profile.totalWasteMm), 0)}mm waste · {formatFixedDecimal(Number(profile.wastePercent), 2)}%</p></div>
                 <p className="rounded-full bg-orange/10 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-orange">Stock {profile.stockLengthMm}mm</p>
               </div>
             </CardHeader>

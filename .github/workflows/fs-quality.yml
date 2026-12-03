@@ -1,0 +1,122 @@
+name: FS quality
+
+on:
+  pull_request:
+  push:
+    branches: [main, codex/v1]
+  schedule:
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fs-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Application checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: synthetic-ci-publishable-key
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+
+  test-layers:
+    name: Tests (${{ matrix.layer }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        layer: [unit, database, browser]
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: synthetic-ci-publishable-key
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - if: matrix.layer == 'browser'
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:${{ matrix.layer }}
+      - if: matrix.layer == 'database' && !cancelled()
+        run: npm run test:replay
+
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - run: npm audit --audit-level=high
+
+  postgres:
+    name: PostgreSQL 17 replay and concurrency
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fs_local_test
+          POSTGRES_DB: fs_replay
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fs_replay"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      FS_REPLAY_DATABASE_URL: postgresql://postgres:fs_local_test@127.0.0.1:5432/fs_replay
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: npm run test:postgres
+
+  release-gate:
+    name: Release gate
+    if: always()
+    needs: [checks, test-layers, dependency-audit, postgres]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every gate
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          TESTS: ${{ needs.test-layers.result }}
+          AUDIT: ${{ needs.dependency-audit.result }}
+          POSTGRES: ${{ needs.postgres.result }}
+        run: test "$CHECKS" = success && test "$TESTS" = success && test "$AUDIT" = success && test "$POSTGRES" = success

@@ -10,6 +10,7 @@ import { assignProductionJobToPressAction, releaseProductionJobToPressAction, sa
 import { intelligenceAction } from "@/lib/actions/intelligence";
 import { formatWeight } from "@/lib/utils/format";
 import { formatBusinessDateTime } from "@/lib/utils/business-date";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 type Press = {
   id: string;
@@ -51,7 +52,7 @@ function machineName(presses: Press[], id: string | null | undefined) {
 const pressTime = (value: string) => new Date(Date.parse(value) + 330 * 60000).toISOString().slice(0, 16);
 const isoPressTime = (value: string) => new Date(`${value}+05:30`).toISOString();
 const slotDuration = (slot: Slot) => slot.planned_end_at
-  ? Math.max(0, Math.round((Date.parse(slot.planned_end_at) - Date.parse(slot.planned_start_at)) / 60000)) : 0;
+  ? Math.max(0, roundHalfUp((Date.parse(slot.planned_end_at) - Date.parse(slot.planned_start_at)) / 60000)) : 0;
 type Suggestion = { shift: string; starts_at: string; ends_at: string; minutes: number; kg: number; recipe_revision: number };
 
 /** A job can take a new press slot when it has no active (scheduled or released) slot. A press chosen on the job form

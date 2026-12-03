@@ -124,7 +124,7 @@ export type RegisterColumn = keyof typeof REGISTER_COLUMNS;
 const count = (max: number) => z.number().int().min(0).max(max).nullable().optional();
 export const registerRowSchema = z.object({ id: uuid.optional(), job_id: uuid.nullable().optional(), die_no: z.string().trim().max(40).nullable().optional(), billets: count(5000), pushes: count(5000),
   output_pcs: count(1000000), rejects: count(1000000), downtime_min: count(1440), remarks: z.string().trim().max(200).nullable().optional(),
-  cells: z.record(z.object({ source: z.enum(["system", "typed", "image"]), confidence: confidence.optional() }).strict()).optional() }).strict();
+  cells: z.record(z.string(), z.object({ source: z.enum(["system", "typed", "image"]), confidence: confidence.optional() }).strict()).optional() }).strict();
 export const registerCommands = {
   templates: z.object({}).strict(),
   save_template: z.object({ name: text(3, 60, "Template name"), columns: z.array(z.enum(Object.keys(REGISTER_COLUMNS) as [RegisterColumn, ...RegisterColumn[]])).min(1).max(8), notes: text(3, 300, "Notes").optional() }).strict(),

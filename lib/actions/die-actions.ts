@@ -10,6 +10,26 @@ import { dieSchema, profileSchema } from "@/lib/validations/schemas";
 
 const entityIdSchema = z.string().uuid();
 
+export async function createDieAction(requestId: string, input: unknown) {
+  try {
+    const context = await getSessionContext();
+    if (!can(context.role, "create", "dies")) return { success: false as const, error: "You do not have permission to create dies." };
+    const request = entityIdSchema.safeParse(requestId);
+    const parsed = dieSchema.safeParse(input);
+    if (!request.success || !parsed.success) return { success: false as const, error: !parsed.success ? parsed.error.issues[0]?.message ?? "Check die details" : "Invalid retry key" };
+    const db = await createClient();
+    const result = await db.rpc("create_die_atomic", { p_request: request.data, p_payload: {
+      ...parsed.data, customer_id: parsed.data.customer_id || null, die_vendor_id: parsed.data.die_vendor_id || null
+    } });
+    if (result.error) throw result.error;
+    const id = entityIdSchema.safeParse(result.data);
+    if (!id.success) throw new Error("The saved die could not be confirmed. Reload before retrying.");
+    revalidatePath("/dies");
+    revalidatePath("/dies/database");
+    return { success: true as const, id: id.data };
+  } catch (error) { return { success: false as const, error: getErrorMessage(error, "Could not create die") }; }
+}
+
 /**
  * Server action to update a die with revision tracking.
  * Records the prior state before applying the update.

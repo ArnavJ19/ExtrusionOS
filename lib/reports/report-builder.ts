@@ -43,6 +43,17 @@ export const reportSourceDateFieldMap: Record<string, string> = {
 /** Fields computed after the query; they are never sent to PostgREST. */
 export const reportVirtualFields: Record<string, string[]> = { payments: ["signed_amount", "collection_amount"] };
 
+export function reportQueryFields(source: string) {
+  const key = source === "purchases" ? "packaging_material_purchases" : source;
+  return (reportFieldMap[key] ?? []).filter(field => !reportVirtualFields[key]?.includes(field));
+}
+
+export function reportFilterOperators(field: string) {
+  const numeric = /(amount|weight|quantity|stock|level|rate|count|percent|pieces|total)/.test(field);
+  const dated = field.endsWith("_date") || field.endsWith("_at");
+  return numeric || dated ? ["equals", "gt", "lt", "between"] : ["equals", "contains"];
+}
+
 /** Columns always fetched because the source's semantics depend on them. */
 const requiredFields: Record<string, string[]> = {
   payments: ["payment_status", "payment_type", "payment_method", "amount"],

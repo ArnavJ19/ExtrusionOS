@@ -113,6 +113,35 @@ test("actual foundry form keeps unit display separate from batch configuration a
   await noPosts();
 });
 
+test("changing a foundry alloy replaces the previous chemistry with the selected approved specification", async () => {
+  await page.goto(fixture.base);
+  await page.evaluate(() => {
+    window.entryFixture.approvedAlloys = {
+      "6063": { alloy: "6063", status: "approved", source_reference: "Synthetic 6063", revision: 1, limits: { Si: { min: 0.2, max: 0.6 } } },
+      "6061": { alloy: "6061", status: "approved", source_reference: "Synthetic 6061", revision: 2, limits: { Mg: { min: 0.8, max: 1.2 } } },
+    };
+    window.renderEntry("foundry");
+  });
+  const chemistry = page.getByRole("heading", { name: "Alloy Chemistry", exact: true }).locator("../../..");
+  await expect(chemistry).toContainText("Source: Synthetic 6063; revision 1");
+  await expect(chemistry.locator("input").first()).toHaveValue("Si");
+  await chemistry.locator("input").nth(1).fill("0.3");
+  await expect(chemistry).toContainText("chemistry was altered");
+
+  await page.getByRole("combobox", { name: "Alloy", exact: true }).click();
+  await page.getByRole("option", { name: "6061", exact: true }).click();
+  await expect(chemistry).toContainText("Source: Synthetic 6061; revision 2");
+  await expect(chemistry.locator("input").first()).toHaveValue("Mg");
+  await expect(chemistry.locator("input").nth(1)).toHaveValue("0.8");
+  await expect(chemistry).not.toContainText("chemistry was altered");
+
+  await page.getByRole("combobox", { name: "Alloy", exact: true }).click();
+  await page.getByRole("option", { name: "6082", exact: true }).click();
+  await expect(chemistry).toContainText("No approved specification for this alloy");
+  await expect(chemistry.locator("input")).toHaveCount(0);
+  await noPosts();
+});
+
 test("phone database keeps long identifiers and expanded source evidence within the page", async () => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(`${fixture.base}/inventory/database?page=2&search=AL`);

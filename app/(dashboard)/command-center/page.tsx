@@ -8,6 +8,7 @@ import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { monthlyTrace, qualityLink, tracePath } from "@/lib/quality/workstream";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 
 // FS-132: every KPI figure on this page (booked revenue, receivables, collections, shipped kg, completed kg, scrap kg,
 // recovery and the quote win rate) comes from public.fs_kpi, the one SQL definition the analytics and dashboard
@@ -118,13 +119,13 @@ export default async function CommandCenterPage() {
 
   // Facts only: no targets are invented here (FS-77). Reorder levels and promise dates are the company's own.
   const insights: { text: string; severity: "info" | "warning" | "critical" | "success" }[] = [];
-  if (lastMonthOrderValue > 0) insights.push({ text: `Booked revenue this month is ${Math.abs(revenueGrowth).toFixed(0)}% ${revenueGrowth >= 0 ? "above" : "below"} last month so far.`, severity: "info" });
+  if (lastMonthOrderValue > 0) insights.push({ text: `Booked revenue this month is ${formatFixedDecimal(Math.abs(revenueGrowth), 0)}% ${revenueGrowth >= 0 ? "above" : "below"} last month so far.`, severity: "info" });
   if (recovery?.status === "not_captured" && Number(recovery.missing_jobs ?? 0) > 0) insights.push({ text: `Recovery is not captured: ${recovery.missing_jobs} completed production job(s) have no issued billet input.`, severity: "warning" });
   if (lowStockFiltered.length > 0) insights.push({ text: `${lowStockFiltered.length} inventory item(s) at or below their reorder level.`, severity: "warning" });
   if ((delayedOrders.data ?? []).length > 0) insights.push({ text: `${(delayedOrders.data ?? []).length} order(s) past their expected dispatch date.`, severity: "critical" });
   if ((dieCorrectionCount.count ?? 0) > 0) insights.push({ text: `${dieCorrectionCount.count} die(s) in correction.`, severity: "warning" });
   if ((qualityHolds.count ?? 0) > 0) insights.push({ text: `${qualityHolds.count} quality hold(s) pending. Resolve before dispatch.`, severity: "critical" });
-  if (topCustomersList.length > 0) insights.push({ text: `Top customer this month: ${topCustomersList[0].name} with ₹${(topCustomersList[0].value / 100000).toFixed(1)}L in orders.`, severity: "info" });
+  if (topCustomersList.length > 0) insights.push({ text: `Top customer this month: ${topCustomersList[0].name} with ₹${formatFixedDecimal(topCustomersList[0].value / 100000, 1)}L in orders.`, severity: "info" });
 
   const queryErrors = [
     kpiMonth, kpiLastMonth, monthlyQuotes, monthlyOrders, pendingQuotes, sentQuotes, convertedQuotes,

@@ -28,6 +28,9 @@ import { RepeatPreviousPicker, type RepeatSource } from "@/components/forms/repe
 import { repeatLineageFields } from "@/lib/forms/repeat-previous";
 import { BundlePaste } from "@/components/modules/dispatches/bundle-paste";
 import { duplicateBundleLine, type BundleLine } from "@/lib/forms/line-paste";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+import { measureDispatchBundle, summarizeDispatchBundles } from "@/lib/calculations/dispatch-measurements";
+
 
 type OrderOption = { value: string; label: string };
 type SourceState = {orderId:string;status:"loading"|"ready"|"error";rows:DispatchPreparationSource[];error:string|null};
@@ -199,8 +202,15 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
     if(saving.current||locked||!orderId)return;
     setSourceState(null);setBundles([newBundle()]);setSubmitError(null);setSourceRetry(value=>value+1);
   }
-  let manifestError:string|null=null;
-  if(sourceReady){try{readDispatchManifest(sources,context.companyId,orderId,bundles);}catch(error){manifestError=error instanceof Error?error.message:"Check the bundle measurements.";}}
+  let manifestError: string | null = null;
+  let measuredBundles: ReturnType<typeof readDispatchManifest> = [];
+  let totals: ReturnType<typeof summarizeDispatchBundles> | null = null;
+  if (sourceReady) {
+    try {
+      measuredBundles = readDispatchManifest(sources, context.companyId, orderId, bundles);
+      totals = summarizeDispatchBundles(measuredBundles);
+    } catch (error) { manifestError = error instanceof Error ? error.message : "Check the bundle measurements."; }
+  }
   const canSubmit=sourceReady&&sources.length>0&&!manifestError&&!locked;
 
   const sourceOptions = sources.map((source) => ({
@@ -209,11 +219,6 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
     // AP-025: a scanned stock bundle or production job label picks this source.
     scanIds: [source.id, source.stockBatchId].filter(Boolean)
   }));
-  const totals = bundles.reduce((sum, bundle) => {
-    const gross = Number(bundle.gross_weight_kg || 0);
-    const tare = Number(bundle.tare_weight_kg || 0);
-    return { gross: sum.gross + gross, tare: sum.tare + tare, net: sum.net + Math.max(gross - tare, 0), pieces: sum.pieces + Number(bundle.number_of_pieces || 0) };
-  }, { gross: 0, tare: 0, net: 0, pieces: 0 });
 
   function updateBundle(key: string, field: keyof Omit<BundleRow, "key">, value: string) {
     setBundles((current) => current.map((bundle) => bundle.key === key ? { ...bundle, [field]: value } : bundle));
@@ -362,7 +367,7 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
           {sourceReady&&sources.length?<BundlePaste sources={sources} existingTags={bundles.map((row) => row.bundle_number)} disabled={locked} onAdd={appendBundles} />:null}
           {bundles.map((bundle, index) => {
             const selectedSource = sources.find((source) => source.id === bundle.source_line_id);
-            const net = Math.max(Number(bundle.gross_weight_kg || 0) - Number(bundle.tare_weight_kg || 0), 0);
+            const net = measuredBundles[index] ? measureDispatchBundle(measuredBundles[index]).net_weight_kg : null;
             return <div key={bundle.key} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"><div className="mb-4 flex items-center justify-between"><p className="flex items-center gap-2 font-black text-slate-950"><ScanLine className="h-5 w-5 text-orange" /> Bundle {index + 1}</p><div className="flex gap-1"><button type="button" className="rounded-xl p-2 text-slate-700 hover:bg-slate-100" disabled={!sourceReady} onClick={() => duplicateBundle(bundle.key)} aria-label={`Duplicate bundle ${index + 1} (tag and gross weight are cleared)`}><Copy className="h-4 w-4" /></button>{bundles.length > 1 ? <button type="button" className="rounded-xl p-2 text-red-600 hover:bg-red-50" onClick={() => setBundles((current) => current.filter((row) => row.key !== bundle.key))} aria-label={`Remove bundle ${index + 1}`}><Trash2 className="h-4 w-4" /></button> : null}</div></div><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
               <label className="block space-y-1.5"><span className="form-label">Scan / Bundle ID *</span><input className="form-input font-mono font-bold uppercase" {...nav(index, "bundle_number")} value={bundle.bundle_number} onChange={(event) => updateBundle(bundle.key, "bundle_number", event.target.value.toUpperCase())} /></label>
               <label className="block space-y-1.5 md:col-span-2"><span className="form-label">Exact material source *</span><SearchableSelect value={bundle.source_line_id} options={sourceOptions} disabled={!sourceReady || !sources.length || locked} onChange={(value) => updateBundle(bundle.key, "source_line_id", value)} placeholder="Select production job or stock batch" recentKey={false} scanAccept={["inventory_batch", "production_job"]} /></label>
@@ -372,10 +377,10 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
               <label className="block space-y-1.5"><span className="form-label">Gross kg *</span><input className="form-input" type="number" min="0" step="0.001" {...nav(index, "gross_weight_kg")} value={bundle.gross_weight_kg} onChange={(event) => updateBundle(bundle.key, "gross_weight_kg", event.target.value)} /></label>
               <label className="block space-y-1.5"><span className="form-label">Tare kg *</span><input className="form-input" type="number" min="0" step="0.001" {...nav(index, "tare_weight_kg")} value={bundle.tare_weight_kg} onChange={(event) => updateBundle(bundle.key, "tare_weight_kg", event.target.value)} /></label>
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2"><p className="text-[11px] font-black uppercase tracking-wider text-emerald-700">Measured net</p><p className="mt-1 text-lg font-black text-emerald-950">{formatWeight(net)}</p></div>
-              <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 md:col-span-2"><p className="text-[11px] font-black uppercase tracking-wider text-slate-400">Remaining recorded stock</p><p className="mt-1 text-sm font-bold text-slate-800">{selectedSource ? `${formatWeight(selectedSource.availableWeightKg)} | ${selectedSource.availablePieces} pcs | ${selectedSource.availableLengthM.toFixed(3)} m` : "Select source"}</p></div>
+              <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 md:col-span-2"><p className="text-[11px] font-black uppercase tracking-wider text-slate-400">Remaining recorded stock</p><p className="mt-1 text-sm font-bold text-slate-800">{selectedSource ? `${formatWeight(selectedSource.availableWeightKg)} | ${selectedSource.availablePieces} pcs | ${formatFixedDecimal(selectedSource.availableLengthM, 3)} m` : "Select source"}</p></div>
             </div></div>;
           })}
-          <div className="grid gap-3 rounded-2xl bg-slate-950 p-4 text-white sm:grid-cols-4"><Metric label="Bundles" value={String(bundles.length)} /><Metric label="Pieces" value={totals.pieces.toLocaleString("en-IN")} /><Metric label="Gross" value={formatWeight(totals.gross)} /><Metric label="Tare / Net" value={`${formatWeight(totals.tare)} / ${formatWeight(totals.net)}`} /></div>
+          <div className="grid gap-3 rounded-2xl bg-slate-950 p-4 text-white sm:grid-cols-4"><Metric label="Bundles" value={String(bundles.length)} /><Metric label="Pieces" value={totals?.pieces.toLocaleString("en-IN") ?? "-"} /><Metric label="Gross" value={formatWeight(totals?.gross)} /><Metric label="Tare / Net" value={totals ? `${formatWeight(totals.tare)} / ${formatWeight(totals.net)}` : "-"} /></div>
         </CardContent>
       </Card>
 
@@ -393,21 +398,21 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
           <p className="rounded-xl bg-amber-50 p-3 text-amber-950">Confirming records this dispatch and consumes the selected material. Availability was rechecked for this preview and will be checked again when posting. This preview does not reserve stock.</p>
           <div className="grid grid-cols-2 gap-3 rounded-xl bg-neutral-950 p-4 text-white sm:grid-cols-3">
             <Metric label="Bundles / pieces" value={`${review.manifest.bundles.length} / ${review.manifest.totals.pieces}`} />
-            <Metric label="Actual length" value={`${review.manifest.totals.metres.toFixed(3)} m`} />
-            <Metric label="Gross / tare" value={`${review.manifest.totals.gross.toFixed(3)} / ${review.manifest.totals.tare.toFixed(3)} kg`} />
+            <Metric label="Actual length" value={`${formatFixedDecimal(review.manifest.totals.metres, 3)} m`} />
+            <Metric label="Gross / tare" value={`${formatFixedDecimal(review.manifest.totals.gross, 3)} / ${formatFixedDecimal(review.manifest.totals.tare, 3)} kg`} />
             <Metric label="Measured net" value={formatWeight(review.manifest.totals.net)} />
           </div>
           <OrderBalanceSummary balance={review.orderBalance} load={review.manifest.totals} />
           <section aria-label="Reviewed physical bundles" className="space-y-2">
             {review.manifest.bundles.map((bundle) => <div key={bundle.bundle_number} className="rounded-xl border p-3">
               <p className="break-words font-bold">{bundle.bundle_number}</p>
-              <p>{bundle.number_of_pieces} pcs / {bundle.net_length_m.toFixed(3)} m / {formatWeight(bundle.gross_weight_kg - bundle.tare_weight_kg)}</p>
+              <p>{bundle.number_of_pieces} pcs / {formatFixedDecimal(bundle.net_length_m, 3)} m / {formatWeight(measureDispatchBundle(bundle).net_weight_kg)}</p>
               <p className="mt-1 break-words text-xs text-neutral-600">{sources.find((source) => source.id === bundle.source_line_id)?.profileLabel} / {sources.find((source) => source.id === bundle.source_line_id)?.sourceLabel}</p>
             </div>)}
           </section>
           <section aria-label="Source balances after proposed load">
             <h3 className="font-bold">Remaining from these sources after this load</h3>
-            {review.manifest.balances.map((balance) => <p key={balance.id} className="mt-2 break-words">{balance.label}: {formatWeight(balance.kg)} / {balance.pieces} pcs / {balance.metres.toFixed(3)} m</p>)}
+            {review.manifest.balances.map((balance) => <p key={balance.id} className="mt-2 break-words">{balance.label}: {formatWeight(balance.kg)} / {balance.pieces} pcs / {formatFixedDecimal(balance.metres, 3)} m</p>)}
           </section>
           {submitError ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{submitError}</p> : null}
           <Button type="button" disabled={pending} onClick={() => submit()}>{pending ? "Verifying and posting stock..." : "Confirm dispatch and consume stock"}</Button>
@@ -421,8 +426,8 @@ function OrderBalanceSummary({ balance, load }: { balance: DispatchOrderBalance;
   const remaining = projectOrderRemainder(balance, load);
   return <section aria-label="Order balance after proposed load" className="rounded-xl border p-3">
     <h3 className="font-bold">Remaining order quantity after this load</h3>
-    <p className="mt-2">{remaining.pieces} pcs / {remaining.metres.toFixed(3)} m</p>
-    <p className="mt-1 text-xs text-neutral-600">Ordered: {balance.ordered.pieces} pcs / {balance.ordered.metres.toFixed(3)} m. Previously dispatched: {balance.shipped.pieces} pcs / {balance.shipped.metres.toFixed(3)} m.</p>
+    <p className="mt-2">{remaining.pieces} pcs / {formatFixedDecimal(remaining.metres, 3)} m</p>
+    <p className="mt-1 text-xs text-neutral-600">Ordered: {balance.ordered.pieces} pcs / {formatFixedDecimal(balance.ordered.metres, 3)} m. Previously dispatched: {balance.shipped.pieces} pcs / {formatFixedDecimal(balance.shipped.metres, 3)} m.</p>
     <p className="mt-1 text-xs text-neutral-600">Total across order lines, based on recorded physical dispatches. This does not confirm each profile or finish is fulfilled.</p>
     {remaining.pieces < 0 || remaining.metres < 0 ? <p role="alert" className="mt-2 font-semibold text-red-800">This load exceeds the recorded order quantity. Check the order, bundles, and customer instructions before confirming.</p> : null}
   </section>;

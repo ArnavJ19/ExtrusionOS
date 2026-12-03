@@ -1,4 +1,4 @@
-import { homeForHubNew } from "@/lib/navigation/home-work";
+import { homeForHubNew, purchaseReceiptWeighingPrefill } from "@/lib/navigation/home-work";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -19,6 +19,16 @@ export default async function NewSpecialistAction({ searchParams }: { searchPara
   // Only identities and known template names are carried from the originating screen; they pre-select, they do not decide.
   const initial: Record<string, string> = {};
   for (const key of ["customer_id", "die_id", "dispatch_id", "order_item_id", "recipe_id"]) if (params[key] && UUID.test(params[key] as string)) initial[key] = params[key] as string;
+  if (action === "weigh.open") Object.assign(initial, purchaseReceiptWeighingPrefill(params));
+  if (action === "lab.request") {
+    const foundry = params.canonical_foundry_batch_id;
+    const purchased = params.canonical_outsourced_batch_id;
+    if (foundry && !purchased && UUID.test(foundry)) {
+      Object.assign(initial, { material_kind: "cast_billet_lot", canonical_foundry_batch_id: foundry });
+    } else if (purchased && !foundry && UUID.test(purchased)) {
+      Object.assign(initial, { material_kind: "purchased_billet_lot", canonical_outsourced_batch_id: purchased });
+    }
+  }
   return <div className="mx-auto max-w-3xl space-y-5"><PageHeader density="compact" title={SPECIALIST_ACTION_FORMS[action].title} description="Enter the facts, then review the server-generated consequence before confirming."
     actions={<Link href="/tasks/specialist" className="rounded-xl border bg-white px-4 py-3 text-sm font-bold">Back to specialist workflows</Link>} />
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6"><SpecialistMutationForm key={action} action={action} role={context.role} initial={initial} /></div></div>;

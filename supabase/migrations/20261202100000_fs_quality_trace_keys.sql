@@ -7,50 +7,8 @@ create unique index if not exists fs_trace_invoice_line_key on public.invoice_it
 create unique index if not exists fs_trace_invoice_dispatch_key on public.invoices(company_id, dispatch_id, id);
 create unique index if not exists fs_trace_packing_dispatch_key on public.packing_list_items(company_id, dispatch_id, id);
 
-create table public.production_job_lines (
-  company_id uuid not null,
-  order_id uuid not null,
-  production_job_id uuid not null,
-  order_item_id uuid not null,
-  planned_kg numeric(14,3) not null check (planned_kg >= 0),
-  primary key (company_id, production_job_id, order_item_id),
-  foreign key (company_id, order_id, production_job_id)
-    references public.production_jobs(company_id, order_id, id) on delete cascade deferrable initially deferred,
-  foreign key (company_id, order_id, order_item_id)
-    references public.order_items(company_id, order_id, id)
-);
+-- The existing FS-113 line table already owns allocations and output history.
 create index fs_trace_line_production_jobs on public.production_job_lines(company_id, order_item_id, production_job_id);
-alter table public.production_job_lines enable row level security;
-revoke all on public.production_job_lines from public, anon, authenticated, service_role;
-
-insert into public.production_job_lines
-select j.company_id, j.order_id, j.id, i.id, coalesce(j.planned_quantity_kg, 0)
-from public.production_jobs j join public.order_items i
-  on (i.company_id, i.order_id, i.id, i.profile_id) = (j.company_id, j.order_id, j.source_line_id, j.profile_id)
-where coalesce(j.planned_quantity_kg, 0) >= 0;
-
-create function private.fs_trace_sync_job_line() returns trigger
-language plpgsql security definer set search_path = pg_catalog as $$
-begin
-  if tg_op = 'UPDATE' and (old.order_id, old.source_line_id, old.company_id)
-    is distinct from (new.order_id, new.source_line_id, new.company_id) then
-    delete from public.production_job_lines
-    where (company_id, production_job_id) = (old.company_id, old.id);
-  end if;
-  if new.source_line_id is not null then
-    insert into public.production_job_lines (company_id, order_id, production_job_id, order_item_id, planned_kg)
-    select new.company_id, new.order_id, new.id, i.id, coalesce(new.planned_quantity_kg, 0)
-    from public.order_items i
-    where (i.company_id, i.order_id, i.id, i.profile_id) =
-      (new.company_id, new.order_id, new.source_line_id, new.profile_id)
-    on conflict (company_id, production_job_id, order_item_id)
-      do update set planned_kg = excluded.planned_kg;
-  end if;
-  return null;
-end;
-$$;
-create trigger zz_fs_trace_job_line after insert or update of source_line_id, order_id, planned_quantity_kg
-on public.production_jobs for each row execute function private.fs_trace_sync_job_line();
 
 create table public.invoice_packing_links (
   company_id uuid not null,
@@ -177,7 +135,7 @@ union all select b.company_id, 'billet_lot_identity_links', b.id, 'legacy_lot', 
   coalesce(b.foundry_batch_id, b.outsourced_batch_id), null, b.reconciled_at, true
 from public.billet_lot_identity_links b
 union all select l.company_id, 'production_job_lines', l.production_job_id, 'order_line', l.order_item_id, 'job',
-  l.production_job_id, l.planned_kg, null, false from public.production_job_lines l
+  l.production_job_id, l.planned_quantity_kg, null, false from public.production_job_lines l
 union all select f.company_id, 'finishing_jobs', f.id, case when f.retry_of_finishing_job_id is null then 'job' else 'finishing' end,
   coalesce(f.retry_of_finishing_job_id, f.production_job_id), 'finishing', f.id, f.input_weight_kg, f.created_at, true
 from public.finishing_jobs f where coalesce(f.retry_of_finishing_job_id, f.production_job_id) is not null
@@ -266,7 +224,7 @@ returns table (kind text, id uuid) language sql stable set search_path = pg_cata
 $$;
 
 revoke all on private.fs_trace_source_edges from public, anon, authenticated, service_role;
-revoke all on function private.fs_trace_sync_job_line(), private.fs_trace_sync_invoice_line(), private.fs_pin_production_drawing(),
+revoke all on function private.fs_trace_sync_invoice_line(), private.fs_pin_production_drawing(),
   private.fs_trace_sync_edges(), private.fs_trace_walk(uuid, text, uuid, boolean, boolean)
   from public, anon, authenticated, service_role;
 commit;

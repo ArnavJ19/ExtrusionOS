@@ -13,7 +13,7 @@ export default async function MaintenancePage() {
   return (
     <div className="space-y-6">
       {!context.dealerId ? <PmPanel today={getBusinessDateBoundaries().today} /> : null}
-      <MaintenanceWorkspaceClient />
+      <MaintenanceWorkspaceClient canReverseSpareUsage={context.role === "owner" || context.role === "admin"} />
       <ErpControlPanel title="Maintenance completion and sign-off" actions={controls} />
     </div>
   );

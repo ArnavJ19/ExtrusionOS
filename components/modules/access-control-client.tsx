@@ -7,19 +7,26 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { granularPermissions } from "@/lib/auth/permissions";
+import { ReviewDialog } from "@/components/ui/review-dialog";
+import { manageStaffAccessAction } from "@/lib/actions/fs-foundation";
+import { InvitationActions } from "@/components/modules/settings/access-lifecycle";
+import Link from "next/link";
 
 type Props = {
   users: Record<string, any>[];
   roles: Record<string, any>[];
   invites: Record<string, any>[];
   dealers: Record<string, any>[];
+  actorId: string;
+  actorRole: string;
 };
 
-export function AccessControlClient({ users, roles, invites, dealers }: Props) {
+export function AccessControlClient({ users, roles, invites, dealers, actorId, actorRole }: Props) {
   const [active, setActive] = useState<"users" | "roles" | "invites">("users");
   return (
     <div className="space-y-6">
-      <InviteUserCard roles={roles} dealers={dealers} />
+      {actorRole === "owner" ? <Link href="/settings/access/review" className="inline-flex rounded-xl border bg-white px-4 py-3 font-bold">Review and sign quarterly staff access</Link> : null}
+      {actorRole === "admin" ? <p className="rounded-xl border bg-white p-4 text-sm">Invitations are managed by an owner. Admins can review staff and manage ordinary staff access below; owner and admin roles require an owner.</p> : <InviteUserCard roles={roles} dealers={dealers} />}
       <div className="grid gap-3 md:grid-cols-4">
         <Metric label="Active users" value={String(users.filter((user) => user.is_active).length)} />
         <Metric label="Roles" value={String(roles.length)} />
@@ -35,9 +42,9 @@ export function AccessControlClient({ users, roles, invites, dealers }: Props) {
           </div>
         </CardHeader>
         <CardContent>
-          {active === "users" ? <UsersTable rows={users} /> : null}
+          {active === "users" ? <UsersTable rows={users} actorId={actorId} actorRole={actorRole} roles={roles} /> : null}
           {active === "roles" ? <RolesTable rows={roles} /> : null}
-          {active === "invites" ? <InvitesTable rows={invites} /> : null}
+          {active === "invites" ? <InvitesTable rows={invites} actorRole={actorRole} /> : null}
         </CardContent>
       </Card>
       <Card>
@@ -101,7 +108,7 @@ function InviteUserCard({ roles, dealers }: { roles: Record<string, any>[]; deal
       <CardHeader>
         <div>
           <h2 className="text-lg font-bold text-neutral-950">Invite User</h2>
-          <p className="mt-1 text-sm font-medium text-neutral-500">Send an employee or dealer user a secure 7-day invite link. Custom roles remain configurable but cannot be assigned by invitation yet.</p>
+          <p className="mt-1 text-sm font-medium text-neutral-500">Send an employee or dealer user a secure 7-day invite link. Access uses the supported default roles. Historical custom roles cannot be assigned.</p>
         </div>
       </CardHeader>
       <CardContent>
@@ -120,16 +127,47 @@ function InviteUserCard({ roles, dealers }: { roles: Record<string, any>[]; deal
   );
 }
 
-function UsersTable({ rows }: { rows: Record<string, any>[] }) {
-  return <Table columns={["User", "Role", "Dealer", "Status"]} rows={rows} render={(row) => [row.full_name || row.email || "User", <Badge key="role" value={row.role ?? "viewer"} />, row.dealers?.dealer_name ?? "Factory", <Badge key="status" value={row.is_active ? "active" : "deactivated"} />]} />;
+function UsersTable({ rows, actorId, actorRole, roles }: { rows: Record<string, any>[]; actorId: string; actorRole: string; roles: Record<string, any>[] }) {
+  return <Table columns={["User", "Role", "Dealer", "Status", "Access"]} rows={rows} render={(row) => [row.full_name || row.email || "User", <Badge key="role" value={row.role ?? "viewer"} />, row.dealers?.dealer_name ?? "Factory", <Badge key="status" value={row.is_active ? "active" : "deactivated"} />, ["owner", "admin"].includes(actorRole) ? <ManageStaffAccess key="access" user={row} actorId={actorId} roles={roles} /> : "Owner or admin only"]} />;
+}
+
+function ManageStaffAccess({ user, actorId, roles }: { user: Record<string, any>; actorId: string; roles: Record<string, any>[] }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [action, setAction] = useState<"deactivate" | "reactivate" | "change_role">(user.is_active ? "deactivate" : "reactivate");
+  const [role, setRole] = useState(String(user.role));
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return <><Button variant="secondary" disabled={user.id === actorId} onClick={() => setOpen(true)}>Manage access</Button>
+    {open ? <ReviewDialog title={`Access for ${user.full_name || user.email}`} busy={busy} onClose={() => setOpen(false)}>
+      <form className="space-y-4" onSubmit={async event => {
+        event.preventDefault(); if (busy) return; setBusy(true); setError(null);
+        try {
+          const result = await manageStaffAccessAction({ user_id: user.id, action, role: action === "change_role" ? role : null, reason });
+          if (!result.success) { setError(result.error); return; }
+          setOpen(false); router.refresh(); toast.success("Staff access updated and audited");
+        } catch { setError("The access change could not be confirmed. Reload before retrying."); }
+        finally { setBusy(false); }
+      }}>
+        <label className="block space-y-1"><span className="form-label">Action</span><select className="form-input" value={action} onChange={event => setAction(event.target.value as typeof action)}>
+          <option value={user.is_active ? "deactivate" : "reactivate"}>{user.is_active ? "Deactivate" : "Reactivate"}</option><option value="change_role">Change default role</option>
+        </select></label>
+        {action === "change_role" ? <label className="block space-y-1"><span className="form-label">New role</span><select className="form-input" value={role} onChange={event => setRole(event.target.value)}>{roles.filter(item => item.is_system && item.is_active).map(item => <option key={item.id} value={item.role_key}>{item.name}</option>)}</select></label> : null}
+        <p className="rounded-xl border bg-neutral-50 p-3 text-sm">{action === "deactivate" ? "This staff member will lose access to company data immediately. Existing business records remain attributed to them." : action === "reactivate" ? "This staff member will regain access under their assigned role." : `Permissions will follow the ${role} role. Dealer and factory membership cannot be interchanged here.`}</p>
+        <label className="block space-y-1"><span className="form-label">Reason, at least 10 characters</span><textarea className="form-input" required minLength={10} maxLength={2000} value={reason} onChange={event => setReason(event.target.value)} /></label>
+        {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
+        <Button type="submit" disabled={busy || reason.trim().length < 10}>{busy ? "Applying..." : "Apply reviewed access change"}</Button>
+      </form>
+    </ReviewDialog> : null}</>;
 }
 
 function RolesTable({ rows }: { rows: Record<string, any>[] }) {
   return <Table columns={["Role", "Key", "Type", "Status"]} rows={rows} render={(row) => [row.name, row.role_key, row.is_system ? "Default" : "Custom", <Badge key="status" value={row.is_active ? "active" : "inactive"} />]} />;
 }
 
-function InvitesTable({ rows }: { rows: Record<string, any>[] }) {
-  return <Table columns={["Invitee", "Email", "Dealer", "Status"]} rows={rows} render={(row) => [row.full_name, row.email, row.dealers?.dealer_name ?? "Factory", <Badge key="status" value={row.status ?? "pending"} />]} />;
+function InvitesTable({ rows, actorRole }: { rows: Record<string, any>[]; actorRole: string }) {
+  return <Table columns={["Invitee", "Email", "Dealer", "Status", "Actions"]} rows={rows} render={(row) => [row.full_name, row.email, row.dealers?.dealer_name ?? "Factory", <Badge key="status" value={row.status ?? "pending"} />, actorRole === "owner" ? <InvitationActions key="actions" id={row.id} status={row.status} /> : "Owner only"]} />;
 }
 
 function Table({ columns, rows, render }: { columns: string[]; rows: Record<string, any>[]; render: (row: Record<string, any>) => React.ReactNode[] }) {

@@ -6,6 +6,7 @@ import { chromium, expect } from "@playwright/test";
 
 const mocks = {
   "@/lib/actions/autopilot": `export async function autopilotAction(){return {success:false,unavailable:true,error:"Autopilot suggestions are covered by their own fixture"}}`,
+  "next/navigation": `export function useRouter(){return {push(){},refresh(){}}}`,
   "next/link": `export default function Link({href,children,...props}){return <a href={href} {...props}>{children}</a>;}`,
   "next/navigation": `export function useRouter(){return {refresh(){}};}`,
   "@/lib/supabase/browser": `

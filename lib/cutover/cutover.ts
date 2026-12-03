@@ -26,7 +26,7 @@ export const cutoverPlanSchema = z.object({
     control_quantity: z.number().nullable(), control_amount: z.number().nullable(), source_file_name: z.string().nullable(), loaded_at: z.string().nullable(),
     loaded_by: z.string().nullable(), signed_off_at: z.string().nullable(), signed_off_by: z.string().nullable(), loaded_totals: totals, ledger_totals: totals.nullable(),
     reversal_reason: z.string().nullable(), can_act: z.boolean(),
-    lines: z.array(z.object({ row: z.number(), payload: z.record(z.unknown()), posted_table: z.string().nullable(), posted_id: z.string().nullable() }))
+    lines: z.array(z.object({ row: z.number(), payload: z.record(z.string(), z.unknown()), posted_table: z.string().nullable(), posted_id: z.string().nullable() }))
   }))
 });
 export type CutoverPlan = z.infer<typeof cutoverPlanSchema>;

@@ -9,6 +9,9 @@ import { loadSystemProfilesForSeriesAction, saveSystemConfigurationDraft } from 
 import { getConfigurationDataReadiness, type DataReadinessSummary } from "@/lib/systems-configurator/data-readiness";
 import { labelize, systemConfiguratorSystemTypes } from "@/types/app";
 import { SystemElevationPreview } from "./system-elevation-preview";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 type ConfiguratorFormProps = {
   customers: any[];
@@ -55,7 +58,7 @@ function toPositiveNumber(value: string, fallback: number) {
 }
 
 function toBoundedInt(value: string, fallback: number, min: number, max: number) {
-  const number = Math.round(Number(value));
+  const number = roundHalfUp(Number(value));
   return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
 }
 
@@ -144,8 +147,8 @@ export function ConfiguratorForm({ customers, series, templates, systemProfiles,
   const safeWidthMm = Number.isFinite(widthMm) && widthMm > 0 ? widthMm : 0;
   const safeHeightMm = Number.isFinite(heightMm) && heightMm > 0 ? heightMm : 0;
   const safeQuantity = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
-  const safePanelCount = Number.isFinite(panelCount) && panelCount > 0 ? Math.min(12, Math.max(1, Math.round(panelCount))) : systemDefaults[systemType]?.panelCount ?? 1;
-  const safeTrackCount = Number.isFinite(trackCount) && trackCount > 0 ? Math.min(6, Math.max(1, Math.round(trackCount))) : systemDefaults[systemType]?.trackCount ?? 1;
+  const safePanelCount = Number.isFinite(panelCount) && panelCount > 0 ? Math.min(12, Math.max(1, roundHalfUp(panelCount))) : systemDefaults[systemType]?.panelCount ?? 1;
+  const safeTrackCount = Number.isFinite(trackCount) && trackCount > 0 ? Math.min(6, Math.max(1, roundHalfUp(trackCount))) : systemDefaults[systemType]?.trackCount ?? 1;
   const dataReadiness = getConfigurationDataReadiness({ seriesId: selectedSeriesId, template: selectedTemplate, systemProfiles: loadedSystemProfiles, hardwareItems, glassItems, finishOptions, glassId: selectedGlassId, finishId: selectedFinishId });
   const formWarnings = [
     safeWidthMm <= 0 ? "Width must be greater than 0 mm." : null,
@@ -324,7 +327,7 @@ export function ConfiguratorForm({ customers, series, templates, systemProfiles,
               <SummaryRow label="Panels" value={`${safePanelCount}`} />
               <SummaryRow label="Tracks" value={`${safeTrackCount}`} />
               <SummaryRow label="Mesh" value={meshEnabled ? "Included" : "Not included"} />
-              <div className="rounded-2xl bg-charcoal p-4 text-white"><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-400">Opening Area</p><p className="mt-1 text-2xl font-black text-orange">{((safeWidthMm * safeHeightMm * safeQuantity) / 1_000_000).toFixed(2)} sqm</p></div>
+              <div className="rounded-2xl bg-charcoal p-4 text-white"><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-400">Opening Area</p><p className="mt-1 text-2xl font-black text-orange">{formatFixedDecimal(((safeWidthMm * safeHeightMm * safeQuantity) / 1_000_000), 2)} sqm</p></div>
                <div className="rounded-2xl border border-slate-200 bg-white p-3"><p className="text-xs font-black uppercase tracking-[0.12em] text-slate-400">Workflow Readiness</p><div className="mt-2 grid gap-1 text-sm font-semibold text-slate-600"><p>Project: {projectName ? "Ready" : "Missing"}</p><p>Size/Layout: {safeWidthMm > 0 && safeHeightMm > 0 ? "Ready" : "Needs dimensions"}</p><p>Series: {selectedSeries ? `${mappedRoleCount} roles mapped` : "Select before calculation"}</p><p>Template: {selectedTemplate ? (missingRequiredRoles.length ? `${missingRequiredRoles.length} missing roles` : "Ready") : "Optional"}</p><p>Data: {dataReadiness.status === "ready" ? "Ready" : `${dataReadiness.criticalCount} critical, ${dataReadiness.warningCount} warnings`}</p></div></div>
               <ReadinessPanel summary={dataReadiness} />
               {formWarnings.length ? <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-amber-800"><p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em]"><AlertTriangle className="h-4 w-4" /> Warnings</p><div className="mt-2 space-y-1">{formWarnings.map((warning) => <p key={warning} className="text-sm font-semibold">{warning}</p>)}</div></div> : null}

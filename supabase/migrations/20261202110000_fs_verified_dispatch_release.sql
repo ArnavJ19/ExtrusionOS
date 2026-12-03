@@ -86,8 +86,12 @@ $$;
 
 create function private.fs_weighing_approval(w public.weighing_sessions)
 returns uuid language sql stable set search_path = pg_catalog as $$
-  select a.id from public.dispatch_weighing_approvals a
-    where (a.company_id, a.session_id, a.evidence_version) = (w.company_id, w.id, private.fs_weighing_version(w))
+  select coalesce(
+    (select a.id from public.dispatch_weighing_approvals a
+      where (a.company_id, a.session_id, a.evidence_version) = (w.company_id, w.id, private.fs_weighing_version(w))),
+    (select a.id from public.weighing_manual_approvals a
+      where (a.company_id, a.session_id, a.source_hash) = (w.company_id, w.id, private.fs_weighing_evidence_hash(w)))
+  )
 $$;
 
 create function public.fs_approve_document_weighing(p_session_id uuid, p_version text, p_reason text)
@@ -114,6 +118,9 @@ begin
       and r.id in (weighing.gross_reading_id, weighing.tare_reading_id) and r.recorded_by = actor.actor_id
   ) then
     raise exception 'AP: Another manager must approve this weighing.' using errcode = '42501';
+  end if;
+  if weighing.status='paired' then
+    perform public.approve_manual_weighing(weighing.id,private.fs_weighing_evidence_hash(weighing),p_reason);
   end if;
   approval := private.fs_weighing_approval(weighing);
   if approval is not null then return approval; end if;

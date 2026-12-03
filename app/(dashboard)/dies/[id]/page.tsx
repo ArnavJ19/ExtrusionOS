@@ -1,6 +1,9 @@
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { RecordHistory } from "@/components/modules/fs-batch4/record-history";
 import Link from "next/link";
+import { Suspense } from "react";
+import { DieRunHistory } from "@/components/modules/dies/die-run-history";
+import type { DetailSearch } from "@/components/modules/shared/detail-record-pages";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
@@ -36,8 +39,9 @@ function DetailItem({ label, value }: { label: string; value: React.ReactNode })
   );
 }
 
-export default async function DieDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function DieDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<DetailSearch> }) {
   const { id } = await params;
+  const search = (await searchParams) ?? {};
   const context = await getSessionContext();
   if (!can(context.role, "read", "dies")) redirect("/dashboard");
 
@@ -215,12 +219,15 @@ export default async function DieDetailPage({ params }: { params: Promise<{ id: 
         nitridings={nitridingsResult.data ?? []}
         documents={documentsResult.data ?? []}
       />
+      <Suspense fallback={<p role="status">Loading die run history...</p>}>
+        <DieRunHistory dieId={id} search={search} />
+      </Suspense>
 
       {/* Actions: Nitriding, Document Upload, Report Generation */}
       {can(context.role, "update", "dies") && (
         <div className="grid gap-6 lg:grid-cols-2">
           <DieNitridingForm context={context} dieId={id} />
-          <TechnicalDocumentUpload context={context} entityType="die" entityId={id} />
+          <TechnicalDocumentUpload entityType="die" entityId={id} />
         </div>
       )}
 

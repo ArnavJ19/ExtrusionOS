@@ -19,7 +19,7 @@ export const DELAY_CAUSES = {
   transport: "Transport", quality: "Quality", capacity: "Press capacity", customer_request: "Customer request", other: "Other"
 } as const;
 export type DelayCause = keyof typeof DELAY_CAUSES;
-const cause = z.enum(Object.keys(DELAY_CAUSES) as [DelayCause, ...DelayCause[]], { errorMap: () => ({ message: "Choose the cause" }) });
+const cause = z.enum(Object.keys(DELAY_CAUSES) as [DelayCause, ...DelayCause[]], { message: "Choose the cause" });
 export const causeLabel = (value: string | null | undefined) => value === "not_recorded" || !value ? "Not recorded" : (DELAY_CAUSES as Record<string, string>)[value] ?? value;
 
 export const OTIF_READERS = ["owner", "admin", "sales_manager", "accounts", "factory_manager", "production_manager", "dispatch_manager"] as const;

@@ -69,6 +69,7 @@ export default async function InventoryPage() {
 
   return (
     <div className="space-y-2">
+      {["owner", "admin", "inventory_manager", "factory_manager", "production_manager"].includes(context.role) ? <Link href="/inventory/reconciliation" className="inline-flex min-h-11 items-center rounded-xl border border-neutral-300 bg-white px-4 py-3 font-bold text-orange">Reconcile packaging stock</Link> : null}
       <ModuleOverviewClient moduleKey="inventory" context={context} canCreate={can(context.role, "create", "inventory")} hideMetricsAndCharts={true}>
         <InventoryDashboard
           totalItems={totalItems}

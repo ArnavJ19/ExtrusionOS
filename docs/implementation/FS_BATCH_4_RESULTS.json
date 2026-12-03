@@ -1,0 +1,409 @@
+{
+  "batch_number": 4,
+  "date": "2026-11-18",
+  "initial_commit": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+  "initial_root_commit": "0ad63a52d38b09e6ca487a03f3756f94a3c8019e",
+  "report": "docs/implementation/FS_BATCH_4_REPORT.md",
+  "counts": {
+    "selected": 10,
+    "implemented": 0,
+    "partial": 10,
+    "blocked": 0,
+    "verified_existing": 0
+  },
+  "items": {
+    "FS-06": {
+      "status": "PARTIAL",
+      "gap": "Quarter changes and elapsed invitation expiry could leave the access review looking current.",
+      "implementation_evidence": [
+        "The signed snapshot includes the business quarter and whether each pending invite has expired. The owner sees which quarter the last signature covered."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118120244_fs_batch4_quarterly_access_review.sql",
+        "app/(dashboard)/settings/access/review/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch4.test.mjs",
+        "tests/fs-batch2-sql.test.mjs"
+      ],
+      "blockers": [
+        "Provider session revocation, MFA reset and signed-in lifecycle acceptance remain."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-08": {
+      "status": "PARTIAL",
+      "gap": "A tracked inventory item could change units and become inconsistent with its immutable movement account.",
+      "implementation_evidence": [
+        "A base-unit guard rejects a change after stock evidence exists. The stock ledger links to a company-scoped paginated movement trail with exact signed quantities.",
+        "Native sessions verify that a concurrent posting wins the lock and the waiting edit is refused."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118115944_fs_batch4_reconciliation_evidence.sql",
+        "app/(dashboard)/inventory/reconciliation/ledger/page.tsx",
+        "app/(dashboard)/inventory/reconciliation/ledger/[id]/page.tsx",
+        "app/(dashboard)/inventory/reconciliation/ledger/[id]/loading.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch4.test.mjs",
+        "scripts/verify-fs-batch4-postgres.mjs"
+      ],
+      "blockers": [
+        "All-material posting authority, custody, WIP and signed physical openings remain."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-43": {
+      "status": "PARTIAL",
+      "gap": "The executable matrix omitted new read gateways and additional sensitive direct writes.",
+      "implementation_evidence": [
+        "Seventeen identities exercise 1,224 direct mutation refusals, 136 permission checks on read RPCs, and the existing 68 row-visibility checks. Native and PGlite agree on the new checks."
+      ],
+      "modified_files": [
+        "tests/fixtures/fs-permission-matrix.json",
+        "tests/fs-batch2-sql.test.mjs",
+        "scripts/replay-postgres-migrations.mjs"
+      ],
+      "tests": [
+        "tests/fs-batch2-sql.test.mjs",
+        "npm run test:postgres"
+      ],
+      "blockers": [
+        "The full table, RPC and bucket matrix plus hosted JWT and Storage byte acceptance remain."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-89": {
+      "status": "PARTIAL",
+      "gap": "Settings and branding made independent browser writes to company and settings rows.",
+      "implementation_evidence": [
+        "Profile, branding and receipt controls use an audited atomic command. Current session supplies the authority. Four grandfathered client writes are removed. Changed field names are audited and identical retries are idempotent."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118115204_fs_batch4_company_configuration.sql",
+        "lib/actions/company-configuration.ts",
+        "lib/actions/erp-controls.ts",
+        "components/modules/settings-client.tsx",
+        "components/modules/branding-settings-client.tsx",
+        "scripts/eslint/client-write-baseline.json",
+        "scripts/lib/fs-browser-fixture.mjs"
+      ],
+      "tests": [
+        "tests/fs-batch4.test.mjs",
+        "tests/fs-batch4-browser.test.mjs",
+        "scripts/verify-fs-batch4-postgres.mjs"
+      ],
+      "blockers": [
+        "Twenty-seven inventoried direct writes across thirteen client files and their upload boundaries remain. A release must coordinate the privilege closure with the updated app."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-109": {
+      "status": "PARTIAL",
+      "gap": "The identity screen exposed physical weight without the linked incoming or laboratory hold that could prevent issue.",
+      "implementation_evidence": [
+        "The existing issue guard and reconciliation read share the linked quality decision. The screen shows stores and unallocated weights, plus linked laboratory evidence."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118115944_fs_batch4_reconciliation_evidence.sql",
+        "app/(dashboard)/inventory/billet-reconciliation/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch3-sql.test.mjs",
+        "npm run test:postgres"
+      ],
+      "blockers": [
+        "Legacy readers and producers, physical reconciliation, and final retirement of the duplicate billet model remain."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-113": {
+      "status": "PARTIAL",
+      "gap": "The source review checked for any allocation row and missed wrong committed source quantities.",
+      "implementation_evidence": [
+        "The review distinguishes a missing source, mismatched order, invalid line, missing projection and planned-quantity drift while keeping the started-job source guard."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118115944_fs_batch4_reconciliation_evidence.sql",
+        "app/(dashboard)/production/source-lines/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch3-sql.test.mjs",
+        "npm run test:postgres"
+      ],
+      "blockers": [
+        "Audited historical reconciliation and multi-line job/output/stock/packing attribution remain."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-115": {
+      "status": "PARTIAL",
+      "gap": "An incoming receipt could lose its document context when opening the specialist weighing form.",
+      "implementation_evidence": [
+        "Purchase receipt evidence opens the existing weighing form with the receipt identity preselected. Dispatch retains its record workflow. Document metal is visible as a separate quantity from vehicle-load net."
+      ],
+      "modified_files": [
+        "lib/navigation/home-work.ts",
+        "app/(dashboard)/tasks/specialist/new/page.tsx",
+        "components/modules/dispatches/document-weighing-panel.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch4.test.mjs",
+        "tests/fs-batch2-sql.test.mjs"
+      ],
+      "blockers": [
+        "Scrap sale weighing, the approved weight basis and instrument acceptance remain."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-116": {
+      "status": "PARTIAL",
+      "gap": "Only the first ten historical orphan records could be inspected.",
+      "implementation_evidence": [
+        "The owner/admin drill-down pages the full unresolved set by allowlisted key and includes unmapped maintenance reference records. Rows retain their original IDs and references."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118115944_fs_batch4_reconciliation_evidence.sql",
+        "app/(dashboard)/settings/data-health/page.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch4.test.mjs",
+        "tests/fs-batch3-sql.test.mjs"
+      ],
+      "blockers": [
+        "Historical orphan reconciliation and the authoritative maintenance source remain."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-117": {
+      "status": "PARTIAL",
+      "gap": "Physical billet, laboratory and weighbridge records lacked canonical registry entries.",
+      "implementation_evidence": [
+        "Registered purchased billet lots, lab requests and weighing sessions using existing routes. The established deferred source check now covers those types on tasks and notifications."
+      ],
+      "modified_files": [
+        "supabase/migrations/20261118115944_fs_batch4_reconciliation_evidence.sql",
+        "lib/entities/registry.ts",
+        "app/(dashboard)/inventory/billet-reconciliation/page.tsx",
+        "components/modules/dispatches/document-weighing-panel.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch3-sql.test.mjs",
+        "npm run test:postgres"
+      ],
+      "blockers": [
+        "Other legacy record types, polymorphic consumers and verified source navigation remain."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    },
+    "FS-133": {
+      "status": "PARTIAL",
+      "gap": "The receipt preview used raw allocation totals while posting rounded each invoice allocation.",
+      "implementation_evidence": [
+        "The receipt uses integer paise for both preview and submission. Decimal ties round once per invoice. Invalid or excess allocation fails before posting."
+      ],
+      "modified_files": [
+        "lib/calculations/receipt-allocation.ts",
+        "components/modules/order-to-cash/cash.tsx"
+      ],
+      "tests": [
+        "tests/fs-batch4.test.mjs",
+        "tests/autopilot-batch3-browser.test.mjs"
+      ],
+      "blockers": [
+        "Remaining financial, recovery and KPI formula extraction and formatter consolidation remain."
+      ],
+      "acceptance_status": "LOCAL_STAGE_VERIFIED_PARENT_INCOMPLETE"
+    }
+  },
+  "next_candidates": [
+    {
+      "id": "FS-89",
+      "why": "Work through the 27 inventoried writes and upload boundaries using the current server write pattern.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-06",
+      "why": "Finish provider session/MFA controls when their supported administration and staging flows can be exercised.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-109",
+      "why": "Verify remaining legacy creators and consumers against reviewed physical source evidence.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-08",
+      "why": "Extend authoritative events to the remaining material and custody model, with signed openings.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-43",
+      "why": "Extend native matrix coverage to the next protected domains and test authenticated Storage against staging.",
+      "prerequisites": [
+        "FS-90"
+      ]
+    },
+    {
+      "id": "FS-113",
+      "why": "Design multi-line production attribution across output, stock and packed lines together.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-115",
+      "why": "Reconcile approved quantity basis, scrap sale weighing and instrument results.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-116",
+      "why": "Review the actual historical links and confirm the maintenance source and identity from business records.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-117",
+      "why": "Register remaining verified source domains and cover their owning consumers.",
+      "prerequisites": []
+    },
+    {
+      "id": "FS-133",
+      "why": "Consolidate remaining duplicated calculations after verifying each database and report contract.",
+      "prerequisites": []
+    }
+  ],
+  "quality_report": "docs/implementation/FS_BATCH_4_REPORT.md",
+  "evidence_directory": "C:/Users/arnav/.codex/visualizations/2026/11/18/01a1ee78-b147-7fe0-ad1a-9b0618ef22c3/fs-batch4",
+  "quality_gates": [
+    {
+      "command": "npm run lint",
+      "status": "PASS",
+      "errors": 0,
+      "existing_warnings": 6,
+      "evidence": "lint-final.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "evidence": "typecheck.log"
+    },
+    {
+      "command": "npm run build",
+      "status": "PASS",
+      "bundler": "Turbopack",
+      "evidence": "build-default.log"
+    },
+    {
+      "command": "npm test",
+      "status": "PASS",
+      "tests": 3485,
+      "passed": 3485,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "evidence": "full-suite.log",
+      "test_scope": "The combined-history stock approval fixture was refined during the run and then passed on both histories. Application and migration files remained constant during the run."
+    },
+    {
+      "command": "Focused release suite",
+      "status": "PASS",
+      "checks": 28
+    },
+    {
+      "command": "Chromium settings smoke",
+      "status": "PASS",
+      "tests": 2,
+      "viewport_widths": [
+        375,
+        1280
+      ],
+      "evidence": "branding-browser.log"
+    },
+    {
+      "command": "npm run test:replay",
+      "status": "PASS",
+      "files": 322,
+      "migrations": 320
+    },
+    {
+      "command": "npm run test:postgres",
+      "status": "PASS",
+      "postgres": "17.12",
+      "baselines": 2,
+      "migrations": 320,
+      "dml_refusals": 1224,
+      "rpc_checks": 136,
+      "row_visibility_checks": 68,
+      "storage_checks": 306,
+      "settings_audits_after_two_concurrent_saves": 1,
+      "unit_change_waiting_behind_posting_refused": true,
+      "evidence": "native-postgres-final.log"
+    },
+    {
+      "command": "Combined history replay",
+      "status": "PASS",
+      "baselines": 2,
+      "migrations": 335,
+      "tests": 7,
+      "evidence": "combined-tests-final.log"
+    },
+    {
+      "command": "Final Batch 4 regression file",
+      "status": "PASS",
+      "tests": 7,
+      "evidence": "batch4-test-final.log"
+    },
+    {
+      "command": "npm audit --audit-level=high",
+      "status": "FAIL",
+      "existing_development_tree": {
+        "high": 14,
+        "moderate": 6,
+        "critical": 0
+      },
+      "evidence": "npm-audit.json"
+    },
+    {
+      "command": "npm audit --omit=dev --audit-level=high",
+      "status": "PASS",
+      "findings": 0,
+      "evidence": "npm-audit-production.json"
+    },
+    {
+      "command": "npm run test:e2e:staging",
+      "status": "UNAVAILABLE",
+      "reason": "Dedicated isolated staging is disabled.",
+      "evidence": "staging.log"
+    }
+  ],
+  "preserved_evidence": {
+    "verified_original_images": 349,
+    "verified_build_state_files": 2,
+    "restored_files": 147,
+    "new_images": 0,
+    "verification": "evidence-restore.json"
+  },
+  "status_counts": {
+    "NOT_STARTED": 114,
+    "IN_PROGRESS": 0,
+    "PARTIAL": 13,
+    "IMPLEMENTED": 8,
+    "VERIFIED_EXISTING": 0,
+    "BLOCKED": 3,
+    "SUPERSEDED": 1
+  },
+  "final_git": {
+    "scope": "Local Codex Batch 4 implementation and earlier receipt checksum corrections",
+    "head": "3bd03b48246eba90ac7ea7d8d4720d2b899aceab",
+    "branch": "codex/v1",
+    "worktree_dirty": true,
+    "committed": false,
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "hosted_migrations_applied": false,
+    "root_head_observed": "0ad63a52d38b09e6ca487a03f3756f94a3c8019e",
+    "root_branch_observed": "feat/autopilot-batch-10",
+    "root_preserved": true,
+    "owned_postgres_stopped": true
+  },
+  "related_hosted_receipt": "docs/implementation/SUPABASE_FABLE_PHASE3_4_APPLY_2026-11-18.md"
+}

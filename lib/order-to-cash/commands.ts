@@ -68,7 +68,7 @@ export const cashCommands = {
   propose: z.object({ customer_id: uuid, amount: z.number().finite().positive().max(999_999_999_999.99), narration: z.string().max(500).optional() }).strict(),
   post: z.object({ key: uuid, customer_id: uuid, amount: z.number().finite().positive().max(999_999_999_999.99), payment_date: day,
     payment_method: z.enum(Object.keys(PAYMENT_METHODS) as [PaymentMethod, ...PaymentMethod[]]), reference_number: text(1, 80, "Reference").optional(),
-    notes: text(1, 300, "Notes").optional(), allocations: z.array(allocation).max(100), on_account: money, proposed: z.record(z.unknown()).optional() }).strict(),
+    notes: text(1, 300, "Notes").optional(), allocations: z.array(allocation).max(100), on_account: money, proposed: z.record(z.string(), z.unknown()).optional() }).strict(),
   on_account: z.object({ customer_id: uuid.optional(), page }).strict(),
   apply_on_account: z.object({ credit_id: uuid, key: uuid, allocations: z.array(allocation).min(1).max(100).optional() }).strict(),
   bank_profiles: z.object({ header_signature: z.string().regex(/^[0-9a-f]{32}$/).optional() }).strict(),

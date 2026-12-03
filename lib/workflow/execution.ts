@@ -44,6 +44,7 @@ export function canReadExecution(role: string, view?: ExecutionView) {
 /** Roles that may see a receiving contact's full phone number. */
 export const CONTACT_ROLES = ["owner", "admin", "factory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales"];
 
+// Read models also use deterministic PostgreSQL UUIDs without RFC version bits.
 const uuid = z.string().uuid("Choose a record from the search results");
 const control = /[\u0000-\u001f\u007f]/;
 const note = z.string().trim().min(5, "Explain the action in at least 5 characters").max(500, "Keep the explanation within 500 characters").refine(value => !control.test(value), "Remove control characters");
@@ -186,7 +187,7 @@ export const executionCommandSchema = z.discriminatedUnion("command", [
 export type ExecutionCommand = z.input<typeof executionCommandSchema>;
 
 export const executionRowSchema = z.object({
-  id: uuid, label: z.string(), status: z.string(), owner: z.string().nullable(), due_date: z.string().nullable(), summary: z.string(), source_href: z.string().nullable(), details: z.record(z.unknown())
+  id: uuid, label: z.string(), status: z.string(), owner: z.string().nullable(), due_date: z.string().nullable(), summary: z.string(), source_href: z.string().nullable(), details: z.record(z.string(), z.unknown())
 }).strict();
 export type ExecutionRow = z.infer<typeof executionRowSchema>;
 export const executionListSchema = z.object({ rows: z.array(executionRowSchema).max(10), total_count: z.number().int().nonnegative(), as_of: z.string() }).strict();
@@ -200,7 +201,7 @@ export type RecordOutcome = z.infer<typeof recordOutcomeSchema>;
 export const executionOutcomeSchema = z.object({
   request_id: uuid, state: z.enum(["prepared", "confirmed", "rejected", "abandoned", "not_recorded"]), fingerprint: z.string().regex(/^[0-9a-f]{32}$/),
   expires_at: z.string(), action: z.string(),
-  review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])), records: z.array(recordOutcomeSchema).max(50).optional() }).strict(),
+  review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])), records: z.array(recordOutcomeSchema).max(50).optional() }).strict(),
   result: z.object({ label: z.string(), href: z.string().nullable(), message: z.string(), records: z.array(recordOutcomeSchema).max(50).optional() }).strict().nullable()
 }).strict();
 export type ExecutionOutcome = z.infer<typeof executionOutcomeSchema>;
@@ -217,8 +218,8 @@ export const PROGRESS_STATES = ["complete", "current", "blocked", "skipped_by_po
 export const orderProgressSchema = z.object({
   order_id: uuid, order_number: z.string(), current_stage: z.string(), cancelled: z.boolean(), route: z.object({ code: z.string(), name: z.string(), version: z.number() }).nullable(),
   stages: z.array(z.object({ stage: z.string(), label: z.string(), state: z.enum(PROGRESS_STATES), reason: z.string().nullable(), applicable: z.boolean(), optional: z.boolean(),
-    evidence: z.object({ changed_at: z.string(), by: z.string().nullable() }).nullable(), reopened: z.boolean(), planned_date: z.string().nullable(), quantity: z.record(z.unknown()).nullable(), href: z.string().nullable() }).strict()).length(16),
-  blockers: z.array(z.string()), reopened: z.boolean(), errors: z.record(z.unknown()), as_of: z.string()
+    evidence: z.object({ changed_at: z.string(), by: z.string().nullable() }).nullable(), reopened: z.boolean(), planned_date: z.string().nullable(), quantity: z.record(z.string(), z.unknown()).nullable(), href: z.string().nullable() }).strict()).length(16),
+  blockers: z.array(z.string()), reopened: z.boolean(), errors: z.record(z.string(), z.unknown()), as_of: z.string()
 }).strict();
 export type OrderProgress = z.infer<typeof orderProgressSchema>;
 

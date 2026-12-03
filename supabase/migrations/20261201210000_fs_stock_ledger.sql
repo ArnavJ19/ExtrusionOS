@@ -37,17 +37,25 @@ create table if not exists public.stock_movements (
 );
 alter table public.stock_ledger_accounts
   alter column inventory_item_id drop not null,
-  add column material_kind text not null default 'inventory_item',
+  add column if not exists material_kind text not null default 'inventory_item',
   add column material_id uuid,
   add column opening_position jsonb not null default '{}'::jsonb,
-  add column opened_with_source boolean not null default false,
-  add constraint fs_stock_material_identity check (
-    (material_kind='inventory_item' and inventory_item_id is not null and material_id is null)
-    or (material_kind<>'inventory_item' and inventory_item_id is null and material_id is not null)
-  );
+  add column opened_with_source boolean not null default false;
+-- Earlier releases already give physical billets and maintenance spares their
+-- own immutable accounts. Keep those keys rather than opening a second ledger.
+alter table public.stock_ledger_accounts drop constraint if exists stock_ledger_accounts_material_kind_check;
+alter table public.stock_ledger_accounts drop constraint if exists fs_stock_account_source;
+alter table public.stock_ledger_accounts add constraint fs_stock_material_identity check (
+  (material_kind='inventory_item' and inventory_item_id is not null and num_nonnulls(foundry_billet_id,maintenance_spare_part_id,material_id)=0)
+  or (material_kind='foundry_billet' and foundry_billet_id is not null and unit='kg' and num_nonnulls(inventory_item_id,maintenance_spare_part_id,material_id)=0)
+  or (material_kind='maintenance_spare' and maintenance_spare_part_id is not null and num_nonnulls(inventory_item_id,foundry_billet_id,material_id)=0)
+  or (material_kind not in ('inventory_item','foundry_billet','maintenance_spare') and material_id is not null
+    and num_nonnulls(inventory_item_id,foundry_billet_id,maintenance_spare_part_id)=0)
+);
 alter table public.stock_movements alter column source_movement_id drop not null;
 alter table public.stock_movements drop constraint if exists stock_movements_quantity_check;
 alter table public.stock_movements drop constraint if exists stock_movements_owner_type_check;
+alter table public.stock_movements drop constraint if exists fs_stock_event_source;
 alter table public.stock_movements
   add column owner_id uuid,
   add column rack_id uuid,
@@ -59,8 +67,14 @@ alter table public.stock_movements
   add constraint fs_stock_movement_owner check (
     (owner_type in ('company','unverified') and owner_id is null)
     or (owner_type in ('customer','dealer') and owner_id is not null)
+  ),
+  add constraint fs_stock_event_source check (
+    num_nonnulls(source_movement_id,source_billet_event_id,source_spare_event_id)=1
+    or (num_nonnulls(source_movement_id,source_billet_event_id,source_spare_event_id)=0
+      and source_type is not null and source_id is not null)
   );
-create unique index fs_stock_material_account on public.stock_ledger_accounts(company_id,material_kind,(coalesce(material_id,inventory_item_id)));
+create unique index fs_stock_material_account on public.stock_ledger_accounts
+  (company_id,material_kind,(coalesce(material_id,inventory_item_id,foundry_billet_id,maintenance_spare_part_id)));
 create index if not exists fs_stock_movement_account_idx on public.stock_movements(company_id,account_id,occurred_on,id);
 create index if not exists fs_stock_movement_source_idx on public.stock_movements(company_id,source_type,source_id);
 create unique index fs_stock_rack_scan_leg on public.stock_movements(company_id,source_id,movement_type) where source_type='rack_scan';
@@ -131,7 +145,7 @@ language sql stable set search_path=pg_catalog as $$
       when p_kind='short_length' and p_row->>'status' in ('available','held') then (p_row->>'pieces')::integer else 0 end,
     private.fs_stock_position((p_row->>'company_id')::uuid,p_row,
       case when p_row->>'dealer_id' is not null then 'dealer'
-        when p_kind in ('legacy_billet','packaging') then 'unverified' else 'company' end,
+        when p_kind in ('legacy_billet','packaging','foundry_billet','maintenance_spare') then 'unverified' else 'company' end,
       (p_row->>'dealer_id')::uuid,
       case when p_kind='finished_profile' and p_row->>'status'='in_transit' then 'in_transit'
         when p_kind in ('legacy_billet','packaging') then 'compatibility' else 'on_hand' end),
@@ -201,7 +215,7 @@ where m.unit=a.unit and m.quantity<>0 and not exists (
 
 insert into public.stock_ledger_accounts(company_id,material_kind,material_id,unit,observed_opening_quantity,opening_position)
 select company_id,kind,id,unit,quantity,placement||jsonb_build_object('pieces',pieces)
-from private.fs_stock_sources where kind<>'inventory_item';
+from private.fs_stock_sources where kind not in ('inventory_item','foundry_billet','maintenance_spare');
 
 create or replace function private.fs_capture_inventory_movement()
 returns trigger language plpgsql security definer set search_path=pg_catalog as $$
@@ -260,7 +274,7 @@ begin
   insert into public.stock_ledger_accounts(company_id,material_kind,material_id,unit,observed_opening_quantity,opening_position,opened_with_source)
   values(c,kind,material,coalesce(before_row.unit,after_row.unit),before_qty,
     coalesce(before_row.placement,after_row.placement)||jsonb_build_object('pieces',before_pieces),tg_op='INSERT')
-  on conflict(company_id,material_kind,(coalesce(material_id,inventory_item_id))) do nothing;
+  on conflict(company_id,material_kind,(coalesce(material_id,inventory_item_id,foundry_billet_id,maintenance_spare_part_id))) do nothing;
   select * into account from public.stock_ledger_accounts
   where company_id=c and material_kind=kind and material_id=material for update;
   select account.observed_opening_quantity+coalesce(sum(quantity),0),
@@ -308,13 +322,41 @@ end $$;
 do $triggers$
 declare entry record;
 begin
-  for entry in select * from (values ('packaging_materials','packaging'),('maintenance_spare_parts','maintenance_spare'),
-    ('profile_stock_batches','finished_profile'),('foundry_billets','foundry_billet'),('billet_batches','legacy_billet'),
+  for entry in select * from (values ('packaging_materials','packaging'),
+    ('profile_stock_batches','finished_profile'),('billet_batches','legacy_billet'),
     ('foundry_aluminium_scrap','scrap'),('foundry_external_aluminium_sources','foundry_source'),('remnant_lots','short_length')) x(relation,kind)
   loop
     execute format('create trigger zz_fs_stock_material after insert or update or delete on public.%I for each row execute function private.fs_capture_stock_material(%L)',entry.relation,entry.kind);
   end loop;
 end $triggers$;
+
+-- Quantity changes on these two materials are already recorded by their
+-- source-specific event writers. Capture location changes without reposting kg.
+create function private.fs_capture_legacy_stock_location() returns trigger
+language plpgsql security definer set search_path=pg_catalog as $$
+declare before_row record; after_row record; account public.stock_ledger_accounts; balance numeric;
+  kind text:=tg_argv[0];
+begin
+  select * into before_row from private.fs_stock_material(kind,to_jsonb(old));
+  select * into after_row from private.fs_stock_material(kind,to_jsonb(new));
+  if before_row.placement is not distinct from after_row.placement then return new; end if;
+  select * into account from public.stock_ledger_accounts
+    where company_id=new.company_id and material_kind=kind
+      and coalesce(foundry_billet_id,maintenance_spare_part_id)=new.id for update;
+  if account.id is null then raise exception 'Legacy stock account is missing; reconcile before moving stock' using errcode='23514'; end if;
+  select account.observed_opening_quantity+coalesce(sum(quantity),0) into balance
+    from public.stock_movements where company_id=new.company_id and account_id=account.id;
+  if balance is distinct from after_row.quantity then
+    raise exception 'Stock ledger disagrees with %; reconcile before moving stock',kind using errcode='23514';
+  end if;
+  perform private.fs_post_stock(account,-after_row.quantity,0,before_row.placement,'transfer_out',tg_table_name,new.id);
+  perform private.fs_post_stock(account,after_row.quantity,0,after_row.placement,'transfer_in',tg_table_name,new.id);
+  return new;
+end $$;
+create trigger zzz_fs_legacy_stock_location after update on public.foundry_billets
+  for each row execute function private.fs_capture_legacy_stock_location('foundry_billet');
+create trigger zzz_fs_legacy_stock_location after update on public.maintenance_spare_parts
+  for each row execute function private.fs_capture_legacy_stock_location('maintenance_spare');
 
 create table private.stock_opening_reviews (
   company_id uuid not null, account_id uuid not null, counted_quantity numeric(18,3) not null,
@@ -327,8 +369,8 @@ create trigger fs_stock_opening_review_immutable before update or delete on priv
   for each row execute function private.fs_guard_append_only();
 
 create view private.fs_stock_reconciliation with (security_invoker=true) as
-select a.company_id,a.id,a.material_kind,coalesce(a.inventory_item_id,a.material_id) material_id,
-  coalesce(s.label,coalesce(a.inventory_item_id,a.material_id)::text) label,a.unit,
+select a.company_id,a.id,a.material_kind,coalesce(a.inventory_item_id,a.material_id,a.foundry_billet_id,a.maintenance_spare_part_id) material_id,
+  coalesce(s.label,coalesce(a.inventory_item_id,a.material_id,a.foundry_billet_id,a.maintenance_spare_part_id)::text) label,a.unit,
   coalesce(s.quantity,0) source_quantity,a.observed_opening_quantity+coalesce(m.quantity,0) ledger_quantity,
   coalesce((a.opening_position->>'pieces')::integer,0)+coalesce(m.pieces,0) ledger_pieces,s.pieces source_pieces,
   coalesce(s.placement,a.opening_position) placement,
@@ -339,7 +381,8 @@ select a.company_id,a.id,a.material_kind,coalesce(a.inventory_item_id,a.material
     when a.opened_with_source or v.account_id is not null or a.observed_opening_quantity=0 then 'matched'
     else 'opening_count_due' end state
 from public.stock_ledger_accounts a
-left join private.fs_stock_sources s on s.company_id=a.company_id and s.kind=a.material_kind and s.id=coalesce(a.material_id,a.inventory_item_id)
+left join private.fs_stock_sources s on s.company_id=a.company_id and s.kind=a.material_kind
+  and s.id=coalesce(a.material_id,a.inventory_item_id,a.foundry_billet_id,a.maintenance_spare_part_id)
 left join lateral (select sum(quantity) quantity,sum(pieces) pieces from public.stock_movements m
   where m.company_id=a.company_id and m.account_id=a.id) m on true
 left join private.stock_opening_reviews v on v.company_id=a.company_id and v.account_id=a.id;
@@ -347,6 +390,7 @@ left join private.stock_opening_reviews v on v.company_id=a.company_id and v.acc
 revoke all on private.stock_opening_reviews,private.fs_stock_physical_sources,private.fs_stock_sources,private.fs_stock_reconciliation from public,anon,authenticated,service_role;
 revoke all on function private.fs_stock_position(uuid,jsonb,text,uuid,text),private.fs_stock_material(text,jsonb),
   private.fs_post_stock(public.stock_ledger_accounts,numeric,integer,jsonb,text,text,uuid,text,uuid,uuid,date,timestamptz),
-  private.fs_inventory_delta(text,numeric),private.fs_capture_inventory_movement(),private.fs_capture_stock_material()
+  private.fs_inventory_delta(text,numeric),private.fs_capture_inventory_movement(),private.fs_capture_stock_material(),
+  private.fs_capture_legacy_stock_location()
   from public,anon,authenticated,service_role;
 commit;

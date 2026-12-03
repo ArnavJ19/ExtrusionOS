@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Camera, CameraOff, KeySquare, ShieldCheck, Trash2 } from "lucide-react";
 import { Html5QrcodeScanner } from "html5-qrcode";
 import { Button } from "@/components/ui/button";
+import { ConsequenceReview } from "@/components/ui/consequence-review";
 import { recordScanSessionAction, resolveScanAction, type ScanResolution, type ScanSessionResult } from "@/lib/actions/scan";
 import { SCAN_TASKS, type ScanTask } from "@/lib/qr/scan-task";
 import { WEDGE_PAGE_EVENT, WEDGE_PENDING_KEY } from "@/lib/qr/wedge";
@@ -26,13 +27,14 @@ export default function QRScannerPage() {
   const [result, setResult] = useState<Extract<ScanResolution, { ok: true }> | null>(null);
   const [session, setSession] = useState<SessionItem[]>([]);
   const [reviewing, setReviewing] = useState(false);
+  const [nextMode, setNextMode] = useState<Mode | null>(null);
   const [outcome, setOutcome] = useState<ScanSessionResult | null>(null);
   const lastDecoded = useRef<{ code: string; at: number } | null>(null);
   const handler = useRef<(code: string) => void>(() => undefined);
 
   async function handle(raw: string) {
     const code = raw.trim();
-    if (!code || processing) return;
+    if (!code || processing || nextMode) return;
     setProcessing(true); setMessage(null);
     try {
       const resolved = await resolveScanAction(code);
@@ -78,7 +80,14 @@ export default function QRScannerPage() {
   }, [camera]);
 
   function changeMode(next: Mode) {
-    if (session.length && next !== mode && !window.confirm("Switching task clears the unrecorded scans in this session. Continue?")) return;
+    if (next === mode) return;
+    if (session.length) {
+      setNextMode(next);
+      return;
+    }
+    applyMode(next);
+  }
+  function applyMode(next: Mode) {
     setMode(next); setSession([]); setResult(null); setOutcome(null); setMessage(null); setReviewing(false);
   }
   async function record() {
@@ -100,7 +109,7 @@ export default function QRScannerPage() {
       <Link className="rounded-xl border px-3 py-2 text-sm font-bold" href="/inventory/warehouse?view=counts">Count a rack</Link>
     </nav>
     <label className="block space-y-1"><span className="form-label">What are you doing?</span>
-      <select className="form-input" value={mode} onChange={event => changeMode(event.target.value as Mode)}><option value="lookup">Look up one record</option>
+      <select className="form-input" value={mode} disabled={processing} onChange={event => changeMode(event.target.value as Mode)}><option value="lookup">Look up one record</option>
         {(Object.keys(SCAN_TASKS) as ScanTask[]).map(task => <option key={task} value={task}>{SCAN_TASKS[task].label} (several labels)</option>)}</select></label>
     {message ? <p role={message.tone === "error" ? "alert" : "status"} className={`rounded-xl border px-3 py-2 text-sm font-semibold ${message.tone === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-slate-200 bg-slate-50 text-slate-800"}`}>{message.text}</p> : null}
 
@@ -140,5 +149,9 @@ export default function QRScannerPage() {
           {outcome.refused.map(item => <p key={item.code} className="text-red-800">Not logged: {item.reason}</p>)}</div>
         : <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{outcome.error}</p> : null}
     </section> : null}
+    {nextMode ? <ConsequenceReview title="Switch scanner task" confirmLabel="Discard scans and switch" variant="danger"
+      onClose={() => setNextMode(null)} onConfirm={() => { applyMode(nextMode); return { success: true }; }}>
+      <p>Switch to {nextMode === "lookup" ? "record lookup" : SCAN_TASKS[nextMode].label.toLowerCase()} and discard {session.length} unrecorded {session.length === 1 ? "scan" : "scans"}.</p>
+    </ConsequenceReview> : null}
   </div>;
 }

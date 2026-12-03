@@ -1,0 +1,84 @@
+{
+  "combined_migrations": 322,
+  "baselines": [
+    "schema.sql",
+    "rls.sql"
+  ],
+  "requested": [
+    {
+      "file": "20261116090000_fs_audit_access_and_rpc_boundary.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261116090000_fs_audit_access_and_rpc_boundary.sql",
+      "sha256": "5d82bf96aac570b167f96b3321ae1937e053bdf370fe92b93924e30428e3c8e3"
+    },
+    {
+      "file": "20261116091000_fs_approved_alloy_chemistry.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261116091000_fs_approved_alloy_chemistry.sql",
+      "sha256": "876a03af4faa0f3f8566f4f42c0b877f03e86d8581b9fe254d28cd75eee293ae"
+    },
+    {
+      "file": "20261116092000_fs_structural_reference_keys.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261116092000_fs_structural_reference_keys.sql",
+      "sha256": "b658fe3954b9683dc01268343b0997885bb7de614d84f6b7c2422f992c1b775d"
+    },
+    {
+      "file": "20261116093000_fs_packaging_reconciliation.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261116093000_fs_packaging_reconciliation.sql",
+      "sha256": "9c0235f32bc4ef1274d91151c75f2894af51cc76926abf48b66380f4fe1a5866"
+    },
+    {
+      "file": "20261116094000_fs_release_evidence.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261116094000_fs_release_evidence.sql",
+      "sha256": "3e6b37933d931849f5f3f0e53cd8657222db822e3f9a9a08213bb524be46d6c3"
+    },
+    {
+      "file": "20261116095000_fs_retire_public_rpc_variants.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261116095000_fs_retire_public_rpc_variants.sql",
+      "sha256": "857a1b959498f1b0e34a6cd78c156834e15854d73af281be04f8fd5b586b9b33"
+    },
+    {
+      "file": "20261117090000_fs_history_integrity.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261117090000_fs_history_integrity.sql",
+      "sha256": "dd8b6d666b4046cd8968621b3b5b47029fdad0bc1b6180bc2065bd2d606b7044"
+    },
+    {
+      "file": "20261117091000_fs_invoice_packed_keys.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261117091000_fs_invoice_packed_keys.sql",
+      "sha256": "a5f5103502c7f58d4455a8266dc36afdeca02df7c0b3bd86b8fdb9541f9ff470"
+    },
+    {
+      "file": "20261117092000_fs_privileged_commands.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261117092000_fs_privileged_commands.sql",
+      "sha256": "9116389bc688c46b1c47331af80ceebc440084d811ab7eba775d5b8de2c53a79"
+    },
+    {
+      "file": "20261117093000_fs_production_line_keys.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261117093000_fs_production_line_keys.sql",
+      "sha256": "d2cbfa810ef8767a119b30c6fa65a34cd228df1062a2d086691f434984b40dd8"
+    },
+    {
+      "file": "20261117094000_fs_access_review_and_invitations.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261117094000_fs_access_review_and_invitations.sql",
+      "sha256": "c6eaaa41aafdb6c737107b359e1ffffb0ddd62c659a19082aec793cc44982960"
+    },
+    {
+      "file": "20261117095000_fs_stock_ledger_capture.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261117095000_fs_stock_ledger_capture.sql",
+      "sha256": "1072bc42c708439cc8aa5afc46b9a83597f7cc0680f29832316d2f847a439c2a"
+    },
+    {
+      "file": "20261117100000_fs_billet_identity_reconciliation.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261117100000_fs_billet_identity_reconciliation.sql",
+      "sha256": "b1c7e5c38987033196e1de6b8a494d3161475a13c44384fe19bd98b119281e6d"
+    },
+    {
+      "file": "20261117101000_fs_document_weighing_evidence.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\.worktrees\\codex-v1\\supabase\\migrations\\20261117101000_fs_document_weighing_evidence.sql",
+      "sha256": "731f02ef5855aae7225846e65b2b8417e2be91066ebcdb0dd7340b5d1eb3447b"
+    },
+    {
+      "file": "20261116100000_autopilot_batch_9.sql",
+      "source": "C:\\Users\\arnav\\OneDrive\\Desktop\\ExtrusionOS\\supabase\\migrations\\20261116100000_autopilot_batch_9.sql",
+      "sha256": "3f1c2a0e737bf18622845303ac262bc1155c1a463fb741fd76ffd7384fc2fdd6"
+    }
+  ]
+}

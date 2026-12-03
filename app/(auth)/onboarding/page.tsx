@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { OnboardingForm } from "@/components/modules/auth-forms";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function OnboardingPage() {
@@ -8,5 +7,5 @@ export default async function OnboardingPage() {
   if (!user) redirect("/login");
   const { data: appUser } = await supabase.from("app_users").select("company_id").eq("id", user.id).maybeSingle();
   if (appUser?.company_id) redirect("/dashboard");
-  return <OnboardingForm />;
+  redirect("/account-unavailable");
 }

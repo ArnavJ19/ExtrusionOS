@@ -25,6 +25,9 @@ import {
 } from "@/lib/workflow/financial-workflow-review";
 import { formatCurrency, formatWeight, todayIso } from "@/lib/utils/format";
 import { hasDuplicates, warnDuplicates } from "@/components/modules/order-to-cash/duplicate-warning";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 type Mode = "receipts" | "eligibility";
 type Props = { mode: Mode };
@@ -266,7 +269,7 @@ function InvoiceEligibilityReview() {
                   <td className="px-3 py-3 font-mono text-xs text-neutral-500">{row.source_line_id.slice(0, 12)}…{row.hsn_code ? ` · HSN ${row.hsn_code}` : ""}</td>
                   <td className="px-3 py-3 text-right tabular-nums">{formatWeight(row.quantity_kg)}</td>
                   <td className="px-3 py-3 text-right tabular-nums">{formatCurrency(row.rate_per_kg)}</td>
-                  <td className="px-3 py-3 text-right tabular-nums">{row.gst_percent.toFixed(2)}%</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{formatFixedDecimal(row.gst_percent, 2)}%</td>
                   <td className="px-3 py-3 text-right tabular-nums">{formatCurrency(row.line_total)}</td>
                   <td className="px-3 py-3 text-right tabular-nums">{formatCurrency(row.tax_amount)}</td>
                 </tr>)}
@@ -337,7 +340,7 @@ function ReceiptsReview() {
   const receiptAmount = Number(amount);
   const allocationTotal = selectedInvoices.reduce((sum, id) => sum + Number(allocationAmounts[id] || 0), 0);
   const hasValidAllocation = Number.isFinite(receiptAmount) && receiptAmount > 0
-    && Math.round(allocationTotal * 100) === Math.round(receiptAmount * 100)
+    && roundHalfUp(allocationTotal * 100) === roundHalfUp(receiptAmount * 100)
     && selectedInvoices.every((id) => Number.isFinite(Number(allocationAmounts[id])) && Number(allocationAmounts[id]) > 0);
 
   function updateReceiptField(update: () => void) {

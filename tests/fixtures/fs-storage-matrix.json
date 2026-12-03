@@ -1,0 +1,20 @@
+{
+  "scope": "Executable database RLS for three private buckets with Supabase Storage API table grants. This does not upload bytes or authenticate against hosted Auth.",
+  "buckets": {
+    "documents": {
+      "read": ["owner","admin","sales_manager","sales","production_manager","production","accounts","quality","viewer"],
+      "write": ["owner","admin","sales_manager","production_manager","quality"],
+      "delete": ["owner","admin"]
+    },
+    "technical-drawings": {
+      "read": ["owner","admin","sales_manager","sales","production_manager","production","quality","viewer"],
+      "write": ["owner","admin","sales_manager","production_manager","production","quality"],
+      "delete": ["owner","admin"]
+    },
+    "maintenance-bills": {
+      "read": ["owner","admin","production_manager","factory_manager","accounts","quality","viewer"],
+      "write": ["owner","admin","production_manager","factory_manager"],
+      "delete": ["owner","admin"]
+    }
+  }
+}

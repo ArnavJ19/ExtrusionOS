@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getStorageObjectPath } from "../lib/utils/storage-path.ts";
 import { sendEmail } from "../lib/communications/email.ts";
+import { technicalAttachmentInput, validateTechnicalAttachment } from "../lib/validations/uploads.ts";
 
 const repoRoot = process.cwd();
 
@@ -24,16 +25,20 @@ test("technical document paths remain durable and legacy Supabase URLs are parse
   assert.equal(getStorageObjectPath("documents", "https://files.example.com/legacy.pdf"), null);
 });
 
-test("technical document uploads persist paths and remove orphaned objects on metadata failure", () => {
-  const uploadHelper = readFileSync(join(repoRoot, "lib/utils/files.ts"), "utf8");
-  const uploader = readFileSync(join(repoRoot, "components/modules/shared/technical-document-upload.tsx"), "utf8");
-
-  assert.match(uploadHelper, /return path;/);
-  assert.doesNotMatch(uploadHelper.slice(uploadHelper.indexOf("export async function uploadTenantFile"), uploadHelper.indexOf("export async function removeTenantFile")), /createSignedUrl/);
-  assert.match(uploader, /file_url:\s*storagePath/);
-  assert.match(uploader, /storage_bucket:\s*"documents"/);
-  assert.match(uploader, /storage_path:\s*storagePath/);
-  assert.match(uploader, /if \(error\) \{[\s\S]*removeTenantFile\("documents", storagePath\)/);
+test("technical attachments support CAD and accept only source, request and file details from the browser", () => {
+  const request = "712d5c70-2e68-4e85-abf4-f7f25850246e";
+  const entityId = "574b72d9-b2ec-4689-be61-ae5bd4a9e6e5";
+  const payload = { request, entityId, entityType: "die", documentType: "dxf_file",
+    fileName: "Die section.dxf", notes: "", operation: "register" };
+  assert.deepEqual(validateTechnicalAttachment({ name: payload.fileName, size: 100 }, false),
+    { mimeType: "image/vnd.dxf", error: null });
+  assert.deepEqual(validateTechnicalAttachment({ name: "Profile.dwg", size: 100, type: "application/acad" }, false),
+    { mimeType: "image/vnd.dwg", error: null });
+  assert.match(validateTechnicalAttachment({ name: payload.fileName, size: 100, type: "text/html" }, false).error, /does not match/i);
+  assert.deepEqual(technicalAttachmentInput.parse(payload), payload);
+  for (const untrusted of [{ companyId: request }, { uploaded_by: request }, { approval_status: "approved" }, { path: "foreign/file.dxf" }]) {
+    assert.equal(technicalAttachmentInput.safeParse({ ...payload, ...untrusted }).success, false);
+  }
 });
 
 test("documents bucket is private and tenant-scoped for every storage operation", () => {

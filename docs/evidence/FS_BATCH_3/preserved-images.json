@@ -1,0 +1,10 @@
+{
+  "command": [
+    "node",
+    "scripts/fs-batch3-evidence.mjs",
+    "restore-images"
+  ],
+  "status": 0,
+  "signal": null,
+  "duration_ms": 1578
+}

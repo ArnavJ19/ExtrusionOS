@@ -62,6 +62,7 @@ export function can(role: UserRole, action: Action, resource: Resource): boolean
   if (resource === "foundry" && action === "read" && ["quality", "inventory_manager"].includes(role)) return true;
   if (resource === "users") {
     if (role === "owner") return true;
+    if (role === "admin") return ["read", "update"].includes(action);
     if (role === "dealer_admin") return true;
     return false;
   }

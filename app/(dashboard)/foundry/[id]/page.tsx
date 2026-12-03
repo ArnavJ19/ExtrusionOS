@@ -9,8 +9,15 @@ import { HEAT_OPERATORS, hasFoundryRole, normalizeFoundryAlloy } from "@/lib/fou
 import { createClient } from "@/lib/supabase/server";
 import { PRESS_ASSET_ROLES } from "@/lib/press/asset-performance";
 import { fmtKg } from "@/lib/press/types";
+import { ErpControlPanel } from "@/components/modules/erp-control-panel";
+import { foundryBatchControls } from "@/lib/workflow/erp-control-panels";
+import { getApprovedAlloySpecificationAction } from "@/lib/actions/fs-foundation";
+import { ChemistryResultForm } from "@/components/modules/quality/chemistry-result-form";
+import { BilletLaboratoryPanel } from "@/components/modules/foundry/billet-laboratory-panel";
+import type { DetailSearch } from "@/components/modules/shared/detail-record-pages";
+import { Suspense } from "react";
 
-export default async function FoundryBatchDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function FoundryBatchDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<DetailSearch> }) {
   const { id } = await params;
   const context = await getSessionContext();
   if (!can(context.role, "read", "foundry")) redirect("/dashboard");
@@ -45,6 +52,8 @@ export default async function FoundryBatchDetailPage({ params }: { params: Promi
     .eq("company_id", company).in("run_id", ids).order("observed_at").limit(200) : null;
   const readFailed = [sheet, result, specification, samples, runs, recipes, machines, treatments, loss, packets, observations]
     .some(item => item?.error) || lots?.ok === false;
+  const controls = await foundryBatchControls(supabase, context, id);
+  const approvedSpecification = await getApprovedAlloySpecificationAction(String(heat.alloy ?? ""));
   return <div className="space-y-6">
     <PageHeader title={heat.batch_number} description="Foundry heat" backHref="/foundry" backLabel="Foundry" />
     <div className="flex flex-wrap gap-4 text-sm font-semibold underline">
@@ -65,5 +74,14 @@ export default async function FoundryBatchDetailPage({ params }: { params: Promi
       machines={(machines.data ?? []).map(machine => [machine.id, machine.machine_name])}
       treatments={treatments.data ?? []} observations={observations?.data ?? []} lossReview={loss.data}
       packets={packets.data ?? []} lots={lots?.ok ? lots.data : []} />
+    <ErpControlPanel title="Cast result and chemistry release" actions={controls} />
+    {!context.dealerId && ["owner", "admin", "quality", "factory_manager", "production_manager"].includes(context.role) && !["planned", "cancelled"].includes(heat.status) ? <section className="space-y-4 rounded-2xl border bg-white p-5">
+      <h2 className="text-lg font-bold">Measured chemistry</h2>
+      {approvedSpecification.success && approvedSpecification.specification ? <ChemistryResultForm key={approvedSpecification.specification.id} batchId={id} specification={approvedSpecification.specification} /> : <p role="alert" className="text-sm text-amber-800">{!approvedSpecification.success ? approvedSpecification.error : "No approved alloy specification is available. Quality must approve the applicable standard before a heat can be released."}</p>}
+      <Link className="font-bold text-orange" href="/quality/alloy-specifications">View approved specifications</Link>
+    </section> : null}
+    <Suspense fallback={<p role="status">Loading billet laboratory history...</p>}>
+      <BilletLaboratoryPanel kind="cast_billet_lot" id={id} search={await searchParams} />
+    </Suspense>
   </div>;
 }

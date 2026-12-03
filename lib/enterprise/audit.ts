@@ -1,7 +1,9 @@
+import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function logAuditEvent(
-  supabase: SupabaseClient,
+  _supabase: SupabaseClient,
   input: {
     companyId: string;
     actorId?: string | null;
@@ -11,7 +13,9 @@ export async function logAuditEvent(
     metadata?: Record<string, unknown>;
   }
 ) {
-  const { error } = await supabase.from("audit_logs").insert({
+  // Inputs are constructed by the authenticated server operation. Client JWTs
+  // have no write grant on either audit table.
+  const { error } = await createAdminClient().from("audit_logs").insert({
     company_id: input.companyId,
     actor_id: input.actorId ?? null,
     action: input.action,
@@ -48,8 +52,8 @@ export type EnterpriseAuditInput = {
   relatedShipmentId?: string | null;
 };
 
-export async function logEnterpriseAuditEvent(supabase: SupabaseClient, input: EnterpriseAuditInput) {
-  const { data, error } = await supabase.from("audit_logs_enterprise").insert({
+export async function logEnterpriseAuditEvent(_supabase: SupabaseClient, input: EnterpriseAuditInput) {
+  const { data, error } = await createAdminClient().from("audit_logs_enterprise").insert({
     company_id: input.companyId,
     actor_user_id: input.actorUserId ?? null,
     actor_name: input.actorName ?? null,

@@ -15,6 +15,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { LoadingState } from "@/components/ui/loading";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 type OpenInvoice = {
   id: string;
@@ -138,7 +140,7 @@ export function PaymentFormClient({
     // The same key is reused only for an unchanged retry. Editing any detail starts a new key,
     // and the database rejects a reused key whose details differ (AR-03).
     attempt.current = nextIdempotentAttempt(attempt.current, JSON.stringify([payload.invoice_id, payload.payment_date,
-      Number(payload.amount).toFixed(2), payload.payment_method, payload.reference_number.trim(), payload.notes.trim()]),
+      formatFixedDecimal(Number(payload.amount), 2), payload.payment_method, payload.reference_number.trim(), payload.notes.trim()]),
       () => crypto.randomUUID());
     const idempotencyKey = attempt.current.idempotencyKey;
     startTransition(async () => {

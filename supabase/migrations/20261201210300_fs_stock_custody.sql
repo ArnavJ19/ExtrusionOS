@@ -25,7 +25,7 @@ declare
 begin
   insert into public.stock_ledger_accounts(company_id,material_kind,material_id,unit,observed_opening_quantity,opened_with_source,opening_position)
   values(p_company,'customer_metal',p_customer,'kg',0,true,jsonb_build_object('owner_type','customer','owner_id',p_customer))
-  on conflict(company_id,material_kind,(coalesce(material_id,inventory_item_id))) do nothing;
+  on conflict(company_id,material_kind,(coalesce(material_id,inventory_item_id,foundry_billet_id,maintenance_spare_part_id))) do nothing;
   select * into account from public.stock_ledger_accounts where company_id=p_company and material_kind='customer_metal' and material_id=p_customer for update;
   select to_jsonb(r) into receipt from public.toll_receipts r where (r.company_id,r.id)=(p_company,p_receipt);
   select jsonb_build_object('branch_id',j.branch_id,'location',j.job_number) into job from public.production_jobs j where (j.company_id,j.id)=(p_company,p_job);

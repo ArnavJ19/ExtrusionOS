@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "--no-warnings",
+    "--experimental-strip-types",
+    "--test",
+    "tests/fs-batch3-browser.test.mjs"
+  ],
+  "status": 1,
+  "signal": null,
+  "duration_ms": 92533
+}

@@ -23,6 +23,7 @@ export default async function ReferenceHealthPage() {
         <Link className="text-sm font-semibold text-slate-700 underline-offset-4 hover:underline" href="/settings/master-cleanup">Master data governance</Link>
         <h1 className="text-2xl font-bold text-slate-950 sm:text-3xl">Reference health</h1>
         <p className="text-sm text-slate-600">Check links from factory and commercial records to their master records.</p>
+        <Link className="block text-sm font-semibold underline" href="/settings/data-health/structural">Review structural reference checks</Link>
       </header>
       {entries ? (
         <>

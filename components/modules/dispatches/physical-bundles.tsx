@@ -13,6 +13,8 @@ import { parseBundleObservationText } from "@/lib/workflow/mobile-bundle-task";
 import { floorText, type FloorLanguage } from "@/lib/i18n/floor";
 import { FloorLanguageToggle } from "@/components/modules/autopilot-batch9/floor-language";
 import { ScaleCapture, type ScaleCaptureValue } from "@/components/modules/autopilot-batch9/scale-capture";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 export function PreparedBundlePicker({orderId,onPick}:{orderId:string;onPick:(bundle:PhysicalBundle)=>void}){
   const [page,setPage]=useState(1),[search,setSearch]=useState(""),[retry,setRetry]=useState(0);
@@ -77,7 +79,7 @@ export function PhysicalBundleCapture({orderId,companyId="local",userId="local",
         ["bd.pieces",pieces,setPieces,"numeric"],["bd.metres",length,setLength,"decimal"],["bd.gross",gross,setGross,"decimal"],["bd.tare",tare,setTare,"decimal"],
       ] as const).map(([key,value,setter,mode])=><label key={key} className="block space-y-1"><span className="flex flex-wrap items-center gap-2">{t(key)}{key==="bd.gross"&&gross.trim()?<span className={`rounded-full px-2 py-0.5 text-xs font-bold ${fromScale?"bg-emerald-100 text-emerald-900":"bg-neutral-100 text-neutral-700"}`}>{fromScale?t("bd.fromScale"):t("bd.typed")}</span>:null}</span>
         <input aria-label={t(key)} className="form-input min-h-12" inputMode={mode} value={value} onChange={e=>setter(e.target.value)} /></label>)}</div>
-      <p aria-live="polite" className="rounded-2xl bg-slate-900 p-4 text-lg font-bold text-white">{gross.trim()&&tare.trim()&&Number.isFinite(net)&&net>0?t("bd.net",{kg:net.toFixed(3)}):t("bd.netInvalid")}</p>
+      <p aria-live="polite" className="rounded-2xl bg-slate-900 p-4 text-lg font-bold text-white">{gross.trim()&&tare.trim()&&Number.isFinite(net)&&net>0?t("bd.net",{kg:formatFixedDecimal(net, 3)}):t("bd.netInvalid")}</p>
       <Button type="button" className="min-h-12 w-full" disabled={!source||!pieces.trim()||!length.trim()||!gross.trim()||!tare.trim()} onClick={save}>{pending?t("bd.recording"):t("bd.record")}</Button>
     </fieldset>
     {message?<p role="status" className="break-words rounded-xl border p-3 text-sm">{message}</p>:null}

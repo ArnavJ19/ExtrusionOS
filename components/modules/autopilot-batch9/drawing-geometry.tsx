@@ -7,7 +7,7 @@ import { useState } from "react";
 import { AttachmentDropZone } from "@/components/ui/attachment-drop-zone";
 import { readProfileDrawingAction } from "@/lib/actions/autopilot-batch9";
 import { fmtWhen } from "@/lib/order-to-cash/commands";
-import { uploadTenantFile } from "@/lib/utils/files";
+import { uploadCompanyFile } from "@/lib/utils/files";
 import { ProposalCards } from "@/components/modules/autopilot/proposal-cards";
 import { Empty, Failure, Loading, Message, Section, apWrite, buttonClass, inputClass, useApRead } from "../order-to-cash/ui";
 
@@ -34,7 +34,7 @@ export function DrawingGeometryPanel({ companyId, profileId, canUpload, canSetDe
     setBusy(true); setMessage(null);
     try {
       // A DXF has no registered browser type; it is stored as plain bytes and read back by the server.
-      const path = await uploadTenantFile("documents", companyId, `profile-drawings/${profileId}`, new File([file], file.name, { type: "" }));
+      const path = await uploadCompanyFile("documents", companyId, `profile-drawings/${profileId}`, new File([file], file.name, { type: "" }));
       const out = await readProfileDrawingAction({ profile_id: profileId, storage_path: path, file_name: file.name.slice(0, 200) });
       setBusy(false);
       if (!out.success) { setMessage({ tone: "error", text: out.error }); return; }

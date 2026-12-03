@@ -1,0 +1,1387 @@
+{
+  "head": "UNAVAILABLE: ENOENT; see FS_BATCH_3_PLAN.md for inspected Git state",
+  "status": "UNAVAILABLE: ENOENT; see FS_BATCH_3_PLAN.md for inspected Git state",
+  "images": [
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\calendar-1280.png",
+      "sha256": "1b2a55c8d090d54e73ab5b8bfb859883b37a5d17cf212f2bc5860873819c4338"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\calendar-375.png",
+      "sha256": "6a3054412cf0586d8e4a9418483f4a2b50c02445dbc8858f3e952affe00669b4"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\cutover-1280.png",
+      "sha256": "09186bf012388a37ef41fbddf19250263613dbf4c970abed71f0651d99aaa018"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\cutover-375.png",
+      "sha256": "c846bdfa65ecb6b7ce0e0e72ff0cf28d8df6b607c2de80d836c37ce2687319b3"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\import-1280.png",
+      "sha256": "0e823a8ba720fe710cd4b96a3bec0c606bf961a802207163474e13f2cc186351"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\import-375.png",
+      "sha256": "4313ec3ccb75f0319260d204d2312284cf6416972ee8e90bcdbe4b9fbe3787fb"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\jobs-1280.png",
+      "sha256": "319198247b16bf042908128cdc64adb30faa4f7098f8b7b9789a20a0474cac64"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\jobs-375.png",
+      "sha256": "0abca8e85a38b4dee63dd14a9acc040bfe97a76a5f4d25613cf5b1cefb773319"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\navigation-1280.png",
+      "sha256": "2597bf0f32b1e307af0da41686453d77b72ccbcbcadda7f0ef1b1989dfa9739f"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\navigation-375.png",
+      "sha256": "195fe4477cf2ca3af8d75804eb9c26f8cdfc0e22fe3ae968b848fe5bab6ffcad"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\numbering-1280.png",
+      "sha256": "0f538e353f491088c5e04c759ac49bb1532ece7dac0d7a12395fd075370e2ba2"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\numbering-375.png",
+      "sha256": "b4bbd8743edb95054b15c39837bcaf68d6fc3ca90eff08d6d2e5997ec1aeef0d"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\periods-1280.png",
+      "sha256": "e6ff7fc8b177c4e26c096d58d1bd72d40a5924f234af6a18bcdeb76970d920ef"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\periods-375.png",
+      "sha256": "0b11303cdde3a4ab07fc3c09d7a00b76d67ea70b4ce7fe8a11f438dc98151c4a"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\proposals-1280.png",
+      "sha256": "fda1f6d37a24ed14c02dd05c7ce75cfdfc5fe70f02a221baa018d1e4e735df3f"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_1\\proposals-375.png",
+      "sha256": "faada2bd933d7a3c08629c88ddf74053096cb255ac76e4c9b203e470b6972e98"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\die-service-1280.png",
+      "sha256": "090bbe8c7173e53fa9496223b00c046f4ea0bd2925585faf396b7805fbc485b7"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\die-service-375.png",
+      "sha256": "4943a0ba36a9e49e7ed7074a34088aa2923a02fba75f13fc8ba2693ca9fcfaa4"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\floor-1280.png",
+      "sha256": "73fe7b76d23d14ce3bc9e5a8762460a332ce48eeee6742c77545308ddee06d66"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\floor-375.png",
+      "sha256": "ef000b102e2498c4881984638d06d0fbbd41a693d1b6295961108a00b8f9049e"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\job-panel-1280.png",
+      "sha256": "d331026be9d929139d215be7bf92c5a1e14a0609c9e7cb7e83d20cad0ef11176"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\job-panel-375.png",
+      "sha256": "91071fb095e9fd01ea7b25fbdbff433821d684dfb6a78baa3fd93473a59b1783"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\keypad-375.png",
+      "sha256": "f9211bb725ff610d87086883b6c154f0e8e4d6f0aa5ba7c28c35c71991cf2336"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\pm-1280.png",
+      "sha256": "c2c3e8ca79d6e17880061dd7cfb926e32bb02bd77be4bf4866edb51bf0745e5d"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\pm-375.png",
+      "sha256": "aed5bab811dd97f22ebab029754afb7a91ea3568deef8881beddc5c75f8ad599"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\sample-record-1280.png",
+      "sha256": "849257de26d343703d2d6f22d8ee777b970521bd316de5e4e5a649ed2e646635"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\sample-record-375.png",
+      "sha256": "bb4fba688819319558c5aba1055119c05cb1d6bb2bb45e63de021136d4e744a6"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\samples-1280.png",
+      "sha256": "5c7f2628dc9abae3bfcd43cb4353840576ab39fc4a6c71bb629e3280e26e6b9f"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\samples-375.png",
+      "sha256": "f5e46471e69efb0c106df79e42344a9d72ae14a345f060d14b7386f5976c80e2"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\scrap-standards-1280.png",
+      "sha256": "6bca8eabdb428d664b941c8518b816ef5bf2026a2d4613fa3434d36d9b8f4b13"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\scrap-standards-375.png",
+      "sha256": "4450f3e1dfe6d3dfc50519ff62ff10ff0a8211b6dccb6bbc2f43811076c90aee"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\station-close-1280.png",
+      "sha256": "3ce1d3696149fd8388bb336d3ed9fdc7cf98137a0334f89111c6cd4164dec418"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\station-close-375.png",
+      "sha256": "3b95994f284d13600ee8fb7f5811640ab187f64f1468af1d49394916e321d0d7"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\station-idle-1280.png",
+      "sha256": "ba8dc7f3dc592b7f600cbc65ef2928ac49d083aa0444bb5d79fae9f7c7a070aa"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_2\\station-idle-375.png",
+      "sha256": "6ccb8beb8fa14bd54f572d8f831f1d59946d4352fc75c8342f1f1c36e5a72f78"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\audit-desktop.png",
+      "sha256": "f746bef1c1e73231ceb3c937634a042601045cd84f2fdf5ccdc737c4f63f9335"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\audit-phone.png",
+      "sha256": "2fe8e608c5c29002e8cd0511899ab5d261d7d671744eefd6ee5c98c87e2d9d75"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\bank-matches-desktop.png",
+      "sha256": "372fbe61538e28ff0f4aaf44c0a4b5877c9335dd324d8adbd12ed70331a3b802"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\bank-matches-phone.png",
+      "sha256": "4a07f1ac35179deb177550b23e1eec53fb0062a324331001b0205aa32cb7c2c1"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\credit-holds-desktop.png",
+      "sha256": "78b9d4dd36f217c7c649766259bdd7692e3cba03d7fcba2a97d067606becd58e"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\credit-holds-phone.png",
+      "sha256": "5c55a32560bddbbc92cf33df67912118854d205a9042d20fc713ab350fa57931"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\customer-credit-desktop.png",
+      "sha256": "778b798ca745ff75d366c09c289980a0e944906ee3bb83c4172770d5910c6758"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\customer-credit-phone.png",
+      "sha256": "03ceb270f27af8293bd6b56f14c8fe57d36af41b96af8a0cf6f28448ac52f0ab"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\draft-jobs-desktop.png",
+      "sha256": "3699602a333244dba29903e9c709c2cfb87e9b743df5f3667728720e6333c730"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\draft-jobs-phone.png",
+      "sha256": "d638baf0b5b9650d49b1058cf96b8e1d2af8edb0467b050cc25f6ba26307c0de"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\gst-rule-desktop.png",
+      "sha256": "7deb235dce2c15ef6b52f43c089d80f045ff06a7eda0e33b10eb351e2a78d62d"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\gst-rule-phone.png",
+      "sha256": "78204ea5237924692f57b6c4df9495e9865b670ca04ef55ef72a26e1a29aa022"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\invoice-drafts-desktop.png",
+      "sha256": "f23ec25ea5592279515543e2a2345da1d3a4cbdb19b81b18fd59a7dbf9c8baca"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\invoice-drafts-phone.png",
+      "sha256": "a454aa86b987fcb890bb1cbbcfd3922a194f1240097c4d700a1acd9b1f941d6a"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\quote-validity-desktop.png",
+      "sha256": "b381441c645a43ba57c23e7189794f4a121b8a410f7a77da5acb7a2728dee983"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\quote-validity-phone.png",
+      "sha256": "d108512891e6315185e3796f95287605838b2930a8a170527a761d118db719e0"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\receive-money-desktop.png",
+      "sha256": "29899d2398c142fa94acd571f2b75d51ab091835fe729063f05a2216070db84e"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\receive-money-phone.png",
+      "sha256": "0a91d7df59521f14ce7eea8ae8c1917e638dabc0b5431e7af3c432a2360e1e61"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\reminders-desktop.png",
+      "sha256": "bdd1da0df9f2356fe79c608b1c02667ffd49a219a74094e7d3f30a17eda3d3c6"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\reminders-phone.png",
+      "sha256": "b982b21e7af453842f9db9c2236ea2e4dbd6696c5da2ac7580a2e75d038f67dd"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\unbilled-desktop.png",
+      "sha256": "3ffefda5eb2174f867179559d7abc1a5bd25402c841d5eb18abfa721a6144be3"
+    },
+    {
+      "path": "docs\\evidence\\AUTOPILOT_BATCH_3\\unbilled-phone.png",
+      "sha256": "372a1339f667a858501655ee0f494382eb697821d420fe718d14c44baa95b5a8"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\1440-ready.png",
+      "sha256": "017105c6ce0f42cc92bd16641cbd497b90940ee12f94e9eea57b532157e64cc4"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\1440-recorded.png",
+      "sha256": "6079f01b850c5f0b8808e1d2d6cf0fa94d4b86889cd16571810e7f10f968e09a"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\1440-unavailable.png",
+      "sha256": "2e9161c12941fbe8fe657bc6682ded904df6341cefc52b299ccab72dfc66cee0"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\1440-unconfirmed.png",
+      "sha256": "860f8b01e4e80b36f446416d77b2cf1f3b44ea2922ade74d466052d228de3055"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\320-ready.png",
+      "sha256": "494322c8c2e0e2eb617fba7d35857cc8ccb322c475c97a2b9dbbc4eb4018c8c1"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\320-recorded.png",
+      "sha256": "5e99d2d1de4f9ec694b9261cebdd1fc61aeb3ed2eb43231c6f0228bd7291e42d"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\320-unavailable.png",
+      "sha256": "f84342eb3d1687beabf87f43cf3b8e93c8e0aaacb39481e029c13e844681d056"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\320-unconfirmed.png",
+      "sha256": "b9e9e99c62184c67b6441268949bdd51b26e3934912b75c71197f51f3ad5fe5e"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\390-ready.png",
+      "sha256": "e142859b9dee2e6ef54b66f79981d96a864a85146085960380733db36c3f0d55"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\390-recorded.png",
+      "sha256": "b7eb5108c804278693da22d8e75e5839f7da568109c5a9c7c27c2e4ca69decae"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\390-unavailable.png",
+      "sha256": "82fa065337cc9a4d81f55bf995dbaee58f6761fa0c6da5dfdbd31b19aecbb059"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\390-unconfirmed.png",
+      "sha256": "843ec34db85eb09a63f666e30b45a412b7615087370f35f6a583233f2ff04eea"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\820-ready.png",
+      "sha256": "a000c912e39152886a7fa665e83ef3d23d2bfda993009c86c75094dafce095f9"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\820-recorded.png",
+      "sha256": "d161e466e0904f688db48fc67df4bc6a62d3d7c13d842534f4976b5561e4362e"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\820-unavailable.png",
+      "sha256": "03c825e3528c2c4252f424fc2ef11f649b7a55fbe13e8a8f26ae644a1f0bb1f7"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R23\\responsive\\820-unconfirmed.png",
+      "sha256": "72fe3c8cf37fbff2f76e92a2ac556a14c2db709cb350dde0056cef5275dfbfe3"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\1440-first-page.png",
+      "sha256": "167c83011749236c57f209ece0ea53e46938df735bb4842cde0165692bbeff35"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\1440-global-search.png",
+      "sha256": "73623469eceae68ec7d952f02df0f55768b71b1f7089fbb577e9b0837931ae74"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\1440-last-page.png",
+      "sha256": "41d9e79068e4246d026bcec0ee4994fbda58c3a2591110e45a22f48c66491931"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\1440-unavailable.png",
+      "sha256": "cb843331b62d6de1eb5e3c526dec08e9b7f9f084676b3bdd4faa559fb55ae8a1"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\320-first-page.png",
+      "sha256": "8060666217e8ce6c01d53b046f580987b642b468687b4e18f46d509f0b20d0ef"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\320-global-search.png",
+      "sha256": "ddf7471c5c440d1341d400d0181b91dcd69dc3c1f84c40a0a6f964795e6eeb61"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\320-last-page.png",
+      "sha256": "9bef9d3295a8525bead0a82f948f992fbac11fddb33ad5582722ca0e7e74cb4b"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\320-unavailable.png",
+      "sha256": "1bb1f0ec63a783d0d4b8b840f166e47bce526f49d1fe700f095af900982a1354"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\390-first-page.png",
+      "sha256": "729ebdadcaef32f1ffca4776cc85e9edde2964d802c9dc75f10dc7493c274f92"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\390-global-search.png",
+      "sha256": "24de5f065650a9c07e03a7c4c9bb0c6fe1c0fafad2b7ee7af6f369d94ca40a49"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\390-last-page.png",
+      "sha256": "e448081805e98dbdef27126fe45062b1d6a5f2aea2516ccc95b1c189353b9386"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\390-unavailable.png",
+      "sha256": "7a4c6ea4ab6c19e4c7903264d03f3655d05a3eef716eb2ba6968a284445ec4cc"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\820-first-page.png",
+      "sha256": "a27c562bf82b0ad732f596f0722fb93db64f0ce95e7aa0c09e66f882d84504f1"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\820-global-search.png",
+      "sha256": "18c9369aac790f447888784f6a5df94c6b9332284f8673f471d43f4c3de20f50"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\820-last-page.png",
+      "sha256": "28cd62bdb66a3b0909d5313f0abd196d50d0c52309dff5004ed69c64a033c770"
+    },
+    {
+      "path": "docs\\evidence\\BUGS_MEGA_2026-10-20\\R24\\responsive\\820-unavailable.png",
+      "sha256": "d92e6f48048072a72b949b327b20df660469404b886748ba7eff04a9b521878d"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f15-resolved-source-1280.png",
+      "sha256": "3bbe6b91730b1560ad2e9adf9cd5da800d8b6643b0ebc2af0f81dcd3373505fe"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f15-resolved-source-375.png",
+      "sha256": "a12328659e89e7f5cb0e30e60da556f35642981b38c4f5d072271eddb7b95af3"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f15-source-unavailable-1280.png",
+      "sha256": "5d4a4dcbf53edce5e9ec940b1395c2ff04bc9d5cc8f42af9082f2549d5603290"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f15-source-unavailable-375.png",
+      "sha256": "fcf2620c0f8a3f6f90ce2c08ebb40e4bc1665ed08d8c8241956dbe6011058ace"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f22-ambiguous-code-1280.png",
+      "sha256": "a8ddebd342169ab6213d88be3604d26d9a63943f31f8211599699f7bbff8c6a0"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f22-ambiguous-code-375.png",
+      "sha256": "3e22bd73af774122db722bd8b9f18bca6f1a3848d968f6b87d6322ece5320296"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f23-unmatched-preview-1280.png",
+      "sha256": "ced05528456182bbd3b4054f3669f493798741c64a6aa23348c94473513d33c2"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f23-unmatched-preview-375.png",
+      "sha256": "c3818c29e99b018ab0d00ffc7d0ac2897a8463a23f2955199a5238c71ecaca2e"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f32-recorded-move-1280.png",
+      "sha256": "8c0cfbf03635293b74b7d0b2902e5156865bbc3aed558b14653c7cc7bac6e76d"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f32-recorded-move-375.png",
+      "sha256": "69e845e669f4e011c948d014ed73cd74196a50b43ff5e5e26a3a13c02351500d"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f33-uncertain-retry-1280.png",
+      "sha256": "80adf1d2deeeaa4bac6465392f59047ad7aabe613e671265090894687abcbad3"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f33-uncertain-retry-375.png",
+      "sha256": "2eb757283f65804363be2fa8b29ca7f3e171fe8eafc35c4c79f6f019b9ed71db"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f4-order-return-1280.png",
+      "sha256": "58c7508db63d6c78199cb93285df947d3b8125a95ebdf0a3486db3ac9b985ec9"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f4-order-return-375.png",
+      "sha256": "c4c79102f78822a89c00f18ec108c4b0f6456d0b40fc84d5221193870d573a51"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f41-long-identifier-1280.png",
+      "sha256": "df47e671faaa8a315c4c75c8766570f6838ac7f735fec37ea64012d18808d890"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f41-long-identifier-375.png",
+      "sha256": "d70c26cea441c5403887c13695a78d75bf13345c6214a4894e336cc08b6c4344"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f42-accounts-defaults-1280.png",
+      "sha256": "31325cac30ac060f5650b06fe92023e9daad5ee9f5396a5e78f688775b27626c"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f42-dispatch-defaults-1280.png",
+      "sha256": "2c2a23a6d0115000142bb64ba89f31411d46b4634e190a0a45c5edc5c67d9a3b"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f42-persisted-controls-1280.png",
+      "sha256": "75d6e5acb2022286c0a65f7419b55812e1f3d8a5182f3923c729c9497fedc103"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f42-phone-controls-375.png",
+      "sha256": "c3589c5fb05d6f2ff91c7116cff1a4095dedbcd584bb15b64ae60737e05a98bb"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f47-retained-deadline-1280.png",
+      "sha256": "079a59ebe937982f60d3221e79544fc76fd233ac9444c2eda6a73fa00a3e343f"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f47-retained-deadline-375.png",
+      "sha256": "681b3075059e89af787a948b764ff84277eefe88c83fd407975312fd9de654d0"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f50-failed-refresh-1280.png",
+      "sha256": "d0075fc71d76dbd8b0607f6853120e4b9de0592a75c76fd5b5c4e8cb2007a412"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f50-failed-refresh-375.png",
+      "sha256": "41d6afd63c71d6375fa199d77d715fe0e77c74711b2c65d1d8f71c0190add758"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f50-old-observation-1280.png",
+      "sha256": "60e841dd9ae5fe55a8bb76ee471064c3ae24e8be77ad885520e65e3718c6db9e"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f50-old-observation-375.png",
+      "sha256": "9b2d269a474459ffbf6e7a3ddbd49ec2da020751d295130261b98500e1c334d9"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f6-order-1280.png",
+      "sha256": "308d0ce68c09ee2e850cd09e64d1da5cbaa07362015d432fef3e682e178a65c1"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f6-order-375.png",
+      "sha256": "4df4183a3224f9c9920588df2699633c22737fac781f32b05550b6d8ea322791"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f83-theoretical-1280.png",
+      "sha256": "ee735a68d2223c8883b995c3271095012edb65fef54f6ae43e83d9c145aab8f7"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f83-theoretical-375.png",
+      "sha256": "ad565e4b4fef432a84a222f64cb00a0da2c249773200659971756842a48e9315"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f84-finishing-1280.png",
+      "sha256": "8aa3666a3e7bb3d4d73131f04778f4791859de978294d20766458950ad373079"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f84-finishing-375.png",
+      "sha256": "d81225045b4c58da0165f037bad60145ed49b090b9549791346a96b82bc51a2b"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f84-missing-perimeter-1280.png",
+      "sha256": "19695271b8dc97e169fe9475599a7e670853f3abfdab5baeae10943b77d96dab"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f84-missing-perimeter-375.png",
+      "sha256": "3c3b081b4aaf836a9857e6b72932d066aa49c2d27bdd773860e9b1e790a1edc4"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f89-billets-1280.png",
+      "sha256": "9d27a63cdf6eabe17647ae9fbf97d423c1d530c91d1c2e515cd4d5fa811f18ae"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f89-billets-375.png",
+      "sha256": "81e39a84dac8ca44e10f0ac7f0ca7a62fe2ca7a6797f506cca2de6a91a9dcb9a"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f89-physical-commercial-review-1280.png",
+      "sha256": "bd39babb4083942bef256ede8a7d43341a6b43c38ac745a013c18bb2d35dca3d"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f89-physical-commercial-review-375.png",
+      "sha256": "b165c70558c9beec179fbc427f4bc505fa4627fdcc2937f3146c27fd48f28dd0"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f90-geometry-1280.png",
+      "sha256": "4343ad62ef1ecc2970646ca74fcba8527deca49b023bc37da874a6851ef66b8a"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f90-geometry-375.png",
+      "sha256": "ddc927af23ac29f37d385ae53247506190b8af71be9abe40562da8c111b836c1"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f91-missing-input-1280.png",
+      "sha256": "26d299bc1fbb7160b1503c133767e1babb37f95ba10e7760a1bf22f1b3ec44f7"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f91-missing-input-375.png",
+      "sha256": "f25d7304a7fa5b29674a0d43a7facd1917d0ff1d96fb95d1aaebb5057142798a"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f91-performance-1280.png",
+      "sha256": "5f19e5cced37e70c256d9277c6049c15e514206038d2fc8880c572f077abf35e"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f91-performance-375.png",
+      "sha256": "60711efbe4143b62c6524165be8454c15caed667566acc6a17652ffce10021eb"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f92-completion-preview-1280.png",
+      "sha256": "ca6422eba78c1e5da639bc8ec3c156a5a9dd57d780ce652ae46af09c8f496e06"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f92-completion-preview-375.png",
+      "sha256": "663b36d6e7819ea4183b9c6e9eb08f8941c4866beb4b1259b87c151b3f771433"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f92-reversed-1280.png",
+      "sha256": "512731d174a89167623da6f305cb84161b49768c6b5049ad237e1868da5b89ad"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UNCHECKED_ACCEPTANCE_2026-10-29\\f92-reversed-375.png",
+      "sha256": "7ecc9116566742606e5dfb638fddea9ee7d41c087615b1d5ae67caaddde0ff68"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_3\\customer-requirement-phone.png",
+      "sha256": "79ef4107ae8d5614748ab29e3cd57f187833bb460843b92bbe3ecee6f554f254"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_3\\execution-rules-desktop.png",
+      "sha256": "3d844ee03f9b62b6d03926c3d4abb0dcf2ea9ffb690655560717c7783ee5a623"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_3\\guided-phone.png",
+      "sha256": "6774c5fc3d0c727cc71221f305078d131d0267c45c30b2bf8783fa8067997b91"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_4\\commercial-review-phone.png",
+      "sha256": "90b6345a6cbd134c9ba0f7a84ac1dc7b97d61e275854067ec8093d4107cea456"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_4\\customer-site-phone.png",
+      "sha256": "09c46ec44afef80c836f6aa18bece25498faff56456802ef01960f1dc74193da"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_4\\quote-conflict-phone.png",
+      "sha256": "78fd7f8936eaa4455aaecf695591accdb141ca9b859390ada69cf5e294648bb8"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_4\\supplier-comparison-desktop.png",
+      "sha256": "8b8b700c79d5dfe7f68a4280ab17cd0394ce498691245a3dc62e3080937071c5"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_4\\supplier-offer-phone.png",
+      "sha256": "3f22a239e9c94ef50acf7a4fabf42f8e6f91b6def9bacc965defdab1e698fb6b"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_5\\bundle-capture-desktop.png",
+      "sha256": "566c5be7726113e2d7efb80ee27cd83a78a32c206907b11ff87a2726b5bd1fe2"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_5\\bundle-capture-phone.png",
+      "sha256": "f8976ce80ce296861a5775a052bd4826fc0937f66fb4865decda33c046933435"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_5\\cutting-plan-desktop.png",
+      "sha256": "ff910a5662c3ceaaefde3d4fe4a097cea789b6dc0b809120d9a81449062f1e26"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_5\\invoice-message-phone.png",
+      "sha256": "e766cb654d47960163da492cc65f25f4af54f749fb696d60887e6ecb94a66a4c"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_5\\machine-review-phone.png",
+      "sha256": "f58a6cef7d90216aa4fde73c02f0c86ba7c6191cd27b2c7c54575a41403a6e6e"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_5\\stock-plan-phone.png",
+      "sha256": "7c6625a397af7597c1e3f2bbddf11ef41acd12fc84e8dfc189840a8c4cc59e1b"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_5\\workstation-desktop.png",
+      "sha256": "33fee374dd3f7f5c6c39241940557ca41173450af25ac1c261d2bcafeec771ad"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\configuration-release-desktop.png",
+      "sha256": "f0d1c795130044e957bf10bc728437d2a1d57a2e5102abf665e7fcdb22da5340"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\configuration-release-phone.png",
+      "sha256": "d19e012a10d6f61362027550c1bad34b8763efbbe40c4ac762967acd9218ab90"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\connected-return-desktop.png",
+      "sha256": "35bf98ab81568c9ba1708c5b5080b89e7b2a89c6c2a8dcb42e7e1234d3b37157"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\connected-return-phone.png",
+      "sha256": "69639ffc42045644ade1002074330b1aab560ae7d3fd22b1463a9c63eeec2a34"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\customer-portal-desktop.png",
+      "sha256": "3ab3bfc814c3279f13ee837b1667ee2b8cbfd35d911116883281df839f328e66"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\customer-portal-phone.png",
+      "sha256": "74922fea22030f639f78e1990a86f35f9a884abd537fa553f872c960b518658e"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\factory-capacity-desktop.png",
+      "sha256": "96145483da76ef7a9d335159fde92f0ef06883d274cc07170bb6f552fc0580e8"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\factory-capacity-phone.png",
+      "sha256": "be704ab19515012c3d0810bd6e5c1ee34778a97137b5693356ef22544398e30f"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\invoice-eligibility-desktop.png",
+      "sha256": "dedb6d3afbfb5b41b43d3e1e25b4e4fc49f6141bdba2dd5671d5cb5015511e1f"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\invoice-eligibility-phone.png",
+      "sha256": "85d6ee4fd85b9c86b31c855f33c8ae684a7655161d70304d439093a23f49ae3c"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\partial-order-desktop.png",
+      "sha256": "3b82c1c5aa47c427fc653c7661525ca3fb548f499e62dd8794bb94d5aea2c0b2"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\partial-order-phone.png",
+      "sha256": "c3d71986f89adff8603a6082342e376582ccbd9cc438163b9710a65030763d3c"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\practice-desktop.png",
+      "sha256": "1c8cddbadb146d9ce2cf26305f994356666c84a33c27cb774121fc8f65d945de"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\practice-phone.png",
+      "sha256": "b504c2627ca71cb86b3c887bcd544294fbab394723bbd068b1f0ada451d03a67"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\purchase-entry-desktop.png",
+      "sha256": "8eb47e48a444f78307230e802eddd49b5b197a423204cf6327c9b19241f0736c"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\purchase-entry-phone.png",
+      "sha256": "10f32c3797a6120aa6905f4a3f0738b042541c2228945ca7cf34ffd6b928e7dc"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\purchase-receiving-desktop.png",
+      "sha256": "4c9735f504dab272fce8dd7dcb5b93d6f0b8b0237c3e5ddd13f94644e34edb65"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\purchase-receiving-phone.png",
+      "sha256": "a98f4584d13303d7f977148b060e23bb4014bf62df3997b5bf862041e8c4ca98"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\source-reconciliation-desktop.png",
+      "sha256": "8afdd4c93e54825bc8417d8b43817c2ecda1fde7695dc6f7583ec24d6b28129c"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\source-reconciliation-phone.png",
+      "sha256": "061b9b8a768e4a54374a81c65e21ebb04652c34c0424f5316609a3bc5d639f8f"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\supplier-bill-review-desktop.png",
+      "sha256": "6c88b612642ad75c9eeaceaacee8bbd6d736c801c18641e6e329592d42ba174e"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\supplier-bill-review-phone.png",
+      "sha256": "38173b08fd4b5b81e879b8925fc01d0ffd3e9de81bede501ac1cfdfd465eda5e"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\vehicle-loads-desktop.png",
+      "sha256": "56fbd0e23102a2c3dc8fc29e78191eabc1a3d7d65a9c1820189caf22f6877e5a"
+    },
+    {
+      "path": "docs\\evidence\\EOS_UPGRADE_BATCH_6\\vehicle-loads-phone.png",
+      "sha256": "de6a9733a2eea5f081797110bfadf7f28eebf6fc7dd9a4d0497aeb73c3081d3b"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_1\\access-review-1280.png",
+      "sha256": "8721751083733435ca859f5d7694dfb5cb45cad616cb07e4dfe5c6d15c848c3e"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_1\\access-review-375.png",
+      "sha256": "3094fc6a9f4ed5ad6ed4c40b4273722d32df0c7d59ecd1fd64c4d4cb852628ab"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_1\\chemistry-1280.png",
+      "sha256": "5c14b01a9d2be065b8a574d9e096d1361a7c58ecbd401ab5f3ac6050b4184943"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_1\\chemistry-375.png",
+      "sha256": "63fb1437349793e39e87ab8283dce426f6e9af7d2fcc6f97efff2822decd9def"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_1\\specification-draft-1280.png",
+      "sha256": "5439c78df13d34fb4a3e8a261a1e3d1915e307e9500d5a429ee1ece8b517c203"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_1\\specification-draft-375.png",
+      "sha256": "904f3a47a4b6f3097ae6d1697e802bd161c506a3024bfdbba2791406e7497284"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_2\\access-signature-1280.png",
+      "sha256": "86a94687ad8d0c918948a4a02721c5e48cbe80a040ef2f3990dbba6e79d50e3e"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_2\\access-signature-375.png",
+      "sha256": "b922fc0c55a738d31542a0ffdd63642513ae0a7f44979c9591d2f2670cc4ad1a"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_2\\billet-identity-1280.png",
+      "sha256": "8941d62ea6dca34e4852da614bb7dbb5cf486189facf6c2d41845e8c650c3dc6"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_2\\billet-identity-375.png",
+      "sha256": "78e96e8869e9a9da497f127bb45110ec4734767fe63175e4191e9733f306450d"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_2\\invitation-revoke-1280.png",
+      "sha256": "0c8df0d03586fb9f913899de8bbdadb59a25cb6006d43687ed18c18d2a1caf12"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_2\\invitation-revoke-375.png",
+      "sha256": "1568cf556168b38cb83a702c07cdeedd6cf854dbcc9c9eb02a35ef103a8b83fe"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_2\\weighing-approval-1280.png",
+      "sha256": "67886efb4831b4f8b5c2000d5680fcce89b97bd3aa048a4f13d4ba9bddfa4e48"
+    },
+    {
+      "path": "docs\\evidence\\FS_BATCH_2\\weighing-approval-375.png",
+      "sha256": "149f0c9b552d911b8c428fa9e1458ab4716add23b42dae1bb9ade72574f8d117"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_1\\database-desktop-enlarged.png",
+      "sha256": "9beb0e165121ef4c09740e99a4ed1daad22326481ea82313f5868e4d904d4708"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_1\\database-phone.png",
+      "sha256": "ec4f243433f4214fa47535327f188cdf4333fa737b66cc48e6fdfdcbf8303515"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_1\\form-phone.png",
+      "sha256": "d9348460dbefc6c7cf9713854237390b7b198154416c6dfb87ee9769899c34d2"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_1\\selector-phone.png",
+      "sha256": "e3385cd53dbec527f91053a2a2cf88d8ac511d556d47d8441b8017d7c1af9336"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\agreements-008-phone.png",
+      "sha256": "d0a9bfaef8033721138f93b71b23ca31caee13872a1b2d0fc5781156f2df7912"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\agreements-desktop.png",
+      "sha256": "38d87b03201c3a90af3430e5ecfb05b953e14171b0d010347b98be620ef9df5f"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\automation-001-phone.png",
+      "sha256": "1b4fe4a73d86e47627440a10ad37e95d78bbed5bcd2ed72291c26afe0cf19428"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\automation-003-phone.png",
+      "sha256": "2e3c5559f5674b3705353132851e9abde3263a7d7f4b26fee04318b49ed2f960"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\intake-000-phone.png",
+      "sha256": "1bebc2ef63af174650e3cdb0b4ae502c5a4d4aebde0d4e04c8d7ab6aa3b21a75"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\intake-desktop.png",
+      "sha256": "90bc67bbda33f9006bad25f7cd1fb224bd4a2910ab99c19e484e87d18223d961"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\intake-review-phone.png",
+      "sha256": "a1cfe8b8ae68e41f3e3532ac2ea837737242fbf7d968c4085dedf5f544e8ee01"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\lab-004-phone.png",
+      "sha256": "5f25f0f4bcc6ce7c7ea44bb695124f79aca20bcce7652a8ef50cd65b376e8b6e"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\shades-005-phone.png",
+      "sha256": "01be3936b2795e1df227e36bad4892a8b146d78bcbc60863a75d21c9fdf04ed9"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\shades-007-phone.png",
+      "sha256": "bd070d10559c1782c25203b5aeb6e8559cc8efcd8a48e3550b44e283bfeb7b9d"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\tolling-016-phone.png",
+      "sha256": "71d967e8244dc63cdd8f489f48042a2cd968cde14d564fe918654d8c0de3e294"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\tolling-501-phone.png",
+      "sha256": "4354953093bf894d722c0ff5f43dd52b367358d37a478629c5afcd59c236b9c4"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\tooling-010-phone.png",
+      "sha256": "31a98b727937ac11539336bd23bf7cdbc4b1f52ad4cd6a8d9b0635d0b69e1218"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\transfer-receive-review-phone.png",
+      "sha256": "8c0f68bd1f7051a3c3bc130e645e96e5b3de9024f8217696a2661fd8aaa83bef"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\transfers-012-phone.png",
+      "sha256": "0c1147d58bd6b23627b43e1c7a6e45a25e5b6091be4da6e9acd06b81430df8c1"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\treatment-013-phone.png",
+      "sha256": "2a182d4596999f045a1f6bc9411cc4d44660e66ceaa1340fdc1eade2deeeccb8"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\treatment-015-phone.png",
+      "sha256": "76c5044d3c302d7ae24e83f416a4fb04e8197b37d4321a194a681bdcf63b7970"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\treatment-deviation-refused-phone.png",
+      "sha256": "f04fcd21a49e50b27e3b8c51f2a5ec74c607396873e3342c598aba170ff67203"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\weighing-019-phone.png",
+      "sha256": "289fabd4e4b8f528e3b1dc636bb29b4cd412dad3324f19499f268460e04708bf"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\weighing-desktop.png",
+      "sha256": "66cb55d271ab4bdc45462a74f42c57e5830f5cc285542b03f01ce6c93159bcf4"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_10\\weighing-pair-review-phone.png",
+      "sha256": "994d360889aca64f94a3160a52fd6b2569c94231529a0ecb5ac538f7edeedacf"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_2\\inspection-enlarged-desktop.png",
+      "sha256": "8523c980ea84ff64219c99467ad0c2dfc285bce706aac7ab9e650fbc0cfdf78b"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_2\\inspection-phone-confirmed.png",
+      "sha256": "0a09daa250727f48a9812af58a7e1e8ae3779a288193bcad05e17dd5536e004a"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_2\\validation-phone.png",
+      "sha256": "ea8e128dac8ba96166090724eceff76b5a353188ba3dbb66abd9420fc36d09aa"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_3\\collection-confirmed-phone.png",
+      "sha256": "8fb6c11d3da779abb293c00f253848b0e4bb7d699cbd66483822db40ffbc0b1a"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_3\\coordinator-confirmed-phone.png",
+      "sha256": "aed23d22aee5853d41495652be2fbaa6a3983645762dcc52b0767343060fa2f3"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_3\\correction-desktop-enlarged.png",
+      "sha256": "f86e0c40e39cb84f68b3fc319cfad6bc69fad41b6a62599ded37781449f8cad2"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_3\\priority-review-phone.png",
+      "sha256": "01eae7eafbfe861734fb3d4b60372a4455f4e16c3f15b01a10de70425f9b26c5"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_4\\custody-record-phone.png",
+      "sha256": "25547c9534ae6bd693a528edb472c71a7fa28dd1cf72b5a8588885557bbfebb1"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_4\\draft-recovery-phone.png",
+      "sha256": "f7eeeb6b19cba155d65a93558e4454468fb2d7af7ebf06b4a91a908b8cfbde1c"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_4\\ledger-phone.png",
+      "sha256": "22fedf2847f48901a3309379171b45c305bf687018ec867bbd1c082f1ccba830"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_4\\wip-observe-review-phone.png",
+      "sha256": "ee26044aa61eefdcfff9fd90a6c74c27ec876bd2877397f41f709d25a635720d"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_5\\capacity-record-phone.png",
+      "sha256": "3ea1704b126c3990d76def14e9a1956638bc038daef6980473d6626bc24a3d88"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_5\\incoming-review-phone.png",
+      "sha256": "c12a03d56c36bb87b6c56d2472c1d428b5d5a7f6520e2f049d8fb9cd38bef4ff"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_5\\packs-record-phone.png",
+      "sha256": "62b5f6a9d1e030967a83c6feb01798556717c4e1b45736c51b2da3d6a6653d1c"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_5\\revisions-record-phone.png",
+      "sha256": "19a038df0718d68b1492780aa2bb27650411c70ae50d83e094be54ba7ed7c2c5"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_6\\closure-record-phone.png",
+      "sha256": "2a8af8c8a1558d1ba359c4fe66c37fcbf648ab9aef2cf1aec3d7f1d7dc740fe0"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_6\\closure-review-phone.png",
+      "sha256": "7f1787d53d1fca509515362c33c13dc734d2252411d82534c95588f7e4b37d2b"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_6\\journeys-record-phone.png",
+      "sha256": "bafeda6b36fbb07011600457a9c1743cefbcd29409b6502731fb134e2d341b4d"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_6\\label-printed-phone.png",
+      "sha256": "3b3abb4d8fa5ce4db5501d4b6fd12d5997ed96692b9766143049ba411992348c"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_6\\promise-review-phone.png",
+      "sha256": "84a43fb51043a6e17983c1b8ad04324de7b02149771cced6bdcac4ad58c14914"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_6\\promises-record-phone.png",
+      "sha256": "05f0ecd070c0ac75f3cc4ea8334dc12a4223368a8699b3e193f9952a997a3340"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_6\\trace-record-phone.png",
+      "sha256": "404db9b5eab36acf058273281e224c38d22367534d7b2de0893e4b29cf3f5611"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_7\\bundle-paste-phone.png",
+      "sha256": "81a115bffc26dd298028800f704eca2fb4340db416c6426269326d4591ffeb2f"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_7\\dies-record-phone.png",
+      "sha256": "bb87ef6f34f348fb902b871fe211700bbe56abf5c74fdb6ae64eee012fd1fa00"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_7\\global-find-phone.png",
+      "sha256": "bf27dd9deed9cd5ae4412a35974b285f89141bb0ec0f29804830a9a01159612c"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_7\\outcomes-record-phone.png",
+      "sha256": "cfac66be20bea186eff00c417822f2e3d1ade14edad7b8f73cf22bdd4b7f7d91"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_7\\problems-record-phone.png",
+      "sha256": "423cc0d9d5e9fc2c61fee0d0a2b2a3234217ec6c22a487706f7d27947ce46540"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_7\\record-preview-phone.png",
+      "sha256": "88b8f1c46ae4c5370411042acba36f788e3cba50519c555252b7afbf9781bd8c"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_7\\scan-result-phone.png",
+      "sha256": "1cec2728fcec47822b5dd2da6cac3c3f02ec98bc5d856bf327cd8571c1e22e0e"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_7\\suggestion-review-phone.png",
+      "sha256": "fffd09188021b19da4600285914c580b37db077d555a0b6a93120e4d7cd863e2"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_7\\suggestions-record-phone.png",
+      "sha256": "0a0eff429c4862314b3134a39215aef5ef49080f363f0f288d54c56b38f931f3"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_7\\thresholds-record-phone.png",
+      "sha256": "a43c4f6f2fd9e7b5c1786048802fff8eed2611d6a7c5a5d03146e237114caf1b"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\appointment-review-phone.png",
+      "sha256": "52c101baea97d4fda9aa7a0252210933df4c1d877ebdaf4be4e5c62ecee6b195"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\appointments-record-phone.png",
+      "sha256": "b8a0e7487dd22c1f15569a69ed1c2c46f7988e732b0a5242d6550d177fb91602"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\assignments-record-phone.png",
+      "sha256": "3f366cef7d563b875d90f82a5ba9aa530dcdf4e0225c7745a609ff4d2f72d5ee"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\gate_passes-record-phone.png",
+      "sha256": "98cfd8e04d027af2bae57fb89d6403173c3202142d7ad623a948147f27420c1a"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\load-review-phone.png",
+      "sha256": "b50eccf7d1ce3525c0d04a61331d87a581829d48cd386e24bc5528787ffa1cab"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\loads-record-phone.png",
+      "sha256": "6a4e269ea51b8602fdac3fc9811d650daf2d5b432a2088aaa2da46df28fced66"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\messages-record-phone.png",
+      "sha256": "3ed3c093898da2050605b01d860c2257d7c58b161376b1803c21e1e0cfec9c8e"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\progress-strip-phone.png",
+      "sha256": "063a6a1b9059bb37a8cf507b5262b6e46f3b280fef2cbb342b8a017364ff7b54"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\queue-outcome-phone.png",
+      "sha256": "d8dd74ecc719c3c05d5e081c5a7393b94cfed0ea825e7f83a50c1645f6a8aaf8"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\queue-review-phone.png",
+      "sha256": "316b7f694f1b4f9a72823fbf8b7b1b3a04169520e64791920474969d25328f84"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\routes-record-phone.png",
+      "sha256": "69be1d21a4ae6cb6b6baf6028ff5e5bc8ef1f29625d56330c56eddcf25b5743a"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\rules-record-phone.png",
+      "sha256": "21ec037166c0fc0adb7ff0c76c55953c4083685f537f520fb70a3fabbe53fd64"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\windows-record-phone.png",
+      "sha256": "a8c4ca4d7886881727d75327a276d645e060f1fcc434ffd818a3e426ae31a490"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_8\\wip-record-phone.png",
+      "sha256": "96c2bdc6c1b483adea172c80d042ca7869d948b7609fccc879858a8342950f87"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\claim-review-phone.png",
+      "sha256": "2f75936e5d4a5ee3ee0044863c12f78f9410d3ac577de2845963c973ef25df95"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\claims-record-phone.png",
+      "sha256": "b66f1f1d69ee06f4f77eeaeeecbecc318a5a149502dc74856c097ef571d951a5"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\cohorts-record-phone.png",
+      "sha256": "eb80c30b121dc465b57c5ceac89ce27d3c48b0a26257a324272daf33cee83ad6"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\density-touch-phone.png",
+      "sha256": "9e23cccc505b4f68103ebc1a178787c0ff647b30578e4662a7a85038cca42bce"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\outcomes-record-phone.png",
+      "sha256": "5e29bdaef7e1e9fc0a2638dbdb9cfa4f41b683340ae5491590efd4c5b10efa72"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\price-review-phone.png",
+      "sha256": "5c2e27d37a69ea956bca82d83606eef8d82b2cb6ac0c60039ec6f442fedb5070"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\pricing-calculation-phone.png",
+      "sha256": "9c3b3069b47231034e354d19b9b21bdc85e112f56b05805b0685dab2b2ac018a"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\pricing-record-phone.png",
+      "sha256": "bb7b15b70db03cba0044002003dfb2e6c9699afaa1ff4d34384c2c6728b7e486"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\profitability-record-phone.png",
+      "sha256": "fc6d0cdb7bcc86db7d88a4555dbef43248aa68eb6eb894963dcf8e15533169f6"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\reliability-record-phone.png",
+      "sha256": "e8efd1ebb67bcd439480546a0e46f7634cb63b2ce89dc332751652b3a271120f"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\remnant-review-phone.png",
+      "sha256": "f3ed750ea68a20084800400cca2b5140b9e7b4308f7592b5542e64d11f6f97d4"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\remnants-record-phone.png",
+      "sha256": "71a4ec71ac1ed1a7085b34f6ea4d49384b088b78298935f1b46bf480ee93a883"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\rule-review-phone.png",
+      "sha256": "1d6f7138c25f8fd00e825e0ee0e3d5ee5040c572788b0dd21b6786c8a2f9786c"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\runs-record-phone.png",
+      "sha256": "a6e96a8fb20c67a6a93ac76d9e0989a9f78c608209590112357e67412f12373e"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\scenario-review-phone.png",
+      "sha256": "8409d6c6593d00db4eb031f34411ad41a82c165439ea471d454127f1210cc133"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\scenarios-record-phone.png",
+      "sha256": "48ba050991c646c92c01e86c3473489572a9458e67a0bed0fe915926a47318c6"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\transfer-result-phone.png",
+      "sha256": "e56946d97997468e388bd38b639144b2571483a561b9088b2a2e915ae819c7bc"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\transfers-batch-phone.png",
+      "sha256": "926a79b9cfe01d26392d45c1bc30e9191249aa853871564a1e2e3b8143faf50b"
+    },
+    {
+      "path": "docs\\evidence\\NOV_UPGRADES_BATCH_9\\transfers-record-phone.png",
+      "sha256": "b11980f4cfb491b90343b42aaec2c3407f1db8568b7906e73bcf5c1ef9aaf354"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\feature-01\\my-work-final-1280.jpg",
+      "sha256": "b18e1a7db1cb001aa59efe25448ebf9867331a93441174ab134f01a36c9aefa9"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\feature-01\\my-work-final-375.jpg",
+      "sha256": "0836de1c5fa5f6de63b69a5a3ce6e99903739dfc9dd8404a8db57b86386d5a35"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\feature-01\\my-work-final-768.jpg",
+      "sha256": "86f3223908b0615b1f01924031c19b776af097404a67195fd68759f48abc5cfa"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\feature-01\\my-work-job-workflow.jpg",
+      "sha256": "f7dd6dbe617a93fcb1e5d89e0a1af904616624fe7d2196fd48b2c64982256ebf"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\feature-01\\my-work-mobile-team.jpg",
+      "sha256": "2baaa0f184f7568e555046cdf6f7ce0589eebd98d5e01b38bf9eda79539025dd"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\in-task-customer\\address-phone.jpg",
+      "sha256": "9c33c018b0c6b0fb4197cc4e042312410fd1048078836768276dfd22e47d32b8"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\in-task-customer\\desktop.jpg",
+      "sha256": "467ee70ad52d0be78033310e8ba5c0249cf458843a917e207af217af49325002"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\in-task-customer\\duplicate-review-phone.jpg",
+      "sha256": "687ad43f4b263d50a325e6bd3b0c9b28d29282c2d21c6ea107428c0935e632bc"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\in-task-customer\\duplicates-desktop.jpg",
+      "sha256": "b6105365fc81c0a42d7d5b67b9941b5098bc070b88e1cfbff0287111d89a536a"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\in-task-customer\\retry-tablet.jpg",
+      "sha256": "f8b5adbf9d9e6fdd3d8661cfc84444a87f2ec8e53a93c75fa939face84ca6127"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\in-task-customer\\selected-phone.jpg",
+      "sha256": "517f5ded50f3c776c00902202052858d80080d4a455a846a500ee3fc63255594"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\usability\\upgrade-columns-accounts.jpg",
+      "sha256": "e272cc2bea3e4c7071cb291a612a97e7a02bfea1c778cc0147c66b9d2df49282"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\usability\\upgrade-keyboard-draft-saved.jpg",
+      "sha256": "57122e852cb928c364bca28d720d6a6c609465d434f498af878a23621c4e9b16"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\usability\\upgrade-navigation-accounts-phone.jpg",
+      "sha256": "45903fc279841d4082d0ed0fadefd3127c91fc9e075b5c21e97085bf2719968e"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\usability\\upgrade-navigation-dispatch-phone.jpg",
+      "sha256": "51de50fe986d592267a254bff4537a69470aa85923d067842cdfe3b25785edd8"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\usability\\upgrade-navigation-phone.jpg",
+      "sha256": "6bdd2dd7e52a9d8fc4058c2f13cc2885248c8c42054be1858d0781f285c1069c"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\usability\\upgrade-navigation-production-phone.jpg",
+      "sha256": "92536f7474a492f85eb9186e9685284633822b7e1817467475cbcc15141c962a"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\usability\\upgrade-profile-enlarged.jpg",
+      "sha256": "a84864c3787f21471574f4a8229eba43ed3278e2fa3d2995a1855ca6d7c5ccf6"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\usability\\upgrade-profile-similar-b.jpg",
+      "sha256": "3519083be07560e76400c2f6799e16f78b04f8742f8fb73c0fea56259119062c"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\usability\\upgrade-profile-unapproved.jpg",
+      "sha256": "40ade8265ec1aea57380131bcf956c5ca12853453955fef7f25c8ee026b2d57e"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-dispatch-desktop.jpg",
+      "sha256": "9442a7abfb65259de2a6268520bf8e7b0d3a202a8acb5b0cd50e3ea9384054ea"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-dispatch-phone-confirm.jpg",
+      "sha256": "24e8718430adc0f25333d9dcca876be3b70fd3d6e4589bb9f6690053f2587436"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-dispatch-phone.jpg",
+      "sha256": "3bd2a7edcb45216a184c44741fd5cab883eaf6ce4c5264b729cc9166a42e5a85"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-help-desktop.jpg",
+      "sha256": "239504372c675b0b0765adabc9967a785fbce980087adfcc12b12dd592728807"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-help-phone.jpg",
+      "sha256": "c32623bfabea98503334ca9980f0d8f2c4ebacae6e726723c1d2f822221afa94"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-quote-detail-desktop.jpg",
+      "sha256": "17fc68218c68992f9ce1699cdf77c44deeae6b5a7561f18979153140bea29970"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-quote-detail-phone.jpg",
+      "sha256": "e3a6724ed4d0449ba4f70fe0abd87cbce08a6a104b2bd53f10dae9f5328014d1"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-quote-help-desktop.jpg",
+      "sha256": "e6a776499db054c8befa8f04d08d42d5e7a18464b415d4d64466cfc1b210e1d3"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-quote-help-phone.jpg",
+      "sha256": "94b5376cc864c463cf47fefe2a78c03681043af82066605401092775b20a8df9"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-repeat-desktop.jpg",
+      "sha256": "457732968e9282076ffeb56896263edc2ecda54df9c3ddd91ff11188c36ea008"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-repeat-phone.jpg",
+      "sha256": "79d1102226b94a617863d945f7bc26f80fb30105276af46dd5850c753929288d"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-search-desktop.jpg",
+      "sha256": "2dadb194e4656c79162d754245ebe69b38d833aabdc0a8b6d3d0d9a9d72f51bd"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-search-phone.jpg",
+      "sha256": "2525c68b6d9e9adf14b1bc789d40683ceb97a881016f3672e34f86e1f3911b37"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-stage-desktop.jpg",
+      "sha256": "96bf8beb8d41ca08a0ed96a450dbe0efbcad9bad61eede4ebd43a6d69b4a3107"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_2026-10-21\\workflow-upgrades\\workflow-stage-phone.jpg",
+      "sha256": "0b23fda3678c6eeccbb2580e57648c1ae39d82c9e06f4b4e97e8fa73697c6323"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\canonical-length-quotation.png",
+      "sha256": "1a0b70d8aefc9ec0d7597729f8b6052db2e63cd533e0a21bc71b8f65cc9a74fb"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\discussion-desktop.jpg",
+      "sha256": "67906a864dd8916d50de676a7bdea30f3365ea7e1503f19d62cd471791a56a45"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\discussion-phone.jpg",
+      "sha256": "3773390d5611ae0e41ccf1e8a997c71784f125e6c6650676f3ad82402646bb41"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\owners-desktop.jpg",
+      "sha256": "3a4c5b7aaeae644ef912cab6d9420d059ca4d55ed925b4873894d0e5d65c45e3"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\owners-phone.jpg",
+      "sha256": "2abbe24895e672f0b2f9b533059ad8de646462805a079af12a917fa508edce63"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\ownership-change-desktop.jpg",
+      "sha256": "ccfb4fcb75b0a1c2149556355107a5b6e50301648670260c5721e159dae1ad8b"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\ownership-history-phone.jpg",
+      "sha256": "a588d02e136003445efe52a1e9633961fb3eaf236b676891ff34a53b77e2b514"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\procedure-create-phone.jpg",
+      "sha256": "dc2a4e27f0ebe9695279b6e75c75d47cfba073d8405145fb8fb12785d5a5277b"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\procedure-desktop.jpg",
+      "sha256": "f25fd708a639ad48a6d229821a083aa711690d1dcc77588c755aad7b4b12c5d9"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\quote-quantity-desktop.jpg",
+      "sha256": "5b74bd93561d616879e087a1df8484a506c4e9b8f706653aedfb173270ddd222"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\quote-units-desktop.jpg",
+      "sha256": "8db2ad60c6e516f0240ab2db5c90342ffbaeec01b05a06e5881a91076df6d299"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\quote-units-phone.jpg",
+      "sha256": "5a41fe8b5dc507e368177abfc5081e73a0f5bdb621d3772d22c784c7617b0f5e"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\routine-completed-phone.jpg",
+      "sha256": "0ed96fadb4f7a28c333f0d13a93ff0013e75c281c6629bc2e52d6773b2815d94"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\routine-desktop.jpg",
+      "sha256": "cfc575b77ce7f50c9bb1ea7978bde14706acb67903f6594f02a84238012dfdb9"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\routine-observations-phone.jpg",
+      "sha256": "0460b0c22df70dad03f558d97d18bcf0e3059b72978b8584ede3d7101d2c5ed4"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_COLLABORATION_2026-10-22\\routine-phone.jpg",
+      "sha256": "7be348ad9afbfe4945a62bbeefd8391d643e1dbc3f76fcfff63bf7006bb7e4fc"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\billet-plan-desktop.png",
+      "sha256": "99e7e064b74b2b72667483749924ae37f8df83dc7612f3c7ef21349dbb335b8d"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\billet-plan-phone.png",
+      "sha256": "9258ac09a1b2924f13050e91e42bb2dc28419c0832ba53740b93fcfdc6cfadcf"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\completion-preview-desktop.png",
+      "sha256": "c8183fef698db19c229a7f7b4474f0a1241da199f2aec5c178f4d0601114e27f"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\completion-preview-phone.png",
+      "sha256": "8442c1aedede4caabce4f901e990174f069600593df1d2a99c13133ff72f71df"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\finishing-area-desktop.png",
+      "sha256": "dad3a18cd6aba6f18042eeb7d5f3aa541c79f500212212d87456bb3cfd8c9cb7"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\finishing-area-phone.png",
+      "sha256": "ef15ad124634c3c5a74cf663f2e4ea0cd5a590997f7480be0ef8f821c669701e"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\order-progress-desktop.png",
+      "sha256": "094cb55d4818a38a26171832a9ec8959d9e6af6ee5de9fb32b8dc4b4b4376f0a"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\order-progress-phone.png",
+      "sha256": "f9dda6398619a81eb0bce8af2a3a5bab98526b742808699bb859ce0154717cb9"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\panel-input-exception-desktop.png",
+      "sha256": "f8b7e28567f9bb240db073e188410ae2bfb44f469dbc2169371bc87d424330ec"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\panel-input-exception-phone.png",
+      "sha256": "e6c1a7e5b29ea6bb1df30d1432433bc993a45c28564dcd268ad772657eaabeda"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\panel-reversed-desktop.png",
+      "sha256": "765d26b1e3a8e33623a88310ac78c83f019c69cd33b462325c5c315b2f509f10"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\panel-reversed-phone.png",
+      "sha256": "f66e9748ecdf304c2ed3a2bb18032bb1377f1bd56951ba86e7529c76e9f4b664"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\panel-unaccounted-desktop.png",
+      "sha256": "2070b213601d9987c21efa6cbca691aa895cab9f6e599cd3c5fd38906f54ff91"
+    },
+    {
+      "path": "docs\\evidence\\UPGRADE_EOS_PRODUCTION_PERFORMANCE_2026-10-22\\panel-unaccounted-phone.png",
+      "sha256": "b91248bb31e2ba19116e97e16b694939c510c3abecc57db56c107f87ba6fcedb"
+    }
+  ],
+  "backup_directory": "C:\\Users\\arnav\\.codex\\visualizations\\2026\\11\\17\\01a1e9b8-0afe-7ec2-914c-3d5abdb96f11\\FS_BATCH_3\\preserved-images"
+}

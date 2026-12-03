@@ -14,7 +14,8 @@ const stubs = {
   "next/link": "import React from 'react';export default function Link({children,...props}){return <a {...props}>{children}</a>}",
   "next/navigation": "export function useRouter(){return {refresh(){window.fixture.refreshes++}}}",
   "@/lib/actions/production": "export async function updateProductionJobStatusAction(){return {success:true}}export async function correctCompletedProductionOutputAction(){return {success:true}}",
-  "@/lib/actions/production-completion": "export async function completeProductionJobWithScrapAction(input){window.fixture.completions.push(input);return {success:false,error:'Fixture: completion is captured, not written'}}"
+  "@/lib/actions/production-completion": "export async function completeProductionJobWithScrapAction(input){window.fixture.completions.push(input);return new Promise(resolve=>{window.fixture.finishCompletion=()=>resolve({success:false,error:'Fixture: completion is captured, not written'})})}",
+  "@/lib/actions/production-line-plan": "export async function saveProductionLinePlanAction(input){window.fixture.plans.push(input);return {success:true}}"
 };
 
 async function bundle() {
@@ -23,16 +24,22 @@ async function bundle() {
       import React from "react"; import {createRoot} from "react-dom/client";
       import {ProductionPerformancePanel} from "./components/modules/production-performance-panel";
       import {ProductionOutputWorkflow} from "./components/modules/production-output-workflow";
+      import {JobLinePlan} from "./components/modules/production/job-line-plan";
       import {BilletPlanNote} from "./components/modules/billet-plan-note";
       import {buildProductionJobEvidence} from "./lib/calculations/production-performance";
       import {OrderProgressPanel} from "./components/modules/orders/order-progress-panel";
       import {FinishingAreaNote} from "./components/modules/finishing-area-note";
       import {buildOrderProgress, buildDispatchProgress} from "./lib/orders/order-progress";
-      window.fixture={refreshes:0,completions:[]};
+      window.fixture={refreshes:0,completions:[],plans:[]};
       const root=createRoot(document.getElementById("app"));
       const billets=(n,kg,status="consumed")=>Array.from({length:n},(_,i)=>({status,weight_kg:kg,measured_weight_kg:i===0?kg-0.5:null}));
       window.mountPanel=(job)=>root.render(<ProductionPerformancePanel evidence={buildProductionJobEvidence(job)}/>);
       window.mountWorkflow=(existingScrapKg=0)=>root.render(<ProductionOutputWorkflow canUpdate job={{id:"job-1",job_number:"PJ-0042",status:"in_progress",planned_quantity_kg:900,pieces:null,length_per_piece_m:6,actual_quantity_kg:null,actual_pieces:null,actual_meters:null,finishing_type:"mill_finish",linked_billet_count:40,linked_billet_input_kg:1000,existing_scrap_kg:existingScrapKg}}/>);
+      const north="52700000-0000-4000-8000-000000000001",south="52700000-0000-4000-8000-000000000002",jobId="52700000-0000-4000-8000-000000000003";
+      const version="2026-11-23T12:00:00+05:30";
+      const shared=[{order_item_id:north,planned_quantity_kg:60,actual_quantity_kg:null,actual_pieces:null,label:"North lot"},{order_item_id:south,planned_quantity_kg:40,actual_quantity_kg:null,actual_pieces:null,label:"South lot"}];
+      window.mountLinePlan=()=>root.render(<JobLinePlan jobId={jobId} primaryLine={north} version={version} plannedKg={60} plannedPieces={10} allocations={shared.slice(0,1)} options={[{id:north,label:"North lot"},{id:south,label:"South lot"}]}/>);
+      window.mountSharedOutput=()=>root.render(<ProductionOutputWorkflow key="shared" canUpdate allocations={shared} job={{id:jobId,updated_at:version,job_number:"PJ-0048",status:"in_progress",planned_quantity_kg:100,pieces:16,length_per_piece_m:6,actual_quantity_kg:null,actual_pieces:null,actual_meters:null,finishing_type:"mill_finish",linked_billet_count:1,linked_billet_input_kg:60,existing_scrap_kg:0}}/>);
       window.mountPlan=(planned,recovery,weights,selectedCount)=>{const list=weights.map((w,i)=>({id:"b"+i,weight_kg:w}));root.render(<BilletPlanNote plannedKg={planned} recoveryPercent={recovery} billets={list} selected={list.slice(0,selectedCount)}/>)};
       window.billets=billets;
       const lines=[{id:"L1",label:"EX-101 casement frame",quantity_kg:1000,quantity_pieces:200,total_meters:1200},{id:"L2",label:"EX-205",quantity_kg:400,quantity_pieces:50,total_meters:300.5}];
@@ -117,6 +124,44 @@ test("production performance, billet plan, order progress and finishing area ren
       await page.getByLabel("Butt end kg").fill("200");
       await expect(preview).toContainText("Input fully accounted.");
       assert.equal(await page.evaluate(() => window.fixture.completions.length), 0, "typing must not submit completion");
+
+      await page.evaluate(() => window.mountLinePlan());
+      await page.getByLabel("Add a matching order line").selectOption({ label: "South lot" });
+      await page.getByRole("button", { name: "Add line" }).click();
+      await page.getByLabel("South lot planned kg").fill("40");
+      await page.getByLabel("Total planned pieces").fill("16");
+      await page.getByRole("button", { name: "Review line plan" }).click();
+      const planReview = page.getByRole("dialog", { name: "Review order-line allocation" });
+      await expect(planReview).toContainText("100.000 kg across 16 pieces");
+      assert.equal(await page.evaluate(() => window.fixture.plans.length), 0);
+      await planReview.getByRole("button", { name: "Save line plan" }).click();
+      await expect(planReview).toHaveCount(0);
+      assert.deepEqual(await page.evaluate(() => window.fixture.plans[0].lines.map(line => line.planned_quantity_kg)), [60, 40]);
+
+      await page.evaluate(() => window.mountSharedOutput());
+      const openCompletion = page.getByRole("button", { name: "Complete and Route Output" });
+      await page.getByLabel("North lot good output kg").fill("57");
+      await page.getByLabel("North lot good pieces").fill("10");
+      await expect(openCompletion).toBeDisabled();
+      await page.getByLabel("South lot good output kg").fill("0");
+      await page.getByLabel("South lot good pieces").fill("0");
+      await page.getByLabel("Butt end kg").fill("3");
+      await openCompletion.click();
+      const completion = page.getByRole("dialog", { name: "Review production completion" });
+      await expect(completion).toContainText("South lot - 0.000 kg, 0 pieces");
+      await expect(completion.getByRole("button", { name: "Back to editing" })).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(openCompletion).toBeFocused();
+      assert.equal(await page.evaluate(() => window.fixture.completions.length), 0);
+      await openCompletion.click();
+      await completion.getByRole("button", { name: "Confirm completion" }).evaluate(button => { button.click(); button.click(); });
+      await expect(completion.getByRole("status")).toHaveText("Saving changes...");
+      assert.deepEqual(await page.evaluate(() => window.fixture.completions.map(entry => entry.line_outputs.map(line => line.actual_quantity_kg))), [[57, 0]]);
+      await page.evaluate(() => window.fixture.finishCompletion());
+      await expect(completion.getByRole("alert")).toContainText("completion is captured");
+      await shot(page, `shared-production-review-${viewport.tag}.png`);
+      await page.keyboard.press("Escape");
+      await noOverflow(page);
 
       // Feature 89: catalogue example and its honest fallbacks.
       await page.evaluate(() => window.mountPlan(900, 75, Array(45).fill(30), 38));

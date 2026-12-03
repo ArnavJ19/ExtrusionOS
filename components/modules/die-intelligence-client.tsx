@@ -5,6 +5,9 @@ import { Activity, AlertTriangle, CheckCircle, Eye, Skull, Wrench, X } from "luc
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency, formatDate, formatWeight } from "@/lib/utils/format";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 type DieRow = Record<string, any>;
 
@@ -21,7 +24,7 @@ export function DieIntelligenceClient({ dies, trials, corrections }: { dies: Die
   const [filter, setFilter] = useState("all");
   const filtered = filter === "all" ? dies : dies.filter((die) => die.recommendation === filter);
   const stats = useMemo(() => {
-    const avgHealth = dies.length ? Math.round(dies.reduce((sum, die) => sum + Number(die.health_score ?? 0), 0) / dies.length) : 0;
+    const avgHealth = dies.length ? roundHalfUp(dies.reduce((sum, die) => sum + Number(die.health_score ?? 0), 0) / dies.length) : 0;
     return {
       avgHealth,
       healthy: dies.filter((die) => die.recommendation === "healthy").length,
@@ -69,7 +72,7 @@ export function DieIntelligenceClient({ dies, trials, corrections }: { dies: Die
                       <td><HealthBar score={Number(die.health_score ?? 0)} /></td>
                       <td><span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${cfg.bg} ${cfg.color}`}><Icon className="h-3 w-3" /> {cfg.label}</span></td>
                       <td className="font-semibold tabular-nums">{formatWeight(Number(die.total_production_kg ?? 0))}</td>
-                      <td className="font-semibold tabular-nums">{Number(die.rejection_rate ?? 0).toFixed(1)}%</td>
+                      <td className="font-semibold tabular-nums">{formatFixedDecimal(Number(die.rejection_rate ?? 0), 1)}%</td>
                       <td className="font-semibold tabular-nums">{die.correction_count}</td>
                       <td className="font-semibold tabular-nums">{formatCurrency(Number(die.cost_per_kg ?? 0))}</td>
                       <td className="text-right"><Button variant="ghost" className="text-xs" onClick={() => setSelectedDie(die)}><Eye className="mr-1 h-3.5 w-3.5" /> Details</Button></td>
@@ -97,7 +100,7 @@ export function DieIntelligenceClient({ dies, trials, corrections }: { dies: Die
                 <Info label="Manufacturer" value={selectedDie.die_manufacturer ?? "-"} />
                 <Info label="Die Cost" value={formatCurrency(Number(selectedDie.die_cost ?? 0))} />
                 <Info label="Total Runs" value={String(selectedDie.total_runs ?? 0)} />
-                <Info label="Recovery" value={`${Number(selectedDie.average_recovery_percent ?? 0).toFixed(1)}%`} />
+                <Info label="Recovery" value={`${formatFixedDecimal(Number(selectedDie.average_recovery_percent ?? 0), 1)}%`} />
               </div>
               <History title="Trial History" rows={dieTrials} dateKey="trial_date" statusKey="trial_result" textKey="remarks" empty="No die trials logged." />
               <History title="Correction History" rows={dieCorrections} dateKey="correction_date" statusKey="result_status" textKey="notes" empty="No die corrections logged." />

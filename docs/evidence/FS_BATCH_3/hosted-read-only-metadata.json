@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-17",
+  "project_id": "pkawmdxtmsdgigsehcmb",
+  "authorization": "User explicitly approved the prepared read-only AlExMS schema/migration metadata query after automatic review initially rejected missing hosted authorization.",
+  "business_records_read": false,
+  "hosted_mutations_performed": false,
+  "latest_ledger_version": "20261117140332",
+  "latest_ledger_name": "autopilot_batch_9",
+  "objects": {
+    "stock_ledger": "stock_movements",
+    "batch3_billet_events": null,
+    "batch3_entity_registry": null,
+    "batch3_acceptance": null,
+    "batch3_nitriding": null
+  },
+  "latest_six_migrations": [
+    {"version":"20261117140332","name":"autopilot_batch_9"},
+    {"version":"20261117140020","name":"fs_document_weighing_evidence"},
+    {"version":"20261117140014","name":"fs_billet_identity_reconciliation"},
+    {"version":"20261117140008","name":"fs_stock_ledger_capture"},
+    {"version":"20261117140001","name":"fs_access_review_and_invitations"},
+    {"version":"20261117135923","name":"fs_history_integrity"}
+  ],
+  "scope": "Metadata snapshot only. This does not establish full hosted function/RLS parity, signed-in behavior, deployed frontend identity or factory acceptance. Batch 3's checked objects are absent."
+}

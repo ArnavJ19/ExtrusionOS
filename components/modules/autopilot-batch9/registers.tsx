@@ -12,7 +12,7 @@ import { AttachmentDropZone } from "@/components/ui/attachment-drop-zone";
 import { createRegisterCaptureAction, storedFileUrlAction } from "@/lib/actions/autopilot-batch9";
 import { REGISTER_COLUMNS, type RegisterColumn } from "@/lib/autopilot-batch9/commands";
 import { fmtDay, fmtWhen } from "@/lib/order-to-cash/commands";
-import { uploadTenantFile } from "@/lib/utils/files";
+import { uploadCompanyFile } from "@/lib/utils/files";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
 import { PressPicker } from "./pickers";
 
@@ -37,7 +37,7 @@ export function NewRegisterCapture({ companyId, today }: { companyId: string; to
     if (!press) { setMessage({ tone: "error", text: "Choose the press first." }); return; }
     setBusy(true); setMessage(null);
     try {
-      const path = await uploadTenantFile("documents", companyId, `register-photos/${press.id}`, file);
+      const path = await uploadCompanyFile("documents", companyId, `register-photos/${press.id}`, file);
       const out = await createRegisterCaptureAction({ machine_id: press.id, shift_day: day, ...(shift.trim() ? { shift_name: shift.trim() } : {}), ...(template ? { template_id: template } : {}),
         storage_path: path, file_name: file.name.slice(0, 200), mime_type: mime as "image/jpeg" });
       if (!out.success) { setMessage({ tone: "error", text: out.error }); setBusy(false); return; }

@@ -15,7 +15,8 @@
  * True half-up rounding using exponential notation to avoid floating-point
  * representation errors. For example, 1.005 rounded to 2 dp correctly yields 1.01.
  */
-function roundHalfUp(value: number, decimals: number): number {
+export function roundHalfUp(value: number, decimals = 0): number {
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 12) throw new RangeError("Rounding precision must be between 0 and 12");
   if (!Number.isFinite(value)) return value;
   // Shift the decimal using exponential notation string conversion,
   // which avoids precision loss from multiplying by a power of 10.

@@ -10,6 +10,8 @@ import { formatDate } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 import type { DashboardView } from "@/lib/auth/role-experience";
 import { formatStockWeight, type StockSnapshot } from "@/lib/dashboard/stock-snapshot";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 export function DashboardTabs({
   allowedViews,
@@ -299,7 +301,7 @@ function StockBreakdown({ title, rows, total }: { title: string; rows: { label: 
               <span>{formatStockWeight(row.kg)}</span>
             </div>
             <div className="mt-1 h-1.5 rounded-full bg-neutral-100">
-              <div className="h-1.5 rounded-full bg-neutral-950" style={{ width: `${total > 0 ? Math.max(2, Math.round((row.kg / total) * 100)) : 0}%` }} />
+              <div className="h-1.5 rounded-full bg-neutral-950" style={{ width: `${total > 0 ? Math.max(2, roundHalfUp((row.kg / total) * 100)) : 0}%` }} />
             </div>
           </div>
         )) : <p className="text-xs text-neutral-500">No stock recorded.</p>}
@@ -381,7 +383,7 @@ function ProgressItem({ icon: Icon, label, value, total, color }: { icon: any; l
     <div className="grid grid-cols-[32px_1fr_auto] items-center gap-3">
       <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-50 text-neutral-500 ring-1 ring-neutral-100"><Icon className="h-4 w-4" /></span>
       <div>
-        <div className="h-2 rounded-full bg-neutral-100"><div className={cn("h-full rounded-full", color)} style={{ width: `${Math.min(100, Math.round((value / Math.max(total, 1)) * 100))}%` }} /></div>
+        <div className="h-2 rounded-full bg-neutral-100"><div className={cn("h-full rounded-full", color)} style={{ width: `${Math.min(100, roundHalfUp((value / Math.max(total, 1)) * 100))}%` }} /></div>
         <p className="mt-1 text-xs font-medium text-neutral-500">{label}</p>
       </div>
       <p className="text-sm font-bold text-neutral-950"><NumberTicker value={value} duration={600} /></p>

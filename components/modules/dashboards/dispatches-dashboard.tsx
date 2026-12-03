@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { StatCard, DonutChart, ProgressItem, TaskCard, MiniMetric } from "@/components/modules/dashboard-primitives";
 import { TogglableBarChart } from "./togglable-bar-chart";
 import { formatDate, formatWeight } from "@/lib/utils/format";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+
 
 type DispatchRow = { id: string; dispatch_number: string; dispatch_date: string; delivery_status: string; total_weight_kg: number; vehicle_number?: string; transporter_name?: string; orders?: { order_number?: string; customers?: { customer_name?: string; company_name?: string } } };
 
@@ -62,7 +64,7 @@ export function DispatchesDashboard({
     return Object.entries(shareMap).map(([name, weight]) => ({
       name,
       weight,
-      pct: Math.round((weight / safeTotalWeight) * 100),
+      pct: roundHalfUp((weight / safeTotalWeight) * 100),
     })).sort((a, b) => b.weight - a.weight);
   }, [allDispatches]);
 
@@ -75,7 +77,7 @@ export function DispatchesDashboard({
         <StatCard icon={Truck} label="Total Dispatches" rawValue={totalDispatches} change={`${monthlyCount} this month`} comparison="All-time dispatches" tone="blue" />
         <StatCard icon={Ship} label="In Transit" rawValue={inTransitCount} change="Live" comparison="Currently on the road" tone="yellow" />
         <StatCard icon={PackageCheck} label="Delivered" rawValue={deliveredCount} change="Completed" comparison="Successfully delivered" tone="green" />
-        <StatCard icon={Weight} label="Weight Shipped (MTD)" rawValue={Math.round(totalWeightMtd)} change="kg" comparison={`${monthlyCount} shipments this month`} tone="purple" />
+        <StatCard icon={Weight} label="Weight Shipped (MTD)" rawValue={roundHalfUp(totalWeightMtd)} change="kg" comparison={`${monthlyCount} shipments this month`} tone="purple" />
       </div>
 
       {/* Main Charts Row */}
@@ -109,7 +111,7 @@ export function DispatchesDashboard({
                   key={item.name}
                   icon={Truck}
                   label={item.name}
-                  value={Math.round(item.weight)}
+                  value={roundHalfUp(item.weight)}
                   total={transporterTotalWeight}
                   color="bg-cyan-600"
                 />
@@ -144,7 +146,7 @@ export function DispatchesDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? Math.round((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
                     </div>
                   </div>
                 ))}
@@ -167,7 +169,7 @@ export function DispatchesDashboard({
           <CardContent>
             <div className="grid gap-4 sm:grid-cols-2 py-2">
               <MiniMetric label="Monthly Shipments" value={monthlyCount} />
-              <MiniMetric label="Monthly Weight" value={`${Math.round(monthlyWeight).toLocaleString("en-IN")} kg`} />
+              <MiniMetric label="Monthly Weight" value={`${roundHalfUp(monthlyWeight).toLocaleString("en-IN")} kg`} />
               <MiniMetric label="In Transit" value={inTransitCount} />
               <MiniMetric label="Pending Pickup" value={pendingPickupCount} />
             </div>

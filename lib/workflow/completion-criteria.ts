@@ -35,7 +35,7 @@ export const TASK_KIND_PATTERN = /^(handoff:(packaging|quality|dispatch|producti
 
 const uuid = z.string().uuid();
 const label = z.string().trim().min(3, "Describe the criterion (3 to 120 characters)").max(120, "Describe the criterion (3 to 120 characters)");
-const configSchema = z.record(z.unknown());
+const configSchema = z.record(z.string(), z.unknown());
 
 /** Mirrors private.criterion_config_problem. */
 export function configProblem(kind: string, config: Record<string, unknown>): string | null {
@@ -102,7 +102,7 @@ const num = z.union([z.number(), z.string()]).transform(Number);
 export const evaluationSchema = z.object({
   task_id: uuid, status: z.enum(["open", "in_progress", "completed", "cancelled"]), total: z.number().int(), unmet: z.number().int(), state: z.enum(["none", "met", "unmet"]),
   criteria: z.array(z.object({
-    id: uuid, seq: z.number().int(), kind: z.enum(KIND_KEYS), label: z.string(), config: z.record(z.unknown()), source_type: z.string().nullable(), source_id: uuid.nullable(),
+    id: uuid, seq: z.number().int(), kind: z.enum(KIND_KEYS), label: z.string(), config: z.record(z.string(), z.unknown()), source_type: z.string().nullable(), source_id: uuid.nullable(),
     met: z.boolean(), reason: z.string().nullable(), state: z.string().nullable(), from_template: z.boolean(),
     evidence: z.object({ value: num.nullable(), note: z.string().nullable(), recorded_by_name: z.string(), recorded_at: z.string() }).strict().nullable()
   }).strict()).max(20)
@@ -111,7 +111,7 @@ export type CriteriaEvaluation = z.infer<typeof evaluationSchema>;
 export type Criterion = CriteriaEvaluation["criteria"][number];
 
 export const templateListSchema = z.array(z.object({
-  id: uuid, task_kind: z.string(), seq: z.number().int(), kind: z.enum(KIND_KEYS), label: z.string(), config: z.record(z.unknown()), is_active: z.boolean(), updated_by: uuid, updated_at: z.string()
+  id: uuid, task_kind: z.string(), seq: z.number().int(), kind: z.enum(KIND_KEYS), label: z.string(), config: z.record(z.string(), z.unknown()), is_active: z.boolean(), updated_by: uuid, updated_at: z.string()
 }).strict());
 export type CriteriaTemplate = z.infer<typeof templateListSchema>[number];
 

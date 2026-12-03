@@ -8,6 +8,7 @@ import { ALLOY_OPTIONS, REQUEST_STATUS, type ScrapType } from "@/lib/foundry/scr
 import { fmtDay, fmtWhen } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../../order-to-cash/ui";
 import { kgText, labelClass, type Note } from "./shared";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 type RequestRow = { id: string; request_number: string; scrap_type: string; alloy: string; quantity_kg: number; required_by: string | null; purpose: string | null; status: string;
   requested_by: string; requested_at: string; close_reason: string | null; received_kg: number; can_close: boolean };
@@ -74,7 +75,7 @@ export function RequestList({ canReceive, refreshKey }: { canReceive: boolean; r
     <Message value={message} />
     {list.loading && !list.data ? <Loading what="requests" /> : list.error ? <Failure text={list.error} /> : !list.data?.rows.length ? <Empty>No requests here.</Empty> : <>
       <ul className="space-y-2">{list.data.rows.map((row) => {
-        const percent = Math.min(100, Math.round((Number(row.received_kg) / Number(row.quantity_kg)) * 100));
+        const percent = Math.min(100, roundHalfUp((Number(row.received_kg) / Number(row.quantity_kg)) * 100));
         return <li key={row.id} className="space-y-2 rounded-xl border p-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div><p className="font-bold">{row.request_number} · {row.scrap_type} · {row.alloy}</p>

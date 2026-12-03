@@ -267,6 +267,8 @@ test("NOV-074: readings are immutable, paired explicitly and reconciled within t
   const fin = await f.prepare({ action: "weigh.finalize", id, accept_difference: false, note }, i.dispatchManager);
   assert.match(fin.review.warnings.join(" "), /never overwrites measured bundle or receipt weights/);
   const before = (await f.db.query("select gross_weight_kg from packing_list_items where dispatch_id=$1 order by bundle_number", [i.dispatch3])).rows;
+  const evidence=(await f.asUser("select public.get_document_weighing_evidence('dispatch',$1) data",[i.dispatch3],i.dispatchManager))[0].data;
+  await f.asUser("select public.approve_manual_weighing($1,$2,$3)",[id,evidence.source_hash,'Independent manager checked the synthetic weigh slip'],i.dispatchManager);
   confirmed(await f.commit(fin, i.dispatchManager));
   assert.deepEqual((await f.db.query("select gross_weight_kg from packing_list_items where dispatch_id=$1 order by bundle_number", [i.dispatch3])).rows, before);
   assert.equal((await row("weighing", id)).status, "finalized");
@@ -291,6 +293,8 @@ test("NOV-074: differences beyond tolerance, reversed order, stale tare, expired
   await f.seed("update packing_list_items set gross_weight_kg=gross_weight_kg+10 where id=$1", [i.bundleX1]);
   await assert.rejects(() => f.prepare({ action: "weigh.finalize", id, accept_difference: true, note }, i.dispatchManager), /changed after pairing/);
   await f.seed("update packing_list_items set gross_weight_kg=gross_weight_kg-10 where id=$1", [i.bundleX1]);
+  const evidence=(await f.asUser("select public.get_document_weighing_evidence('dispatch',$1) data",[i.dispatch3],i.dispatchManager))[0].data;
+  await f.asUser("select public.approve_manual_weighing($1,$2,$3)",[id,evidence.source_hash,'Independent manager checked the synthetic difference and slip'],i.dispatchManager);
   confirmed(await f.apply({ action: "weigh.finalize", id, accept_difference: true, note }, i.dispatchManager));
   assert.equal((await row("weighing", id)).details.accepted_difference, true);
   // A purchase receipt reconciles with kilogram lines only; expired calibration blocks finalising.

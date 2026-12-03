@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileUp, Eye, MessageSquare, X, Download } from "lucide-react";
+import { technicalDrawingRegistrationAction } from "@/lib/actions/technical-drawings";
 import { createClient } from "@/lib/supabase/browser";
-import { technicalDrawingUploadRules, validateUploadFile } from "@/lib/validations/uploads";
+import { getErrorMessage } from "@/lib/utils/errors";
+import { uploadTenantFile } from "@/lib/utils/files";
+import { technicalDrawingUploadRules } from "@/lib/validations/uploads";
 
 type Drawing = {
   id: string; drawing_number: string; title: string; related_entity_type: string; related_entity_id: string;
@@ -41,6 +44,7 @@ export default function DocumentIntelligencePage() {
   const [tqs, setTqs] = useState<TQ[]>([]);
   const [selectedDrawing, setSelectedDrawing] = useState<Drawing | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<"drawings" | "tqs">("drawings");
   const [viewerUrl, setViewerUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -51,6 +55,7 @@ export default function DocumentIntelligencePage() {
   const [newEntityId, setNewEntityId] = useState("");
   const [newNotes, setNewNotes] = useState("");
   const [newFile, setNewFile] = useState<File | null>(null);
+  const pendingUpload = useRef<{ request: string; signature: string; file: File | null; uploaded: boolean } | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -84,50 +89,54 @@ export default function DocumentIntelligencePage() {
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setErrorMessage("");
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return setErrorMessage("You must be logged in to upload drawings.");
-    const { data: appUser, error: appUserError } = await supabase.from("app_users").select("company_id, full_name").eq("id", user.id).single();
-    if (appUserError || !appUser?.company_id) return setErrorMessage(appUserError?.message ?? "Company not found.");
-
-    let storagePath: string | null = null;
-    if (newFile) {
-      const validation = validateUploadFile(newFile, technicalDrawingUploadRules);
-      if (!validation.ok) return setErrorMessage(validation.error ?? "File is not allowed.");
-      const safeName = newFile.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-      storagePath = `${appUser.company_id}/drawings/${crypto.randomUUID()}-${safeName}`;
-      const { error } = await supabase.storage.from("technical-drawings").upload(storagePath, newFile, { upsert: false });
-      if (error) return setErrorMessage(error.message);
+    const fields = {
+      title: newTitle.trim(), notes: newNotes.trim(), entityType: newEntityType,
+      entityId: newEntityType === "general" ? null : newEntityId.trim() || null,
+      file: newFile ? { name: newFile.name, size: newFile.size, type: newFile.type } : null,
+    };
+    const signature = JSON.stringify(fields);
+    if (pendingUpload.current?.signature !== signature || pendingUpload.current.file !== newFile) {
+      pendingUpload.current = { request: crypto.randomUUID(), signature, file: newFile, uploaded: false };
     }
+    const pending = pendingUpload.current;
+    setSaving(true);
+    try {
+      const payload = { request: pending.request, ...fields };
+      const prepared = await technicalDrawingRegistrationAction({ operation: "prepare", ...payload });
+      if (!prepared.success) return setErrorMessage(prepared.error);
+      if (prepared.operation !== "prepare") return setErrorMessage("Could not prepare the drawing.");
 
-    const drawingNumber = `DWG-${new Date().getFullYear()}-${String(drawings.length + 1).padStart(3, "0")}`;
-    const insert = {
-      company_id: appUser.company_id,
-      drawing_number: drawingNumber,
-      title: newTitle,
-      related_entity_type: newEntityType,
-      related_entity_id: uuidOrNull(newEntityId),
-      revision_number: 1,
-      approval_status: "draft",
-      uploaded_by: user.id,
-      notes: newNotes,
-      file_name: newFile?.name ?? null,
-      file_mime_type: newFile?.type || null,
-      file_size_bytes: newFile?.size ?? null,
-      storage_bucket: newFile ? "technical-drawings" : null,
-      storage_path: storagePath,
-    };
-    const { data, error } = await supabase.from("technical_drawings").insert(insert).select("*").single();
-    if (error || !data) return setErrorMessage(error?.message ?? "Could not save drawing.");
-    const newDrawing: Drawing = {
-      ...data,
-      uploaded_by: appUser.full_name ?? user.email ?? "User",
-      related_entity_id: data.related_entity_id ?? "",
-    };
-    setDrawings([newDrawing, ...drawings]);
-    setIsUploading(false);
-    setNewTitle(""); setNewEntityId(""); setNewNotes(""); setNewFile(null);
+      let uploadError: unknown;
+      if (newFile && prepared.data.path && !prepared.data.registered && !pending.uploaded) {
+        const mime = prepared.data.mime_type;
+        if (!CAD_EXTENSIONS.has(fileExtension(newFile.name)) && newFile.type && newFile.type !== mime) {
+          return setErrorMessage("The file extension does not match its type.");
+        }
+        try {
+          await uploadTenantFile("technical-drawings", prepared.data.path, newFile.slice(0, newFile.size, mime));
+          pending.uploaded = true;
+        } catch (error) {
+          // The upload may have committed before its response was lost.
+          uploadError = error;
+        }
+      }
+      const saved = await technicalDrawingRegistrationAction({ operation: "register", ...payload });
+      if (!saved.success) return setErrorMessage(uploadError ? getErrorMessage(uploadError, saved.error) : saved.error);
+      if (saved.operation !== "register") return setErrorMessage("Could not confirm the saved drawing.");
+      setDrawings((current) => [saved.data, ...current.filter((drawing) => drawing.id !== saved.data.id)]);
+      pendingUpload.current = null;
+      setIsUploading(false);
+      setNewTitle("");
+      setNewEntityId("");
+      setNewNotes("");
+      setNewFile(null);
+    } catch {
+      setErrorMessage("Could not confirm the drawing. Retry the same details.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const stats = {
@@ -145,7 +154,7 @@ export default function DocumentIntelligencePage() {
           <FileUp className="w-4 h-4" /> Upload Drawing
         </Button>
       </div>
-      {errorMessage ? <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{errorMessage}</div> : null}
+      {errorMessage ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{errorMessage}</div> : null}
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -171,34 +180,34 @@ export default function DocumentIntelligencePage() {
           <CardContent>
             <form onSubmit={handleUpload} className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Drawing Title</label>
-                <input type="text" value={newTitle} onChange={e => setNewTitle(e.target.value)} placeholder="e.g. 25mm Frame Section View" className="w-full rounded-lg border-slate-200 text-sm" required />
+                <label htmlFor="drawing-title" className="text-xs font-bold text-slate-700 block mb-1">Drawing Title</label>
+                <input id="drawing-title" type="text" value={newTitle} onChange={e => setNewTitle(e.target.value)} placeholder="e.g. 25mm Frame Section View" className="w-full rounded-lg border-slate-200 text-sm" maxLength={500} disabled={saving} required />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Link To</label>
-                  <select value={newEntityType} onChange={e => setNewEntityType(e.target.value)} className="w-full rounded-lg border-slate-200 text-sm">
+                  <label htmlFor="drawing-link" className="text-xs font-bold text-slate-700 block mb-1">Link To</label>
+                  <select id="drawing-link" value={newEntityType} onChange={e => setNewEntityType(e.target.value)} className="w-full rounded-lg border-slate-200 text-sm" disabled={saving}>
                     <option value="die">Die</option><option value="profile">Profile</option><option value="quote">Quote</option>
                     <option value="order">Order</option><option value="customer">Customer</option><option value="general">General</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Entity ID</label>
-                  <input type="text" value={newEntityId} onChange={e => setNewEntityId(e.target.value)} placeholder="Related record ID" className="w-full rounded-lg border-slate-200 text-sm" />
+                  <label htmlFor="drawing-source" className="text-xs font-bold text-slate-700 block mb-1">Entity ID</label>
+                  <input id="drawing-source" type="text" value={newEntityType === "general" ? "" : newEntityId} onChange={e => setNewEntityId(e.target.value)} placeholder="Related record ID" className="w-full rounded-lg border-slate-200 text-sm" disabled={saving || newEntityType === "general"} />
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Notes</label>
-                <input type="text" value={newNotes} onChange={e => setNewNotes(e.target.value)} placeholder="Optional notes…" className="w-full rounded-lg border-slate-200 text-sm" />
+                <label htmlFor="drawing-notes" className="text-xs font-bold text-slate-700 block mb-1">Notes</label>
+                <input id="drawing-notes" type="text" value={newNotes} onChange={e => setNewNotes(e.target.value)} placeholder="Optional notes…" className="w-full rounded-lg border-slate-200 text-sm" maxLength={2000} disabled={saving} />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">File</label>
-                <input type="file" onChange={e => setNewFile(e.target.files?.[0] ?? null)} className="w-full rounded-lg border border-slate-200 text-sm p-2 bg-white" accept=".pdf,.png,.jpg,.jpeg,.webp,.dxf,.dwg,.dgn,.step,.stp,.iges,.igs,.sat,.stl,.3dm" />
-                <p className="mt-1 text-[10px] font-semibold text-slate-500">PDF/images preview in-app. CAD files are stored as download-only. SVG/text/CSV files are blocked.</p>
+                <label htmlFor="drawing-file" className="text-xs font-bold text-slate-700 block mb-1">File</label>
+                <input id="drawing-file" type="file" onChange={e => setNewFile(e.target.files?.[0] ?? null)} className="w-full rounded-lg border border-slate-200 text-sm p-2 bg-white" accept={technicalDrawingUploadRules.allowedExtensions.map((extension) => "." + extension).join(",")} aria-describedby="drawing-file-help" disabled={saving} />
+                <p id="drawing-file-help" className="mt-1 text-[10px] font-semibold text-slate-500">PDF and images can be previewed here. Download CAD files to open them. Maximum file size 25 MB.</p>
               </div>
               <div className="md:col-span-2 flex gap-3 justify-end">
-                <Button type="button" variant="secondary" onClick={() => setIsUploading(false)}>Cancel</Button>
-                <Button type="submit" className="bg-slate-900 text-white hover:bg-slate-800">Upload & Save</Button>
+                <Button type="button" variant="secondary" disabled={saving} onClick={() => setIsUploading(false)}>Cancel</Button>
+                <Button type="submit" disabled={saving} className="bg-slate-900 text-white hover:bg-slate-800">{saving ? "Saving..." : "Upload & Save"}</Button>
               </div>
             </form>
           </CardContent>
@@ -369,10 +378,6 @@ export default function DocumentIntelligencePage() {
       )}
     </div>
   );
-}
-
-function uuidOrNull(value: string) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value) ? value : null;
 }
 
 function fileExtension(name?: string | null) {

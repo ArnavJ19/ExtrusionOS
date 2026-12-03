@@ -9,7 +9,9 @@ begin
   if not found then raise exception 'Packaging material is unavailable for this movement' using errcode='23514'; end if;
   select * into item from public.inventory_items where company_id=material.company_id
     and item_code=concat('PKG-',upper(regexp_replace(coalesce(material.material_code,'MAT'),'[^a-zA-Z0-9]+','-','g'))) for update nowait;
-  if not found then return new; end if;
+  if not found then
+    raise exception 'Reconcile packaging opening stock with inventory before continuing' using errcode='23514';
+  end if;
   select count(*) into mappings from public.packaging_materials where company_id=material.company_id
     and concat('PKG-',upper(regexp_replace(coalesce(material_code,'MAT'),'[^a-zA-Z0-9]+','-','g')))=item.item_code;
   delta:=case new.movement_type when 'issue' then -new.quantity when 'restore' then new.quantity end;

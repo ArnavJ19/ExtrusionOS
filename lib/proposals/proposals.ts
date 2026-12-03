@@ -25,10 +25,10 @@ export const PROPOSAL_TYPE_KEYS = Object.keys(PROPOSAL_TYPES) as [ProposalType, 
 export const proposalStatusLabels = { open: "Waiting for you", accepted: "Accepted", edited: "Accepted with changes", rejected: "Rejected", stale: "Stale: facts changed", expired: "Expired" } as const;
 
 export const proposalRowSchema = z.object({
-  id: z.string().uuid(), proposal_type: z.enum(PROPOSAL_TYPE_KEYS), target_key: z.string(), title: z.string(), payload: z.record(z.unknown()),
-  evidence: z.record(z.unknown()).nullable(), versions: z.record(z.unknown()).nullable(), rule_key: z.string(), reason: z.string(), confidence: z.number().nullable(),
+  id: z.string().uuid(), proposal_type: z.enum(PROPOSAL_TYPE_KEYS), target_key: z.string(), title: z.string(), payload: z.record(z.string(), z.unknown()),
+  evidence: z.record(z.string(), z.unknown()).nullable(), versions: z.record(z.string(), z.unknown()).nullable(), rule_key: z.string(), reason: z.string(), confidence: z.number().nullable(),
   status: z.enum(["open", "accepted", "edited", "rejected", "stale", "expired"]), created_at: z.string(), expires_at: z.string(), decided_at: z.string().nullable(),
-  decided_by: z.string().nullable(), edited_fields: z.array(z.string()), decision_note: z.string().nullable(), outcome: z.record(z.unknown()).nullable(),
+  decided_by: z.string().nullable(), edited_fields: z.array(z.string()), decision_note: z.string().nullable(), outcome: z.record(z.string(), z.unknown()).nullable(),
   editable: z.array(z.string()), can_decide: z.boolean(), stale_now: z.boolean(), job_run_id: z.string().uuid().nullable()
 });
 export type ProposalRow = z.infer<typeof proposalRowSchema>;
@@ -44,7 +44,7 @@ const note = z.string().trim().min(3, "Write at least 3 characters").max(300, "K
 export const decideInputSchema = z.discriminatedUnion("decision", [
   z.object({ id: z.string().uuid(), decision: z.literal("accept"), note: note.optional() }).strict(),
   z.object({ id: z.string().uuid(), decision: z.literal("reject"), note }).strict(),
-  z.object({ id: z.string().uuid(), decision: z.literal("edit"), payload: z.record(z.unknown()), note: note.optional() }).strict()
+  z.object({ id: z.string().uuid(), decision: z.literal("edit"), payload: z.record(z.string(), z.unknown()), note: note.optional() }).strict()
 ]);
 export const decideBatchInputSchema = z.object({ ids: z.array(z.string().uuid()).min(1).max(50), decision: z.enum(["accept", "reject"]), note: note.optional() }).strict()
   .refine(value => value.decision === "accept" || value.note, { message: "Give a reason for rejecting", path: ["note"] });

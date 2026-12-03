@@ -51,6 +51,16 @@ export async function createPressFixture() {
   await db.query("insert into workstation_sessions(id,company_id,operator_id,machine_id,expires_at) values($1,$2,$3,$4,now()+interval '1 day'),($5,$2,$6,$4,now()+interval '1 day')",
     [i.session, i.company, i.production, i.press, i.session2, i.backup]);
   await db.exec("set session_replication_role = origin");
+  // Synthetic quality evidence for the already-issued fixture heat. Factory code
+  // ships no chemistry limits; this is an explicit, independently approved test standard.
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)", [i.quality]);
+  const spec = (await db.query("select public.create_alloy_specification('6063','SYNTHETIC PRESS FIXTURE STANDARD; never use for manufacturing',$1) id", [{Si:{min:0,max:1}}])).rows[0].id;
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)", [i.owner]);
+  await db.query('select public.approve_alloy_specification($1)', [spec]);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)", [i.quality]);
+  const chemistry = (await db.query("select public.record_foundry_chemistry_test($1,'cast',$2,'pass','SYNTHETIC PRESS SAMPLE') id", [i.batch,{Si:0.5}])).rows[0].id;
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)", [i.owner]);
+  await db.query('select public.approve_foundry_chemistry_test($1)', [chemistry]);
   await db.query("select set_config('request.jwt.claim.sub','',false)");
   const press = (command, payload = {}, actor = i.production) => f.call("ap_press", command, payload, actor);
   let tap = 0;

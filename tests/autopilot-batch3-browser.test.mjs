@@ -150,6 +150,11 @@ for (const width of [375, 1280]) {
     await receive.page.getByLabel("UTR / cheque no.").fill("UTR-HAND-1");
     await receive.page.getByRole("button", { name: "Propose allocation" }).click();
     await expect(receive.page.getByLabel("Amount for OMX/26-27/0102")).toHaveValue("20000");
+    const editedAmount = receive.page.getByLabel("Amount for OMX/26-27/0102");
+    await editedAmount.fill("21000.005");
+    await expect(receive.page.getByRole("alert").filter({ hasText: "more than the amount received" })).toBeVisible();
+    await expect(receive.page.getByRole("button", { name: "Record receipt" })).toBeDisabled();
+    await editedAmount.fill("19999.995");
     await expect(receive.page.getByText("on account ₹1,000.00", { exact: false })).toBeVisible();
     await shot(receive.page, "receive-money", width);
     await receive.page.getByRole("button", { name: "Record receipt" }).click();

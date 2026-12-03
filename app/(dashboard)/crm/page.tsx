@@ -15,6 +15,7 @@ import { formatCompactCurrency, formatDate } from "@/lib/utils/format";
 import { AtRiskCustomers } from "@/components/modules/autopilot-batch8/customer-health";
 import { salesDemandAction } from "@/lib/actions/sales-demand";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 type Lead = {
   id: string;
@@ -182,7 +183,7 @@ export default function CrmPage() {
     if (!followupCutoffTime) return [];
     return activities.filter((item) => item.next_followup_date && new Date(item.next_followup_date).getTime() <= followupCutoffTime);
   }, [activities, followupCutoffTime]);
-  const quoteConversionRate = metrics.decided ? `${Math.round(metrics.won * 100 / metrics.decided)}%` : "-";
+  const quoteConversionRate = metrics.decided ? `${roundHalfUp(metrics.won * 100 / metrics.decided)}%` : "-";
 
   async function createOpportunity(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

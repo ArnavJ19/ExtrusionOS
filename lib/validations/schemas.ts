@@ -26,6 +26,10 @@ export const customerSchema = z.object({
 /** AP-038: create and edit forms for parties require a valid GSTIN or the explicit unregistered choice. */
 export const customerFormSchema = customerSchema.superRefine(requireGstChoice);
 
+function optionalProfileNumber(schema: z.ZodType<number>) {
+  return z.preprocess((value) => typeof value === "string" && !value.trim() ? null : value, schema.nullish());
+}
+
 export const profileSchema = z.object({
   hsn_code: z.string().trim().regex(/^(\d{4}|\d{6}|\d{8})?$/, "Enter a 4, 6 or 8 digit HSN").optional().nullable(),
   profile_code: z.string().trim().min(1, "Profile code is required"),
@@ -38,46 +42,46 @@ export const profileSchema = z.object({
   system_type: optionalText,
   end_use_industry: optionalText,
   section_weight_kg_per_m: z.coerce.number().positive("Section weight must be positive").max(1000, "Section weight looks too high"),
-  actual_weight_kg_per_m: z.coerce.number().positive().max(1000).optional().nullable().transform((value) => value || null),
-  weight_tolerance_percent: z.coerce.number().nonnegative().max(100).optional().nullable().transform((value) => value ?? null),
+  actual_weight_kg_per_m: optionalProfileNumber(z.coerce.number().positive().max(1000)).transform((value) => value || null),
+  weight_tolerance_percent: optionalProfileNumber(z.coerce.number().nonnegative().max(100)).transform((value) => value ?? null),
   alloy: optionalText,
   temper: optionalText,
   recommended_alloy: optionalText,
   temper_requirement: optionalText,
-  tensile_strength_mpa: z.coerce.number().nonnegative().optional().nullable().transform((value) => value || null),
-  yield_strength_mpa: z.coerce.number().nonnegative().optional().nullable().transform((value) => value || null),
-  elongation_percent: z.coerce.number().nonnegative().max(100).optional().nullable().transform((value) => value || null),
+  tensile_strength_mpa: optionalProfileNumber(z.coerce.number().nonnegative()).transform((value) => value || null),
+  yield_strength_mpa: optionalProfileNumber(z.coerce.number().nonnegative()).transform((value) => value || null),
+  elongation_percent: optionalProfileNumber(z.coerce.number().nonnegative().max(100)).transform((value) => value || null),
   finish_options: z.union([z.string(), z.array(z.string())]).optional().nullable().transform((value) => {
     if (Array.isArray(value)) return value;
     return value ? value.split(",").map((item) => item.trim()).filter(Boolean) : [];
   }),
-  standard_length_m: z.coerce.number().nonnegative().optional().nullable().transform((value) => value || null),
-  min_cutting_length_m: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  max_cutting_length_m: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  billet_diameter_required_inch: z.coerce.number().positive("Required billet diameter must be positive").optional().nullable().transform((value) => value || null),
+  standard_length_m: optionalProfileNumber(z.coerce.number().nonnegative()).transform((value) => value || null),
+  min_cutting_length_m: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
+  max_cutting_length_m: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
+  billet_diameter_required_inch: optionalProfileNumber(z.coerce.number().positive("Required billet diameter must be positive")).transform((value) => value || null),
   // Geometry
-  section_perimeter_mm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  circumscribing_circle_diameter_mm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  nominal_wall_thickness_mm: z.coerce.number().positive("Wall thickness must be positive").optional().nullable().transform((value) => value || null),
-  min_wall_thickness_mm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  max_wall_thickness_mm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  critical_wall_thickness_mm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
+  section_perimeter_mm: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
+  circumscribing_circle_diameter_mm: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
+  nominal_wall_thickness_mm: optionalProfileNumber(z.coerce.number().positive("Wall thickness must be positive")).transform((value) => value || null),
+  min_wall_thickness_mm: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
+  max_wall_thickness_mm: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
+  critical_wall_thickness_mm: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
   profile_classification: z.enum(["solid", "hollow", "semi_hollow"]).default("solid"),
   number_of_voids: z.coerce.number().int().nonnegative().default(0),
   complexity_rating: z.enum(["simple", "standard", "complex", "very_complex"]).default("standard"),
   tolerance_class: optionalText,
   // Bundle / packing
-  bundle_quantity: z.coerce.number().int().positive().optional().nullable().transform((value) => value || null),
-  pieces_per_bundle: z.coerce.number().int().positive().optional().nullable().transform((value) => value || null),
-  meter_per_bundle: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  kg_per_bundle: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
+  bundle_quantity: optionalProfileNumber(z.coerce.number().int().positive()).transform((value) => value || null),
+  pieces_per_bundle: optionalProfileNumber(z.coerce.number().int().positive()).transform((value) => value || null),
+  meter_per_bundle: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
+  kg_per_bundle: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
   // Surface area
-  surface_area_per_meter_sqm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  powder_coating_area_sqm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  anodizing_area_sqm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  scrap_factor_percent: z.coerce.number().nonnegative().max(100).optional().nullable().transform((value) => value ?? null),
-  recovery_target_percent: z.coerce.number().nonnegative().max(100).optional().nullable().transform((value) => value ?? null),
-  min_acceptable_recovery_percent: z.coerce.number().nonnegative().max(100).optional().nullable().transform((value) => value ?? null),
+  surface_area_per_meter_sqm: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
+  powder_coating_area_sqm: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
+  anodizing_area_sqm: optionalProfileNumber(z.coerce.number().positive()).transform((value) => value || null),
+  scrap_factor_percent: optionalProfileNumber(z.coerce.number().nonnegative().max(100)).transform((value) => value ?? null),
+  recovery_target_percent: optionalProfileNumber(z.coerce.number().nonnegative().max(100)).transform((value) => value ?? null),
+  min_acceptable_recovery_percent: optionalProfileNumber(z.coerce.number().nonnegative().max(100)).transform((value) => value ?? null),
   // Production parameters
   recommended_press: optionalText,
   billet_alloy: optionalText,
@@ -360,20 +364,20 @@ export const brandingSettingsSchema = z.object({
 });
 
 export const savedReportSchema = z.object({
-  report_name: z.string().trim().min(3, "Report name should be at least 3 characters"),
+  report_name: z.string().trim().min(3, "Report name should be at least 3 characters").max(500),
   data_source: z.enum(["customers", "quotes", "orders", "dispatches", "invoices", "payments", "credit_notes", "expenses", "expense_payments", "inventory", "production_jobs", "scrap_records", "dies", "quality_tests", "vendors", "purchases", "packaging_material_purchases"]),
   selected_fields: z.array(z.string().trim()).min(1, "Select at least one field"),
-  filters: z.array(z.object({ field: z.string().trim(), operator: z.enum(["equals", "contains", "gt", "lt", "between"]), value: z.string().trim() })).default([]),
+  filters: z.array(z.object({ field: z.string().trim(), operator: z.enum(["equals", "contains", "gt", "lt", "between"]), value: z.string().trim().min(1, "Enter a filter value").max(1000) }).strict()).default([]),
   grouping: z.string().trim().nullable().optional(),
-  date_range: z.object({ from: z.string().trim().nullable().optional(), to: z.string().trim().nullable().optional() }).default({ from: null, to: null }),
+  date_range: z.object({ from: z.string().date().nullable().optional(), to: z.string().date().nullable().optional() }).strict().default({ from: null, to: null }),
   visibility: z.enum(["private", "company", "owner_only"]).default("private")
 });
 
 export const automationRuleSchema = z.object({
   rule_name: z.string().trim().min(3, "Rule name should be at least 3 characters"),
   trigger_type: z.enum(["quote_created", "quote_sent", "quote_expiring", "quote_approved", "order_created", "order_delayed", "dispatch_created", "invoice_overdue", "inventory_low", "quality_failed", "die_high_rejection", "complaint_created"]),
-  conditions_json: z.record(z.any()).default({}),
-  actions_json: z.array(z.object({ type: z.enum(["create_task", "create_alert", "generate_message", "assign_user", "change_status"]), config: z.record(z.any()).default({}) })).min(1, "Add at least one action"),
+  conditions_json: z.record(z.string(), z.any()).default({}),
+  actions_json: z.array(z.object({ type: z.enum(["create_task", "create_alert", "generate_message", "assign_user", "change_status"]), config: z.record(z.string(), z.any()).default({}) })).min(1, "Add at least one action"),
   is_active: z.coerce.boolean().default(true)
 });
 
@@ -480,8 +484,8 @@ export const foundryBatchSchema = z.object({
   billet_diameter_inch: z.coerce.number().positive("Billet diameter is required"),
   billet_count: z.coerce.number().int().positive("Billet count is required"),
   status: z.enum(["planned", "melting", "cast", "homogenizing", "ready", "issued", "cancelled"]).default("planned"),
-  alloy_composition_default: z.record(z.any()).default({}),
-  alloy_composition_actual: z.record(z.any()).default({}),
+  alloy_composition_default: z.record(z.string(), z.any()).default({}),
+  alloy_composition_actual: z.record(z.string(), z.any()).default({}),
   alloy_composition_altered: z.coerce.boolean().default(false),
   alloy_composition_source: optionalText,
   heat_number: optionalText,
@@ -674,29 +678,6 @@ export const featureFlagSchema = z.object({
   })
 });
 
-export const notificationSchema = z.object({
-  recipient_user_id: z.string().uuid().optional().nullable().or(z.literal("")),
-  notification_type: z.string().trim().min(1).default("system"),
-  severity: z.enum(["info", "success", "warning", "critical"]).default("info"),
-  title: z.string().trim().min(1, "Notification title is required"),
-  body: optionalText,
-  related_entity_type: optionalText,
-  related_entity_id: z.string().uuid().optional().nullable().or(z.literal("")),
-  is_read: z.coerce.boolean().default(false)
-});
-
-export const taskSchema = z.object({
-  task_type: z.string().trim().min(1).default("general"),
-  title: z.string().trim().min(1, "Task title is required"),
-  description: optionalText,
-  priority: z.enum(["low", "normal", "high", "urgent"]).default("normal"),
-  status: z.enum(["open", "in_progress", "completed", "cancelled"]).default("open"),
-  assigned_to: z.string().uuid().optional().nullable().or(z.literal("")),
-  due_date: optionalText,
-  related_entity_type: optionalText,
-  related_entity_id: z.string().uuid().optional().nullable().or(z.literal(""))
-});
-
 export const dataExchangeJobSchema = z.object({
   job_type: z.enum(["import", "export"]),
   module_name: z.string().trim().min(1, "Module name is required"),
@@ -721,5 +702,6 @@ export const userManagementSchema = z.object({
 
 export const quotationAssistantSchema = z.object({
   input_text: z.string().trim().min(12, "Describe the customer requirement in at least 12 characters").max(5000, "Keep the request under 5000 characters"),
-  source_type: z.enum(["natural_language", "whatsapp_message", "drawing_note", "past_quote", "manual"]).default("natural_language")
+  source_type: z.enum(["natural_language", "whatsapp_message", "drawing_note", "past_quote", "manual"]).default("natural_language"),
+  request_id: z.string().uuid().optional()
 });

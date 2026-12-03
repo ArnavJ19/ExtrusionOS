@@ -23,7 +23,7 @@ export function createNov7ActionsFixture(modulePath) {
   const state = {};
   function reset() {
     Object.assign(state, { context: { companyId: ids.company, userId: ids.owner, role: "owner", dealerId: null }, authenticated: true, calls: [], tables: {}, failTables: new Set(), insertError: null,
-      rpcHandler: null, revalidated: [], storage: state.storage ?? {} });
+      rpcHandler: null, tableHandler: null, revalidated: [], requestHeaders: { origin: "https://app.example.invalid", host: "app.example.invalid" }, emailResult: { success: false, error: "Synthetic email provider unavailable" }, sentInvites: [], storage: state.storage ?? {} });
   }
   reset();
   function client() {
@@ -32,6 +32,7 @@ export function createNov7ActionsFixture(modulePath) {
         const call = { table, columns: "", filters: [], or: null, limit: null, insert: null, update: null, single: false };
         state.calls.push(call);
         const run = () => {
+          if (state.tableHandler) return state.tableHandler(call);
           if (state.failTables.has(table)) return { data: null, error: { code: "PGRST000", message: "Synthetic failure" } };
           const rows = (state.tables[table] ??= []);
           if (call.insert) {
@@ -43,6 +44,7 @@ export function createNov7ActionsFixture(modulePath) {
           let found = rows.filter(row => call.filters.every(filter => matches(row, filter)) && (!call.or || orMatches(row, call.or)));
           if (call.update) { for (const row of found) Object.assign(row, call.update); return { data: found, error: null }; }
           if (call.limit !== null) found = found.slice(0, call.limit);
+          if (call.range) found = found.slice(call.range[0], call.range[1] + 1);
           if (call.single) return found.length === 1 ? { data: found[0], error: null } : found.length ? { data: null, error: { message: "Multiple rows" } } : { data: null, error: null };
           return { data: found, error: null };
         };
@@ -51,6 +53,7 @@ export function createNov7ActionsFixture(modulePath) {
           neq(field, value) { call.filters.push(["neq", field, value]); return builder; }, is(field, value) { call.filters.push(["is", field, value]); return builder; },
           ilike(field, value) { call.filters.push(["ilike", field, value]); return builder; }, in(field, value) { call.filters.push(["in", field, value]); return builder; },
           or(value) { call.or = value; return builder; }, order() { return builder; }, limit(value) { call.limit = value; return builder; },
+          range(from, to) { call.range = [from, to]; return builder; },
           maybeSingle() { call.single = true; return builder; }, single() { call.single = true; return builder; },
           insert(value) { call.insert = value; return builder; }, update(value) { call.update = value; return builder; },
           then(resolve, reject) { return Promise.resolve().then(run).then(resolve, reject); }
@@ -71,6 +74,8 @@ export function createNov7ActionsFixture(modulePath) {
     if (request === "@/lib/auth") return { getSessionContext: async () => { if (!state.authenticated) throw Error("No session"); return state.context; } };
     if (request === "@/lib/supabase/server") return { createClient: async () => client() };
     if (request === "next/cache") return { revalidatePath(path) { state.revalidated.push(path); } };
+    if (request === "next/headers") return { headers: async () => new Headers(state.requestHeaders) };
+    if (request === "@/lib/communications/email") return { sendInviteEmail: async input => { state.sentInvites.push(input); return state.emailResult; } };
     return original(request, parent, isMain);
   };
   let loaded;

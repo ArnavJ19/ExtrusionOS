@@ -83,6 +83,19 @@ export const assuranceMutationSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("incoming.release"), receipt_line_id: uuid, quantity_kg: kg, batch_number: z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9/_-]{1,39}$/, "Use letters, digits, slash, dash or underscore"),
     alloy: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{2,20}$/, "Enter the alloy such as 6063"), temper: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{1,10}$/, "Enter the temper such as F"),
     diameter_mm: z.number().finite().min(20).max(800).refine(decimals(1), "Use at most one decimal").optional(), heat_number: text(2, 40, "Heat number").optional(), note }).strict(),
+  z.object({
+    action: z.literal("incoming.release_physical"), receipt_line_id: uuid, receipt_acceptance_id: uuid,
+    receipt_lot_label: z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9/_-]{1,39}$/, "Use letters, digits, slash, dash or underscore"),
+    alloy: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{2,20}$/, "Enter the alloy recorded on the billets"),
+    temper: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{1,10}$/, "Enter the temper recorded on the billets"),
+    heat_number: text(2, 40, "Supplier heat number"),
+    diameter_inch: z.number().finite().min(0.01).max(32).refine(decimals(2), "Use at most two decimals"),
+    diameter_mm: z.number().finite().min(20).max(800).refine(decimals(2), "Use at most two decimals"),
+    length_mm: z.number().finite().min(0.01).max(99999999.99).refine(decimals(2), "Use at most two decimals"),
+    billet_weights_kg: z.array(z.number({ invalid_type_error: "Enter a measured kg value on each line" }).finite().min(0.001).max(1000000)
+      .refine(decimals(3), "Use at most three decimal places for kg")).min(1, "Enter the measured billet weights").max(1000),
+    weighbridge_reference: text(1, 120, "Weighbridge slip reference").optional(), note
+  }).strict(),
   z.object({ action: z.literal("incoming.reverse"), id: uuid, note }).strict(),
   z.object({ action: z.literal("delivery.record"), packing_item_id: uuid, disposition: z.enum(["accepted", "refused", "damaged", "short_claimed"]), quantity_kg: kg, receiver_name: text(2, 120, "Receiver name"), evidence, note }).strict(),
   z.object({ action: z.literal("delivery.resolve"), id: uuid, resolution: z.enum(["redelivery", "credit_claim", "return_expected", "verified_shortage", "claim_rejected"]),
@@ -142,6 +155,7 @@ const ACTION_ROLES: Record<AssuranceAction, readonly string[]> = {
   "drawing.release": ["owner", "admin", "factory_manager", "quality"], "drawing.deviation": ["owner", "admin", "factory_manager", "quality"], "drawing.withdraw": ["owner", "admin", "factory_manager", "quality"],
   "incoming.dispose": ["owner", "admin", "factory_manager", "quality"], "incoming.reverse": ["owner", "admin", "factory_manager", "quality"],
   "incoming.return": ["owner", "admin", "factory_manager", "inventory_manager"], "incoming.release": ["owner", "admin", "inventory_manager"],
+  "incoming.release_physical": ["owner", "admin", "inventory_manager"],
   "delivery.record": ["owner", "admin", "dispatch_manager", "dispatch", "sales_manager"], "delivery.reverse": ["owner", "admin", "dispatch_manager", "dispatch", "sales_manager"],
   "delivery.resolve": ["owner", "admin", "dispatch_manager", "sales_manager", "inventory_manager", "accounts"],
   "change.propose": ["owner", "admin", "sales_manager", "sales", "factory_manager"], "change.decide": ["owner", "admin", "factory_manager", "sales_manager"], "change.resolve": ASSURANCE_ROLES,
@@ -180,7 +194,7 @@ export type AssuranceCommand = z.input<typeof assuranceCommandSchema>;
 
 export const assuranceRowSchema = z.object({
   id: uuid, label: z.string(), status: z.string(), owner: z.string().nullable(), due_date: z.string().nullable(),
-  summary: z.string(), source_href: z.string().nullable(), details: z.record(z.unknown())
+  summary: z.string(), source_href: z.string().nullable(), details: z.record(z.string(), z.unknown())
 }).strict();
 export type AssuranceRow = z.infer<typeof assuranceRowSchema>;
 export const assuranceListSchema = z.object({ rows: z.array(assuranceRowSchema).max(10), total_count: z.number().int().nonnegative(), as_of: z.string() }).strict();
@@ -191,7 +205,7 @@ export type AssuranceDetail = z.infer<typeof assuranceDetailSchema>;
 export const assuranceLookupSchema = z.array(z.object({ value: uuid, label: z.string(), context: z.string() }).strict()).max(20);
 export const assuranceOutcomeSchema = z.object({
   request_id: uuid, state: z.enum(["prepared", "confirmed", "rejected", "abandoned", "not_recorded"]), fingerprint: z.string().regex(/^[0-9a-f]{32}$/),
-  expires_at: z.string(), action: z.string(), review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])) }).strict(),
+  expires_at: z.string(), action: z.string(), review: z.object({ title: z.string(), effect: z.string(), warnings: z.array(z.string()), facts: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])) }).strict(),
   result: z.object({ label: z.string(), href: z.string().nullable(), message: z.string() }).strict().nullable()
 }).strict();
 export type AssuranceOutcome = z.infer<typeof assuranceOutcomeSchema>;

@@ -4,6 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 const STATUS_COLORS: Record<string, string> = {
   draft: "bg-slate-100 text-slate-700",
@@ -105,7 +107,7 @@ function Badge({ value, className = "bg-slate-100 text-slate-700" }: { value: st
 }
 
 function formatCompactMoney(value: number) {
-  if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
-  if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+  if (value >= 10000000) return `₹${formatFixedDecimal((value / 10000000), 1)}Cr`;
+  if (value >= 100000) return `₹${formatFixedDecimal((value / 100000), 1)}L`;
   return `₹${value.toLocaleString("en-IN")}`;
 }

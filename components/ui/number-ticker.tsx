@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+
 
 type NumberTickerProps = {
   /** The target number to animate to */
@@ -22,7 +24,7 @@ type NumberTickerProps = {
 };
 
 function formatIndian(n: number, decimals: number): string {
-  const fixed = n.toFixed(decimals);
+  const fixed = formatFixedDecimal(n, decimals);
   const [intPart, decPart] = fixed.split(".");
   // Indian numbering: last 3, then groups of 2
   const sign = intPart.startsWith("-") ? "-" : "";
@@ -52,7 +54,7 @@ export function NumberTicker({ value, duration = 800, decimals = 0, prefix = "",
       const progress = Math.min(elapsed / duration, 1);
       const eased = easeOutExpo(progress);
       const current = from + (to - from) * eased;
-      const text = formatted ? formatIndian(current, decimals) : current.toFixed(decimals);
+      const text = formatted ? formatIndian(current, decimals) : formatFixedDecimal(current, decimals);
       setDisplay(text);
       if (progress < 1) {
         rafRef.current = requestAnimationFrame(tick);

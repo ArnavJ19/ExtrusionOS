@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { apWrite, buttonClass, Empty, Failure, inputClass, Loading, Message, Pager, Section, useApRead } from "@/components/modules/order-to-cash/ui";
 import { fmtDay, inr } from "@/lib/order-to-cash/commands";
+import { roundWeight } from "@/lib/calculations/pcda/rounding";
 
 type Notice = { tone: "ok" | "error"; text: string } | null;
 type Terms = { purchase_order_line_id: string; grade: string; metal_rate: number; grade_discount: number; rate_reference: string };
@@ -75,7 +76,7 @@ export function PurchaseTrace({ orderId, status, lines, canPrice, canFinance, on
         <b>{t.grade}</b> / Metal {inr(t.metal_rate)} less {inr(t.grade_discount)} = <b>{inr(t.metal_rate - t.grade_discount)}/kg</b> / {t.rate_reference}</p>)}
       {data.receipts.length ? <ul className="divide-y">{data.receipts.map(grn => <li key={grn.id} className="py-2 text-sm">
         <b>{fmtDay(grn.receipt_date)} / {grn.ticket ?? grn.reference ?? "Goods receipt"}</b>
-        {grn.gross_kg != null && grn.tare_kg != null ? <p>Gross {grn.gross_kg} kg / Tare {grn.tare_kg} kg / Net {Number((grn.gross_kg - grn.tare_kg).toFixed(3))} kg</p> : null}
+        {grn.gross_kg != null && grn.tare_kg != null ? <p>Gross {grn.gross_kg} kg / Tare {grn.tare_kg} kg / Net {roundWeight(grn.gross_kg - grn.tare_kg)} kg</p> : null}
         {grn.inspection?.grade ? <p>{grn.inspection.grade} / Moisture {grn.inspection.moisture_percent}% / Attachments {grn.inspection.attachment_deduction_kg} kg</p> : null}
         {Number(grn.rejected) > 0 ? <p>Rejected quantity {grn.rejected}. Review the supplier credit against the posted bill.</p> : null}
       </li>)}</ul> : <Empty>No goods receipts yet.</Empty>}

@@ -13,11 +13,12 @@ import { getErrorMessage } from "@/lib/utils/errors";
 import { dispatchSchema } from "@/lib/validations/schemas";
 import { indexDispatchReadiness } from "@/lib/dispatches/readiness-index";
 import { duplicateGate, duplicateMessage, type DuplicateConfirmation, type DuplicateMatch } from "@/lib/order-to-cash/duplicates";
+import { measureDispatchBundle, summarizeDispatchBundles } from "@/lib/calculations/dispatch-measurements";
 
 const deliveryStatusSchema = dispatchSchema.shape.delivery_status;
 const sharedDispatchLines = z.object({
   id: z.string().uuid(), job: z.string().uuid(), order_line: z.string().uuid(), label: z.string(),
-  weight: z.number().nonnegative(), pieces: z.number().int().nonnegative(), metres: z.number().nonnegative(),
+  weight: z.number().nonnegative(), pieces: z.number().int().nonnegative(), metres: z.number().nonnegative(), released: z.boolean(),
 }).array();
 
 type SaveDispatchInput = Omit<z.input<typeof dispatchSchema>, "number_of_bundles" | "total_weight_kg" | "bundle_tare_weights_kg"> & {
@@ -82,7 +83,6 @@ async function loadDispatchSourceLines(
   const millJobs = jobs.filter((job: any) => String(job.finishing_type ?? "mill_finish") === "mill_finish");
   const jobIds = millJobs.map((job: any) => job.id);
   const finishedJobs = jobs.filter((job: any) => String(job.finishing_type ?? "mill_finish") !== "mill_finish");
-
   const [qualityResult, packagingResult, packingTotals, consumptionTotals, finishingReadiness, sharedResult] = await Promise.all([
     jobIds.length
       ? supabase.from("quality_inspections").select("production_job_id, finishing_job_id, quantity_checked_kg, status").eq("company_id", companyId).in("production_job_id", jobIds)
@@ -169,14 +169,11 @@ async function loadDispatchSourceLines(
         return [];
       }
     } else {
-      const approvedWeight = qualityRequired
-        ? readiness.approvedByJobKg.get(job.id) ?? 0
-        : actualWeight;
+      const approvedWeight = qualityRequired ? readiness.approvedByJobKg.get(job.id) ?? 0 : actualWeight;
       if (approvedWeight <= 0) {
         blockers.push(`${job.job_number ?? "Production job"} has no QC-released quantity.`);
         return [];
       }
-      // Only completed packaging with issued material releases weight, capped by the kg it packed.
       const packagedWeight = readiness.packagedByJobKg.get(job.id) ?? 0;
       if (packagedWeight <= 0) {
         blockers.push(`${job.job_number ?? "Production job"} is waiting for completed packaging with issued material.`);
@@ -187,13 +184,13 @@ async function loadDispatchSourceLines(
 
     const shared = sharedByJob.get(String(job.id));
     if (shared?.length) {
-      if (releasedWeight + 0.001 < actualWeight) {
+      if (releasedWeight + 0.001 < actualWeight || shared.some(line => !line.released)) {
         blockers.push(`${job.job_number ?? "Shared job"} needs QC and packaging release for its full weighed output.`);
         return [];
       }
       return shared.filter(line => line.weight > 0 && line.pieces > 0 && line.metres > 0).map(line => ({
         ...job, id: line.id, job_number: `${job.job_number || "Production job"} / ${line.label}`,
-        production_job_id: job.id, production_order_item_id: line.order_line, source_kind: "production",
+        production_job_id: job.id, production_order_item_id: line.order_line, order_item_id: line.order_line, source_kind: "production",
         available_weight_kg: line.weight, available_pieces: line.pieces, available_length_m: line.metres,
       }));
     }
@@ -266,7 +263,8 @@ export async function getDispatchSourcesAction(orderId: string, editingId?: stri
           stockBatchLabel: batch?.bundle_number ? `${batch.bundle_number}${batch.location ? ` - ${batch.location}` : ""}` : null,
           availableWeightKg,
           availablePieces,
-          availableLengthM
+          availableLengthM,
+          ...(line.production_job_id ? { exactProductionLine: true } : {})
         };
       })
     };
@@ -284,16 +282,12 @@ export async function saveDispatchAction(input: SaveDispatchInput): Promise<Disp
     if (!input.bundles?.length) {
       return { success: false, error: "Scan or enter every physical bundle before recording the dispatch." };
     }
-    const measured = input.bundles.reduce((totals, bundle) => {
-      const gross = Number(bundle.gross_weight_kg ?? 0);
-      const tare = Number(bundle.tare_weight_kg ?? 0);
-      return { net: totals.net + gross - tare, tare: totals.tare + tare };
-    }, { net: 0, tare: 0 });
+    const measured = summarizeDispatchBundles(input.bundles);
     const parsed = dispatchSchema.safeParse({
       ...input,
       number_of_bundles: input.bundles.length,
-      total_weight_kg: Number(measured.net.toFixed(3)),
-      bundle_tare_weights_kg: input.bundles.map((bundle) => bundle.tare_weight_kg).join("\n")
+      total_weight_kg: measured.net,
+      bundle_tare_weights_kg: input.bundles.map((bundle) => measureDispatchBundle(bundle).tare_weight_kg).join("\n")
     });
     if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Please check dispatch details." };
 
@@ -308,10 +302,9 @@ export async function saveDispatchAction(input: SaveDispatchInput): Promise<Disp
     if (editingId && !currentDispatchResult.data) return { success: false, error: "Dispatch not found for this company." };
 
     const currentDispatch = currentDispatchResult.data;
-    const totalTareWeightKg = Number(measured.tare.toFixed(3));
     const payload = {
       ...parsed.data,
-      total_tare_weight_kg: totalTareWeightKg,
+      total_tare_weight_kg: measured.tare,
       transporter_name: parsed.data.transporter_name || null,
       vehicle_number: parsed.data.vehicle_number || null,
       driver_name: parsed.data.driver_name || null,
@@ -379,6 +372,9 @@ export async function updateDeliveryStatusAction(
     if (!parsedDispatchId.success) return { success: false, error: "Invalid dispatch." };
     const parsedStatus = deliveryStatusSchema.safeParse(status);
     if (!parsedStatus.success) return { success: false, error: "Invalid delivery status." };
+    if ((parsedStatus.data === "damaged" || parsedStatus.data === "returned") && !remarks?.trim()) {
+      return { success: false, error: "Enter the transport event reason before recording damage or return." };
+    }
     const proofPath = proofOfDeliveryUrl?.trim() || "";
     const expectedProofPrefix = `${context.companyId}/dispatches/${parsedDispatchId.data}/proof-of-delivery/`;
     if (proofPath && !proofPath.startsWith(expectedProofPrefix)) {

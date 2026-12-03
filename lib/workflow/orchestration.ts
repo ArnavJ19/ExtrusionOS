@@ -225,7 +225,7 @@ export const boardSchema = z.object({
 });
 export type Board = z.infer<typeof boardSchema>;
 
-export const summarySchema = z.record(z.union([z.number(), z.string(), z.boolean(), z.null()]));
+export const summarySchema = z.record(z.string(), z.union([z.number(), z.string(), z.boolean(), z.null()]));
 
 export const inboxSchema = z.object({
   view: z.string(), page: z.number(), page_size: z.number(), total: z.number(), departments: z.array(z.string()),
@@ -268,7 +268,7 @@ export const prepDetailSchema = z.object({
   id: z.string(), status: z.string(), cycle: z.number(), production_job_id: z.string(), job_number: z.string().nullable(), job_status: z.string(), job_die_id: z.string().nullable(),
   die_id: z.string(), die_number: z.string(), die_status: z.string(), die_type: z.string().nullable(), die_location: z.string().nullable(), order_number: z.string().nullable(),
   profile_code: z.string().nullable(), planned_start_at: z.string().nullable(), queue_rank: z.number().nullable(), machine_name: z.string().nullable(), hold_expired: z.boolean().nullable(),
-  check_results: z.record(z.unknown()).nullable(), check_note: z.string().nullable(), preparation_note: z.string().nullable(), preheat_scheduled_for: z.string().nullable(),
+  check_results: z.record(z.string(), z.unknown()).nullable(), check_note: z.string().nullable(), preparation_note: z.string().nullable(), preheat_scheduled_for: z.string().nullable(),
   oven_reference: z.string().nullable(), preheat_started_at: z.string().nullable(), preheat_completed_at: z.string().nullable(), preheat_temperature_c: z.coerce.number().nullable(),
   preheat_soak_minutes: z.number().nullable(), issued_at: z.string().nullable(), returned_at: z.string().nullable(), return_condition: z.string().nullable(),
   standard: z.object({ id: z.string(), name: z.string(), die_type: z.string().nullable(), min_temperature_c: z.coerce.number(), max_temperature_c: z.coerce.number(),

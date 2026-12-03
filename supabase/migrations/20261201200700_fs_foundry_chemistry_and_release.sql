@@ -41,27 +41,40 @@ language sql stable set search_path = pg_catalog as $$
 $$;
 revoke all on function private.metal_balance_limit(uuid,text,numeric) from public,anon,authenticated;
 
-create table public.alloy_specifications (
-  id uuid primary key default gen_random_uuid(),
-  company_id uuid not null references public.companies(id),
-  alloy text not null check(length(alloy) between 1 and 40),
-  revision integer not null check(revision>0),
-  standard_reference text not null check(length(btrim(standard_reference)) between 3 and 240),
-  limits jsonb not null,
-  status text not null default 'draft' check(status in ('draft','approved','superseded')),
-  created_by uuid not null references auth.users(id),
-  created_at timestamptz not null default clock_timestamp(),
-  approved_by uuid references auth.users(id),
-  approved_at timestamptz,
-  unique(company_id,id), unique(company_id,alloy,revision),
-  check ((status='draft' and approved_by is null and approved_at is null)
-    or (status<>'draft' and approved_by is not null and approved_by<>created_by and approved_at is not null))
-);
-create unique index alloy_specifications_current on public.alloy_specifications(company_id,alloy) where status='approved';
-alter table public.alloy_specifications enable row level security;
-revoke all on public.alloy_specifications from public,anon,authenticated;
-grant select on public.alloy_specifications to authenticated;
-create policy alloy_specifications_read on public.alloy_specifications for select to authenticated using(private.foundry_readable(company_id));
+-- The earlier FS-112 migration already owns this table and is present on hosted.
+-- Expose the newer display name without changing or copying approved evidence.
+alter table public.alloy_specifications
+  add column standard_reference text generated always as (source_reference) stored;
+
+create or replace function private.fs_guard_alloy_specification() returns trigger
+language plpgsql set search_path=pg_catalog as $$ begin
+  if tg_op='DELETE' then raise exception 'Specification history cannot be deleted' using errcode='23514'; end if;
+  if old.status<>'draft' and (to_jsonb(new)-array['status','standard_reference']) is distinct from
+    (to_jsonb(old)-array['status','standard_reference']) then
+    raise exception 'Approved specification evidence is immutable; draft a new revision' using errcode='23514'; end if;
+  if old.status<>'draft' and not (old.status='approved' and new.status='superseded') then
+    raise exception 'Approved specification status is immutable' using errcode='23514'; end if;
+  return new;
+end $$;
+
+create or replace function private.fs_valid_alloy_limits(p jsonb) returns boolean
+language plpgsql immutable set search_path=pg_catalog as $$
+declare e record; lo numeric; hi numeric; band numeric; minimum_total numeric:=0;
+begin
+  if p is null or jsonb_typeof(p)<>'object' or p='{}' then return false; end if;
+  if (select count(*) from jsonb_object_keys(p)) > 64 then return false; end if;
+  for e in select * from jsonb_each(p) loop
+    if e.key !~ '^([A-Z][a-z]?|OthersTotal)$' or jsonb_typeof(e.value)<>'object'
+      or jsonb_typeof(e.value->'min') is distinct from 'number' or jsonb_typeof(e.value->'max') is distinct from 'number'
+      or (e.value ? 'review_band' and jsonb_typeof(e.value->'review_band') is distinct from 'number')
+      or (e.value - array['min','max','review_band']) <> '{}'::jsonb then return false; end if;
+    lo:=(e.value->>'min')::numeric; hi:=(e.value->>'max')::numeric;
+    band:=coalesce((e.value->>'review_band')::numeric,0);
+    if lo<0 or hi>100 or lo>hi or band<0 or band>(hi-lo)/2 then return false; end if;
+    minimum_total:=minimum_total+lo;
+  end loop;
+  return minimum_total<=100;
+end $$;
 
 create function public.draft_foundry_alloy_spec(p_alloy text,p_standard text,p_limits jsonb) returns uuid
 language plpgsql security definer set search_path = pg_catalog as $$
@@ -100,7 +113,7 @@ begin
     raise exception 'The approved limits must permit a physically possible assay' using errcode = '23514';
   end if;
   perform pg_advisory_xact_lock(hashtextextended(company::text||':alloy:'||alloy_name,0));
-  insert into public.alloy_specifications(company_id,alloy,revision,standard_reference,limits,created_by)
+  insert into public.alloy_specifications(company_id,alloy,revision,source_reference,limits,created_by)
   values(company,alloy_name,coalesce((select max(revision) from public.alloy_specifications where (company_id,alloy)=(company,alloy_name)),0)+1,
     btrim(p_standard),p_limits,auth.uid()) returning id into spec_id;
   return spec_id;
@@ -137,7 +150,6 @@ grant execute on function public.approve_foundry_alloy_spec(uuid) to authenticat
 alter table public.foundry_chemistry_tests
   drop constraint foundry_chemistry_tests_result_check,
   add constraint foundry_chemistry_tests_result_check check(result in ('pass','borderline','fail')),
-  add column specification_id uuid,
   add column element_results jsonb,
   add column capture_source text not null default 'legacy' check(capture_source in ('legacy','manual','spectrometer_file','device')),
   add column concession_reason text,
@@ -177,6 +189,12 @@ begin
 end;
 $$;
 revoke all on function private.foundry_chemistry_evaluation(jsonb,jsonb) from public,anon,authenticated;
+
+-- Both the older chemistry command and the newer release path must honour review bands.
+create or replace function private.fs_chemistry_result(p_limits jsonb,p_composition jsonb) returns text
+language sql immutable set search_path=pg_catalog as $$
+  select private.foundry_chemistry_evaluation(p_limits,p_composition)->>'result'
+$$;
 
 create function private.write_foundry_chemistry(p_batch uuid,p_spec uuid,p_stage text,p_composition jsonb,
   p_reference text,p_notes text,p_source text) returns uuid

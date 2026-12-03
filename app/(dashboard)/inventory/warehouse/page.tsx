@@ -8,6 +8,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { formatCurrency, formatDate } from "@/lib/utils/format";
+import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 import {
   accuracyRows, ageingRows, billetResult, bundleRows, countRows, ledgerRows, packagingRows, reconciliationRuns,
   stockManagers, stockQuantity, stockReaders, stockSigners, stockView, stockViews, warehouseResult,
@@ -159,7 +160,7 @@ function CountProgramme({ data, manage }: { data: WarehouseResult; manage: boole
     </section> : null}
     <section className={panel}><h2 className="mb-3 text-lg font-bold">Monthly first-count accuracy</h2>
       {accuracy.data.length ? <div className="grid gap-2 sm:grid-cols-3">{accuracy.data.map(month => <div className="rounded-xl bg-slate-50 p-3" key={month.month_start}>
-        <p className="text-sm font-semibold">{month.month_start.slice(0, 7)}</p><p className="text-xl font-bold">{(month.matched * 100 / month.observed).toFixed(1)}%</p><p className="text-xs text-slate-600">{month.matched} of {month.observed} bundles matched</p>
+        <p className="text-sm font-semibold">{month.month_start.slice(0, 7)}</p><p className="text-xl font-bold">{formatFixedDecimal(month.matched * 100 / month.observed, 1)}%</p><p className="text-xs text-slate-600">{month.matched} of {month.observed} bundles matched</p>
       </div>)}</div> : <p className="text-sm text-slate-600">Accuracy appears after a scheduled count closes.</p>}
     </section>
     <section className={panel}><h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><ClipboardCheck className="size-5 text-orange" aria-hidden="true" /> Rack count schedule</h2>

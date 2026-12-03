@@ -85,9 +85,9 @@ test("actual browser payloads preserve receipt identity through QC SQL and the p
     await ui.open();await ui.choose('Completed production job *','PROD-R18');await ui.choose('Accepted finishing receipt',/Original receipt/);
     await ui.choose('Inspection result','Approved');await ui.page.getByRole('button',{name:'Save record',exact:true}).click();
     await ui.page.waitForFunction(()=>window.__receipts.writes.length===1).catch(async error=>{throw new Error(`${error.message}\n${await ui.page.locator('body').innerText()}`);});const quality=await ui.page.evaluate(()=>window.__receipts.writes[0]);
-    assert.equal(quality.kind,'quality_inspections');assert.equal(quality.input.finishing_job_id,original);assert.equal(quality.input.quantity_checked_kg,40);
-    assert.equal(quality.input.inspector_name,'Signed-in inspector');
-    await sql.attempt(()=>sql.db.query("select private.insert_jsonb_row('public.quality_inspections'::regclass,$1) id",[quality.input]));
+    assert.equal(quality.kind,'quality-action');assert.equal(quality.input.finishing_job_id,original);assert.equal(quality.input.quantity_checked_kg,40);
+    assert.equal(Object.hasOwn(quality.input,'company_id'),false);
+    await sql.attempt(()=>sql.db.query("select private.insert_jsonb_row('public.quality_inspections'::regclass,$1) id",[{...quality.input,company_id:f.company,created_by:f.actor}]));
     const pkg=before.packaging.find(row=>row.finishing_job_id===original);
     await ui.open(`mode=packaging&edit=${pkg.id}`);await ui.choose('Status','Completed');await ui.page.getByRole('button',{name:'Add Material',exact:true}).click();
     await ui.page.getByPlaceholder('Select material',{exact:true}).click();await ui.page.getByRole('option',{name:/Synthetic packing film/}).click();

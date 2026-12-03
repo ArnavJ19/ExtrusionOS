@@ -35,6 +35,12 @@ import { JobCutPanel } from "@/components/modules/autopilot-batch10/cut-combine"
 import { CREW_ROLES, CUT_ROLES, ENERGY_ROLES } from "@/lib/autopilot-batch10/commands";
 import Link from "next/link";
 import { qualityLink, sharedJobReaders, traceHref, traceReaders } from "@/lib/quality/workstream";
+import { JobLineEvidence } from "@/components/modules/production/job-line-evidence";
+import { JobLinePlan } from "@/components/modules/production/job-line-plan";
+import { ProductionHandoffPanel } from "@/components/modules/production/production-handoff-panel";
+import { productionLineLimit, productionLinePlannerRoles, type ProductionLineAllocation } from "@/lib/workflow/production-line-output";
+import { loadBilletSourceEvidence } from "@/lib/production/billet-source-evidence";
+import { Suspense } from "react";
 
 const SCRAP_RECORD_LIMIT = 200;
 
@@ -47,13 +53,13 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
   const [jobResult, billetResult, scrapResult, exceptionResult] = await Promise.all([
     supabase
       .from("production_jobs")
-      .select("id, job_number, status, planned_quantity_kg, pieces, length_per_piece_m, actual_quantity_kg, actual_pieces, actual_meters, finishing_type, order_id, die_id, machine_id, profile_id")
+      .select("id, job_number, status, planned_quantity_kg, pieces, length_per_piece_m, actual_quantity_kg, actual_pieces, actual_meters, finishing_type, order_id, source_line_id, die_id, machine_id, profile_id, updated_at")
       .eq("company_id", context.companyId)
       .eq("id", id)
       .maybeSingle(),
     supabase
       .from("foundry_billets")
-      .select("id, weight_kg, measured_weight_kg, status")
+      .select("id, weight_kg, measured_weight_kg, status, foundry_batch_id, outsourced_batch_id")
       .eq("company_id", context.companyId)
       .eq("production_job_id", id),
     supabase
@@ -72,7 +78,38 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
   const job = jobResult.data;
   if (jobResult.error || !job) notFound();
   if (billetResult.error) throw new Error("Could not load linked billet input for this production job.");
+  const canPlanLines = !context.dealerId && productionLinePlannerRoles.some(role => role === context.role)
+    && job.status === "planned" && Boolean(job.source_line_id && job.updated_at && job.order_id)
+    && (job.finishing_type ?? "mill_finish") === "mill_finish" && Number(job.length_per_piece_m) > 0;
+  const [allocationResult, compatibleResult] = await Promise.all([
+    supabase.from("production_job_lines").select("order_item_id, planned_quantity_kg, actual_quantity_kg, actual_pieces, order_items(item_description, section_number)")
+      .eq("company_id", context.companyId).eq("production_job_id", id).order("linked_at").order("order_item_id").limit(productionLineLimit + 1),
+    canPlanLines ? supabase.from("order_items").select("id, item_description, section_number, finishing_type, die_id, drawing_document_id, drawing_revision, alloy_id, temper_id")
+      .eq("company_id", context.companyId).eq("order_id", job.order_id).eq("profile_id", job.profile_id)
+      .eq("length_per_piece_m", job.length_per_piece_m).order("created_at").order("id").limit(100)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  const orderLabel = (line: { item_description?: string | null; section_number?: string | null } | null, index: number) =>
+    `Line ${line?.section_number || index + 1}${line?.item_description ? ` - ${line.item_description}` : ""}`;
+  const allocations: ProductionLineAllocation[] | null = allocationResult.error || (allocationResult.data?.length ?? 0) > productionLineLimit
+    ? null : (allocationResult.data ?? []).map((line, index) => ({
+      order_item_id: line.order_item_id, planned_quantity_kg: Number(line.planned_quantity_kg),
+      actual_quantity_kg: line.actual_quantity_kg == null ? null : Number(line.actual_quantity_kg),
+      actual_pieces: line.actual_pieces == null ? null : Number(line.actual_pieces),
+      label: orderLabel(Array.isArray(line.order_items) ? line.order_items[0] : line.order_items, index)
+    }));
+  const primary = compatibleResult.data?.find(line => line.id === job.source_line_id);
+  const compatible = (compatibleResult.data ?? []).flatMap((line, index) => primary
+    && (line.finishing_type ?? "mill_finish") === "mill_finish" && (!line.die_id || line.die_id === job.die_id)
+    && line.drawing_document_id === primary.drawing_document_id && line.drawing_revision === primary.drawing_revision
+    && line.alloy_id === primary.alloy_id && line.temper_id === primary.temper_id
+    ? [{ id: line.id, label: orderLabel(line, index) }] : []);
   const linkedBillets = billetResult.data ?? [];
+  const canReadSources = !context.dealerId && can(context.role, "read", "foundry");
+  const usedBillets = linkedBillets.filter(billet => ["issued", "consumed"].includes(billet.status));
+  const sourceEvidence = canReadSources && usedBillets.length ? await loadBilletSourceEvidence(supabase, context.companyId,
+    usedBillets.map(billet => ({ ...billet, production_job_id: id }))) : null;
+  const materialSources = sourceEvidence?.byJob.get(id);
   const scrapRecords = scrapResult.error || (scrapResult.data ?? []).length > SCRAP_RECORD_LIMIT ? null : scrapResult.data ?? [];
   const reversalResult = scrapRecords && scrapRecords.length
     ? await supabase.from("scrap_record_reversals").select("scrap_record_id, reversed_weight_kg").eq("company_id", context.companyId).in("scrap_record_id", scrapRecords.map((record) => record.id))
@@ -97,6 +134,8 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
   const canUpdate = can(context.role, "update", "production");
   const canCorrect = ["owner", "admin", "production_manager"].includes(context.role);
   const controls = await productionJobControls(supabase, context, id);
+  const visibleControls = (allocations?.length ?? 0) > 1 || allocations === null
+    ? controls.filter(control => control.key !== "stock_from_surplus") : controls;
   // UPGRADE_EOS features 63 and 72: readiness is computed by the database with its start rules.
   const showReadiness = !context.dealerId && canReadHolds(context.role);
   let readiness: ReadinessResponse | null = null;
@@ -133,7 +172,7 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
       {!context.dealerId && (CUT_ROLES as readonly string[]).includes(context.role) ? <JobCutPanel jobId={id} /> : null}
       {!context.dealerId && (CREW_ROLES as readonly string[]).includes(context.role) ? <JobCrewPanel jobId={id} /> : null}
       {!context.dealerId && (ENERGY_ROLES as readonly string[]).includes(context.role) ? <JobEnergyPanel jobId={id} /> : null}
-      <ProductionOutputWorkflow job={floorJob} canUpdate={canUpdate} canCorrect={canCorrect} />
+      <ProductionOutputWorkflow job={floorJob} canUpdate={canUpdate} canCorrect={canCorrect} allocations={allocations} />
       {!context.dealerId && [...PRESS_ASSET_ROLES, "quality"].some(role => role === context.role) ? <PostPressStages jobId={id} role={context.role} /> : null}
       {!context.dealerId ? <WorkRequirementsPanel companyId={context.companyId} role={context.role} stage="production" orderId={job.order_id} /> : null}
       {!context.dealerId && canFollow(context.role, "production_job") ? <RecordFollow entityType="production_job" entityId={id} /> : null}
@@ -151,8 +190,8 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
         />
       ) : null}
       <div id="production-controls" className="space-y-3">
-        {controls.some(control => control.key === "production_issue_billets") ? <ScannedBilletForm action={issueScannedBilletAction.bind(null,id)} /> : null}
-        <ErpControlPanel title="Production controls" description="Billet issue, input evidence, surplus to stock and scrap corrections." actions={controls} />
+        {visibleControls.some(control => control.key === "production_issue_billets") ? <ScannedBilletForm action={issueScannedBilletAction.bind(null,id)} /> : null}
+        <ErpControlPanel title="Production controls" description="Billet issue, input evidence, surplus to stock and scrap corrections." actions={visibleControls} />
       </div>
       <ProductionExceptions key={`${context.companyId}:${context.userId}:${context.role}:${id}`} context={context} jobId={id} />
       <RecordDetailClient moduleKey="production" context={context} recordId={id} canEdit={canUpdate} />
@@ -161,6 +200,22 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
         {traceReaders.includes(context.role) && <Link href={traceHref(id, "job")} className={qualityLink}>Trace production material</Link>}
       </div>}
       {canSummarise("job", context.role, Boolean(context.dealerId)) ? <CopySummaryButton kind="job" id={id} canInternal={canInternalSummary("job", context.role, Boolean(context.dealerId))} /> : null}
+      <Suspense fallback={<p role="status">Loading production handoffs...</p>}>
+        <ProductionHandoffPanel scope={{ kind: "job", id }} />
+      </Suspense>
+      <JobLineEvidence jobId={id} orderId={job.order_id} allocations={allocations}>
+        {materialSources ? <div>
+          <h3 className="text-sm font-semibold">Issued billet sources</h3>
+          {materialSources.links.size ? <ul className="space-y-1 text-sm">{[...materialSources.links.values()].map(source =>
+            <li key={source.href}><Link className="underline" href={source.href}>{source.label}</Link></li>)}</ul> : null}
+          {sourceEvidence?.unavailable ? <p role="alert" className="text-sm">Some material sources could not be loaded.</p> : null}
+          {materialSources.unresolved ? <p className="text-sm text-amber-800">Some issued billets lack a visible, reconciled heat or purchased lot.</p> : null}
+        </div> : null}
+        {canPlanLines && compatibleResult.error ? <p role="alert">Matching order lines could not be loaded. Refresh before allocating the job.</p> : null}
+        {canPlanLines && allocations?.some(line => line.order_item_id === job.source_line_id) && (compatible.length > 1 || allocations.length > 1)
+          ? <JobLinePlan key={job.updated_at} jobId={id} primaryLine={job.source_line_id} version={job.updated_at} plannedKg={Number(job.planned_quantity_kg)}
+              plannedPieces={job.pieces == null ? null : Number(job.pieces)} allocations={allocations} options={compatible} /> : null}
+      </JobLineEvidence>
       {!context.dealerId ? <RelatedWorkPanel kind="job" id={id} role={context.role} /> : null}
       {!context.dealerId && ["owner", "admin", "accounts"].includes(context.role) && job.status === "completed"
         ? <a href={`/insights/costing/jobs/${id}`} className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 text-sm font-semibold">Actual cost of this job</a> : null}

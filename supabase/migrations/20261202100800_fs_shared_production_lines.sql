@@ -1,18 +1,13 @@
 begin;
 set local lock_timeout = '5s';
 
-alter table public.production_job_lines
-  add column allocation_id uuid not null default gen_random_uuid() unique,
-  add column actual_kg numeric(14,3) check (actual_kg >= 0),
-  add column actual_pieces integer check (actual_pieces >= 0),
-  add column actual_metres numeric(14,3) check (actual_metres >= 0),
-  add constraint fs_job_line_actual_shape check (num_nonnulls(actual_kg,actual_pieces,actual_metres) in (0,3));
+-- Reuse the existing allocation_id and measured-output columns from FS-113.
 
 create function private.fs_line_committed(p_company uuid,p_order uuid,p_line uuid,p_exclude uuid default null)
 returns numeric language sql stable set search_path = pg_catalog as $$
   select coalesce(sum(case when j.status='completed' and j.actual_quantity_kg>0
-    then coalesce(l.actual_kg,j.actual_quantity_kg)
-    else coalesce(l.planned_kg,j.planned_quantity_kg) end),0)
+    then coalesce(l.actual_quantity_kg,j.actual_quantity_kg)
+    else coalesce(l.planned_quantity_kg,j.planned_quantity_kg) end),0)
   from public.production_jobs j
   left join public.production_job_lines l on (l.company_id,l.production_job_id,l.order_item_id)=(j.company_id,j.id,p_line)
   where (j.company_id,j.order_id)=(p_company,p_order) and j.status<>'cancelled'
@@ -73,8 +68,8 @@ begin
   if order_row.id is null or order_row.current_stage in ('closed','cancelled','delivered','payment_pending') then
     raise exception 'Order is not available for production commitment' using errcode='23514';
   end if;
-  select count(*) total,sum(planned_kg) planned,sum(actual_kg) actual,sum(actual_pieces) pieces,sum(actual_metres) metres,
-    count(actual_kg) recorded into plan from public.production_job_lines
+  select count(*) total,sum(planned_quantity_kg) planned,sum(actual_quantity_kg) actual,sum(actual_pieces) pieces,sum(actual_meters) metres,
+    count(actual_quantity_kg) recorded into plan from public.production_job_lines
     where (company_id,production_job_id)=(new.company_id,new.id);
   if plan.total>1 then
     if tg_op='UPDATE' and (old.order_id,old.source_line_id,old.profile_id,old.die_id,old.finishing_type)
@@ -90,7 +85,7 @@ begin
     end if;
     for line in select * from public.production_job_lines l where (l.company_id,l.production_job_id)=(new.company_id,new.id) order by l.order_item_id loop
       perform private.fs_assert_line_room(new.company_id,new.order_id,new.id,line.order_item_id,
-        case when new.status='completed' then line.actual_kg else line.planned_kg end);
+        case when new.status='completed' then line.actual_quantity_kg else line.planned_quantity_kg end);
     end loop;
     return new;
   end if;
@@ -132,22 +127,6 @@ $$;
 create trigger fs_keep_shared_job_specification before update on public.production_jobs
 for each row execute function private.fs_keep_shared_job_specification();
 
-create or replace function private.fs_trace_sync_job_line() returns trigger
-language plpgsql security definer set search_path = pg_catalog as $$
-begin
-  if tg_op='UPDATE' and (old.order_id,old.source_line_id,old.company_id) is distinct from (new.order_id,new.source_line_id,new.company_id) then
-    delete from public.production_job_lines where (company_id,production_job_id)=(old.company_id,old.id);
-  end if;
-  if new.source_line_id is not null and (select count(*) from public.production_job_lines where (company_id,production_job_id)=(new.company_id,new.id))<=1 then
-    insert into public.production_job_lines(company_id,order_id,production_job_id,order_item_id,planned_kg)
-    select new.company_id,new.order_id,new.id,i.id,coalesce(new.planned_quantity_kg,0)
-    from public.order_items i where (i.company_id,i.order_id,i.id,i.profile_id)=(new.company_id,new.order_id,new.source_line_id,new.profile_id)
-    on conflict (company_id,production_job_id,order_item_id) do update set planned_kg=excluded.planned_kg;
-  end if;
-  return null;
-end;
-$$;
-
 alter function private.stock_line_quantities(uuid,uuid) rename to stock_line_quantities_before_job_links;
 create function private.stock_line_quantities(p_company uuid,p_line uuid) returns jsonb
 language sql stable security definer set search_path = pg_catalog as $$
@@ -175,7 +154,7 @@ begin
     select * into primary_line from public.order_items where (company_id,id)=(c,j.source_line_id);
     return jsonb_build_object('status',j.status,'expected',j.updated_at,'planned_kg',j.planned_quantity_kg,'primary',j.source_line_id,
       'lines',coalesce((select jsonb_agg(jsonb_build_object('id',l.order_item_id,'label',coalesce(i.item_description,i.section_code,'Order line'),
-        'planned_kg',l.planned_kg,'actual_kg',l.actual_kg,'actual_pieces',l.actual_pieces,'actual_metres',l.actual_metres) order by l.order_item_id)
+        'planned_kg',l.planned_quantity_kg,'actual_kg',l.actual_quantity_kg,'actual_pieces',l.actual_pieces,'actual_metres',l.actual_meters) order by l.order_item_id)
         from public.production_job_lines l join public.order_items i on (i.company_id,i.id)=(l.company_id,l.order_item_id)
         where (l.company_id,l.production_job_id)=(c,p_job)),'[]'),
       'choices',coalesce((select jsonb_agg(to_jsonb(q) order by label,id) from (
@@ -215,8 +194,8 @@ begin
       perform private.fs_assert_line_room(c,j.order_id,j.id,candidate.id,candidate.kg);
     end loop;
     delete from public.production_job_lines l where (l.company_id,l.production_job_id)=(c,p_job);
-    insert into public.production_job_lines(company_id,order_id,production_job_id,order_item_id,planned_kg)
-    select c,j.order_id,p_job,l.id,l.kg from jsonb_to_recordset(p_lines) l(id uuid,kg numeric);
+    insert into public.production_job_lines(company_id,production_job_id,order_item_id,planned_quantity_kg)
+    select c,p_job,l.id,l.kg from jsonb_to_recordset(p_lines) l(id uuid,kg numeric);
     update public.production_jobs set planned_quantity_kg=total,updated_at=clock_timestamp() where id=p_job;
   else
     if j.status<>'in_progress' or count_items<2 or count_items<>(select count(*) from public.production_job_lines
@@ -231,7 +210,7 @@ begin
         raise exception 'Every shared line needs consistent weighed kilograms, pieces and metres' using errcode='23514';
       end if;
       perform private.fs_assert_line_room(c,j.order_id,j.id,candidate.id,candidate.kg);
-      update public.production_job_lines set actual_kg=candidate.kg,actual_pieces=candidate.pieces,actual_metres=candidate.metres
+      update public.production_job_lines set actual_quantity_kg=candidate.kg,actual_pieces=candidate.pieces,actual_meters=candidate.metres
         where (company_id,production_job_id,order_item_id)=(c,p_job,candidate.id);
       get diagnostics changed=row_count;
       if changed<>1 then raise exception 'The measured line is outside the shared job plan' using errcode='23514'; end if;
@@ -267,9 +246,16 @@ begin
   end if;
   select * into job from public.production_jobs j where (j.company_id,j.id,j.status)=(new.company_id,new.source_line_id,'completed') for update;
   if job.id is null then raise exception 'Shared job must be complete before packing' using errcode='23514'; end if;
+  if coalesce(job.finishing_type,'mill_finish')='mill_finish' and not private.fs_shared_job_released(job) then
+    raise exception 'Release the whole job before dispatch' using errcode='23514';
+  end if;
+  if new.production_order_item_id is not null and new.order_item_id is not null and new.production_order_item_id<>new.order_item_id then
+    raise exception 'The production and commercial order lines must match' using errcode='23514';
+  end if;
+  new.production_order_item_id:=coalesce(new.production_order_item_id,new.order_item_id);
   select * into line from public.production_job_lines where (company_id,production_job_id,order_item_id)=(new.company_id,new.source_line_id,new.production_order_item_id);
   select * into priced from public.order_items where (company_id,order_id,id)=(new.company_id,new.source_record_id,line.order_item_id);
-  if line.actual_kg is null or priced.id is null or priced.profile_id is distinct from new.profile_id or coalesce(priced.net_rate,0)<=0 then
+  if line.actual_quantity_kg is null or priced.id is null or priced.profile_id is distinct from new.profile_id or coalesce(priced.net_rate,0)<=0 then
     raise exception 'Choose one measured and priced order line of this shared job' using errcode='23514';
   end if;
   quality_required:=coalesce((select is_enabled from public.feature_flags where company_id=new.company_id and module_name='quality_compliance'),true);
@@ -290,10 +276,10 @@ begin
   end if;
   select coalesce(sum(private.packing_net_kg(p)),0) kg,coalesce(sum(p.number_of_pieces),0) pieces,coalesce(sum(p.net_length_m),0) metres into used
   from public.packing_list_items p
-  where (p.company_id,p.source_line_id,p.production_order_item_id)=(new.company_id,new.source_line_id,new.production_order_item_id)
+  where (p.company_id,p.source_line_id,coalesce(p.production_order_item_id,p.order_item_id))=(new.company_id,new.source_line_id,new.production_order_item_id)
     and p.id is distinct from new.id;
-  if used.kg+new.gross_weight_kg-new.tare_weight_kg>line.actual_kg+0.001 or used.pieces+new.number_of_pieces>line.actual_pieces
-    or used.metres+new.net_length_m>line.actual_metres+0.001 then
+  if used.kg+new.gross_weight_kg-new.tare_weight_kg>line.actual_quantity_kg or used.pieces+new.number_of_pieces>line.actual_pieces
+    or used.metres+new.net_length_m>line.actual_meters then
     raise exception 'Bundle exceeds the measured output remaining on its order line' using errcode='23514';
   end if;
   new.order_item_id:=priced.id;
@@ -311,15 +297,16 @@ language plpgsql stable security definer set search_path = pg_catalog as $$
 declare c uuid:=private.commercial_actor(array['owner','admin','factory_manager','inventory_manager','dispatch_manager','dispatch']);
 begin
   return coalesce((select jsonb_agg(jsonb_build_object('id',l.allocation_id,'job',l.production_job_id,'order_line',l.order_item_id,
-    'label',coalesce(i.item_description,i.section_code,'Order line'),'weight',greatest(coalesce(l.actual_kg,0)-used.kg,0),
-    'pieces',greatest(coalesce(l.actual_pieces,0)-used.pieces,0),'metres',greatest(coalesce(l.actual_metres,0)-used.metres,0)) order by l.production_job_id,l.order_item_id)
+    'label',coalesce(i.item_description,i.section_code,'Order line'),'weight',greatest(coalesce(l.actual_quantity_kg,0)-used.kg,0),
+    'pieces',greatest(coalesce(l.actual_pieces,0)-used.pieces,0),'metres',greatest(coalesce(l.actual_meters,0)-used.metres,0),
+    'released',case when coalesce(j.finishing_type,'mill_finish')='mill_finish' then coalesce(private.fs_shared_job_released(j),false) else true end) order by l.production_job_id,l.order_item_id)
   from public.production_job_lines l join public.order_items i on (i.company_id,i.id)=(l.company_id,l.order_item_id)
   join public.production_jobs j on (j.company_id,j.id,j.status)=(l.company_id,l.production_job_id,'completed')
   cross join lateral (select coalesce(sum(private.packing_net_kg(p)),0) kg,coalesce(sum(p.number_of_pieces),0) pieces,coalesce(sum(p.net_length_m),0) metres
     from public.packing_list_items p
-    where (p.company_id,p.source_line_id,p.production_order_item_id)=(l.company_id,l.production_job_id,l.order_item_id)
+    where (p.company_id,p.source_line_id,coalesce(p.production_order_item_id,p.order_item_id))=(l.company_id,l.production_job_id,l.order_item_id)
       and p.dispatch_id is distinct from p_edit) used
-  where (l.company_id,l.order_id)=(c,p_order) and exists (select 1 from public.production_job_lines x
+  where (l.company_id,j.order_id)=(c,p_order) and exists (select 1 from public.production_job_lines x
     where (x.company_id,x.production_job_id)=(l.company_id,l.production_job_id) and x.order_item_id<>l.order_item_id)), '[]');
 end;
 $$;

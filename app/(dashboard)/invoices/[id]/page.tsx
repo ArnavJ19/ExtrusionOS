@@ -21,8 +21,13 @@ import { RelatedWorkPanel } from "@/components/modules/home-work/related-work-pa
 import { CopySummaryButton } from "@/components/modules/dispatch-autopilot/share";
 import { canInternalSummary, canSummarise } from "@/lib/dispatch-autopilot/commands";
 import { qualityLink, traceHref, traceReaders } from "@/lib/quality/workstream";
+import { manifestPage } from "@/lib/dispatches/manifest";
+import { InvoicePackingPanel } from "@/components/modules/financials/invoice-packing-panel";
+import { Suspense } from "react";
 
-export default async function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function InvoiceDetailPage({ params, searchParams }: {
+  params: Promise<{ id: string }>; searchParams?: Promise<{ packedPage?: string | string[] }>;
+}) {
   const { id } = await params;
   const context = await getSessionContext();
   if (!can(context.role, "read", "financials")) redirect("/dashboard");
@@ -36,6 +41,9 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
       {!context.dealerId && ["owner", "admin", "accounts"].includes(context.role) ? <InvoiceWeightEvidence invoice={id} /> : null}
       {!context.dealerId && (WEIGHT_NOTE_READERS as readonly string[]).includes(context.role) ? <InvoiceWeightPanel invoiceId={id} canDecide={(WEIGHT_NOTE_APPROVERS as readonly string[]).includes(context.role)} /> : null}
       {canSummarise("invoice", context.role, Boolean(context.dealerId)) ? <CopySummaryButton kind="invoice" id={id} canInternal={canInternalSummary("invoice", context.role, Boolean(context.dealerId))} /> : null}
+      {!context.dealerId ? <Suspense fallback={<p role="status">Loading invoice sources...</p>}>
+        <InvoicePackingPanel invoiceId={id} page={manifestPage((await searchParams)?.packedPage)} />
+      </Suspense> : null}
       {!context.dealerId ? <RelatedWorkPanel kind="invoice" id={id} role={context.role} /> : null}
       {!context.dealerId ? <RecordHistory entityType="invoice" entityId={id} /> : null}
     </div>

@@ -217,25 +217,11 @@ export async function foundryBatchControls(db: Db, context: SessionContext, batc
       ]
     });
   }
-  if (canRunErpControl(role, "foundry_chemistry_record") && !["ready", "issued"].includes(batch.status)) {
-    const element = (name: string, label: string) => ({ name, label: `${label} %`, type: "number" as const, step: "0.001" });
-    actions.push({
-      key: "foundry_chemistry_record", title: "Record spectrometer chemistry",
-      description: `Alloy ${batch.alloy ?? "-"}. The latest test must be an approved pass before the batch can be released.`,
-      submitLabel: "Record chemistry", fixed: { batch_id: batchId },
-      fields: [
-        { name: "sample_stage", label: "Sample", type: "select", required: true, defaultValue: "cast", options: [{ value: "melt", label: "Melt" }, { value: "cast", label: "Cast" }, { value: "retest", label: "Retest" }] },
-        { name: "result", label: "Result", type: "select", required: true, options: [{ value: "pass", label: "Pass" }, { value: "fail", label: "Fail" }] },
-        element("si", "Si"), element("fe", "Fe"), element("cu", "Cu"), element("mn", "Mn"), element("mg", "Mg"), element("cr", "Cr"), element("zn", "Zn"), element("ti", "Ti"),
-        { name: "spectrometer_reference", label: "Spectrometer report ref" }, { name: "notes", label: "Notes", type: "textarea" }
-      ]
-    });
-  }
-  const pending = (tests ?? []).filter((test: any) => !test.approved_at && (test.tested_by !== context.userId || role === "owner"));
+  const pending = (tests ?? []).filter((test: any) => test.result === "pass" && !test.approved_at && test.tested_by !== context.userId);
   if (pending.length && canRunErpControl(role, "foundry_chemistry_approve")) {
     actions.push({
       key: "foundry_chemistry_approve", title: "Approve chemistry test",
-      description: "Approval must come from someone other than the person who recorded the test (except the owner).",
+      description: "Approval must come from someone other than the person who recorded the test and use the current approved specification.",
       submitLabel: "Approve test", fixed: { batch_id: batchId },
       fields: [{ name: "test_id", label: "Test", type: "select", required: true, options: pending.map((test: any) => ({ value: test.id, label: `${test.sample_stage} · ${test.result} · ${String(test.tested_at).slice(0, 16).replace("T", " ")}` })) }]
     });

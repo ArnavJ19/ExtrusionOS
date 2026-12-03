@@ -113,7 +113,7 @@ export const billetLengthCommands = {
 
 export const OFFLINE_COMMANDS = [["ap_press", "push"], ["ap_dispatch", "scan"], ["ap_sampling", "sample_record"]] as const;
 export const offlineCommands = {
-  submit: z.object({ request_id: uuid, rpc: z.enum(["ap_press", "ap_dispatch", "ap_sampling"]), command: z.enum(["push", "scan", "sample_record"]), payload: z.record(z.unknown()), queued_at: iso.optional() }).strict()
+  submit: z.object({ request_id: uuid, rpc: z.enum(["ap_press", "ap_dispatch", "ap_sampling"]), command: z.enum(["push", "scan", "sample_record"]), payload: z.record(z.string(), z.unknown()), queued_at: iso.optional() }).strict()
     .refine(v => OFFLINE_COMMANDS.some(([rpc, command]) => rpc === v.rpc && command === v.command), { message: "This entry cannot be queued", path: ["command"] }),
   conflicts: z.object({ page }).strict(),
   resolve: z.object({ request_id: uuid, resolution: z.enum(["discarded", "redone"]) }).strict()

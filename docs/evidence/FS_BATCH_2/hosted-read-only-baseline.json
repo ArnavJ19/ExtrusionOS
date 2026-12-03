@@ -1,0 +1,17 @@
+{
+  "observed_date": "2026-11-15",
+  "project": "pkawmdxtmsdgigsehcmb",
+  "project_name": "AlExMS",
+  "postgres_version": "170006",
+  "latest_migration": {"version":"20261114213606","name":"autopilot_batch_8"},
+  "earlier_versions": ["20261113211915","20261113192842"],
+  "alloy_specifications_present": false,
+  "stock_movements_present": false,
+  "invoice_packed_key_present": false,
+  "authenticated_audit_insert_grant": true,
+  "effective_audit_rls_mutation_tested": false,
+  "dedicated_extrusionos_staging_project_identified": false,
+  "method": "Supabase list_projects and SELECT-only catalog/ledger query",
+  "hosted_writes": false,
+  "note": "Local FS batches 1 and 2 are not hosted acceptance. Production has newer Autopilot migrations than the older development HEAD. Reconcile actual owning SQL and the differing ledger versions before release."
+}
