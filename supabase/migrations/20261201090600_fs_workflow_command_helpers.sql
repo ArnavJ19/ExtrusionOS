@@ -26,7 +26,10 @@ declare
   i integer;
 begin
   foreach family in array array['assurance','lifecycle'] loop
-    source_signature := format('private.%I(uuid,uuid,jsonb,boolean)', family || '_context')::regprocedure;
+    -- Scheduled cycle counts wrap assurance_context; split the underlying
+    -- command body so the wrapper and its independent recount checks remain.
+    source_signature := format('private.%I(uuid,uuid,jsonb,boolean)',
+      case when family = 'assurance' then 'assurance_context_before_scheduled_counts' else family || '_context' end)::regprocedure;
     select prosrc, pg_get_functiondef(oid) into strict original_body, original_definition from pg_proc where oid = source_signature;
     body_lines := regexp_split_to_array(original_body, E'\r?\n');
     declaration_end := array_position(body_lines, 'begin');
