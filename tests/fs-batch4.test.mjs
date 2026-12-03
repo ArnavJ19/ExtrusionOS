@@ -80,7 +80,9 @@ test("FS-51 a state-changing API request from another site is refused; same-site
 
 test("FS-77/FS-132 every dictionary KPI the database computes names its key, and Command Center reads only fs_kpi for KPI figures", () => {
   const keys = METRIC_KEYS.map(k => METRICS[k].kpiKey).filter(Boolean);
-  for (const key of keys) assert.match(sql, new RegExp(`'${key}', `), `${key} is returned by private.kpi_values`);
+  // FS-12/FS-74 (migration 20261130100000) wraps private.kpi_values and adds conversion cost and net invoicing.
+  const kpiSql = sql + read("supabase/migrations/20261130100000_fs_cost_kpi_reporting.sql");
+  for (const key of keys) assert.match(kpiSql, new RegExp(`'${key}', `), `${key} is returned by private.kpi_values`);
   assert.ok(keys.length >= 20);
   const page = read("app/(dashboard)/command-center/page.tsx");
   assert.match(page, /rpc\("fs_kpi"/);

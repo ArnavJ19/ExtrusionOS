@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, BarChart3, Bot, Boxes, Building2, CalendarRange, CheckSquare, ClipboardCheck, Factory, FileArchive, FileText, FolderSearch, IndianRupee, PackageCheck, Palette, PlugZap, QrCode, Search, Settings, ShieldCheck, Shapes, Smartphone, Target, TrendingUp, Truck, Users, WandSparkles, Wrench, Zap } from "lucide-react";
+import { Activity, BarChart3, Bot, Boxes, Building2, CalendarRange, CheckSquare, ClipboardCheck, Factory, FileArchive, FileText, FolderSearch, IndianRupee, MessageCircle, PackageCheck, Palette, PlugZap, QrCode, Search, Settings, ShieldCheck, Shapes, Smartphone, Target, TrendingUp, Truck, Users, WandSparkles, Wrench, Zap } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 const iconMap = {
@@ -19,6 +19,7 @@ const iconMap = {
   FileText,
   FolderSearch,
   IndianRupee,
+  MessageCircle,
   PackageCheck,
   Palette,
   PlugZap,

@@ -5,7 +5,7 @@ import { StageWaiting } from "@/components/modules/orders/stage-waiting";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Bookmark, Plus } from "lucide-react";
+import { Bookmark, CalendarClock, FileSpreadsheet, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DataPageLayout, DataTable, DataTablePagination, DataTableToolbar, DateRangeFilter, StatusFilter, type DataTableColumn, type SortDirection } from "@/components/data";
@@ -25,6 +25,7 @@ import { databaseFilterChips, parseDatabaseView, type DatabaseViewRules } from "
 import { classifyReadFailure, readStateMessage, type ReadFailure } from "@/lib/ui/read-state";
 import { SavedViewsMenu, useDefaultView } from "@/components/modules/autopilot-batch8/saved-views";
 import { PrintSelectedBar, SelectCheckbox, usePrintSelection, type PrintKind } from "@/components/modules/autopilot-batch8/print-selected";
+import { isExportableModule } from "@/lib/exports/exportable-modules";
 
 const pageSize = 10;
 // AP-091: database pages whose records print as documents, and which document.
@@ -282,6 +283,9 @@ function ModuleDatabaseWorkspace({ moduleKey, context, canCreate, initialStatus 
     <DataPageLayout title={config.databaseTitle} description={`Search, filter, sort, and paginate ${config.title.toLowerCase()} records. The overview remains focused on what needs attention now.`} backHref={config.basePath} backLabel={`Back to ${config.title}`} actions={<>
       {workspace ? <Button type="button" variant="secondary" onClick={pinCurrentView}><Bookmark className="mr-2 h-4 w-4" />{workspace.pinned.some((item) => item.href === listHref) ? "Unpin view" : "Pin view"}</Button> : null}
       {!context.dealerId ? <SavedViewsMenu pageKey={moduleKey} query={savedQuery} onApply={(query) => applySavedQuery(query)} onSaved={saveNamedView} appliedDefault={appliedDefault} /> : null}
+      {/* FS-78: the rows of this view as an Excel file, or sent on a schedule; both re-check the person's role on the server. */}
+      {!context.dealerId && isExportableModule(moduleKey) ? <a href={`/api/exports/database?module=${moduleKey}${savedQuery ? `&${savedQuery}` : ""}`} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-900 shadow-sm hover:bg-neutral-50" download><FileSpreadsheet className="h-4 w-4" aria-hidden="true" />Export to Excel</a> : null}
+      {!context.dealerId && isExportableModule(moduleKey) ? <Link href={`/reports/scheduled/new?module=${moduleKey}&view=${encodeURIComponent(savedQuery)}`} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-900 shadow-sm hover:bg-neutral-50"><CalendarClock className="h-4 w-4" aria-hidden="true" />Schedule this view</Link> : null}
       {canCreate && (config.fields || config.createHref) ? <Link href={config.createHref ?? `${config.basePath}/new`} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800"><Plus className="h-4 w-4" /> {config.primaryAction}</Link> : null}
     </>}>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4"><DataFreshnessSummary refreshedAt={refreshedAt} refreshing={loading} onRefresh={() => void loadRows()} /><TableColumnPreferences columns={permittedColumns} identifier={resolvedColumns.identifier} layout={workspace?.columns[moduleKey] ?? { order: getRoleColumnOrder(moduleKey, context.role, permittedColumns), hidden: [], widths: {} }} onChange={saveColumns} /></div>

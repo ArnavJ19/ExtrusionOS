@@ -144,6 +144,8 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
       <RecordDetailClient moduleKey="production" context={context} recordId={id} canEdit={canUpdate} />
       {canSummarise("job", context.role, Boolean(context.dealerId)) ? <CopySummaryButton kind="job" id={id} canInternal={canInternalSummary("job", context.role, Boolean(context.dealerId))} /> : null}
       {!context.dealerId ? <RelatedWorkPanel kind="job" id={id} role={context.role} /> : null}
+      {!context.dealerId && ["owner", "admin", "accounts"].includes(context.role) && job.status === "completed"
+        ? <a href={`/insights/costing/jobs/${id}`} className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 text-sm font-semibold">Actual cost of this job</a> : null}
       {!context.dealerId ? <RecordHistory entityType="production_job" entityId={id} /> : null}
     </div>
   );

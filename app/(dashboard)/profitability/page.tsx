@@ -86,7 +86,7 @@ export default function ProfitabilityPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Profitability Intelligence" description="Order-level cost intelligence aggregated across every cost record, with margin alerts." />
+      <PageHeader title="Profitability Intelligence" description="Order-level cost intelligence aggregated across every cost record, with margin alerts." actions={<a href="/insights/costing/profit" className="inline-flex min-h-10 items-center rounded-xl bg-neutral-950 px-3 text-sm font-semibold text-white">Actual cost from production</a>} />
       <QueryErrorNotice messages={error ? [error] : []} />
 
       {totals ? (

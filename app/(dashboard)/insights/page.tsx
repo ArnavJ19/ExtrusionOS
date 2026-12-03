@@ -6,6 +6,7 @@ import { getSessionContext } from "@/lib/auth";
 import { getFeatureFlagsForCompany, isFeatureEnabled } from "@/lib/enterprise/features";
 import { insightsFor } from "@/lib/insights/destinations";
 import { planDestinationsFor } from "@/lib/intelligence/destinations";
+import { reportingDestinationsFor } from "@/lib/fs-costing/destinations";
 import { metricsForRole, type MetricArea } from "@/lib/insights/metrics";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,6 +22,7 @@ export default async function InsightsPage() {
   const metrics = metricsForRole(context.role);
   const areas = [...new Set(metrics.map(m => m.area))];
   const plans = planDestinationsFor(context.role);
+  const reporting = reportingDestinationsFor(context.role);
   return <div className="space-y-5">
     <InsightsNav current="/insights" />
     <PageHeader title="Insights" description="Reports, trends and the definition of every number they show." />
@@ -29,6 +31,11 @@ export default async function InsightsPage() {
     {plans.length ? <section aria-labelledby="plan-predict" className="space-y-3">
       <h2 id="plan-predict" className="text-lg font-bold">Plan and predict</h2>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{plans.map(d => <Link key={d.href} href={d.href} className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm transition hover:border-orange/60">
+        <p className="font-black">{d.label}</p><p className="mt-1 text-sm text-neutral-600">{d.description}</p></Link>)}</div>
+    </section> : null}
+    {reporting.length ? <section aria-labelledby="cost-reporting" className="space-y-3">
+      <h2 id="cost-reporting" className="text-lg font-bold">Cost and management reporting</h2>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{reporting.map(d => <Link key={d.href} href={d.href} className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm transition hover:border-orange/60">
         <p className="font-black">{d.label}</p><p className="mt-1 text-sm text-neutral-600">{d.description}</p></Link>)}</div>
     </section> : null}
     <section aria-labelledby="kpi-catalogue" className="space-y-3 rounded-2xl border border-neutral-200 bg-white p-4">

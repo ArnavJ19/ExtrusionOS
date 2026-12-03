@@ -132,9 +132,14 @@ export const METRICS = {
     source: "public.fs_kpi (private.kpi_values)", shownOn: ["/insights/kpis"], kpiKey: "kwh_per_tonne"
   },
   conversion_cost_per_tonne: {
-    key: "conversion_cost_per_tonne", label: "Conversion cost per tonne", unit: "INR/t", area: "finance", financial: false,
-    definition: "Actual conversion cost ÷ tonnes produced. Not measurable until actual job costing exists (FS-12)", excludes: "—",
-    source: "public.fs_kpi (private.kpi_values)", shownOn: ["/insights/kpis"], kpiKey: "conversion_cost_per_tonne"
+    key: "conversion_cost_per_tonne", label: "Conversion cost per tonne", unit: "INR/t", area: "finance", financial: true,
+    definition: "Press conversion (press hours x press rate, or the approved conversion rate per kg) + energy + die amortisation of jobs completed in the period ÷ their good tonnes, from actual job costing. Not captured while any of those jobs lacks one of the three", excludes: "Metal, finishing, packing, freight and the recoverable-scrap credit",
+    source: "public.fs_kpi (private.fs12_conversion_kpi over private.fs12_job_costs)", shownOn: ["/insights/kpis", "/insights/cockpit", "/insights/costing", "/insights/mis"], kpiKey: "conversion_cost_per_tonne"
+  },
+  invoiced_value: {
+    key: "invoiced_value", label: "Net invoicing", unit: "INR", area: "finance", financial: true,
+    definition: "Invoices dated in the period (generated, sent, partly paid, paid, overdue, credited) less credit notes issued in the period", excludes: "Draft and cancelled invoices; reversed credit notes",
+    source: "public.fs_kpi (private.kpi_values); read by public.get_advanced_analytics_snapshot and the morning brief", shownOn: ["/analytics", "/insights/cockpit", "/insights/mis"], kpiKey: "invoiced_value"
   },
   die_life_kg: {
     key: "die_life_kg", label: "Die life kg", unit: "kg", area: "production", financial: false,

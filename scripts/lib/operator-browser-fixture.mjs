@@ -21,7 +21,7 @@ export async function createOperatorBrowserFixture() {
   const aliases = {
     "next/link": `import React from 'react';export default function Link({children,...props}){return <a {...props}>{children}</a>}`,
     "next/navigation": `export function useRouter(){return {refresh(){window.operatorFixture.refreshes++}}}`,
-    "@/lib/actions/notifications": `export async function markNotificationReadAction(id){window.operatorFixture.receipts.push(id);return {success:true}}`,
+    "@/lib/actions/notifications": `export async function markNotificationReadAction(id){window.operatorFixture.receipts.push(id);return {success:true}}export async function acknowledgeNotificationAction(){return {success:true}}`,
     "sonner": `export const toast={error(message){window.operatorFixture.errors.push(message)},success(){}};`
   };
   const bundle = await build({ stdin: { sourcefile: "operator-acceptance.tsx", resolveDir: process.cwd(), loader: "tsx", contents: `

@@ -1,0 +1,41 @@
+delivery: {"tick":{"events":{"done":0,"failed":0,"skipped":0,"retrying":0},"digests":0,"expired":0,"scanned":0,"released":0,"escalated":0,"fanned_out":0,"report_runs":0},"sent":19,"failed":0,"skipped":1,"channels":["email","push","whatsapp"],"errors":[]}
+ok - the failed analytics delivery is listed with Retry
+ok - event console: no sideways scroll at phone width (0px)
+ok - a factory manager sees failures but cannot retry
+ok - the schedule subscriber reports the jobs on the stopped press
+ok - inbox: no sideways scroll at phone width (0px)
+ok - push is locked on for the factory manager's act-now alerts
+ok - alert settings: no sideways scroll at phone width (0px)
+ok - WhatsApp console: no sideways scroll at phone width (0px)
+ok - customer panel: no sideways scroll at phone width (0px)
+ok - push sent (2)
+ok - WhatsApp messages sent to the mock Cloud API (12)
+ok - emails sent (5)
+shot docs/evidence/FS_EVENTS_COMMUNICATION/01-event-console-1280.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/01-event-console-factory-manager-390.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/02-breakdown-event-detail.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/03-event-database-filtered.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/03b-event-database-failed-deliveries.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/04-inbox-act-now-before-ack.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/04b-inbox-acknowledged.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/04c-escalation-to-production-manager-390.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/05-alert-settings-1280.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/05b-alert-settings-saved.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/05c-alert-settings-390.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/06-notification-review.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/07-alert-deliveries.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/07b-alert-deliveries-push.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/08-whatsapp-business-console.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/08b-whatsapp-business-console-390.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/09-whatsapp-outbox.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/09b-whatsapp-outbox-dispatch-notice-read.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/10-whatsapp-replies-and-approval-button.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/11-customer-whatsapp-panel.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/11b-customer-whatsapp-panel-390.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/12-scheduled-reports.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/12b-schedule-this-view.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/12c-schedule-runs-sent-and-skipped.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/12d-whatsapp-report-schedule.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/13-excel-emailed-report-opened.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/13b-excel-whatsapp-link-opened.png
+shot docs/evidence/FS_EVENTS_COMMUNICATION/13c-export-to-excel-accounts.png
