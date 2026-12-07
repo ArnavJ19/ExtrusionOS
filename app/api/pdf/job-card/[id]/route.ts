@@ -9,7 +9,7 @@ import { loadJobCardPdf } from "@/lib/pdf/loaders";
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
   if (context.dealerId || !can(context.role, "read", "production")) return NextResponse.json({ error: "Permission denied" }, { status: 403 });
-  const parsed = z.string().uuid().safeParse((await params).id);
+  const parsed = z.string().guid().safeParse((await params).id);
   if (!parsed.success) return NextResponse.json({ error: "Invalid job ID" }, { status: 400 });
   try {
     const result = await loadJobCardPdf(await createClient(), context, parsed.data);

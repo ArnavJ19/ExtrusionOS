@@ -1,5 +1,5 @@
 import { z } from "zod";
-export const invoiceCommunicationSchema=z.object({invoice_id:z.string().uuid(),invoice_number:z.string(),invoice_date:z.string(),customer_name:z.string(),
+export const invoiceCommunicationSchema=z.object({invoice_id:z.string().guid(),invoice_number:z.string(),invoice_date:z.string(),customer_name:z.string(),
   recipient_phone:z.string().nullable(),supplier_name:z.string().nullable(),grand_total:z.number().finite().nonnegative(),
   document_path:z.string(),status:z.string(),delivery_state:z.literal("prepared_only"),fingerprint:z.string().regex(/^[a-f0-9]{32}$/)}).strict()
   .refine(v=>v.document_path===`/api/pdf/invoice/${v.invoice_id}`&&!["draft","cancelled"].includes(v.status),{message:"The issued document reference is invalid."});

@@ -13,7 +13,7 @@ const healthSchema = z.array(identity.extend({
 }));
 const orphanSchema = identity.extend({
   total: z.number().int().nonnegative(),
-  rows: z.array(z.object({ id: z.string().uuid(), missing_parent_id: z.string().uuid() }))
+  rows: z.array(z.object({ id: z.string().guid(), missing_parent_id: z.string().guid() }))
 });
 
 export default async function ReferenceHealthPage({ searchParams }: {

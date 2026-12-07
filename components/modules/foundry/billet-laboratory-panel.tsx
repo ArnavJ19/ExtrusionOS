@@ -13,7 +13,7 @@ const historySchema = z.object({
   held: z.boolean(),
   total: z.number().int().nonnegative(),
   rows: z.array(z.object({
-    id: z.string().uuid(), request_number: z.string(), sample_ref: z.string(),
+    id: z.string().guid(), request_number: z.string(), sample_ref: z.string(),
     status: z.string(), decision: z.string().nullable(), created_at: z.string()
   }))
 });

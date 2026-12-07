@@ -6,7 +6,7 @@
 import { z } from "zod";
 import { dieOvenCommands, pressPlanningCommands } from "./press-planning.ts";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const page = z.number().int().min(1).max(100000).optional();
 const search = z.string().trim().max(80).optional();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
@@ -42,8 +42,8 @@ export const exposureCommands = {
   purchase_orders: z.object({ search: z.string().trim().max(80).optional() }).strict(),
   bookings: z.object({ page, status: z.enum(["open", "cancelled", "all"]).optional() }).strict(),
   book: z.object({ order_id: uuid, purchase_order_id: uuid.optional(), supplier_reference: text(2, 120, "Supplier reference"),
-    quantity_kg: z.number({ invalid_type_error: "Quantity must be a number" }).finite().min(0.001, "Quantity must be more than zero").max(100000000),
-    rate_per_kg: z.number({ invalid_type_error: "Rate must be a number" }).finite().min(1, "Rate must be at least ₹1").max(100000),
+    quantity_kg: z.number({ error: "Quantity must be a number" }).finite().min(0.001, "Quantity must be more than zero").max(100000000),
+    rate_per_kg: z.number({ error: "Rate must be a number" }).finite().min(1, "Rate must be at least ₹1").max(100000),
     booked_on: day.optional(), note: text(3, 300, "Note").optional() }).strict(),
   cancel_booking: z.object({ id: uuid, reason: text(5, 300, "Reason") }).strict(),
   set_terms: z.object({ order_id: uuid, basis: z.enum(["fixed", "price_linked"]), note: text(5, 300, "Note") }).strict(),
@@ -51,7 +51,7 @@ export const exposureCommands = {
 };
 
 export const ORDER_BOOK_ROLES = ["owner", "admin", "sales_manager", "accounts", "factory_manager"] as const;
-const percent = (label: string) => z.number({ invalid_type_error: `${label} must be a number` }).finite().min(0).max(100);
+const percent = (label: string) => z.number({ error: `${label} must be a number` }).finite().min(0).max(100);
 export const orderBookCommands = {
   overview: none,
   save_settings: z.object({ probability_unsent_percent: percent("Probability for unsent quotes").optional(), probability_sent_percent: percent("Probability for sent quotes").optional(),
@@ -93,7 +93,7 @@ export const DIE_DECIDERS = ["owner", "admin", "production_manager", "quality"] 
 
 export const PROMISE_ROLES = ["owner", "admin", "sales_manager", "sales", "factory_manager", "production_manager"] as const;
 export const promiseCommands = {
-  estimate: z.object({ profile_id: uuid, quantity_kg: z.number({ invalid_type_error: "Quantity must be a number" }).finite().min(1, "Enter the quantity in kg").max(10000000), finishing_type: text(2, 40, "Finish").optional() }).strict(),
+  estimate: z.object({ profile_id: uuid, quantity_kg: z.number({ error: "Quantity must be a number" }).finite().min(1, "Enter the quantity in kg").max(10000000), finishing_type: text(2, 40, "Finish").optional() }).strict(),
   reflow: none,
   reflow_preview: z.object({ breakdown_id: uuid }).strict(),
   reflow_apply: z.object({ breakdown_id: uuid, fingerprint: z.string().regex(/^[0-9a-f]{32}$/), reason: text(5, 300, "Reason") }).strict()

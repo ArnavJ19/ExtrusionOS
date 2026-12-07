@@ -26,6 +26,7 @@ export type VoucherDocument = {
   amountInWords?: number | null;
   notes?: string | null;
   signatures?: string[];
+  verificationUrl?: string | null;
   /** Company logo bytes (lib/pdf/logo-loader-node.ts). */
   logo?: Uint8Array | null;
 };
@@ -90,6 +91,7 @@ export async function buildVoucherPdf(doc: VoucherDocument, loadFont: PdfFontLoa
     writer.paragraph(doc.notes, { size: 8 });
     writer.space(8);
   }
+  if (!reversed) writer.verifyPrintedReference(doc.verificationUrl);
   writer.space(6);
   writer.signatures(signers, { forName: doc.issuer.name || undefined });
   return writer.finish();

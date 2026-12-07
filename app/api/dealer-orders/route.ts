@@ -6,13 +6,13 @@ import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
 const dealerOrderSchema = z.object({
-  dealer_id: z.string().uuid().optional(),
+  dealer_id: z.string().guid().optional(),
   priority: z.enum(["low", "normal", "high", "urgent"]).default("normal"),
   delivery_address: z.string().optional(),
   expected_delivery_date: z.string().optional(),
   notes: z.string().optional(),
   items: z.array(z.object({
-    inventory_item_id: z.string().uuid().optional().nullable(),
+    inventory_item_id: z.string().guid().optional().nullable(),
     item_type: z.enum(["profile", "hardware", "accessory", "glass", "gasket", "fastener", "other"]),
     item_description: z.string().min(2),
     quantity: z.number().positive(),

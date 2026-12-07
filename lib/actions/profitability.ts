@@ -6,7 +6,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export async function acknowledgeProfitabilityAlertAction(input: unknown) {
-  const alert = z.string().uuid().safeParse(input);
+  const alert = z.string().guid().safeParse(input);
   if (!alert.success) return { success: false as const, error: "Select a valid profitability alert." };
   try {
     const context = await getSessionContext();

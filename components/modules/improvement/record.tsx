@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactElement, ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ImprovementMutationForm, IMPROVEMENT_ACTION_FORMS } from "./mutation-form";
+import { SuggestionScreenshot } from "./suggestion-screenshot";
 import { DENOMINATORS, OCCURRENCE_TYPES, PROBLEM_CATEGORIES, SERVICE_EVENTS, SUGGESTION_CATEGORIES, THRESHOLD_BASES, canUseImprovementAction, improvementStatusLabel,
   type ImprovementAction, type ImprovementDetail, type ImprovementView } from "@/lib/workflow/improvement";
 import type { SessionContext } from "@/types/app";
@@ -94,7 +95,9 @@ export function ImprovementRecord({ view, detail, context }: { view: Improvement
     {view === "suggestions" ? <>
       <Section title="Suggestion"><Facts entries={[["Kind", SUGGESTION_CATEGORIES[d.category as keyof typeof SUGGESTION_CATEGORIES] ?? d.category], ["Screen", d.source_path], ["Made by", d.mine ? "You" : d.contributor],
         ["Process owner", d.assigned_to_me ? "You" : d.owner_name], ["Sent", d.created_at], ["What happened and what would help", d.description], ["Supporting reference", d.evidence]]} />
-        {typeof d.source_path === "string" && d.source_path.startsWith("/") ? <Link href={d.source_path} className="inline-flex min-h-11 items-center text-sm font-bold underline">Open the screen it came from</Link> : null}</Section>
+        {typeof d.source_path === "string" && d.source_path.startsWith("/") ? <Link href={d.source_path} className="inline-flex min-h-11 items-center text-sm font-bold underline">Open the screen it came from</Link> : null}
+        <SuggestionScreenshot companyId={context.companyId} suggestionId={row.id} canUpload={d.mine === true && canUseImprovementAction(role, "suggestion.submit")} />
+      </Section>
       <Section title="What became of it">{d.response ? <p className="break-words text-sm"><span className="font-semibold">Response:</span> {String(d.response)}</p> : <p className="text-sm text-slate-600">No response yet. The process owner is notified.</p>}
         {d.decline_reason ? <p className="break-words text-sm"><span className="font-semibold">Declined because:</span> {String(d.decline_reason)}</p> : null}
         {d.clarification ? <p className="break-words text-sm"><span className="font-semibold">Clarification:</span> {String(d.clarification)}</p> : null}

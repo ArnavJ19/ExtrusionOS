@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { heatRecallReleaseRoles, heatRecallRoles } from "@/lib/workflow/heat-recall";
 
 type FormState = { ok: boolean; message: string };
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const note = z.string().trim().min(8).max(1000);
 const reference = z.string().trim().min(5).max(500);
 const quantity = z.string().trim().regex(/^\d{1,9}(\.\d{1,3})?$/).transform(Number);

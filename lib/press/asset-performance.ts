@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { PM_ASSETS } from "./press-floor";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const note = (min: number, max: number) => z.string().trim().min(min).max(max);
 const numeric = (min: number, max: number) => z.number().finite().min(min).max(max);

@@ -15,7 +15,7 @@ import { productionLineActualsSchema } from "@/lib/workflow/production-line-outp
 
 const productionStatusSchema = productionJobSchema.shape.status;
 const completeProductionJobSchema = z.object({
-  job_id: z.string().uuid("Select a production job"),
+  job_id: z.string().guid("Select a production job"),
   actual_weight_kg: z.coerce.number().positive("Actual output weight must be greater than zero"),
   actual_pieces: z.coerce.number().int().nonnegative("Actual pieces cannot be negative"),
   actual_meters: z.coerce.number().nonnegative("Actual metres cannot be negative").optional().nullable(),
@@ -23,7 +23,7 @@ const completeProductionJobSchema = z.object({
   remarks: z.string().trim().max(2000, "Completion remarks are too long").optional().nullable()
 });
 const correctCompletedOutputSchema = z.object({
-  job_id: z.string().uuid(),
+  job_id: z.string().guid(),
   actual_weight_kg: z.coerce.number().positive(),
   actual_pieces: z.coerce.number().int().nonnegative(),
   actual_meters: z.coerce.number().nonnegative(),
@@ -33,8 +33,8 @@ const correctCompletedOutputSchema = z.object({
 });
 const scheduleSlotStatusSchema = z.enum(["draft", "scheduled"]);
 const assignPressSchema = z.object({
-  production_job_id: z.string().uuid("Select a production job"),
-  machine_id: z.string().uuid("Select an extrusion press"),
+  production_job_id: z.string().guid("Select a production job"),
+  machine_id: z.string().guid("Select an extrusion press"),
   planned_start_at: z.string().min(1, "Planned start is required"),
   planned_end_at: z.string().min(1, "Planned end is required"),
   shift: z.string().trim().optional().nullable(),
@@ -42,12 +42,12 @@ const assignPressSchema = z.object({
   capacity_kg: z.coerce.number().nonnegative().optional().nullable()
 });
 const scheduleSlotSchema = assignPressSchema.extend({
-  id: z.string().uuid().optional().nullable(),
+  id: z.string().guid().optional().nullable(),
   status: scheduleSlotStatusSchema.default("scheduled")
 });
 const billetAllocationSchema = z.object({
-  billet_id: z.string().uuid("Select a billet"),
-  order_id: z.string().uuid("Select an order")
+  billet_id: z.string().guid("Select a billet"),
+  order_id: z.string().guid("Select an order")
 });
 
 type SaveProductionJobInput = z.input<typeof productionJobSchema> & {
@@ -366,7 +366,7 @@ export async function releaseProductionJobToPressAction(slotId: string): Promise
   try {
     const context = await getSessionContext();
     if (!can(context.role, "update", "production")) return { success: false, error: "You do not have permission to release production jobs." };
-    const parsedId = z.string().uuid().safeParse(slotId);
+    const parsedId = z.string().guid().safeParse(slotId);
     if (!parsedId.success) return { success: false, error: "Invalid production schedule slot." };
     const supabase = await createClient();
     const result = await supabase.rpc("release_production_schedule_slot_atomic", { p_slot_id: parsedId.data });

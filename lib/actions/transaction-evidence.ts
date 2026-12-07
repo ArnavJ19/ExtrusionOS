@@ -13,7 +13,7 @@ export async function materialSuggestionsAction(input:unknown){
   }catch{return {success:false as const,error:"Material suggestions are unavailable. No allocation has been made."};}
 }
 export async function orderTransactionProgressAction(orderId:unknown){
-  try{const context=await getSessionContext(),parsed=z.string().uuid().safeParse(orderId);
+  try{const context=await getSessionContext(),parsed=z.string().guid().safeParse(orderId);
     if(!parsed.success||context.dealerId||context.role.startsWith("dealer")||!can(context.role,"read","orders"))return {success:false as const,error:"This order progress is not available to your session."};
     const client=await createClient(),result=await client.rpc("order_transaction_progress",{p_order_id:parsed.data});
     if(result.error)return {success:false as const,error:"Confirmed transaction progress is unavailable. Refresh to verify it."};

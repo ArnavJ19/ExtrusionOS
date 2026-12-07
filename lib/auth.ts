@@ -1,3 +1,4 @@
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -6,7 +7,7 @@ import type { SessionContext, UserRole } from "@/types/app";
 export const getSessionContext = cache(async function getSessionContext(): Promise<SessionContext> {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError) redirect("/account-unavailable");
+  if (authError && !isAuthSessionMissingError(authError)) redirect("/account-unavailable");
   if (!user) redirect("/login");
 
   const { data: appUser, error: appUserError } = await supabase.from("app_users")

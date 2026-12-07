@@ -12,6 +12,10 @@
 | FS-56 | The press schedule and approved minimum soak set the oven load-by time. A scan validates the die and records load or unload. The current dwell timer compares with the approved limit. An unload outside the temperature or soak standard records the attempt and returns it to preparation. Die history keeps the actual elapsed dwell. |
 | FS-68 | The owner cockpit and OTIF report count proof-backed delivered weight by first promise, including split shipments. Later dates and reasons remain in history. The report breaks down results by customer, salesperson, profile and cause. |
 
+On 6 December FS-109 connected make-to-stock, press scheduling and the weekly material plan to the same released physical billet balances used by purchasing. Make-to-stock sizes proposals by alloy, available shifts and expected recovery. Approval assigns a planning task. The schedule and weekly plan also check measured diameter, with the scheduler's one-millimetre tolerance.
+
+The local regression posted a weighed receipt through Quality and Stores. A lab hold removed its 900 kg from free stock in the weekly plan and stopped the scheduler from saving the previously suggested slot. Older balances pending reconciliation and stock of the wrong size contributed zero kilograms.
+
 Six additive migrations, from `20261201200000` to `20261201200500`, contain the workflow tables and command changes. The new tables have RLS enabled with direct employee and anonymous grants revoked. Public commands take company and role from the authenticated session. Trial photos are company-scoped and use expiring access URLs. Camera access is scoped to the press-planning route.
 
 ## Verification

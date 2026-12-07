@@ -21,7 +21,7 @@ export function canAssignTo(supervisorRole: string, assigneeRole: string) {
   return (SUPERVISED[supervisorRole] ?? []).includes(assigneeRole);
 }
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date");
 const change = z.discriminatedUnion("action", [
   z.object({ target: z.literal("tasks"), action: z.literal("assign"), value: uuid }),

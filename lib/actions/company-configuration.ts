@@ -47,7 +47,7 @@ export async function saveCompanyConfigurationAction(input: unknown) {
     const db = await createClient();
     const result = await db.rpc("save_company_configuration", { p_section: section, p_company: company, p_settings: settings });
     if (result.error) throw result.error;
-    const id = z.string().uuid().safeParse(result.data);
+    const id = z.string().guid().safeParse(result.data);
     if (!id.success) throw Error("The save could not be confirmed. Reload the settings before retrying.");
 
     revalidatePath("/settings");

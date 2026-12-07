@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Factory, QrCode, ShieldCheck, Truck, ListChecks } from "lucide-react";
+import { AlertTriangle, ArrowRight, Factory, LifeBuoy, QrCode, ShieldCheck, Truck, ListChecks } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMobileDestinationKeys, type MobileDestinationKey } from "@/lib/auth/role-experience";
 import { FloorLanguageToggle } from "@/components/modules/autopilot-batch9/floor-language";
 import { floorText, type FloorKey } from "@/lib/i18n/floor";
-import { getFloorLanguage } from "@/lib/i18n/floor-server";
+import { getFloorPrefs } from "@/lib/i18n/floor-server";
 
 const links = [
   { key: "jobs", href: "/mobile/jobs", label: "Active Jobs", icon: Factory, description: "Open production jobs and update them from the job detail workflow." },
@@ -22,7 +22,7 @@ export default async function MobileHomePage() {
   const context = await getSessionContext();
   const allowedDestinations = getMobileDestinationKeys(context.role);
   const supabase = await createClient();
-  const lang = await getFloorLanguage(), t = floorText(lang);
+  const prefs = await getFloorPrefs(), lang = prefs.lang, t = floorText(lang);
 
   const countQueries: Partial<Record<MobileDestinationKey, () => PromiseLike<any>>> = {
     jobs: () => supabase.from("production_jobs").select("id", { count: "exact", head: true }).eq("company_id", context.companyId).not("status", "in", "(completed,cancelled)"),
@@ -40,7 +40,7 @@ export default async function MobileHomePage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-5">
-      <div className="flex justify-end"><FloorLanguageToggle lang={lang} /></div>
+      <div className="flex justify-end"><FloorLanguageToggle lang={lang} bilingual={prefs.bilingual} /></div>
       <PageHeader title={t("mb.title")} description={t("mb.description")} />
       <div className="grid grid-cols-2 gap-3">
         {allowedDestinations.includes("jobs") ? <Stat label={t("mb.statJobs")} value={String(counts.jobs ?? 0)} /> : null}
@@ -53,6 +53,12 @@ export default async function MobileHomePage() {
           const Icon = item.icon;
           return <Link key={item.href} href={item.href} className="flex items-center gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition active:scale-[0.99]"><span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-950"><Icon className="h-6 w-6 text-orange" /></span><span className="min-w-0 flex-1"><span className="block text-lg font-black text-slate-950">{t(`mb.${item.key}` as FloorKey)}</span><span className="mt-1 block text-sm font-medium leading-5 text-slate-500">{t(`mb.${item.key}Help` as FloorKey)}</span></span><ArrowRight className="h-5 w-5 text-slate-400" /></Link>;
         })}
+      </div>
+      {/* FS-33 / FS-59 / FS-60: the station screens, help calls and a safety report are one tap away. */}
+      <div className="grid grid-cols-3 gap-3">
+        <Link href="/floor" className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-3xl bg-slate-950 p-3 text-center text-sm font-black text-white"><Factory className="h-6 w-6 text-orange" />{t("sf.title")}</Link>
+        <Link href="/floor/help" className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-3xl border-2 border-amber-500 bg-amber-50 p-3 text-center text-sm font-black text-slate-950"><LifeBuoy className="h-6 w-6" />{t("sf.board")}</Link>
+        <Link href="/safety/new" className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-3xl border-2 border-rose-500 bg-rose-50 p-3 text-center text-sm font-black text-slate-950"><AlertTriangle className="h-6 w-6" />{t("sf.safety")}</Link>
       </div>
       <Card><CardContent className="p-5"><div className="flex items-center justify-between gap-3"><div><p className="font-black text-slate-950">{t("mb.shortcuts")}</p><p className="mt-1 text-sm font-medium text-slate-500">{t("mb.shortcutsHelp")}</p></div><Badge value="RLS" /></div></CardContent></Card>
     </div>

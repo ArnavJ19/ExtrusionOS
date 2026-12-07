@@ -4,14 +4,14 @@
 // command and takes the company and the actor from the session; these schemas only refuse malformed input early.
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const page = z.number().int().min(1).max(100000).optional();
 const search = z.string().trim().max(80).optional();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
 const clean = (value: string) => !/[\u0000-\u001f\u007f]/.test(value);
 const text = (min: number, max: number, label: string) => z.string().trim().min(min, `${label}: at least ${min} characters`).max(max, `${label}: at most ${max} characters`).refine(clean, `${label}: remove control characters`);
-const money = (label: string, max = 1_000_000_000) => z.number({ invalid_type_error: `${label} must be a number` }).finite().min(0.01, `${label} must be more than zero`).max(max);
-const kg = (label: string) => z.number({ invalid_type_error: `${label} must be a number` }).finite().min(0, `${label} cannot be negative`).max(100000);
+const money = (label: string, max = 1_000_000_000) => z.number({ error: `${label} must be a number` }).finite().min(0.01, `${label} must be more than zero`).max(max);
+const kg = (label: string) => z.number({ error: `${label} must be a number` }).finite().min(0, `${label} cannot be negative`).max(100000);
 
 export const CUSTOMER_TYPES = { dealer: "Dealers", fabricator: "Fabricators", contractor: "Contractors", architect: "Architects", industrial: "Industrial", solar: "Solar", government: "Government", export: "Export", other: "Other" } as const;
 type CustomerType = keyof typeof CUSTOMER_TYPES;
@@ -88,7 +88,7 @@ export const cashForecastCommands = {
 
 export const languageCommands = {
   get: z.object({}).strict(),
-  set: z.object({ language: z.enum(["en", "hi"]) }).strict()
+  set: z.object({ language: z.enum(["en", "hi"]), bilingual: z.boolean().optional() }).strict()
 };
 
 export const ENQUIRY_ROLES = ["owner", "admin", "sales_manager", "sales"] as const;

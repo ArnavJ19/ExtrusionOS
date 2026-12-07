@@ -1,22 +1,28 @@
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const day = z.string().date();
 const amount = z.number().min(0).max(99999999999999.99);
-const text = (min: number, max: number, label: string) => z.string().trim().min(min, `${label} must be at least ${min} characters`).max(max);
+const text = (min: number, max: number, label: string) => z.string().trim().min(min, `${label} must be at least ${min} characters`).max(max)
+  .refine(value => !Array.from(value).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127), `${label} contains a control character`);
 const INBOX_APPROVERS = ["owner","admin","sales_manager","accounts"] as const;
+const FINANCE_APPROVERS = ["owner", "admin", "accounts"] as const;
+const STOCK_APPROVERS = ["owner", "admin", "inventory_manager", "factory_manager"] as const;
 
 export const AUTHORITY_TYPES = {
   quote: "Quotation approval", low_margin_quote: "Low-margin quotation", expense: "Expense", discount: "Discount", credit_limit_override: "Credit-limit override",
   stock_adjustment: "Stock adjustment", write_off: "Write-off", purchase_order: "Purchase order", payment: "Payment", concession: "Quality concession", price_override: "Price override",
 } as const;
 export type AuthorityType = keyof typeof AUTHORITY_TYPES;
-export const ENFORCED_AUTHORITY_TYPES: AuthorityType[] = ["quote", "low_margin_quote", "expense", "purchase_order", "credit_limit_override"];
+export const ENFORCED_AUTHORITY_TYPES: AuthorityType[] = ["quote", "low_margin_quote", "expense", "purchase_order", "credit_limit_override", "write_off", "stock_adjustment"];
 export const APPROVER_ROLES = ["owner", "admin", "sales_manager", "accounts", "factory_manager", "production_manager", "inventory_manager", "dispatch_manager", "quality"] as const;
 export type ApproverRole = (typeof APPROVER_ROLES)[number];
-/** Enforced types are decided in the approval inbox, which only these roles can open (fs_authority save_rule checks the same). */
-export const approverRolesFor = (type: AuthorityType): readonly ApproverRole[] =>
-  type === "purchase_order" || type === "credit_limit_override" ? ["owner", "admin", "accounts"] : INBOX_APPROVERS;
+/** Each connected workflow limits rules to the roles that can open its approvals. */
+export function approverRolesFor(type: AuthorityType): readonly ApproverRole[] {
+  if (type === "stock_adjustment") return STOCK_APPROVERS;
+  if (type === "purchase_order" || type === "credit_limit_override" || type === "write_off") return FINANCE_APPROVERS;
+  return INBOX_APPROVERS;
+}
 const rolesFit = (v: { transaction_type: AuthorityType; approver_roles: string[]; second_approver_roles: string[] | null }) => {
   const valid = approverRolesFor(v.transaction_type) as readonly string[];
   return [...v.approver_roles, ...(v.second_approver_roles ?? [])].every(r => valid.includes(r));

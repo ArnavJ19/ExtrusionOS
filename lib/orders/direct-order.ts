@@ -7,8 +7,8 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date")
   .refine(value => { const parsed = new Date(`${value}T00:00:00Z`); return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value; }, "Enter a valid date");
 
 export const directOrderLineSchema = z.object({
-  profile_id: z.string().uuid("Select a profile"),
-  die_id: z.string().uuid().nullable().default(null),
+  profile_id: z.string().guid("Select a profile"),
+  die_id: z.string().guid().nullable().default(null),
   quantity_pieces: z.number().int().min(1).max(1000000),
   length_per_piece_m: decimal(0.001, 1000, 3),
   expected_section_weight_kg_per_m: decimal(0.001, 10000, 3),
@@ -19,9 +19,9 @@ export const directOrderLineSchema = z.object({
 }).strict();
 
 export const directOrderSchema = z.object({
-  idempotency_key: z.string().uuid(),
+  idempotency_key: z.string().guid(),
   order: z.object({
-    customer_id: z.string().uuid("Select a customer"),
+    customer_id: z.string().guid("Select a customer"),
     order_date: date,
     expected_dispatch_date: date.nullable().default(null),
     priority: z.enum(["low", "normal", "high", "urgent"]),

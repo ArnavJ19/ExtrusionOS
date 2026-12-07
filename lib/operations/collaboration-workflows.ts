@@ -3,7 +3,7 @@ import { can, defaultRolePermissions, type Resource } from "@/lib/auth/permissio
 import { isCalendarDate } from "./operator-workflows";
 import type { UserRole } from "@/types/app";
 
-const uuid = z.string().uuid(), page = z.number().int().min(1).max(100000).default(1);
+const uuid = z.string().guid(), page = z.number().int().min(1).max(100000).default(1);
 const text = (max: number) => z.string().trim().max(max).refine(value => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value), "Remove control characters.");
 const required = (max: number) => text(max).refine(value => value.length > 0, "This value is required.");
 const date = z.string().refine(value => { try { return isCalendarDate(value); } catch { return false; } }, "Use a valid calendar date.");
@@ -63,7 +63,7 @@ export function parseCollaborationData(value: unknown, command: CollaborationNam
   if (command.endsWith("people")) return paged(personRow).parse(value);
   if (command === "procedures.list") return paged(procedureRow).parse(value);
   if (command === "routines.list") return paged(routineRow).parse(value);
-  if (command === "procedures.load") return z.object({ record: procedureRow, ...paged(procedureEventRow).innerType().shape }).strict().superRefine((data, ctx) => {
+  if (command === "procedures.load") return z.object({ record: procedureRow, ...paged(procedureEventRow).shape }).strict().superRefine((data, ctx) => {
     if (data.total_count < data.rows.length || new Set(data.rows.map(entry => entry.id)).size !== data.rows.length) ctx.addIssue({ code: "custom", message: "Invalid history identities or count." });
   }).parse(value);
   if (command === "routines.load") return z.object({ record: routineRow, sources: routineSources, source_fingerprint: z.string().regex(/^[0-9a-f]{32}$/) }).strict().parse(value);

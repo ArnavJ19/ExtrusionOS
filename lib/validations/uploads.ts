@@ -76,9 +76,9 @@ export function validateTechnicalAttachment(file: UploadFileInput, isDeliveryPro
 
 export const technicalAttachmentInput = z.strictObject({
   operation: z.enum(["prepare", "register"]),
-  request: z.string().uuid(),
+  request: z.string().guid(),
   entityType: z.enum(["die", "profile", "dispatch"]),
-  entityId: z.string().uuid(),
+  entityId: z.string().guid(),
   documentType: z.enum([...technicalDocumentTypes, "proof_of_delivery"]),
   fileName: z.string().trim().min(1).max(170),
   notes: z.string().trim().max(2000),

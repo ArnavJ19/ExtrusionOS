@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export default async function DispatchLoadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!z.string().uuid().safeParse(id).success) notFound();
+  if (!z.string().guid().safeParse(id).success) notFound();
   const context = await getSessionContext();
   if (!canLoadDispatch(context.role, context.dealerId)) redirect("/dispatches");
   const client = await createClient();

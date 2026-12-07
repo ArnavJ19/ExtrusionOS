@@ -5,7 +5,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { technicalAttachmentInput } from "@/lib/validations/uploads";
 
-const attachmentReply = z.object({ path: z.string().min(1), id: z.string().uuid().optional() });
+const attachmentReply = z.object({ path: z.string().min(1), id: z.string().guid().optional() });
 
 export async function technicalDocumentAttachmentAction(input: unknown) {
   const parsed = technicalAttachmentInput.safeParse(input);

@@ -7,6 +7,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { fmtDay, inr } from "@/lib/order-to-cash/commands";
 import { kgText, pct, tonnes, whatsappShareUrl } from "@/lib/intelligence/format";
+import { KpiInfo } from "@/components/modules/insights/kpi-info";
+import { METRICS, measuredKpiValue, type MetricDefinition } from "@/lib/insights/metrics";
 import { Empty, Failure, Loading, Message, Section, secondaryClass, useFsRead, type Note } from "./shared";
 
 type Cockpit = { as_of: string; digest_generated_at: string; digest_date: string;
@@ -20,10 +22,12 @@ type Cockpit = { as_of: string; digest_generated_at: string; digest_date: string
 type Trend = { weeks: Record<string, { days: number; production_kg: number; dispatch_kg: number; invoiced: number; collections: number }> | null;
   months: Record<string, { days: number; production_kg: number; dispatch_kg: number; invoiced: number; collections: number }> | null; basis: string };
 
-function Tile({ href, label, value, hint, bad }: { href: string; label: string; value: string; hint?: string; bad?: boolean }) {
-  return <Link href={href} className="block min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 hover:border-orange/60">
-    <p className="text-xs font-bold uppercase text-neutral-500">{label}</p><p className={`mt-1 text-xl font-black tabular-nums ${bad ? "text-rose-700" : ""}`}>{value}</p>
-    {hint ? <p className="mt-0.5 text-xs text-neutral-600">{hint}</p> : null}</Link>;
+function Tile({ href, label, value, metric, hint, hintMetric, bad }: { href: string; label: string; value: string; metric?: MetricDefinition; hint?: string; hintMetric?: MetricDefinition; bad?: boolean }) {
+  return <div className="relative min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 hover:border-orange/60">
+    <div className="text-xs font-bold uppercase text-neutral-500">{metric ? <KpiInfo metric={metric} label={label} /> : label}</div>
+    <Link href={href} aria-label={`${label} ${value}`} className={`mt-1 block text-xl font-black tabular-nums after:absolute after:inset-0 ${bad ? "text-rose-700" : ""}`}>{value}</Link>
+    {hint ? <div className="mt-0.5 text-xs text-neutral-600">{hintMetric ? <KpiInfo metric={hintMetric} label={hint} /> : hint}</div> : null}
+  </div>;
 }
 
 export function CockpitClient() {
@@ -35,6 +39,7 @@ export function CockpitClient() {
   if (d.error) return <Failure text={d.error} />;
   if (!v) return null;
   const y = v.yesterday;
+  const conversionCost = measuredKpiValue(v.conversion_cost);
   return <div className="space-y-5">
     <div className="flex flex-wrap gap-2">
       <a className={secondaryClass + " inline-flex items-center"} href={whatsappShareUrl(brief)} target="_blank" rel="noopener noreferrer">Open in WhatsApp</a>
@@ -43,20 +48,20 @@ export function CockpitClient() {
     <Message value={message} />
     <Section title="Yesterday" description={`From the morning digest of ${fmtDay(v.digest_date)}, generated ${new Date(v.digest_generated_at).toLocaleString("en-IN")}. Every figure follows the KPI dictionary, so it matches Command Center, analytics and the MIS pack.`}>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <Tile href="/production" label="Production" value={y.production_kg === null ? "—" : tonnes(y.production_kg)} hint={y.recovery_percent === null ? `Recovery unknown (${y.recovery_missing_jobs} job(s) without billet input)` : `Recovery ${pct(y.recovery_percent)}`} />
-        <Tile href="/dispatches" label="Dispatched" value={tonnes(y.dispatch_kg)} hint={`Invoiced ${inr(y.invoiced)}`} />
-        <Tile href="/payments" label="Cash received" value={inr(y.collections)} />
-        <Tile href="/payments/reminders" label="Overdue" value={inr(y.overdue)} bad={Number(y.overdue) > 0} />
+        <Tile href="/production" label="Completed production" metric={METRICS.production_completed_kg} value={y.production_kg === null ? "—" : tonnes(y.production_kg)} hintMetric={METRICS.recovery} hint={y.recovery_percent === null ? `Recovery unknown (${y.recovery_missing_jobs} job(s) without billet input)` : `Recovery ${pct(y.recovery_percent)}`} />
+        <Tile href="/dispatches" label="Shipped weight" metric={METRICS.shipped_kg} value={tonnes(y.dispatch_kg)} hintMetric={METRICS.invoiced_value} hint={`Net invoiced ${inr(y.invoiced)}`} />
+        <Tile href="/payments" label="Net collections" metric={METRICS.collections} value={inr(y.collections)} />
+        <Tile href="/payments/reminders" label="Overdue receivables" metric={METRICS.receivables_overdue} value={inr(y.overdue)} bad={Number(y.overdue) > 0} />
       </div>
     </Section>
     <Section title="Now" description={`Live as of ${new Date(v.as_of).toLocaleTimeString("en-IN")}.`}>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Tile href="/insights/order-book" label="Order book" value={tonnes(v.order_book.open_kg)} hint={v.order_book.presses.filter(p => p.days_of_load !== null).map(p => `${p.press} ${p.days_of_load} d`).join(" · ") || "Press capacity not set"} />
         <Tile href="/production/material-plan" label="Billet stock" value={v.billet.days === null ? kgText(v.billet.free_kg) : `${v.billet.days} days`} hint={v.billet.daily_use_kg ? `${kgText(v.billet.free_kg)} at ${kgText(v.billet.daily_use_kg)}/day` : "No completed jobs with billet input in 30 days"} bad={v.billet.days !== null && v.billet.days < 3} />
-        <Tile href="/insights/otif" label="OTIF, 30 days" value={pct(v.otif.percent)} hint={`${v.otif.otif} of ${v.otif.due} lines`} bad={v.otif.percent !== null && v.otif.percent < 80} />
+        <Tile href="/insights/otif" label="OTIF, 30 days" metric={METRICS.otif} value={pct(v.otif.percent)} hint={`${v.otif.otif} of ${v.otif.due} lines`} bad={v.otif.percent !== null && v.otif.percent < 80} />
         <Tile href="/insights/metal-exposure" label="Metal position" value={`${tonnes(Math.abs(Number(v.metal.net_kg)))} ${v.metal.direction === "flat" ? "" : v.metal.direction}`} hint={v.metal.limit_kg ? `Limit ${tonnes(v.metal.limit_kg)}` : "No limit set"} bad={v.metal.over_limit} />
-        <Tile href="/insights/costing" label="Conversion cost, month" value={v.conversion_cost?.status === "measured" ? `${inr(v.conversion_cost.value)}/t` : "Not captured"}
-          hint={v.conversion_cost?.status === "measured" ? "Press, energy and die cost per good tonne" : v.conversion_cost?.note ?? undefined} />
+        <Tile href="/insights/costing" label="Conversion cost, month" metric={METRICS.conversion_cost_per_tonne} value={conversionCost === null ? "Not captured" : `${inr(conversionCost)}/t`}
+          hint={conversionCost === null ? v.conversion_cost?.note ?? undefined : undefined} />
         <Tile href="/payments/cash-forecast" label="Cash, 13 weeks" value={v.cash.lowest_closing === null ? "Enter bank balance" : inr(v.cash.lowest_closing)} hint={v.cash.first_week_below_minimum ? `Below minimum from ${fmtDay(v.cash.first_week_below_minimum)}` : v.cash.lowest_week ? `Lowest week ${fmtDay(v.cash.lowest_week)}` : undefined} bad={!!v.cash.first_week_below_minimum} />
       </div>
     </Section>

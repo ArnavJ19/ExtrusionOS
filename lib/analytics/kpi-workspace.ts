@@ -70,10 +70,10 @@ export const kpiRequestSchema = z.object({ from: dateSchema, through: dateSchema
 const nullableNumber = z.number().finite().nullable();
 export const kpiMetricSchema = z.object({ value: nullableNumber, previous: nullableNumber, numerator: nullableNumber, denominator: nullableNumber, missing: z.number().int().nonnegative() }).strict();
 export const kpiSnapshotSchema = z.object({
-  version: z.literal("20261030"), companyId: z.string().uuid(), generatedAt: z.string().datetime({ offset: true }),
+  version: z.literal("20261030"), companyId: z.string().guid(), generatedAt: z.string().datetime({ offset: true }),
   from: dateSchema, through: dateSchema, previousFrom: dateSchema, previousThrough: dateSchema, today: dateSchema,
-  metrics: z.record(z.enum(KPI_IDS), kpiMetricSchema),
-  series: z.array(z.object({ date: dateSchema, values: z.record(z.enum(KPI_IDS), nullableNumber) }).strict()).max(92),
+  metrics: z.partialRecord(z.enum(KPI_IDS), kpiMetricSchema),
+  series: z.array(z.object({ date: dateSchema, values: z.partialRecord(z.enum(KPI_IDS), nullableNumber) }).strict()).max(92),
   stages: z.array(z.object({ stage: z.string().max(80), count: z.number().int().nonnegative() }).strict()).max(50),
 }).strict();
 export type KpiSnapshot = z.infer<typeof kpiSnapshotSchema>;
@@ -141,9 +141,9 @@ export function kpiCsv(snapshot: KpiSnapshot, widgets: readonly KpiId[], name: s
 
 const targetSchema = z.object({ value: z.number().finite().min(0).max(1e15), direction: z.enum(["at_least", "at_most"]) }).strict();
 export const personalDashboardSchema = z.object({
-  id: z.string().uuid(), name: z.string().trim().min(1).max(60),
+  id: z.string().guid(), name: z.string().trim().min(1).max(60),
   widgets: z.array(z.enum(KPI_IDS)).min(1).max(12).refine(ids => new Set(ids).size === ids.length),
-  targets: z.record(z.enum(KPI_IDS), targetSchema),
+  targets: z.partialRecord(z.enum(KPI_IDS), targetSchema),
 }).strict();
 export type PersonalDashboard = z.infer<typeof personalDashboardSchema>;
 export const dashboardPreferencesSchema = z.object({ version: z.literal(1), dashboards: z.array(personalDashboardSchema).max(8) }).strict();

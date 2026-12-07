@@ -85,6 +85,8 @@ export async function buildPurchaseLifecycleBrowserBundle() {
     platform: "browser",
     format: "iife",
     jsx: "automatic",
+    // Next 16.5 client modules read process.env when loaded; give the browser bundle the same production shim Next injects.
+    banner: { js: "var process = globalThis.process || { env: { NODE_ENV: \"production\" } };" },
     tsconfig: "tsconfig.json",
     plugins: [{ name: "purchase-lifecycle-browser-actions", setup(api) {
       api.onResolve({ filter: /^next\/link$/ }, () => ({ path: "next/link", namespace: "fixture-link" }));

@@ -4,7 +4,7 @@
 // names states for the screens and mirrors the few rules a form previews before it is sent.
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const noControl = (value: string) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
 const text = (min: number, max: number, message: string) => z.string().trim().min(min, message).max(max).refine(noControl, "Remove control characters");
 const optText = (min: number, max: number, message: string) => text(min, max, message).optional();
@@ -255,7 +255,7 @@ export const shipmentSchema = z.object({
 }).passthrough();
 export const deliveryBoardSchema = list(z.object({ dispatch_id: z.string(), dispatch_number: str, order_id: z.string(), order_number: str, customer: str, dispatched_at: str,
   vehicle_number: str, lr_number: str, transporter_name: str, state: z.enum(SHIPMENT_STATES), expected_at: str, overdue: z.boolean().nullable(), acceptance: str }).passthrough())
-  .extend({ counts: z.record(z.number()) });
+  .extend({ counts: z.record(z.string(), z.number()) });
 export type DeliveryRow = z.infer<typeof deliveryBoardSchema>["rows"][number];
 export const deliveryDetailSchema = z.object({
   dispatch: z.object({ id: z.string(), dispatch_number: str, delivery_status: z.string(), dispatched_at: str, delivered_at: str, vehicle_number: str, transporter_name: str,
@@ -278,7 +278,7 @@ const complaintRow = z.object({ id: z.string(), complaint_number: z.string(), st
   severity: z.enum(SEVERITIES), customer: str, order_number: str, description: z.string(), logged_at: z.string(), due_at: str, overdue: z.boolean().nullable() }).passthrough();
 export const complaintListSchema = list(complaintRow).extend({ can_log: z.boolean() });
 export type ComplaintRow = z.infer<typeof complaintRow>;
-export const complaintBoardSchema = z.object({ counts: z.record(z.number()), overdue: z.number(), groups: z.record(z.array(complaintRow)) }).passthrough();
+export const complaintBoardSchema = z.object({ counts: z.record(z.string(), z.number()), overdue: z.number(), groups: z.record(z.string(), z.array(complaintRow)) }).passthrough();
 export const complaintDetailSchema = z.object({
   complaint: z.object({ id: z.string(), complaint_number: z.string(), status: z.enum(COMPLAINT_STATUSES), category: z.enum(COMPLAINT_CATEGORIES), severity: z.enum(SEVERITIES),
     description: z.string(), customer_reference: str, reported_on: str, suspected_kg: nnum, evidence: str, logged_by_name: str, logged_at: z.string(), due_at: str,
@@ -333,7 +333,7 @@ const closureState = z.object({ operational: z.string(), financial: z.string(), 
   blocking: z.number(), first_blocker: z.object({ label: z.string(), owner: str, href: str, domain: str }).nullable(), administrative: str }).passthrough();
 export const closureBoardSchema = list(z.object({ order_id: z.string(), order_number: z.string(), customer: str, stage: z.string(), group: z.string(), overall: str, operational: z.string(),
   financial: z.string(), administrative: str, blocking: z.number(), first_blocker: closureState.shape.first_blocker, authorization: z.boolean(), last_at: str }).passthrough())
-  .extend({ counts: z.record(z.number()) });
+  .extend({ counts: z.record(z.string(), z.number()) });
 const readinessItem = z.object({ key: z.string(), domain: z.string(), label: z.string(), owner: str.optional(), href: str.optional(), detail: str.optional(), blocking: z.boolean(),
   carried: z.boolean().optional(), carry_reason: str.optional(), resolved: z.boolean().optional() }).passthrough();
 const readiness = z.object({ items: z.array(readinessItem), blocking: z.number(), ordered_kg: num, dispatched_kg: num }).passthrough();

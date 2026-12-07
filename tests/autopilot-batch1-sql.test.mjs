@@ -513,7 +513,8 @@ test("every new table has RLS and company scoping, and only the intended functio
   // Batch 9 adds ap_cash_forecast, ap_enquiry, ap_geometry, ap_language, ap_rate_card, ap_register, ap_scale, ap_scrap_sale and ap_weight_note; tests/autopilot-batch9-sql.test.mjs covers them.
   // Batch 10 adds ap_coating, ap_crew, ap_cut_combine, ap_energy, ap_equivalents, ap_stock_runs, ap_systems_order and ap_undo; tests/autopilot-batch10-sql.test.mjs covers them.
   // Batch 4 (dispatch and compliance) adds ap_dispatch, ap_eway, ap_freight, ap_order_status (also anonymous), ap_share and ap_tally; tests/autopilot-batch4-sql.test.mjs covers them.
-  assert.deepEqual(callable, ["ap_accounts", "ap_billet_length", "ap_billing", "ap_calendar", "ap_capacity", "ap_cash", "ap_cash_forecast", "ap_coating", "ap_credit", "ap_crew", "ap_customer_health", "ap_cut_combine", "ap_cutover", "ap_delay", "ap_die_window", "ap_dies", "ap_digest", "ap_dispatch", "ap_dupes", "ap_einvoice", "ap_energy", "ap_enquiry", "ap_equivalents", "ap_eway", "ap_finishing", "ap_freight", "ap_geometry", "ap_health", "ap_home_work", "ap_import", "ap_jobdrafts", "ap_jobs", "ap_language", "ap_mtc", "ap_navigation", "ap_ncr", "ap_offline", "ap_order_status", "ap_period", "ap_planning", "ap_pm", "ap_press", "ap_press_plan", "ap_price", "ap_proposals", "ap_quality", "ap_quote_sales", "ap_quotes", "ap_rate_card", "ap_register", "ap_reorder", "ap_reprice", "ap_sampling", "ap_scale", "ap_scrap", "ap_scrap_receipt", "ap_scrap_sale", "ap_series", "ap_share", "ap_spc", "ap_statement", "ap_stock", "ap_stock_runs", "ap_systems_order", "ap_tally", "ap_tds", "ap_undo", "ap_usual", "ap_views", "ap_weight", "ap_weight_note"]);
+  // Shop floor and safety (FS-33/34/35/59/60/87) adds ap_floor; tests/fs-shop-floor-sql.test.mjs covers it.
+  assert.deepEqual(callable, ["ap_accounts", "ap_billet_length", "ap_billing", "ap_calendar", "ap_capacity", "ap_cash", "ap_cash_forecast", "ap_coating", "ap_credit", "ap_crew", "ap_customer_health", "ap_cut_combine", "ap_cutover", "ap_delay", "ap_die_window", "ap_dies", "ap_digest", "ap_dispatch", "ap_dupes", "ap_einvoice", "ap_energy", "ap_enquiry", "ap_equivalents", "ap_eway", "ap_finishing", "ap_floor", "ap_freight", "ap_geometry", "ap_health", "ap_home_work", "ap_import", "ap_jobdrafts", "ap_jobs", "ap_language", "ap_mtc", "ap_navigation", "ap_ncr", "ap_offline", "ap_order_status", "ap_period", "ap_planning", "ap_pm", "ap_press", "ap_press_plan", "ap_price", "ap_proposals", "ap_quality", "ap_quote_sales", "ap_quotes", "ap_rate_card", "ap_register", "ap_reorder", "ap_reprice", "ap_sampling", "ap_scale", "ap_scrap", "ap_scrap_receipt", "ap_scrap_sale", "ap_series", "ap_share", "ap_spc", "ap_statement", "ap_stock", "ap_stock_runs", "ap_systems_order", "ap_tally", "ap_tds", "ap_undo", "ap_usual", "ap_views", "ap_weight", "ap_weight_note"]);
   const definers = (await f.db.query(`select p.proname, p.proconfig from pg_proc p where p.pronamespace in ('public'::regnamespace,'private'::regnamespace) and p.proname like 'ap\\_%' and p.prosecdef`)).rows;
   for (const fn of definers) assert.ok(fn.proconfig?.some(c => c.startsWith("search_path=")), `${fn.proname} pins its search path`);
   // Rows of another company are invisible through direct reads.
@@ -540,13 +541,17 @@ test("the single-company guard still refuses a second company when it is active"
 
 test("AP-001 pg_cron runs the schedules through the private runner; Vercel keeps no sub-daily cron", async () => {
   const { readFileSync } = await import("node:fs");
-  const { JOB_SCHEDULES } = await import("../lib/jobs/registry.ts");
+  const { JOBS, JOB_SCHEDULES } = await import("../lib/jobs/registry.ts");
+  const nightlyJobs = JOBS.filter(job => job.schedule === "nightly").map(job => job.job_key);
   // pg_cron calls private.ap_jobs_run as the database owner, without a JWT.
   const run = (await f.db.query("select private.ap_jobs_run('nightly') data")).rows[0].data;
-  assert.equal(run.runs.length, 30, "fifteen nightly jobs per company");
-  assert.equal(run.runs.filter(job => job.job_key === "stock.reconcile").length, 2);
+  assert.deepEqual(run.runs.map(job => job.job_key).sort(), [...nightlyJobs, ...nightlyJobs].sort());
   assert.ok(run.runs.every(r => r.state === "succeeded"), JSON.stringify(run.runs));
+  const { rows } = await f.db.query("select company_id, job_key from public.system_job_runs where trigger_source='cron'");
+  const expectedRuns = [i.company, i.foreignCompany].flatMap(company => nightlyJobs.map(key => `${company}/${key}`));
+  assert.deepEqual(rows.map(row => `${row.company_id}/${row.job_key}`).sort(), expectedRuns.sort());
   const viaRoute = await f.cron("nightly");
+  assert.equal(viaRoute.runs.length, expectedRuns.length);
   assert.ok(viaRoute.runs.every(r => r.state === "already_ran"), "the manual route in the same window does nothing after pg_cron ran");
   await f.db.exec("savepoint weekly");
   await assert.rejects(() => f.db.query("select private.ap_jobs_run('weekly')"), /Unknown schedule/);

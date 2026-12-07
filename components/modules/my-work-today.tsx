@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, CircleAlert, ListChecks, UsersRound } from "lucide-react";
 import { workDateLabel, type MyWork, type WorkQueue } from "@/lib/dashboard/my-work";
+import { ROLE_GUIDES_PATH } from "@/lib/training/role-guides";
 
 export function MyWorkToday({ work, name, role }: { work: MyWork; name: string; role: string }) {
   const date = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${work.today}T00:00:00Z`));
@@ -11,7 +12,10 @@ export function MyWorkToday({ work, name, role }: { work: MyWork; name: string; 
           <span className="inline-flex items-center gap-2"><CalendarDays aria-hidden="true" className="h-4 w-4" />{date}</span>
           <span className="capitalize">{role.replaceAll("_", " ")}</span>
         </div>
-        <h1 id="my-work-heading" className="mt-4 text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">My Work Today</h1>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <h1 id="my-work-heading" className="text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">My Work Today</h1>
+          <Link href={ROLE_GUIDES_PATH} className="inline-flex min-h-10 items-center rounded-lg border border-neutral-300 px-3 text-sm font-semibold hover:bg-neutral-50">Role quick guide</Link>
+        </div>
         <p className="mt-3 max-w-2xl break-words text-sm font-medium leading-6 text-neutral-500">{name ? `${name}, start` : "Start"} with your assignments, then review work waiting for your team. Open a record to continue its workflow.</p>
       </div>
 

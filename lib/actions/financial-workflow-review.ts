@@ -25,7 +25,7 @@ import {
   previewReceiptCsv
 } from "@/lib/workflow/financial-workflow-review";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const searchSchema = z.object({ search: z.string().trim().max(100).default("") }).strict();
 const dispatchSearchSchema = z.object({
   order_id: uuid,

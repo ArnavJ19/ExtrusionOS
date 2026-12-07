@@ -8,7 +8,7 @@ import { getErrorMessage } from "@/lib/utils/errors";
 import { alloySpecDraftSchema, approvedAlloySpecSchema } from "@/lib/quality/alloy-specifications";
 import { getApprovedAlloySpecification, invalidateMasterPicker } from "@/lib/data/master-pickers";
 
-const id = z.string().uuid();
+const id = z.string().guid();
 const reason = z.string().trim().min(10).max(2000);
 const responseContracts: Record<string, z.ZodType> = {
   manage_staff_access: z.union([z.object({ id, unchanged: z.literal(true) }), z.object({ id, role: z.string(), is_active: z.boolean(), status: z.enum(["active", "invited", "deactivated"]) })]),

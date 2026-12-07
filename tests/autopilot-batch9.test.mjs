@@ -128,6 +128,9 @@ test("AP-010 indicator lines in common formats; motion, overload and unknown lin
   assert.equal(parseIndicatorLine("G    123.45 kg").kg, 123.45);
   assert.equal(parseIndicatorLine("+0123.4").stable, null);
   assert.equal(parseIndicatorLine("1250 g").kg, 1.25);
+  assert.equal(parseIndicatorLine("1.0005 kg").kg, 1.001);
+  assert.equal(parseIndicatorLine("-1.0005 kg").kg, -1.001);
+  assert.equal(parseIndicatorLine("1000.5 g").kg, 1.001);
   assert.equal(parseIndicatorLine("OL,GS,").overload, true);
   assert.equal(parseIndicatorLine("garbage"), null);
   assert.deepEqual(splitStream("ST,GS,+12.30kg\r\nST,GS,+12.3"), { lines: ["ST,GS,+12.30kg"], rest: "ST,GS,+12.3" });
@@ -146,6 +149,7 @@ test("AP-010 a weight is stable only after enough agreeing readings over the min
   assert.equal(fresh.push(parseIndicatorLine("+0.00"), 5000).reason, "Place the bundle on the scale");
   assert.deepEqual(bundleDeviation(124, 120, 0.95), { theoreticalKg: 114, deviationPercent: 8.772 });
   assert.deepEqual(bundleDeviation(124, 120, null), { theoreticalKg: null, deviationPercent: null });
+  assert.deepEqual(bundleDeviation(124, 0.0001, 0.25), { theoreticalKg: 0, deviationPercent: null });
   assert.equal(scaleCaptureSchema.safeParse({ source: "scale", raw_reading: "US,GS,+1", stable: false }).success, false);
   assert.equal(scaleCaptureSchema.safeParse({ source: "manual" }).success, true);
 });

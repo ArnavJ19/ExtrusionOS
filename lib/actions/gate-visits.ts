@@ -10,8 +10,8 @@ export async function saveGateVisitAction(dispatchId: string | null, _previous: 
   try {
     const session = await getSessionContext();
     if (session.dealerId || !GATE_ROLES.some(role => role === session.role)) return "Gate access is required.";
-    const target = dispatchId === null ? null : z.string().uuid().parse(dispatchId);
-    const departure = z.string().uuid().safeParse(data.get("visit_id"));
+    const target = dispatchId === null ? null : z.string().guid().parse(dispatchId);
+    const departure = z.string().guid().safeParse(data.get("visit_id"));
     const input = departure.success ? { id: departure.data } : z.object({
       kind: z.enum(["vehicle", "visitor"]),
       name: z.string().trim().min(2).max(100),
@@ -19,7 +19,7 @@ export async function saveGateVisitAction(dispatchId: string | null, _previous: 
       vehicle: z.string().trim().max(20).nullable(),
       po_number: z.string().trim().max(80).nullable(),
       pass_number: z.string().trim().max(80).nullable(),
-      dispatch_id: z.string().uuid().nullable(),
+      dispatch_id: z.string().guid().nullable(),
     }).parse({
       kind: data.get("kind"), name: data.get("name"), purpose: data.get("purpose"), vehicle: data.get("vehicle"),
       po_number: data.get("po_number"), pass_number: data.get("pass_number"), dispatch_id: target,

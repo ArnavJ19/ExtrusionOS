@@ -6,7 +6,7 @@ import { z } from "zod";
 export const BALANCE_READERS = ["owner", "admin", "production_manager", "production", "factory_manager", "inventory_manager", "dispatch_manager", "dispatch", "dealer_admin", "dealer_staff"] as const;
 export const canExplainStock = (role: string) => (BALANCE_READERS as readonly string[]).includes(role);
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const n = z.union([z.number(), z.string()]).transform((value) => Number(value)).refine(Number.isFinite, "Invalid quantity");
 const str = z.string().nullable();
 const quantity = z.object({ weight_kg: n, pieces: n, length_m: n }).strict();

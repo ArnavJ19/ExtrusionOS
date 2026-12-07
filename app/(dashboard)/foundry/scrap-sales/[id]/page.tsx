@@ -16,7 +16,7 @@ export default async function ScrapSalePage({ params }: { params: Promise<{ id: 
   const context = await getSessionContext();
   if (context.dealerId || !(SCRAP_READERS as readonly string[]).includes(context.role)) redirect("/foundry");
   const { id } = await params;
-  if (!z.string().uuid().safeParse(id).success) redirect("/foundry/scrap-sales");
+  if (!z.string().guid().safeParse(id).success) redirect("/foundry/scrap-sales");
   const canManage = (SCRAP_MANAGERS as readonly string[]).includes(context.role);
   const db = await createClient();
   const { data: lots, error } = canManage ? await db.from("foundry_aluminium_scrap")

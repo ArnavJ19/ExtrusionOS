@@ -8,7 +8,7 @@ export const canDelegate = (role: string) => (DELEGATION_SUPERVISORS as readonly
 /** A supervisor may delegate between two employees only if both are in teams they supervise. */
 export const canDelegateBetween = (supervisorRole: string, fromRole: string, toRole: string) => canAssignTo(supervisorRole, fromRole) && canAssignTo(supervisorRole, toRole);
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const iso = z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Choose a valid date and time");
 export const delegationCommandSchema = z.discriminatedUnion("command", [
   z.object({

@@ -19,11 +19,16 @@ test("the deployed cron runs the bank feed after authentication", async () => {
   const schedule = cron.find(entry => entry.path === "/api/cron/morning").path.split("/").at(-1);
   const secret = "cron-finance-fixture-secret";
   let feedRuns = 0;
+  let webhookRuns = 0;
   let failFeed = false;
   const dependencies = {
     "next/server": { NextResponse: Response },
     "@/lib/communications/email": { sendEmail: async () => ({}) },
     "@/lib/intelligence/brief-delivery": { deliverOwnerBriefs: async () => ({ sent: 0 }) },
+    "@/lib/customer-service/webhooks": { deliverCustomerWebhooks: async () => {
+      webhookRuns++;
+      return { errors: 0 };
+    } },
     "@/lib/supabase/admin": { createAdminClient: () => ({ rpc: async () => ({ data: { runs: [] } }) }) },
     "@/lib/financials/bank-feed": { synchronizeBankFeed: async () => {
       feedRuns++;
@@ -47,13 +52,13 @@ test("the deployed cron runs the bank feed after authentication", async () => {
   try {
     assert.equal((await run(schedule)).status, 401);
     assert.equal((await run("nightly", authorized)).status, 200);
-    assert.equal(feedRuns, 0);
+    assert.deepEqual([feedRuns, webhookRuns], [0, 0]);
     const response = await run(schedule, authorized);
     assert.equal(response.status, 200);
     assert.deepEqual((await response.json()).bankFeed, { state: "imported", newLines: 2 });
     failFeed = true;
     assert.equal((await run("hourly", authorized)).status, 207);
-    assert.equal(feedRuns, 2);
+    assert.deepEqual([feedRuns, webhookRuns], [2, 2]);
   } finally {
     if (previousSecret === undefined) delete process.env.CRON_SECRET;
     else process.env.CRON_SECRET = previousSecret;

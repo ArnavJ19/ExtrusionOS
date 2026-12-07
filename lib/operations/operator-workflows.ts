@@ -9,7 +9,7 @@ export const exceptionReasons = {
   other: "Other exception"
 } as const;
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const text = (max: number) => z.string().trim().max(max).refine(value => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value), "Remove control characters");
 const required = (max: number) => text(max).refine(value => value.length > 0, "This value is required");
 export function isCalendarDate(value: string) {

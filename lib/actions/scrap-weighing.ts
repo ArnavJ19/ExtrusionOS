@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 
 export async function saveScrapWeighingAction(sale: string, session: string | null, _previous: string, data: FormData) {
   try {

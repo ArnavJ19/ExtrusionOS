@@ -3,7 +3,7 @@ import { z } from "zod";
 import { formatWeight } from "@/lib/utils/format";
 
 const schema = z.object({
-  current_inspection_id: z.string().uuid().nullable(), inspection_status: z.string().nullable(), finishing_job_id: z.string().uuid().nullable(),
+  current_inspection_id: z.string().guid().nullable(), inspection_status: z.string().nullable(), finishing_job_id: z.string().guid().nullable(),
   checked_kg: z.coerce.number().finite().nullable(), hold_reason: z.string().nullable(), observation_count: z.number().int().nonnegative()
 });
 

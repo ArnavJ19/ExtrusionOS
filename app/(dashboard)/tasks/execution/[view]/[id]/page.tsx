@@ -9,7 +9,7 @@ import { EXECUTION_VIEWS, canReadExecution, executionDetailSchema, type Executio
 
 export default async function ExecutionDetailPage({ params, searchParams }: { params: Promise<{ view: string; id: string }>; searchParams: Promise<{ page?: string; items?: string }> }) {
   const context = await getSessionContext(); const route = await params; const query = await searchParams;
-  if (!Object.hasOwn(EXECUTION_VIEWS, route.view) || !z.string().uuid().safeParse(route.id).success) redirect("/tasks/execution");
+  if (!Object.hasOwn(EXECUTION_VIEWS, route.view) || !z.string().guid().safeParse(route.id).success) redirect("/tasks/execution");
   const view = route.view as ExecutionView;
   if (!canReadExecution(context.role, view)) redirect("/tasks/execution");
   const page = Math.min(Math.max(Number.parseInt(query.page ?? "1", 10) || 1, 1), 100000);

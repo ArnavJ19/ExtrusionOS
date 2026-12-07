@@ -8,19 +8,19 @@ import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
 const recordPaymentInputSchema = z.object({
-  invoice_id: z.string().uuid("Select an invoice"),
+  invoice_id: z.string().guid("Select an invoice"),
   payment_date: z.string().min(1, "Payment date is required"),
   amount: z.coerce.number().finite("Enter a finite payment amount").positive("Amount must be greater than zero"),
   payment_method: z.enum(["bank_transfer", "upi", "cheque", "cash", "credit_note", "other"]),
   reference_number: z.string().trim().max(120).optional().nullable(),
   notes: z.string().trim().max(2000).optional().nullable(),
-  idempotency_key: z.string().uuid()
+  idempotency_key: z.string().guid()
 });
 
 const reversePaymentInputSchema = z.object({
-  payment_id: z.string().uuid(),
+  payment_id: z.string().guid(),
   reason: z.string().trim().min(5, "Enter a clear reversal reason").max(1000),
-  idempotency_key: z.string().uuid()
+  idempotency_key: z.string().guid()
 });
 
 export type RecordPaymentInput = z.input<typeof recordPaymentInputSchema>;
@@ -122,14 +122,14 @@ export async function reversePaymentAction(input: ReversePaymentInput): Promise<
 }
 
 const refundInputSchema = z.object({
-  invoice_id: z.string().uuid("Select an invoice"),
+  invoice_id: z.string().guid("Select an invoice"),
   amount: z.coerce.number().finite("Enter a finite refund amount").positive("Refund must be greater than zero"),
   refund_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Refund date is required"),
   payment_method: z.enum(["bank_transfer", "upi", "cheque", "cash", "other"], { message: "Select how the refund was paid" }),
   reference_number: z.string().trim().max(120).optional().nullable(),
   notes: z.string().trim().min(5, "Enter a clear refund reason").max(2000),
-  credit_note_id: z.string().uuid().optional().nullable(),
-  idempotency_key: z.string().uuid()
+  credit_note_id: z.string().guid().optional().nullable(),
+  idempotency_key: z.string().guid()
 }).superRefine((value, ctx) => {
   if (["bank_transfer", "upi", "cheque"].includes(value.payment_method) && !value.reference_number) {
     ctx.addIssue({ code: "custom", path: ["reference_number"], message: "Reference number is required for bank, UPI and cheque refunds." });
@@ -176,7 +176,7 @@ export type OpenInvoiceOption = {
   order_number: string | null;
 };
 
-const openInvoiceSearchSchema = z.object({ search: z.string().max(100).default(""), selectedId: z.string().uuid().nullable().optional() });
+const openInvoiceSearchSchema = z.object({ search: z.string().max(100).default(""), selectedId: z.string().guid().nullable().optional() });
 
 // Server-side search over issued invoices with an open balance (AR-08). A deep-linked
 // invoice is resolved by ID, independent of any page of results.

@@ -11,7 +11,7 @@ import { formatWeight } from "@/lib/utils/format";
 
 export default async function ProductionLinePlanPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!z.string().uuid().safeParse(id).success) notFound();
+  if (!z.string().guid().safeParse(id).success) notFound();
   const context = await getSessionContext();
   if (context.dealerId || !sharedJobReaders.includes(context.role)) redirect("/production");
   const db = await createClient();

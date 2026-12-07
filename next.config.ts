@@ -1,7 +1,22 @@
 import type { NextConfig } from "next";
+import { realpathSync } from "node:fs";
+import { basename, dirname, join, relative } from "node:path";
 import { workflowRedirects, workflowRewrites } from "./lib/navigation/business-workflows";
 
 const defaultDistDir = process.env.NODE_ENV === "development" ? ".next-dev" : ".next";
+
+function turbopackRoot(project: string) {
+  const checkouts = dirname(project);
+  if (basename(checkouts) !== ".worktrees") return project;
+  const repository = dirname(checkouts);
+  try {
+    const dependencies = realpathSync(join(project, "node_modules"));
+    const sharedDependencies = realpathSync(join(repository, "node_modules"));
+    return relative(dependencies, sharedDependencies) === "" ? repository : project;
+  } catch {
+    return project;
+  }
+}
 
 const nextConfig: NextConfig = {
   typedRoutes: false,
@@ -11,7 +26,7 @@ const nextConfig: NextConfig = {
   // Keep Turbopack's live graph isolated when a production build runs beside next dev.
   distDir: process.env.NEXT_DIST_DIR || defaultDistDir,
   turbopack: {
-    root: __dirname,
+    root: turbopackRoot(__dirname),
   },
   // Server PDFs read the Unicode font subsets and app-hosted company logos from disk
   // (lib/pdf/font-loader-node.ts, lib/pdf/logo-loader-node.ts): the
@@ -34,7 +49,9 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // FS-33 / FS-87: this site may use the camera (QR scan to select, photos) and the microphone (voice notes, dictation);
+          // other sites framed or linked cannot. Location stays off.
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         ],

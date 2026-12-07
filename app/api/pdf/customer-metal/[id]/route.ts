@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const customer = z.string().uuid().safeParse((await params).id);
+  const customer = z.string().guid().safeParse((await params).id);
   const month = new URL(request.url).searchParams.get("month") ?? getBusinessDateBoundaries().today.slice(0, 7);
   if (!customer.success || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return new NextResponse(null, { status: 400 });
   const context = await getSessionContext();

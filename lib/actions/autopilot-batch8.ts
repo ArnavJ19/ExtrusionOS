@@ -17,7 +17,7 @@ type Result<T> = { success: true; data: T } | { success: false; error: string };
 const MAX_BYTES = 10 * 1024 * 1024;
 
 const readSchema = z.object({
-  receipt_line_id: z.string().uuid().optional(), billet_batch_id: z.string().uuid().optional(),
+  receipt_line_id: z.string().guid().optional(), billet_batch_id: z.string().guid().optional(),
   storage_path: z.string().min(10).max(400), file_name: z.string().trim().min(1).max(200),
   mime_type: z.enum(["application/pdf", "image/png", "image/jpeg", "image/webp"]),
   pasted_text: z.string().max(20000).optional()
@@ -68,7 +68,7 @@ export async function certificateFileUrlAction(id: string): Promise<Result<{ url
     const ctx = await getSessionContext();
     if (ctx.dealerId) return { success: false, error: "Not available." };
     const supabase = await createClient();
-    const read = await supabase.rpc("ap_mtc", { p_command: "get", p_payload: { id: z.string().uuid().parse(id) } });
+    const read = await supabase.rpc("ap_mtc", { p_command: "get", p_payload: { id: z.string().guid().parse(id) } });
     if (read.error) return { success: false, error: message(read.error) };
     const path = (read.data as { storage_path: string }).storage_path;
     const signed = await supabase.storage.from("documents").createSignedUrl(path, 300);

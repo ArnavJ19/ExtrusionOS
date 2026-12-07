@@ -54,7 +54,7 @@ export const seriesConfirmSchema = z.object({
 export const seriesListSchema = z.object({
   fy: z.string(), can_confirm: z.boolean(),
   series: z.array(z.object({
-    id: z.string().uuid(), doc_key: z.enum(["invoices", "credit_notes", "quotes", "orders", "dispatches"]), prefix_template: z.string(), pad_width: z.number().int(),
+    id: z.string().guid(), doc_key: z.enum(["invoices", "credit_notes", "quotes", "orders", "dispatches"]), prefix_template: z.string(), pad_width: z.number().int(),
     gap_free: z.boolean(), status: z.enum(["active", "retired"]), confirmed_at: z.string(), confirmed_by: z.string().nullable(), next_example: z.string(), issued_this_year: z.number()
   }))
 });

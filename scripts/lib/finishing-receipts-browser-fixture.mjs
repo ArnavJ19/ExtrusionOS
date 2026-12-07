@@ -54,7 +54,7 @@ export async function createFinishingReceiptsBrowserFixture({tables={},styled=fa
     if(params.get('missingView'))window.__receipts.errors.finishing_accepted_outputs={message:'Accepted finishing receipts are unavailable in this schema'};
     const moduleKey=params.get('mode')==='packaging'?'packaging':'quality',recordId=params.get('edit')||undefined;
     createRoot(document.getElementById('app')).render(<><RecordFormClient moduleKey={moduleKey} recordId={recordId} context={{companyId:f.company,userId:f.actor,role:'owner',dealerId:null}}/><Toaster/></>);
-  `},bundle:true,write:false,format:"iife",platform:"browser",jsx:"automatic",define:{"process.env.NODE_ENV":"\"production\""},plugins:[{name:"controlled-receipt-boundaries",setup(plugin){
+  `},bundle:true,write:false,format:"iife",banner:{js:"var process=globalThis.process||{env:{NODE_ENV:\"production\"}};"},platform:"browser",jsx:"automatic",define:{"process.env.NODE_ENV":"\"production\""},plugins:[{name:"controlled-receipt-boundaries",setup(plugin){
     for(const [filter,path] of [[/^@\/lib\/supabase\/browser$/,"client"],[/^@\/lib\/actions\//,"actions"],[/^next\/navigation$/,"navigation"],[/^next\/link$/,"link"]])plugin.onResolve({filter},()=>({path,namespace:"fixture"}));
     plugin.onLoad({filter:/.*/,namespace:"fixture"},args=>({loader:"js",resolveDir:process.cwd(),contents:args.path==="client"?`
       export function createClient(){return {from(table){const state=window.__receipts,call={table,filters:[],columns:'',sort:null,limit:null};state.queries.push(call);let payload=null;

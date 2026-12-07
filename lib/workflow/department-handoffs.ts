@@ -19,7 +19,7 @@ export const canReprocessHandoffs = (role: string) => (HANDOFF_REPROCESSORS as r
 /** Teams whose work this role takes on; mirrors private.handoff_team_roles. */
 export const teamsForRole = (role: string) => (Object.keys(TEAM_ROLES) as HandoffTeam[]).filter((team) => TEAM_ROLES[team].includes(role));
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 export const handoffCommandSchema = z.discriminatedUnion("command", [
   z.object({
     command: z.literal("handoff.list"), team: z.enum(["packaging", "quality", "dispatch", "production"]).optional(),

@@ -12,6 +12,7 @@ const sources = {
   invoice: { table: "invoices", number: "invoice_number", date: "invoice_date", columns: "invoice_number,invoice_date,status,issued_at,deleted_at" },
   challan: { table: "dispatches", number: "dispatch_number", date: "dispatch_date", columns: "dispatch_number,dispatch_date,delivery_status" },
   "packing-list": { table: "dispatches", number: "dispatch_number", date: "dispatch_date", columns: "dispatch_number,dispatch_date,delivery_status" },
+  "credit-note": { table: "credit_notes", number: "credit_note_number", date: "credit_date", columns: "credit_note_number,credit_date,status,invoice_id" },
 } as const;
 
 export default async function VerifyDocumentPage({ params }: { params: Promise<{ token: string }> }) {
@@ -27,13 +28,12 @@ export default async function VerifyDocumentPage({ params }: { params: Promise<{
         db.from("companies").select("name").eq("id", companyId).maybeSingle(),
       ]);
       const row = document.data as Record<string, unknown> | null;
-      const current = row && !row.deleted_at && (kind === "quote"
-        ? Number(row.revision_number ?? 1) === version && ["sent", "customer_approved", "converted_to_order"].includes(String(row.status))
-        : kind === "invoice" ? Boolean(row.issued_at) && ["generated", "sent", "partially_paid", "paid", "overdue"].includes(String(row.status))
-          : ["dispatched", "in_transit", "delivered"].includes(String(row.delivery_status)));
-      if (current && row && company.data?.name) verified = {
+      if (!document.error && !company.error && row && isCurrent(kind, version, row) && company.data?.name) verified = {
         issuer: company.data.name, number: String(row[source.number]), date: String(row[source.date]),
-        version: kind === "quote" ? version : undefined, href: recordHref(kind === "quote" || kind === "invoice" ? kind : "dispatch", id),
+        version: kind === "quote" ? version : undefined,
+        href: kind === "credit-note"
+          ? `${recordHref("invoice", String(row.invoice_id))}#receivable-reconciliation`
+          : recordHref(kind === "quote" || kind === "invoice" ? kind : "dispatch", id),
       };
     } catch { verified = null; }
   }
@@ -46,4 +46,19 @@ export default async function VerifyDocumentPage({ params }: { params: Promise<{
       <Link href={verified.href} className="text-sm font-semibold underline">Open record in ExtrusionOS</Link>
     </section> : <p>This reference is unavailable or no longer matches an issued record.</p>}
   </main>;
+}
+
+function isCurrent(kind: keyof typeof sources, version: number, row: Record<string, unknown>) {
+  if (row.deleted_at) return false;
+  switch (kind) {
+    case "quote":
+      return Number(row.revision_number ?? 1) === version && ["sent", "customer_approved", "converted_to_order"].includes(String(row.status));
+    case "invoice":
+      return Boolean(row.issued_at) && ["generated", "sent", "partially_paid", "paid", "overdue"].includes(String(row.status));
+    case "credit-note":
+      return version === 1 && row.status === "issued" && typeof row.invoice_id === "string";
+    case "challan":
+    case "packing-list":
+      return ["dispatched", "in_transit", "delivered"].includes(String(row.delivery_status));
+  }
 }

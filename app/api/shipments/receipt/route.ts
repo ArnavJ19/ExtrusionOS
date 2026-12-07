@@ -7,15 +7,15 @@ import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
 const receiptSchema = z.object({
-  dealer_id: z.string().uuid(),
-  shipment_id: z.string().uuid(),
-  dealer_order_id: z.string().uuid().optional().nullable(),
+  dealer_id: z.string().guid(),
+  shipment_id: z.string().guid(),
+  dealer_order_id: z.string().guid().optional().nullable(),
   notes: z.string().optional().nullable(),
   lines: z.array(z.object({
-    shipmentItemId: z.string().uuid(),
+    shipmentItemId: z.string().guid(),
     expectedQuantity: z.number().nonnegative(),
     reportedReceivedQuantity: z.number().nonnegative(),
-    inventoryItemId: z.string().uuid(),
+    inventoryItemId: z.string().guid(),
     unit: z.string(),
     notes: z.string().optional().nullable()
   })).min(1)

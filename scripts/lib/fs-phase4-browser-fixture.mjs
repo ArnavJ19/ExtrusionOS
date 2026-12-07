@@ -11,6 +11,11 @@ import { createNov7ActionsFixture } from "./nov-batch7-actions-fixture.mjs";
 // thirteen-week cash forecast, lib/actions/autopilot.ts) run against the replayed local SQL as the chosen employee.
 // Supabase Realtime is a synthetic channel: window.liveChange() delivers a change, window.presence(names) a presence sync.
 export async function createPhase4BrowserFixture({ planning = false } = {}) {
+  const fonts = planning ? [400, 600, 800] : [];
+  const fontContents = new Map(fonts.map(weight => {
+    const filename = `@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-${weight}-normal.woff2`;
+    return [`/fixture-font/${weight}`, readFileSync(new URL(import.meta.resolve(filename)))];
+  }));
   const f = await createPhase4Fixture();
   const modules = { intelligence: createNov7ActionsFixture("../../lib/actions/intelligence.ts"), autopilot: createNov7ActionsFixture("../../lib/actions/autopilot.ts") };
   if (planning) modules.production = createNov7ActionsFixture("../../lib/actions/production.ts");
@@ -112,7 +117,6 @@ export async function createPhase4BrowserFixture({ planning = false } = {}) {
     } }] });
   const config = loadConfig(process.cwd() + "/tailwind.config.ts");
   const css = await postcss([tailwindcss({ ...config, content: [...(Array.isArray(config.content) ? config.content : []), { raw: entry, extension: "tsx" }] })]).process(readFileSync("app/globals.css", "utf8"), { from: undefined });
-  const fonts = planning ? [400, 600, 800] : [];
   const fontCss = fonts.map(weight => `@font-face{font-family:PlanningFixture;src:url('/fixture-font/${weight}') format('woff2');font-weight:${weight};font-display:swap}`).join("") +
     (planning ? ":root{--font-jakarta:PlanningFixture;--font-outfit:PlanningFixture}" : "");
   const json = (response, status, body) => { response.statusCode = status; response.setHeader("content-type", "application/json"); response.end(JSON.stringify(body)); };
@@ -126,10 +130,9 @@ export async function createPhase4BrowserFixture({ planning = false } = {}) {
         json(response, 200, await serialized(async () => { await as(target, actor); return target.actions[name](...args); }));
       } else if (path === "/bundle.js") { response.setHeader("content-type", "text/javascript"); response.end(bundle.outputFiles[0].text); }
       else if (path === "/style.css") { response.setHeader("content-type", "text/css"); response.end(fontCss + css.css); }
-      else if (fonts.some(weight => path === `/fixture-font/${weight}`)) {
-        const weight = path.split("/").at(-1);
+      else if (fontContents.has(path)) {
         response.setHeader("content-type", "font/woff2");
-        response.end(readFileSync(`node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-${weight}-normal.woff2`));
+        response.end(fontContents.get(path));
       }
       else {
         response.setHeader("content-type", "text/html");

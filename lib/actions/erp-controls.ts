@@ -12,7 +12,7 @@ import { saveCompanyConfigurationAction } from "@/lib/actions/company-configurat
 // Every action calls a SECURITY DEFINER RPC that re-checks the role and company; the
 // role list here only gives an early, readable refusal.
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const reason = (min: number) => z.string().trim().min(min, `Give a reason of at least ${min} characters.`);
 const positive = z.coerce.number().positive("Enter a positive number.");
 const optionalNumber = z.union([z.literal(""), z.null(), z.undefined(), z.coerce.number()]).transform((value) => (value === "" || value == null ? null : Number(value)));

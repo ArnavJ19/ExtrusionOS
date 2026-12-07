@@ -54,12 +54,12 @@ export function addPhase4Helpers(f0) {
       values($1,$2,$9,$10,$3,$4,'completed',current_date-$5::int,$6,$6,$7,now()-make_interval(days=>$5::int),$8)`, [id, i.company, i.profile2, dieId, daysAgo, kg, input, `JOB-P4-${id.slice(-4)}`, o.order, o.line]);
     return id;
   }
-  /** Available purchased billet. */
-  async function billetStock({ kg, alloy = "6063", diameterMm = 177.8 }) {
+  /** A historical balance for exposure and reconciliation tests. */
+  async function legacyBilletStock({ kg, alloy = "6063", diameterMm = 177.8 }) {
     const id = f.next();
-    await f.seed(`insert into billet_batches(id,company_id,batch_number,alloy,diameter_mm,total_weight_kg,available_weight_kg,rate_per_kg,received_date,status,temper)
+    await f.seed(`insert into private.billet_batches(id,company_id,batch_number,alloy,diameter_mm,total_weight_kg,available_weight_kg,rate_per_kg,received_date,status,temper)
       values($1,$2,$3,$4,$5,$6,$6,240,current_date,'available','T5')`, [id, i.company, `BB-P4-${id.slice(-4)}`, alloy, diameterMm, kg]);
     return id;
   }
-  return { ...f, promise, dispatchLine, quote, die, completedRun, billetStock };
+  return { ...f, promise, dispatchLine, quote, die, completedRun, legacyBilletStock };
 }

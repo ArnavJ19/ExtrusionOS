@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
 const resolveReworkSchema = z.object({
-  inspection_id: z.string().uuid(),
+  inspection_id: z.string().guid(),
   approved_weight_kg: z.coerce.number().nonnegative(),
   rejected_weight_kg: z.coerce.number().nonnegative(),
   inspector_name: z.string().trim().min(1).max(120),

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDispatchFixture, dIds as i, istDay } from "../scripts/lib/autopilot-batch4-fixture.mjs";
-import { openLoad, pairedWeight, finishWeight, attachLoadPhoto, recordArrival, truck, hash, tag } from "../scripts/lib/fs-dispatch-fixture.mjs";
+import { openLoad, stageDispatchWeight, finishWeight, attachLoadPhoto, recordArrival, truck, hash, tag } from "../scripts/lib/fs-dispatch-fixture.mjs";
 import { submitGstDocument } from "../lib/compliance/gst-provider.ts";
 import { documentVerificationLink, parseDocumentVerification, readPrintedDocumentLink } from "../lib/pdf/verification.ts";
 import { confirmationCodeHash } from "../lib/communications/customer-confirmation.ts";
@@ -11,6 +11,7 @@ const sql = async (query, args) => (await f.db.query(query, args)).rows[0];
 const actorRpc = async (query, args, actor) => (await f.asUser(query,args,actor))[0].value;
 const providerRpc = async (query, args) => (await f.asService(query,args))[0].value;
 const gate = (mode, payload) => f.ap("ap_dispatch", mode, payload);
+const activate = dispatch => actorRpc("select public.transition_dispatch_delivery_atomic($1,'dispatched',null,null) value", [dispatch], i.dispatchUser);
 
 test.before(async () => { f = await createDispatchFixture(); });
 test.after(async () => { await f?.close(); });
@@ -24,6 +25,15 @@ test("verified loading checks the captured manifest, posts one exact dispatch, a
   await assert.rejects(f.writeDispatch(session.id,i.dispatchUser,{verified:true,change:{number_of_pieces:21}}), /bundle list changed/i);
   assert.equal(Number((await sql("select count(*) c from dispatches where order_id=$1",[order])).c),0);
   const dispatch = await f.writeDispatch(session.id,i.dispatchUser,{verified:true});
+  const pending = await sql(`select s.status,d.delivery_status,d.actual_dispatched_at
+    from loading_sessions s join dispatches d on d.id=$2 where s.id=$1`, [session.id, dispatch]);
+  assert.deepEqual(pending, { status: "open", delivery_status: "pending", actual_dispatched_at: null });
+  assert.equal(await f.writeDispatch(session.id, i.dispatchUser, { verified: true }), dispatch);
+  await assert.rejects(activate(dispatch), /Scan every bundle/);
+  const weighing = await stageDispatchWeight(f, dispatch, [tag]);
+  await finishWeight(f, weighing, dispatch);
+  await activate(dispatch);
+  assert.equal(await f.writeDispatch(session.id, i.dispatchUser, { verified: true }), dispatch);
   const snapshot = await sql(`select s.status,s.require_release_evidence,d.number_of_bundles,d.total_weight_kg,d.delivery_status
     from loading_sessions s join dispatches d on d.id=s.dispatch_id where s.id=$1`,[session.id]);
   assert.deepEqual(snapshot, {status:"completed",require_release_evidence:true,number_of_bundles:1,total_weight_kg:"114.000",delivery_status:"dispatched"});
@@ -45,11 +55,13 @@ test("a finance-held scanned load remains open until its dispatch is cleared", a
   assert.equal((await gate("bundles_for_dispatch", { id: session.id })).already_dispatched, dispatch);
   assert.equal(await f.writeDispatch(session.id, i.dispatchUser, { verified: true }), dispatch);
   assert.equal(Number((await sql("select count(*) c from dispatches where order_id=$1", [order])).c), 1);
-  await assert.rejects(actorRpc("select public.transition_dispatch_delivery_atomic($1,'dispatched',null,null) value", [dispatch], i.dispatchUser), /Finance clearance is needed/);
+  const weighing = await stageDispatchWeight(f, dispatch, [tag]);
+  await finishWeight(f, weighing, dispatch);
+  await assert.rejects(activate(dispatch), /Finance clearance is needed/);
   await f.call("dispatch_finance_command", "release", {
     dispatch_id: dispatch, basis: "payment_confirmed", reference: "UTR-TEST-001", note: "Payment confirmed in the bank statement"
   }, i.accounts);
-  await actorRpc("select public.transition_dispatch_delivery_atomic($1,'dispatched',null,null) value", [dispatch], i.dispatchUser);
+  await activate(dispatch);
   assert.equal(await f.writeDispatch(session.id, i.dispatchUser, { verified: true }), dispatch);
   assert.equal((await sql("select status from loading_sessions where id=$1", [session.id])).status, "completed");
 });
@@ -59,8 +71,8 @@ test("the gate rejects incomplete evidence, snapshots weighing and documents, an
   await gate("scan",{session_id:session.id,tag});
   const dispatch = await f.writeDispatch(session.id,i.dispatchUser,{verified:true});
   const out = {dispatch_id:dispatch,vehicle_number:truck,eway_reason:"Existing company policy permits this synthetic load."};
-  await assert.rejects(gate("gate_out",out), /finalize the truck/i);
-  const weighing = await pairedWeight(f,dispatch);
+  await assert.rejects(gate("gate_out",out), /not loaded and waiting/i);
+  const weighing = await stageDispatchWeight(f, dispatch, [tag]);
   const proof = await actorRpc("select public.fs_document_weighing('dispatch',$1) value",[dispatch],i.owner);
   assert.equal(proof.net_kg,120);
   assert.equal(proof.manual,true);
@@ -68,6 +80,8 @@ test("the gate rejects incomplete evidence, snapshots weighing and documents, an
     [weighing,"stale","Reviewed the recorded slip."],i.dispatchManager),/readings changed/i);
   await assert.rejects(actorRpc("select public.fs_document_weighing('dispatch',$1) value",[dispatch],i.foreign),/not found/i);
   await finishWeight(f,weighing,dispatch);
+  await activate(dispatch);
+  await f.writeDispatch(session.id, i.dispatchUser, { verified: true });
   const visit = await recordArrival(f, dispatch);
   await assert.rejects(recordArrival(f,dispatch),/already has an open gate visit/i);
   await assert.rejects(gate("gate_out",{...out,document_reference:"UNRELATED-011"}),/issued invoice or delivery challan/i);
@@ -114,9 +128,18 @@ test("issuing an allocated billet by scan records and issues it once", async () 
 test("customer delivery confirmation requires a code, stores acknowledgement once and updates the right dispatch", async () => {
   const { session } = await openLoad(f);
   await gate("scan",{session_id:session.id,tag});
-  const dispatch = await f.writeDispatch(session.id);
-  await gate("complete",{id:session.id,dispatch_id:dispatch});
-  await f.asUser("select public.transition_dispatch_delivery_atomic($1,'in_transit',null,null)",[dispatch],i.dispatchUser);
+  const dispatch = await f.writeDispatch(session.id, i.dispatchUser, { verified: true });
+  const weighing = await stageDispatchWeight(f, dispatch, [tag]);
+  await finishWeight(f, weighing, dispatch);
+  await activate(dispatch);
+  await f.writeDispatch(session.id, i.dispatchUser, { verified: true });
+  await recordArrival(f, dispatch);
+  await attachLoadPhoto(f, dispatch);
+  const number = (await sql("select dispatch_number from dispatches where id=$1", [dispatch])).dispatch_number;
+  assert.equal((await gate("gate_out", {
+    dispatch_id: dispatch, vehicle_number: truck, eway_reason: "Synthetic dispatch for delivery confirmation",
+    document_reference: number,
+  })).state, "out");
   await f.seed("update customers set email='receiving@example.invalid' where id=$1",[i.customer2]);
   const token = hash("synthetic confirmation reference");
   const code = hash("synthetic six-digit OTP digest");

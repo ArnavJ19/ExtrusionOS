@@ -72,7 +72,7 @@ const side = z.object({
 });
 export const compareResponseSchema = z.object({
   level: z.enum(["basic", "price", "dealer", "cost"]),
-  quote: z.object({ id: z.string().uuid(), quote_number: z.string(), status: z.string(), current_revision: z.number().int().nonnegative() }),
+  quote: z.object({ id: z.string().guid(), quote_number: z.string(), status: z.string(), current_revision: z.number().int().nonnegative() }),
   versions: z.array(z.object({ revision_number: z.number().int().nonnegative(), revised_at: z.string(), reason: z.string().nullable(), status: z.string().nullable() })).max(1000),
   linked_order: z.object({ order_number: z.string(), created_at: z.string() }).nullable(),
   from: side,

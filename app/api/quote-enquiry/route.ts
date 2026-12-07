@@ -5,8 +5,8 @@ import { enquiryQuoteDraftAction, linkEnquiryQuoteAction } from "@/lib/actions/a
 // AP-008: the quotation form reads an enquiry's draft lines and marks the enquiry quoted through fetch, so the form never
 // bundles server code. Both commands are re-checked by public.ap_enquiry, which takes the person from the session.
 const bodySchema = z.discriminatedUnion("command", [
-  z.object({ command: z.literal("draft"), id: z.string().uuid() }).strict(),
-  z.object({ command: z.literal("link"), id: z.string().uuid(), quote_id: z.string().uuid() }).strict()
+  z.object({ command: z.literal("draft"), id: z.string().guid() }).strict(),
+  z.object({ command: z.literal("link"), id: z.string().guid(), quote_id: z.string().guid() }).strict()
 ]);
 
 export async function POST(request: Request) {

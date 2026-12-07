@@ -45,7 +45,7 @@ async function getAuthorizedProfileWriter(profileId: string) {
 
 export async function replaceProfileRoutingAction(profileId: string, steps: unknown): Promise<ProfileConfigurationResult> {
   try {
-    const parsedProfileId = z.string().uuid().safeParse(profileId);
+    const parsedProfileId = z.string().guid().safeParse(profileId);
     const parsedSteps = z.array(routingStepSchema).min(1).max(50).safeParse(steps);
     if (!parsedProfileId.success || !parsedSteps.success) {
       return { success: false, error: "Add between 1 and 50 complete routing steps." };
@@ -66,7 +66,7 @@ export async function replaceProfileRoutingAction(profileId: string, steps: unkn
 
 export async function replaceProfileQualityPlanAction(profileId: string, items: unknown): Promise<ProfileConfigurationResult> {
   try {
-    const parsedProfileId = z.string().uuid().safeParse(profileId);
+    const parsedProfileId = z.string().guid().safeParse(profileId);
     const parsedItems = z.array(qualityPlanItemSchema).min(1).max(100).safeParse(items);
     if (!parsedProfileId.success || !parsedItems.success) {
       return { success: false, error: "Add between 1 and 100 complete quality parameters." };

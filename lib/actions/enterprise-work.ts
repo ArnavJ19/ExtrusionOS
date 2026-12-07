@@ -8,12 +8,12 @@ import { getErrorMessage } from "@/lib/utils/errors";
 import { manualNotificationSchema, manualTaskSchema } from "@/lib/validations/enterprise-work";
 
 const inputSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("task"), requestId: z.string().uuid(), record: manualTaskSchema }),
-  z.strictObject({ kind: z.literal("notification"), requestId: z.string().uuid(), record: manualNotificationSchema }),
+  z.strictObject({ kind: z.literal("task"), requestId: z.string().guid(), record: manualTaskSchema }),
+  z.strictObject({ kind: z.literal("notification"), requestId: z.string().guid(), record: manualNotificationSchema }),
 ]);
 
-const taskResult = z.object({ id: z.string().uuid(), title: z.string(), priority: z.string(), due_date: z.string().nullable(), assigned_to: z.string().uuid().nullable() });
-const notificationResult = z.object({ id: z.string().uuid(), title: z.string(), severity: z.string(), body: z.string().nullable() });
+const taskResult = z.object({ id: z.string().guid(), title: z.string(), priority: z.string(), due_date: z.string().nullable(), assigned_to: z.string().guid().nullable() });
+const notificationResult = z.object({ id: z.string().guid(), title: z.string(), severity: z.string(), body: z.string().nullable() });
 
 export async function saveEnterpriseWorkAction(input: unknown) {
   try {

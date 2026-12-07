@@ -257,6 +257,8 @@ function ModuleDatabaseWorkspace({ moduleKey, context, canCreate, initialStatus 
     const href = `${config.basePath}/${encodeURIComponent(String(row.id))}?returnTo=${encodeURIComponent(returnTo)}`;
     try { window.sessionStorage.setItem(`extrusionos:list-scroll:${preferenceKey}:${config.basePath}`, String(window.scrollY)); } catch { /* Browser storage can be disabled. */ }
     if (workspace) persistWorkspace({ ...workspace, recent: upsertWorkspaceLink(workspace.recent, { href: `${config.basePath}/${encodeURIComponent(String(row.id))}`, label, moduleKey, recordId: String(row.id), updatedAt: Date.now() }, 20) });
+    // A full load keeps the saved list scroll position for Back; client navigation would restore the cached page instead.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign(href);
   }
 

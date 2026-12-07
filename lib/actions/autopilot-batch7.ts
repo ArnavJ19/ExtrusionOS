@@ -16,7 +16,7 @@ export async function emailStatementAction(id: string): Promise<Result<{ provide
   try {
     const ctx = await getSessionContext();
     if (ctx.dealerId || !(STATEMENT_ROLES as readonly string[]).includes(ctx.role)) return { success: false, error: "Statements are handled by accounts." };
-    const statementId = z.string().uuid().parse(id);
+    const statementId = z.string().guid().parse(id);
     const supabase = await createClient();
     const read = await supabase.rpc("ap_statement", { p_command: "get", p_payload: { id: statementId } });
     if (read.error) return { success: false, error: read.error.message?.startsWith("AP: ") ? read.error.message.slice(4) : "The statement could not be read." };

@@ -6,7 +6,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
-const retestSchema = z.strictObject({ sampleId: z.string().uuid(), requestId: z.string().uuid(), reason: z.string().trim().min(8).max(300) });
+const retestSchema = z.strictObject({ sampleId: z.string().guid(), requestId: z.string().guid(), reason: z.string().trim().min(8).max(300) });
 
 export async function startQualitySampleRetestAction(input: unknown) {
   try {
@@ -20,7 +20,7 @@ export async function startQualitySampleRetestAction(input: unknown) {
     const db = await createClient();
     const { data, error } = await db.rpc("start_quality_sample_retest", { p_sample_id: sampleId, p_request_id: requestId, p_reason: reason });
     if (error) throw error;
-    const id = z.string().uuid().parse(data);
+    const id = z.string().guid().parse(data);
     revalidatePath(`/quality/samples/${sampleId}`);
     revalidatePath("/quality/samples");
     return { success: true as const, id };

@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatWeight } from "@/lib/utils/format";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const id = z.string().uuid().safeParse((await params).id);
+  const id = z.string().guid().safeParse((await params).id);
   const kind = z.enum(["certificate", "challan", "genealogy", "drawing"]).safeParse(new URL(request.url).searchParams.get("kind") ?? "genealogy");
   if (!id.success || !kind.success) return new NextResponse(null, { status: 400 });
   const context = await getSessionContext();

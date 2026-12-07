@@ -5,7 +5,7 @@ import { custodyReaders } from "@/lib/quality/workstream";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
-  const id = z.string().uuid().safeParse((await params).id);
+  const id = z.string().guid().safeParse((await params).id);
   if (!id.success) return new NextResponse(null, { status: 400 });
   const context = await getSessionContext();
   if (context.dealerId || !custodyReaders.includes(context.role)) return new NextResponse(null, { status: 403 });

@@ -14,7 +14,7 @@ import { canUseSpecialistAction } from "@/lib/workflow/specialist";
 export default async function ReceiptWeighingPage({ params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
   if (context.dealerId || !["owner","admin","inventory_manager","accounts"].includes(context.role)) redirect("/vendors/purchasing");
-  const id = z.string().uuid().safeParse((await params).id);
+  const id = z.string().guid().safeParse((await params).id);
   if (!id.success) notFound();
   const db = await createClient();
   const result = await db.rpc("fs_document_weighing", { p_kind:"purchase_receipt", p_document_id:id.data });

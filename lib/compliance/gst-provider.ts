@@ -29,7 +29,7 @@ const providerSchema = z.object({
   operation: z.enum(["generate_irn", ...ewayOperations]),
   request_id: z.string().regex(/^[a-f0-9]{64}$/),
   document_number: z.string().min(1).max(100),
-  irn: z.record(z.unknown()).optional(),
+  irn: z.record(z.string(), z.unknown()).optional(),
   eway: ewayProviderReceiptSchema.optional(),
 });
 

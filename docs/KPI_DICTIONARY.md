@@ -16,8 +16,8 @@ One definition per management metric (EXOS-AUD-028, AP-044). The code copy is th
 | Recoverable scrap kg | Weight of `production_scrap_lines` with `recoverable = true` (butt end, front/back end, saw cut, rejects) | Unrecoverable loss and unclassified scrap | All Insights roles |
 | Die usage | `dies.total_production_kg` = opening (pre-system) kg + completed actual kg of the die's jobs; runs and last-used date likewise | Manual edits (only owner/admin can change the opening balance) | All Insights roles |
 | Melt loss kg | Furnace charge kg − measured good billet kg − rejected billet kg, per cast result | Batches without a cast result | All Insights roles |
-| Order intake (MTD) | Value of orders dated in the month | Cancelled orders | Finance roles only |
-| Collections (MTD) | Customer receipts in the month, from the canonical collection events | Reversed receipts | Finance roles only |
+| Order intake | Value of orders dated in the selected period | Cancelled orders | Finance roles only |
+| Collections | Customer receipts less refunds dated in the selected period | Reversed receipts and credit note adjustments | Finance roles only |
 | Overdue receivables | Balance due on issued invoices past their due date | Cancelled and draft invoices | Finance roles only |
 | Order margin % | Gross margin of records whose cost components are all known ÷ revenue of the same records | Records with an unknown cost component (their revenue is shown separately) | Finance roles only |
 | Process scrap % | Process scrap kg recorded on completed jobs (`production_scrap_lines`) ÷ billet input kg of the same jobs | Jobs without billet input | All Insights roles |

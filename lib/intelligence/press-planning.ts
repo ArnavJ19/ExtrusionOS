@@ -4,7 +4,7 @@ export const PRESS_PLANNING_MANAGERS = ["owner", "admin", "factory_manager", "pr
 export const PRESS_PLANNING_ROLES = [...PRESS_PLANNING_MANAGERS, "production", "quality", "inventory_manager"] as const;
 export const OVEN_OPERATORS = [...PRESS_PLANNING_MANAGERS, "production"] as const;
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const page = z.number().int().min(1).max(100000).optional();
 const number = (min: number, max: number) => z.number().finite().min(min).max(max);
 const integer = (min: number, max: number) => number(min, max).int();

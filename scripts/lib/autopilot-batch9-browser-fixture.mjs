@@ -13,7 +13,8 @@ import { createNov7ActionsFixture } from "./nov-batch7-actions-fixture.mjs";
 // filter row security applies). The packing scale is a synthetic Web Serial port that streams indicator lines.
 export async function createBatch9BrowserFixture() {
   const f = await createBatch9Fixture();
-  const modules = { autopilot: createNov7ActionsFixture("../../lib/actions/autopilot.ts"), batch9: createNov7ActionsFixture("../../lib/actions/autopilot-batch9.ts") };
+  const modules = { autopilot: createNov7ActionsFixture("../../lib/actions/autopilot.ts"), batch9: createNov7ActionsFixture("../../lib/actions/autopilot-batch9.ts"),
+    foundry: createNov7ActionsFixture("../../lib/actions/foundry-workstream.ts") };
   let queue = Promise.resolve();
   const serialized = work => { const result = queue.then(work); queue = result.catch(() => {}); return result; };
   const rpcFor = actor => async (name, body) => {
@@ -31,9 +32,10 @@ export async function createBatch9BrowserFixture() {
     "next/link": "import React from 'react';export default function Link({href,children,onClick,prefetch,...props}){return <a href={href} onClick={event=>{event.preventDefault();onClick?.(event);window.navigations.push(href)}} {...props}>{children}</a>}",
     "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++},push:href=>window.navigations.push(href),replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';",
     "@/lib/actions/autopilot": `export const autopilotAction=async(rpc,command,payload={})=>{window.calls.push({rpc,command});return (${post("autopilot", "autopilotAction")})(rpc,command,payload)};`,
+    "@/lib/actions/foundry-workstream": `export const runFoundryCommand=${post("foundry", "runFoundryCommand")};`,
     "@/lib/actions/autopilot-batch9": ["pasteEnquiryAction", "createRegisterCaptureAction", "storedFileUrlAction", "readProfileDrawingAction", "enquiryQuoteDraftAction", "linkEnquiryQuoteAction"].map(n => `export const ${n}=${post("batch9", n)};`).join(""),
     "@/lib/actions/workstation": "export async function workstationAction(input){if(input.command==='stations.list')return {success:true,data:{kind:'stations',items:[{id:'00000000-0000-4000-8000-000000000901',name:'Press 1 (1800 T)'}]}};return {success:false,error:'Not part of the fixture'}}export async function switchWorkstationOperatorAction(){return {success:false,error:'Not part of the fixture'}}",
-    "@/lib/utils/files": "export async function uploadTenantFile(bucket,companyId,folder,file){const path=companyId+'/'+folder+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'-');const r=await fetch('/upload?bucket='+bucket+'&path='+encodeURIComponent(path),{method:'POST',body:await file.arrayBuffer()});if(!r.ok)throw Error('upload');window.uploads.push(path);return path}",
+    "@/lib/utils/files": "export async function uploadCompanyFile(bucket,companyId,folder,file){const path=companyId+'/'+folder+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'-');const r=await fetch('/upload?bucket='+bucket+'&path='+encodeURIComponent(path),{method:'POST',body:await file.arrayBuffer()});if(!r.ok)throw Error('upload');window.uploads.push(path);return path}",
     "@/lib/supabase/browser": "export function createClient(){return {from(table){const q={table,term:''};const b={select(){return b},eq(){return b},is(){return b},order(){return b},limit(){return b},or(v){q.term=(/ilike\\.\\*([^*]*)\\*/.exec(v)||[])[1]||'';return b},ilike(f,v){q.term=String(v).replace(/%/g,'');return b},then(res,rej){return fetch('/pick',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q)}).then(r=>r.json()).then(res,rej)}};return b}}}"
   };
   const entry = `

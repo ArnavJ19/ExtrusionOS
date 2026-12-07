@@ -5,8 +5,8 @@ const weight = z.union([z.number(), z.string().trim().regex(/^\d+(\.\d{1,3})?$/)
   .refine(value => /^\d+(\.\d{1,3})?$/.test(String(value)))
   .transform(Number).refine(value => Number.isFinite(value) && value >= 0 && Number.isSafeInteger(Math.round(value * 1000)));
 const resultSchema = z.object({
-  company_id: z.string().uuid(), order_id: z.string().uuid(), total_count: z.number().int().nonnegative().max(100000),
-  rows: z.array(z.object({production_job_id: z.string().uuid(), ready_weight_kg: weight})),
+  company_id: z.string().guid(), order_id: z.string().guid(), total_count: z.number().int().nonnegative().max(100000),
+  rows: z.array(z.object({production_job_id: z.string().guid(), ready_weight_kg: weight})),
 });
 
 export async function loadFinishedProductionReadiness(

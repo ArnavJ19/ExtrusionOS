@@ -25,28 +25,28 @@ export const PROPOSAL_TYPE_KEYS = Object.keys(PROPOSAL_TYPES) as [ProposalType, 
 export const proposalStatusLabels = { open: "Waiting for you", accepted: "Accepted", edited: "Accepted with changes", rejected: "Rejected", stale: "Stale: facts changed", expired: "Expired" } as const;
 
 export const proposalRowSchema = z.object({
-  id: z.string().uuid(), proposal_type: z.enum(PROPOSAL_TYPE_KEYS), target_key: z.string(), title: z.string(), payload: z.record(z.string(), z.unknown()),
+  id: z.string().guid(), proposal_type: z.enum(PROPOSAL_TYPE_KEYS), target_key: z.string(), title: z.string(), payload: z.record(z.string(), z.unknown()),
   evidence: z.record(z.string(), z.unknown()).nullable(), versions: z.record(z.string(), z.unknown()).nullable(), rule_key: z.string(), reason: z.string(), confidence: z.number().nullable(),
   status: z.enum(["open", "accepted", "edited", "rejected", "stale", "expired"]), created_at: z.string(), expires_at: z.string(), decided_at: z.string().nullable(),
   decided_by: z.string().nullable(), edited_fields: z.array(z.string()), decision_note: z.string().nullable(), outcome: z.record(z.string(), z.unknown()).nullable(),
-  editable: z.array(z.string()), can_decide: z.boolean(), stale_now: z.boolean(), job_run_id: z.string().uuid().nullable()
+  editable: z.array(z.string()), can_decide: z.boolean(), stale_now: z.boolean(), job_run_id: z.string().guid().nullable()
 });
 export type ProposalRow = z.infer<typeof proposalRowSchema>;
 export const proposalListSchema = z.object({ total_count: z.number(), page: z.number(), rows: z.array(proposalRowSchema) });
 export type ProposalList = z.infer<typeof proposalListSchema>;
 export const proposalDecisionSchema = z.object({
-  id: z.string().uuid(), state: z.enum(["accepted", "edited", "rejected", "stale", "expired", "failed"]), message: z.string().optional(),
+  id: z.string().guid(), state: z.enum(["accepted", "edited", "rejected", "stale", "expired", "failed"]), message: z.string().optional(),
   edited_fields: z.array(z.string()).optional(), outcome: z.unknown().optional(), repeated: z.boolean().optional()
 });
 export type ProposalDecision = z.infer<typeof proposalDecisionSchema>;
 
 const note = z.string().trim().min(3, "Write at least 3 characters").max(300, "Keep the note within 300 characters").refine(value => !/[\u0000-\u001f\u007f]/.test(value), "Remove control characters");
 export const decideInputSchema = z.discriminatedUnion("decision", [
-  z.object({ id: z.string().uuid(), decision: z.literal("accept"), note: note.optional() }).strict(),
-  z.object({ id: z.string().uuid(), decision: z.literal("reject"), note }).strict(),
-  z.object({ id: z.string().uuid(), decision: z.literal("edit"), payload: z.record(z.string(), z.unknown()), note: note.optional() }).strict()
+  z.object({ id: z.string().guid(), decision: z.literal("accept"), note: note.optional() }).strict(),
+  z.object({ id: z.string().guid(), decision: z.literal("reject"), note }).strict(),
+  z.object({ id: z.string().guid(), decision: z.literal("edit"), payload: z.record(z.string(), z.unknown()), note: note.optional() }).strict()
 ]);
-export const decideBatchInputSchema = z.object({ ids: z.array(z.string().uuid()).min(1).max(50), decision: z.enum(["accept", "reject"]), note: note.optional() }).strict()
+export const decideBatchInputSchema = z.object({ ids: z.array(z.string().guid()).min(1).max(50), decision: z.enum(["accept", "reject"]), note: note.optional() }).strict()
   .refine(value => value.decision === "accept" || value.note, { message: "Give a reason for rejecting", path: ["note"] });
 
 /** Where a proposal is decided: on the record it belongs to when there is one. */

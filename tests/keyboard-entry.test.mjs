@@ -72,7 +72,7 @@ test("shortcuts stay inside the quote editor and use guarded draft saving", () =
   assert.match(quoteClient, /onKeyDown=\{handleQuoteEditorKeyDown\}/);
   assert.match(quoteClient, /shortcut === "save-draft"\)[\s\S]*?void saveQuote\(\)/);
   // AP-097: the same call, plus the duplicate confirmation when the person chose "Save anyway".
-  assert.match(quoteClient, /saveQuoteAction\(\{ \.\.\.parsed\.data, editing_id: editingId, edit_token: editToken, \.\.\.\(confirmDuplicate \? \{ confirm_duplicate: \{ confirmed: true \} \} : \{\}\) \}\)/);
+  assert.match(quoteClient, /saveQuoteAction\(\{\s*\.\.\.parsed\.data, editing_id: editingId, edit_token: editToken,[\s\S]{0,300}?\.\.\.\(confirmDuplicate \? \{ confirm_duplicate: \{ confirmed: true \} \} : \{\}\)\s*\}\)/);
   assert.match(quoteClient, /runWithInFlightGuard\(saveGuard\.current, async \(\) => \{/);
   assert.match(quoteClient, /finally \{\s*setSaving\(false\)/);
   assert.match(quoteClient, /onClick=\{\(\) => void saveQuote\(\)\}/);

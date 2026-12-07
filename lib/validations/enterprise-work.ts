@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const optionalId = z.union([z.string().uuid(), z.literal("")]).nullish().transform((value) => value || null);
+const optionalId = z.union([z.string().guid(), z.literal("")]).nullish().transform((value) => value || null);
 const optionalDate = z.union([z.string().date(), z.literal("")]).nullish().transform((value) => value || null);
 const title = z.string().trim().min(1, "Enter a title.").max(200);
 const detail = z.string().trim().max(4000).nullish().transform((value) => value || null);

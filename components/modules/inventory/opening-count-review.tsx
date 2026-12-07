@@ -5,7 +5,7 @@ import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 const amount = z.object({ kg: z.coerce.number().nullable(), pieces: z.coerce.number().int(),
   available_kg: z.coerce.number().nullable().optional(), length_m: z.coerce.number().nullable().optional() });
 
-export const openingCountReviews = z.array(z.object({ record_id: z.string().uuid(), signed_on: z.string().date(),
+export const openingCountReviews = z.array(z.object({ record_id: z.string().guid(), signed_on: z.string().date(),
   source_document: z.string(), signer_name: z.string().nullable(), state: z.enum(["reconciled", "discrepancy"]),
   measured: amount, compared: amount.extend({ historical_kg: z.number().nullable().optional(),
     historical_available_kg: z.number().nullable().optional(), ledger_gaps: z.number().optional(), measured_pieces: z.number().optional() }) }));

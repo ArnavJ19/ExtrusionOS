@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { DuplicateKind } from "./commands.ts";
 
 export const duplicateMatchSchema = z.object({
-  id: z.string().uuid(), kind: z.enum(["quote", "order", "receipt", "dispatch"]), label: z.string(), href: z.string(), created_at: z.string(), why: z.string()
+  id: z.string().guid(), kind: z.enum(["quote", "order", "receipt", "dispatch"]), label: z.string(), href: z.string(), created_at: z.string(), why: z.string()
 });
 export type DuplicateMatch = z.infer<typeof duplicateMatchSchema>;
 export type DuplicateConfirmation = { confirmed?: boolean; note?: string | null } | null | undefined;

@@ -33,8 +33,8 @@ export const ROLE_LABELS: Record<string, string> = {
   dispatch: "Dispatch", quality: "Quality", sales_manager: "Sales manager", sales: "Sales", accounts: "Accounts"
 };
 
-const uuid = z.string().uuid();
-const whole = (message: string) => z.number({ invalid_type_error: message }).int(message);
+const uuid = z.string().guid();
+const whole = (message: string) => z.number({ error: message }).int(message);
 
 export const ruleInputSchema = z.object({
   command: z.literal("rules.save"), id: uuid, expected_updated_at: z.string().nullable().optional(),

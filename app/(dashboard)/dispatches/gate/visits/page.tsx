@@ -21,7 +21,7 @@ export default async function GateVisitsPage({ searchParams }: { searchParams: P
   const context = await getSessionContext();
   if (context.dealerId || !GATE_ROLES.some(role => role === context.role)) redirect("/dispatches/gate");
   const query = await searchParams;
-  const dispatchId = z.string().uuid().safeParse(query.dispatch);
+  const dispatchId = z.string().guid().safeParse(query.dispatch);
   const page = Math.min(100000, Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1));
   const search = (typeof query.search === "string" ? query.search : "").trim().slice(0, 80);
   const db = await createClient();

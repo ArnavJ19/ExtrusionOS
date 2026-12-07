@@ -14,7 +14,7 @@ export default async function OrderProfitability({ params, searchParams }: {
 }) {
   const context = await getSessionContext();
   if (!hasRouteAccess("/profitability", context.role)) redirect("/dashboard");
-  const parsed = z.string().uuid().safeParse((await params).id);
+  const parsed = z.string().guid().safeParse((await params).id);
   if (!parsed.success) notFound();
   const id = parsed.data;
   const page = Math.min(10000, Math.max(1, Number.parseInt((await searchParams).page ?? "1", 10) || 1));

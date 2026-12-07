@@ -5,10 +5,12 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { booksLockControls } from "@/lib/workflow/erp-control-panels";
 import { OperationalWorkLinks } from "@/components/modules/shared/operational-work-links";
+import { GO_LIVE_READINESS_PATH } from "@/lib/go-live/readiness";
 import Link from "next/link";
 
 // Autopilot batch 1 setup pages.
 const AUTOPILOT_LINKS = [
+  { href: GO_LIVE_READINESS_PATH, label: "Go-live readiness" },
   { href: "/settings/master-cleanup", label: "Master data governance" }, { href: "/settings/data-health", label: "Reference health" },
   { href: "/settings/about", label: "About this release" }, { href: "/settings/access", label: "Staff access" },
   { href: "/inventory/reconciliation", label: "Packaging reconciliation" },

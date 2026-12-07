@@ -10,7 +10,7 @@ const reasons = {
 
 const traceSchema = z.object({
   total: z.number().int().nonnegative(), traced: z.number().int().nonnegative(), percent: z.number().min(0).max(100).nullable(),
-  rows: z.array(z.object({ bundle_id: z.string().uuid(), bundle_number: z.string(), trace_state: z.enum([
+  rows: z.array(z.object({ bundle_id: z.string().guid(), bundle_number: z.string(), trace_state: z.enum([
     "missing_production_link", "missing_consumed_billet", "missing_heat_evidence",
   ]) })),
 });

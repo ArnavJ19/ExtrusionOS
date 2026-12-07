@@ -13,7 +13,7 @@ const issues = {
   quantity_mismatch: "Allocation quantity differs from the job plan"
 } as const;
 const schema = z.object({ total: z.number().int().nonnegative(), rows: z.array(z.object({
-  id: z.string().uuid(), job_number: z.string(), order_id: z.string().uuid().nullable(), source_line_id: z.string().uuid().nullable(),
+  id: z.string().guid(), job_number: z.string(), order_id: z.string().guid().nullable(), source_line_id: z.string().guid().nullable(),
   status: z.string(), issue: z.enum(["missing_source_line", "source_order_mismatch", "invalid_order_line", "missing_projection", "quantity_mismatch"])
 })) });
 export default async function ProductionSourceLinesPage({ searchParams }: { searchParams: Promise<{ page?: string; q?: string; direction?: string }> }) {

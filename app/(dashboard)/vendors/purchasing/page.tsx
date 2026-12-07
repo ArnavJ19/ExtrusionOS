@@ -10,7 +10,7 @@ export default async function VendorPurchasingPage({ searchParams }: { searchPar
   const context = await getSessionContext();
   if (context.dealerId || !["owner", "admin", "accounts", "inventory_manager"].includes(context.role)) redirect("/vendors");
   const query = await searchParams;
-  const assistance = z.string().uuid().safeParse(query?.assistant);
+  const assistance = z.string().guid().safeParse(query?.assistant);
   const [result, selectionResult, proposal] = await Promise.all([
     purchaseLifecycleAction({ command: "dashboard.load", payload: {} }),
     query?.bill_id

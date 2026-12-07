@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { connection } from "next/server";
 import { Toaster } from "sonner";
@@ -19,8 +19,13 @@ const jakarta = localFont({
 
 export const metadata: Metadata = {
   title: "ExtrusionOS Enterprise",
-  description: "Professional aluminium extrusion SaaS for quotation accuracy, die tracking, production visibility, dispatch, and owner analytics"
+  description: "Professional aluminium extrusion SaaS for quotation accuracy, die tracking, production visibility, dispatch, and owner analytics",
+  // FS-34: installable app (the manifest is app/manifest.ts).
+  appleWebApp: { capable: true, title: "ExtrusionOS", statusBarStyle: "black-translucent" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" }
 };
+
+export const viewport: Viewport = { themeColor: "#0f172a" };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   await connection();

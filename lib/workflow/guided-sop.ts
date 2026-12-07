@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const revision = z.number().int().positive();
 const note = z.string().trim().min(3).max(500);
 export const VERIFICATION_ROLES = ["owner", "admin", "factory_manager", "production_manager", "dispatch_manager", "inventory_manager", "quality", "accounts", "sales_manager"] as const;

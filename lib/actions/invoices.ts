@@ -14,9 +14,9 @@ import { buildInvoiceFingerprintPayload } from "@/lib/workflow/financial-workflo
 
 const saveInvoiceInputSchema = z.object({
   place_of_supply_state_code: z.string().refine(isGstStateCode, "Select a supported domestic place of supply"),
-  editing_id: z.string().uuid().optional().nullable(),
-  order_id: z.string().uuid("Select a source order"),
-  dispatch_id: z.string().uuid("Select the packed dispatch to invoice"),
+  editing_id: z.string().guid().optional().nullable(),
+  order_id: z.string().guid("Select a source order"),
+  dispatch_id: z.string().guid("Select the packed dispatch to invoice"),
   invoice_number: z.string().trim().max(80).optional().nullable(),
   invoice_date: z.string().min(1, "Invoice date is required"),
   due_date: z.string().optional().nullable(),
@@ -71,7 +71,7 @@ async function loadInvoiceSourceLines(supabase: any,companyId: string,dispatchId
     expected = count;
     if(result.data.length !== Math.min(200,Math.max(count-start,0))) throw new Error("The packing list is incomplete. Refresh before invoicing.");
     for(const row of result.data) {
-      if(!z.string().uuid().safeParse(row?.id).success || identities.has(row.id)) throw new Error("The packing list contains conflicting source identities.");
+      if(!z.string().guid().safeParse(row?.id).success || identities.has(row.id)) throw new Error("The packing list contains conflicting source identities.");
       identities.add(row.id);rows.push(row);
     }
     if(rows.length === expected) return applyInvoiceSourceTaxBasis(supabase, companyId, rows);

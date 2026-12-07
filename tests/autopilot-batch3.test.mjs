@@ -124,7 +124,7 @@ test("AP-024 a Dr/Cr column is read by its words: Deposit is a credit, Withdrawa
   assert.deepEqual([mapping.amount, mapping.drcr], [2, 3]);
   const { rows, errors } = buildStatementRows(grid, 0, mapping, "DD/MM/YYYY");
   assert.deepEqual(rows.map(r => [r.narration, r.credit, r.debit]), [["CASH DEPOSIT BRANCH", "2500.00", null], ["ATM", null, "500.00"], ["NO TYPE", null, "40.00"]]);
-  assert.deepEqual(errors, [{ line_no: 3, error: 'Type "Transfer" is neither credit nor debit' }]);
+  assert.deepEqual(errors, [{ line_no: 3, error: 'Unknown transaction direction "transfer"' }]);
 });
 
 test("AP-024 a statement whose first row is a one-cell bank name keeps every heading column", () => {

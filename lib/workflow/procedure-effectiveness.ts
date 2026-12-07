@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const text = (max: number) => z.string().trim().min(3).max(max);
 const page = z.number().int().min(1).max(100000).default(1);
 export const effectivenessCommandSchema = z.discriminatedUnion("command", [

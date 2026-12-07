@@ -30,7 +30,7 @@ export async function createPressFixture() {
   await db.query(job, [i.foreignJob, i.foreignCompany, "PJ-F", i.foreignPress, null, i.profile, "in_progress", 100, 0, 6, 0.95, i.foreignOrder]);
   // Section weight also on the profile, so the job without its own kg/m must fall back (and then be cleared in a test).
   await db.query("update aluminium_profiles set section_weight_kg_per_m=0.95 where id=$1", [i.profile2]);
-  await db.query("insert into foundry_batches(id,company_id,batch_number,alloy,temper,billet_length_mm,billet_diameter_mm,billet_count,batch_sequence,furnace_number,status,production_date,billet_diameter_inch,billet_weight_density_kg) values($1,$2,'FB-AP2','6063','T5',900,178,6,1,'F-1','issued','2026-11-01',7,60)", [i.batch, i.company]);
+  await db.query("insert into foundry_batches(id,company_id,batch_number,alloy,temper,billet_length_mm,billet_diameter_mm,billet_count,batch_sequence,furnace_number,status,production_date,billet_diameter_inch,billet_weight_density_kg) values($1,$2,'FB-AP2','6063','T5',900,178,6,1,'F-1','cast','2026-11-01',7,60)", [i.batch, i.company]);
   let n = 1;
   for (const id of i.billets) {
     await db.query(`insert into foundry_billets(id,company_id,foundry_batch_id,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,production_job_id,status,source_type,order_id)
@@ -51,8 +51,7 @@ export async function createPressFixture() {
   await db.query("insert into workstation_sessions(id,company_id,operator_id,machine_id,expires_at) values($1,$2,$3,$4,now()+interval '1 day'),($5,$2,$6,$4,now()+interval '1 day')",
     [i.session, i.company, i.production, i.press, i.session2, i.backup]);
   await db.exec("set session_replication_role = origin");
-  // Synthetic quality evidence for the already-issued fixture heat. Factory code
-  // ships no chemistry limits; this is an explicit, independently approved test standard.
+  // The synthetic heat is still at the cast stage when the sample is recorded and reviewed.
   await db.query("select set_config('request.jwt.claim.sub',$1,false)", [i.quality]);
   const spec = (await db.query("select public.create_alloy_specification('6063','SYNTHETIC PRESS FIXTURE STANDARD; never use for manufacturing',$1) id", [{Si:{min:0,max:1}}])).rows[0].id;
   await db.query("select set_config('request.jwt.claim.sub',$1,false)", [i.owner]);
@@ -62,6 +61,10 @@ export async function createPressFixture() {
   await db.query("select set_config('request.jwt.claim.sub',$1,false)", [i.owner]);
   await db.query('select public.approve_foundry_chemistry_test($1)', [chemistry]);
   await db.query("select set_config('request.jwt.claim.sub','',false)");
+  // The press tests start from an issued snapshot and exercise downstream production only.
+  await db.exec("set session_replication_role = replica");
+  await db.query("update foundry_batches set status='issued' where id=$1", [i.batch]);
+  await db.exec("set session_replication_role = origin");
   const press = (command, payload = {}, actor = i.production) => f.call("ap_press", command, payload, actor);
   let tap = 0;
   // A tap at a chosen offset in seconds from now (offline taps keep their own time; replays reuse the id).

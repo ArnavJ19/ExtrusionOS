@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const salesReferenceSchema = z.object({
   source_name: z.string().optional(),
-  rate_id: z.string().uuid().nullish(),
+  rate_id: z.string().guid().nullish(),
   rate: z.number().positive().nullish(),
   rate_date: z.string().nullish(),
   business_date: z.string()

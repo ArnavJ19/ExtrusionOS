@@ -100,7 +100,7 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
     let cancelled = false;
     async function loadInitialOrder() {
       try {
-        const id = z.string().uuid().parse(initialOrderId);
+        const id = z.string().guid().parse(initialOrderId);
         const result = await supabase.from("orders_authorized").select("id, order_number, customer_name, company_name").eq("company_id", context.companyId).eq("id", id).neq("current_stage", "cancelled").maybeSingle();
         if (cancelled) return;
         if (result.error || !result.data) throw new Error("Unavailable");
@@ -300,7 +300,7 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
         if(!mounted.current)return;
         if(hasDuplicates(result)){setSubmitError(result.error);warnDuplicates(result.duplicates,()=>submit(true),href=>router.push(href));return;}
         if(result?.success===false){setReview(null);setSubmitError(result.error||"Could not record dispatch.");return;}
-        const confirmation=z.object({success:z.literal(true),dispatchId:z.string().uuid(),held:z.literal("finance").optional()}).parse(result);
+        const confirmation=z.object({success:z.literal(true),dispatchId:z.string().guid(),held:z.literal("finance").optional()}).parse(result);
         setSavedId(confirmation.dispatchId);
         setHeld(confirmation.held==="finance");
         if (repeatSource) {

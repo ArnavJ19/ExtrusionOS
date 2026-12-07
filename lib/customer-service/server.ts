@@ -14,7 +14,7 @@ export async function serviceRpc<T>(rpc: ServiceRpc, command: string, payload: R
 export const apiToken = /^eos_cust_[A-Za-z0-9_-]{43}$/;
 export const serviceToken = () => `eos_cust_${randomBytes(32).toString("base64url")}`;
 export const serviceHash = (token: string) => createHash("sha256").update(token).digest("hex");
-export const registrationFileScope = z.object({ company: z.string().uuid(),
+export const registrationFileScope = z.object({ company: z.string().guid(),
   scope: z.string().regex(/^[0-9a-f-]{36}(?:\/[0-9a-f-]{36})?$/) }).strict();
 
 function urlWithHttps(value: string) {
@@ -32,7 +32,7 @@ export function verifiedPaymentUrl(value: string) {
   return origins.includes(url.origin) ? url.href : null;
 }
 
-const destinationsSchema = z.array(z.object({ company: z.string().uuid(), customer: z.string().uuid(),
+const destinationsSchema = z.array(z.object({ company: z.string().guid(), customer: z.string().guid(),
   label: z.string().regex(/^[a-zA-Z0-9_.-]{1,80}$/), url: z.string().max(1500) }).strict());
 
 export function webhookDestinations(company: string, customer: string) {

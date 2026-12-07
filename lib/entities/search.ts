@@ -6,7 +6,7 @@ import type { SessionContext } from "@/types/app";
 
 const resultSchema = z.object({
   type_key: z.string(),
-  record_id: z.string().uuid(),
+  record_id: z.string().guid(),
   record_number: z.string(),
   title: z.string(),
   status: z.string(),

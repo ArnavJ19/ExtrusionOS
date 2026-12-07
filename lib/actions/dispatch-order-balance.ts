@@ -8,8 +8,8 @@ import { loadDispatchPackingTotals } from "@/lib/dispatches/packing-history";
 
 const quantity = z.union([z.number(), z.string().trim().min(1)]).transform(Number)
   .refine((value) => Number.isFinite(value) && value >= 0 && Number.isSafeInteger(Math.round(value * 1000)));
-const item = z.object({ id: z.string().uuid(), quantity_pieces: quantity.refine(Number.isSafeInteger), total_meters: quantity });
-const header = z.object({ id: z.string().uuid(), order_number: z.string().nullable(), customer_name: z.string().nullable(), company_name: z.string().nullable(), current_stage: z.string() });
+const item = z.object({ id: z.string().guid(), quantity_pieces: quantity.refine(Number.isSafeInteger), total_meters: quantity });
+const header = z.object({ id: z.string().guid(), order_number: z.string().nullable(), customer_name: z.string().nullable(), company_name: z.string().nullable(), current_stage: z.string() });
 
 export async function dispatchOrderBalanceAction(input: string) {
   try {
@@ -17,7 +17,7 @@ export async function dispatchOrderBalanceAction(input: string) {
     if (context.dealerId || ["dealer_admin", "dealer_staff"].includes(context.role) || !can(context.role, "create", "dispatches")) {
       return { success: false as const, error: "You do not have permission to review dispatch quantities." };
     }
-    const orderId = z.string().uuid().parse(input);
+    const orderId = z.string().guid().parse(input);
     const supabase = await createClient();
     const orderResult = await supabase.from("orders_authorized")
       .select("id, order_number, customer_name, company_name, current_stage")

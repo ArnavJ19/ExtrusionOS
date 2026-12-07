@@ -10,7 +10,7 @@ export async function orderStageAgeAction(input: string[]): Promise<{ rows: Stag
   try {
     const context = await getSessionContext();
     if (!can(context.role, "read", "orders") || context.dealerId || ["dealer_admin", "dealer_staff"].includes(context.role)) throw new Error("Denied");
-    const ids = z.array(z.string().uuid()).max(10).parse(input);
+    const ids = z.array(z.string().guid()).max(10).parse(input);
     if (!ids.length) return { rows: [] };
     const supabase = await createClient();
     const orders = await supabase.from("orders_authorized").select("id, order_number, current_stage, expected_dispatch_date").eq("company_id", context.companyId).in("id", [...new Set(ids)]).limit(10);

@@ -1,5 +1,5 @@
 import {z} from "zod";
-const uuid=z.string().uuid(),q=z.number().finite().positive().max(1000000),page=z.number().int().min(1).max(10000).default(1);
+const uuid=z.string().guid(),q=z.number().finite().positive().max(1000000),page=z.number().int().min(1).max(10000).default(1);
 export const returnDisposition=z.enum(["rework","scrap","return_to_stock","scrap_sale","write_off"]);
 export const connectedReturnSchema=z.discriminatedUnion("command",[
   z.object({command:z.literal("returns.list"),page,order_id:uuid.optional(),dispatch_id:uuid.optional()}).strict(),

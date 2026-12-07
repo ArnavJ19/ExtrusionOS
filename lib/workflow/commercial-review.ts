@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const fingerprint = z.string().regex(/^[a-f0-9]{32}$/);
 const finite = z.number().finite();
 export const commercialReviewCommandSchema = z.discriminatedUnion("command", [

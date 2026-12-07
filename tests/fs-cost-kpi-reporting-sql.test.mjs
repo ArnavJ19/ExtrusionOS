@@ -225,6 +225,32 @@ test("FS-132 analytics and the dashboard read their overlapping figures from kpi
   await assert.rejects(() => f.asUser("select private.fs77_analytics_base(current_date, 6)", [], i.owner), denied);
 });
 
+test("FS-77 analytics distinguishes rates with no eligible records from measured zero", async () => {
+  const today = istDay(0), monthStart = `${today.slice(0, 8)}01`;
+  const snapshot = async (actor = i.owner) =>
+    (await f.asUser("select public.get_advanced_analytics_snapshot($1, 6) s", [today], actor))[0].s;
+  const empty = await snapshot();
+  assert.deepEqual(empty.dataQuality.rateStatus, { quoteWinRate: "not_captured", dispatchOnTime: "not_captured" });
+  assert.equal(num(empty.kpis.quoteConversionRateMtd), 0, "previous snapshot consumers still receive numeric fields");
+  assert.equal(num(empty.kpis.dispatchOnTimeRate), 0);
+
+  const order = await f.order({ kg: 400 });
+  await f.shipment({ order: order.order, line: order.line, kg: 401.25, expectedOffset: -3 });
+  await f.quote({ status: "sent", daysAgo: 0 });
+  const kpis = await f.ap("fs_kpi", "values", { from: monthStart, to: today }, i.owner);
+  const result = await snapshot();
+  assert.equal(kpis.quote_win_rate.status, "measured");
+  assert.equal(kpis.on_time_dispatch.status, "measured");
+  assert.deepEqual(result.dataQuality.rateStatus, { quoteWinRate: "measured", dispatchOnTime: "measured" });
+  assert.equal(num(result.kpis.quoteConversionRateMtd), 0);
+  assert.equal(num(result.kpis.dispatchOnTimeRate), 0);
+  const sales = await snapshot(i.salesManager);
+  assert.equal(sales.dataQuality.financeDetail, false);
+  assert.deepEqual(sales.overdueInvoiceList, []);
+  const salesKpis = await f.ap("fs_kpi", "values", { from: monthStart, to: today }, i.salesManager);
+  assert.equal("invoiced_value" in salesKpis, false);
+});
+
 // ---------------------------------------------------------------------------------------------------------------- FS-38
 test("FS-38 the morning brief and the cockpit use the dictionary's figures for yesterday", async () => {
   await seedCosting(f);

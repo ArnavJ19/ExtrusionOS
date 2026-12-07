@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { build } from "esbuild";
 import postcss from "postcss";
@@ -14,7 +15,6 @@ import { createNov7ActionsFixture } from "./nov-batch7-actions-fixture.mjs";
 // it back. /api/pdf/batch is answered by the fixture (records the request, returns a one-page PDF per id), because the
 // real route needs a Next.js session; the route itself is unit-tested.
 export async function createBatch8BrowserFixture() {
-  const f = await createBatch8Fixture();
   const modules = { autopilot: createNov7ActionsFixture("../../lib/actions/autopilot.ts"), batch8: createNov7ActionsFixture("../../lib/actions/autopilot-batch8.ts"),
     views: createNov7ActionsFixture("../../lib/actions/saved-views.ts") };
   let queue = Promise.resolve();
@@ -36,7 +36,7 @@ export async function createBatch8BrowserFixture() {
     "sonner": "export const toast={success:t=>window.toasts.push(['ok',t]),error:t=>window.toasts.push(['error',t])};",
     "@/lib/actions/autopilot": `export const autopilotAction=async(rpc,command,payload={})=>{window.calls.push({rpc,command});return (${post("autopilot", "autopilotAction")})(rpc,command,payload)};`,
     "@/lib/actions/autopilot-batch8": `export const readCertificateAction=${post("batch8", "readCertificateAction")};export const certificateFileUrlAction=${post("batch8", "certificateFileUrlAction")};`,
-    "@/lib/utils/files": "export async function uploadTenantFile(bucket,companyId,folder,file){const path=companyId+'/'+folder+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'-');const r=await fetch('/upload?bucket='+bucket+'&path='+encodeURIComponent(path),{method:'POST',body:file});if(!r.ok)throw new Error('upload');window.uploads.push(path);return path}"
+    "@/lib/utils/files": "export async function uploadCompanyFile(bucket,companyId,folder,file){const path=companyId+'/'+folder+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'-');const r=await fetch('/upload?bucket='+bucket+'&path='+encodeURIComponent(path),{method:'POST',body:file});if(!r.ok)throw new Error('upload');window.uploads.push(path);return path}"
   };
   const entry = `
     import React,{useState} from 'react';import {createRoot} from 'react-dom/client';
@@ -79,6 +79,7 @@ export async function createBatch8BrowserFixture() {
     } }] });
   const config = loadConfig(process.cwd() + "/tailwind.config.ts");
   const css = await postcss([tailwindcss({ ...config, content: [...(Array.isArray(config.content) ? config.content : []), { raw: entry, extension: "tsx" }] })]).process(readFileSync("app/globals.css", "utf8"), { from: undefined });
+  const f = await createBatch8Fixture();
   const json = (response, status, body) => { response.statusCode = status; response.setHeader("content-type", "application/json"); response.end(JSON.stringify(body)); };
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, "http://127.0.0.1"), path = url.pathname;
@@ -111,7 +112,10 @@ export async function createBatch8BrowserFixture() {
       }
     } catch (error) { json(response, 500, { success: false, error: "Synthetic fixture boundary failed: " + error.message }); }
   });
-  await new Promise(resolve => server.listen(Number(process.env.BATCH8_FIXTURE_PORT ?? 0), "127.0.0.1", resolve));
+  const listening = once(server, "listening");
+  server.listen(Number(process.env.BATCH8_FIXTURE_PORT ?? 0), "127.0.0.1");
+  try { await listening; }
+  catch (error) { await f.close(); throw error; }
   return { f, ids, base: `http://127.0.0.1:${server.address().port}`, printRequests, run: work => serialized(work), start: () => serialized(() => f.start()), rollback: () => serialized(() => f.rollback()),
     close: async () => { await new Promise(resolve => server.close(resolve)); await f.close(); } };
 }

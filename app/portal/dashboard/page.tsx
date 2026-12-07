@@ -8,6 +8,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { getErrorMessage } from "@/lib/utils/errors";
+import { ROLE_GUIDES_PATH } from "@/lib/training/role-guides";
 
 export default async function PortalDashboardPage() {
   const context = await getSessionContext();
@@ -77,6 +78,9 @@ export default async function PortalDashboardPage() {
         description="Track dealer order progress, receiving discrepancies, task workload, and low available stock."
         actions={
           <div className="flex flex-wrap gap-2">
+            <Link href={ROLE_GUIDES_PATH} className="rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold shadow-sm">
+              Role quick guide
+            </Link>
             <Link href="/portal/configurator" className="rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold shadow-sm">
               System projects
             </Link>

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { planBilletInput } from "../calculations/production-performance.ts";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 const reason = z.string().trim().min(10).max(500).refine(v => !/[\u0000-\u001f\u007f]/.test(v), "Remove control characters");
@@ -19,7 +19,7 @@ export const stockCommands = {
   requests: z.object({ ...list, item_id: uuid.optional() }).strict(),
   request_adjustment: z.object({ request_id: uuid, item_id: uuid, direction: z.enum(["in", "out"]), quantity: z.number().finite().positive().max(100000000),
     expected_stock: z.number().finite().nonnegative(), reason }).strict(),
-  decide_adjustment: z.object({ id: uuid, decision: z.enum(["approve", "reject"]), reason }).strict(),
+  decide_adjustment: z.object({ id: uuid, decision: z.enum(["approve", "reject"]), reason, approval_basis: z.string().regex(/^[a-f0-9]{32}$/).optional() }).strict(),
   stock_policy: z.object({}).strict(),
   save_stock_policy: z.object({ threshold: z.number().finite().nonnegative().max(100000000), reason }).strict(),
   trace: z.object({ ...list, table: z.enum(["inventory_items", "profile_stock_batches", "billet_batches", "packaging_materials", "foundry_aluminium_scrap", "foundry_external_aluminium_sources"]), id: uuid }).strict()

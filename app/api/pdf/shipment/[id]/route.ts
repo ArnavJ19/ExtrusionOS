@@ -12,7 +12,7 @@ import { buildDispatchQualityPdf, dispatchCertificateReaders, fetchDispatchQuali
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
   if (context.dealerId || !can(context.role, "read", "dispatches")) return NextResponse.json({ error: "Permission denied." }, { status: 403 });
-  const id = z.string().uuid().safeParse((await params).id);
+  const id = z.string().guid().safeParse((await params).id);
   if (!id.success) return NextResponse.json({ error: "Invalid dispatch." }, { status: 400 });
   const packingOnly = new URL(request.url).searchParams.get("document") === "packing-list";
   try {

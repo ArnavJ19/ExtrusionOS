@@ -23,7 +23,7 @@ export function canReadCoordination(role: string, view?: CoordinationView) {
   return true;
 }
 
-const uuid = z.string().uuid("Choose a record from the search results");
+const uuid = z.string().guid("Choose a record from the search results");
 const note = z.string().trim().min(5, "Explain the action in at least 5 characters").max(500).refine(value => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value), "Remove control characters");
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date").refine(value => {
   const parsed = new Date(`${value}T00:00:00Z`);

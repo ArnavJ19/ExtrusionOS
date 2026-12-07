@@ -21,7 +21,7 @@ const pieces = amount.int().safe();
 const text = z.string().nullable();
 const timestamp = z.string().datetime({ offset: true }).nullable();
 const ledgerRow = z.object({
-  id: z.string().uuid(), order_id: z.string().uuid(), profile_code: text, profile_name: text,
+  id: z.string().guid(), order_id: z.string().guid(), profile_code: text, profile_name: text,
   order_number: text, customer_name: text, bundle_number: text, location: text,
   status: z.enum(reservationStatuses), created_at: timestamp, released_at: timestamp, notes: text,
   reserved_weight_kg: amount, consumed_weight_kg: amount, open_weight_kg: amount, released_weight_kg: amount,
@@ -78,7 +78,7 @@ export async function loadReservationLedgerPage(client: Pick<SupabaseClient, "rp
 }
 
 const dispatchLedgerPage = z.object({
-  dispatch_id: z.string().uuid(), order_id: z.string().uuid().nullable(), order_number: text,
+  dispatch_id: z.string().guid(), order_id: z.string().guid().nullable(), order_number: text,
   ledger: ledgerPage.nullable()
 }).refine(value => value.order_id === null
   ? value.ledger === null && value.order_number === null
@@ -87,7 +87,7 @@ const dispatchLedgerPage = z.object({
 export type DispatchReservationLedgerPage = z.infer<typeof dispatchLedgerPage>;
 
 export async function loadDispatchReservationLedgerPage(client: Pick<SupabaseClient, "rpc">, dispatchId: string, page: number) {
-  if (!z.string().uuid().safeParse(dispatchId).success || !Number.isSafeInteger(page) || page < 1 || page > 100000) {
+  if (!z.string().guid().safeParse(dispatchId).success || !Number.isSafeInteger(page) || page < 1 || page > 100000) {
     throw new Error("Dispatch reservations are unavailable for this request.");
   }
   const result = await client.rpc("get_dispatch_reservation_ledger_page", { p_dispatch_id: dispatchId, p_page: page });

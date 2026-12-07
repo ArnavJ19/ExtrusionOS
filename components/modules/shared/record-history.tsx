@@ -11,6 +11,7 @@ export const historyTables = new Set([
   "inventory_items", "dies", "customers", "aluminium_profiles", "shipments", "dealer_orders", "vendors",
   "machines", "foundry_batches", "foundry_billets", "outsourced_billet_batches", "foundry_aluminium_scrap",
   "foundry_external_aluminium_sources", "finishing_jobs", "quality_inspections", "packaging_jobs",
+  "packaging_materials", "packaging_material_purchases",
   "purchase_orders", "expense_payments", "breakdown_logs", "maintenance_schedules", "energy_readings",
   "stock_transfers", "profile_stock_batches", "tasks", "technical_drawings",
 ]);
@@ -28,7 +29,8 @@ function fieldLabel(value: string) {
 }
 
 const currencies = new Set(["amount", "grand_total", "total_amount", "balance_amount", "discount_amount",
-  "unit_cost", "cost_per_kg", "landed_cost_per_kg", "unit_rate", "quoted_rate", "rate_per_kg", "unit_price", "credit_limit"]);
+  "unit_cost", "cost_per_kg", "landed_cost_per_kg", "unit_rate", "quoted_rate", "rate_per_kg", "unit_price", "credit_limit",
+  "rate", "base_amount", "tax_amount", "freight_amount"]);
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 
 function valueLabel(value: string | number | boolean | null, field: string): string {

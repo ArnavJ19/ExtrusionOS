@@ -11,7 +11,7 @@ import { labelize } from "@/types/app";
 
 export default async function CustomerActivityPage({ params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
-  const id = z.string().uuid().safeParse((await params).id);
+  const id = z.string().guid().safeParse((await params).id);
   if (!id.success || !hasRouteAccess("/crm", context.role)) notFound();
   const supabase = await createClient();
   const [customer, activities] = await Promise.all([

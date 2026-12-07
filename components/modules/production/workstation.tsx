@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { workstationAction,switchWorkstationOperatorAction } from "@/lib/actions/workstation";
 import { stationPreferenceKey,workstationExpired,type WorkstationResult } from "@/lib/workflow/workstation";
 import { dispatchDraftKey } from "@/lib/forms/dispatch-draft";
+import { clearFloorDeviceData } from "@/lib/floor/device";
 import { PressStation } from "@/components/modules/press/press-station";
 import { StationCrew } from "@/components/modules/autopilot-batch10/crew";
 import { FloorLanguageToggle } from "@/components/modules/autopilot-batch9/floor-language";
@@ -39,7 +40,7 @@ export function Workstation({companyId,userId,operatorName,today,lang="en"}:{com
   async function switchOperator(){if(requesting.current)return;requesting.current=true;setLocked(true);setQueue(null);currentLease.current=null;setMessage(t("ws.locking"));
     try{try{localStorage.removeItem(dispatchDraftKey({companyId,userId}));}catch{/* The signed-out identity cannot restore another user's draft. */}
       if(session)await workstationAction({command:"station.end",id:session.id});
-      const result=await switchWorkstationOperatorAction();if(result.success)router.replace("/login?next=%2Fproduction%2Fworkstation");else setMessage(result.error);
+      const result=await switchWorkstationOperatorAction();if(result.success){clearFloorDeviceData();}if(result.success)router.replace("/login?next=%2Fproduction%2Fworkstation");else setMessage(result.error);
     }catch{setMessage(t("ws.signoutFailed"));}finally{requesting.current=false;}}
   return <div className="mx-auto max-w-4xl space-y-5"><div className="rounded-3xl bg-slate-950 p-6 text-white"><div className="flex flex-wrap items-start justify-between gap-3"><h1 className="text-2xl font-black">{t("ws.title")}</h1><FloorLanguageToggle lang={lang} dark /></div><p className="mt-2">{t("ws.operator",{name:operatorName})}</p><p className="mt-1 text-sm text-slate-300">{t("ws.session")}</p></div>
     <Button type="button" variant="secondary" onClick={switchOperator}>{t("ws.lock")}</Button>

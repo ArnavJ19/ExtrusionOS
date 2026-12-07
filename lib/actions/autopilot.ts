@@ -27,6 +27,7 @@ import { BATCH7_READS, delayCommands, priceCommands, qualityCommands, statementC
 import { BATCH8_READS, capacityCommands, customerHealthCommands, dieWindowCommands, mtcCommands, spcCommands, viewCommands } from "@/lib/autopilot-batch8/commands";
 import { BATCH9_READS, cashForecastCommands, enquiryCommands, geometryCommands, languageCommands, rateCardCommands, registerCommands, scaleCommands, scrapSaleCommands, weightNoteCommands } from "@/lib/autopilot-batch9/commands";
 import { SCRAP_RECEIPT_READS, scrapReceiptCommands } from "@/lib/foundry/scrap-receiving";
+import { FLOOR_READS, floorCommands } from "@/lib/floor/shop-floor";
 import { COMMS_READS, commsCommands } from "@/lib/comms/commands";
 import { BATCH10_READS, coatingCommands, crewCommands, cutCombineCommands, energyCommands, equivalentCommands, stockRunCommands, systemsOrderCommands, undoCommands } from "@/lib/autopilot-batch10/commands";
 import { FINANCE_READS, financeBankCommands, financeCollectionCommands, financePurchaseCommands, financeTallyCommands } from "@/lib/financials/finance-commands";
@@ -37,8 +38,8 @@ export type ApResult<T = unknown> = { success: true; data: T } | { success: fals
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const page = z.number().int().min(1).max(100000).optional();
-const id = z.object({ id: z.string().uuid() }).strict();
-const batch = z.object({ batch_id: z.string().uuid() }).strict();
+const id = z.object({ id: z.string().guid() }).strict();
+const batch = z.object({ batch_id: z.string().guid() }).strict();
 
 const COMMANDS: Record<string, Record<string, z.ZodTypeAny>> = {
   fs_press_execution: pressExecutionCommands, fs_asset_performance: assetPerformanceCommands,
@@ -70,11 +71,11 @@ const COMMANDS: Record<string, Record<string, z.ZodTypeAny>> = {
   ap_import: {
     list: z.object({ page, master: z.enum(["customers", "vendors", "transporters", "profiles", "dies", "machines"]).optional() }).strict(),
     get: batch, commit: batch, discard: batch,
-    reverse: z.object({ batch_id: z.string().uuid(), reason: z.string().trim().min(10, "Give a reason of at least 10 characters").max(300) }).strict()
+    reverse: z.object({ batch_id: z.string().guid(), reason: z.string().trim().min(10, "Give a reason of at least 10 characters").max(300) }).strict()
   },
   ap_cutover: cutoverCommandSchemas,
   ap_home_work: {
-    record: z.object({ kind: z.enum(HOME_KIND_KEYS), id: z.string().uuid() }).strict(),
+    record: z.object({ kind: z.enum(HOME_KIND_KEYS), id: z.string().guid() }).strict(),
     attention: z.object({ limit: z.number().int().min(1).max(20).optional() }).strict()
   },
   // Batch 2: press floor capture.
@@ -106,11 +107,13 @@ const COMMANDS: Record<string, Record<string, z.ZodTypeAny>> = {
   ap_cut_combine: cutCombineCommands, ap_systems_order: systemsOrderCommands, ap_undo: undoCommands,
   // Foundry scrap receiving: requests, the guided receipt, exit approval and the accounts bill (photos and bills are uploaded first).
   ap_scrap_receipt: scrapReceiptCommands,
+  // Shop floor operation and safety (FS-33/34/35/59/60/87): operator PIN, help calls, incidents, permits, checklists, PPE, photo and voice.
+  ap_floor: floorCommands,
   fs_comms: commsCommands
 };
 const READS = new Set(["read", "add_working_days", "list", "get", "overview", "runs", "layout", "usage", "pending_count", "flags", "record", "attention", "visit",
   "station", "push", "undo", "job", "expected", "cycle_times", "floor", "downtime", "die_changes", "settings", "reconcile", "service", "options", "plans", "compliance",
-  "triggers", "samples", "sample", "queue", "evidence", "machine", "heat", "stages", "energy", ...CASH_READS, ...DISPATCH_READS, ...BATCH5_READS, ...OPERATIONS_READS, ...BATCH6_READS, ...BATCH7_READS, ...BATCH8_READS, ...BATCH9_READS, ...BATCH10_READS, ...SCRAP_RECEIPT_READS, ...FINANCE_READS, ...COMMS_READS]);
+  "triggers", "samples", "sample", "queue", "evidence", "machine", "heat", "stages", "energy", ...CASH_READS, ...DISPATCH_READS, ...BATCH5_READS, ...OPERATIONS_READS, ...BATCH6_READS, ...BATCH7_READS, ...BATCH8_READS, ...BATCH9_READS, ...BATCH10_READS, ...SCRAP_RECEIPT_READS, ...FINANCE_READS, ...FLOOR_READS, ...COMMS_READS]);
 const REVALIDATE: Record<string, string[]> = {
   fs_press_execution: ["/production/floor", "/production/schedule", "/maintenance", "/dies"],
   fs_asset_performance: ["/maintenance", "/energy/press-meters"],
@@ -140,6 +143,7 @@ const REVALIDATE: Record<string, string[]> = {
   ap_energy: ["/energy/press-meters"], ap_crew: ["/production/crew"], ap_equivalents: ["/profiles", "/orders/equivalents"], ap_stock_runs: ["/production/capacity/stock-runs"],
   ap_coating: ["/production/finishing/coating-runs"], ap_cut_combine: ["/production/cutting/combine"], ap_systems_order: ["/systems-configurator"], ap_undo: [],
   ap_scrap_receipt: ["/foundry", "/foundry/scrap", "/foundry/scrap/receipts", "/foundry/scrap/requests", "/foundry/metal-finance", "/foundry/external-sources"],
+  ap_floor: ["/floor", "/floor/help", "/safety", "/safety/permits", "/safety/checklists", "/safety/ppe", "/production/wall"],
   fs_comms: ["/events", "/notifications", "/notifications/preferences", "/notifications/review", "/communications/business", "/reports/scheduled"]
 };
 

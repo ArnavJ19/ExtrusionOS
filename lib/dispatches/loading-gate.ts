@@ -21,10 +21,10 @@ export const loadingGateSchema = z.object({
     state: z.enum(["incomplete", "manual_approval_pending", "weighing_pending", "weighing_vehicle_mismatch", "tolerance_pending", "outside_tolerance", "within_tolerance"]),
   }),
   rows: z.array(z.object({
-    id: z.string().uuid(),
+    id: z.string().guid(),
     bundle_number: z.string(),
     gross_weight_kg: z.number(),
-    scan_id: z.string().uuid().nullable(),
+    scan_id: z.string().guid().nullable(),
     loaded_at: z.string().nullable(),
     loaded_by: z.string().nullable(),
   })),

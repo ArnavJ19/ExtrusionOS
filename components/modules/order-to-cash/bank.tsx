@@ -51,7 +51,7 @@ function Upload({ onImported }: { onImported: () => void }) {
   const column = (key: keyof BankMapping, label: string, optional = false) => <label className="text-sm font-semibold">{label}
     <select value={mapping?.[key] ?? ""} onChange={e => setMapping({ ...mapping!, [key]: e.target.value === "" ? null : Number(e.target.value) })} className={`${inputClass} mt-1`}>
       {optional ? <option value="">Not in this file</option> : null}{preview!.headers.map((h, i) => <option key={i} value={i}>{h || `Column ${i + 1}`}</option>)}</select></label>;
-  return <Section title="Import a bank statement" description="Export the statement from net banking as Excel or CSV. The same file, or lines already imported from an earlier file, are not imported twice.">
+  return <Section title="Import a bank statement" description="Upload an Excel or CSV statement. Repeat files and transactions with matching date, amount, direction and bank reference are skipped. Review rows without a bank reference when statements overlap.">
     <input type="file" accept=".csv,.xlsx" aria-label="Bank statement file" onChange={e => { const chosen = e.target.files?.[0]; if (chosen) void check(chosen); }} className="text-sm" />
     {busy ? <Loading what="statement" /> : null}
     {preview && mapping ? <div className="space-y-3">

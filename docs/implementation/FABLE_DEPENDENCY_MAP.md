@@ -2,7 +2,7 @@
 
 The 139 recommendations describe a factory and order-to-cash system for Omalco. A confirmed order drives capacity and material demand. Actual metal, quality, dispatch, and financial records flow back into the order, so staff can trace a shipment to its source and the owner can reconcile stock, cost, delivery, and cash.
 
-The workstreams describe operational handoffs in the catalogue and recent implementation reports. The complete index preserves all 82 direct prerequisite links from the Batch 10 tracker in both directions. Those links record the roadmap's build order. [FABLE catalogue](../../../../FABLE_SUGEGSTIONS.md), [FABLE progress tracker](FS_PROGRESS.json), [Dispatch, recall, counts, and scrap report](FS_DISPATCH_RECALL_COUNTS_SCRAP_REPORT.md)
+The workstreams describe operational handoffs in the catalogue and recent implementation reports. The complete index preserves all 82 direct prerequisite links from the Batch 10 tracker in both directions. The progress tracker records the latest source evidence and each outstanding check. [FABLE catalogue](../../FABLE_SUGEGSTIONS.md), [FABLE progress tracker](FS_PROGRESS.json), [Dispatch, recall, counts, and scrap report](FS_DISPATCH_RECALL_COUNTS_SCRAP_REPORT.md)
 
 ## How the plant and business connect
 
@@ -45,6 +45,8 @@ FS-03 and FS-108 give each change repeatable checks. FS-02 supplies a staging en
 
 FS-05 uses the stock ledger and mass balances from FS-08 and FS-09 to reconcile signed openings and the parallel run. FS-88 reads the staging, stock, and recovery evidence into one readiness view. Together these produce a rehearsed cutover and a release record that tells Omalco what has been proved.
 
+The release and factory pilot report records the FS-88 readiness checklist, FS-07 root recovery and database-independent liveness, FS-52 guides and feedback, and FS-108 test layers. The recovery runbook connects the FS-45 restore and reconciliation to FS-88 sign-off. [Release and factory pilot](FS_RELEASE_FACTORY_PILOT_REPORT.md), [Factory recovery](FS_FACTORY_RECOVERY_RUNBOOK.md)
+
 ### Access, approvals and audit
 
 FS-06, FS-42, FS-43, FS-51, FS-75, FS-79, FS-84, FS-89, FS-90, FS-93, FS-100, FS-118
@@ -52,6 +54,8 @@ FS-06, FS-42, FS-43, FS-51, FS-75, FS-79, FS-84, FS-89, FS-90, FS-93, FS-100, FS
 FS-06 and FS-118 establish who a user is and which staff record their work belongs to. FS-93 gives each request one session context. FS-89 puts operational writes behind server commands, FS-75 supplies approval rules and delegations, and FS-42 protects posted records. FS-90 records the actor and event, and FS-79 displays that history to permitted roles.
 
 FS-43 checks roles, rows, RPCs, and Storage against those same rules. FS-51, FS-100, and FS-84 govern access hardening, content security, and retention. This gives purchasing, QC, dispatch, and finance one way to answer who acted, who approved, and what the actor could see.
+
+FS-75 rules cover receivable write-offs and stock movement corrections. Their monthly report identifies the invoice or stock item. FS-79 shows the audit trail on foundry heats, purchase orders, packaging materials and packaging purchase receipts. Authorised packaging staff can trace stock and receipt corrections while receipt amounts follow the existing financial field rules. [Access, approvals and audit](FS_ACCESS_APPROVALS_AUDIT_REPORT.md)
 
 ### Database contracts and master data
 
@@ -68,6 +72,8 @@ FS-91, FS-96, FS-106, FS-107, FS-135
 FS-91 moves older modules onto the server write paths from FS-89. FS-96 makes an explicit decision about the rule builder and uses FS-13 for any real event-driven replacement. FS-135 identifies structurally unconnected tables, and FS-106 adds usage evidence to decisions about legacy tables. FS-107 records the current decision, documentation, and archive location.
 
 This group gives staff a clear route to the current workflow and gives maintainers evidence for retaining, connecting, hiding, or retiring old surfaces.
+
+The legacy report records the current module paths and the local catalog audit used to review disconnected table candidates. [Legacy software and documentation](FS_LEGACY_SOFTWARE_REPORT.md)
 
 ### Demand, pricing and quotations
 
@@ -125,6 +131,8 @@ FS-40 provides readable labels and documents. FS-126 records a physical load sca
 
 FS-61 binds gate events to vehicles, purchases, dispatches, and gate passes. FS-24 ties dispatch and invoices to e-way bills and e-invoice evidence. FS-138 carries the same record links across packing lists, certificates, invoices, and messages, including FS-48 delivery. FS-70 captures customer acceptance. Together these produce a verified truck release, a connected document pack, and delivery evidence.
 
+Issued credit notes print a signed verification QR and link to invoice reconciliation. [Dispatch, documents and delivery](FS_DISPATCH_DELIVERY_REPORT.md)
+
 ### Procurement, accounting and cash
 
 FS-21, FS-25, FS-28, FS-49, FS-73, FS-76
@@ -133,6 +141,8 @@ FS-28 matches the purchase order, material receipt, and supplier bill. The recei
 
 FS-49 brings bank receipts and payment links into FS-21 collections and credit control. Actual collections, open obligations, and expected receipts feed FS-73 cash forecasts. FS-76 checks the remaining stock, finance, and export exceptions before period close. Together these connect procurement and sales to reconciled cash and accounting records.
 
+FS-49 statement import reports repeated unreferenced rows that were kept for Accounts review. File fingerprints and bank references protect against duplicate imports where the transaction identity is known.
+
 ### Cost, KPIs and management reporting
 
 FS-12, FS-38, FS-74, FS-77, FS-123, FS-132, FS-133
@@ -140,6 +150,8 @@ FS-12, FS-38, FS-74, FS-77, FS-123, FS-132, FS-133
 FS-133 centralises arithmetic shared by quoting, stock, and finance. FS-12 accumulates metal, press, die, finishing, packing, and freight costs against the original quote. FS-123 allocates recorded FS-31 energy to jobs by press hours and output. The management cost feeds FS-20 margin decisions while FS-25 carries accounting vouchers.
 
 FS-77 defines the figures, and FS-132 makes the owner dashboard, command centre, and analytics read them consistently. FS-38 gives the owner the exceptions and daily brief. FS-74 uses the same definitions for budgets and monthly MIS. Together these show what the plant earned and which jobs, materials, or operational exceptions drove the variance.
+
+Command Center, analytics, the owner cockpit and MIS display the shared definitions beside their KPI figures. Analytics preserves the distinction between a measured zero and a rate without eligible records. Period-wide OEE still needs validated coverage from the press shifts. [Cost, KPIs and management reporting](FS_COST_KPI_REPORTING_REPORT.md)
 
 ### Dealer, customer and export service
 
@@ -165,6 +177,8 @@ FS-33 gives each station a short scan-first task. FS-34 preserves eligible captu
 
 FS-59 brings blocked work to a supervisor, and FS-60 lets the same workforce record incidents, safety checks, and permits. FS-52 supplies the operating procedures and training. Together these let the floor record work and raise exceptions at the point they occur.
 
+The press station keeps the current shift's work list through a network drop. Every station links to a printable bilingual guide. [Shop floor operation and safety](FS_SHOP_FLOOR_REPORT.md)
+
 ### Navigation, forms and search
 
 FS-37, FS-39, FS-67, FS-92, FS-97, FS-98, FS-99, FS-117, FS-129, FS-130, FS-131
@@ -173,6 +187,8 @@ FS-37 gives each role a task-oriented home, and FS-97 puts the work under its bu
 
 FS-117 supplies record links and FS-131 uses them in permission-aware search. FS-129 adds the related orders, jobs, invoices, and evidence to FS-67 detail views, and FS-130 links modules into their upstream and downstream work. FS-95 keeps those panels responsive. Together these make a record findable by number and let users follow the evidence and take the permitted next action.
 
+Packaging materials and purchase receipts now resolve through the shared registry and search index. Staff can find a receipt by the supplier's invoice reference and open the existing packaging detail page. [Navigation, forms and search](FS_NAVIGATION_WORKSTREAM_REPORT.md)
+
 ### Performance and assisted work
 
 FS-44, FS-50, FS-94, FS-95, FS-134
@@ -180,6 +196,32 @@ FS-44, FS-50, FS-94, FS-95, FS-134
 FS-94 specifies the columns each screen needs. FS-134 centralises reusable, company-scoped reads, and FS-95 loads and caches panels according to how users open them. FS-44 validates those paths against a representative multi-year staging dataset.
 
 FS-50 can use approved, permission-scoped reads for search, document drafts, and anomaly review. Any accepted changes follow FS-89 server commands and applicable FS-75 approvals. Together these give staff fast record access and assistance on top of the same evidence and rules.
+
+## Open by workstream
+
+As of 6 December 2026, 75 recommendations have implementation evidence, 60 have partial scope, three have external prerequisites, and FS-119 belongs to FS-08. The tracker records what remains for each recommendation, including any hosted or factory acceptance. [FABLE progress tracker](FS_PROGRESS.json)
+
+| Workstream | Partial FS numbers | Blocked FS numbers | Open |
+| --- | --- | --- | ---: |
+| Release and factory pilot | 01, 03, 07, 45, 52, 108 | 02, 05 | 8 |
+| Access, approvals and audit | 43, 51, 75, 79, 84, 89, 100, 118 | None | 8 |
+| Database contracts and master data | 41, 46, 101, 102, 103, 104, 105, 116 | None | 8 |
+| Legacy software and documentation | 91, 107, 135 | 106 | 4 |
+| Demand, pricing and quotations | 22 | None | 1 |
+| Planning, tooling and promises | None | None | 0 |
+| Stock, ownership and locations | 08, 58, 62, 63, 64, 65, 83, 109 | None | 8 |
+| Foundry, scrap and instruments | None | None | 0 |
+| Press and asset performance | None | None | 0 |
+| Quality, finishing and traceability | 17 | None | 1 |
+| Dispatch, documents and delivery | 19, 24, 40, 70, 115, 126, 138 | None | 7 |
+| Procurement, accounting and cash | None | None | 0 |
+| Cost, KPIs and management reporting | 38, 77, 133 | None | 3 |
+| Dealer, customer and export service | 128 | None | 1 |
+| Events and communication | 78 | None | 1 |
+| Shop floor operation and safety | 33, 34, 35, 87 | None | 4 |
+| Navigation, forms and search | 37, 39, 92, 117, 131 | None | 5 |
+| Performance and assisted work | 44, 50, 94, 134 | None | 4 |
+| **Total** | **60** | **3** | **63** |
 
 ## Complete Feature Index
 

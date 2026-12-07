@@ -9,6 +9,7 @@ const { foundryBatchSchema } = require("../lib/validations/schemas.ts");
 const Module = require("node:module");
 const schemaSource = readFileSync("lib/validations/schemas.ts", "utf8");
 const formSource = readFileSync("components/modules/operations/record-form-client.tsx", "utf8");
+const actionSource = readFileSync("lib/actions/foundry.ts", "utf8");
 const scrapId = "00000000-0000-4000-8000-000000000001";
 const externalSourceId = "00000000-0000-4000-8000-000000000002";
 const testBatchId = "00000000-0000-4000-8000-000000000003";
@@ -156,7 +157,9 @@ describe("foundry source validation wiring", () => {
     assert.match(actionSource, /getSessionContext\(\)/);
     assert.match(actionSource, /can\(context\.role, editingId \? "update" : "create", "foundry"\)/);
     assert.match(actionSource, /foundryBatchSchema\.safeParse\(input\)/);
-    assert.match(actionSource, /company_id: context\.companyId/);
+    // The company is derived inside save_foundry_record from the signed-in user; the payload never carries it.
+    assert.match(actionSource, /supabase\.rpc\("save_foundry_record"/);
+    assert.doesNotMatch(actionSource, /company_id: (input|parsed)/);
     assert.match(actionSource, /getErrorMessage\(error, "Could not save foundry batch"\)/);
   });
 

@@ -9,7 +9,7 @@ async function linkAccount(form: FormData) {
   "use server";
   const context = await getSessionContext();
   if (context.dealerId || !["owner", "admin"].includes(context.role)) redirect("/systems-configurator");
-  const parsed = z.object({ dealer_code: z.string().trim().min(1).max(80), customer_id: z.string().uuid() }).safeParse(Object.fromEntries(form));
+  const parsed = z.object({ dealer_code: z.string().trim().min(1).max(80), customer_id: z.string().guid() }).safeParse(Object.fromEntries(form));
   if (!parsed.success) redirect("/systems-configurator/dealers?result=Choose%20a%20dealer%20and%20customer");
   const result = await (await createClient()).rpc("dealer_configurator_command", { p_command: "account.link", p_payload: parsed.data });
   redirect(`/systems-configurator/dealers?result=${encodeURIComponent(result.error?.message ?? "Dealer billing account linked.")}`);

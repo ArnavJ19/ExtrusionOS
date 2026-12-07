@@ -14,7 +14,7 @@ export default async function SpecificationsPage({ searchParams }: { searchParam
   const number = Math.min(10000, Math.max(1, Number.parseInt(page ?? "1", 10) || 1));
   const filter = normalizeFoundryAlloy(alloy ?? "").slice(0, 40);
   const supabase = await createClient();
-  const rows = supabase.from("alloy_specifications").select("*", { count: "exact" }).eq("company_id", context.companyId);
+  const rows = supabase.from("alloy_specifications").select("id,alloy,revision,standard_reference,limits,status,created_by,approved_by", { count: "exact" }).eq("company_id", context.companyId);
   if (filter) rows.eq("alloy", filter);
   const { data, count, error } = await rows.order("created_at", { ascending: false }).range((number - 1) * 10, number * 10 - 1);
   const href = (value: number) => `?page=${value}&alloy=${encodeURIComponent(filter)}`;

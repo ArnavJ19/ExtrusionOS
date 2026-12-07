@@ -9,6 +9,8 @@
 | FS-112 | An authorised reviewer independently approves the company's source-backed alloy revision. Every new heat assay evaluates the same server-side limits, rejects impossible totals, shows each element's result and blocks failed release. Borderline results require an independent named decision with a reason. |
 | FS-120 | The scrap movement register keeps a lot's observed opening and every posted receipt, generation, charge, return, sale and processor withdrawal. Yard observations link by lot ID. Casting rejects, dross and measured saw scrap become lot records. Older yard allocations without a physical lot appear explicitly in the reconciliation. |
 
+On 6 December direct yard-weighing reads were restricted to linked lots and authorized foundry roles in the same company. The database regression verified inventory, a second company, sales and a dealer, refused a direct edit and confirmed that the monthly reconciliation command includes older weighings.
+
 ## Acceptance evidence
 
 [See the signed-in screenshots](../evidence/FS_FOUNDRY/README.md). The browser walkthrough uses the real Next.js routes, a disposable Supabase Auth and PostgreSQL stack, and synthetic role sessions.

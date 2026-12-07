@@ -187,8 +187,8 @@ export default async function WarehousePage({ searchParams }: { searchParams: Pr
   const raw = await searchParams;
   const view = stockView.catch("warehouse").parse(raw.view);
   const q = typeof raw.q === "string" ? raw.q.trim().slice(0, 100) : "";
-  const site = z.string().uuid().optional().catch(undefined).parse(raw.site);
-  const rack = z.string().uuid().optional().catch(undefined).parse(raw.rack);
+  const site = z.string().guid().optional().catch(undefined).parse(raw.site);
+  const rack = z.string().guid().optional().catch(undefined).parse(raw.rack);
   const page = Math.min(100000, Math.max(1, Number.parseInt(raw.page ?? "1", 10) || 1));
   const query = { view, q, site, rack };
   const db = await createClient();

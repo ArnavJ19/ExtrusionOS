@@ -13,7 +13,7 @@ const RESOURCE: Record<PdfKind, Resource> = { invoice: "financials", quote: "quo
 const TITLE: Record<PdfKind, string> = { invoice: "Invoices", quote: "Quotations", challan: "Delivery challans", job_card: "Job cards" };
 const bodySchema = z.object({
   kind: z.enum(PDF_KINDS),
-  ids: z.array(z.string().uuid()).min(1).max(MAX_BATCH_DOCUMENTS).optional(),
+  ids: z.array(z.string().guid()).min(1).max(MAX_BATCH_DOCUMENTS).optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
 }).strict().refine(v => Boolean(v.ids) !== Boolean(v.date), { message: "Choose the records, or a day of challans" })
   .refine(v => !v.date || v.kind === "challan", { message: "Only challans can be printed for a whole day" });

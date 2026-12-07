@@ -8,11 +8,11 @@ create unique index if not exists fs_trace_press_key on public.machines(company_
 create unique index if not exists fs_trace_die_key on public.dies(company_id, id);
 create unique index if not exists fs_trace_plan_key on public.inspection_plans(company_id, id);
 alter table public.quality_inspections
-  add column profile_stock_batch_id uuid,
+  add column if not exists profile_stock_batch_id uuid,
   add column die_id uuid,
   add column press_id uuid,
   add column inspector_user_id uuid,
-  add column inspection_plan_id uuid,
+  add column if not exists inspection_plan_id uuid,
   add column specification_revision_id uuid,
   add column subject_captured_at timestamptz,
   add constraint fs_quality_stock_fk foreign key (company_id, profile_stock_batch_id) references public.profile_stock_batches(company_id, id),
@@ -47,7 +47,7 @@ language plpgsql security definer set search_path = pg_catalog as $$
 declare j public.production_jobs;
 declare b public.profile_stock_batches;
 begin
-  select * into j from public.production_jobs where (company_id, id) = (new.company_id, new.production_job_id);
+  select * into j from public.production_jobs where (company_id, id) = (new.company_id, coalesce(new.production_job_id, new.stock_source_job_id));
   if tg_op = 'UPDATE' and old.subject_captured_at is not null then
     new.subject_captured_at := old.subject_captured_at;
     new.inspection_plan_id := old.inspection_plan_id;
@@ -73,10 +73,10 @@ begin
   end if;
   if new.profile_stock_batch_id is not null then
     select * into b from public.profile_stock_batches where (company_id, id) = (new.company_id, new.profile_stock_batch_id);
-    if b.id is null or b.profile_id is distinct from new.profile_id or not exists (
+    if b.id is null or b.profile_id is distinct from new.profile_id or (j.id is not null and not exists (
       select 1 from private.fs_trace_walk(new.company_id, 'stock', b.id, false, true) r
       where (r.kind, r.id) = ('job', j.id)
-    ) or (new.finishing_job_id is not null and not exists (
+    )) or (new.finishing_job_id is not null and not exists (
       select 1 from private.fs_trace_walk(new.company_id, 'stock', b.id, false, true) r
       where (r.kind, r.id) = ('finishing', new.finishing_job_id)
     )) then
@@ -90,12 +90,23 @@ $$;
 create trigger a_fs_capture_quality_subject before insert or update on public.quality_inspections
 for each row execute function private.fs_quality_capture_subject();
 
+-- The earlier identity trigger still records its actor and exact source. Do not
+-- let it overwrite the inspection plan already captured by the new trigger.
+do $merge_identity$
+declare definition text:=pg_get_functiondef('private.fs_capture_inspection_identity()'::regprocedure);
+  anchor text:='if tg_op = ''INSERT'' or (old.status = ''pending'' and (new.inspection_plan_id is null or new.profile_id is distinct from old.profile_id)) then';
+begin
+  if strpos(definition,anchor)=0 then raise exception 'Review the existing inspection identity trigger'; end if;
+  execute replace(definition,anchor,'if new.subject_captured_at is null and (tg_op = ''INSERT'' or (old.status = ''pending'' and (new.inspection_plan_id is null or new.profile_id is distinct from old.profile_id))) then');
+end
+$merge_identity$;
+
 create function private.fs_quality_capture_billets() returns trigger
 language plpgsql security definer set search_path = pg_catalog as $$
 begin
   if new.status in ('approved','rejected','rework') and (tg_op = 'INSERT' or old.status = 'pending') then
     insert into public.quality_inspection_billets
-    select new.company_id, new.id, r.id from private.fs_trace_walk(new.company_id, 'job', new.production_job_id, false, true) r
+    select new.company_id, new.id, r.id from private.fs_trace_walk(new.company_id, 'job', coalesce(new.production_job_id, new.stock_source_job_id), false, true) r
     where r.kind = 'billet' on conflict do nothing;
   end if;
   return null;
@@ -159,7 +170,7 @@ end;
 $$;
 
 create view private.fs_quality_records as
-select q.company_id, 'final'::text kind, q.id, q.production_job_id job_id, q.finishing_job_id,
+select q.company_id, 'final'::text kind, q.id, coalesce(q.production_job_id, q.stock_source_job_id) job_id, q.finishing_job_id,
   q.profile_stock_batch_id stock_id, null::uuid legacy_lot_id, q.inspection_plan_id plan_id,
   q.specification_revision_id revision_id, coalesce(q.inspector_user_id, q.dispositioned_by) inspector_id,
   q.inspection_date::timestamptz inspected_at,

@@ -142,10 +142,10 @@ try {
   assert.equal(crossOrigin.status(), 403);
   await page.waitForLoadState("networkidle");
 
-  await page.getByLabel("Email", { exact: true }).fill(owner.email);
+  await page.getByLabel("Username or email", { exact: true }).fill(owner.email);
   await page.getByLabel("Password", { exact: true }).fill("Incorrect acceptance credential");
   await page.getByRole("button", { name: "Login", exact: true }).click();
-  await page.getByText("Email or password is incorrect.", { exact: true }).waitFor();
+  await page.getByText("Username, email or password is incorrect.", { exact: true }).waitFor();
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Login", exact: true }).click();
   await page.getByRole("heading", { name: "Verify staff access" }).waitFor({ timeout: 60_000 });

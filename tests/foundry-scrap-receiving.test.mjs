@@ -80,8 +80,11 @@ test("floor forms for scrap and external sources carry no vendor, bill, rate or 
     }
   }
   assert.match(config, /primaryAction: "Start receiving scrap",\s+createHref: "\/foundry\/scrap\/receive"/);
-  const form = read("components/modules/operations/record-form-client.tsx");
-  assert.match(form, /Purchase money and the vendor are owned by accounts; this form never writes them\./);
+  // The save moved to the server action; it strips the accounts-owned fields for both metal receipt modules.
+  const save = read("lib/actions/operational-records.ts");
+  assert.match(save, /metalReceiptModules = new Set\(\["foundry_external_sources", "foundry_scrap"\]\)/);
+  assert.match(save, /for \(const key of accountsOwnedFields\) delete values\[key\]/);
+  for (const field of ["vendor_id", "rate", "tax_amount", "total_amount", "invoice_number", "payment_method"]) assert.match(save.slice(save.indexOf("accountsOwnedFields ="), save.indexOf("];", save.indexOf("accountsOwnedFields ="))), new RegExp(`"${field}"`));
   assert.match(read("app/(dashboard)/foundry/scrap/new/page.tsx"), /redirect\("\/foundry\/scrap\/receive"\)/);
   const schemas = read("lib/validations/schemas.ts");
   for (const name of ["externalAluminiumSourceSchema", "aluminiumScrapSchema"]) {

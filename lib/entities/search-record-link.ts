@@ -20,6 +20,8 @@ const detailResource: Partial<Record<(typeof entityTypes)[number]["type"], Resou
   order: "orders",
   outsourced_billet_batch: "foundry",
   packaging_job: "packaging",
+  packaging_material: "packaging",
+  packaging_purchase: "packaging",
   packed_bundle: "dispatches",
   payment: "financials",
   production_job: "production",

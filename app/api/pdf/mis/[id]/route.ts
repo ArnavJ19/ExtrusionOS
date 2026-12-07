@@ -12,7 +12,7 @@ import type { MisPackData } from "@/lib/reports/mis-pack";
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
   if (context.dealerId || !(MIS_ROLES as readonly string[]).includes(context.role)) return NextResponse.json({ error: "Permission denied" }, { status: 403 });
-  const parsed = z.string().uuid().safeParse((await params).id);
+  const parsed = z.string().guid().safeParse((await params).id);
   if (!parsed.success) return NextResponse.json({ error: "Invalid MIS pack ID" }, { status: 400 });
   const supabase = await createClient();
   const read = await supabase.rpc("fs_mis", { p_command: "pack", p_payload: { id: parsed.data } });

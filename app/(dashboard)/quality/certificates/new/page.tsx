@@ -10,7 +10,7 @@ export default async function NewCertificatePage({ searchParams }: { searchParam
   const context = await getSessionContext();
   if (context.dealerId || !(MTC_UPLOADERS as readonly string[]).includes(context.role)) redirect("/quality/certificates");
   const query = await searchParams;
-  const line = z.string().uuid().safeParse(query.receipt_line); const batch = z.string().uuid().safeParse(query.batch);
+  const line = z.string().guid().safeParse(query.receipt_line); const batch = z.string().guid().safeParse(query.batch);
   if (!line.success && !batch.success) redirect("/quality/certificates");
   return <div className="mx-auto max-w-3xl space-y-5">
     <PageHeader density="compact" title="Read a mill test certificate" description="The certificate is kept with the material; the values become a draft that quality confirms." actions={<Link href="/quality/certificates" className="text-sm font-bold underline">All certificates</Link>} />

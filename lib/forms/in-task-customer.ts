@@ -31,8 +31,8 @@ export type InTaskCustomerResult =
 
 export const inTaskCustomerRequestSchema = z.discriminatedUnion("intent", [
   z.object({ intent: z.literal("check"), customer: inTaskCustomerSchema }).strict(),
-  z.object({ intent: z.literal("create"), customer: inTaskCustomerSchema, request_id: z.string().uuid(), acknowledge_similar: z.boolean().default(false) }).strict(),
-  z.object({ intent: z.literal("select"), customer_id: z.string().uuid() }).strict(),
+  z.object({ intent: z.literal("create"), customer: inTaskCustomerSchema, request_id: z.string().guid(), acknowledge_similar: z.boolean().default(false) }).strict(),
+  z.object({ intent: z.literal("select"), customer_id: z.string().guid() }).strict(),
 ]);
 export type InTaskCustomerRequest = z.input<typeof inTaskCustomerRequestSchema>;
 

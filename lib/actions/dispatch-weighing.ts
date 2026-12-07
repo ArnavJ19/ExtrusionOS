@@ -15,7 +15,7 @@ export async function approveDispatchWeighingAction(
     const actor = await getSessionContext();
     if (actor.dealerId || !DOCUMENT_WEIGH_APPROVERS.includes(actor.role)) return "Only a responsible manager can approve manual weighing.";
     const input = z.object({
-      id: z.string().uuid(),
+      id: z.string().guid(),
       version: z.string().regex(/^[0-9a-f]{32}$/),
       reason: z.string().trim().min(10).max(500),
     }).safeParse({ ...target, reason: data.get("reason") });

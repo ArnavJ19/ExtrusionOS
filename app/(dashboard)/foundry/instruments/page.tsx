@@ -10,7 +10,7 @@ export default async function InstrumentsPage({ searchParams }: { searchParams: 
   const number = Math.min(10000, Math.max(1, Number.parseInt(page ?? "1", 10) || 1));
   const filter = (packet ?? "").trim().replace(/[^A-Za-z0-9.-]/g, "").slice(0, 72);
   const db = await createClient();
-  const events = db.from("foundry_instrument_events").select("*", { count: "exact" }).eq("company_id", context.companyId);
+  const events = db.from("foundry_instrument_events").select("id,kind,instrument_code,subject_kind,subject_id,packet_id,measured_at,readings", { count: "exact" }).eq("company_id", context.companyId);
   if (filter) events.ilike("packet_id", `%${filter}%`);
   const [devices, readings, machines] = await Promise.all([
     db.rpc("list_foundry_instruments", { p_page: number }),

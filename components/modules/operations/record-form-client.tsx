@@ -16,7 +16,6 @@ import { HeatChemistryFields } from "@/components/modules/foundry/heat-chemistry
 import { PackagingMaterialFields } from "@/components/modules/packaging/packaging-material-fields";
 import { saveDispatchAction } from "@/lib/actions/dispatches";
 import { FINANCE_HELD_MESSAGE } from "@/lib/workflow/dispatch-orchestration";
-import { saveManualExpenseAction } from "@/lib/actions/expenses";
 import { saveFoundryBatchAction } from "@/lib/actions/foundry";
 import { getApprovedAlloySpecificationAction } from "@/lib/actions/fs-foundation";
 import type { ApprovedAlloySpecification } from "@/lib/quality/alloy-specifications";

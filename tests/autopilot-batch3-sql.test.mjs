@@ -496,17 +496,24 @@ test("AP-024 the remitter rule is the same in SQL and TypeScript", async () => {
   }
 });
 
-test("AP-024 equal lines without a bank reference are separate transactions; a re-imported or overlapping file still adds nothing twice", async () => {
+test("AP-024 repeated rows without references are reported, while exact file replay and bank references stay idempotent", async () => {
   const deposit = no => ({ line_no: no, txn_date: istDay(-2), narration: "CASH DEPOSIT", credit: "2500" });
-  const first = await statement(fp("1"), [deposit(1), deposit(2), { line_no: 3, txn_date: istDay(-2), narration: "BY CLG", reference: "CHQ-445", credit: "900" },
-    { line_no: 4, txn_date: istDay(-2), narration: "BY CLG", reference: "CHQ-445", credit: "900" }]);
+  const cheque = { line_no: 3, txn_date: istDay(-2), narration: "BY CLG", reference: "CHQ-445", credit: "900" };
+  const rows = [deposit(1), deposit(2), cheque, { ...cheque, line_no: 4 }];
+  const first = await statement(fp("1"), rows);
   assert.equal(first.new_lines, 3, "both ₹2,500 cash deposits are kept; a repeated cheque reference is one transaction");
   assert.equal(first.duplicates, 1);
   assert.equal(first.repeated_in_file, 1);
   assert.equal(await count("select count(*) c from bank_statement_lines where narration='CASH DEPOSIT'"), 2);
-  const again = await statement(fp("2"), [deposit(1), deposit(2), deposit(3)]);
-  assert.deepEqual([again.new_lines, again.duplicates], [1, 2], "an overlapping file adds only the third deposit");
-  assert.equal(await count("select count(*) c from bank_statement_lines where narration='CASH DEPOSIT'"), 3);
+  const replay = await statement(fp("1"), rows);
+  assert.deepEqual([replay.statement_id, replay.already_imported], [first.statement_id, true]);
+  assert.equal(await count("select count(*) c from bank_statement_lines where narration='CASH DEPOSIT'"), 2);
+
+  const overlap = await statement(fp("2"), [deposit(1), deposit(2), deposit(3), { ...cheque, line_no: 4 }]);
+  assert.deepEqual([overlap.new_lines, overlap.duplicates, overlap.repeated_in_file], [3, 1, 2]);
+  assert.equal(await count("select count(*) c from bank_statement_lines where narration='CASH DEPOSIT'"), 5,
+    "distinct files retain unreferenced lines for review");
+  assert.equal(await count("select count(*) c from bank_statement_lines where reference='CHQ-445'"), 1);
 });
 
 test("AP-024 a reversed bank line can be receipted again under its own reference; a live receipt still blocks the reference", async () => {

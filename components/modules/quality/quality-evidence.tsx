@@ -11,8 +11,8 @@ const evidenceSchema = z.object({
   hold: z.enum(["sample_due", "sample_failed", "laboratory_hold"]).nullable(),
   total: z.number().int().nonnegative(),
   rows: z.array(z.object({
-    id: z.string().uuid(), source_type: z.enum(["quality_inspection", "quality_sample", "lab_request"]), observed_at: z.string(),
-    label: z.string(), outcome: z.string(), plan_id: z.string().uuid().nullable(), failed: z.number().int().nonnegative(),
+    id: z.string().guid(), source_type: z.enum(["quality_inspection", "quality_sample", "lab_request"]), observed_at: z.string(),
+    label: z.string(), outcome: z.string(), plan_id: z.string().guid().nullable(), failed: z.number().int().nonnegative(),
   })),
 });
 

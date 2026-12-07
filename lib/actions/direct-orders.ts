@@ -48,7 +48,7 @@ export async function createDirectOrderAction(input: DirectOrderInput): Promise<
       if (["PGRST202", "42883"].includes(result.error.code)) return { success: false, error: "Direct order entry is unavailable. Ask the owner to review the order workflow setup." };
       throw result.error;
     }
-    if (!z.string().uuid().safeParse(result.data).success) throw new Error("The order confirmation is unavailable. Retry the same details to check the result.");
+    if (!z.string().guid().safeParse(result.data).success) throw new Error("The order confirmation is unavailable. Retry the same details to check the result.");
     for (const path of ["/orders", "/orders/database", "/production/consolidation", `/orders/${result.data}`]) revalidatePath(path);
     return { success: true, orderId: result.data };
   } catch (error) { return { success: false, error: getErrorMessage(error, "Could not create the direct order. Retry the same details to check the result.") }; }

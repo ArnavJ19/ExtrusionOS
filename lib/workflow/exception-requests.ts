@@ -22,7 +22,7 @@ export const canSetExceptionPolicy = (role: string) => role === "owner" || role 
 /** Whether a role may ever approve an exception (the policy picks which of these actually do). */
 export const canApproveExceptions = (role: string) => TYPE_KEYS.some((type) => (EXCEPTION_TYPES[type].approvers as readonly string[]).includes(role));
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const money = z.number().finite().positive().max(1e12);
 const commandSchemas = {
   "policy.list": z.object({ command: z.literal("policy.list") }).strict(),

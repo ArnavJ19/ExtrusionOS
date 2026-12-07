@@ -20,8 +20,8 @@ export async function pairedWeight(f, dispatch, { net = 120, expected = 120, pla
   const gross = f.next();
   const tare = f.next();
   await f.raw(`insert into weighing_sessions(id,company_id,session_number,vehicle_registration,movement_kind,dispatch_id,
-    instrument_ref,calibration_valid_until,tolerance_kg,opened_by) values($1,$2,'WB-011',$3,'dispatch',$4,'WB Fixture',$5,2,$6)`,
-    [session,dIds.company,plate,dispatch,istDay(2),dIds.dispatchUser]);
+    instrument_ref,calibration_valid_until,tolerance_kg,opened_by) values($1,$2,$7,$3,'dispatch',$4,'WB Fixture',$5,2,$6)`,
+    [session,dIds.company,plate,dispatch,istDay(2),dIds.dispatchUser,`WB-${session.slice(-8)}`]);
   await f.raw(`insert into weighing_readings(id,company_id,session_id,kind,weight_value,unit,weight_kg,read_at,source,slip_ref,stable,vehicle_registration_read,recorded_by)
     values ($1,$3,$4,'gross',$5,'kg',$5,now(),'manual','SLIP-011',true,$6,$7),
       ($2,$3,$4,'tare',9000,'kg',9000,now()-interval '10 minutes','manual','SLIP-010',true,$6,$7)`,
@@ -35,6 +35,24 @@ export async function finishWeight(f, session, dispatch) {
   const read = (await f.asUser("select public.fs_document_weighing('dispatch',$1) data", [dispatch]))[0].data;
   await f.asUser("select public.fs_approve_document_weighing($1,$2,$3)", [session,read.version,"Reviewed the weighbridge slip and calibration."], dIds.dispatchManager);
   await f.raw("update weighing_sessions set status='finalized',finalized_at=now(),finalized_by=$1 where id=$2", [dIds.dispatchManager,session]);
+}
+
+export async function stageDispatchWeight(f, dispatch, labels, { plate = truck } = {}) {
+  for (const label of labels) {
+    await f.asUser("select public.scan_dispatch_bundle($1,$2)", [dispatch, label], dIds.dispatchUser);
+  }
+  const [gate] = await f.asUser("select public.get_dispatch_loading_gate($1) data", [dispatch], dIds.dispatchUser);
+  const gross = gate.data.weight.packed_gross_kg;
+  await f.asUser("select public.approve_metal_tolerance($1,'dispatch',2,0,'Synthetic approved loading tolerance')",
+    [f.next()], dIds.owner);
+  return pairedWeight(f, dispatch, { net: gross, expected: gross, plate });
+}
+
+export async function verifyAndActivateDispatch(f, dispatch, labels, options) {
+  const weighing = await stageDispatchWeight(f, dispatch, labels, options);
+  await finishWeight(f, weighing, dispatch);
+  await f.asUser("select public.transition_dispatch_delivery_atomic($1,'dispatched',null,null)",
+    [dispatch], dIds.dispatchUser);
 }
 
 export async function attachLoadPhoto(f, dispatch) {

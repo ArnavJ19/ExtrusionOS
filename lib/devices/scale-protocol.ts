@@ -5,6 +5,8 @@
 //   "+0012.34" / "  12.340 kg" / "12.34"       (value only; no stability flag)
 // and decides when a weight is stable: the indicator says stable (when it can), and the last readings over a minimum time
 // agree within the scale's resolution. Nothing here talks to the device; the screen passes in the lines it received.
+import { roundHalfUp, roundWeight } from "../calculations/pcda/rounding.ts";
+import { theoreticalKg as theoreticalWeightKg } from "../calculations/weight-basis.ts";
 
 export type IndicatorReading = { kg: number; stable: boolean | null; overload: boolean; gross: boolean | null; raw: string };
 export type ScaleSettings = { resolutionKg: number; minStableMs: number; minReadings: number };
@@ -35,7 +37,7 @@ export function parseIndicatorLine(line: string): IndicatorReading | null {
   if (!Number.isFinite(kg)) return null;
   // Some indicators append "M" (motion) or "S" (stable) after the unit.
   if (value[4]?.toUpperCase() === "M") stable = false; else if (value[4]?.toUpperCase() === "S") stable = true;
-  return { kg: Math.round(kg * 1000) / 1000, stable, overload: false, gross, raw };
+  return { kg: roundWeight(kg), stable, overload: false, gross, raw };
 }
 
 /** Splits a stream of received text into complete lines; returns them and the unfinished remainder. */
@@ -81,7 +83,9 @@ export class StabilityTracker {
 
 /** Theoretical net weight of a bundle and how far a weighed net is from it (percent; null when it cannot be known). */
 export function bundleDeviation(netKg: number, netLengthM: number, kgPerM: number | null | undefined) {
-  if (!kgPerM || kgPerM <= 0 || !netLengthM || netLengthM <= 0) return { theoreticalKg: null, deviationPercent: null };
-  const theoreticalKg = Math.round(netLengthM * kgPerM * 1000) / 1000;
-  return { theoreticalKg, deviationPercent: Math.round(((netKg - theoreticalKg) / theoreticalKg) * 100 * 1000) / 1000 };
+  const theoreticalKg = theoreticalWeightKg(1, netLengthM, kgPerM);
+  if (theoreticalKg === null || !Number.isFinite(theoreticalKg)) return { theoreticalKg: null, deviationPercent: null };
+  const deviationPercent = theoreticalKg > 0 && Number.isFinite(netKg)
+    ? roundHalfUp(((netKg - theoreticalKg) / theoreticalKg) * 100, 3) : null;
+  return { theoreticalKg, deviationPercent };
 }

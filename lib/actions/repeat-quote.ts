@@ -14,7 +14,7 @@ export async function repeatQuoteAction(input: string, sourceKind: "quote" | "or
   try {
     const context = await getSessionContext();
     if (!["owner", "admin"].includes(context.role) || !can(context.role, "read", "quotes") || !can(context.role, "create", "quotes")) return { success: false, error: "Only an owner or admin permitted to prepare quotations can repeat priced lines." };
-    const id = z.string().uuid().parse(input);
+    const id = z.string().guid().parse(input);
     const supabase = await createClient();
     const quote = sourceKind === "quote" ? await supabase.from("quotes_authorized").select("id, quote_number, customer_id, gst_percent, valid_until, terms_and_conditions, delivery_timeline, payment_terms, notes")
       .eq("company_id", context.companyId).eq("id", id).maybeSingle() : null;
@@ -36,7 +36,7 @@ export async function repeatQuoteAction(input: string, sourceKind: "quote" | "or
         .eq("company_id", context.companyId).maybeSingle(),
     ]);
     if (items.error || !Array.isArray(items.data) || !items.data.length || items.data.length > 100 || customer.error || !customer.data || settings.error) return { success: false, error: "The source customer or lines are unavailable, or the quotation exceeds 100 lines. Review the source before repeating it." };
-    const sourceItems = z.array(z.object({ profile_id: z.string().uuid() }).passthrough()).max(100).parse(items.data);
+    const sourceItems = z.array(z.object({ profile_id: z.string().guid() }).passthrough()).max(100).parse(items.data);
     const profileIds = [...new Set(sourceItems.map((item) => item.profile_id))];
     const profiles = await supabase.from("aluminium_profiles").select("id, profile_code, profile_name, section_weight_kg_per_m, section_perimeter_mm, drawing_revision, drawing_approval_status").eq("company_id", context.companyId).eq("is_active", true).in("id", profileIds).limit(100);
     if (profiles.error || !Array.isArray(profiles.data)) throw new Error("Unavailable profiles");

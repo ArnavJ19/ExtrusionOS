@@ -46,10 +46,13 @@ export async function createBatch4Fixture() {
   /** A quotation awaiting internal review, with complete costing on its line. */
   async function reviewQuote({ total, createdBy = i.sales, lowMargin = false }) {
     const id = f.next();
-    await f.seed(`insert into quotes(id,company_id,quote_number,customer_id,quote_date,valid_until,status,subtotal,total_before_gst,grand_total,created_by,low_margin_approval_required)
-      values($1,$2,$3,$4,current_date,current_date+15,'internal_review',$5,$5,$5,$6,$7)`, [id, i.company, `QT-B4-${id.slice(-4)}`, i.customer2, total, createdBy, lowMargin]);
-    await f.seed(`insert into quote_items(company_id,quote_id,profile_id,item_description,quantity_pieces,length_per_piece_m,section_weight_kg_per_m,total_weight_kg,quantity_kg,costing_complete)
-      values($1,$2,$3,'Sliding track',100,6,0.95,570,570,true)`, [i.company, id, i.profile2]);
+    const margin = total / 10;
+    await f.seed(`insert into quotes(id,company_id,quote_number,customer_id,quote_date,valid_until,status,subtotal,total_before_gst,grand_total,gst_percent,total_margin_amount,created_by,low_margin_approval_required)
+      values($1,$2,$3,$4,private.business_today(),private.business_today()+15,'internal_review',$5,$5,$5,0,$6,$7,$8)`,
+    [id, i.company, `QT-B4-${id.slice(-4)}`, i.customer2, total, margin, createdBy, lowMargin]);
+    await f.seed(`insert into quote_items(company_id,quote_id,profile_id,item_description,quantity_pieces,length_per_piece_m,section_weight_kg_per_m,total_weight_kg,quantity_kg,
+      costing_complete,line_total_before_gst,estimated_profit_amount,gst_percent,approval_required)
+      values($1,$2,$3,'Sliding track',100,6,0.95,570,570,true,$4,$5,0,$6)`, [i.company, id, i.profile2, total, margin, lowMargin]);
     return id;
   }
 

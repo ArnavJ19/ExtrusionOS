@@ -21,7 +21,7 @@ export const canReadHolds = (role: string) => (HOLD_READERS as readonly string[]
 
 const noControl = (value: string) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
 const text = (min: number, max: number, message: string) => z.string().trim().min(min, message).max(max).refine(noControl, "Remove control characters");
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 
 export const holdCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("holds.readiness"), job_id: uuid }).strict(),

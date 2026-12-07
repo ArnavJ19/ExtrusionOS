@@ -22,7 +22,7 @@ export const RATE_FINISHING_TYPES = ["powder_coating", "anodizing", "anodized_si
 export type RateType = keyof typeof RATE_TYPES;
 export type Basis = keyof typeof BASES;
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter dates as YYYY-MM-DD").refine((value) => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value), "Enter a real date");
 
 export const draftInputSchema = z.object({

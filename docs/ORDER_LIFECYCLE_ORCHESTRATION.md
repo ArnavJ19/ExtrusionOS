@@ -127,7 +127,8 @@ reversal, Hindi on the clearance, containment and order lifecycle screens, the r
 cosmetic Phase 3 items. Phase 5 (section N) connected production runs, first-stage QC, ageing and final QC. Phase 6
 (section P) connected packaging release, bundle traceability, finished-goods transfer and the invoice of a dispatch. Phase 7
 (section Q) connected shipment tracking, delivery receipts, customer acceptance, complaints, payment follow-up and the
-closure states. Still open:
+closure states. Phase 8 (section R) audited the thirty exception workflows, the alert matrix and the fifty acceptance
+scenarios, and added the exception register, the missing alerts and the commercial start guard. Still open:
 
 * **Automatic message transport**: WhatsApp Business / SMS gateways are not wired (`lib/communications/providers.ts`);
   staff send from their own app and record the message. Needs an owner decision on the provider and its account.
@@ -526,6 +527,159 @@ upgrade) and get investigation tasks. Expect a one-time burst of payment follow-
 Operator gates: confirm the payment follow-up lead (0 days); configure the `write_off` rule in the authority matrix (else
 owner or admin approve); confirm the 0.5 % weighbridge tolerance and the complaint due days; record acceptance for
 delivered dispatches before closing older orders.
+
+## R. Phase 8 — full integration audit (migration 20261127100000)
+
+Migration: `supabase/migrations/20261127100000_order_lifecycle_orchestration_phase8.sql` (not yet applied to hosted).
+Directive section 37 (exception management), section 41 (alert matrix), section 45 (acceptance scenarios) and
+implementation phase 8 (cross-module validation: every process has its owner, prerequisite checks, state transition and
+dependent task). The audit read each requirement against the code and the tests; what was missing was built and every
+row now points at the automated test that proves it (`tests/order-lifecycle-orchestration-phase8.test.mjs` checks the
+map, so it cannot drift from the tests).
+
+### Gaps the audit found, and what was done
+
+| Gap | Fix |
+|---|---|
+| §37: no single place held an exception's owner, severity, affected records and quantities, action plan, due date, required approval, resolution state and escalation rule; several exceptions (PO mismatch, wrong alloy, billet QA rejection, supplier delay, press breakdown, production delay, packaging shortage, inventory discrepancy, dispatch documents, transport delay, transit damage, cancellation) had no owner or escalation at all | **Exception register** (below) |
+| §45 test 6: the readiness gate failed for a credit hold, but the database still let a job of that order start (the hold blocked draft release and dispatch only) | Start guard `a_a_olo_p8_commercial_start`: a job of an order with a held or rejected credit hold cannot go in progress; an approved exposure (authorised credit terms, test 7) starts without an advance |
+| §41: eight rows reached nobody — quotation accepted, finance clearance completed, billet receipt available, custom die received, die trial approved, packaging completed, material dispatched, follow-up overdue (AP-071 follow-up tasks escalate only when a turnaround target is configured) | Alerts on those events, each naming its record and resolving itself with the next step (below) |
+| §41 "Final QC failed": QA staff and the owner were not told (factory manager and planning were) | The final-QC-failure exception alerts QA, production, the factory manager and the owner |
+| §30 / test 50: an open exception of an order did not affect its closure | Open exceptions are closure items (carriable past operational closure with a reason, never past final) |
+
+### Exception register (§37)
+
+`olo_exception_types` holds the thirty workflows of §37 in the directive's order (owner department, departments also
+told, default severity, action plan, required approval and its roles, due hours, escalation rule, how it resolves, what
+detects it). `olo_exceptions` holds every occurrence: number `EX-YYMM-####`, source record, cycle, status (open,
+acknowledged, resolved, withdrawn), severity, owner, order / job / dispatch, linked workflow task, affected kilograms and
+count with unit, approval status, due time, escalation level, acknowledgement, resolution and its evidence.
+`olo_exception_events` is the append-only history (opened, updated, acknowledged, action recorded, escalated, source
+missing / returned, resolved, withdrawn, closed after a check).
+
+* **Opened and closed by the records only.** `private.olo_exception_scan` has one classifier per type; each returns the
+  source rows in its window that show the condition, plus the source of every occurrence still open, with its state
+  (open / resolved with evidence / withdrawn). An occurrence closes only on its own resolution — a containment resolved,
+  a breakdown log closed, a short closure recorded, every billet line received — never because another status moved
+  (a revised supplier promise or a revised ETA does not close a delay; marking the press active does not close a breakdown).
+* **A vanished source never closes it.** If the source no longer shows anything and no resolution was recorded, the
+  occurrence stays open, is flagged "needs a check" and its owner and supervisor are told; only the factory manager, an
+  admin or the owner can then close it, with a reason of at least 20 characters.
+* **People** acknowledge (owning department, its supervisor, factory management) and record actions; nobody edits,
+  resolves or deletes a record directly (guard trigger, no write grants, RLS read for internal staff).
+* **Escalation.** Five types ride on existing workflow tasks (advance payment delay → dispatch clearance, billet
+  shortage, partial QC acceptance → reproduction, partial delivery → delivery discrepancy, overdue payment → payment
+  follow-up); their record follows the task, its due time and escalation, and raises no second alert. The rest escalate in
+  the register on the batch 1 stages: supervisor when not acknowledged within the acknowledgement SLA, factory manager when
+  overdue, owner past the action SLA (low/medium severity becomes high at level 2).
+* **When it runs.** Statement triggers on each source table evaluate only that table's types (failures logged to
+  `olo_engine_errors`, never blocking the change); the hourly job evaluates all. An evaluation never waits for another
+  one in progress (it would make unrelated business changes queue behind each other until commit): it is skipped and the
+  next event or the hourly job catches up. A closure and the re-check button wait, so they read current records.
+
+| # | Exception | Owner | Detected from | Closes when |
+|---|---|---|---|---|
+| 1 | Customer PO mismatch | Sales (finance told) | PO intake lines unresolved, or matched quantity ≠ quotation by more than 2 % (min 1) or not on it | Lines resolved and matching, or intake linked to the order (sales accepts the PO basis); discarded / superseded withdraws |
+| 2 | Advance payment delay | Finance | Dispatch clearance task | Task verified |
+| 3 | Customer credit hold | Finance | Credit hold held / rejected | Cleared or exposure approved; order cancelled withdraws |
+| 4 | Billet shortage | Procurement | Billet shortage task | Task verified |
+| 5 | Incorrect billet alloy | Billet inventory (QA, planning told) | Billets allocated, issued or consumed against a requirement / job of another alloy | None left allocated or issued, and output pressed from them has a QC decision |
+| 6 | Billet QA rejection | Billet inventory | Incoming reject disposition on a billet receipt; confirmed certificate out of spec | Rejected quantity returned; certificate superseded or answered by a disposition |
+| 7 | External billet supplier delay | Procurement | Open PO with billet lines not received after the promised date | Every billet line received |
+| 8 | Queue reprioritization | Production planning | Pending priority request | Decided (withdrawn withdraws) |
+| 9 | Die not available | Tool room | Top-of-queue job whose die gate fails | Gate passes or the job starts; cancelled withdraws |
+| 10 | Die maintenance required | Tool room | Booked die service; die under maintenance / correction while a job waits | Service done; die approved or active again |
+| 11 | Custom die trial failure | Tool room (production, QA told) | Latest trial of a die failed | Latest trial passes (or conditional with an approver); retired withdraws |
+| 12 | Press breakdown | Production | Open breakdown of a press-line machine; breakdown hold without a log | Breakdown resolved; hold closed |
+| 13 | Production delay | Production planning | Job not completed 2 h after its slot ended | Completed, or rescheduled into the future; cancelled withdraws |
+| 14 | First-stage QC failure | Quality | Open first-stage containment | Resolved; cancelled withdraws |
+| 15 | Partial QC acceptance | Production planning | Reproduction task | Task verified |
+| 16 | Ageing cycle deviation | Quality | Batch with out-of-range readings, overdue soak or interruption | Treatment review recorded |
+| 17 | Final QC failure | Quality (production, factory manager, owner told) | Final QC record with rejected kg; final-stage containment | Every rejected kg has a disposition; containment resolved |
+| 18 | Rework and reinspection | Quality | QC record in rework without a rework resolution | Reinspection recorded |
+| 19 | Scrap / remelt approval | Factory management | Remelt proposed or awaiting the foundry | Received by the foundry, or rejected with a reason |
+| 20 | Packaging shortage | Procurement | Stock below what scheduled / running packaging jobs need | Stock covers it |
+| 21 | Inventory discrepancy | Billet inventory (stores) | Count line difference; adjustment request; bundle missing on a transfer | Line adjusted / accepted; request decided; bundle found and sent again |
+| 22 | Dispatch documentation issue | Dispatch | E-way bill acknowledged missing at the gate; transporter shipment without LR after 24 h | Documents recorded |
+| 23 | Transport delay | Dispatch | Past expected delivery, or reported delayed / failed attempt | Delivered or returned |
+| 24 | Transit damage | Dispatch | Damaged bundles without resolution; receipt damage not accounted for | Every damaged bundle resolved |
+| 25 | Partial customer delivery | Sales | Delivery discrepancy task | Task verified |
+| 26 | Customer material rejection | Quality | Open quality complaint; refused bundles without resolution | Complaint closed (rejected / withdrawn withdraws); bundles resolved |
+| 27 | Customer cancellation | Sales (planning, finance, billet inventory told) | Cancelled order with open jobs, slots, packaging, allocated billets, pending dispatches or collectible invoices | Nothing of it remains open |
+| 28 | Drawing or quantity revision | Sales | Change proposal assessed or approved, not completed | Completed (abandoned withdraws) |
+| 29 | Overdue customer payment | Finance | Payment follow-up task of an invoice past due | Task verified |
+| 30 | Order short-closure | Sales | Nothing in production, QC, packing or waiting to leave, dispatched short for a day, no short closure | Short closure recorded, balance dispatched or production of it planned |
+
+Pages: `/orders/exceptions` (counts, by owner department, up to 10 per severity, re-check for managers),
+`/orders/exceptions/database` (10 per page, server-side search, state / type / severity / department / order filters,
+sortable columns), `/orders/exceptions/[id]` (summary, affected, due, approval, escalation, action plan, how it closes,
+acknowledge / record action / close after a check, history, earlier occurrences). The order lifecycle shows an
+"Exceptions" domain and the order's open exceptions (English and Hindi); the command centre links the register.
+RPC: `exception_register_command` (`catalogue`, `board`, `list`, `get`, `acknowledge`, `note`, `close_unverified`,
+`refresh`). Realtime: `olo_exceptions`.
+
+### Alert matrix (§41)
+
+| Row | Raised by |
+|---|---|
+| Quotation sent → sales | AP-071 follow-up tasks (existing) |
+| Follow-up overdue → sales / supervisor | **New**, hourly: an open quotation follow-up task past its date; resolves when the task closes |
+| Quotation accepted → finance | **New**: quote status → customer approved (names the payment terms); resolves when the quote moves on |
+| PO mismatch → sales + finance | **New**: register type 1 |
+| Finance clearance completed → planning | **New**: order confirmed without a credit hold, or its hold cleared / approved; resolves when a job of the order is on a press |
+| Top 5 → billet team; shortage → procurement; top 3 → die team; gates passed → production | Batch 1 (existing) |
+| Billet receipt available → billet team | **New**: outsourced batch received, foundry batch ready; resolves when no billet of it is left unallocated |
+| Custom die received → tool room + QA | **New**: die status → received; resolves when a trial is recorded |
+| Custom die trial failure → die team + production + QA | **New**: register type 11 |
+| Custom die trial approved → planning | **New**: trial passed (or conditional with approver); resolves when the die is active / approved |
+| Production interrupted / completed; first QC passed / failed; ageing completed; final QC passed | Phase 5–6 and batch 2 (existing) |
+| Final QC failed → QA + production manager + factory manager + owner | Phase 5 alert plus **new** register type 17 alert (adds QA and the owner) |
+| Remelt required / approved; dispatch clearance; delivery overdue / confirmed; customer rejection; payment overdue; fully closed | Batches 2–3 and Phase 7 (existing) |
+| Packaging completed → dispatch + admin + finance + factory manager | **New**: packaging job completed; resolves when the order's material leaves |
+| Material dispatched → sales + finance + logistics | **New**: gate-out; resolves on delivery or return |
+
+### Acceptance scenarios (§45)
+
+All fifty map to automated tests (index in `tests/order-lifecycle-orchestration-phase8.test.mjs`). New in this phase:
+5 (PO quantity differs from the quotation), 6 and 7 (commercial start guard), 17 (missing die blocks the start), 18–19
+(failing trial blocks through the die-trial gate, the corrected trial releases it), 21 (a credit hold raised later fails
+the commercial gate and withdraws the ready announcement), 22 (a completed run keeps its die, press, profile and billet
+references — already enforced, now tested), 33 (rework stays open until reinspection), 47 (a failing evaluation never
+blocks the business change and the next run records it once), 49 (every register transition is attributed to a person or
+the engine). 45 and 46 (concurrency) are covered by the lock-based tests (per-company queue lock, per-job release lock,
+per-customer gate-out lock); PGlite runs one session, so truly concurrent sessions were not executed.
+
+Tests: `tests/order-lifecycle-orchestration-phase8-sql.test.mjs` (16, every classifier and branch exercised with
+records) and `tests/order-lifecycle-orchestration-phase8.test.mjs` (8).
+
+**Code review of Phase 8 (2026-11-25)**:
+1. *Fixed:* evaluation first took a blocking per-company lock held to commit, so unrelated business transactions could
+   queue behind each other; event and hourly runs now try the lock and skip when busy (closure and re-check wait).
+2. *Fixed:* a closure could be refused by a record whose resolution had just been recorded but not yet evaluated; the
+   closure first brings the register up to date.
+3. *Fixed:* a job in a status outside the classifier's list, or a refused-bundle dispatch later returned, would have
+   been flagged "source missing"; both are read whatever their status.
+4. *Fixed:* the short-closure decision ignored packed bundles, packaging, QC holds and QC / ageing / transfer work still
+   open; any of them now means the order is still being fulfilled.
+5. *Fixed:* a record resolved in the same run that first linked it to an order lost the order link.
+6. *Fixed (full-suite run, NOV-058):* a damaged or refused bundle was listed twice at closure — once by the November
+   closure review (carriable) and once by the register — so carrying it did not unblock the closure. Damaged / refused
+   bundle records are no longer repeated, and register items use the key `register:<id>` so they never collide with the
+   review's own `exception:` items.
+8. *Fixed (browser check):* a record closed after a check kept "approval pending"; units read "1 jobs" (now "job(s)").
+7. *Accepted:* billet purchase lines are recognised by "billet" in their description or specification; press-line
+   breakdowns are extrusion press, billet heater, puller and stretcher; an LR number is asked only for transporter
+   shipments after 24 h. Change these in the classifiers if the plant names them differently.
+9. *Accepted:* an evaluation skipped under contention leaves the register up to an hour behind the records (never ahead
+   or wrong); the screens offer the re-check.
+
+**Deployment notes for Phase 8**: apply after 20261126100000 (it wraps the Phase 7 `olo_run_all`, `olo_order_core` and
+`closure_readiness`). No new environment variables. Behaviour changes on apply: a job of an order on credit hold can no
+longer start; an order's open exceptions block its closure (carriable past operational closure with a reason); the first
+evaluation opens records for current conditions and alerts owners of the alerting types — expect a one-time burst.
+Operator gates: confirm the owner departments and due hours in the catalogue; confirm the 2 % PO-quantity tolerance and
+the 24 h LR rule; decide who besides the factory manager, admins and the owner may close a record after a check (today
+nobody else).
 
 ## H. Deployment
 

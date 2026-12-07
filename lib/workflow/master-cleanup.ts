@@ -1,5 +1,5 @@
 import { z } from "zod";
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 export const masterEntitySchema = z.enum(["customers", "vendors", "aluminium_profiles"]);
 const page = z.number().int().min(1).max(10000).default(1);
 export const masterCleanupSchema = z.discriminatedUnion("command", [
@@ -12,8 +12,8 @@ export const masterCleanupSchema = z.discriminatedUnion("command", [
 ]);
 export type MasterCleanupInput = z.input<typeof masterCleanupSchema>;
 export const masterComparisonSchema = z.object({
-  kind: z.literal("preview"), source: z.record(z.unknown()), target: z.record(z.unknown()),
-  fingerprint: z.string().regex(/^[a-f0-9]{32}$/), history_policy: z.string(), dependencies: z.record(z.number().nonnegative()).optional()
+  kind: z.literal("preview"), source: z.record(z.string(), z.unknown()), target: z.record(z.string(), z.unknown()),
+  fingerprint: z.string().regex(/^[a-f0-9]{32}$/), history_policy: z.string(), dependencies: z.record(z.string(), z.number().nonnegative()).optional()
 });
 const identityPair = z.object({ source_id: uuid, target_id: uuid, source_name: z.string(), target_name: z.string() });
 export const masterDuplicatesSchema = identityPair.extend({ match_basis: z.string().optional() });

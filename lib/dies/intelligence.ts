@@ -34,9 +34,9 @@ export async function loadDieHealth(supabase: Client, companyId: string) {
     supabase.from("dies")
       .select("id, die_number, die_code, die_status, die_type, ownership_type, performance_grade, total_production_kg, total_runs, last_used_date, die_manufacturer, die_cost, correction_history, average_recovery_percent, die_diameter_mm, number_of_cavities, priority_level, profile_id, customer_id, aluminium_profiles!dies_profile_id_fkey(profile_code, profile_name), customers(customer_name, company_name)")
       .eq("company_id", companyId).order("die_number", { ascending: true }),
-    supabase.from("die_health_metrics").select("*").eq("company_id", companyId),
-    supabase.from("die_trials").select("*").eq("company_id", companyId).order("trial_date", { ascending: false }).limit(200),
-    supabase.from("die_corrections").select("*").eq("company_id", companyId).order("correction_date", { ascending: false }).limit(200),
+    supabase.from("die_health_metrics").select("die_id,health_score,recommendation,total_rejection_kg,rejection_rate,correction_count,trial_count,average_recovery_percent,cost_per_kg,last_correction_date,last_trial_date").eq("company_id", companyId),
+    supabase.from("die_trials").select("id,die_id,trial_date,trial_result,remarks").eq("company_id", companyId).order("trial_date", { ascending: false }).limit(200),
+    supabase.from("die_corrections").select("id,die_id,correction_date,result_status,notes").eq("company_id", companyId).order("correction_date", { ascending: false }).limit(200),
     supabase.from("die_nitriding_history").select("die_id, next_nitriding_due_date").eq("company_id", companyId).not("next_nitriding_due_date", "is", null).order("nitriding_date", { ascending: false }).limit(200),
   ]);
   const metricsByDieId = new Map((metricsResult.data ?? []).map((metric: any) => [metric.die_id, metric]));

@@ -17,11 +17,11 @@ import { measureDispatchBundle, summarizeDispatchBundles } from "@/lib/calculati
 
 const deliveryStatusSchema = dispatchSchema.shape.delivery_status;
 const sharedDispatchLines = z.object({
-  id: z.string().uuid(), job: z.string().uuid(), order_line: z.string().uuid(), label: z.string(),
+  id: z.string().guid(), job: z.string().guid(), order_line: z.string().guid(), label: z.string(),
   weight: z.number().nonnegative(), pieces: z.number().int().nonnegative(), metres: z.number().nonnegative(), released: z.boolean(),
 }).array();
 const dispatchQualityHoldSchema = z.array(z.object({
-  source_kind: z.enum(["production", "reservation", "dealer_stock"]), source_id: z.string().uuid(),
+  source_kind: z.enum(["production", "reservation", "dealer_stock"]), source_id: z.string().guid(),
   reason: z.enum(["stock_hold", "sample_due", "sample_failed", "laboratory_hold", "finishing_receipt_open", "finishing_custody_mismatch", "finishing_inspection_hold"]),
 }));
 const qualityHoldText = {
@@ -94,7 +94,6 @@ async function loadDispatchSourceLines(
   }
 
   const jobs = productionResult.data ?? [];
-  const millJobs = jobs.filter((job: any) => String(job.finishing_type ?? "mill_finish") === "mill_finish");
   const jobIds = jobs.map((job: any) => job.id);
   const finishedJobs = jobs.filter((job: any) => String(job.finishing_type ?? "mill_finish") !== "mill_finish");
   type JobLine = {
@@ -140,8 +139,8 @@ async function loadDispatchSourceLines(
   for (const result of [qualityResult, packagingResult, sharedRelease, qualityHolds, lotRelease, sharedResult]) {
     if (result.error) throw result.error;
   }
-  const sharedReadiness = z.array(z.object({ production_job_id: z.string().uuid(), released: z.boolean() })).parse(sharedRelease.data);
-  const lotReadiness = z.array(z.object({ allocation_id: z.string().uuid(), released_kg: z.number().positive() })).parse(lotRelease.data);
+  const sharedReadiness = z.array(z.object({ production_job_id: z.string().guid(), released: z.boolean() })).parse(sharedRelease.data);
+  const lotReadiness = z.array(z.object({ allocation_id: z.string().guid(), released_kg: z.number().positive() })).parse(lotRelease.data);
   if (lotRelease.count !== lotReadiness.length) throw new Error("Finishing lot release evidence is incomplete. Refresh before preparing dispatch.");
   const releasedByAllocation = new Map(lotReadiness.map(row => [row.allocation_id, row.released_kg]));
   const releasedSharedJobs = new Set(sharedReadiness.filter(row => row.released).map(row => row.production_job_id));
@@ -284,7 +283,7 @@ async function loadDispatchSourceLines(
 
 export async function getDispatchSourcesAction(orderId: string, editingId?: string | null) {
   try {
-    const parsedOrderId = z.string().uuid().safeParse(orderId);
+    const parsedOrderId = z.string().guid().safeParse(orderId);
     if (!parsedOrderId.success) return { success: false as const, error: "Select an order to load physical stock sources." };
     const context = await getSessionContext();
     if (!can(context.role, "create", "dispatches") && !can(context.role, "update", "dispatches")) {
@@ -397,7 +396,7 @@ export async function saveDispatchAction(input: SaveDispatchInput): Promise<Disp
     }
     const dispatch = { ...payload, delivery_status: editingId ? currentDispatch?.delivery_status : "pending" };
     const loadingSessionId = input.loading_session_id;
-    if (loadingSessionId !== undefined && (editingId || !z.string().uuid().safeParse(loadingSessionId).success)) {
+    if (loadingSessionId !== undefined && (editingId || !z.string().guid().safeParse(loadingSessionId).success)) {
       return { success: false, error: "Select an open loading session for a new dispatch." };
     }
     const result = loadingSessionId
@@ -435,7 +434,7 @@ export async function updateDeliveryStatusAction(
   try {
     const context = await getSessionContext();
     if (!can(context.role, "update", "dispatches")) return { success: false, error: "You do not have permission to update dispatches." };
-    const parsedDispatchId = z.string().uuid().safeParse(dispatchId);
+    const parsedDispatchId = z.string().guid().safeParse(dispatchId);
     if (!parsedDispatchId.success) return { success: false, error: "Invalid dispatch." };
     const parsedStatus = deliveryStatusSchema.safeParse(status);
     if (!parsedStatus.success) return { success: false, error: "Invalid delivery status." };

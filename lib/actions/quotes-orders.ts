@@ -60,7 +60,7 @@ export async function saveQuoteAction(input: SaveQuoteInput): Promise<ActionResu
 
     const parsed = quoteSchema.safeParse(input);
     if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Please check quote details." };
-    const uuid = z.string().uuid().optional();
+    const uuid = z.string().guid().optional();
     const demand = z.object({ opportunity_id: uuid, enquiry_id: uuid, reference_rate_id: uuid }).parse(input);
 
     const supabase = await createClient();

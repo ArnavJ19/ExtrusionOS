@@ -7,7 +7,7 @@ export const documentWeighingSchema = z.union([
   z.object({ state: z.literal("missing") }),
   z.object({
     state: z.enum(["open", "paired", "finalized"]),
-    session_id: z.string().uuid(),
+    session_id: z.string().guid(),
     session_number: z.string(),
     vehicle: z.string(),
     net_kg: z.number().nullable(),

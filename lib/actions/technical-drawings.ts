@@ -8,11 +8,11 @@ import { technicalDrawingUploadRules, validateUploadFile } from "@/lib/validatio
 
 const registrationInput = z.strictObject({
   operation: z.enum(["prepare", "register"]),
-  request: z.string().uuid(),
+  request: z.string().guid(),
   title: z.string().trim().min(1, "Enter the drawing title.").max(500),
   notes: z.string().trim().max(2000),
   entityType: z.enum(["die", "profile", "quote", "order", "customer", "general"]),
-  entityId: z.string().uuid("Enter a valid related record ID.").nullable(),
+  entityId: z.string().guid("Enter a valid related record ID.").nullable(),
   file: z.strictObject({
     name: z.string().trim().min(1).max(170, "Use a file name of 170 characters or fewer."),
     size: z.number().int().positive(),
@@ -25,11 +25,11 @@ const preparedDrawing = z.object({ registered: z.boolean() }).and(z.union([
   z.object({ path: z.null(), mime_type: z.null() }),
 ]));
 const savedDrawing = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   drawing_number: z.string(),
   title: z.string(),
   related_entity_type: z.string(),
-  related_entity_id: z.string().uuid().nullable(),
+  related_entity_id: z.string().guid().nullable(),
   revision_number: z.number().int(),
   approval_status: z.string(),
   notes: z.string().nullable(),

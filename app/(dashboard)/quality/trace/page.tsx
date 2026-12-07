@@ -19,7 +19,7 @@ import {
 } from "@/lib/quality/workstream";
 
 type Query = Record<string, string | string[] | undefined>;
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const error = <QueryErrorNotice messages={["The quality records could not be loaded. Refresh and try again."]} />;
 const reportReaders = ["owner", "admin", "quality", "factory_manager", "dispatch_manager", "accounts"];
 const complaintRoles = ["owner", "admin", "quality", "factory_manager", "dispatch_manager"];

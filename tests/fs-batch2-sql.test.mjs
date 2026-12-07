@@ -4,6 +4,72 @@ import { createCashFixture, cIds as i, nid, istDay } from '../scripts/lib/autopi
 import { buildFsRoleChecks, fsPermissionMatrix, fsProtectedRelation } from '../scripts/lib/fs-permission-matrix.mjs';
 import { roundHalfUp } from '../lib/calculations/pcda/rounding.ts';
 
+test('FS-06 device revocation and authenticator reset are scoped and audited separately', async () => {
+  const f = await createCashFixture();
+  try {
+    await f.start();
+    const session = async (actor, aal = 'aal2') => {
+      const id = f.nextId();
+      await f.raw("insert into auth.sessions(id,user_id,aal,user_agent) values($1,$2,$3,'Synthetic device')", [id, actor, aal]);
+      return id;
+    };
+    const owner = await session(i.owner);
+    const staff = await session(i.accounts);
+    const otherDevice = await session(i.accounts);
+    const sales = await session(i.sales, 'aal1');
+    const factor = f.nextId();
+    await f.raw('insert into auth.mfa_factors(id,user_id) values($1,$2)', [factor, i.accounts]);
+
+    const act = async (actor, device, sql, args = [], aal = 'aal2') => {
+      const claims = { sub: actor, role: 'authenticated', session_id: device, aal };
+      await f.db.query("select set_config('request.jwt.claims',$1,true)", [JSON.stringify(claims)]);
+      try { return await f.asUser(sql, args, actor); }
+      finally { await f.db.query("select set_config('request.jwt.claims','',true)"); }
+    };
+    const status = async (actor, device, aal = 'aal2') =>
+      (await act(actor, device, 'select public.get_staff_session_status() status', [], aal))[0].status;
+    const manage = async (actor, device, target, action, aal = 'aal2') =>
+      (await act(actor, device, 'select public.manage_staff_account_security($1,$2,$3) receipt',
+        [target, action, 'Approved staff security review'], aal))[0].receipt;
+    const factors = async () => Number((await f.one('select count(*) n from auth.mfa_factors where user_id=$1', [i.accounts])).n);
+    const denied = error => error.code === '42501';
+
+    assert.equal(await status(i.accounts, staff), 'active');
+    const devices = await act(i.accounts, staff, 'select * from public.list_staff_devices($1)', [i.accounts]);
+    assert.equal(devices.length, 2);
+    assert.equal(devices.filter(device => device.current_device).length, 1);
+    assert.ok(devices.every(device => !Object.hasOwn(device, 'id')));
+    await assert.rejects(() => act(i.sales, sales, 'select * from public.list_staff_devices($1)', [i.accounts], 'aal1'), denied);
+    await assert.rejects(() => manage(i.sales, sales, i.accounts, 'sign_out_all', 'aal1'), denied);
+    await assert.rejects(() => manage(i.owner, owner, i.foreign, 'reset_mfa'), denied);
+    await assert.rejects(() => manage(i.owner, owner, i.owner, 'reset_mfa'), denied);
+
+    assert.deepEqual(await manage(i.owner, owner, i.accounts, 'sign_out_all'), { sessions: 2, factors: 0 });
+    assert.equal(await factors(), 1);
+    for (const device of [staff, otherDevice]) {
+      assert.equal(await status(i.accounts, device), 'revoked');
+      await assert.rejects(() => act(i.accounts, device, 'select private.require_staff_session()'), denied);
+    }
+    assert.equal((await act(i.owner, owner, 'select * from public.list_staff_devices($1)', [i.accounts])).length, 0);
+
+    const reverified = await session(i.accounts);
+    assert.equal(await status(i.accounts, reverified), 'active');
+    assert.deepEqual(await manage(i.owner, owner, i.accounts, 'reset_mfa'), { sessions: 1, factors: 1 });
+    assert.equal(await factors(), 0);
+    assert.equal(await status(i.accounts, reverified), 'revoked');
+    assert.equal(await status(i.accounts, await session(i.accounts, 'aal1'), 'aal1'), 'mfa_required');
+
+    const { rows: events } = await f.raw(`select action_type,previous_value,new_value from audit_logs_enterprise
+      where company_id=$1 and entity_id=$2 and actor_user_id=$3 and action_type in ('staff_sign_out_all','staff_reset_mfa')
+      order by action_type`, [i.company, i.accounts, i.owner]);
+    assert.deepEqual(events.map(event => [event.action_type,event.previous_value.sessions,event.previous_value.authenticators ?? null,event.new_value.sessions]),
+      [['staff_reset_mfa',1,1,0],['staff_sign_out_all',2,null,0]]);
+  } finally {
+    await f.rollback();
+    await f.close();
+  }
+});
+
 test('FS batch 2: all fifteen staff roles execute the denied-mutation and RPC matrix', { timeout: 300000 }, async () => {
   const f = await createCashFixture();
   try {

@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { sendInviteEmail } from "@/lib/communications/email";
 import { getErrorMessage } from "@/lib/utils/errors";
 
-const id=z.string().uuid();
+const id=z.string().guid();
 const reason=z.string().trim().min(10).max(2000);
 const invitationSchema=z.object({id,status:z.enum(["pending","revoked"]),email:z.string().email().optional(),full_name:z.string().optional(),expires_at:z.string().optional(),unchanged:z.boolean().optional()});
 export async function manageStaffInvitationAction(input:unknown) {

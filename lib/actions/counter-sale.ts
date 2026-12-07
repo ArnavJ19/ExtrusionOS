@@ -6,12 +6,12 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
-const price = { customer_id: z.string().uuid(), batch_id: z.string().uuid(), discount_percent: z.number().min(0).max(100) };
+const price = { customer_id: z.string().guid(), batch_id: z.string().guid(), discount_percent: z.number().min(0).max(100) };
 const inputSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("customers"), search: z.string().max(100) }),
   z.object({ command: z.literal("stock"), customer_id: price.customer_id, search: z.string().max(100), page: z.number().int().min(1) }),
   z.object({ command: z.literal("preview"), ...price }),
-  z.object({ command: z.literal("post"), ...price, fingerprint: z.string().regex(/^[a-f0-9]{32}$/), request_id: z.string().uuid(),
+  z.object({ command: z.literal("post"), ...price, fingerprint: z.string().regex(/^[a-f0-9]{32}$/), request_id: z.string().guid(),
     vehicle_number: z.string().trim().min(4).max(20), eway_bill_number: z.string().trim().max(40).optional() }),
   z.object({ command: z.literal("price.save"), price_class: z.enum(["retail", "fabricator", "dealer"]), surcharge_per_kg: z.number().min(0).max(10000) }),
   z.object({ command: z.literal("discount.save"), role: z.enum(["owner", "admin"]), limit_percent: z.number().min(0).max(100) })

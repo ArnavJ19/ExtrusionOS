@@ -18,19 +18,19 @@ const sourceFields = {
   unit: z.enum(energyUnits),
 };
 const source = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("existing"), id: z.string().uuid() }),
+  z.strictObject({ kind: z.literal("existing"), id: z.string().guid() }),
   z.strictObject({ kind: z.literal("new"), ...sourceFields }),
 ]);
-const rateEdit = { id: z.string().uuid(), expected_rate: rate, rate };
+const rateEdit = { id: z.string().guid(), expected_rate: rate, rate };
 
 export const energyCommandInput = z.discriminatedUnion("command", [
-  z.strictObject({ command: z.literal("save_source"), request: z.string().uuid(), ...sourceFields, rate }),
-  z.strictObject({ command: z.literal("source_rate"), request: z.string().uuid(), ...rateEdit }),
+  z.strictObject({ command: z.literal("save_source"), request: z.string().guid(), ...sourceFields, rate }),
+  z.strictObject({ command: z.literal("source_rate"), request: z.string().guid(), ...rateEdit }),
   z.strictObject({
-    command: z.literal("record_reading"), request: z.string().uuid(), source, machine: z.string().trim().min(1).max(160),
+    command: z.literal("record_reading"), request: z.string().guid(), source, machine: z.string().trim().min(1).max(160),
     reading_date: z.string().date(), opening: amount, closing: amount, production_kg: amount, rate,
   }),
-  z.strictObject({ command: z.literal("reading_rate"), request: z.string().uuid(), ...rateEdit }),
+  z.strictObject({ command: z.literal("reading_rate"), request: z.string().guid(), ...rateEdit }),
 ]).superRefine((value, ctx) => {
   if (value.command === "record_reading" && value.closing < value.opening) {
     ctx.addIssue({ code: "custom", path: ["closing"], message: "Closing reading cannot be less than opening reading." });

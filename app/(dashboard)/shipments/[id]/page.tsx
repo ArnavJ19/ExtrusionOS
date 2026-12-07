@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export default async function ShipmentRecord({ params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
-  const id = z.string().uuid().safeParse((await params).id);
+  const id = z.string().guid().safeParse((await params).id);
   if (!id.success || !hasRouteAccess(`/shipments/${id.data}`, context.role)) notFound();
   const { data, error } = await (await createClient()).from("shipments").select("shipment_number,status,dealer_order_id")
     .eq("company_id", context.companyId).eq("id", id.data).maybeSingle();

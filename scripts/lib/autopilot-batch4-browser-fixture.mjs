@@ -12,9 +12,8 @@ import { buildTallyExport } from "../../lib/integrations/tally-xml.ts";
 
 // Mounts the Autopilot batch 4 screens (loading by scan, gate, ready list, label station, packing, freight, e-way bills,
 // Tally, summaries and status links). The real gateway server action (lib/actions/autopilot.ts) runs against the
-// replayed local SQL as the chosen employee. The three multi-step actions in lib/actions/dispatch-autopilot.ts are
-// reproduced here with the same steps: completing a load runs the real dispatch writer (save_ready_dispatch_atomic) on
-// the scanned bundles; the export actions build the files with the same lib modules and record them through the RPC.
+// replayed local SQL as the chosen employee. The real loading action uses the database writer through a fixture
+// adapter. The export actions build the files with the same lib modules and record them through the RPC.
 export async function createDispatchBrowserFixture() {
   const f = await createDispatchFixture();
   const a = createNov7ActionsFixture("../../lib/actions/autopilot.ts");
@@ -24,12 +23,35 @@ export async function createDispatchBrowserFixture() {
     try { return { data: await f.call(name, payload.p_command, payload.p_payload, actor), error: null }; }
     catch (error) { return { data: null, error: { code: error.code, message: error.message } }; }
   } });
+  const dispatchState = async (actor, companyId, dispatchId) => {
+    const [data] = await f.asUser("select delivery_status from public.dispatches where company_id=$1 and id=$2",
+      [companyId, dispatchId], actor);
+    return { data: data ?? null, error: null };
+  };
+  const loadingAction = createNov7ActionsFixture("../../lib/actions/dispatch-autopilot.ts", {
+    "@/lib/actions/dispatches": { saveDispatchAction: async input => {
+      const { userId, companyId } = loadingAction.state.context;
+      try {
+        const dispatchId = await f.writeDispatch(input.loading_session_id, userId, { verified: true });
+        const saved = await dispatchState(userId, companyId, dispatchId);
+        if (saved.data?.delivery_status !== "pending") return { success: true, dispatchId };
+        const status = await f.ap("dispatch_finance_command", "status", { dispatch_id: dispatchId }, userId);
+        return { success: true, dispatchId, held: status.state === "blocked" ? "finance" : "loading" };
+      } catch (error) { return fail(error); }
+    } },
+  });
+  async function bindActor(fixture, actor) {
+    const user = (await f.db.query("select company_id,role,is_active,dealer_id from app_users where id=$1", [actor])).rows[0];
+    fixture.state.context = { companyId: user?.company_id, userId: actor, role: user?.role, dealerId: user?.dealer_id ?? null };
+    fixture.state.authenticated = !!user?.is_active;
+    fixture.state.rpcHandler = supabaseFor(actor).rpc;
+  }
   const post = (path) => `async function(input){const response=await fetch('${path}',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({input,actor:window.config.userId})});return response.json()}`;
   const aliases = {
     "next/link": "import React from 'react';export default function Link({href,children,onClick,prefetch,...props}){return <a href={href} onClick={event=>{event.preventDefault();onClick?.(event);window.navigations.push(href)}} {...props}>{children}</a>}",
     "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++},push:href=>window.navigations.push(href),replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';",
     "@/lib/actions/autopilot": "export async function autopilotAction(rpc,command,payload={}){window.calls.push({rpc,command});const response=await fetch('/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({rpc,command,payload,actor:window.config.userId})});return response.json()}",
-    "@/lib/actions/dispatch-autopilot": `const complete=${post("/complete-loading")};export const completeLoadingAction=input=>complete({...input,verified:window.config.verified});export const exportEwayAction=${post("/export-eway")};export const exportTallyAction=${post("/export-tally")};`
+    "@/lib/actions/dispatch-autopilot": `export const completeLoadingAction=${post("/complete-loading")};export const exportEwayAction=${post("/export-eway")};export const exportTallyAction=${post("/export-tally")};`
   };
   const entry = `
     import React from 'react';import {createRoot} from 'react-dom/client';
@@ -93,7 +115,6 @@ export async function createDispatchBrowserFixture() {
       else if(screen==='msme-vendor')node=<VendorMsmeTerms vendorId={o.vendorId}/>;
       else if(screen==='stock-movements')node=<InventoryMovements itemId={o.itemId} canAdjust={true}/>;
       else if(screen==='stock-ledger')node=<InventoryLedger canSetPolicy={userId===window.ids.owner||userId===window.ids.admin}/>;
-      window.config.verified=screen==='verified-station';
       root.render(<main key={Date.now()} className='mx-auto min-w-0 max-w-5xl space-y-5 p-4'><h1 className='text-2xl font-bold'>Dispatch fixture: {screen}</h1>{node}</main>);
     };
     // Preview: /?screen=gate&user=<id>&sessionId=... mounts a screen directly (used for the in-app browser check).
@@ -110,13 +131,13 @@ export async function createDispatchBrowserFixture() {
   const json = (response, status, body) => { response.statusCode = status; response.setHeader("content-type", "application/json"); response.end(JSON.stringify(body)); };
   const fail = error => ({ success: false, error: String(error.message ?? "").replace(/^AP: /, "") });
 
-  async function completeLoading({ sessionId, verified }, actor) {
-    try {
-      const data = await f.ap("ap_dispatch", "bundles_for_dispatch", { id: sessionId }, actor);
-      const dispatchId = data.already_dispatched ?? await f.writeDispatch(sessionId, actor, { verified });
-      if (!verified || data.already_dispatched) await f.ap("ap_dispatch", "complete", { id: sessionId, dispatch_id: dispatchId }, actor);
-      return { success: true, data: { dispatchId } };
-    } catch (error) { return fail(error); }
+  async function completeLoading(input, actor) {
+    await bindActor(loadingAction, actor);
+    loadingAction.state.tableHandler = call => {
+      const filters = Object.fromEntries(call.filters.map(([, field, value]) => [field, value]));
+      return dispatchState(actor, filters.company_id, filters.id);
+    };
+    return loadingAction.actions.completeLoadingAction(input);
   }
   async function exportEway(ids, actor) {
     try {
@@ -147,9 +168,7 @@ export async function createDispatchBrowserFixture() {
       if (path === "/action") {
         const { rpc, command, payload, actor } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
         const result = await serialized(async () => {
-          const user = (await f.db.query("select company_id,role,is_active,dealer_id from app_users where id=$1", [actor])).rows[0];
-          a.state.context = { companyId: user?.company_id, userId: actor, role: user?.role, dealerId: user?.dealer_id ?? null }; a.state.authenticated = !!user?.is_active;
-          a.state.rpcHandler = async (name, body) => supabaseFor(actor).rpc(name, body);
+          await bindActor(a, actor);
           return a.actions.autopilotAction(rpc, command, payload);
         });
         json(response, 200, result);

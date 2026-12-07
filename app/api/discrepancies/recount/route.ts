@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
 const recountSchema = z.object({
-  discrepancy_id: z.string().uuid(),
+  discrepancy_id: z.string().guid(),
   recount_quantity: z.number().nonnegative(),
   notes: z.string().optional().nullable()
 });

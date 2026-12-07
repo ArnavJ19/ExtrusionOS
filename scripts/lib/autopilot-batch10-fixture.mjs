@@ -42,11 +42,45 @@ export function addBatch10Helpers(f0) {
     await f.seed("insert into finishing_jobs(id,company_id,order_id,finishing_type,color_code,input_weight_kg,status,vendor_id) values($1,$2,$3,'powder_coating',$4,$5,$6,$7)", [id, i.company, o.order, shade, kg ?? 0, status, vendor]);
     return { ...o, finishing: id };
   }
-  /** Billets in stock of an alloy. */
-  async function billets({ kg = 5000, alloy = "6063" } = {}) {
-    const id = f.next();
-    await f.seed("insert into billet_batches(id,company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,received_date,status) values($1,$2,$3,$4,'F',$5,$5,current_date-3,'available')", [id, i.company, `BB-10-${id.slice(-4)}`, alloy, kg]);
-    return id;
+  /** Stock posted through the certified, measured purchase receipt workflow. */
+  async function billets({ kg = 5000, alloy = "6063", diameterMm = 177.8 } = {}) {
+    const { line } = await f.receiptLine({ kg });
+    const lotLabel = `BB-10-${line.slice(-4)}`;
+    const certificate = `MTC-${lotLabel}`;
+    const note = "Synthetic certified receipt with recorded physical billet weights";
+    await f.assurance({
+      action: "incoming.dispose", receipt_line_id: line, disposition: "accept",
+      quantity: kg, certificate_ref: certificate, evidence: note, note,
+    }, i.quality);
+    const { rows: [decision] } = await f.db.query(
+      "select id from incoming_dispositions where company_id=$1 and receipt_line_id=$2 and certificate_ref=$3",
+      [i.company, line, certificate],
+    );
+    const grams = Math.round(kg * 1000);
+    const pieceCount = Math.ceil(kg / 67);
+    const pieceGrams = Math.floor(grams / pieceCount);
+    const remainder = grams % pieceCount;
+    const weights = Array.from({ length: pieceCount }, (_, index) => (pieceGrams + Number(index < remainder)) / 1000);
+    const receipt = await f.assurance({
+      action: "incoming.release_physical", receipt_line_id: line, receipt_acceptance_id: decision.id,
+      receipt_lot_label: lotLabel, heat_number: `HEAT-${lotLabel}`, alloy, temper: "T5",
+      diameter_inch: Number((diameterMm / 25.4).toFixed(2)),
+      diameter_mm: diameterMm, length_mm: 1000, billet_weights_kg: weights, note,
+    }, i.inventory);
+    return receipt.request_id;
+  }
+  /** Submit a lab request to hold a physical purchase lot. */
+  async function holdBilletLot(lotId) {
+    const request_id = f.next();
+    const mutation = {
+      action: "lab.request", sample_ref: `BILLET-HOLD-${request_id.slice(-4)}`,
+      material_kind: "purchased_billet_lot", canonical_outsourced_batch_id: lotId, lab_vendor_id: i.vendor,
+      tests: [{ code: "hardness", method: "Fixture method H rev 1" }],
+      promised_date: istDay(3), note: "Check measured stock before it can be planned",
+    };
+    const review = await f.call("specialist_command", "preview", { request_id, mutation }, i.quality);
+    const outcome = await f.call("specialist_command", "commit", { request_id, fingerprint: review.fingerprint }, i.quality);
+    if (outcome.state !== "confirmed") throw new Error(JSON.stringify(outcome));
   }
   /** Press billet and run-out settings (AP-029), as planning saves them. */
   async function pressSettings(machine, { min = 400, max = 900, standard = 700, butt = 25, runout = 45, front = 0.5, back = 0.5 } = {}) {
@@ -73,5 +107,5 @@ export function addBatch10Helpers(f0) {
     }
     return id;
   }
-  return { ...f, pushes, profile, coatingJob, billets, pressSettings, configuration };
+  return { ...f, pushes, profile, coatingJob, billets, holdBilletLot, pressSettings, configuration };
 }

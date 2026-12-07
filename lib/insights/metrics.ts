@@ -4,6 +4,8 @@
 // SQL sources compute the same definition server-side; when a definition changes, change it here, in the SQL source and
 // in the dictionary in the same commit.
 
+import { known } from "../calculations/costing.ts";
+
 export type MetricArea = "production" | "sales" | "dispatch" | "quality" | "finance";
 export type MetricKey = (typeof METRIC_KEYS)[number];
 export type MetricDefinition = {
@@ -77,13 +79,13 @@ export const METRICS = {
     source: "foundry cast results", shownOn: ["/foundry"]
   },
   order_intake: {
-    key: "order_intake", label: "Order intake (MTD)", unit: "INR", area: "sales", financial: true,
-    definition: "Value of orders dated in the month", excludes: "Cancelled orders",
+    key: "order_intake", label: "Order intake", unit: "INR", area: "sales", financial: true,
+    definition: "Value of orders dated in the selected period", excludes: "Cancelled orders",
     source: "public.fs_kpi (private.kpi_values); the same rule in public.get_advanced_analytics_snapshot", shownOn: ["/analytics"], kpiKey: "order_intake"
   },
   collections: {
-    key: "collections", label: "Collections (MTD)", unit: "INR", area: "finance", financial: true,
-    definition: "Customer receipts in the month, from the canonical collection events", excludes: "Reversed receipts",
+    key: "collections", label: "Collections", unit: "INR", area: "finance", financial: true,
+    definition: "Customer receipts less refunds dated in the selected period", excludes: "Reversed receipts and credit note adjustments",
     source: "public.fs_kpi (private.kpi_values); the same rule in public.get_financial_collection_events", shownOn: ["/command-center", "/analytics"], kpiKey: "collections"
   },
   receivables_overdue: {
@@ -169,6 +171,14 @@ export const METRICS = {
 } as const satisfies Record<string, MetricDefinition>;
 
 export const METRIC_KEYS = Object.keys(METRICS) as (keyof typeof METRICS)[];
+
+export function kpiDefinitionFor(kpiKey: string): MetricDefinition | undefined {
+  return (Object.values(METRICS) as MetricDefinition[]).find(metric => metric.kpiKey === kpiKey);
+}
+
+export function measuredKpiValue(item?: { status: string; value: number | string | null }): number | null {
+  return item?.status === "measured" ? known(item.value) : null;
+}
 
 /** The metrics a role may see: financial ones only for owner, admin and accounts. */
 export function metricsForRole(role: string): MetricDefinition[] {

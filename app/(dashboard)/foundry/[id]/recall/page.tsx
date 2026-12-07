@@ -14,7 +14,7 @@ export default async function HeatRecallPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ page?: string; invoice?: string }>;
 }) {
   const { id } = await params;
-  if (!z.string().uuid().safeParse(id).success) notFound();
+  if (!z.string().guid().safeParse(id).success) notFound();
   const context = await getSessionContext();
   if (context.dealerId || !heatRecallRoles.includes(context.role)) redirect("/foundry");
   const query = await searchParams;

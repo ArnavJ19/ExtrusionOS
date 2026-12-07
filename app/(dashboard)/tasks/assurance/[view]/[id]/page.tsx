@@ -11,7 +11,7 @@ import { ASSURANCE_VIEWS, assuranceDetailSchema, canReadAssurance, type Assuranc
 
 export default async function AssuranceDetailPage({ params, searchParams }: { params: Promise<{ view: string; id: string }>; searchParams: Promise<{ page?: string }> }) {
   const context = await getSessionContext(); const route = await params; const query = await searchParams;
-  if (!Object.hasOwn(ASSURANCE_VIEWS, route.view) || !z.string().uuid().safeParse(route.id).success) redirect("/tasks/assurance");
+  if (!Object.hasOwn(ASSURANCE_VIEWS, route.view) || !z.string().guid().safeParse(route.id).success) redirect("/tasks/assurance");
   const view = route.view as AssuranceView;
   if (!canReadAssurance(context.role, view)) redirect("/tasks/assurance");
   const page = Math.min(Math.max(Number.parseInt(query.page ?? "1", 10) || 1, 1), 100000);

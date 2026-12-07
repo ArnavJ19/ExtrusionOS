@@ -45,7 +45,7 @@ export function canReadCommercial(role: string, view?: CommercialView) {
 }
 
 // Read models also use deterministic PostgreSQL UUIDs without RFC version bits.
-const uuid = z.string().uuid("Choose a record from the search results");
+const uuid = z.string().guid("Choose a record from the search results");
 const control = /[\u0000-\u001f\u007f]/;
 const note = z.string().trim().min(5, "Explain the action in at least 5 characters").max(500, "Keep the explanation within 500 characters").refine(value => !control.test(value), "Remove control characters");
 const text = (min: number, max: number, label: string) => z.string().trim().min(min, `${label} needs at least ${min} characters`).max(max, `Keep ${label.toLowerCase()} within ${max} characters`)
@@ -53,7 +53,7 @@ const text = (min: number, max: number, label: string) => z.string().trim().min(
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
 const whole = (min: number, max: number, label: string) => z.number().int(`${label} must be a whole number`).min(min, `${label}: ${min} or more`).max(max, `${label}: at most ${max}`);
 const decimals = (value: number, places: number) => Math.abs(value * 10 ** places - Math.round(value * 10 ** places)) < 1e-6;
-const amount = (min: number, max: number, label: string, places: number) => z.number({ invalid_type_error: `Enter ${label.toLowerCase()}` }).finite().min(min, `${label}: ${min} or more`).max(max, `${label}: at most ${max.toLocaleString("en-IN")}`)
+const amount = (min: number, max: number, label: string, places: number) => z.number({ error: `Enter ${label.toLowerCase()}` }).finite().min(min, `${label}: ${min} or more`).max(max, `${label}: at most ${max.toLocaleString("en-IN")}`)
   .refine(value => decimals(value, places), `${label}: at most ${places} decimal place(s)`);
 const keysOf = <T extends Record<string, string>>(value: T) => Object.keys(value) as [keyof T & string, ...(keyof T & string)[]];
 

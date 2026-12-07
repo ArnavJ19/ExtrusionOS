@@ -41,7 +41,7 @@ export const CUSTOMER_MESSAGE_TYPES: MessageType[] = ["order_confirmation", "quo
 export const FREQUENCIES = { daily: "Every day", weekly: "Every week", monthly: "Every month" } as const;
 export const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const page = z.number().int().min(1).max(100000).optional();
 const hour = z.number().int().min(0).max(23);
 const search = z.string().max(80).optional();

@@ -1,0 +1,49 @@
+.body {
+  display: grid;
+  min-height: 100vh;
+  margin: 0;
+  padding: 1rem;
+  place-items: center;
+  box-sizing: border-box;
+  background: #f1f5f9;
+  color: #0f172a;
+  font: 1rem/1.55 sans-serif;
+}
+
+.panel {
+  width: min(100%, 34rem);
+  box-sizing: border-box;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.panel h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.reference {
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.panel button {
+  min-height: 2.75rem;
+  margin-top: .5rem;
+  padding: .5rem 1rem;
+  border: 0;
+  border-radius: .625rem;
+  background: #0f172a;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.panel button:focus-visible {
+  outline: 3px solid #0369a1;
+  outline-offset: 3px;
+}

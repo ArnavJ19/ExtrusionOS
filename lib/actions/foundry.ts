@@ -44,7 +44,7 @@ export async function saveFoundryBatchAction(input: SaveFoundryBatchInput): Prom
       return { success: false, error: "New foundry batches must start as planned." };
     }
 
-    const review = z.object({ request_id: z.string().uuid(), editing_id: z.string().uuid().nullable(), expected_updated_at: z.string().datetime({ offset: true }).optional() })
+    const review = z.object({ request_id: z.string().guid(), editing_id: z.string().guid().nullable(), expected_updated_at: z.string().datetime({ offset: true }).optional() })
       .safeParse({ request_id: input.request_id, editing_id: editingId, expected_updated_at: input.expected_updated_at });
     if (!review.success || (editingId && !review.data.expected_updated_at)) {
       return { success: false, error: "Reopen the foundry record to review its current version before saving." };
@@ -61,7 +61,7 @@ export async function saveFoundryBatchAction(input: SaveFoundryBatchInput): Prom
       p_expected_updated_at: editingId ? review.data.expected_updated_at : null, p_record: payload
     });
     if (result.error || !result.data) throw result.error ?? new Error("Could not create foundry batch.");
-    const batchId = z.string().uuid().parse(result.data);
+    const batchId = z.string().guid().parse(result.data);
     revalidateFoundryPaths(batchId);
     return { success: true, batchId };
   } catch (error) {

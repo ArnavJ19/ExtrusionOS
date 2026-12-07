@@ -55,7 +55,7 @@ export const JOB_KEYS = JOBS.map(job => job.job_key) as [JobKey, ...JobKey[]];
 export const jobScheduleSchema = z.enum(["hourly", "nightly", "morning"]);
 
 const runSchema = z.object({
-  id: z.string().uuid(), status: z.enum(["running", "succeeded", "failed"]), window_key: z.string(), trigger_source: z.enum(["cron", "manual"]),
+  id: z.string().guid(), status: z.enum(["running", "succeeded", "failed"]), window_key: z.string(), trigger_source: z.enum(["cron", "manual"]),
   started_at: z.string(), finished_at: z.string().nullable(), examined: z.number(), proposals_created: z.number(), alerts_created: z.number(), error_message: z.string().nullable()
 });
 export const jobsOverviewSchema = z.object({
@@ -68,7 +68,7 @@ export type JobsOverview = z.infer<typeof jobsOverviewSchema>;
 export const jobRunsSchema = z.object({
   total_count: z.number(),
   rows: z.array(z.object({
-    id: z.string().uuid(), job_key: z.string(), window_key: z.string(), trigger_source: z.enum(["cron", "manual"]), requested_by: z.string().nullable(),
+    id: z.string().guid(), job_key: z.string(), window_key: z.string(), trigger_source: z.enum(["cron", "manual"]), requested_by: z.string().nullable(),
     status: z.enum(["running", "succeeded", "failed"]), started_at: z.string(), finished_at: z.string().nullable(), examined: z.number(), proposals_created: z.number(),
     alerts_created: z.number(), error_message: z.string().nullable()
   }))

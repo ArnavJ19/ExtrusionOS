@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { signOutStaffAction } from "@/lib/actions/staff-security";
+import { clearFloorDeviceData } from "@/lib/floor/device";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -11,6 +12,7 @@ export function LogoutButton() {
   async function logout() {
     const result = await signOutStaffAction();
     if (result.error) return toast.error(result.error);
+    clearFloorDeviceData();
     router.replace("/login");
     router.refresh();
   }

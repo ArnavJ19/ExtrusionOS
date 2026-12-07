@@ -7,8 +7,8 @@ import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 import { formatDate } from "@/lib/utils/format";
 
 const ledger = z.object({ opening_kg: z.number().nullable(), opening_basis: z.string().nullable(), projected_kg: z.number(),
-  ledger_kg: z.number().nullable(), total: z.number().int().nonnegative(), rows: z.array(z.object({ id: z.string().uuid(), quantity: z.number(),
-    source_type: z.string(), source_id: z.string().uuid(), movement_type: z.string(), recorded_at: z.string(), actor_name: z.string().nullable(),
+  ledger_kg: z.number().nullable(), total: z.number().int().nonnegative(), rows: z.array(z.object({ id: z.string().guid(), quantity: z.number(),
+    source_type: z.string(), source_id: z.string().guid(), movement_type: z.string(), recorded_at: z.string(), actor_name: z.string().nullable(),
     destination_reference: z.string().nullable() })) });
 const weight = (value: number) => `${formatFixedDecimal(value, 3)} kg`;
 

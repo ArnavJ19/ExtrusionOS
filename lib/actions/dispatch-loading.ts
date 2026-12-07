@@ -8,13 +8,13 @@ import { canLoadDispatch, loadingGateSchema } from "@/lib/dispatches/loading-gat
 
 export async function dispatchLoadingAction(input: unknown) {
   const request = z.object({
-    dispatchId: z.string().uuid(),
+    dispatchId: z.string().guid(),
     page: z.number().int().min(1).max(100000),
     command: z.discriminatedUnion("kind", [
       z.object({ kind: z.literal("refresh") }),
       z.object({ kind: z.literal("approve") }),
       z.object({ kind: z.literal("scan"), code: z.string().trim().min(1).max(200) }),
-      z.object({ kind: z.literal("unload"), scanId: z.string().uuid(), reason: z.string().trim().min(5).max(300) }),
+      z.object({ kind: z.literal("unload"), scanId: z.string().guid(), reason: z.string().trim().min(5).max(300) }),
     ]),
   }).safeParse(input);
   if (!request.success) return { success: false as const, error: "Check the dispatch, label, or unloading reason." };

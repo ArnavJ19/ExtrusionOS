@@ -16,6 +16,7 @@ declare rack public.inventory_locations; target uuid;
 begin
   if new.status='in_transit' then
     new.stock_location_id:=null;
+    new.inventory_location_id:=null;
     return new;
   end if;
   if tg_op='UPDATE' and old.status='in_transit' then
@@ -23,8 +24,20 @@ begin
     from public.stock_transfer_lines l join public.stock_transfers t on (t.company_id,t.id)=(l.company_id,l.transfer_id)
     where l.company_id=new.company_id and l.batch_id=new.id and l.state in ('received','damaged','returned_to_source')
       and l.resolved_at>=transaction_timestamp() order by l.resolved_at desc limit 1;
-  elsif tg_op='INSERT' or new.stock_location_id is distinct from old.stock_location_id then
+  elsif tg_op='INSERT' then
+    if new.stock_location_id is not null and new.inventory_location_id is not null
+      and new.stock_location_id<>new.inventory_location_id then
+      raise exception 'The recorded bundle locations disagree' using errcode='23514';
+    end if;
+    target:=coalesce(new.stock_location_id,new.inventory_location_id);
+  elsif new.stock_location_id is distinct from old.stock_location_id
+    and new.inventory_location_id is distinct from old.inventory_location_id
+    and new.stock_location_id is distinct from new.inventory_location_id then
+    raise exception 'The recorded bundle locations disagree' using errcode='23514';
+  elsif new.stock_location_id is distinct from old.stock_location_id then
     target:=new.stock_location_id;
+  elsif new.inventory_location_id is distinct from old.inventory_location_id then
+    target:=new.inventory_location_id;
   elsif new.location is not distinct from old.location and new.branch_id is not distinct from old.branch_id then
     return new;
   end if;
@@ -41,6 +54,7 @@ begin
         and (new.branch_id is null or other.branch_id=new.branch_id));
   end if;
   new.stock_location_id:=rack.id;
+  new.inventory_location_id:=rack.id;
   if rack.id is not null then new.location:=rack.location_name; new.branch_id:=coalesce(rack.branch_id,new.branch_id); end if;
   return new;
 end $$;
@@ -54,7 +68,7 @@ alter table public.stock_transfers add column from_branch_id uuid, add column to
   add constraint fs_stock_transfer_from_site_fk foreign key(company_id,from_branch_id) references public.branches(company_id,id),
   add constraint fs_stock_transfer_to_site_fk foreign key(company_id,to_branch_id) references public.branches(company_id,id);
 
-create trigger zz_fs_sync_bundle_location before insert or update of location,stock_location_id,branch_id,status on public.profile_stock_batches
+create trigger zz_fs_sync_bundle_location before insert or update of location,stock_location_id,inventory_location_id,branch_id,status on public.profile_stock_batches
   for each row execute function private.fs_sync_bundle_location();
 
 create function private.fs_stock_transfer_scope() returns trigger
@@ -126,8 +140,14 @@ create table private.stock_count_schedules (
   primary key(company_id,rack_id), foreign key(company_id,rack_id) references public.inventory_locations(company_id,id)
 );
 alter table private.stock_count_schedules enable row level security;
-alter table public.cycle_counts add column scheduled_rack_id uuid, add column scheduled_for date,
-  add constraint fs_cycle_count_rack_fk foreign key(company_id,scheduled_rack_id) references public.inventory_locations(company_id,id);
+alter table public.cycle_counts add column scheduled_rack_id uuid, add column if not exists scheduled_for date,
+  drop constraint fs_cycle_count_schedule_complete,
+  add constraint fs_cycle_count_rack_fk foreign key(company_id,scheduled_rack_id) references public.inventory_locations(company_id,id),
+  add constraint fs_cycle_count_schedule_complete check (
+    (schedule_id is null and schedule_reason is null and
+      ((scheduled_rack_id is null and scheduled_for is null) or (scheduled_rack_id is not null and scheduled_for is not null)))
+    or (schedule_id is not null and schedule_reason is not null and scheduled_for is not null and scheduled_rack_id is null)
+  );
 create unique index fs_cycle_count_rack_due on public.cycle_counts(company_id,scheduled_rack_id,scheduled_for) where scheduled_rack_id is not null;
 
 create function private.fs_open_stock_counts(p_company uuid,p_day date) returns integer

@@ -9,7 +9,7 @@ import { getErrorMessage } from "@/lib/utils/errors";
 import { tracePath } from "@/lib/quality/workstream";
 
 export type QualityMutationState = { error?: string; success?: string; href?: string };
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const date = z.string().date();
 const nonnegative = z.coerce.number().finite().min(0).max(9_999_999_999);
 const text = z.string().trim();

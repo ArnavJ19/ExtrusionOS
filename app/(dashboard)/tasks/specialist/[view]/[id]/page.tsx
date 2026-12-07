@@ -13,7 +13,7 @@ import { customerMetalMonth, stockQuantity } from "@/lib/inventory/warehouse";
 
 export default async function SpecialistDetailPage({ params, searchParams }: { params: Promise<{ view: string; id: string }>; searchParams: Promise<{ page?: string }> }) {
   const context = await getSessionContext(); const route = await params; const query = await searchParams;
-  if (!Object.hasOwn(SPECIALIST_VIEWS, route.view) || !z.string().uuid().safeParse(route.id).success) redirect("/tasks/specialist");
+  if (!Object.hasOwn(SPECIALIST_VIEWS, route.view) || !z.string().guid().safeParse(route.id).success) redirect("/tasks/specialist");
   const view = route.view as SpecialistView;
   if (!canReadSpecialist(context.role, view)) redirect("/tasks/specialist");
   const page = Math.min(Math.max(Number.parseInt(query.page ?? "1", 10) || 1, 1), 100000);
@@ -54,7 +54,7 @@ async function CustomerMetalDocuments({ id, company, canReturn }: { id: string; 
     db.rpc("get_customer_metal_month", { p_customer: id, p_month: `${month}-01` }),
   ]);
   const statement = customerMetalMonth.safeParse(summary.data);
-  const parsed = z.array(z.object({ id: z.string().uuid(), label: z.string() })).safeParse(jobs?.data);
+  const parsed = z.array(z.object({ id: z.string().guid(), label: z.string() })).safeParse(jobs?.data);
   return <section className="space-y-4 rounded-2xl border bg-white p-4"><h2 className="font-bold">Customer metal documents</h2>
     {statement.success ? <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
       <div><dt className="text-slate-600">Received this month</dt><dd className="font-bold">{stockQuantity(statement.data.received_kg)}</dd></div>

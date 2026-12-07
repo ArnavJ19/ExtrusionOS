@@ -7,7 +7,7 @@ const privateHeaders = { "Cache-Control": "private, no-store", "X-Content-Type-O
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    if (!z.string().uuid().safeParse(id).success) return new NextResponse("Order unavailable", { status: 404, headers: privateHeaders });
+    if (!z.string().guid().safeParse(id).success) return new NextResponse("Order unavailable", { status: 404, headers: privateHeaders });
     const client = await createClient();
     const user = await client.auth.getUser();
     if (user.error || !user.data.user) return new NextResponse("Authentication required", { status: 401, headers: privateHeaders });

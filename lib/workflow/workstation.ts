@@ -1,5 +1,5 @@
 import { z } from "zod";
-const uuid=z.string().uuid();
+const uuid=z.string().guid();
 export const workstationCommandSchema=z.discriminatedUnion("command",[
   z.object({command:z.literal("stations.list"),page:z.number().int().min(1).max(10000).default(1),search:z.string().trim().max(80).default("")}).strict(),
   z.object({command:z.literal("station.open"),id:uuid,machine_id:uuid}).strict(),

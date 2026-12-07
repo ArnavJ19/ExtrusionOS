@@ -25,8 +25,8 @@ test("FS-26 uses measured duration, compatible stock and maintenance, then propo
   await f.shifts(east, 900);
   await f.shifts(west, 900);
   await setBilletSize(f);
-  await f.billetStock({ kg: 900 });
-  await f.billetStock({ kg: 5000, alloy: "6061" });
+  await f.billets({ kg: 900 });
+  await f.billets({ kg: 5000, alloy: "6061" });
   await approveRecipe(f, east);
   await approveRecipe(f, west);
   const job = await f.job({ machine: east, kg: 480, plannedIn: 1, due: 2 });
@@ -56,9 +56,9 @@ test("FS-26 promise stays blank for unverified resources and spans configured sh
   const estimate = () => f.ap("fs_promise", "estimate", payload, ids.sales);
   assert.ok((await estimate()).constraints.some(x => x.kind === "recipe" && x.blocking));
   await approveRecipe(f, press);
-  await f.billetStock({ kg: 5000, diameterMm: 152.4 });
+  await f.billets({ kg: 5000, diameterMm: 152.4 });
   assert.ok((await estimate()).constraints.some(x => x.kind === "billet" && x.blocking));
-  await f.billetStock({ kg: 2500 });
+  await f.billets({ kg: 2500 });
   const answer = await estimate();
   assert.equal(answer.machine_id, press);
   assert.ok(answer.production_by >= tomorrow, JSON.stringify(answer));
@@ -66,6 +66,29 @@ test("FS-26 promise stays blank for unverified resources and spans configured sh
   await f.seed(`insert into die_availability_windows(company_id,die_id,reason,starts_on,status,set_by)
     values($1,$2,'nitriding',private.ist_today(),'open',$3)`, [ids.company, ids.die, ids.productionManager]);
   assert.equal((await estimate()).earliest_dispatch, null);
+});
+
+test("FS-26 and FS-27 both exclude a measured billet lot once it goes on laboratory hold", async () => {
+  const press = await f.press({ name: "Press with inspected supply" });
+  await f.shifts(press, 1000);
+  await setBilletSize(f);
+  await approveRecipe(f, press);
+  await f.legacyBilletStock({ kg: 3000 });
+  await f.billets({ kg: 1000, diameterMm: 152.4 });
+  const lot = await f.billets({ kg: 900, diameterMm: 178.2 });
+  const job = await f.job({ machine: press, kg: 480, plannedIn: 1 });
+  const suggest = () => pressRpc("schedule.suggest", { job_id: job.job, machine_id: press, day: istDay(1) });
+  const compatibleSupply = async () => {
+    const plan = await f.ap("fs_mrp", "plan", {}, ids.inventory);
+    return Number(plan.billet.find(x => x.alloy === "6063" && Number(x.diameter_inch) === 7).free_kg);
+  };
+  const proposed = await suggest();
+  assert.equal(await compatibleSupply(), 900, "the measured diameter is within tolerance");
+
+  await f.holdBilletLot(lot);
+  await assert.rejects(suggest, /Compatible billet stock is insufficient/);
+  await assert.rejects(() => saveSlot(job.job, press, proposed), /Compatible billet stock is insufficient/);
+  assert.equal(await compatibleSupply(), 0, "historical and incompatible stock cannot cover the shortage");
 });
 
 test("FS-53 approved revisions are captured at start and reviewed actuals stay with their job", async () => {

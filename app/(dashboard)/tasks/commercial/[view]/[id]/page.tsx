@@ -9,7 +9,7 @@ import { COMMERCIAL_VIEWS, canReadCommercial, commercialDetailSchema, type Comme
 
 export default async function CommercialDetailPage({ params, searchParams }: { params: Promise<{ view: string; id: string }>; searchParams: Promise<{ page?: string }> }) {
   const context = await getSessionContext(); const route = await params; const query = await searchParams;
-  if (!Object.hasOwn(COMMERCIAL_VIEWS, route.view) || !z.string().uuid().safeParse(route.id).success) redirect("/tasks/commercial");
+  if (!Object.hasOwn(COMMERCIAL_VIEWS, route.view) || !z.string().guid().safeParse(route.id).success) redirect("/tasks/commercial");
   const view = route.view as CommercialView;
   if (!canReadCommercial(context.role, view)) redirect("/tasks/commercial");
   const page = Math.min(Math.max(Number.parseInt(query.page ?? "1", 10) || 1, 1), 100000);

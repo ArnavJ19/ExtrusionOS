@@ -220,19 +220,19 @@ export function buildInvoiceFingerprintPayload(items: Array<Record<string, unkno
 }
 
 export const receiptAllocationInputSchema = z.object({
-  invoice_id: z.string().uuid(),
+  invoice_id: z.string().guid(),
   amount: z.number().finite().positive().max(999_999_999_999.99)
 }).strict();
 
 export const receiptPostingResultSchema = z.object({
-  receipt_id: z.string().uuid(),
+  receipt_id: z.string().guid(),
   received_amount: z.number().finite().positive(),
   payment_method: financialPaymentMethodSchema,
   status: z.enum(["posted", "partially_reversed", "reversed"]),
   idempotent_replay: z.boolean(),
   allocations: z.array(z.object({
-    invoice_id: z.string().uuid(),
-    payment_id: z.string().uuid(),
+    invoice_id: z.string().guid(),
+    payment_id: z.string().guid(),
     amount: z.number().finite().positive(),
     payment_status: z.string().min(1),
     balance_due: z.number().finite().nonnegative(),
@@ -241,7 +241,7 @@ export const receiptPostingResultSchema = z.object({
 }).strict();
 
 export const receivableInvoiceSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   invoice_number: z.string().nullable(),
   invoice_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
@@ -256,11 +256,11 @@ export const receivableInvoiceSchema = z.object({
 }).strict();
 
 export const financialInvoiceReviewSchema = z.object({
-  order_id: z.string().uuid(),
+  order_id: z.string().guid(),
   order_number: z.string().nullable(),
-  customer_id: z.string().uuid(),
+  customer_id: z.string().guid(),
   customer_name: z.string().nullable(),
-  dispatch_id: z.string().uuid(),
+  dispatch_id: z.string().guid(),
   dispatch_number: z.string().nullable(),
   dispatch_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
   delivery_status: z.string().min(1),
@@ -270,9 +270,9 @@ export const financialInvoiceReviewSchema = z.object({
   tax_total: z.number().finite().nonnegative(),
   grand_total: z.number().finite().positive(),
   rows: z.array(z.object({
-    source_line_id: z.string().uuid(),
+    source_line_id: z.string().guid(),
     bundle_number: z.string().nullable(),
-    profile_id: z.string().uuid().nullable(),
+    profile_id: z.string().guid().nullable(),
     description: z.string().nullable(),
     hsn_code: z.string().nullable(),
     quantity_kg: z.number().finite().positive(),
@@ -285,15 +285,15 @@ export const financialInvoiceReviewSchema = z.object({
 
 export const correctionApplyInputSchema = z.object({
   record_type: z.enum(["invoice", "payment"]),
-  record_id: z.string().uuid(),
+  record_id: z.string().guid(),
   fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
   amount: z.number().finite().positive().max(999_999_999_999.99).optional(),
   reason: z.string().trim().min(5).max(1000),
-  idempotency_key: z.string().uuid()
+  idempotency_key: z.string().guid()
 }).strict();
 
 export const receiptImportResultSchema = z.object({
-  batch_id: z.string().uuid(),
+  batch_id: z.string().guid(),
   source_fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
   row_count: z.number().int().min(1).max(500),
   posted_count: z.number().int().min(0).max(500),
@@ -303,14 +303,14 @@ export const receiptImportResultSchema = z.object({
     row_number: z.number().int().positive(),
     status: z.enum(["pending", "posted", "failed"]),
     error: z.string().nullable(),
-    receipt_event_id: z.string().uuid().nullable(),
-    payment_id: z.string().uuid().nullable()
+    receipt_event_id: z.string().guid().nullable(),
+    payment_id: z.string().guid().nullable()
   }).strict()).max(500)
 }).strict();
 
 export const correctionPreviewSchema = z.object({
   record_type: z.enum(["invoice", "payment"]),
-  record_id: z.string().uuid(),
+  record_id: z.string().guid(),
   fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
   state: z.string().min(1),
   summary: z.string().min(1),

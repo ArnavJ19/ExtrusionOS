@@ -27,7 +27,7 @@ export const calendarExceptionInputSchema = z.object({
 
 export const calendarReadSchema = z.object({
   settings: z.object({ weekly_off: z.array(z.number().int().min(0).max(6)), shifts: z.array(z.object({ code: z.string(), start: z.string(), end: z.string() })), promise_basis: z.enum(["calendar", "working"]), updated_at: z.string().nullable() }),
-  exceptions: z.array(z.object({ id: z.string().uuid(), date_from: day, date_to: day, kind: z.enum(["holiday", "shutdown", "maintenance", "working_day"]), label: z.string(), days: z.number().int() })),
+  exceptions: z.array(z.object({ id: z.string().guid(), date_from: day, date_to: day, kind: z.enum(["holiday", "shutdown", "maintenance", "working_day"]), label: z.string(), days: z.number().int() })),
   can_edit: z.boolean(), from: day, to: day
 });
 export type CalendarRead = z.infer<typeof calendarReadSchema>;

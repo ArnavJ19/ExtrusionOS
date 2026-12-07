@@ -4,7 +4,7 @@ import {z} from 'zod';
 export const finishingStatuses=['planned','sent_to_vendor','in_process','received','completed','rejected','not_required'] as const;
 export const finishingAttentionStatuses=['planned','sent_to_vendor','in_process','received','rejected'] as const;
 export const finishingSorts=['planned_date','created_at','order_number','status','input_weight_kg','output_weight_kg','rejection_weight_kg'] as const;
-const uuid=z.string().uuid().transform(value=>value.toLowerCase());
+const uuid=z.string().guid().transform(value=>value.toLowerCase());
 const count=z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const quantity=(signed=false)=>z.union([z.number(),z.string()]).superRefine((value,context)=>{
   const text=String(value).trim(),pattern=signed?/^-?\d+(\.\d{1,3})?$/:/^\d+(\.\d{1,3})?$/;

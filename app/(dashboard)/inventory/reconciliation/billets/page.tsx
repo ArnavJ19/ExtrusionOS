@@ -8,7 +8,7 @@ import { formatDate, formatWeight } from "@/lib/utils/format";
 
 const quantity = z.union([z.number().finite(), z.string().regex(/^-?\d+(\.\d+)?$/)]);
 const schema = z.object({ total: z.number().int().nonnegative(), scope: z.string(), rows: z.array(z.object({
-  id: z.string().uuid(), billet_code: z.string(), status: z.string(), current_quantity: quantity,
+  id: z.string().guid(), billet_code: z.string(), status: z.string(), current_quantity: quantity,
   ledger_balance: quantity.nullable(), observed_opening_quantity: quantity.nullable(), weight_basis: z.string(), state: z.string(),
   opening_count_kg: quantity.nullish(), opening_count_date: z.string().date().nullish()
 })) });

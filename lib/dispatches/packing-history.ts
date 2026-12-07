@@ -4,15 +4,15 @@ import { z } from "zod";
 const amount = z.union([z.number(), z.string().trim().min(1)]).transform(Number)
   .refine(value => Number.isFinite(value) && value >= 0 && Number.isSafeInteger(Math.round(value * 1000)), "Invalid packing quantity");
 const packingRow = z.object({
-  id: z.string().uuid(),
-  company_id: z.string().uuid(),
-  dispatch_id: z.string().uuid(),
-  source_line_id: z.string().uuid(),
-  order_item_id: z.string().uuid().nullable().optional(),
+  id: z.string().guid(),
+  company_id: z.string().guid(),
+  dispatch_id: z.string().guid(),
+  source_line_id: z.string().guid(),
+  order_item_id: z.string().guid().nullable().optional(),
   net_weight_kg: amount,
   net_length_m: amount,
   number_of_pieces: amount.refine(Number.isSafeInteger, "Invalid packing piece count"),
-  dispatches: z.object({company_id: z.string().uuid(), order_id: z.string().uuid()})
+  dispatches: z.object({company_id: z.string().guid(), order_id: z.string().guid()})
 });
 type PackingTotals = {weightKg: number; lengthM: number; pieces: number};
 

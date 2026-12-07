@@ -14,7 +14,7 @@ export const ENTITY_LABELS = { quote: "Quotation", order: "Order", dispatch: "Di
 export type ProjectEntity = keyof typeof ENTITY_LABELS;
 
 const noControl = (value: string) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const optional = (max: number, label: string) => z.string().trim().max(max, `Keep the ${label} under ${max} characters`).refine(noControl, "Remove control characters").optional().default("");
 
 export const projectFieldsSchema = z.object({

@@ -9,7 +9,7 @@ import { getErrorMessage } from "@/lib/utils/errors";
 import { packagingJobSchema } from "@/lib/validations/schemas";
 
 const packagingMaterialInputSchema = z.object({
-  material_id: z.string().uuid("Select a packaging material"),
+  material_id: z.string().guid("Select a packaging material"),
   quantity_required: z.coerce.number().positive("Packaging material quantity must be greater than zero")
 });
 

@@ -8,7 +8,7 @@ import { getErrorMessage } from "@/lib/utils/errors";
 import { markQuotationSuggestionSchema, quotationSuggestionStatus, saveReportConfigurationSchema, whatsappRecordSchema } from "@/lib/validations/commercial-records";
 
 const savedReportResult = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   report_name: z.string(),
   data_source: z.string(),
   visibility: z.string(),
@@ -58,7 +58,7 @@ export async function saveWhatsAppRecordAction(input: unknown) {
     const db = await createClient();
     const result = await db.rpc("save_whatsapp_record", { p_request: requestId, p_kind: kind, p_payload: payload });
     if (result.error) throw result.error;
-    return { success: true as const, id: z.string().uuid().parse(result.data) };
+    return { success: true as const, id: z.string().guid().parse(result.data) };
   } catch (error) {
     return { success: false as const, error: getErrorMessage(error, "Could not confirm the WhatsApp record. Retry the same details.") };
   }

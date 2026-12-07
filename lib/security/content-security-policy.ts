@@ -18,6 +18,8 @@ export function contentSecurityPolicy(nonce: string, environment: string | undef
     `img-src 'self' data: blob: https://*.supabase.co${localImages}`,
     `connect-src 'self' https://*.supabase.co wss://*.supabase.co${localConnections}`,
     "worker-src 'self' blob:",
+    `media-src 'self' blob: https://*.supabase.co${localImages}`,
+    "manifest-src 'self'",
     ...(!development ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 }

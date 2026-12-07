@@ -39,7 +39,7 @@ export function canReadLifecycle(role: string, view?: LifecycleView) {
   return view ? VIEW_ROLES[view].includes(role) : true;
 }
 
-const uuid = z.string().uuid("Choose a record from the search results");
+const uuid = z.string().guid("Choose a record from the search results");
 const control = /[\u0000-\u001f\u007f]/;
 const note = z.string().trim().min(5, "Explain the action in at least 5 characters").max(500, "Keep the explanation within 500 characters")
   .refine(value => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value), "Remove control characters");

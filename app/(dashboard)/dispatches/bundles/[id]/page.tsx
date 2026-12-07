@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 export default async function PackedBundlePage({ params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
   if (!can(context.role, "read", "dispatches")) redirect("/dashboard");
-  const id = z.string().uuid().safeParse((await params).id);
+  const id = z.string().guid().safeParse((await params).id);
   if (!id.success) notFound();
 
   const supabase = await createClient();

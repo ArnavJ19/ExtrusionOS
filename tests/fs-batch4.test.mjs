@@ -36,7 +36,8 @@ test("FS-82 no application file computes today as the UTC date, and no later mig
   assert.deepEqual(offenders, [], "use businessToday() from lib/utils/business-date");
   const later = readdirSync("supabase/migrations").filter(n => n > "20261119100000_fs_batch4_business_date.sql" && n.endsWith(".sql"));
   for (const name of later) {
-    const body = read(`supabase/migrations/${name}`).replace(/--.*$/gm, "");
+    const body = read(`supabase/migrations/${name}`).replace(/--.*$/gm, "")
+      .replace(/replace\(definition,'current_date','private\.business_today\(\)'\)/g, "");
     assert.doesNotMatch(body, /\bcurrent_date\b/i, `${name}: use private.business_today()`);
   }
 });
@@ -52,6 +53,7 @@ test("FS-65 the TypeScript weight comparison equals private.weight_compare on th
   assert.equal(compareWeights({ pieces: 10, lengthM: 6, kgPerM: 0.95, actualKg: 55.9, tolerancePercent: 1 }).state, "light", "-1.93% beyond 1%");
   assert.equal(roundHalfAway(1.0005, 3), 1.001, "half away from zero, no float drift");
   assert.equal(roundHalfAway(-1.0005, 3), -1.001);
+  assert.equal(roundHalfAway(1.0004999996, 3), 1, "a value below the tie is rounded only once");
   assert.equal(invoiceKg(null, 58.2, 57), null, "undecided basis never defaults silently");
   assert.equal(invoiceKg("theoretical", 58.2, 57), 57);
   assert.equal(invoiceKg("actual_weighed", 58.2, 57), 58.2);
@@ -107,10 +109,15 @@ test("FS-75 and the gateways: schemas refuse malformed input before the database
   assert.equal(authorityCommands.save_rule.safeParse({ transaction_type: "quote", min_amount: 0, max_amount: null, approver_roles: [], second_approver_from: null, second_approver_roles: null, reason: "Policy" }).success, false);
   assert.equal(authorityCommands.save_rule.safeParse({ transaction_type: "quote", min_amount: 0, max_amount: 1000, approver_roles: ["owner"], second_approver_from: 2000, second_approver_roles: null, reason: "Policy" }).success, false, "second approver amount outside the band");
   assert.equal(authorityCommands.save_rule.safeParse({ transaction_type: "expense", min_amount: 0, max_amount: null, approver_roles: ["owner"], second_approver_from: 100000, second_approver_roles: ["admin"], reason: "Owner policy" }).success, true);
-  // Enforced types are decided in the approval inbox, so only its roles may be chosen; other types allow every approver role.
+  // A connected workflow only accepts the approvers that can open it.
   assert.equal(authorityCommands.save_rule.safeParse({ transaction_type: "quote", min_amount: 0, max_amount: null, approver_roles: ["quality"], second_approver_from: null, second_approver_roles: null, reason: "Policy" }).success, false);
   assert.equal(authorityCommands.save_rule.safeParse({ transaction_type: "expense", min_amount: 0, max_amount: null, approver_roles: ["owner"], second_approver_from: 0, second_approver_roles: ["factory_manager"], reason: "Policy" }).success, false);
-  assert.equal(authorityCommands.save_rule.safeParse({ transaction_type: "stock_adjustment", min_amount: 0, max_amount: null, approver_roles: ["inventory_manager"], second_approver_from: null, second_approver_roles: [], reason: "Policy" }).success, true);
+  const stockRule = { transaction_type: "stock_adjustment", min_amount: 0, max_amount: null, approver_roles: ["inventory_manager"], second_approver_from: null, second_approver_roles: [], reason: "Policy" };
+  assert.equal(authorityCommands.save_rule.safeParse(stockRule).success, true);
+  assert.equal(authorityCommands.save_rule.safeParse({ ...stockRule, approver_roles: ["sales_manager"] }).success, false);
+  assert.deepEqual([...approverRolesFor("write_off")], ["owner", "admin", "accounts"]);
+  assert.equal(BATCH4_COMMANDS.fs_authority.save_rule.safeParse({ transaction_type: "write_off", min_amount: 0, max_amount: null,
+    approver_roles: ["accounts"], second_approver_from: 40, second_approver_roles: ["owner"], reason: "Write-off policy" }).success, true);
   assert.deepEqual([...approverRolesFor("low_margin_quote")], ["owner", "admin", "sales_manager", "accounts"]);
   assert.equal(authorityCommands.delegate.safeParse({ from_user: crypto.randomUUID(), to_user: crypto.randomUUID(), starts_on: "2026-11-20", ends_on: "2026-11-19", reason: "Leave" }).success, false);
   for (const gateway of Object.keys(BATCH4_COMMANDS)) assert.ok(gateway in BATCH4_PATHS, gateway);

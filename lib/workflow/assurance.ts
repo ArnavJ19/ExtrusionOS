@@ -43,7 +43,7 @@ export function canReadAssurance(role: string, view?: AssuranceView) {
   return view ? VIEW_ROLES[view].includes(role) : true;
 }
 
-const uuid = z.string().uuid("Choose a record from the search results");
+const uuid = z.string().guid("Choose a record from the search results");
 const note = z.string().trim().min(5, "Explain the action in at least 5 characters").max(500, "Keep the explanation within 500 characters")
   .refine(value => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value), "Remove control characters");
 const text = (min: number, max: number, label: string) => z.string().trim().min(min, `${label} needs at least ${min} characters`).max(max, `Keep ${label.toLowerCase()} within ${max} characters`)
@@ -92,7 +92,7 @@ export const assuranceMutationSchema = z.discriminatedUnion("action", [
     diameter_inch: z.number().finite().min(0.01).max(32).refine(decimals(2), "Use at most two decimals"),
     diameter_mm: z.number().finite().min(20).max(800).refine(decimals(2), "Use at most two decimals"),
     length_mm: z.number().finite().min(0.01).max(99999999.99).refine(decimals(2), "Use at most two decimals"),
-    billet_weights_kg: z.array(z.number({ invalid_type_error: "Enter a measured kg value on each line" }).finite().min(0.001).max(1000000)
+    billet_weights_kg: z.array(z.number({ error: "Enter a measured kg value on each line" }).finite().min(0.001).max(1000000)
       .refine(decimals(3), "Use at most three decimal places for kg")).min(1, "Enter the measured billet weights").max(1000),
     weighbridge_reference: text(1, 120, "Weighbridge slip reference").optional(), note
   }).strict(),

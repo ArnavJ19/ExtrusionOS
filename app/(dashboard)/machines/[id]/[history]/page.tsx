@@ -13,7 +13,7 @@ export default async function MachineHistory({ params, searchParams }: {
   params: Promise<{ id: string; history: string }>; searchParams: Promise<{ page?: string }>;
 }) {
   const context = await getSessionContext();
-  const route = z.object({ id: z.string().uuid(), history: z.enum(["maintenance", "energy"]) }).safeParse(await params);
+  const route = z.object({ id: z.string().guid(), history: z.enum(["maintenance", "energy"]) }).safeParse(await params);
   if (!route.success || !hasRouteAccess(`/${route.data.history}`, context.role)) notFound();
   const { id, history } = route.data;
   const page = Math.min(10000, Math.max(1, Number.parseInt((await searchParams).page ?? "1", 10) || 1));

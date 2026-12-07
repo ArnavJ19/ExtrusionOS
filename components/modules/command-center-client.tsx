@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { NumberTicker, CompactTicker } from "@/components/ui/number-ticker";
+import { KpiInfo } from "@/components/modules/insights/kpi-info";
+import { METRICS, type MetricDefinition } from "@/lib/insights/metrics";
 import { formatCompactCurrency, formatCurrency, formatDate, formatWeight } from "@/lib/utils/format";
 import { labelize } from "@/types/app";
 import Link from "next/link";
@@ -16,16 +18,16 @@ import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 
 type Metrics = {
   monthlyQuoteValue: number; monthlyQuoteCount: number;
-  monthlyOrderValue: number; monthlyOrderCount: number;
-  lastMonthOrderValue: number; revenueGrowth: number;
+  monthlyOrderValue: number | null; monthlyOrderCount: number;
+  orderIntakeChange?: number;
   sentQuoteValue: number; sentQuoteCount: number;
-  pendingQuoteCount: number; convertedQuoteCount: number; quoteConversionRate: number;
+  pendingQuoteCount: number; convertedQuoteCount: number; quoteConversionRate: number | null;
   activeProductionCount: number; plannedJobCount: number;
-  monthlyDispatchCount: number; dispatchWeight: number;
+  monthlyDispatchCount: number; dispatchWeight: number | null;
   delayedOrderCount: number; pendingDispatchCount: number;
-  totalReceivableValue: number; overdueInvoiceCount: number; monthlyPaymentValue: number;
+  totalReceivableValue: number | null; overdueInvoiceCount: number; monthlyPaymentValue: number | null;
   lowStockCount: number; totalInventoryCount: number;
-  totalProduced: number; totalScrap: number; recoveryPercent: number | null;
+  totalScrap: number | null; recoveryPercent: number | null; hasRecoveryResult: boolean;
   recoveryInputKg: number; recoveryOutputKg: number; recoveryCapturedJobCount: number; recoveryMissingJobCount: number;
   qualityHoldCount: number; totalInspected: number; failedInspections: number;
   dieCorrectionCount: number; dieInactiveCount: number;
@@ -65,19 +67,20 @@ export function CommandCenterClient({ metrics, delayedOrders, overdueInvoices, l
     <div className="space-y-6">
       {/* Hero KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <HeroCard label="Booked Revenue" rawValue={m.monthlyOrderValue} sub={`${m.monthlyOrderCount} orders this month`} growth={m.revenueGrowth} dark />
+        <HeroCard label="Order Intake" metric={METRICS.order_intake} rawValue={m.monthlyOrderValue} sub={`${m.monthlyOrderCount} orders this month`} growth={m.orderIntakeChange} dark />
         <HeroCard label="Pipeline Value" rawValue={m.monthlyQuoteValue} sub={`${m.monthlyQuoteCount} quotes generated`} />
-        <HeroCard label="Receivables" rawValue={m.totalReceivableValue} sub={`${m.overdueInvoiceCount} overdue`} alert={m.overdueInvoiceCount > 0} />
+        <HeroCard label="Receivables" metric={METRICS.receivables_outstanding} rawValue={m.totalReceivableValue} sub={`${m.overdueInvoiceCount} overdue`} alert={m.overdueInvoiceCount > 0} />
         <HeroCard
           label="Recovery %"
+          metric={METRICS.recovery}
           rawValue={m.recoveryPercent}
           isPercent
-          emptyLabel="Not captured"
-          sub={m.recoveryMissingJobCount > 0
-            ? `${m.recoveryMissingJobCount} completed job(s) missing issued billet input`
-            : m.recoveryCapturedJobCount > 0
-              ? `${formatWeight(m.recoveryOutputKg)} output from ${formatWeight(m.recoveryInputKg)} issued billet`
-              : "No completed jobs this month"}
+          emptyLabel={m.hasRecoveryResult ? "Not captured" : "Unavailable"}
+          sub={m.recoveryPercent !== null
+            ? `${formatWeight(m.recoveryOutputKg)} output from ${formatWeight(m.recoveryInputKg)} issued billet`
+            : m.recoveryMissingJobCount > 0
+              ? `${m.recoveryMissingJobCount} completed job(s) missing issued billet input`
+              : m.hasRecoveryResult && m.recoveryCapturedJobCount === 0 ? "No completed jobs this month" : undefined}
           alert={m.recoveryMissingJobCount > 0}
         />
       </div>
@@ -125,7 +128,7 @@ export function CommandCenterClient({ metrics, delayedOrders, overdueInvoices, l
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MiniMetric label="Pending Quotes" rawValue={m.pendingQuoteCount} />
             <MiniMetric label="Sent (Awaiting)" rawValue={m.sentQuoteCount} sub={formatCompactCurrency(m.sentQuoteValue)} />
-            <MiniMetric label="Conversion Rate" rawValue={m.quoteConversionRate} isPercent />
+            <MiniMetric label="Quote Win Rate" metric={METRICS.quote_win_rate} rawValue={m.quoteConversionRate} isPercent />
             <MiniMetric label="Active Customers" rawValue={m.activeCustomerCount} />
           </div>
           <div className="grid gap-6 xl:grid-cols-2">
@@ -176,8 +179,8 @@ export function CommandCenterClient({ metrics, delayedOrders, overdueInvoices, l
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MiniMetric label="In Production" rawValue={m.activeProductionCount} />
             <MiniMetric label="Planned Jobs" rawValue={m.plannedJobCount} />
-            <MiniMetric label="Dispatched" rawValue={m.monthlyDispatchCount} sub={formatWeight(m.dispatchWeight)} />
-            <MiniMetric label="Scrap This Month" rawValue={m.totalScrap} suffix=" kg" />
+            <MiniMetric label="Shipped Weight" metric={METRICS.shipped_kg} rawValue={m.dispatchWeight} sub={`${m.monthlyDispatchCount} dispatches this month`} />
+            <MiniMetric label="Scrap This Month" metric={METRICS.scrap_kg} rawValue={m.totalScrap} />
           </div>
           <div className="grid gap-6 xl:grid-cols-2">
             {delayedOrders.length > 0 && (
@@ -240,8 +243,8 @@ export function CommandCenterClient({ metrics, delayedOrders, overdueInvoices, l
       {section === "financial" && (
         <div className="animate-in fade-in space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <MiniMetric label="Total Receivables" rawValue={m.totalReceivableValue} isCurrency />
-            <MiniMetric label="Payments Received" rawValue={m.monthlyPaymentValue} isCurrency sub="This month" />
+            <MiniMetric label="Total Receivables" metric={METRICS.receivables_outstanding} rawValue={m.totalReceivableValue} isCurrency />
+            <MiniMetric label="Net Collections" metric={METRICS.collections} rawValue={m.monthlyPaymentValue} isCurrency sub="This month" />
             <MiniMetric label="Overdue Invoices" rawValue={m.overdueInvoiceCount} alert={m.overdueInvoiceCount > 0} />
             <MiniMetric label="Pending Dispatch" rawValue={m.pendingDispatchCount} />
           </div>
@@ -336,7 +339,7 @@ export function CommandCenterClient({ metrics, delayedOrders, overdueInvoices, l
 
 /* ─── Sub-components ─── */
 
-function HeroCard({ label, rawValue, sub, growth, dark, alert, isPercent, emptyLabel = "—" }: { label: string; rawValue: number | null; sub: string; growth?: number; dark?: boolean; alert?: boolean; isPercent?: boolean; emptyLabel?: string }) {
+function HeroCard({ label, metric, rawValue, sub, growth, dark, alert, isPercent, emptyLabel = "Unavailable" }: { label: string; metric?: MetricDefinition; rawValue: number | null; sub?: string; growth?: number; dark?: boolean; alert?: boolean; isPercent?: boolean; emptyLabel?: string }) {
   const base = dark
     ? "bg-charcoal text-white shadow-premium"
     : alert
@@ -344,17 +347,17 @@ function HeroCard({ label, rawValue, sub, growth, dark, alert, isPercent, emptyL
     : "border-slate-200/80 bg-gradient-to-br from-white via-aluminium/50 to-white";
   return (
     <div className={`metric-card ${base}`}>
-      <p className={`relative z-[1] text-xs font-black uppercase tracking-[0.14em] ${dark ? "text-slate-400" : "text-slate-500"}`}>{label}</p>
+      <div className={`relative z-[1] text-xs font-black uppercase tracking-[0.14em] ${dark ? "text-slate-400" : "text-slate-500"}`}>{metric ? <KpiInfo metric={metric} label={label} /> : label}</div>
       <p className={`relative z-[1] mt-3 text-3xl font-black tracking-tight ${dark ? "text-white" : alert ? "text-red-700" : "text-slate-950"}`}>
-        {isPercent
-          ? (rawValue !== null ? <NumberTicker value={rawValue} decimals={1} suffix="%" duration={1000} /> : emptyLabel)
-          : <CompactTicker value={rawValue ?? 0} duration={1000} />
+        {rawValue === null ? emptyLabel
+          : isPercent ? <NumberTicker value={rawValue} decimals={1} suffix="%" duration={1000} />
+          : <CompactTicker value={rawValue} duration={1000} />
         }
       </p>
       <div className="relative z-[1] mt-2 flex items-center gap-2">
-        <p className={`text-sm font-medium ${dark ? "text-slate-300" : "text-slate-500"}`}>{sub}</p>
+        {sub ? <p className={`text-sm font-medium ${dark ? "text-slate-300" : "text-slate-500"}`}>{sub}</p> : null}
         {growth !== undefined && growth !== 0 && (
-          <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-black ${growth > 0 ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
+          <span title="Month to date compared with last month's total" className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-black ${growth > 0 ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
             {growth > 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
             {formatFixedDecimal(Math.abs(growth), 0)}%
           </span>
@@ -364,16 +367,18 @@ function HeroCard({ label, rawValue, sub, growth, dark, alert, isPercent, emptyL
   );
 }
 
-function MiniMetric({ label, rawValue, sub, alert, isCurrency, isPercent, suffix }: { label: string; rawValue: number; sub?: string; alert?: boolean; isCurrency?: boolean; isPercent?: boolean; suffix?: string }) {
+function MiniMetric({ label, metric, rawValue, sub, alert, isCurrency, isPercent }: { label: string; metric?: MetricDefinition; rawValue: number | null; sub?: string; alert?: boolean; isCurrency?: boolean; isPercent?: boolean }) {
   return (
     <div className={`rounded-2xl border p-4 shadow-sm ${alert ? "border-red-200 bg-red-50" : "border-slate-200/80 bg-white"}`}>
-      <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">{label}</p>
+      <div className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">{metric ? <KpiInfo metric={metric} label={label} /> : label}</div>
       <p className={`mt-2 text-2xl font-black tracking-tight ${alert ? "text-red-700" : "text-slate-950"}`}>
-        {isCurrency
+        {rawValue === null ? "Unavailable"
+          : isCurrency
           ? <CompactTicker value={rawValue} duration={800} />
           : isPercent
           ? <NumberTicker value={rawValue} decimals={0} suffix="%" />
-          : <NumberTicker value={rawValue} suffix={suffix} />
+          : metric?.unit === "kg" ? formatWeight(rawValue)
+          : <NumberTicker value={rawValue} />
         }
       </p>
       {sub && <p className="mt-1 text-xs font-medium text-slate-500">{sub}</p>}

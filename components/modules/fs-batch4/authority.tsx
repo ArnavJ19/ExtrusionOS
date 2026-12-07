@@ -85,6 +85,7 @@ export function AuthorityMatrix() {
         <label className="text-sm font-semibold">From ₹<input className={inputClass} inputMode="decimal" value={rule.min} onChange={e => setRule({ ...rule, min: e.target.value })} /></label>
         <label className="text-sm font-semibold">Up to ₹ (blank = no limit)<input className={inputClass} inputMode="decimal" value={rule.max} onChange={e => setRule({ ...rule, max: e.target.value })} /></label>
       </div>
+      {rule.transaction_type === "stock_adjustment" ? <p className="text-xs text-neutral-600">The amount is the correction quantity multiplied by the item&apos;s recorded average inventory rate. Review requests in Stock movements.</p> : null}
       <fieldset className="text-sm"><legend className="font-semibold">Approving roles</legend>
         <div className="mt-1 flex flex-wrap gap-2">{approverRolesFor(rule.transaction_type).map(r => <label key={r} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-300 px-3">
           <input type="checkbox" checked={rule.roles.includes(r)} onChange={() => setRule({ ...rule, roles: toggle(rule.roles, r) })} />{r.replaceAll("_", " ")}</label>)}</div></fieldset>

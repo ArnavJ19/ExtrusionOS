@@ -9,7 +9,7 @@ import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 
 
 const schema = z.object({
-  profile_id: z.string().uuid("Select a profile"),
+  profile_id: z.string().guid("Select a profile"),
   finish: z.string().trim().min(1, "Finish is required"),
   // Per-piece length; the database stores the batch total metres (pieces x length).
   piece_length_m: z.coerce.number().positive("Length per piece must be positive"),

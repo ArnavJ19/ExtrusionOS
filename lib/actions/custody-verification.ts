@@ -7,11 +7,11 @@ import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
 const balance = z.string().regex(/^\d{1,12}(\.\d{1,3})?$/);
-const base = { id: z.string().uuid(), requestId: z.string().uuid(), signedOn: z.string().date(), evidence: z.string().trim().min(10).max(2000),
+const base = { id: z.string().guid(), requestId: z.string().guid(), signedOn: z.string().date(), evidence: z.string().trim().min(10).max(2000),
   weight: balance, pieces: z.string().regex(/^\d{1,10}$/) };
 const inputSchema = z.discriminatedUnion("kind", [
   z.strictObject({ ...base, kind: z.literal("billet"), available: balance }),
-  z.strictObject({ ...base, kind: z.literal("finished"), latestEventId: z.string().uuid().nullable(), custody: z.string().min(1).max(300), length: balance })
+  z.strictObject({ ...base, kind: z.literal("finished"), latestEventId: z.string().guid().nullable(), custody: z.string().min(1).max(300), length: balance })
 ]);
 
 export async function verifyCustodyOpeningAction(input: unknown) {
@@ -30,7 +30,7 @@ export async function verifyCustodyOpeningAction(input: unknown) {
           : { length_m: value.length, custody: value.custody, latest_event_id: value.latestEventId })
       } });
     if (result.error) throw result.error;
-    const outcome = z.object({ id: z.string().uuid(), state: z.enum(["reconciled", "discrepancy"]) }).parse(result.data);
+    const outcome = z.object({ id: z.string().guid(), state: z.enum(["reconciled", "discrepancy"]) }).parse(result.data);
     revalidatePath(value.kind === "billet" ? "/inventory/billet-reconciliation" : `/inventory/stock-balances/${value.id}`);
     revalidatePath("/settings/data-health");
     return { success: true as const, state: outcome.state };

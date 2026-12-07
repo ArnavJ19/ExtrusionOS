@@ -1,12 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
 import { createDispatchBrowserFixture } from "../scripts/lib/autopilot-batch4-browser-fixture.mjs";
 import { addOperationsHelpers, ids as i, istDay } from "../scripts/lib/autopilot-batch5-operations-fixture.mjs";
 
 let fixture, browser; const contexts = []; const evidence = "docs/evidence/AUTOPILOT_BATCH_5_COMPLETION";
-test.before(async () => { fixture = await createDispatchBrowserFixture(); fixture.ops = addOperationsHelpers(fixture.f); browser = await chromium.launch({ headless: true }); mkdirSync(evidence, { recursive: true }); });
+test.before(async () => {
+  fixture = await createDispatchBrowserFixture();
+  fixture.ops = addOperationsHelpers(fixture.f);
+  const executablePath = process.env.CHROME_PATH ?? [
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  ].find(existsSync);
+  browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+  mkdirSync(evidence, { recursive: true });
+});
 test.after(async () => { await browser?.close(); await fixture?.close(); });
 test.beforeEach(async () => { await fixture.start(); });
 test.afterEach(async () => { for (const context of contexts.splice(0)) await context.close(); await fixture.rollback(); });
@@ -101,6 +110,32 @@ for (const width of [375,1280]) {
     await v.page.getByRole("button",{name:"Review and request correction"}).click(); await expect(v.page.getByRole("status").filter({hasText:"stock is unchanged"})).toBeVisible();
     await expect.poll(async () => Number((await fixture.run(() => fixture.f.one("select current_stock n from inventory_items where id=$1",[id]))).n)).toBe(100);
     await v.done("stock-movements");
+  });
+  test(`FS-75 stock correction waits for a second reviewer at ${width}px`, async () => {
+    const id = await setup(async f => {
+      const item = await f.item();
+      await f.call("fs_authority", "save_rule", { transaction_type: "stock_adjustment", min_amount: 0, max_amount: null,
+        approver_roles: ["factory_manager"], second_approver_from: 30, second_approver_roles: ["owner"],
+        reason: "Independent count corrections" }, i.owner);
+      await f.call("ap_stock", "request_adjustment", { request_id: f.next(), item_id: item, direction: "out", quantity: 3,
+        expected_stock: 100, reason: "Physical count checked at shift end" }, i.inventory);
+      return item;
+    });
+    const first = await open(width, "stock-movements", i.factory, { itemId: id });
+    await expect(first.page.getByText(/Ledger value.*30/)).toBeVisible();
+    await first.page.getByLabel("Decision reason").fill("Checked the shift count and movement ledger");
+    await first.page.getByRole("button", { name: "Approve correction" }).click();
+    await expect(first.page.getByText("First approval recorded. Waiting for a second approver.")).toBeVisible();
+    await expect(first.page.getByText(/rebuilt from movements: 100/)).toBeVisible();
+    await first.done("stock-authority-first");
+
+    const second = await open(width, "stock-movements", i.owner, { itemId: id });
+    await expect(second.page.getByText("First approval recorded. Waiting for a second approver.")).toBeVisible();
+    await second.page.getByLabel("Decision reason").fill("Independently confirmed three units missing");
+    await second.page.getByRole("button", { name: "Approve correction" }).click();
+    await expect(second.page.getByText(/rebuilt from movements: 97/)).toBeVisible();
+    await expect(second.page.getByText("No matching correction requests.")).toBeVisible();
+    await second.done("stock-authority-posted");
   });
   test(`owner sets the stock threshold and nominates the accounts head through named choices at ${width}px`, async () => {
     const stock = await open(width,"stock-ledger",i.owner);

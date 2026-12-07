@@ -33,7 +33,7 @@ test("unread badge count excludes broadcasts already read by the current user", 
 });
 
 test("notification page and read action use receipt-aware state end to end", () => {
-  assert.match(action, /z\.string\(\)\.uuid/);
+  assert.match(action, /z\.string\(\)\.guid/);
   assert.match(action, /await getSessionContext\(\)/);
   assert.match(action, /rpc\("mark_notification_read"/);
   assert.match(action, /revalidatePath\("\/", "layout"\)/);

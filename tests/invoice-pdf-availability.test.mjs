@@ -37,7 +37,9 @@ Module._load = function (request, parent, isMain) {
       return {
         select() { return this; },
         eq(column, value) { filters.push([column, value]); return this; },
-        maybeSingle: async () => invoice,
+        is(column, value) { filters.push([column, value]); return this; },
+        // Only the invoice read answers with the fixture; IRN, logo, order and dispatch lookups find nothing.
+        maybeSingle: async () => (table === "invoices" ? invoice : { data: null, error: null }),
         order: async () => items
       };
       },

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const moneyBase = z.coerce.number().finite().min(0).max(1_000_000_000_000);
 const atPrecision = (places: number) => (value: number) => Math.abs(value * 10 ** places - Math.round(value * 10 ** places)) < 1e-7;
 const amount = moneyBase.refine(atPrecision(2), "INR amounts may have at most two decimal places.");

@@ -12,8 +12,8 @@ import type { SessionContext } from "@/types/app";
 const treatmentHistory = z.object({
   count: z.number().int().nonnegative(),
   rows: z.array(z.object({
-    id: z.string().uuid(), batch_number: z.string(), status: z.string(), created_at: z.string(),
-    recipe_id: z.string().uuid(), recipe_code: z.string(), recipe_name: z.string(), revision: z.number().int(),
+    id: z.string().guid(), batch_number: z.string(), status: z.string(), created_at: z.string(),
+    recipe_id: z.string().guid(), recipe_code: z.string(), recipe_name: z.string(), revision: z.number().int(),
   })).max(10),
 });
 

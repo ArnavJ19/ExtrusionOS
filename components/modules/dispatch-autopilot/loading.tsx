@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, CheckCircle2, ScanLine, Trash2, XCircle } from "lucide-react";
 import { autopilotAction } from "@/lib/actions/autopilot";
-import { completeLoadingAction } from "@/lib/actions/dispatch-autopilot";
+import { completeLoadingAction, type LoadingHandoff } from "@/lib/actions/dispatch-autopilot";
 import type { DuplicateMatch } from "@/lib/order-to-cash/duplicates";
 import { SCAN_WARNING_LABELS } from "@/lib/dispatch-autopilot/commands";
 import { fmtDay, fmtWhen } from "@/lib/order-to-cash/commands";
@@ -19,6 +19,11 @@ import { UsualChoicesHint } from "../autopilot-usual/usual-choices";
 import { OfflineQueuePanel, useOfflineQueue } from "../offline/offline-queue";
 
 type Note = { tone: "ok" | "error"; text: string } | null;
+const pendingMessages = {
+  loading: "Manifest saved. Verify the bundle scans and weighing, then return here to complete the load.",
+  finance: "Manifest saved. Accounts must clear the dispatch before the load can be completed.",
+  checks: "Manifest saved. Open the dispatch to check loading, weighing and finance clearance.",
+};
 type PlanLine = { line_id: string | null; profile: string; finish: string; ordered_pieces: number | null; ordered_kg: number | null; shipped_pieces: number; shipped_kg: number;
   loaded_bundles: number; loaded_pieces: number; loaded_kg: number; open_pieces: number | null; open_kg: number | null };
 type Scan = { id: string; tag: string; outcome: "loaded" | "refused"; warnings: string[]; message: string; confirm_note: string | null; net_kg: number | null; pieces: number | null; scanned_at: string;
@@ -104,6 +109,7 @@ export function LoadingStation({ sessionId, today, companyId = "local", userId =
   const [camera, setCamera] = useState(false);
   const [removing, setRemoving] = useState<{ id: string; reason: string } | null>(null);
   const [message, setMessage] = useState<Note>(null);
+  const [handoff, setHandoff] = useState<LoadingHandoff | null>(null);
   const [duplicates, setDuplicates] = useState<DuplicateMatch[] | null>(null);
   const [edit, setEdit] = useState(false);
   const [header, setHeader] = useState({ vehicle_number: "", transporter_name: "", driver_name: "", driver_phone: "", lr_number: "" });
@@ -132,11 +138,13 @@ export function LoadingStation({ sessionId, today, companyId = "local", userId =
   }
 
   async function complete(confirmed = false) {
-    setBusy(true); setMessage(null);
+    setBusy(true); setMessage(null); setHandoff(null);
     const result = await completeLoadingAction({ sessionId, confirmDuplicate: confirmed ? { confirmed: true, note: "Confirmed at loading" } : undefined });
     setBusy(false);
     if (!result.success) { setMessage({ tone: "error", text: result.error }); setDuplicates(result.duplicates?.length ? result.duplicates : null); return; }
-    setDuplicates(null); setMessage({ tone: "ok", text: "Dispatch written from the scanned bundles. The vehicle can go to the gate." });
+    setDuplicates(null);
+    if (result.data.pending) { setHandoff(result.data); return; }
+    setMessage({ tone: "ok", text: "Dispatch written from the scanned bundles. The vehicle can go to the gate." });
     await reload(); router.refresh();
   }
 
@@ -212,7 +220,13 @@ export function LoadingStation({ sessionId, today, companyId = "local", userId =
       {duplicates ? <div role="alert" className="space-y-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><p className="font-semibold">A dispatch with the same weight was recorded recently for this order:</p>
         <ul>{duplicates.map(d => <li key={d.id}><Link className="underline" href={d.href}>{d.label}</Link> ({d.why})</li>)}</ul>
         <button type="button" className={buttonClass} onClick={() => complete(true)}>It is a different load: complete anyway</button></div> : null}
-      <p className="text-xs text-neutral-600">Completing posts stock through the normal dispatch: it rechecks QC release, packaging, reservations and credit, and refuses anything not ready.</p>
+      {handoff?.pending ? <div role="status" className="space-y-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+        <p>{pendingMessages[handoff.pending]}</p>
+        <Link className="inline-flex min-h-11 items-center font-semibold underline"
+          href={`/dispatches/${handoff.dispatchId}${handoff.pending === "loading" ? "/load" : ""}`}>
+          {handoff.pending === "loading" ? "Verify loading and weighing" : "Open pending dispatch"}
+        </Link>
+      </div> : <p className="text-xs text-neutral-600">The dispatch stays pending until bundle scans, weighing and any required finance clearance are recorded.</p>}
     </Section> : null}
     <Message value={message} />
   </div>;

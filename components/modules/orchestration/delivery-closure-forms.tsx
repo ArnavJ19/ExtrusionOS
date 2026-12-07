@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { complaintAction, deliveryTrackingAction, orderClosureAction, receivableFollowupAction } from "@/lib/actions/orchestration";
+import { complaintAction, deliveryTrackingAction, exceptionRegisterAction, orderClosureAction, receivableFollowupAction } from "@/lib/actions/orchestration";
 import { formatWeight } from "@/lib/utils/format";
 import { COMPLAINT_CATEGORIES, COMPLAINT_CATEGORY_LABELS, QUALITY_CATEGORIES, SEVERITIES, SEVERITY_DUE_DAYS, complaintCandidatesSchema, complaintDetailSchema,
   receiptDiscrepancy, type ComplaintCandidates } from "@/lib/workflow/delivery-closure";
@@ -16,7 +16,7 @@ type Message = { ok: boolean; text: string } | null;
 const Note = ({ message }: { message: Message }) => message
   ? <p role={message.ok ? "status" : "alert"} className={`text-sm font-semibold [overflow-wrap:anywhere] ${message.ok ? "text-emerald-800" : "text-red-800"}`}>{message.text}</p> : null;
 
-const ACTIONS = { delivery: deliveryTrackingAction, complaint: complaintAction, receivable: receivableFollowupAction, closure: orderClosureAction } as const;
+const ACTIONS = { delivery: deliveryTrackingAction, complaint: complaintAction, receivable: receivableFollowupAction, closure: orderClosureAction, exception: exceptionRegisterAction } as const;
 export type CommandArea = keyof typeof ACTIONS;
 
 export type Field = {

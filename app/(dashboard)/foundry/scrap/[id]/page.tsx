@@ -20,8 +20,8 @@ export default async function AluminiumScrapDetailPage({ params, searchParams }:
   const company = context.companyId;
   const [lot, ledger, counts, assay, packets] = await Promise.all([
     supabase.from("foundry_aluminium_scrap").select("id,alloy,status,available_weight_kg,scrap_source,bin_label,scrap_category").eq("company_id", company).eq("id", id).maybeSingle(),
-    supabase.from("scrap_stock_movements").select("*").eq("company_id", company).eq("lot_id", id).order("posted_at", { ascending: false }).limit(10),
-    supabase.from("scrap_yard_weighings").select("*").eq("company_id", company).eq("scrap_lot_id", id).order("recorded_at", { ascending: false }).limit(10),
+    supabase.from("scrap_stock_movements").select("id,movement,source_id,quantity_kg,balance_kg,posted_at,reference").eq("company_id", company).eq("lot_id", id).order("posted_at", { ascending: false }).limit(10),
+    supabase.from("scrap_yard_weighings").select("id,weighed_kg,recorded_at,reference,instrument_event_id").eq("company_id", company).eq("scrap_lot_id", id).order("recorded_at", { ascending: false }).limit(10),
     supabase.from("foundry_lot_assays").select("composition,certificate_reference").eq("company_id", company).eq("scrap_lot_id", id)
       .order("recorded_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("foundry_instrument_events").select("id,instrument_code,packet_id,readings").eq("company_id", company)

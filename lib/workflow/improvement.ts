@@ -31,7 +31,7 @@ export function canReadImprovement(role: string, view?: ImprovementView) {
 }
 
 // Read models also use deterministic PostgreSQL UUIDs without RFC version bits.
-const uuid = z.string().uuid("Choose a record from the search results");
+const uuid = z.string().guid("Choose a record from the search results");
 const control = /[\u0000-\u001f\u007f]/;
 const note = z.string().trim().min(5, "Explain the action in at least 5 characters").max(500, "Keep the explanation within 500 characters")
   .refine(value => !control.test(value), "Remove control characters");

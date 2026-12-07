@@ -51,7 +51,7 @@ for (const width of [1280,390]) {
     const data = await setup(async f => {
       const east = await f.press({ name: "Press 1800T East" }), west = await f.press({ name: "Press 2200T West" });
       await setBilletSize(f);
-      await f.billetStock({ kg: 2400 });
+      await f.billets({ kg: 2400 });
       for (const press of [east,west]) { await f.shifts(press,1000); await approveRecipe(f,press); }
       const job = await f.job({ machine: east, kg: 480, status: "ready", due: 4 });
       const schedule = async () => ({

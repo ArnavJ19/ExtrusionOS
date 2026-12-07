@@ -29,12 +29,12 @@ export function statusLabel(value: string) {
 const optionalText = z.string().nullable().optional();
 const optionalNumber = z.number().nullable().optional();
 const record = z.object({
-  id: z.string().uuid(), kind: z.string(), label: z.string().nullable(), status: optionalText,
+  id: z.string().guid(), kind: z.string(), label: z.string().nullable(), status: optionalText,
 });
 export const traceRead = z.object({
   matches: record.array(),
   total: z.number().optional(),
-  nodes: record.extend({ direction: z.string(), detail: z.record(z.unknown()), hold: optionalText }).array().default([]),
+  nodes: record.extend({ direction: z.string(), detail: z.record(z.string(), z.unknown()), hold: optionalText }).array().default([]),
   edges: z.object({
     parent_kind: z.string(), parent_id: z.string(), child_kind: z.string(), child_id: z.string(), quantity_kg: optionalNumber,
   }).array().default([]),
@@ -47,13 +47,13 @@ export const traceRead = z.object({
 });
 
 const recallBase = z.object({
-  id: z.string().uuid(), source_kind: z.string(), source_id: z.string().uuid(), label: optionalText,
+  id: z.string().guid(), source_kind: z.string(), source_id: z.string().guid(), label: optionalText,
   reason: z.string(), opened_at: z.string(), closed_at: optionalText, owner_name: optionalText,
 });
 export const recallList = z.object({ rows: recallBase.array(), total: z.number() });
 export const recallDetail = recallBase.extend({
   closure_note: optionalText,
-  affected: record.extend({ detail: z.record(z.unknown()) }).array(),
+  affected: record.extend({ detail: z.record(z.string(), z.unknown()) }).array(),
   tasks: z.object({ id: z.string(), title: z.string(), status: z.string(), description: z.string() }).array(),
 });
 
@@ -74,10 +74,10 @@ export const custodyRead = z.object({
 export const dataHealth = z.object({
   total: z.number(),
   rows: record.pick({ id: true, kind: true, label: true }).extend({ category: z.string(), reason: z.string() }).array(),
-  trend: z.object({ business_date: z.string(), issue_counts: z.record(z.number()) }).array(),
+  trend: z.object({ business_date: z.string(), issue_counts: z.record(z.string(), z.number()) }).array(),
 });
 export const monthlyTrace = z.object({ month: z.string(), shipments: z.number(), average_percent: z.number() }).array();
-export const drawingRelease = z.object({ id: z.string().uuid(), number: z.string(), revision: z.string(), state: z.string(),
+export const drawingRelease = z.object({ id: z.string().guid(), number: z.string(), revision: z.string(), state: z.string(),
   effective_at: optionalText, approver: optionalText, storage_bucket: optionalText, storage_path: optionalText, sha256: z.string(),
   orders: z.object({ id: z.string(), order_number: z.string() }).array(),
   dies: z.object({ id: z.string(), die_number: z.string() }).array(),
@@ -109,8 +109,8 @@ export const dispatchReport = z.object({
     evidence: z.object({
       complete: z.boolean(),
       heats: z.object({ heat_number: z.string(), alloy: optionalText, temper: optionalText, result: optionalText,
-        composition: z.record(z.union([z.string(), z.number(), z.null()])).nullable(), tested_at: optionalText }).array(),
-      qc: z.object({ inspected_at: optionalText, readings: z.record(z.unknown()), revision: z.string(), plan_version: z.string(),
+        composition: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).nullable(), tested_at: optionalText }).array(),
+      qc: z.object({ inspected_at: optionalText, readings: z.record(z.string(), z.unknown()), revision: z.string(), plan_version: z.string(),
         standard_reference: optionalText, specification_temper: optionalText, surface_class: optionalText,
         characteristics: z.object({ characteristic: z.string(), unit: optionalText, observed: optionalNumber, visual_ok: z.boolean().nullable(),
           lower_limit: optionalNumber, upper_limit: optionalNumber, outcome: z.string() }).array() }).array(),

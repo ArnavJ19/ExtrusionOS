@@ -4,7 +4,7 @@
 // and the actor from the session; these schemas only refuse malformed input early.
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const page = z.number().int().min(1).max(100000).optional();
 const search = z.string().trim().max(80).optional();
 const sort = z.enum(["date", "name"]).optional();
@@ -111,9 +111,11 @@ export const billetLengthCommands = {
   summary: z.object({}).strict()
 };
 
-export const OFFLINE_COMMANDS = [["ap_press", "push"], ["ap_dispatch", "scan"], ["ap_sampling", "sample_record"]] as const;
+export const OFFLINE_COMMANDS = [["ap_press", "push"], ["ap_dispatch", "scan"], ["ap_sampling", "sample_record"],
+  // FS-34: floor help calls, incident reports and daily checklists (migration 20261128100000).
+  ["ap_floor", "help_raise"], ["ap_floor", "incident_report"], ["ap_floor", "checklist_submit"]] as const;
 export const offlineCommands = {
-  submit: z.object({ request_id: uuid, rpc: z.enum(["ap_press", "ap_dispatch", "ap_sampling"]), command: z.enum(["push", "scan", "sample_record"]), payload: z.record(z.string(), z.unknown()), queued_at: iso.optional() }).strict()
+  submit: z.object({ request_id: uuid, rpc: z.enum(["ap_press", "ap_dispatch", "ap_sampling", "ap_floor"]), command: z.enum(["push", "scan", "sample_record", "help_raise", "incident_report", "checklist_submit"]), payload: z.record(z.string(), z.unknown()), queued_at: iso.optional() }).strict()
     .refine(v => OFFLINE_COMMANDS.some(([rpc, command]) => rpc === v.rpc && command === v.command), { message: "This entry cannot be queued", path: ["command"] }),
   conflicts: z.object({ page }).strict(),
   resolve: z.object({ request_id: uuid, resolution: z.enum(["discarded", "redone"]) }).strict()

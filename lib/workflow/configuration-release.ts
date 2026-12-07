@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ConfiguratorResult } from "@/lib/systems-configurator/types";
 import { validateTemplateFormulaJson } from "../systems-configurator/template-formula-validation.ts";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const fingerprint = z.string().regex(/^[0-9a-f]{64}$/);
 const releaseReadiness = z.enum(["blocked", "estimated", "ready"]);
 const releaseStatus = z.enum(["not_calculated", "blocked", "estimated", "pending_approval", "approved", "stale", "handed_off"]);

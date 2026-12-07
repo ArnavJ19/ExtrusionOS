@@ -2,7 +2,7 @@
 // AP-072). The database re-checks every command and takes the company and the actor from the session.
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const page = z.number().int().min(1).max(100000).optional();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
 const text = (min: number, max: number, label: string) => z.string().trim().min(min, `${label}: at least ${min} characters`).max(max, `${label}: at most ${max} characters`)

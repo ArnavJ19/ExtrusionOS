@@ -33,7 +33,7 @@ export const canFollow = (role: string, type: FollowType) => (FOLLOW_TYPES[type]
 export const requestTypesFor = (type: FollowType) => REQUEST_KEYS.filter((key) => (REQUEST_TYPES[key].entities as readonly string[]).includes(type));
 export const canRunDelivery = (role: string) => ["owner", "admin", "factory_manager"].includes(role);
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const record = { entity_type: z.enum(FOLLOW_KEYS), entity_id: uuid };
 const page = z.number().int().min(1).max(100000).default(1);
 const hour = z.number().int().min(0).max(23);

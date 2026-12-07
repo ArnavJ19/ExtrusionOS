@@ -11,6 +11,8 @@ import { ReviewDialog } from "@/components/ui/review-dialog";
 import { manageStaffAccessAction } from "@/lib/actions/fs-foundation";
 import { InvitationActions } from "@/components/modules/settings/access-lifecycle";
 import { StaffDevices } from "@/components/modules/settings/staff-devices";
+import { CreateStaffLoginCard, ResetStaffPassword } from "@/components/modules/settings/staff-login-forms";
+import { canResetPasswordFor } from "@/lib/auth/staff-logins";
 import Link from "next/link";
 
 type Props = {
@@ -31,7 +33,8 @@ export function AccessControlClient({ users, roles, invites, dealers, actorId, a
         <Link href="/settings/security" className="inline-flex rounded-xl border bg-white px-4 py-3 font-bold">Security Center</Link>
         <Link href="/audit-logs?module=access" className="inline-flex rounded-xl border bg-white px-4 py-3 font-bold">Access audit</Link>
       </nav>
-      {actorRole === "admin" ? <p className="rounded-xl border bg-white p-4 text-sm">Invitations are managed by an owner. Admins can review staff and manage ordinary staff access below; owner and admin roles require an owner.</p> : <InviteUserCard roles={roles} dealers={dealers} />}
+      {["owner", "admin"].includes(actorRole) ? <CreateStaffLoginCard roles={roles as any} dealers={dealers as any} actorRole={actorRole} /> : null}
+      {actorRole === "admin" ? <p className="rounded-xl border bg-white p-4 text-sm">Email invitations are managed by an owner. Admins can create logins, reset passwords and manage ordinary staff access; owner and admin roles require an owner.</p> : <InviteUserCard roles={roles} dealers={dealers} />}
       <div className="grid gap-3 md:grid-cols-4">
         <Metric label="Active users" value={String(users.filter((user) => user.is_active).length)} />
         <Metric label="Roles" value={String(roles.length)} />
@@ -133,13 +136,15 @@ function InviteUserCard({ roles, dealers }: { roles: Record<string, any>[]; deal
 }
 
 function UsersTable({ rows, actorId, actorRole, roles }: { rows: Record<string, any>[]; actorId: string; actorRole: string; roles: Record<string, any>[] }) {
-  return <Table columns={["User", "Role", "Dealer", "Status", "Access"]} rows={rows} render={(row) => {
-    const name = row.full_name || row.email || "User";
+  return <Table columns={["User", "Login", "Role", "Dealer", "Status", "Access"]} rows={rows} render={(row) => {
+    const name = row.full_name || row.username || row.email || "User";
     const canManage = row.id !== actorId && (actorRole === "owner" || (actorRole === "admin" && !["owner", "admin"].includes(row.role)));
-    return [name, <Badge key="role" value={row.role ?? "viewer"} />, row.dealers?.dealer_name ?? "Factory",
+    const canReset = canResetPasswordFor(actorRole, actorId, { id: String(row.id), role: String(row.role) });
+    return [name, row.username ?? row.email ?? "-", <Badge key="role" value={row.role ?? "viewer"} />, row.dealers?.dealer_name ?? "Factory",
       <Badge key="status" value={row.is_active ? "active" : "deactivated"} />,
       <div key="access" className="flex flex-wrap gap-2">
         {canManage ? <ManageStaffAccess user={row} actorId={actorId} roles={roles.filter(role => actorRole === "owner" || !["owner", "admin"].includes(role.role_key))} /> : null}
+        {canReset ? <ResetStaffPassword user={row as any} /> : null}
         {canManage || row.id === actorId ? <StaffDevices id={row.id} name={name} canManage={canManage} /> : null}
       </div>];
   }} />;

@@ -48,7 +48,7 @@ export async function buildEntryAcceptanceBundle() {
     const screen=new URLSearchParams(location.search).get("screen")||(location.pathname.startsWith("/inventory")?"database":"quote");window.renderEntry(screen);
     document.querySelectorAll("[data-entry-screen]").forEach(button=>button.addEventListener("click",()=>{location.href=button.dataset.entryScreen==="database"?"/inventory/database?page=2&search=AL":"/?screen="+button.dataset.entryScreen}));
     document.getElementById("fixture-failure").addEventListener("click",event=>{window.entryFixture.failRpc=!window.entryFixture.failRpc;event.currentTarget.textContent=window.entryFixture.failRpc?"Restore page responses":"Fail next page refresh"});
-  ` }, bundle: true, write: false, platform: "browser", format: "iife", jsx: "automatic", plugins: [{ name: "entry-acceptance-boundaries", setup(api) {
+  ` }, bundle: true, write: false, platform: "browser", format: "iife",banner:{js:"var process=globalThis.process||{env:{NODE_ENV:\"production\"}};"}, jsx: "automatic", plugins: [{ name: "entry-acceptance-boundaries", setup(api) {
     for (const specifier of Object.keys(aliases)) api.onResolve({ filter: new RegExp("^" + specifier.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$") }, () => ({ path: specifier, namespace: "fixture" }));
     api.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => ({ contents: aliases[path], loader: "tsx", resolveDir: process.cwd() }));
   } }] });

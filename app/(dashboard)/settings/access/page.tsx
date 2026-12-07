@@ -13,7 +13,7 @@ export default async function AccessPage() {
   const supabase = await createClient();
   const seedResult = context.role === "owner" ? await supabase.rpc("ensure_staff_default_roles") : { error: null };
 
-  let usersQuery = supabase.from("app_users").select("id, full_name, email, phone, role, is_active, status, department, sales_region, dealers(dealer_name)").eq("company_id", context.companyId).order("updated_at", { ascending: false }).limit(100);
+  let usersQuery = supabase.from("app_users").select("id, full_name, username, email, phone, role, is_active, status, department, sales_region, dealers(dealer_name)").eq("company_id", context.companyId).order("updated_at", { ascending: false }).limit(100);
   let invitesQuery = supabase.from("invitations").select("id, full_name, email, status, expires_at, dealers(dealer_name)").eq("company_id", context.companyId).order("created_at", { ascending: false }).limit(50);
   let dealersQuery = supabase.from("dealers").select("id, dealer_name, dealer_code, is_active").eq("company_id", context.companyId).order("dealer_name");
 

@@ -1,14 +1,14 @@
 import {z} from "zod";
 import {buildVerifiedPackingListItems} from "@/lib/pcda/dispatch";
 
-const orderRow=z.object({id:z.string().uuid(),order_number:z.string().nullable(),customer_name:z.string().nullable().optional(),company_name:z.string().nullable().optional()});
+const orderRow=z.object({id:z.string().guid(),order_number:z.string().nullable(),customer_name:z.string().nullable().optional(),company_name:z.string().nullable().optional()});
 export function readDispatchOrderOptions(data:unknown){
   const rows=z.array(orderRow).max(50).parse(data);
   if(new Set(rows.map(row=>row.id)).size!==rows.length)throw new Error("Conflicting order choices");
   return rows.map(row=>({value:row.id,label:`${row.order_number||"Order"} - ${row.company_name||row.customer_name||"Customer"}`}));
 }
-const source=z.object({id:z.string().uuid(),sourceKind:z.enum(["reservation","dealer_stock","production"]),sourceLabel:z.string().min(1),
-  profileId:z.string().uuid(),profileLabel:z.string().min(1),stockBatchId:z.string().uuid().nullable(),stockBatchLabel:z.string().nullable(),
+const source=z.object({id:z.string().guid(),sourceKind:z.enum(["reservation","dealer_stock","production"]),sourceLabel:z.string().min(1),
+  profileId:z.string().guid(),profileLabel:z.string().min(1),stockBatchId:z.string().guid().nullable(),stockBatchLabel:z.string().nullable(),
   availableWeightKg:z.number().finite().positive(),availablePieces:z.number().int().nonnegative().safe(),availableLengthM:z.number().finite().nonnegative(),
   exactProductionLine:z.boolean().optional(),needsFinishingReceipt:z.boolean().optional()});
 export type DispatchPreparationSource=z.infer<typeof source>;

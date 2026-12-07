@@ -1,5 +1,5 @@
 import {z} from "zod";
-const uuid=z.string().uuid(),q=z.number().finite().nonnegative().max(1000000000),page=z.number().int().min(1).max(10000).default(1);
+const uuid=z.string().guid(),q=z.number().finite().nonnegative().max(1000000000),page=z.number().int().min(1).max(10000).default(1);
 export const machineUsageCommandSchema=z.discriminatedUnion("command",[
   z.object({command:z.literal("machines.list"),page}).strict(),
   z.object({command:z.literal("meters.list"),page}).strict(),

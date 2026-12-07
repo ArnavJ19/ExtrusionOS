@@ -11,7 +11,7 @@ import { entityLink } from "@/lib/entities/registry";
 export default async function MaintenanceBreakdownPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const context = await getSessionContext();
-  if (!z.string().uuid().safeParse(id).success || context.dealerId || !hasRouteAccess("/maintenance", context.role)) notFound();
+  if (!z.string().guid().safeParse(id).success || context.dealerId || !hasRouteAccess("/maintenance", context.role)) notFound();
   const db = await createClient();
   const record = await db.from("breakdown_logs").select("id,machine_id").eq("company_id", context.companyId).eq("id", id).maybeSingle();
   if (record.error) throw Error("Could not load the breakdown. Try again.");

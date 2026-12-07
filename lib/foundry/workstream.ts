@@ -24,12 +24,12 @@ export const instrumentKinds = {
 } as const;
 
 export const instrumentPacket = z.object({
-  device_id: z.string().uuid(),
+  device_id: z.string().guid(),
   packet_id: z.string().regex(/^[A-Za-z0-9_.-]{1,72}$/),
   measured_at: z.string().datetime({ offset: true }),
   subject_kind: z.enum(["weighing_session", "heat", "scrap_bin", "homogenising", "treatment", "production_job", "machine"]),
-  subject_id: z.string().uuid(),
-  readings: z.record(z.unknown())
+  subject_id: z.string().guid(),
+  readings: z.record(z.string(), z.unknown())
 }).strict();
 
 export type Assay = Record<string, number>;

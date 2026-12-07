@@ -9,7 +9,7 @@ import { IMPROVEMENT_VIEWS, improvementDetailSchema, canReadImprovement, type Im
 
 export default async function ImprovementDetailPage({ params, searchParams }: { params: Promise<{ view: string; id: string }>; searchParams: Promise<{ page?: string }> }) {
   const context = await getSessionContext(); const route = await params; const query = await searchParams;
-  if (!Object.hasOwn(IMPROVEMENT_VIEWS, route.view) || !z.string().uuid().safeParse(route.id).success) redirect("/tasks/improvement");
+  if (!Object.hasOwn(IMPROVEMENT_VIEWS, route.view) || !z.string().guid().safeParse(route.id).success) redirect("/tasks/improvement");
   const view = route.view as ImprovementView;
   if (!canReadImprovement(context.role, view)) redirect("/tasks/improvement");
   const page = Math.min(Math.max(Number.parseInt(query.page ?? "1", 10) || 1, 1), 100000);

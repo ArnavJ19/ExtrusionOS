@@ -5,7 +5,7 @@ import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
-const schema = z.object({ order_id: z.string().uuid() });
+const schema = z.object({ order_id: z.string().guid() });
 
 export async function POST(request: Request) {
   try {

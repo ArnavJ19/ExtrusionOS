@@ -11,17 +11,17 @@ const pieces = z.union([z.number(), z.string().trim().min(1).transform(Number)])
   .pipe(z.number().int().min(0).max(2_147_483_647));
 
 export const productionLinePlanSchema = z.object({
-  job_id: z.string().uuid(),
+  job_id: z.string().guid(),
   expected_version: z.string().datetime({ offset: true }),
   planned_pieces: pieces.optional(),
   lines: z.array(z.object({
-    order_item_id: z.string().uuid(),
+    order_item_id: z.string().guid(),
     planned_quantity_kg: kilograms.refine(value => value > 0, "Enter positive planned kilograms for each line.")
   })).min(1).max(productionLineLimit)
 });
 
 export const productionLineActualsSchema = z.array(z.object({
-  order_item_id: z.string().uuid(),
+  order_item_id: z.string().guid(),
   actual_quantity_kg: kilograms,
   actual_pieces: pieces
 }).refine(line => (line.actual_quantity_kg === 0) === (line.actual_pieces === 0),

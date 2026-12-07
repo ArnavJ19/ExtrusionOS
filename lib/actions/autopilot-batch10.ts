@@ -146,7 +146,7 @@ export async function systemOrderDraftAction(configurationId: string): Promise<R
   try {
     const ctx = await getSessionContext();
     if (ctx.dealerId || !(SYSTEM_ORDER_ROLES as readonly string[]).includes(ctx.role)) return { success: false, error: "Orders from configurator projects are prepared by sales." };
-    const id = z.string().uuid().safeParse(configurationId);
+    const id = z.string().guid().safeParse(configurationId);
     if (!id.success) return { success: false, error: "Configurator project not found." };
     const supabase = await createClient();
     const read = await supabase.rpc("ap_systems_order", { p_command: "draft", p_payload: { configuration_id: id.data } });
@@ -170,7 +170,7 @@ export async function systemOrderDraftAction(configurationId: string): Promise<R
   }
 }
 
-const linkSchema = z.object({ configuration_id: z.string().uuid(), order_id: z.string().uuid(),
+const linkSchema = z.object({ configuration_id: z.string().guid(), order_id: z.string().guid(),
   lines: z.array(z.object({ profile_code: z.string().max(80), stock_length_m: z.number().positive(), pieces: z.number().int().positive(), free_pieces: z.number().int().min(0) }).strict()).max(100) }).strict();
 
 /** AP-070: after the order was saved through the normal order entry, the project records it. */

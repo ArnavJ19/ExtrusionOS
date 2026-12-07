@@ -19,7 +19,7 @@ const report = z.object({
   totals: bridgeRow, rows: z.array(bridgeRow), cast_dross_kg: z.number().nullable(), observed_openings: z.number().int(),
   charge_checks: z.object({
     heats: z.number().int(), charge_kg: z.number(), posted_kg: z.number(), mismatches: z.number().int(),
-    rows: z.array(z.object({ id: z.string().uuid(), label: z.string(), record_date: z.string().date(),
+    rows: z.array(z.object({ id: z.string().guid(), label: z.string(), record_date: z.string().date(),
       charge_scrap_kg: z.number(), posted_scrap_kg: z.number(), difference_kg: z.number() })),
   }),
 });

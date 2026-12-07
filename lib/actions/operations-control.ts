@@ -46,7 +46,7 @@ export async function controlAction(input: unknown): Promise<ControlResult> {
 /** NOV-005: read-only fulfilment ledger for the order page. */
 export async function orderLedgerAction(input: unknown): Promise<ControlResult<FulfilmentLedger>> {
   try {
-    const parsed = z.object({ order_id: z.string().uuid() }).strict().safeParse(input);
+    const parsed = z.object({ order_id: z.string().guid() }).strict().safeParse(input);
     const context = await getSessionContext();
     if (!parsed.success || context.dealerId || !canReadControl(context.role, "ledger")) return { success: false, error: "The order ledger is unavailable for this request." };
     const result = await (await createClient()).rpc("order_fulfilment_ledger", { p_order_id: parsed.data.order_id });

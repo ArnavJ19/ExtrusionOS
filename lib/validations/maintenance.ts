@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const text = z.string().trim().max(4000);
-const id = z.string().uuid();
+const id = z.string().guid();
 const common = {
   machine_id: id,
   machine_type: z.enum(["extrusion_press", "billet_heater", "aging_oven", "puller", "stretcher",

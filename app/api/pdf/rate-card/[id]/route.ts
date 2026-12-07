@@ -11,7 +11,7 @@ import type { RateCard } from "@/lib/commercial/rate-card";
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
   if (context.dealerId || !(RATE_CARD_READERS as readonly string[]).includes(context.role)) return NextResponse.json({ error: "Permission denied" }, { status: 403 });
-  const parsed = z.string().uuid().safeParse((await params).id);
+  const parsed = z.string().guid().safeParse((await params).id);
   if (!parsed.success) return NextResponse.json({ error: "Invalid rate card ID" }, { status: 400 });
   try {
     const supabase = await createClient();

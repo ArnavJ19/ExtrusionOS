@@ -324,12 +324,12 @@ test("AP-066 shift target from the published plan nets planned maintenance and t
   assert.equal(floor.presses.find(p => p.machine_id === i.press).actual.pushes, 1);
 });
 
-test("Batch 2 tables are company-scoped with RLS, no client writes, and only the batch functions are callable", async () => {
+test("Batch 2 tables keep company RLS and authenticated writes behind the batch functions", async () => {
   const tables = ["press_floor_settings", "scrap_standards", "production_scrap_derivations", "scrap_yard_weighings", "production_push_events", "press_idle_intervals", "press_die_changes",
     "press_die_change_corrections", "inspection_sampling_triggers", "qc_sample_requirements", "qc_sample_results", "die_service_bookings", "pm_plans", "pm_work_orders"];
   for (const t of tables) {
     const row = await f.one("select c.relrowsecurity rls, exists(select 1 from pg_index x join pg_attribute a on a.attrelid=x.indrelid and a.attnum=x.indkey[0] where x.indrelid=c.oid and a.attname='company_id') idx, has_table_privilege('authenticated', c.oid, 'INSERT') ins, has_table_privilege('authenticated', c.oid, 'SELECT') sel from pg_class c where c.oid=('public.'||$1)::regclass", [t]);
-    assert.deepEqual(row, { rls: true, idx: true, ins: false, sel: false }, t);
+    assert.deepEqual(row, { rls: true, idx: true, ins: false, sel: t === "scrap_yard_weighings" }, t);
   }
   for (const fn of ["ap_press", "ap_scrap", "ap_dies", "ap_pm", "ap_sampling"]) {
     const row = await f.one("select has_function_privilege('authenticated', ('public.'||$1||'(text,jsonb)')::regprocedure, 'EXECUTE') a, has_function_privilege('anon', ('public.'||$1||'(text,jsonb)')::regprocedure, 'EXECUTE') b", [fn]);
@@ -339,6 +339,29 @@ test("Batch 2 tables are company-scoped with RLS, no client writes, and only the
   await assert.rejects(() => f.call("ap_press", "job", { job_id: i.foreignJob }, i.productionManager), /Job not found/);
   const foreign = await f.call("ap_press", "floor", {}, i.foreign).catch(e => e);
   assert.ok(foreign instanceof Error || !foreign.presses.some(p => p.machine_id === i.press), "a foreign company never sees this factory's presses");
+});
+
+test("Foundry yard weighing reads are limited to linked lots and authorized company roles", async () => {
+  const ownLot = nid(9071), foreignLot = nid(9072);
+  const ownCount = nid(9073), foreignCount = nid(9074);
+  const month = "2026-10";
+  const history = await f.call("ap_scrap", "weigh", { month, weighed_kg: 12, reference: "Monthly yard history" }, i.productionManager);
+  await seed(`insert into foundry_aluminium_scrap(id,company_id,scrap_number,scrap_source,weight_kg,scrap_quality)
+    values($1,$2,'YARD-OWN','in_house',10,'clean'),($3,$4,'YARD-OTHER','in_house',15,'clean')`,
+  [ownLot, i.company, foreignLot, i.foreignCompany]);
+  await seed(`insert into scrap_yard_weighings(id,company_id,month,weighed_kg,reference,recorded_by,scrap_lot_id)
+    values($1,$2,$3,10,'Linked yard count',$4,$5),($6,$7,$3,15,'Foreign linked yard count',$8,$9)`,
+  [ownCount, i.company, month + "-01", i.inventory, ownLot, foreignCount, i.foreignCompany, i.foreign, foreignLot]);
+  const rows = actor => f.asUser("select id from public.scrap_yard_weighings where id=any($1::uuid[])",
+    [[ownCount, foreignCount, history.id]], actor);
+  assert.deepEqual(await rows(i.inventory), [{ id: ownCount }]);
+  assert.deepEqual(await rows(i.foreign), [{ id: foreignCount }]);
+  assert.deepEqual(await rows(i.sales), []);
+  assert.deepEqual(await rows(i.dealer), []);
+  await assert.rejects(() => f.asUser("update public.scrap_yard_weighings set reference='Changed' where id=$1",
+    [ownCount], i.inventory), { code: "42501" });
+  const reconcile = await f.call("ap_scrap", "reconcile", { month }, i.productionManager);
+  assert.ok(reconcile.weighings.some(row => row.id === history.id), "monthly reconciliation retains its historical records");
 });
 
 test("AP-012 the TypeScript yield mirror matches the database function on varied inputs", async () => {

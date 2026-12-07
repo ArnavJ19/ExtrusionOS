@@ -70,7 +70,7 @@ async function InvoiceSettlementPanel({ invoiceId, canManage }: { invoiceId: str
   const reconciliation = reconcileInvoiceSettlement(invoice.data, payments.data ?? [], creditNotes.data ?? []);
   const issuedCredit = (creditNotes.data ?? []).find((note) => note.status === "issued") ?? null;
   return (
-    <Card>
+    <Card id="receivable-reconciliation" className="scroll-mt-24">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="section-title">Receivable Reconciliation</h2><p className="mt-1 text-sm font-medium text-slate-500">Invoice total less net receipts and return credit notes equals the balance. Refunds paid back to the customer reduce net receipts.</p></div>

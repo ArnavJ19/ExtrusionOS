@@ -656,11 +656,11 @@ export async function handoffSystemConfigurationToProduction(configurationId: st
 export async function generateSystemQuote(configurationId: string) {
   const context = await getSystemsConfiguratorContext("create");
   if (!["owner", "admin"].includes(context.role)) throw new Error("An owner or admin must price this configuration.");
-  const parsedId = z.string().uuid().parse(configurationId);
+  const parsedId = z.string().guid().parse(configurationId);
   const supabase = await createClient();
   const result = await supabase.rpc("generate_system_quote_atomic", { p_configuration_id: parsedId });
   if (result.error) throw result.error;
-  const quoteId = z.string().uuid().parse(result.data);
+  const quoteId = z.string().guid().parse(result.data);
   revalidatePath(`/systems-configurator/projects/${parsedId}`);
   revalidatePath(`/systems-configurator/projects/${parsedId}/quote`);
   revalidatePath("/quotes");

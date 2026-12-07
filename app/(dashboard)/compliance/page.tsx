@@ -37,7 +37,7 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
     .select("id,equipment_name,equipment_id_code,calibration_date,next_due_date,calibrated_by,status", paged ? { count: "exact" } : undefined)
     .eq("company_id", context.companyId).order("next_due_date").order("id");
   if (search.instrument !== undefined) {
-    const selected = z.string().uuid().safeParse(search.instrument);
+    const selected = z.string().guid().safeParse(search.instrument);
     if (!selected.success) notFound();
     const result = await assuranceAction({ command: "detail", view: "instruments", id: selected.data, page: 1 });
     const detail = result.success ? assuranceDetailSchema.safeParse(result.data) : null;

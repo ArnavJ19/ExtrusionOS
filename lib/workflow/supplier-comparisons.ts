@@ -1,10 +1,10 @@
 import {z} from "zod";
-const uuid=z.string().uuid(),num=z.number().finite(),date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value=>{const parsed=new Date(`${value}T00:00:00Z`);return !Number.isNaN(parsed.valueOf())&&parsed.toISOString().slice(0,10)===value;},"Enter a valid date");
+const uuid=z.string().guid(),num=z.number().finite(),date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value=>{const parsed=new Date(`${value}T00:00:00Z`);return !Number.isNaN(parsed.valueOf())&&parsed.toISOString().slice(0,10)===value;},"Enter a valid date");
 export const comparisonRequestSchema=z.object({id:uuid,title:z.string().trim().min(3).max(160),specification:z.string().trim().min(5).max(2000),unit:z.enum(["kg","m","piece"]),quantity:num.positive().max(100000000).multipleOf(0.001),required_by:date.nullable()}).strict().refine(value=>value.unit!=="piece"||Number.isInteger(value.quantity),"Piece requirements must be whole numbers");
 export const supplierOfferSchema=z.object({id:uuid,request_id:uuid,vendor_id:uuid,source_reference:z.string().trim().min(2).max(200),document_id:uuid.nullable(),offered_quantity:num.positive().max(100000000),unit:z.enum(["kg","tonne","g","m","mm","piece","dozen"]),unit_rate:num.nonnegative().max(100000000),freight_mode:z.enum(["included","excluded","unknown"]),freight_amount:num.nonnegative().max(100000000).nullable(),gst_percent:num.min(0).max(100),freight_gst_percent:num.min(0).max(100),delivery_date:date.nullable(),valid_until:date.nullable(),payment_terms:z.string().trim().min(2).max(500),specification_matches:z.boolean(),exclusions:z.string().trim().max(1000)}).strict();
 const list={page:z.number().int().min(1).max(10000).default(1),search:z.string().trim().max(80).default("")};
 export const supplierComparisonCommandSchema=z.union([
-  z.object({command:z.literal("request.create"),...comparisonRequestSchema.innerType().shape}).strict().refine(value=>value.unit!=="piece"||Number.isInteger(value.quantity),"Piece requirements must be whole numbers"),
+  z.object({command:z.literal("request.create"),...comparisonRequestSchema.shape}).strict().refine(value=>value.unit!=="piece"||Number.isInteger(value.quantity),"Piece requirements must be whole numbers"),
   supplierOfferSchema.extend({command:z.literal("offer.create")}).strict(),
   z.object({command:z.literal("requests.list"),...list,sort:z.enum(["newest","title"]).default("newest")}).strict(),
   z.object({command:z.literal("vendors.list"),...list}).strict(),

@@ -9,7 +9,7 @@ export const DECISIONS = { approve: "Approve", reject: "Reject", clarify: "Reque
 export type Decision = keyof typeof DECISIONS;
 
 const noControl = (value: string) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const version = z.string().regex(/^[0-9a-f]{32}$/, "Refresh the inbox before deciding");
 
 export const approvalCommandSchema = z.discriminatedUnion("command", [

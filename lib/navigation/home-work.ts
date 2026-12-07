@@ -207,7 +207,7 @@ export function parseWorkAction(value: string | undefined): { hub: Hub; action: 
 
 export const homeWorkItemSchema = z.object({ hub: z.enum(HUBS), view: z.string(), id: z.string(), label: z.string().nullable(), status: z.string().nullable(),
   summary: z.string().nullable(), due_date: z.string().nullable(), href: z.string().startsWith("/tasks/"), source_href: z.string().nullable().optional() });
-export const homeWorkRecordSchema = z.object({ kind: z.enum(HOME_KIND_KEYS), id: z.string().uuid(), groups: z.array(z.object({ hub: z.enum(HUBS), view: z.string(), total: z.number() })),
+export const homeWorkRecordSchema = z.object({ kind: z.enum(HOME_KIND_KEYS), id: z.string().guid(), groups: z.array(z.object({ hub: z.enum(HUBS), view: z.string(), total: z.number() })),
   items: z.array(homeWorkItemSchema) });
 export type HomeWorkRecord = z.infer<typeof homeWorkRecordSchema>;
 export const homeWorkAttentionSchema = z.object({ total_count: z.number(), items: z.array(homeWorkItemSchema) });

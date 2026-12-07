@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const page = z.number().int().min(1).max(100000).optional();
 const note = (min: number) => z.string().trim().min(min).max(500);

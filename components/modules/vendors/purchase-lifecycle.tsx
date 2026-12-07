@@ -1,6 +1,7 @@
 "use client";
 
 import { BillFinanceReview, PurchaseTrace, ReceiptWeighbridgeFields } from "@/components/modules/finance/purchasing";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -632,6 +633,7 @@ export function PurchaseLifecycle({
       <div className="mt-4"><PurchaseTrace key={selectedOrder.id} orderId={selectedOrder.id} status={selectedOrder.status} lines={selectedOrder.lines}
         canPrice={role === "owner" || role === "admin"} canFinance={["owner", "admin", "accounts"].includes(role)}
         onPrice={() => openOrder(selectedOrder.id, "order-detail", false)} /></div>
+      <div className="mt-4"><RecordHistory key={selectedOrder.id} type="purchase_orders" id={selectedOrder.id} /></div>
       {canManage && selectedOrder.status === "draft" ? <button type="button" onClick={() => issueOrder(selectedOrder.id)} className="mt-4 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white">Issue PO for receiving</button> : null}
       <button type="button" onClick={() => setWorkspace("overview")} className="mt-4 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700">Back to overview</button>
     </section> : null}

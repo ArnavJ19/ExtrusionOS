@@ -4,7 +4,7 @@
 import { z } from "zod";
 import { BUDGET_METRICS, type BudgetMeasure } from "../calculations/costing.ts";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const page = z.number().int().min(1).max(1000).optional();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
 const month = z.string().regex(/^\d{4}-\d{2}$/, "Choose a month");

@@ -148,10 +148,10 @@ export function canPayExpense(expense: Pick<ExpenseActionContext, "approval_stat
 }
 
 const optionalText = z.string().trim().max(2000).optional().nullable().transform((value) => value || null);
-const optionalUuid = z.union([z.string().uuid(), z.literal(""), z.null()]).optional().transform((value) => value || null);
+const optionalUuid = z.union([z.string().guid(), z.literal(""), z.null()]).optional().transform((value) => value || null);
 const optionalDate = z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date"), z.literal(""), z.null()]).optional()
   .transform((value) => value || null);
-const money = (label: string) => z.coerce.number({ invalid_type_error: `${label} must be a number` })
+const money = (label: string) => z.coerce.number({ error: `${label} must be a number` })
   .finite(`${label} must be a finite number`).nonnegative(`${label} cannot be negative`).default(0);
 
 export const manualExpenseInputSchema = z.object({
@@ -192,14 +192,14 @@ export const manualExpenseInputSchema = z.object({
 export type ManualExpenseInput = z.input<typeof manualExpenseInputSchema>;
 
 export const expensePaymentInputSchema = z.object({
-  expense_id: z.string().uuid("Select an approved expense"),
+  expense_id: z.string().guid("Select an approved expense"),
   amount_paid: z.coerce.number().finite("Enter a valid amount").positive("Amount must be greater than zero"),
   payment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Payment date is required"),
   payment_method: z.enum(supplierPaymentMethods, { message: "Select a valid payment method" }),
   bank_account: optionalText,
   reference_number: optionalText,
   notes: optionalText,
-  idempotency_key: z.string().uuid()
+  idempotency_key: z.string().guid()
 }).superRefine((value, ctx) => {
   if (referenceRequiredMethods.includes(value.payment_method) && !value.reference_number) {
     ctx.addIssue({ code: "custom", path: ["reference_number"], message: "Reference number is required for bank, UPI and cheque payments." });
@@ -208,14 +208,14 @@ export const expensePaymentInputSchema = z.object({
 export type ExpensePaymentInput = z.input<typeof expensePaymentInputSchema>;
 
 export const supplierCreditInputSchema = z.object({
-  expense_id: z.string().uuid(),
+  expense_id: z.string().guid(),
   credit_type: z.enum(["credit_note", "refund"]),
   amount: z.coerce.number().finite("Enter a valid amount").positive("Amount must be greater than zero"),
   credit_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date is required"),
   payment_method: z.enum(supplierPaymentMethods).optional().nullable(),
   reference_number: optionalText,
   reason: z.string().trim().min(5, "Enter a clear reason").max(1000),
-  idempotency_key: z.string().uuid()
+  idempotency_key: z.string().guid()
 }).superRefine((value, ctx) => {
   if (value.credit_type === "credit_note" && !value.reference_number) {
     ctx.addIssue({ code: "custom", path: ["reference_number"], message: "Enter the supplier credit note number." });
@@ -230,7 +230,7 @@ export const supplierCreditInputSchema = z.object({
 export type SupplierCreditInput = z.input<typeof supplierCreditInputSchema>;
 
 export const expenseTransitionInputSchema = z.object({
-  expense_id: z.string().uuid(),
+  expense_id: z.string().guid(),
   action: z.enum(["submit", "approve", "reject", "reopen", "cancel"]),
   note: z.string().trim().max(1000).optional().nullable()
 }).superRefine((value, ctx) => {
@@ -240,9 +240,9 @@ export const expenseTransitionInputSchema = z.object({
 });
 
 export const settlementReversalInputSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   reason: z.string().trim().min(5, "Enter a clear reversal reason").max(1000),
-  idempotency_key: z.string().uuid()
+  idempotency_key: z.string().guid()
 });
 
 export function expensePaymentRequestKey(input: Omit<ExpensePaymentInput, "idempotency_key">) {

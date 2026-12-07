@@ -13,7 +13,7 @@ export const IN_FLIGHT_POLICIES = {
 export type InFlightPolicy = keyof typeof IN_FLIGHT_POLICIES;
 export const VERSION_STATUS = { draft: "Draft", in_review: "In review", released: "Released", withdrawn: "Withdrawn" } as const;
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const hash = z.string().regex(/^[0-9a-f]{32}$/);
 export const stepSchema = z.object({
   text: z.string().trim().min(3, "Each step needs an instruction of 3 to 300 characters").max(300, "Each step needs an instruction of 3 to 300 characters"),

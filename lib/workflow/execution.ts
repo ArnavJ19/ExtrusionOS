@@ -45,7 +45,7 @@ export function canReadExecution(role: string, view?: ExecutionView) {
 export const CONTACT_ROLES = ["owner", "admin", "factory_manager", "dispatch_manager", "dispatch", "sales_manager", "sales"];
 
 // Read models also use deterministic PostgreSQL UUIDs without RFC version bits.
-const uuid = z.string().uuid("Choose a record from the search results");
+const uuid = z.string().guid("Choose a record from the search results");
 const control = /[\u0000-\u001f\u007f]/;
 const note = z.string().trim().min(5, "Explain the action in at least 5 characters").max(500, "Keep the explanation within 500 characters").refine(value => !control.test(value), "Remove control characters");
 // The database refuses control characters, including line breaks; forms join lines before sending.
@@ -138,7 +138,7 @@ export const executionMutationSchema = z.discriminatedUnion("action", [
     const ids = value.records.map(record => record.id);
     if (new Set(ids).size !== ids.length) issue("records", "A task is selected twice");
     if (value.selection === "page" && ids.length > 10) issue("records", "A page selection holds at most 10 tasks");
-    if (value.field === "assigned_to" && !z.string().uuid().safeParse(value.value).success) issue("value", "Choose the assignee");
+    if (value.field === "assigned_to" && !z.string().guid().safeParse(value.value).success) issue("value", "Choose the assignee");
     if (value.field === "priority" && !["low", "normal", "high", "urgent"].includes(value.value)) issue("value", "Choose a priority");
     if (value.field === "due_date" && !day.safeParse(value.value).success) issue("value", "Choose a date");
   }

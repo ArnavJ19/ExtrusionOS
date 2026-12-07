@@ -20,6 +20,6 @@ export async function linkedDocumentAction(input:unknown){
       if(signed.error||!signed.data?.signedUrl)return {success:false as const,error:"The approved file could not be opened. Retry after checking storage access."};
       return {success:true as const,kind:"url" as const,data:{url:signed.data.signedUrl,fileName:source.file_name}};
     }
-    return {success:true as const,kind:"linked" as const,data:z.object({id:z.string().uuid()}).strict().parse(result.data)};
+    return {success:true as const,kind:"linked" as const,data:z.object({id:z.string().guid()}).strict().parse(result.data)};
   }catch{return {success:false as const,error:"Document access or linking could not be confirmed. Retry the same link request to check its result."};}
 }

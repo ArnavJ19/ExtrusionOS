@@ -283,7 +283,9 @@ test("source audit: the hub is server-guarded, client files never touch privileg
     assert.match(source, /canReadCommercial|canUseCommercialAction/, page);
   }
   assert.match(read("app/(dashboard)/tasks/commercial/database/page.tsx"), /<BusinessWorkflowTable/);
-  assert.match(read("components/data/business-workflow-table.tsx"), /<DataTable/);
+  // Registers now render through RegisterTable, a thin CSV-export wrapper around the shared DataTable.
+  assert.match(read("components/data/business-workflow-table.tsx"), /<RegisterTable/);
+  assert.match(read("components/data/register-table.tsx"), /<DataTable/);
   assert.match(read("app/globals.css"), /\.industrial-table td\s*{[^}]*var\(--density-row-y\)/);
   assert.match(read("components/layout/app-shell.tsx"), /<DensityControl scope=/);
   assert.equal(COMMERCIAL_ROLES.includes("dealer_admin"), false);

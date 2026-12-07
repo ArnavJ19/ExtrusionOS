@@ -14,7 +14,7 @@ export async function reportBrowserError(error: unknown, pathname: string, diges
   try {
     const e = error instanceof Error ? error : new Error(typeof error === "string" ? error : "Unknown error");
     const message = (e.message || "Unknown error").slice(0, 2000);
-    const key = `${e.name}|${message}|${errorRoute(pathname)}`;
+    const key = `${e.name}|${message}|${errorRoute(pathname)}|${digest?.slice(0, 80) ?? ""}`;
     if (sent.has(key) || count >= 20) return;
     sent.add(key); count += 1;
     await fsBatch4Action("fs_monitoring", "report", { route: errorRoute(pathname), name: (e.name || "Error").slice(0, 80), message, ...(digest ? { digest: digest.slice(0, 80) } : {}),

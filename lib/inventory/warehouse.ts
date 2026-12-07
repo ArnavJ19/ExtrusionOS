@@ -14,7 +14,7 @@ export const stockViews = {
 
 export const stockView = z.enum(["warehouse", "ledger", "packaging", "counts", "offcuts", "billets"]);
 export type StockView = z.infer<typeof stockView>;
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const amount = z.number().finite();
 const location = z.object({
   owner_type: z.string().optional(), owner_id: uuid.nullish(), custody: z.string().optional(),
@@ -24,7 +24,7 @@ const rack = z.object({ id: uuid, code: z.string(), name: z.string(), site_id: u
 const site = z.object({ id: uuid, name: z.string(), type: z.string() });
 const base = z.object({ total: z.number().int().nonnegative(), page: z.number().int().positive() });
 export const warehouseResult = base.extend({
-  racks: z.array(rack), sites: z.array(site), rows: z.array(z.unknown()), summary: z.record(z.unknown()),
+  racks: z.array(rack), sites: z.array(site), rows: z.array(z.unknown()), summary: z.record(z.string(), z.unknown()),
 });
 export type WarehouseResult = z.infer<typeof warehouseResult>;
 export const bundleRows = z.array(z.object({
@@ -63,19 +63,19 @@ export const stockMutation = z.discriminatedUnion("command", [
   z.object({ command: z.literal("rack"), site: uuid, code: text(2, 30), name: text(2, 80) }),
   z.object({ command: z.literal("schedule"), rack: uuid, interval: z.coerce.number().int().min(1).max(365), priority: z.enum(["high_value", "standard"]), due: date }),
   z.object({ command: z.literal("counts.open") }),
-  z.object({ command: z.literal("opening.sign"), account: uuid, quantity: text(1, 20).pipe(z.coerce.number().nonnegative()), pieces: text(1, 10).pipe(z.coerce.number().int().nonnegative()).optional(), evidence: text(8, 240) }),
+  z.object({ command: z.literal("opening.sign"), account: uuid, quantity: text(1, 20).pipe(z.coerce.number<string>().nonnegative()), pieces: text(1, 10).pipe(z.coerce.number<string>().int().nonnegative()).optional(), evidence: text(8, 240) }),
   z.object({ command: z.literal("transfer.document"), transfer: uuid, type: z.enum(["delivery_challan", "tax_invoice"]), reference: text(1, 120) }),
   z.object({ command: z.literal("billet.map"), legacy: uuid, lot_kind: z.enum(["foundry", "purchased"]), lot_number: text(1, 100), evidence: text(10, 2000) }),
-  z.object({ command: z.literal("toll.return"), customer: uuid, job: uuid, quantity: text(1, 20).pipe(z.coerce.number().positive()), reference: text(1, 60), request: uuid }),
+  z.object({ command: z.literal("toll.return"), customer: uuid, job: uuid, quantity: text(1, 20).pipe(z.coerce.number<string>().positive()), reference: text(1, 60), request: uuid }),
   z.object({ command: z.literal("toll.billing"), dispatch: uuid, challan: text(1, 60), statement: text(1, 60),
-    sac: z.string().regex(/^\d{6}$/), gst: text(1, 6).pipe(z.coerce.number().min(0).max(100)), note: text(8, 240) }),
-  z.object({ command: z.literal("clearance.rate"), profile: uuid, rate: text(1, 14).pipe(z.coerce.number().positive()), evidence: text(8, 240) }),
+    sac: z.string().regex(/^\d{6}$/), gst: text(1, 6).pipe(z.coerce.number<string>().min(0).max(100)), note: text(8, 240) }),
+  z.object({ command: z.literal("clearance.rate"), profile: uuid, rate: text(1, 14).pipe(z.coerce.number<string>().positive()), evidence: text(8, 240) }),
 ]);
 
 export const customerMetalMonth = z.object({
   customer: z.string(), month: z.string(), opening_kg: amount, closing_kg: amount, received_kg: amount, issued_kg: amount,
   profile_returned_kg: amount, scrap_returned_kg: amount, raw_returned_kg: amount, agreed_loss_kg: amount, net_reversals_kg: amount,
-  custody: z.record(amount),
+  custody: z.record(z.string(), amount),
 });
 
 export type StockActionState = { ok: boolean; message: string } | null;

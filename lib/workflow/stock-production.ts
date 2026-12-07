@@ -1,5 +1,5 @@
 import { z } from "zod";
-const uuid=z.string().uuid(),page=z.number().int().min(1).max(10000).default(1),q=z.number().finite().nonnegative();
+const uuid=z.string().guid(),page=z.number().int().min(1).max(10000).default(1),q=z.number().finite().nonnegative();
 export const stockProductionCommandSchema=z.discriminatedUnion("command",[
   z.object({command:z.literal("lines.list"),order_id:uuid,page}).strict(),z.object({command:z.literal("line.plan"),order_item_id:uuid,page}).strict(),
   z.object({command:z.literal("stock.allocate"),id:uuid,order_item_id:uuid,batch_id:uuid,pieces:z.number().int().positive().max(1000000),fingerprint:z.string().regex(/^[a-f0-9]{32}$/),page}).strict(),

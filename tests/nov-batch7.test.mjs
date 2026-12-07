@@ -198,7 +198,7 @@ test("NOV-017: warnings name held, reserved and consumed material, and actions f
   assert.deepEqual(scanTask.scanActions("die", { id: n7(61) }, all).map(a => a.label), ["Die operating history", "Open die record"]);
   assert.deepEqual(scanTask.scanActions("die", { id: n7(61) }, none), []);
   assert.deepEqual(scanTask.scanActions("inventory_batch", { id: n7(62), status: "available", qc_status: "on_hold" }, all).map(a => a.label), ["Stock balances"], "held stock is not offered for splitting");
-  assert.deepEqual(scanTask.scanActions("production_job", { id: n7(63), status: "in_progress" }, all).map(a => a.label), ["Open job", "Record output"]);
+  assert.deepEqual(scanTask.scanActions("production_job", { id: n7(63), status: "in_progress" }, all).map(a => a.label), ["Open job", "Open billet issue for this job", "Record output"]);
   assert.deepEqual(scanTask.scanActions("order", { id: n7(64), current_stage: "delivered" }, all).map(a => a.label), ["Open order"]);
 });
 

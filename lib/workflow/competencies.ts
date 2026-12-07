@@ -10,7 +10,7 @@ export type Level = keyof typeof LEVELS;
 export const ACTIONS = { qc_release: "QC release of material", production_start: "Starting a production job" } as const;
 export type RestrictedAction = keyof typeof ACTIONS;
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 export const competencyCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("catalog.list") }).strict(),
   z.object({

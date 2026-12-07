@@ -6,7 +6,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { HEAT_OPERATORS, hasFoundryRole, instrumentKinds } from "@/lib/foundry/workstream";
 
-const id = z.string().uuid();
+const id = z.string().guid();
 const kg = z.number().finite().min(0).max(1000000000);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const instant = z.string().datetime({ offset: true });
@@ -14,7 +14,7 @@ const note = z.string().trim().max(1000);
 const ref = z.string().trim().min(2).max(160);
 const stage = z.enum(["melting", "extrusion", "finishing", "dispatch", "plant"]);
 const sampleStage = z.enum(["melt", "cast", "retest"]);
-const assay = z.record(z.number().min(0).max(100));
+const assay = z.record(z.string(), z.number().min(0).max(100));
 
 const commands = {
   foundry_charge_sheet: z.object({
@@ -24,7 +24,7 @@ const commands = {
   }),
   draft_foundry_alloy_spec: z.object({
     p_alloy: z.string().trim().min(1).max(40), p_standard: ref.max(160),
-    p_limits: z.record(z.object({ min: z.number(), max: z.number(), review_band: z.number() }))
+    p_limits: z.record(z.string(), z.object({ min: z.number(), max: z.number(), review_band: z.number() }))
   }),
   approve_foundry_alloy_spec: z.object({ p_spec: id }),
   record_foundry_lot_assay: z.object({ p_kind: z.enum(["scrap", "external"]), p_lot: id, p_assay: assay, p_reference: ref.max(120) }),

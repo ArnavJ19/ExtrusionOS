@@ -16,7 +16,7 @@ export default async function FactoryAssistantPage({ searchParams }: { searchPar
   if (!await factoryAssistantEnabled(db, actor)) return <ModuleDisabled moduleName="ai_assistant" title="Factory Assistant" />;
   const canReadDocuments = modes.includes("intake") || modes.includes("drawing");
   const vision = canReadDocuments && Boolean(await documentVisionModel(db, actor));
-  const draft = z.object({ kind: z.enum(factoryDraftKinds), record: z.string().uuid() }).safeParse(params);
+  const draft = z.object({ kind: z.enum(factoryDraftKinds), record: z.string().guid() }).safeParse(params);
   return <div className="space-y-5">
     <PageHeader title="Factory Assistant" description="Ask about live orders and production, check unusual results, and prepare drafts for review." />
     <FactoryAssistant key={`${actor.companyId}:${actor.userId}:${actor.role}:${params.kind ?? ""}:${params.record ?? ""}`}

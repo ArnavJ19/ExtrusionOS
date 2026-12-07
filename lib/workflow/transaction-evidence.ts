@@ -1,5 +1,5 @@
 import {z} from "zod";
-const uuid=z.string().uuid(),num=z.number().finite();
+const uuid=z.string().guid(),num=z.number().finite();
 export const materialSuggestionInputSchema=z.object({profile_id:uuid,technical_option_id:uuid.nullable().optional(),finish:z.string().min(1).max(60),cut_length_m:z.number().positive().max(1000),customer_id:uuid.nullable().optional(),page:z.number().int().min(1).max(10000).default(1)}).strict();
 export const materialSuggestionsSchema=z.object({profile_id:uuid,page:z.number().int(),calculated_at:z.string(),basis:z.string(),
   stock:z.array(z.object({id:uuid,bundle_number:z.string().nullable(),location:z.string().nullable(),finish:z.string(),piece_length_m:num.nullable(),updated_at:z.string(),reason:z.string().nullable(),eligible:z.boolean(),

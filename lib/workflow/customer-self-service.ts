@@ -1,5 +1,5 @@
 import {z} from "zod";
-const uuid=z.string().uuid(),page=z.number().int().min(1).max(10000).default(1);
+const uuid=z.string().guid(),page=z.number().int().min(1).max(10000).default(1);
 export const selfServiceSchema=z.discriminatedUnion("command",[
   z.object({command:z.literal("orders.list"),page,search:z.string().max(80).default("")}).strict(),
   z.object({command:z.literal("order.load"),order_id:uuid}).strict(),

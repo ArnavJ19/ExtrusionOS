@@ -10,7 +10,7 @@ import { getErrorMessage } from "@/lib/utils/errors";
 const salesCommand = z.discriminatedUnion("command", [
   z.object({ command: z.literal("reference") }),
   z.object({ command: z.literal("reference.save"), source_name: z.string().trim().min(3).max(80) }),
-  z.object({ command: z.literal("opportunity.create"), lead_id: z.string().uuid(), customer_id: z.string().uuid(), name: z.string().trim().min(2).max(100) })
+  z.object({ command: z.literal("opportunity.create"), lead_id: z.string().guid(), customer_id: z.string().guid(), name: z.string().trim().min(2).max(100) })
 ]);
 
 export async function salesDemandAction(input: z.input<typeof salesCommand>) {
@@ -30,7 +30,7 @@ export async function salesDemandAction(input: z.input<typeof salesCommand>) {
 }
 
 const formulaSignoff = z.object({
-  template_id: z.string().uuid(), fingerprint: z.string().regex(/^[a-f0-9]{32}$/),
+  template_id: z.string().guid(), fingerprint: z.string().regex(/^[a-f0-9]{32}$/),
   drawing_reference: z.string().trim().min(5).max(160), sample_reference: z.string().trim().min(5).max(160),
   note: z.string().trim().min(10).max(600),
   checks: z.object({ deductions: z.literal(true), glass: z.literal(true), hardware: z.literal(true), gaskets: z.literal(true) })

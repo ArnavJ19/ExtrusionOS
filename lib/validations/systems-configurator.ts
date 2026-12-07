@@ -93,8 +93,8 @@ export const systemSeriesSchema = z.object({
 });
 
 export const systemProfileSchema = z.object({
-  series_id: z.string().uuid("Select a system series"),
-  profile_id: z.string().uuid("Select an aluminium profile"),
+  series_id: z.string().guid("Select a system series"),
+  profile_id: z.string().guid("Select an aluminium profile"),
   component_role: componentRoleSchema,
   display_name: z.string().trim().min(1, "Display name is required").max(120),
   description: optionalText,
@@ -139,7 +139,7 @@ export const finishOptionSchema = z.object({
   color_code: optionalText,
   rate_type: finishRateTypeSchema,
   rate: z.coerce.number().nonnegative().max(10000000).default(0),
-  vendor_id: z.string().uuid().optional().nullable().or(z.literal("")),
+  vendor_id: z.string().guid().optional().nullable().or(z.literal("")),
   is_active: z.coerce.boolean().default(true)
 });
 
@@ -147,7 +147,7 @@ export const systemTemplateSchema = z.object({
   template_code: z.string().trim().min(1, "Template code is required").max(60),
   template_name: z.string().trim().min(1, "Template name is required").max(160),
   system_type: systemTypeSchema,
-  series_id: z.string().uuid().optional().nullable().or(z.literal("")),
+  series_id: z.string().guid().optional().nullable().or(z.literal("")),
   formula_version: z.coerce.number().int().positive().max(1000).default(1),
   is_default: z.coerce.boolean().default(false),
   is_active: z.coerce.boolean().default(true)
@@ -158,7 +158,7 @@ export const viewDirectionSchema = z.enum(["inside_view", "outside_view"]);
 
 export const systemConfigurationDraftSchema = z.object({
   project_name: z.string().trim().min(1, "Project name is required").max(160),
-  customer_id: z.string().uuid().optional().nullable().or(z.literal("")),
+  customer_id: z.string().guid().optional().nullable().or(z.literal("")),
   design_reference: z.string().trim().min(1, "Design reference is required").max(40),
   location_label: optionalText,
   width_mm: z.coerce.number().positive("Width must be greater than zero").max(20000),
@@ -167,10 +167,10 @@ export const systemConfigurationDraftSchema = z.object({
   measurement_type: measurementTypeSchema,
   view_direction: viewDirectionSchema,
   system_type: systemTypeSchema,
-  series_id: z.string().uuid("Select a system series"),
-  template_id: z.string().uuid().optional().nullable().or(z.literal("")),
-  finish_id: z.string().uuid().optional().nullable().or(z.literal("")),
-  glass_id: z.string().uuid().optional().nullable().or(z.literal("")),
+  series_id: z.string().guid("Select a system series"),
+  template_id: z.string().guid().optional().nullable().or(z.literal("")),
+  finish_id: z.string().guid().optional().nullable().or(z.literal("")),
+  glass_id: z.string().guid().optional().nullable().or(z.literal("")),
   panel_count: z.coerce.number().int().positive().max(12),
   track_count: z.coerce.number().int().positive().max(6),
   panel_layout_json: z.string().trim().min(2, "Panel layout is required"),

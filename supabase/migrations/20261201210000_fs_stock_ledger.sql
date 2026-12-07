@@ -46,31 +46,43 @@ alter table public.stock_ledger_accounts
 alter table public.stock_ledger_accounts drop constraint if exists stock_ledger_accounts_material_kind_check;
 alter table public.stock_ledger_accounts drop constraint if exists fs_stock_account_source;
 alter table public.stock_ledger_accounts add constraint fs_stock_material_identity check (
-  (material_kind='inventory_item' and inventory_item_id is not null and num_nonnulls(foundry_billet_id,maintenance_spare_part_id,material_id)=0)
-  or (material_kind='foundry_billet' and foundry_billet_id is not null and unit='kg' and num_nonnulls(inventory_item_id,maintenance_spare_part_id,material_id)=0)
-  or (material_kind='maintenance_spare' and maintenance_spare_part_id is not null and num_nonnulls(inventory_item_id,foundry_billet_id,material_id)=0)
-  or (material_kind not in ('inventory_item','foundry_billet','maintenance_spare') and material_id is not null
-    and num_nonnulls(inventory_item_id,foundry_billet_id,maintenance_spare_part_id)=0)
+  num_nonnulls(inventory_item_id,foundry_billet_id,maintenance_spare_part_id,profile_stock_batch_id,finishing_job_id,foundry_scrap_id,material_id)=1
+  and case material_kind
+    when 'inventory_item' then inventory_item_id is not null
+    when 'foundry_billet' then foundry_billet_id is not null and unit='kg'
+    when 'maintenance_spare' then maintenance_spare_part_id is not null
+    when 'finished_stock' then profile_stock_batch_id is not null and unit='kg' and opening_custody is not null
+    when 'finishing_custody' then finishing_job_id is not null and unit='kg' and opening_custody is not null
+    when 'foundry_scrap' then foundry_scrap_id is not null and unit='kg' and opening_custody='scrap_bin'
+    else material_id is not null end
 );
 alter table public.stock_movements alter column source_movement_id drop not null;
 alter table public.stock_movements drop constraint if exists stock_movements_quantity_check;
 alter table public.stock_movements drop constraint if exists stock_movements_owner_type_check;
 alter table public.stock_movements drop constraint if exists fs_stock_event_source;
+alter table public.stock_movements drop constraint if exists fs_stock_movement_quantity;
+alter table public.stock_movements drop constraint if exists fs_stock_movement_owner;
 alter table public.stock_movements
   add column owner_id uuid,
   add column rack_id uuid,
   add column location_label text,
-  add column custody text not null default 'on_hand',
+  add column if not exists custody text,
   add column pieces integer not null default 0,
   add column note text,
-  add constraint fs_stock_movement_finite check ((quantity<>0 or pieces<>0) and quantity::text not in ('NaN','Infinity','-Infinity')),
+  add constraint fs_stock_movement_finite check (
+    quantity::text not in ('NaN','Infinity','-Infinity') and length_m::text not in ('NaN','Infinity','-Infinity')
+    and (quantity<>0 or pieces<>0 or (source_custody_event_id is not null and (quantity_pieces<>0 or length_m<>0)))
+  ),
   add constraint fs_stock_movement_owner check (
-    (owner_type in ('company','unverified') and owner_id is null)
-    or (owner_type in ('customer','dealer') and owner_id is not null)
+    (owner_type in ('company','unverified') and owner_id is null and owner_dealer_id is null)
+    or (owner_type='customer' and owner_id is not null and owner_dealer_id is null)
+    or (owner_type='dealer' and coalesce(owner_id,owner_dealer_id) is not null
+      and (owner_id is null or owner_dealer_id is null or owner_id=owner_dealer_id))
   ),
   add constraint fs_stock_event_source check (
-    num_nonnulls(source_movement_id,source_billet_event_id,source_spare_event_id)=1
-    or (num_nonnulls(source_movement_id,source_billet_event_id,source_spare_event_id)=0
+    (num_nonnulls(source_movement_id,source_billet_event_id,source_spare_event_id,source_custody_event_id)=1
+      and (source_custody_event_id is null or custody is not null))
+    or (num_nonnulls(source_movement_id,source_billet_event_id,source_spare_event_id,source_custody_event_id)=0
       and source_type is not null and source_id is not null)
   );
 create unique index fs_stock_material_account on public.stock_ledger_accounts
@@ -113,9 +125,9 @@ returns jsonb language sql stable set search_path=pg_catalog as $$
     select l.id,l.branch_id,l.location_name from public.inventory_locations l
     where l.company_id=p_company and l.is_active and l.dealer_id is not distinct from
       case when p_owner='dealer' then p_owner_id else null end
-      and (l.id::text=p_row->>'warehouse_id' or l.id::text=p_row->>'stock_location_id'
+      and (l.id::text=p_row->>'warehouse_id' or l.id::text=p_row->>'stock_location_id' or l.id::text=p_row->>'inventory_location_id'
         or lower(l.location_name)=lower(btrim(p_row->>'location')))
-    order by (l.id::text in (p_row->>'warehouse_id',p_row->>'stock_location_id')) desc nulls last,l.id
+    order by (l.id::text in (p_row->>'warehouse_id',p_row->>'stock_location_id',p_row->>'inventory_location_id')) desc nulls last,l.id
     limit 1
   ) r on p_custody<>'in_transit'
   left join public.branches site on site.company_id=p_company and site.id::text in (p_row->>'branch_id',p_row->>'warehouse_id')
@@ -193,7 +205,7 @@ begin
 end $$;
 
 lock table public.inventory_items,public.inventory_movements,public.packaging_materials,public.maintenance_spare_parts,
-  public.profile_stock_batches,public.foundry_billets,public.billet_batches,public.foundry_aluminium_scrap,
+  public.profile_stock_batches,public.foundry_billets,private.billet_batches,public.foundry_aluminium_scrap,
   public.foundry_external_aluminium_sources,public.remnant_lots in share row exclusive mode;
 insert into public.stock_ledger_accounts(company_id,inventory_item_id,unit,observed_opening_quantity,opening_position)
 select i.company_id,i.id,i.unit,i.current_stock-coalesce(history.quantity,0),
@@ -326,7 +338,8 @@ begin
     ('profile_stock_batches','finished_profile'),('billet_batches','legacy_billet'),
     ('foundry_aluminium_scrap','scrap'),('foundry_external_aluminium_sources','foundry_source'),('remnant_lots','short_length')) x(relation,kind)
   loop
-    execute format('create trigger zz_fs_stock_material after insert or update or delete on public.%I for each row execute function private.fs_capture_stock_material(%L)',entry.relation,entry.kind);
+    execute format('create trigger zz_fs_stock_material after insert or update or delete on %I.%I for each row execute function private.fs_capture_stock_material(%L)',
+      case when entry.relation='billet_batches' then 'private' else 'public' end,entry.relation,entry.kind);
   end loop;
 end $triggers$;
 
@@ -385,7 +398,8 @@ left join private.fs_stock_sources s on s.company_id=a.company_id and s.kind=a.m
   and s.id=coalesce(a.material_id,a.inventory_item_id,a.foundry_billet_id,a.maintenance_spare_part_id)
 left join lateral (select sum(quantity) quantity,sum(pieces) pieces from public.stock_movements m
   where m.company_id=a.company_id and m.account_id=a.id) m on true
-left join private.stock_opening_reviews v on v.company_id=a.company_id and v.account_id=a.id;
+left join private.stock_opening_reviews v on v.company_id=a.company_id and v.account_id=a.id
+where a.material_kind not in ('finished_stock','finishing_custody','foundry_scrap');
 
 revoke all on private.stock_opening_reviews,private.fs_stock_physical_sources,private.fs_stock_sources,private.fs_stock_reconciliation from public,anon,authenticated,service_role;
 revoke all on function private.fs_stock_position(uuid,jsonb,text,uuid,text),private.fs_stock_material(text,jsonb),

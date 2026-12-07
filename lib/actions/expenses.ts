@@ -35,7 +35,7 @@ export async function saveManualExpenseAction(input: ManualExpenseInput & { expe
     await financeContext(input.expense_id ? "update" : "create");
     const parsed = manualExpenseInputSchema.safeParse(input);
     if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Check the expense details." };
-    const ids = z.object({ expense_id: z.string().uuid().nullable().optional(), idempotency_key: z.string().uuid().nullable().optional() })
+    const ids = z.object({ expense_id: z.string().guid().nullable().optional(), idempotency_key: z.string().guid().nullable().optional() })
       .safeParse({ expense_id: input.expense_id ?? null, idempotency_key: input.idempotency_key ?? null });
     if (!ids.success || (!ids.data.expense_id && !ids.data.idempotency_key)) return { success: false, error: "Refresh the form and try again." };
     const supabase = await createClient();
@@ -162,7 +162,7 @@ export type PayableExpenseOption = {
   due_date: string | null;
 };
 
-const payableSearchSchema = z.object({ search: z.string().max(100).default(""), selectedId: z.string().uuid().nullable().optional() });
+const payableSearchSchema = z.object({ search: z.string().max(100).default(""), selectedId: z.string().guid().nullable().optional() });
 
 // Server-side search over approved expenses with an open balance, so payment entry never
 // depends on a truncated client-side list (mirrors AR-08 for supplier payments).

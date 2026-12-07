@@ -19,7 +19,7 @@ function orMatches(row, expression) {
 
 // The real server actions with synthetic session, Supabase and cache boundaries. Tables are plain
 // arrays; every filter the action applies is evaluated, so tenant scoping is actually exercised.
-export function createNov7ActionsFixture(modulePath) {
+export function createNov7ActionsFixture(modulePath, overrides = {}) {
   const state = {};
   function reset() {
     Object.assign(state, { context: { companyId: ids.company, userId: ids.owner, role: "owner", dealerId: null }, authenticated: true, calls: [], tables: {}, failTables: new Set(), insertError: null,
@@ -71,6 +71,7 @@ export function createNov7ActionsFixture(modulePath) {
   const require = createRequire(import.meta.url); require("tsx/cjs");
   const Module = require("node:module"), original = Module._load;
   Module._load = function(request, parent, isMain) {
+    if (Object.hasOwn(overrides, request)) return overrides[request];
     if (request === "@/lib/auth") return { getSessionContext: async () => { if (!state.authenticated) throw Error("No session"); return state.context; } };
     if (request === "@/lib/supabase/server") return { createClient: async () => client() };
     if (request === "next/cache") return {
@@ -80,7 +81,9 @@ export function createNov7ActionsFixture(modulePath) {
       revalidateTag() {},
     };
     if (request === "next/headers") return { headers: async () => new Headers(state.requestHeaders) };
-    if (request === "@/lib/communications/email") return { sendInviteEmail: async input => { state.sentInvites.push(input); return state.emailResult; } };
+    if (request === "@/lib/communications/email") return { sendInviteEmail: async input => { state.sentInvites.push(input); return state.emailResult; },
+      // No provider is configured in fixtures, so a direct email fails honestly the way production does without RESEND_API_KEY.
+      sendEmail: async () => ({ success: false, error: "No email provider is configured" }) };
     return original(request, parent, isMain);
   };
   let loaded;

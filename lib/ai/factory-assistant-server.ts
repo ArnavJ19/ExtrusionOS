@@ -15,7 +15,7 @@ const imageInputSchema = z.strictObject({
 });
 
 export const factorySubmissionSchema = z.strictObject({
-  requestId: z.string().uuid(),
+  requestId: z.string().guid(),
   command: factoryRequestSchema,
   sourceName: z.string().trim().max(180).optional(),
   image: imageInputSchema.optional(),

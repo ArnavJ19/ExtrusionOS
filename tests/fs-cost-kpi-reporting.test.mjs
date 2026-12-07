@@ -6,7 +6,7 @@ import { ageingTotal, budgetActual, changePercent, difference, direction, margin
 import { COSTING_COMMANDS, COSTING_PATHS, COSTING_READS, COST_ROLES, MIS_ROLES, RECOVERY_DECIDERS, costingCommands, misCommands } from "../lib/fs-costing/commands.ts";
 import { REPORTING_DESTINATIONS, reportingDestinationsFor } from "../lib/fs-costing/destinations.ts";
 import { hasRouteAccess } from "../lib/auth/route-permissions.ts";
-import { METRICS } from "../lib/insights/metrics.ts";
+import { METRICS, kpiDefinitionFor, measuredKpiValue } from "../lib/insights/metrics.ts";
 import { misChange, misSections, misValue } from "../lib/reports/mis-pack.ts";
 import { buildMisPackPdf, misPdfRows } from "../lib/pdf/mis-pack-pdf.ts";
 import { extractPdfText } from "../lib/pdf/text-extract.ts";
@@ -95,7 +95,21 @@ test("FS-77/132 the dictionary names the new KPI path; finance figures stay fina
   assert.match(sql, /v := v - 'conversion_cost_per_tonne';\n  if p_finance then/);
   assert.match(sql, /'kpiSource', 'private\.kpi_values'/);
   const analytics = read("app/(dashboard)/analytics/page.tsx");
-  for (const key of ["order_intake", "quote_win_rate", "on_time_dispatch", "production_completed_kg", "invoiced_value", "collections"]) assert.match(analytics, new RegExp(`<KpiInfo metric=\\{METRICS\\.${key}\\} />`), key);
+  for (const key of ["order_intake", "quote_win_rate", "on_time_dispatch", "shipped_kg", "receivables_outstanding", "production_completed_kg", "production_planned_kg", "invoiced_value", "collections"]) {
+    assert.match(analytics, new RegExp(`<KpiInfo metric=\\{METRICS\\.${key}\\} label=`), key);
+  }
+  assert.match(analytics, /metric=\{METRICS\.invoiced_value\} label=\{\x60Net invoiced \$\{formatCompactCurrency\(snapshot\.kpis\.netInvoicedMtd\)/);
+});
+
+test("FS-77 display preserves measured zero and matches definitions by the database key", () => {
+  assert.equal(kpiDefinitionFor("shipped_kg"), METRICS.shipped_kg);
+  assert.equal(kpiDefinitionFor("metal_good"), undefined);
+  assert.equal(measuredKpiValue({ status: "measured", value: "0" }), 0);
+  assert.equal(measuredKpiValue({ status: "measured", value: null }), null);
+  assert.equal(measuredKpiValue({ status: "measured", value: " " }), null);
+  assert.equal(measuredKpiValue({ status: "measured", value: Infinity }), null);
+  assert.equal(measuredKpiValue({ status: "not_captured", value: 0 }), null);
+  assert.equal(measuredKpiValue(undefined), null);
 });
 
 test("FS-38 the brief's first line is the short WhatsApp line and the cockpit links to cost", () => {

@@ -120,7 +120,10 @@ test("command center reads every KPI from the one KPI path (FS-132): canonical c
   const kpi = read("supabase/migrations/20261119110000_fs_batch4_kpi_dictionary.sql");
   assert.match(page, /getBusinessDateBoundaries\(new Date\(\)\)/);
   assert.match(page, /rpc\("fs_kpi", \{ p_command: "values"/);
-  for (const key of ["order_intake", "collections", "receivables_outstanding", "shipped_kg", "production_completed_kg", "scrap_kg"]) assert.ok(page.includes(`value(k, "${key}")`), key);
+  for (const key of ["order_intake", "collections", "receivables_outstanding", "shipped_kg", "quote_win_rate", "scrap_kg"]) {
+    assert.ok(page.includes(`measuredKpiValue(k?.${key})`), key);
+  }
+  assert.match(page, /measuredKpiValue\(recovery\)/);
   assert.doesNotMatch(page, /from\("payments"\)/);
   assert.doesNotMatch(page, /from\("foundry_billets"\)|from\("scrap_records"\)/, "no KPI arithmetic over raw tables on the page");
   assert.doesNotMatch(page, /< 85|below 85%|< 20/, "no invented targets");
@@ -128,5 +131,5 @@ test("command center reads every KPI from the one KPI path (FS-132): canonical c
   assert.match(kpi, /from public\.foundry_billets b[\s\S]*b\.status in \('issued', 'consumed'\)/);
   assert.match(kpi, /payment_status = 'PAID' and payment_method <> 'credit_note'/);
   assert.match(kpi, /scrap_record_reversals/);
-  assert.match(client, /emptyLabel="Not captured"/);
+  assert.match(client, /emptyLabel=\{m\.hasRecoveryResult \? "Not captured" : "Unavailable"\}/);
 });

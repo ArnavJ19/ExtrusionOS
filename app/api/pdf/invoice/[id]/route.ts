@@ -8,7 +8,7 @@ import { loadInvoicePdf } from "@/lib/pdf/loaders";
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
   if (!can(context.role, "read", "financials")) return NextResponse.json({ error: "Permission denied" }, { status: 403 });
-  const parsed = z.string().uuid().safeParse((await params).id);
+  const parsed = z.string().guid().safeParse((await params).id);
   if (!parsed.success) return NextResponse.json({ error: "Invalid invoice ID" }, { status: 400 });
   const result = await loadInvoicePdf(await createClient(), context, parsed.data);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });

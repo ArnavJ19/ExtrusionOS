@@ -10,11 +10,11 @@ export const periodCommandSchemas = {
   flags: z.object({ page: z.number().int().min(1).max(100000).optional(), state: z.enum(["open", "all"]).optional() }).strict(),
   close_month: z.object({ month, reason: text(10, 300, "Reason") }).strict(),
   request_reopen: z.object({ month, reason: text(10, 500, "Reason") }).strict(),
-  approve_reopen: z.object({ id: z.string().uuid(), note: text(5, 300, "Decision note") }).strict(),
-  reject_reopen: z.object({ id: z.string().uuid(), note: text(5, 300, "Decision note") }).strict(),
-  reclose: z.object({ id: z.string().uuid() }).strict(),
-  withdraw_reopen: z.object({ id: z.string().uuid() }).strict(),
-  review_flag: z.object({ id: z.string().uuid(), note: text(5, 300, "Review note") }).strict(),
+  approve_reopen: z.object({ id: z.string().guid(), note: text(5, 300, "Decision note") }).strict(),
+  reject_reopen: z.object({ id: z.string().guid(), note: text(5, 300, "Decision note") }).strict(),
+  reclose: z.object({ id: z.string().guid() }).strict(),
+  withdraw_reopen: z.object({ id: z.string().guid() }).strict(),
+  review_flag: z.object({ id: z.string().guid(), note: text(5, 300, "Review note") }).strict(),
   save_policy: z.object({ backdate_flag_days: z.number().int().min(1).max(60), close_proposal_day: z.number().int().min(1).max(28), reopen_window_hours: z.number().int().min(1).max(168) }).strict()
 } as const;
 
@@ -23,15 +23,15 @@ export const periodOverviewSchema = z.object({
   policy: z.object({ backdate_flag_days: z.number(), close_proposal_day: z.number(), reopen_window_hours: z.number() }),
   months: z.array(z.object({
     month: month, label: z.string(), state: z.enum(["closed", "reopened", "open_ended", "current"]),
-    reopen: z.object({ id: z.string().uuid(), status: z.enum(["requested", "approved", "rejected", "closed", "withdrawn"]), reason: z.string(), requested_by: z.string().nullable(),
-      requested_by_id: z.string().uuid(), requested_at: z.string(), decided_by: z.string().nullable(), window_ends_at: z.string().nullable(), postings: z.number() }).nullable()
+    reopen: z.object({ id: z.string().guid(), status: z.enum(["requested", "approved", "rejected", "closed", "withdrawn"]), reason: z.string(), requested_by: z.string().nullable(),
+      requested_by_id: z.string().guid(), requested_at: z.string(), decided_by: z.string().nullable(), window_ends_at: z.string().nullable(), postings: z.number() }).nullable()
   })),
   open_flags: z.number().nullable()
 });
 export type PeriodOverview = z.infer<typeof periodOverviewSchema>;
 export const periodFlagsSchema = z.object({
   total_count: z.number(),
-  rows: z.array(z.object({ id: z.string().uuid(), table_name: z.string(), record_id: z.string().uuid(), entry_date: z.string(), recorded_on: z.string(), days_back: z.number(),
+  rows: z.array(z.object({ id: z.string().guid(), table_name: z.string(), record_id: z.string().guid(), entry_date: z.string(), recorded_on: z.string(), days_back: z.number(),
     actor: z.string().nullable(), created_at: z.string(), reviewed_at: z.string().nullable(), reviewed_by: z.string().nullable(), review_note: z.string().nullable() }))
 });
 export type PeriodFlags = z.infer<typeof periodFlagsSchema>;

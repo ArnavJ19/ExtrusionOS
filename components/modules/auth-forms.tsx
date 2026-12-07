@@ -6,9 +6,6 @@ import { toast } from "sonner";
 import { signInStaffAction } from "@/lib/actions/staff-security";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { getErrorMessage } from "@/lib/utils/errors";
-import { onboardingSchema } from "@/lib/validations/schemas";
-import { createClient } from "@/lib/supabase/browser";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
@@ -18,14 +15,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     event.preventDefault();
     setLoading(true);
     const form = new FormData(event.currentTarget);
-    const email = String(form.get("email") || "");
+    const identifier = String(form.get("identifier") || "");
     const password = String(form.get("password") || "");
     if (mode !== "login") {
       setLoading(false);
       return toast.error("Access is by invitation only. Contact your administrator.");
     }
     try {
-      const result = await signInStaffAction({ email, password });
+      const result = await signInStaffAction({ identifier, password });
       if (result.error) return toast.error(result.error);
       router.replace("/dashboard");
       router.refresh();
@@ -47,8 +44,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           </div>
           <form method="post" onSubmit={submit} className="space-y-4">
             <label className="block space-y-1.5">
-              <span className="form-label">Email</span>
-              <input className="form-input" name="email" type="email" required autoComplete="email" />
+              <span className="form-label">Username or email</span>
+              <input className="form-input" name="identifier" type="text" required autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
             </label>
             <label className="block space-y-1.5">
               <span className="form-label">Password</span>
@@ -57,81 +54,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             <Button disabled={loading} className="w-full" type="submit">{loading ? "Please wait..." : mode === "login" ? "Login" : "Sign up"}</Button>
           </form>
           <p className="mt-5 text-center text-sm text-slate-600">
-            Access is by invitation only. Contact your Omalco Extrusion administrator for an account.
+            No sign-up. Your Omalco Extrusion owner or admin creates your login.
           </p>
         </CardContent>
       </Card>
-    </div>
-  );
-}
-
-export function OnboardingForm() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setLoading(true);
-    const form = new FormData(event.currentTarget);
-    const parsed = onboardingSchema.safeParse({
-      full_name: String(form.get("full_name") || ""),
-      phone: String(form.get("phone") || ""),
-      name: String(form.get("name") || ""),
-      legal_name: String(form.get("legal_name") || ""),
-      gst_number: String(form.get("gst_number") || ""),
-      city: String(form.get("city") || ""),
-      state: String(form.get("state") || ""),
-      billing_address: String(form.get("billing_address") || "")
-    });
-    if (!parsed.success) {
-      setLoading(false);
-      return toast.error(parsed.error.issues[0]?.message ?? "Please check company details");
-    }
-    const supabase = createClient();
-    const { error: onboardingError } = await supabase.rpc("onboard_company_atomic", {
-      p_company: {
-        name: parsed.data.name,
-        legal_name: parsed.data.legal_name,
-        gst_number: parsed.data.gst_number,
-        city: parsed.data.city,
-        state: parsed.data.state,
-        billing_address: parsed.data.billing_address
-      },
-      p_profile: {
-        full_name: parsed.data.full_name,
-        phone: parsed.data.phone
-      }
-    });
-    setLoading(false);
-    if (onboardingError) return toast.error(getErrorMessage(onboardingError, "Could not finish onboarding"));
-    toast.success("Company created");
-    router.replace("/dashboard");
-    router.refresh();
-  }
-
-  return (
-    <div className="min-h-screen bg-[#F5F6F8] p-4">
-      <div className="mx-auto max-w-3xl py-10">
-        <div className="mb-6">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange">Omalco Extrusion setup</p>
-          <h1 className="mt-2 text-3xl font-bold text-slate-950">Set up the Omalco Extrusion workspace</h1>
-        </div>
-        <Card>
-          <CardContent>
-            <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-              <label className="block space-y-1.5"><span className="form-label">Your name</span><input className="form-input" name="full_name" required /></label>
-              <label className="block space-y-1.5"><span className="form-label">Phone</span><input className="form-input" name="phone" /></label>
-              <label className="block space-y-1.5 sm:col-span-2"><span className="form-label">Company name</span><input className="form-input" name="name" defaultValue="Omalco Extrusion" readOnly required /></label>
-              <label className="block space-y-1.5 sm:col-span-2"><span className="form-label">Legal name</span><input className="form-input" name="legal_name" /></label>
-              <label className="block space-y-1.5"><span className="form-label">GST number</span><input className="form-input" name="gst_number" /></label>
-              <label className="block space-y-1.5"><span className="form-label">City</span><input className="form-input" name="city" /></label>
-              <label className="block space-y-1.5"><span className="form-label">State</span><input className="form-input" name="state" /></label>
-              <label className="block space-y-1.5 sm:col-span-2"><span className="form-label">Billing address</span><textarea className="form-input min-h-24" name="billing_address" /></label>
-              <div className="sm:col-span-2"><Button disabled={loading} type="submit">{loading ? "Creating..." : "Create workspace"}</Button></div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 }

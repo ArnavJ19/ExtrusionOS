@@ -11,7 +11,7 @@ import { canReadSpecialist, canUseSpecialistAction } from "@/lib/workflow/specia
 const quantity=z.union([z.number().finite(),z.string().regex(/^-?\d+(\.\d+)?$/)]).nullable();
 const schema=z.discriminatedUnion("state",[
   z.object({state:z.literal("missing"),scope:z.string()}),
-  z.object({state:z.enum(["open","paired","finalized"]),session_id:z.string().uuid(),session_number:z.string(),net_kg:quantity,expected_kg:quantity,metal_kg:quantity,difference_kg:quantity,has_manual_reading:z.boolean(),manual_approved:z.boolean(),source_hash:z.string(),scope:z.string()})
+  z.object({state:z.enum(["open","paired","finalized"]),session_id:z.string().guid(),session_number:z.string(),net_kg:quantity,expected_kg:quantity,metal_kg:quantity,difference_kg:quantity,has_manual_reading:z.boolean(),manual_approved:z.boolean(),source_hash:z.string(),scope:z.string()})
 ]);
 export async function DocumentWeighingPanel({kind,id}:{kind:"dispatch"|"purchase_receipt";id:string}) {
   const context=await getSessionContext();

@@ -11,14 +11,14 @@ const inviteSchema = z.object({
   full_name: z.string().trim().min(2).max(180),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().max(180).optional(),
-  role_id: z.string().uuid(),
-  dealer_id: z.string().uuid().nullish(),
-  branch_id: z.string().uuid().nullish(),
+  role_id: z.string().guid(),
+  dealer_id: z.string().guid().nullish(),
+  branch_id: z.string().guid().nullish(),
   sales_region: z.string().trim().max(180).nullish(),
   department: z.string().trim().max(180).nullish(),
   expires_in_days: z.number().int().min(1).max(30).default(7),
 }).strict();
-const receipt = z.object({ id: z.string().uuid(), email: z.string().email(), full_name: z.string(), expires_at: z.string() });
+const receipt = z.object({ id: z.string().guid(), email: z.string().email(), full_name: z.string(), expires_at: z.string() });
 
 export async function POST(request: Request) {
   const context = await getSessionContext();

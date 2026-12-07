@@ -12,6 +12,6 @@ export async function supplierComparisonAction(input:unknown){
     if(command==="requests.list")return {success:true as const,kind:"directory" as const,data:supplierDirectorySchema.parse(result.data)};
     if(command==="vendors.list")return {success:true as const,kind:"vendors" as const,data:comparisonVendorsSchema.parse(result.data)};
     if(command==="request.load")return {success:true as const,kind:"comparison" as const,data:supplierComparisonViewSchema.parse(result.data)};
-    return {success:true as const,kind:"saved" as const,data:z.object({id:z.string().uuid()}).strict().parse(result.data)};
+    return {success:true as const,kind:"saved" as const,data:z.object({id:z.string().guid()}).strict().parse(result.data)};
   }catch{return {success:false as const,error:"Supplier comparison is unavailable or the result is uncertain. Retry the same request identity."};}
 }

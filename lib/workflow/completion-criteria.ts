@@ -33,7 +33,7 @@ export const SOURCE_STATES = {
 export type SourceType = keyof typeof SOURCE_STATES;
 export const TASK_KIND_PATTERN = /^(handoff:(packaging|quality|dispatch|production)|type:[a-z0-9_]{1,40})$/;
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const label = z.string().trim().min(3, "Describe the criterion (3 to 120 characters)").max(120, "Describe the criterion (3 to 120 characters)");
 const configSchema = z.record(z.string(), z.unknown());
 
@@ -73,7 +73,7 @@ const withConfig = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict
 
 const commandSchemas = {
   "task.evaluate": z.object({ command: z.literal("task.evaluate"), task_id: uuid }).strict(),
-  "evidence.observe": z.object({ command: z.literal("evidence.observe"), task_id: uuid, criterion_id: uuid, value: z.number({ invalid_type_error: "Enter the observed value as a number" }).finite("Enter the observed value as a number"), note: z.string().trim().max(300).default("") }).strict(),
+  "evidence.observe": z.object({ command: z.literal("evidence.observe"), task_id: uuid, criterion_id: uuid, value: z.number({ error: "Enter the observed value as a number" }).finite("Enter the observed value as a number"), note: z.string().trim().max(300).default("") }).strict(),
   "evidence.sign_off": z.object({ command: z.literal("evidence.sign_off"), task_id: uuid, criterion_id: uuid, note: z.string().trim().max(300).default("") }).strict(),
   "criteria.add": withConfig({ command: z.literal("criteria.add"), task_id: uuid, id: uuid, kind: z.enum(KIND_KEYS), label, config: configSchema.default({}) }),
   "criteria.remove": z.object({ command: z.literal("criteria.remove"), task_id: uuid, criterion_id: uuid, reason: z.string().trim().min(3, "Record why the criterion is removed (3 to 300 characters)").max(300, "Record why the criterion is removed (3 to 300 characters)") }).strict(),

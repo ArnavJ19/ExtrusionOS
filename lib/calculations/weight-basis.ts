@@ -2,21 +2,15 @@
 // Stock is held in actual weighed kg; pieces and length are attributes. Theoretical kg = pieces x cut length (m) x
 // section weight (kg/m). Rounding: kg to 3 decimals, percentages to 2, half away from zero (as PostgreSQL numeric).
 // Whether invoices bill actual or theoretical kg is Omalco's decision, recorded by the owner (lib/fs-batch4/commands).
+import { roundHalfUp, roundWeight } from "./pcda/rounding.ts";
 
 export type WeightState = "within" | "heavy" | "light" | "no_theoretical" | "not_weighed" | "no_tolerance";
 
-/** Half away from zero at `places` decimals, without binary floating-point drift on ties (1.0005 -> 1.001). */
 export function roundHalfAway(value: number, places: number) {
-  if (!Number.isFinite(value)) return NaN;
-  const sign = value < 0 ? -1 : 1;
-  const [int, frac = ""] = Math.abs(value).toFixed(places + 6).split(".");
-  const kept = `${int}${frac.slice(0, places)}`;
-  const up = Number(frac.charAt(places) || "0") >= 5;
-  const scaled = BigInt(kept) + (up ? BigInt(1) : BigInt(0));
-  return sign * Number(scaled) / 10 ** places;
+  return Number.isFinite(value) ? roundHalfUp(value, places) : NaN;
 }
 
-export const roundKg = (kg: number) => roundHalfAway(kg, 3);
+export const roundKg = (kg: number) => Number.isFinite(kg) ? roundWeight(kg) : NaN;
 
 export function theoreticalKg(pieces: number | null | undefined, lengthM: number | null | undefined, kgPerM: number | null | undefined): number | null {
   if (!(Number(pieces) > 0) || !(Number(lengthM) > 0) || !(Number(kgPerM) > 0)) return null;

@@ -110,7 +110,7 @@ export type DraftPostResult = { id: string; state: "posted" | "changed" | "faile
 export async function postInvoiceDraftsAction(ids: string[]): Promise<Result<DraftPostResult[]>> {
   try {
     await gate();
-    const parsed = z.array(z.string().uuid()).min(1).max(50).safeParse(ids);
+    const parsed = z.array(z.string().guid()).min(1).max(50).safeParse(ids);
     if (!parsed.success) return { success: false, error: "Choose 1 to 50 drafts." };
     const supabase = await createClient();
     const prepared = await supabase.rpc("ap_billing", { p_command: "post_data", p_payload: { ids: parsed.data } });

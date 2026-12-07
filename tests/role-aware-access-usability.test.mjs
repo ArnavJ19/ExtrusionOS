@@ -17,6 +17,7 @@ const dashboardPage = readFileSync(new URL("../app/(dashboard)/dashboard/page.ts
 const dashboardClient = readFileSync(new URL("../components/modules/dashboard-client.tsx", import.meta.url), "utf8");
 const searchPage = readFileSync(new URL("../app/(dashboard)/search/page.tsx", import.meta.url), "utf8");
 const searchSource = readFileSync(new URL("../lib/entities/search.ts", import.meta.url), "utf8");
+const searchLinkSource = readFileSync(new URL("../lib/entities/search-record-link.ts", import.meta.url), "utf8");
 const searchResults = readFileSync(new URL("../components/search/instant-find.tsx", import.meta.url), "utf8");
 const mobileHome = readFileSync(new URL("../app/(dashboard)/mobile/page.tsx", import.meta.url), "utf8");
 const mobileTasks = readFileSync(new URL("../app/(dashboard)/mobile/tasks/page.tsx", import.meta.url), "utf8");
@@ -63,8 +64,9 @@ test("search resources are derived from read permissions and results open exact 
   assert.deepEqual(getSearchResourceKeys("dealer_staff"), ["dealer_orders"]);
 
   assert.match(searchPage, /searchIndexedRecords\(context, query/);
-  assert.match(searchSource, /entityLink\(row\.type_key, row\.record_id\)/);
-  assert.match(searchSource, /hasRouteAccess\(link\.href, context\.role\)/);
+  assert.match(searchSource, /searchRecordLink\(row\.type_key, row\.record_id, context\.role\)/);
+  assert.match(searchLinkSource, /entityLink\(entry\.type, id\)/);
+  assert.match(searchLinkSource, /hasRouteAccess\(link\.href, role\)/);
   assert.match(searchResults, /href=\{item\.href\}/);
 });
 

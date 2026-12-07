@@ -23,8 +23,8 @@ export type InTaskVendorResult =
 
 export const inTaskVendorRequestSchema = z.discriminatedUnion("intent", [
   z.object({ intent: z.literal("check"), vendor: inTaskVendorSchema }).strict(),
-  z.object({ intent: z.literal("create"), vendor: inTaskVendorSchema, request_id: z.string().uuid(), acknowledge_similar: z.boolean().default(false) }).strict(),
-  z.object({ intent: z.literal("select"), vendor_id: z.string().uuid() }).strict()
+  z.object({ intent: z.literal("create"), vendor: inTaskVendorSchema, request_id: z.string().guid(), acknowledge_similar: z.boolean().default(false) }).strict(),
+  z.object({ intent: z.literal("select"), vendor_id: z.string().guid() }).strict()
 ]);
 export type InTaskVendorRequest = z.input<typeof inTaskVendorRequestSchema>;
 

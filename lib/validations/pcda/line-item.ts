@@ -54,7 +54,7 @@ function nullableText(maxLength: number, fieldName: string) {
 function nullablePositiveNumber(fieldName: string) {
   return z
     .number({
-      invalid_type_error: `${fieldName} must be numeric`,
+      error: `${fieldName} must be numeric`,
     })
     .positive(`${fieldName} must be greater than zero`)
     .max(MAX_VALUE, `${fieldName} must be no greater than ${MAX_VALUE}`)
@@ -68,7 +68,7 @@ function nullablePositiveNumber(fieldName: string) {
 function nullableNonNegativeNumber(fieldName: string) {
   return z
     .number({
-      invalid_type_error: `${fieldName} must be numeric`,
+      error: `${fieldName} must be numeric`,
     })
     .nonnegative(`${fieldName} must be zero or greater`)
     .max(MAX_VALUE, `${fieldName} must be no greater than ${MAX_VALUE}`)
@@ -83,7 +83,7 @@ function nullableNonNegativeNumber(fieldName: string) {
 function nullablePositiveMoney(fieldName: string) {
   return z
     .number({
-      invalid_type_error: `${fieldName} must be numeric`,
+      error: `${fieldName} must be numeric`,
     })
     .positive(`${fieldName} must be greater than zero`)
     .max(MAX_VALUE, `${fieldName} must be no greater than ${MAX_VALUE}`)
@@ -101,7 +101,7 @@ function nullablePositiveMoney(fieldName: string) {
 function nullableSignedMoney(fieldName: string) {
   return z
     .number({
-      invalid_type_error: `${fieldName} must be numeric`,
+      error: `${fieldName} must be numeric`,
     })
     .min(-MAX_VALUE, `${fieldName} must be no less than -${MAX_VALUE}`)
     .max(MAX_VALUE, `${fieldName} must be no greater than ${MAX_VALUE}`)
@@ -119,7 +119,7 @@ function nullableSignedMoney(fieldName: string) {
 function nullableGst(fieldName: string) {
   return z
     .number({
-      invalid_type_error: `${fieldName} must be numeric`,
+      error: `${fieldName} must be numeric`,
     })
     .min(0, `${fieldName} must be zero or greater`)
     .max(100, `${fieldName} must be no greater than 100`)
@@ -143,10 +143,10 @@ export const qtyMethodSchema = z.enum(["length_weight_qty", "theoretical", "actu
 
 const technicalLineItemBaseSchema = z.object({
     // --- Identity (server-derived, optional in write payload) ---
-    id: z.string().uuid().optional(),
-    company_id: z.string().uuid().optional(),
-    source_record_id: z.string().uuid().nullable().optional(),
-    source_line_id: z.string().uuid().nullable().optional(),
+    id: z.string().guid().optional(),
+    company_id: z.string().guid().optional(),
+    source_record_id: z.string().guid().nullable().optional(),
+    source_line_id: z.string().guid().nullable().optional(),
 
     // --- Basic tab: Section & Alloy details (Req 2) ---
     section_number: nullableText(200, "section_number").optional(),
@@ -154,12 +154,12 @@ const technicalLineItemBaseSchema = z.object({
     section_name: nullableText(200, "section_name").optional(),
     customer_component_code: nullableText(200, "customer_component_code").optional(),
     component_description: nullableText(500, "component_description").optional(),
-    drawing_document_id: z.string().uuid().nullable().optional(),
+    drawing_document_id: z.string().guid().nullable().optional(),
     drawing_revision: nullableText(100, "drawing_revision").optional(),
     drawing_approval_status: drawingApprovalStatusSchema.nullable().optional(),
-    alloy_standard_id: z.string().uuid().nullable().optional(),
-    alloy_id: z.string().uuid().nullable().optional(),
-    temper_id: z.string().uuid().nullable().optional(),
+    alloy_standard_id: z.string().guid().nullable().optional(),
+    alloy_id: z.string().guid().nullable().optional(),
+    temper_id: z.string().guid().nullable().optional(),
 
     // --- Technical tab (Req 2, 4) ---
     cl_uom: nullableText(50, "cl_uom").optional(),
@@ -173,7 +173,7 @@ const technicalLineItemBaseSchema = z.object({
     max_weight: nullablePositiveNumber("max_weight").optional(),
     weight_tolerance: nullableNonNegativeNumber("weight_tolerance").optional(),
     quantity_calculation_method: qtyMethodSchema.nullable().optional(),
-    packing_mode_id: z.string().uuid().nullable().optional(),
+    packing_mode_id: z.string().guid().nullable().optional(),
     // Invoices bill actual net kg; per-metre or per-piece invoicing is not supported (EXOS-AUD-026).
     invoice_calc_uom: z.literal("kg", { message: "Invoices are calculated per kg of actual weight" }).nullable().optional(),
     standard_length: nullablePositiveNumber("standard_length").optional(),

@@ -7,9 +7,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { energyCommandInput } from "@/lib/validations/energy";
 
-const sourceReply = z.object({ id: z.string().uuid(), default_rate_per_unit: z.number() });
+const sourceReply = z.object({ id: z.string().guid(), default_rate_per_unit: z.number() });
 const readingReply = z.object({
-  id: z.string().uuid(), rate_per_unit: z.number(), consumption: z.number(), total_cost: z.number(), cost_per_kg: z.number().nullable(),
+  id: z.string().guid(), rate_per_unit: z.number(), consumption: z.number(), total_cost: z.number(), cost_per_kg: z.number().nullable(),
 });
 
 export async function applyEnergyCommandAction(input: unknown) {

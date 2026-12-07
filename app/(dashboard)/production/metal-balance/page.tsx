@@ -26,7 +26,7 @@ export default async function MetalBalancePage({ searchParams }: { searchParams:
   const input = await searchParams;
   const stage = metalStage.safeParse(input.stage).data ?? "extrusion";
   const selected = labels[stage];
-  const id = z.string().uuid().safeParse(input.id).data;
+  const id = z.string().guid().safeParse(input.id).data;
   const page = Math.min(100000, Math.max(1, Number.parseInt(input.page ?? "1", 10) || 1));
   const q = typeof input.q === "string" ? input.q.slice(0, 100) : "";
   const from = date(input.from);

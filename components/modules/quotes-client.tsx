@@ -547,6 +547,8 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, r
         }
         toast.success("Quote saved");
         if ((enquiryId || opportunity || marketReference) && result.quoteId) {
+          // A full load so the saved quote renders with fresh server data rather than the enquiry/opportunity draft state.
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.assign(`/quotes/${result.quoteId}`);
           return;
         }
@@ -719,6 +721,7 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, r
   }
 
   function convertToOrder(quote: QuoteRow) {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load resets the order form from the quote.
     window.location.assign(`/orders/new?quoteId=${quote.id}`);
   }
 

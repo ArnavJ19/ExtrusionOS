@@ -8,7 +8,7 @@ import { featureFlagSchema } from "@/lib/validations/schemas";
 import { getErrorMessage } from "@/lib/utils/errors";
 
 const inputSchema=z.object({ module:featureFlagSchema.shape.module_name, enabled:z.boolean(), expected:z.boolean() });
-const outputSchema=z.object({ id:z.string().uuid(), module_name:z.string(), is_enabled:z.boolean(), config_json:z.unknown().optional() });
+const outputSchema=z.object({ id:z.string().guid(), module_name:z.string(), is_enabled:z.boolean(), config_json:z.unknown().optional() });
 export async function setModuleAccessAction(input:unknown) {
   try {
     const context=await getSessionContext();

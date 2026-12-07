@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { hasRouteAccess } from "../lib/auth/route-permissions.ts";
 import { FLOOR_MESSAGES } from "../lib/i18n/floor.ts";
 import { DELIVERY_CLOSURE_EN, DELIVERY_CLOSURE_HI } from "../lib/i18n/floor-delivery-closure.ts";
@@ -153,7 +153,10 @@ test("task kinds, work links, live tables, actions and the migration's shape", (
   assert.match(migration, /^begin;/m);
   assert.match(migration, /^commit;\s*$/m);
   assert.doesNotMatch(migration, /\bdrop table\b|\bdrop column\b|\btruncate\b/i, "additive only");
-  assert.match(read("tests/nov-batch9.test.mjs"), /name\.startsWith\("20261126"\)/);
+  // nov-batch9 now checks every later migration has a unique, increasing version; confirm this one is listed with a unique version.
+  const versions = readdirSync("supabase/migrations").filter(name => name.endsWith(".sql")).map(name => name.slice(0, 14));
+  assert.equal(versions.filter(version => version === "20261126100000").length, 1);
+  assert.match(read("tests/nov-batch9.test.mjs"), /has a unique, later migration version/);
 });
 
 test("response shapes: the detail schemas accept the database's answer and keep unknown fields", () => {

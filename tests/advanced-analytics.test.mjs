@@ -265,4 +265,20 @@ test("RPC snapshot parsing rejects incomplete payloads instead of crashing the d
 
   assert.equal(parsed?.kpis.bookedRevenueMtd, 125000.5);
   assert.equal(parsed?.trends.length, 6);
+  assert.ok(parsed);
+  assert.equal(parsed.dataQuality?.rateStatus, undefined);
+
+  const current = parseAdvancedAnalyticsSnapshot({
+    ...empty,
+    dataQuality: {
+      version: "20261020",
+      asOf: "2026-06-15",
+      generatedAt: "2026-06-15T00:00:00Z",
+      currentStateAt: "2026-06-15T00:00:00Z",
+      unknownShipmentCount: 0,
+      rateStatus: { dispatchOnTime: "not_captured", quoteWinRate: "measured" },
+    },
+  });
+  assert.equal(current?.kpis.quoteConversionRateMtd, 0);
+  assert.deepEqual(current?.dataQuality?.rateStatus, { dispatchOnTime: "not_captured", quoteWinRate: "measured" });
 });

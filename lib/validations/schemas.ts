@@ -114,8 +114,8 @@ export const profileSchema = z.object({
   production_cost_per_kg: z.coerce.number().nonnegative().optional().nullable().transform((value) => value || null),
   energy_cost_per_kg: z.coerce.number().nonnegative().optional().nullable().transform((value) => value || null),
   // Die linkage
-  primary_die_id: z.string().uuid().optional().nullable().or(z.literal("")),
-  backup_die_id: z.string().uuid().optional().nullable().or(z.literal("")),
+  primary_die_id: z.string().guid().optional().nullable().or(z.literal("")),
+  backup_die_id: z.string().guid().optional().nullable().or(z.literal("")),
   // Drawing / approval
   drawing_revision: optionalText,
   drawing_approval_status: z.enum(["pending", "approved", "rejected", "superseded"]).default("pending"),
@@ -139,8 +139,8 @@ export const dieSchema = z.object({
   die_code: optionalText,
   internal_die_reference: optionalText,
   customer_die_reference: optionalText,
-  profile_id: z.string().uuid("Select a profile"),
-  customer_id: z.string().uuid().optional().nullable().or(z.literal("")),
+  profile_id: z.string().guid("Select a profile"),
+  customer_id: z.string().guid().optional().nullable().or(z.literal("")),
   ownership_type: z.enum(["company_owned", "customer_owned", "shared", "trial", "archived"]),
   die_status: z.enum(["design", "ordered", "received", "under_trial", "approved", "active", "under_correction", "under_maintenance", "blocked", "retired", "scrapped", "trial", "correction", "nitriding", "inactive", "dead"]),
   die_type: z.enum(["solid", "hollow", "semi_hollow", "porthole", "bridge", "feeder", "multi_cavity", "flat", "special"]).default("solid"),
@@ -177,7 +177,7 @@ export const dieSchema = z.object({
   drawing_approval_status: z.enum(["pending", "approved", "rejected", "superseded"]).default("pending"),
   // Material and Manufacturing
   die_steel_grade: optionalText,
-  die_vendor_id: z.string().uuid().optional().nullable().or(z.literal("")),
+  die_vendor_id: z.string().guid().optional().nullable().or(z.literal("")),
   purchase_order_reference: optionalText,
   manufacturing_date: optionalText,
   receipt_date: optionalText,
@@ -209,11 +209,11 @@ export const dieSchema = z.object({
 });
 
 export const quoteItemSchema = z.object({
-  technical_option_id: z.string().uuid().optional().nullable().or(z.literal("")),
+  technical_option_id: z.string().guid().optional().nullable().or(z.literal("")),
   perimeter_mm: z.coerce.number().nonnegative().max(100000).optional().nullable(),
   gst_percent: z.coerce.number().nonnegative().max(100).optional().nullable(),
-  profile_id: z.string().uuid("Select a profile"),
-  die_id: z.string().uuid().optional().nullable().or(z.literal("")),
+  profile_id: z.string().guid("Select a profile"),
+  die_id: z.string().guid().optional().nullable().or(z.literal("")),
   item_description: optionalText,
   quantity_pieces: z.coerce.number().int().positive().max(100000, "Quantity looks too high"),
   length_per_piece_m: z.coerce.number().positive().max(1000, "Length looks too high"),
@@ -244,7 +244,7 @@ export const quoteItemSchema = z.object({
 });
 
 export const quoteSchema = z.object({
-  customer_id: z.string().uuid("Select a customer"),
+  customer_id: z.string().guid("Select a customer"),
   quote_date: z.string().min(1, "Quote date is required"),
   valid_until: optionalText,
   status: z.enum(["draft", "internal_review", "approved_for_sending", "sent", "customer_approved", "customer_rejected", "expired", "converted_to_order"]),
@@ -258,10 +258,10 @@ export const quoteSchema = z.object({
 });
 
 export const orderSchema = z.object({
-  customer_id: z.string().uuid("Select a customer"),
-  quote_id: z.string().uuid().optional().nullable().or(z.literal("")),
-  production_profile_id: z.string().uuid("Select a production profile").optional().nullable().or(z.literal("")),
-  production_die_id: z.string().uuid("Select a production die").optional().nullable().or(z.literal("")),
+  customer_id: z.string().guid("Select a customer"),
+  quote_id: z.string().guid().optional().nullable().or(z.literal("")),
+  production_profile_id: z.string().guid("Select a production profile").optional().nullable().or(z.literal("")),
+  production_die_id: z.string().guid("Select a production die").optional().nullable().or(z.literal("")),
   production_quantity_kg: z.coerce.number().nonnegative("Production quantity cannot be negative").optional().nullable(),
   production_pieces: z.coerce.number().int().nonnegative("Production pieces cannot be negative").optional().nullable(),
   billet_diameter_required_inch: z.coerce.number().positive("Required billet diameter must be positive").optional().nullable().transform((value) => value || null),
@@ -275,7 +275,7 @@ export const orderSchema = z.object({
 });
 
 export const dispatchSchema = z.object({
-  order_id: z.string().uuid("Select an order"),
+  order_id: z.string().guid("Select an order"),
   dispatch_date: z.string().min(1),
   number_of_bundles: z.coerce.number().int().positive("Enter at least one physical bundle").max(100000, "Bundle count looks too high"),
   total_weight_kg: z.coerce.number().positive("Dispatch weight must be greater than zero").max(10000000, "Dispatch weight looks too high"),
@@ -308,7 +308,7 @@ export const companySettingsSchema = z.object({
     pincode: optionalText
   }),
   settings: z.object({
-    id: z.string().uuid().optional().nullable(),
+    id: z.string().guid().optional().nullable(),
     default_gst_percent: z.coerce.number().nonnegative().max(100, "Default GST percent looks too high"),
     default_margin_percent: z.coerce.number().nonnegative().lt(100, "Default margin must be below 100%"),
     default_conversion_charge_per_kg: z.coerce.number().nonnegative().max(1000000, "Conversion charge looks too high"),
@@ -346,11 +346,11 @@ const optionalDomain = z.string().trim().optional().nullable().refine((value) =>
 
 export const brandingSettingsSchema = z.object({
   company: z.object({
-    id: z.string().uuid().optional().nullable(),
+    id: z.string().guid().optional().nullable(),
     logo_url: optionalText
   }),
   settings: z.object({
-    id: z.string().uuid().optional().nullable(),
+    id: z.string().guid().optional().nullable(),
     brand_primary_color: hexColor.default("#F97316"),
     brand_secondary_color: hexColor.default("#1E293B"),
     pdf_theme: z.enum(["industrial_classic", "aluminium_modern", "minimal_mono", "executive_blueprint"]).default("industrial_classic"),
@@ -443,11 +443,11 @@ export const machineSchema = z.object({
 
 export const productionJobSchema = z.object({
   job_number: optionalText,
-  order_id: z.string().uuid("Select an order"),
-  source_line_id: z.string().uuid("Select an order line").optional().nullable(),
-  profile_id: z.string().uuid("Select a profile"),
-  die_id: z.string().uuid("Select a die"),
-  machine_id: z.string().uuid("Select a machine").optional().nullable(),
+  order_id: z.string().guid("Select an order"),
+  source_line_id: z.string().guid("Select an order line").optional().nullable(),
+  profile_id: z.string().guid("Select a profile"),
+  die_id: z.string().guid("Select a die"),
+  machine_id: z.string().guid("Select a machine").optional().nullable(),
   planned_quantity_kg: z.coerce.number().positive("Planned quantity must be positive"),
   pieces: z.coerce.number().int().nonnegative("Pieces cannot be negative").default(0),
   required_billet_count: z.coerce.number().int().nonnegative("Required billets cannot be negative").default(0),
@@ -467,8 +467,8 @@ export const foundryBatchSchema = z.object({
   furnace_name: optionalText,
   batch_sequence: z.coerce.number().int().positive("Batch number is required").default(1),
   production_date: optionalText,
-  scrap_id: z.string().uuid("Select a scrap batch").optional().nullable().or(z.literal("")),
-  external_source_id: z.string().uuid("Select an external aluminium source").optional().nullable().or(z.literal("")),
+  scrap_id: z.string().guid("Select a scrap batch").optional().nullable().or(z.literal("")),
+  external_source_id: z.string().guid("Select an external aluminium source").optional().nullable().or(z.literal("")),
   scrap_percentage: z.coerce.number().nonnegative("Scrap percentage cannot be negative").max(100, "Scrap percentage cannot exceed 100").default(0),
   external_aluminium_percentage: z.coerce.number().nonnegative("External aluminium percentage cannot be negative").max(100, "External aluminium percentage cannot exceed 100").default(100),
   furnace_efficiency_percent: z.coerce.number().positive("Furnace efficiency must be positive").max(100, "Furnace efficiency cannot exceed 100").default(80),
@@ -548,15 +548,15 @@ export const packagingMaterialSchema = z.object({
   reorder_level: z.coerce.number().nonnegative("Reorder level cannot be negative"),
   calculation_method: z.enum(["per_profile_meter", "per_piece", "per_kg", "fixed"]).default("per_profile_meter"),
   consumption_rate: z.coerce.number().positive("Consumption rate is required"),
-  vendor_id: z.string().uuid("Select vendor").optional().nullable().or(z.literal("")),
+  vendor_id: z.string().guid("Select vendor").optional().nullable().or(z.literal("")),
   location: optionalText,
   is_active: z.coerce.boolean().default(true)
 });
 
 export const packagingMaterialPurchaseSchema = z.object({
   purchase_number: optionalText,
-  material_id: z.string().uuid("Select packaging material"),
-  vendor_id: z.string().uuid("Select vendor"),
+  material_id: z.string().guid("Select packaging material"),
+  vendor_id: z.string().guid("Select vendor"),
   received_date: optionalText,
   quantity: z.coerce.number().positive("Quantity must be greater than zero"),
   unit: z.string().trim().min(1, "Unit is required"),
@@ -576,9 +576,9 @@ export const packagingMaterialPurchaseSchema = z.object({
 
 export const packagingJobSchema = z.object({
   packaging_number: optionalText,
-  order_id: z.string().uuid("Select an order"),
-  production_job_id: z.string().uuid("Select a completed production job"),
-  finishing_job_id: z.string().uuid("Select an accepted finishing receipt").optional().nullable().or(z.literal("")),
+  order_id: z.string().guid("Select an order"),
+  production_job_id: z.string().guid("Select a completed production job"),
+  finishing_job_id: z.string().guid("Select an accepted finishing receipt").optional().nullable().or(z.literal("")),
   scheduled_date: optionalText,
   pieces: z.coerce.number().int().nonnegative("Pieces cannot be negative").default(0),
   profile_weight_kg: z.coerce.number().nonnegative("Weight cannot be negative").default(0),
@@ -588,16 +588,16 @@ export const packagingJobSchema = z.object({
 });
 
 export const packagingJobMaterialSchema = z.object({
-  job_id: z.string().uuid("Select packaging job"),
-  material_id: z.string().uuid("Select packaging material"),
+  job_id: z.string().guid("Select packaging job"),
+  material_id: z.string().guid("Select packaging material"),
   quantity_required: z.coerce.number().nonnegative("Quantity cannot be negative").default(1)
 });
 
 export const qualityInspectionSchema = z.object({
-  production_job_id: z.string().uuid("Select a completed production job").nullish().or(z.literal("")),
-  finishing_job_id: z.string().uuid("Select an accepted finishing receipt").optional().nullable().or(z.literal("")),
-  profile_stock_batch_id: z.string().uuid("Select the physical stock batch").optional().nullable().or(z.literal("")),
-  profile_id: z.string().uuid("Select a profile"),
+  production_job_id: z.string().guid("Select a completed production job").nullish().or(z.literal("")),
+  finishing_job_id: z.string().guid("Select an accepted finishing receipt").optional().nullable().or(z.literal("")),
+  profile_stock_batch_id: z.string().guid("Select the physical stock batch").optional().nullable().or(z.literal("")),
+  profile_id: z.string().guid("Select a profile"),
   inspection_date: z.string().min(1, "Inspection date is required"),
   batch_number: optionalText,
   quantity_checked_kg: z.coerce.number().nonnegative(),
@@ -613,8 +613,8 @@ export const qualityInspectionSchema = z.object({
 });
 
 export const packingListItemSchema = z.object({
-  dispatch_id: z.string().uuid("Select a dispatch"),
-  profile_id: z.string().uuid("Select a profile"),
+  dispatch_id: z.string().guid("Select a dispatch"),
+  profile_id: z.string().guid("Select a profile"),
   bundle_number: z.string().trim().min(1, "Bundle number is required"),
   number_of_pieces: z.coerce.number().int().positive(),
   net_length_m: z.coerce.number().positive(),
@@ -624,9 +624,9 @@ export const packingListItemSchema = z.object({
 });
 
 export const invoiceSchema = z.object({
-  customer_id: z.string().uuid("Select a customer"),
-  order_id: z.string().uuid().optional().nullable(),
-  dispatch_id: z.string().uuid().optional().nullable(),
+  customer_id: z.string().guid("Select a customer"),
+  order_id: z.string().guid().optional().nullable(),
+  dispatch_id: z.string().guid().optional().nullable(),
   invoice_number: optionalText,
   invoice_date: z.string().min(1, "Invoice date is required"),
   due_date: optionalText,
@@ -639,8 +639,8 @@ export const invoiceSchema = z.object({
 });
 
 export const paymentSchema = z.object({
-  invoice_id: z.string().uuid("Select an invoice").optional().nullable().or(z.literal("")),
-  order_id: z.string().uuid("Select an order").optional().nullable().or(z.literal("")),
+  invoice_id: z.string().guid("Select an invoice").optional().nullable().or(z.literal("")),
+  order_id: z.string().guid("Select an order").optional().nullable().or(z.literal("")),
   payment_date: z.string().min(1, "Payment date is required"),
   amount: z.coerce.number().positive("Amount must be greater than zero"),
   payment_method: z.enum(["bank_transfer", "upi", "cheque", "cash", "credit_note", "other"]),
@@ -692,18 +692,18 @@ export const userInvitationSchema = z.object({
   email: optionalEmail.refine((value) => Boolean(value), "Email is required"),
   full_name: optionalText,
   role: z.enum(["owner", "admin", "sales_manager", "sales", "production_manager", "production", "dispatch_manager", "dispatch", "accounts", "quality", "viewer"]),
-  branch_id: z.string().uuid().optional().nullable().or(z.literal("")),
+  branch_id: z.string().guid().optional().nullable().or(z.literal("")),
   expires_at: optionalText
 });
 
 export const userManagementSchema = z.object({
   role: z.enum(["owner", "admin", "sales_manager", "sales", "production_manager", "production", "dispatch_manager", "dispatch", "accounts", "quality", "viewer"]),
-  branch_id: z.string().uuid().optional().nullable().or(z.literal("")),
+  branch_id: z.string().guid().optional().nullable().or(z.literal("")),
   is_active: z.coerce.boolean()
 });
 
 export const quotationAssistantSchema = z.object({
   input_text: z.string().trim().min(12, "Describe the customer requirement in at least 12 characters").max(5000, "Keep the request under 5000 characters"),
   source_type: z.enum(["natural_language", "whatsapp_message", "drawing_note", "past_quote", "manual"]).default("natural_language"),
-  request_id: z.string().uuid().optional()
+  request_id: z.string().guid().optional()
 });

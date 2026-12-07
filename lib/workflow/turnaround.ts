@@ -11,7 +11,7 @@ export const WAIT_REASONS = { waiting_customer: "Waiting for the customer", wait
 export type WaitReason = keyof typeof WAIT_REASONS;
 export const TASK_KIND_PATTERN = /^(handoff:(packaging|quality|dispatch|production)|handoff_return|type:[a-z0-9_]{1,40})$/;
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 export const turnaroundCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("targets.list") }).strict(),
   z.object({

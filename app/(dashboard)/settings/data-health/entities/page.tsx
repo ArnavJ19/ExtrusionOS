@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/layout/page-header";
 
 const schema = z.object({ total: z.number().int().nonnegative(), scope: z.string(), rows: z.array(z.object({
   source_table: z.enum(["tasks", "notifications", "documents", "technical_documents", "outbound_messages", "technical_drawings", "stock_custody_events", "inventory_movements"]),
-  id: z.string().uuid(), entity_type: z.string().nullable(), entity_id: z.string().uuid().nullable(),
+  id: z.string().guid(), entity_type: z.string().nullable(), entity_id: z.string().guid().nullable(),
   state: z.enum(["valid", "unregistered", "missing_source"]), canonical_type: z.string().nullable()
 })) });
 export default async function EntityReferenceHealthPage({ searchParams }: { searchParams: Promise<{ page?: string; q?: string; direction?: string }> }) {

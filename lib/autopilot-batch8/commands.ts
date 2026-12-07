@@ -3,7 +3,7 @@
 // command and takes the company and the actor from the session; these schemas only refuse malformed input early.
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const page = z.number().int().min(1).max(100000).optional();
 const search = z.string().trim().max(80).optional();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
@@ -89,7 +89,7 @@ export const mtcCommands = {
 export const mtcDraftSchema = z.object({
   receipt_line_id: uuid.optional(), billet_batch_id: uuid.optional(), file_name: text(1, 200, "File name"), storage_path: z.string().min(10).max(400),
   mime_type: z.enum(["application/pdf", "image/png", "image/jpeg", "image/webp"]).optional(), file_sha256: z.string().regex(/^[a-f0-9]{64}$/),
-  source_kind: z.enum(["pdf_text", "pdf_no_text", "photo", "pasted_text"]), extracted: z.record(z.enum(MTC_FIELDS), extractedField)
+  source_kind: z.enum(["pdf_text", "pdf_no_text", "photo", "pasted_text"]), extracted: z.partialRecord(z.enum(MTC_FIELDS), extractedField)
 }).strict().refine(v => Boolean(v.receipt_line_id) !== Boolean(v.billet_batch_id), { message: "Choose the received line or the billet batch" });
 
 export const BATCH8_READS = ["list", "default", "die", "conflicts", "jobs", "away", "profile", "quote", "accuracy", "at_risk", "customer", "charts", "chart", "alarms", "get", "line",

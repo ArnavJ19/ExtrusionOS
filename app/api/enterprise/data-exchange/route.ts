@@ -73,7 +73,7 @@ export async function POST(request: Request) {
     const catalogKind = parsed.data.job_type !== "import" ? null
       : config.table === "aluminium_profiles" ? "profile"
       : config.table === "branches" ? "branch" : null;
-    const stableId = z.string().uuid().optional().safeParse(catalogKind ? body.requestId : undefined);
+    const stableId = z.string().guid().optional().safeParse(catalogKind ? body.requestId : undefined);
     if (!stableId.success) return NextResponse.json({ error: "Invalid import request ID." }, { status: 400 });
 
     const jobResult = await supabase.from("data_exchange_jobs").insert({

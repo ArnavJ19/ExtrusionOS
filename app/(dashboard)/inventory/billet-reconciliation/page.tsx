@@ -19,7 +19,7 @@ const qualityState={
 } as const;
 const schema=z.object({total:z.number(),scope:z.string(),rows:z.array(z.object({id:z.string(),batch_number:z.string(),alloy:z.string(),temper:z.string(),total_weight_kg:quantity,historical_available_kg:quantity,
   physical_available_kg:quantity.nullable(),physical_unallocated_kg:quantity.nullable(),
-  linked_quality_state:z.enum(["unmapped","incoming_hold","laboratory_hold","linked_checks_clear"]),latest_lab_request_id:z.string().uuid().nullable(),
+  linked_quality_state:z.enum(["unmapped","incoming_hold","laboratory_hold","linked_checks_clear"]),latest_lab_request_id:z.string().guid().nullable(),
   foundry_batch_id:z.string().nullable(),outsourced_batch_id:z.string().nullable(),laboratory_requests:z.number(),incoming_releases:z.number()}))});
 export default async function BilletIdentityPage({searchParams}:{searchParams:Promise<{page?:string;q?:string}>}) {
   const context=await getSessionContext();if(!["owner","admin","inventory_manager","production_manager","factory_manager","quality"].includes(context.role))redirect("/inventory");
@@ -29,7 +29,7 @@ export default async function BilletIdentityPage({searchParams}:{searchParams:Pr
   const [verificationResult, reviewResult] = lotIds.length ? await Promise.all([
     db.rpc("get_billet_history_verifications", { p_lots: lotIds }), db.rpc("get_opening_count_reviews", { p_kind: "billet", p_ids: lotIds })
   ]) : [null, null];
-  const verification=z.array(z.object({legacy_lot_id:z.string().uuid(),verified_at:z.string()})).safeParse(verificationResult?.data??[]);
+  const verification=z.array(z.object({legacy_lot_id:z.string().guid(),verified_at:z.string()})).safeParse(verificationResult?.data??[]);
   const reviews = openingCountReviews.safeParse(reviewResult?.data ?? []);
   const reviewed = new Map(reviews.success ? reviews.data.map(row => [row.record_id, row]) : []);
   const confirmed=new Map(verification.success?verification.data.map(row=>[row.legacy_lot_id,row.verified_at]):[]);

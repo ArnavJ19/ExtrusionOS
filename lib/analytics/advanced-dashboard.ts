@@ -124,6 +124,12 @@ export type AnalyticsTrendPoint = {
   collectionValue: number;
 };
 
+const analyticsRateEvidence = z.enum(["measured", "not_captured", "not_measurable"]);
+const analyticsRateStatus = z.object({
+  dispatchOnTime: analyticsRateEvidence,
+  quoteWinRate: analyticsRateEvidence,
+});
+
 export type AdvancedAnalyticsSnapshot = {
   kpis: {
     bookedRevenueMtd: number;
@@ -162,11 +168,11 @@ export type AdvancedAnalyticsSnapshot = {
   customerCreditList?: { invoiceId?: string | null; invoiceNumber: string; customer: string; creditDue: number; status: string }[];
   expenseByCurrency?: { currency: string; bookedMtd: number; count: number }[];
   risks: string[];
-  dataQuality?: { version: string; asOf: string; generatedAt: string; currentStateAt: string; unknownShipmentCount: number; financeDetail?: boolean };
+  dataQuality?: { version: string; asOf: string; generatedAt: string; currentStateAt: string; unknownShipmentCount: number; financeDetail?: boolean; rateStatus?: z.infer<typeof analyticsRateStatus> };
 };
 
 export const SUPPORTED_ANALYTICS_VERSIONS = ["20261008", "20261020"] as const;
-const analyticsNumber = z.union([z.number(), z.string().min(1)]).pipe(z.coerce.number().finite());
+const analyticsNumber = z.union([z.number(), z.string().min(1)]).pipe(z.coerce.number<string | number>().finite());
 const advancedAnalyticsSnapshotSchema = z.object({
   kpis: z.object({
     bookedRevenueMtd: analyticsNumber,
@@ -253,6 +259,7 @@ const advancedAnalyticsSnapshotSchema = z.object({
     currentStateAt: z.string().datetime({ offset: true }),
     unknownShipmentCount: z.number().int().nonnegative(),
     financeDetail: z.boolean().optional(),
+    rateStatus: analyticsRateStatus.optional(),
   }).optional(),
 });
 

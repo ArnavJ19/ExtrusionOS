@@ -87,7 +87,7 @@ for (const width of [375, 1280]) {
     await expect(v.page.getByText(/Copied\. Mark it sent/)).toBeVisible();
     await v.page.getByLabel("Sent by").selectOption("whatsapp");
     await v.page.getByRole("button", { name: "Mark sent" }).click();
-    await expect(card.getByText("Recorded as sent.", { exact: true })).toBeVisible();
+    await expect(v.page.getByText("Recorded as sent.", { exact: true })).toBeVisible();
     assert.equal((await one("select status, sent_via from order_delay_notices order by created_at desc limit 1")).status, "sent");
     await expect(v.page.getByText(/1 told/)).toBeVisible();
     await v.done("delay-notices");

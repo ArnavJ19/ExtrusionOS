@@ -134,6 +134,7 @@ for (const width of [375, 1280]) {
       { line_no: 1, txn_date: istDay(-1), narration: "NEFT CR-SBIN0001234-SHARMA FABRICATORS-OMX/26-27/0101", reference: "SBIN123456789", credit: "10000" },
       { line_no: 2, txn_date: istDay(-1), narration: "IMPS 998877 RAJ ENTERPRISES", credit: "700" }] }, i.accounts));
     const bank = await open(width, "bank", i.accounts);
+    await expect(bank.page.getByText(/Review rows without a bank reference when statements overlap/)).toBeVisible();
     await expect(bank.page.getByText("Receipt INR 10,000.00 from Sharma Fabricators")).toBeVisible();
     await shot(bank.page, "bank-matches", width);
     await bank.page.getByRole("button", { name: /^Accept/ }).first().click();

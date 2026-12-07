@@ -191,18 +191,31 @@ export function VendorMsmeTerms({ vendorId }: { vendorId: string }) {
   </Section>;
 }
 
-type Adjustment = { id: string; item_id: string; item: string; direction: string; quantity: number; reason: string; status: string; can_decide: boolean; expected_stock: number };
-function AdjustmentRequests({ itemId, revision }: { itemId?: string; revision: number }) {
+type Adjustment = {
+  id: string; item_id: string; item: string; direction: string; quantity: number;
+  reason: string; status: string; can_decide: boolean; expected_stock: number;
+  approval_pending?: boolean; approval_amount?: number | null; approval_basis?: string | null;
+};
+function AdjustmentRequests({ itemId, revision, onPosted }: { itemId?: string; revision: number; onPosted: () => Promise<void> }) {
   const [filters, setFilters] = useState(initialFilters); const [reason, setReason] = useState(""); const [note, setNote] = useState<Note>(null);
   const read = useApRead<Queue<Adjustment>>("ap_stock", "requests", { ...filters, ...(itemId ? { item_id: itemId } : {}) }, [revision]);
   return <Section title="Stock correction requests"><FiltersBar value={filters} set={setFilters} /><Message value={note} />
     {read.error ? <Failure text={read.error} /> : read.loading ? <Loading what="corrections" /> : read.data ? <>
       {!read.data.rows.length ? <Empty>No matching correction requests.</Empty> : read.data.rows.map(a => <article key={a.id} className="space-y-2 rounded-xl border p-3 text-sm">
         <Link className="font-bold underline" href={`/inventory/${a.item_id}`}>{a.item}</Link> <Pill value={a.status} /><p>{a.direction} {a.quantity}; reviewed balance {a.expected_stock}. {a.reason}</p>
+        {a.approval_amount != null ? <p>Ledger value {inr(a.approval_amount)}</p> : null}
+        {a.approval_pending ? <p className="font-semibold">First approval recorded. Waiting for a second approver.</p> : null}
         {a.status === "requested" && a.can_decide ? <><label className="block font-semibold">Decision reason<input className={`${inputClass} mt-1`} value={reason} maxLength={500} onChange={e => setReason(e.target.value)} /></label>
           <div className="flex flex-wrap gap-2">{(["approve", "reject"] as const).map(decision => <Action key={decision} disabled={reason.trim().length < 10} run={async () => {
-            const result = await write("ap_stock", "decide_adjustment", { id: a.id, decision, reason }, setNote, "Decision recorded.");
-            if (result.success && (result.data as { status: string }).status === "stale") setNote({ tone: "error", text: "The balance changed. This correction is stale; request it again from the current balance." });
+            const result = await write("ap_stock", "decide_adjustment", {
+              id: a.id, decision, reason, ...(decision === "approve" && a.approval_basis ? { approval_basis: a.approval_basis } : {}),
+            }, setNote, "Decision recorded.");
+            if (result.success) {
+              const receipt = result.data as { status: string; approval_pending?: boolean };
+              if (receipt.status === "stale") setNote({ tone: "error", text: "The balance changed. This correction is stale; request it again from the current balance." });
+              if (receipt.approval_pending) setNote({ tone: "ok", text: "First approval recorded. Stock stays unchanged until the second approval." });
+              if (receipt.status === "posted") await onPosted();
+            }
             await read.reload();
           }}>{decision === "approve" ? "Approve correction" : "Refuse correction"}</Action>)}</div></> : null}
       </article>)}<Pager page={filters.page} total={read.data.total_count} onPage={page => setFilters({ ...filters, page })} />
@@ -233,7 +246,7 @@ export function InventoryMovements({ itemId, canAdjust = false }: { itemId: stri
         }}>Review and request correction</Action>
       </div></details> : null}
     </> : null}
-  </Section><AdjustmentRequests itemId={itemId} revision={revision} /></div>;
+  </Section><AdjustmentRequests itemId={itemId} revision={revision} onPosted={read.reload} /></div>;
 }
 type Balance = { inventory_item_id: string; item_code: string; item_name: string; current_stock: number; ledger_stock: number; difference: number; unit: string };
 export function InventoryLedger({ canSetPolicy = false }: { canSetPolicy?: boolean }) {
@@ -245,7 +258,7 @@ export function InventoryLedger({ canSetPolicy = false }: { canSetPolicy?: boole
       {!read.data.rows.length ? <Empty>No matching stock ledger differences.</Empty> : <ul className="divide-y">{read.data.rows.map(b => <li key={b.inventory_item_id} className="py-3 text-sm"><Link className="font-bold underline" href={`/inventory/${b.inventory_item_id}`}>{b.item_code} / {b.item_name}</Link><p>Recorded {b.current_stock}; ledger {b.ledger_stock}; difference {b.difference} {b.unit}.</p></li>)}</ul>}
       <Pager page={filters.page} total={read.data.total_count} onPage={page => setFilters({ ...filters, page })} />
     </> : null}
-  </Section><AdjustmentRequests revision={0} />{canSetPolicy ? <StockPolicy /> : null}</div>;
+  </Section><AdjustmentRequests revision={0} onPosted={read.reload} />{canSetPolicy ? <StockPolicy /> : null}</div>;
 }
 
 function StockPolicy() {

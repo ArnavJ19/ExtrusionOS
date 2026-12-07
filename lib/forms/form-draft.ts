@@ -28,7 +28,7 @@ export function draftDefinition(workflow: string, fields: readonly string[], sch
 }
 
 export function formDraftKey(definition: DraftDefinition, scope: DraftScope) {
-  z.string().uuid().parse(scope.companyId); z.string().uuid().parse(scope.userId);
+  z.string().guid().parse(scope.companyId); z.string().guid().parse(scope.userId);
   return `eos:form-draft:${definition.workflow}:${scope.companyId}:${scope.userId}`;
 }
 
@@ -43,8 +43,8 @@ export function draftPayload(definition: DraftDefinition, values: Record<string,
 }
 
 const envelopeSchema = z.object({
-  format: z.literal("eos-form-draft"), schemaVersion: z.number().int().positive(), workflow: z.string(), id: z.string().uuid(), revision: z.string().uuid(),
-  companyId: z.string().uuid(), userId: z.string().uuid(), savedAt: z.number().finite(),
+  format: z.literal("eos-form-draft"), schemaVersion: z.number().int().positive(), workflow: z.string(), id: z.string().guid(), revision: z.string().guid(),
+  companyId: z.string().guid(), userId: z.string().guid(), savedAt: z.number().finite(),
   payload: z.record(z.string(), z.union([z.string().max(4000), z.number().finite(), z.boolean()]))
 }).strict();
 export type FormDraftEnvelope = z.infer<typeof envelopeSchema>;

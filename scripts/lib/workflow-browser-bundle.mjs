@@ -46,6 +46,8 @@ export async function buildWorkflowBrowserBundle() {
     "@/components/modules/shared/pcda-line-report-controls": `export function PcdaLineReportControls(){return null}`,
     "next/navigation": `export function useRouter(){const navigate=url=>window.fixture.navigations.push(url);return {push:navigate,replace:navigate,refresh(){}}}export function redirect(url){throw new Error("Unexpected fixture redirect: "+url)}`,
     "@/components/modules/home-work/related-work-panel": `export function RelatedWorkPanel(){return null}`,
+    // The customer confirmation panel is a server component (signed links, node:crypto); it is outside this fixture.
+    "@/components/modules/dispatches/customer-confirmation-panel": `export function CustomerConfirmationPanel(){return null}`,
     // FS-79: the History tab loads through its own server action; it is outside this entry fixture.
     "@/components/modules/fs-batch4/record-history": `export function RecordHistory(){return null}`,
     "next/link": `import React from "react";export default function Link({children,...props}){return <a {...props}>{children}</a>}`,
@@ -64,6 +66,9 @@ export async function buildWorkflowBrowserBundle() {
     api.onResolve({ filter: /^(?:@\/lib\/(?:auth|supabase\/(?:browser|server)|reports\/pcda\/(?:readiness|templates)|actions\/(?:quotes-orders|costing-rates|profile-technical-options|transaction-evidence|subscriptions|exception-requests|repeat-quote|in-task-customers|instant-search|order-stage-age|dispatches|dispatch-order-balance|downstream-context|physical-bundles))|@\/components\/modules\/shared\/pcda-line-report-controls|@\/components\/modules\/home-work\/related-work-panel|next\/(?:navigation|link)|sonner)$/ }, ({ path }) => ({ path, namespace: "fixture" }));
     api.onResolve({ filter: /^@\/lib\/actions\/autopilot$/ }, ({ path }) => ({ path, namespace: "fixture" }));
     api.onResolve({ filter: /^@\/lib\/actions\/dispatch-loading$/ }, ({ path }) => ({ path, namespace: "fixture" }));
+    api.onResolve({ filter: /^@\/components\/modules\/dispatches\/customer-confirmation-panel$/ }, ({ path }) => ({ path, namespace: "fixture" }));
+    // The FS-79 history tab was aliased above but never routed to the fixture, so the real server action (next/cache) was bundled.
+    api.onResolve({ filter: /^@\/components\/modules\/fs-batch4\/record-history$/ }, ({ path }) => ({ path, namespace: "fixture" }));
     api.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => ({ contents: aliases[path], loader: "tsx", resolveDir: process.cwd() }));
   } }] });
   return bundle.outputFiles[0].text;

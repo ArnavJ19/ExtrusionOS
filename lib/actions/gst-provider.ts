@@ -12,7 +12,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { checkGstin } from "@/lib/validations/gstin";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const command = z.object({
   operation: z.enum(["generate_irn", ...ewayOperations]),
   id: uuid,

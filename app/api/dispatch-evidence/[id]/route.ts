@@ -7,7 +7,7 @@ import { getSessionContext } from "@/lib/auth";
 import { DISPATCH_FLOOR_ROLES } from "@/lib/dispatch-autopilot/commands";
 import { SHIPMENT_EVIDENCE_BUCKET, SHIPMENT_EVIDENCE_MAX_BYTES, shipmentEvidenceKind, shipmentEvidenceMime } from "@/lib/dispatches/shipment-evidence";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {

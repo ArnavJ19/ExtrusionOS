@@ -1,5 +1,5 @@
 import {z} from "zod";
-const uuid=z.string().uuid(),target={entity_type:z.enum(["quote","order"]),entity_id:uuid};
+const uuid=z.string().guid(),target={entity_type:z.enum(["quote","order"]),entity_id:uuid};
 export const linkedDocumentCommandSchema=z.discriminatedUnion("command",[
   z.object({command:z.literal("document.list"),...target,page:z.number().int().min(1).max(10000).default(1)}).strict(),
   z.object({command:z.literal("document.candidates"),...target,page:z.number().int().min(1).max(10000).default(1),search:z.string().trim().max(80).default("")}).strict(),

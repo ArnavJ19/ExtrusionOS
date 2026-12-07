@@ -1,5 +1,5 @@
 import {z} from "zod";
-const uuid=z.string().uuid(),q=z.number().finite().nonnegative(),page=z.number().int().min(1).max(10000).default(1);
+const uuid=z.string().guid(),q=z.number().finite().nonnegative(),page=z.number().int().min(1).max(10000).default(1);
 export const cuttingRuleSchema=z.object({name:z.string().trim().min(3).max(80),saw_kerf_mm:q.max(50),trim_end_mm:q.max(100),cut_allowance_mm:q.max(100),min_remnant_mm:q.max(30000)}).strict();
 export const cuttingCommandSchema=z.discriminatedUnion("command",[
   z.object({command:z.literal("lines.list"),order_id:uuid,page}).strict(),

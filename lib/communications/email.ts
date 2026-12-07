@@ -1,3 +1,5 @@
+import { isInternalStaffEmail } from "../auth/staff-logins.ts";
+
 export type EmailPayload = {
   to: string;
   subject: string;
@@ -12,6 +14,8 @@ export type EmailResult =
   | { success: false; error: string };
 
 export async function sendEmail(payload: EmailPayload): Promise<EmailResult> {
+  // Username-only staff logins have an internal sign-in address that receives no mail.
+  if (isInternalStaffEmail(payload.to)) return { success: false, error: "This staff member has no email address on file." };
   const webhookUrl = process.env.EMAIL_WEBHOOK_URL;
   const webhookSecret = process.env.EMAIL_WEBHOOK_SECRET;
 
@@ -38,6 +42,7 @@ export async function sendEmail(payload: EmailPayload): Promise<EmailResult> {
 }
 
 export async function sendEmailWithResend(payload: EmailPayload): Promise<EmailResult> {
+  if (isInternalStaffEmail(payload.to)) return { success: false, error: "This staff member has no email address on file." };
   const resendApiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!resendApiKey) return { success: false, error: "RESEND_API_KEY is not configured" };

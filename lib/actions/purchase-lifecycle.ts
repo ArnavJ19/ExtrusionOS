@@ -95,7 +95,7 @@ export async function purchasePriceAction(command: (typeof PRICE_COMMANDS)[numbe
 }
 
 export async function openAssistedSupplierReviewAction(requestId: string): Promise<ActionResult<{ href: string }>> {
-  const id = z.string().uuid().safeParse(requestId);
+  const id = z.string().guid().safeParse(requestId);
   if (!id.success) return { success: false, error: "Select a current supplier proposal." };
   try {
     const actor = await getSessionContext();

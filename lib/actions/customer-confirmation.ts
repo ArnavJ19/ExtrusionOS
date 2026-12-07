@@ -21,7 +21,7 @@ export async function sendCustomerConfirmationAction(
 ): Promise<FormResult> {
   try {
     const actor = await getSessionContext();
-    const parsed = z.object({ kind: z.enum(confirmationKinds), id: z.string().uuid() }).safeParse(target);
+    const parsed = z.object({ kind: z.enum(confirmationKinds), id: z.string().guid() }).safeParse(target);
     if (!parsed.success || actor.dealerId || !confirmationRoles[parsed.data.kind].includes(actor.role)) {
       return { message: "This session cannot send a customer confirmation." };
     }

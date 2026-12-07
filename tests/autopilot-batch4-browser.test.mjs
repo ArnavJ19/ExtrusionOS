@@ -4,6 +4,7 @@ import { mkdirSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
 import { createDispatchBrowserFixture } from "../scripts/lib/autopilot-batch4-browser-fixture.mjs";
 import { dIds as i, istDay, nid } from "../scripts/lib/autopilot-batch4-fixture.mjs";
+import { attachLoadPhoto, recordArrival, verifyAndActivateDispatch } from "../scripts/lib/fs-dispatch-fixture.mjs";
 
 let fixture, browser;
 const evidence = "docs/evidence/AUTOPILOT_BATCH_4";
@@ -43,6 +44,30 @@ async function readyOrder({ tags = ["W-1", "W-2"], approvedKg = 570, customer = 
 const approveTemplate = () => setup(f => f.seed(`insert into packing_label_templates(id,company_id,scope,revision,status,instructions,label_fields,spacer_required,created_by,approved_by,approved_at)
   values($1,$2,'company',1,'approved','Wrap and label both ends',$3,false,$4,$5,now())`, [nid(7300), i.company, ["bundle_number", "order_number", "customer", "profile_code", "pieces", "net_kg"], i.dispatchManager, i.owner]));
 
+test("AP-018 a finance-held manifest links to the existing dispatch at phone width", async () => {
+  const o = await readyOrder({ tags: ["FINANCE-1"] });
+  const session = await setup(async f => {
+    await f.call("dispatch_finance_command", "terms.set", {
+      scope: "order", order_id: o.order, terms: "payment_before_dispatch",
+      reason: "Payment required before dispatch in the order confirmation",
+    }, i.accounts);
+    const load = await f.ap("ap_dispatch", "start", { order_id: o.order, vehicle_number: "MH12AB1234" });
+    await f.ap("ap_dispatch", "scan", { session_id: load.id, tag: "FINANCE-1" });
+    return load;
+  });
+  const station = await open(375, "station", i.dispatchUser, { sessionId: session.id });
+  const complete = station.page.getByRole("button", { name: /Complete loading/ });
+  const pending = station.page.getByRole("link", { name: "Open pending dispatch" });
+  await complete.click();
+  await expect(station.page.getByRole("status").filter({ hasText: /Accounts must clear the dispatch/ })).toBeVisible();
+  const { id } = (await q("select id from dispatches where order_id=$1", [o.order])).rows[0];
+  await expect(pending).toHaveAttribute("href", `/dispatches/${id}`);
+  await complete.click();
+  await expect(pending).toHaveAttribute("href", `/dispatches/${id}`);
+  assert.equal((await q("select id from dispatches where order_id=$1", [o.order])).rows.length, 1);
+  await station.done();
+});
+
 for (const width of [375, 1280]) {
   test(`AP-018 the loader scans bundles, sees refusals and planned vs loaded, and completes the dispatch from the scans, at ${width}px`, async () => {
     const o = await readyOrder({ tags: ["W-1", "W-2"] });
@@ -57,7 +82,18 @@ for (const width of [375, 1280]) {
     await tag.fill("W-2"); await tag.press("Enter");
     await expect(s.page.getByText("2 bdl · 40 pcs")).toBeVisible();
     await shot(s.page, "loading-station", width);
-    await s.page.getByRole("button", { name: /Complete loading \(2 bundles\)/ }).click();
+    const complete = s.page.getByRole("button", { name: /Complete loading \(2 bundles\)/ });
+    const verify = s.page.getByRole("link", { name: "Verify loading and weighing" });
+    await complete.click();
+    await expect(verify).toBeVisible();
+    const pending = (await q("select id,delivery_status from dispatches where order_id=$1", [o.order])).rows[0];
+    assert.equal(pending.delivery_status, "pending");
+    await expect(verify).toHaveAttribute("href", `/dispatches/${pending.id}/load`);
+    await complete.click();
+    await expect(verify).toHaveAttribute("href", `/dispatches/${pending.id}/load`);
+    assert.equal((await q("select id from dispatches where order_id=$1", [o.order])).rows.length, 1);
+    await setup(f => verifyAndActivateDispatch(f, pending.id, ["W-1", "W-2"]));
+    await complete.click();
     await expect(s.page.getByRole("status").filter({ hasText: "Dispatch written from the scanned bundles" })).toBeVisible();
     const d = (await q("select d.delivery_status, d.number_of_bundles from loading_sessions s join dispatches d on d.id=s.dispatch_id where s.id=$1", [session.id])).rows[0];
     assert.equal(d.delivery_status, "dispatched");
@@ -71,17 +107,22 @@ for (const width of [375, 1280]) {
 
   test(`AP-019 security checks the plate and lets the vehicle out with an e-way reason; the register lists it, at ${width}px`, async () => {
     const o = await readyOrder({ tags: ["G-1"] });
-    await setup(async f => {
+    const number = await setup(async f => {
       const s = await f.ap("ap_dispatch", "start", { order_id: o.order, vehicle_number: "MH12AB1234" });
       await f.ap("ap_dispatch", "scan", { session_id: s.id, tag: "G-1" });
-      const dispatchId = await f.writeDispatch(s.id);
-      await f.ap("ap_dispatch", "complete", { id: s.id, dispatch_id: dispatchId });
+      const dispatchId = await f.writeDispatch(s.id, i.dispatchUser, { verified: true });
+      await verifyAndActivateDispatch(f, dispatchId, ["G-1"]);
+      await f.writeDispatch(s.id, i.dispatchUser, { verified: true });
+      await recordArrival(f, dispatchId);
+      await attachLoadPhoto(f, dispatchId);
+      return (await f.db.query("select dispatch_number from dispatches where id=$1", [dispatchId])).rows[0].dispatch_number;
     });
     const g = await open(width, "gate", i.dispatchUser, { supervisor: false });
     await expect(g.page.getByText("MH12AB1234").first()).toBeVisible();
     await g.page.getByLabel(/Number plate for/).fill("MH12AB9999");
     await expect(g.page.getByRole("alert").filter({ hasText: "This is not the dispatch vehicle" })).toBeVisible();
     await g.page.getByLabel(/Number plate for/).fill("mh 12 ab 1234");
+    await g.page.getByLabel("Invoice or delivery challan number").fill(number);
     await g.page.getByLabel("Why it leaves without an e-way bill").fill("Portal down; generated from the mobile app");
     await shot(g.page, "gate", width);
     await g.page.getByRole("button", { name: "Vehicle out" }).click();
@@ -180,12 +221,14 @@ for (const width of [375, 1280]) {
     const dispatchId = await setup(async f => {
       const s = await f.ap("ap_dispatch", "start", { order_id: o.order, vehicle_number: "MH12AB1234" });
       await f.ap("ap_dispatch", "scan", { session_id: s.id, tag: "E-1" });
-      const id = await f.writeDispatch(s.id);
+      const id = await f.writeDispatch(s.id, i.dispatchUser, { verified: true });
+      await verifyAndActivateDispatch(f, id, ["E-1"]);
       const invoice = f.next();
+      const packed = (await f.db.query("select id from packing_list_items where dispatch_id=$1", [id])).rows[0].id;
       await f.seed(`insert into invoices(id,company_id,customer_id,order_id,dispatch_id,invoice_number,invoice_date,status,subtotal,tax_total,grand_total,amount_paid,igst_amount,place_of_supply_state_code,supplier_state_code)
         values($1,$2,$3,$4,$5,'OMX/26-27/0301',current_date,'generated',34200,6156,40356,0,6156,'27','07')`, [invoice, i.company, i.customer2, o.order, id]);
-      await f.seed(`insert into invoice_items(company_id,invoice_id,profile_id,item_description,quantity,quantity_kg,unit_rate,line_total,gst_percent,hsn_code,line_kind) values($1,$2,$3,'Sliding track',114,114,300,34200,18,'7604','goods')`,
-        [i.company, invoice, i.profile2]);
+      await f.seed(`insert into invoice_items(company_id,invoice_id,profile_id,item_description,quantity,quantity_kg,unit_rate,line_total,gst_percent,hsn_code,line_kind,source_line_id,source_record_id)
+        values($1,$2,$3,'Sliding track',114,114,300,34200,18,'7604','goods',$4,$5)`, [i.company, invoice, i.profile2, packed, id]);
       return id;
     });
     const e = await open(width, "eway", i.accounts);

@@ -10,7 +10,8 @@ const company = id(1), foreignCompany = id(2), owner = id(3), quality = id(4), f
 const customer = id(10), otherCustomer = id(11), order = id(20), otherOrder = id(21), invoice = id(22), profile = id(23);
 const lab = id(24), instrument = id(25);
 const job = id(27), machine = id(28), die = id(29), recipe = id(30), batch = id(31);
-let db, orderNumber, invoiceNumber;
+const packagingMaterial = id(32), packagingPurchase = id(33), dispatchStaff = id(34), foreignMaterial = id(35);
+let db, orderNumber, invoiceNumber, materialCode, purchaseNumber;
 
 before(async () => {
   const replay = await replayMigrationChain({ throughMigration: "20261126112500_fs_finance_read_plans.sql", testTemplate: null });
@@ -18,12 +19,14 @@ before(async () => {
   assert.deepEqual(replay.failures, []);
   await db.exec(`
     insert into public.companies(id,name,gst_state_code) values('${company}','Navigation test','07'),('${foreignCompany}','Foreign navigation test','07');
-    insert into auth.users(id,email) values('${owner}','owner@nav.invalid'),('${quality}','quality@nav.invalid'),('${foreignOwner}','other@nav.invalid'),('${sales}','sales@nav.invalid');
+    insert into auth.users(id,email) values('${owner}','owner@nav.invalid'),('${quality}','quality@nav.invalid'),('${foreignOwner}','other@nav.invalid'),('${sales}','sales@nav.invalid'),
+      ('${dispatchStaff}','dispatch@nav.invalid');
     insert into public.app_users(id,company_id,role,full_name,email,is_active,status) values
       ('${owner}','${company}','owner','Owner','owner@nav.invalid',true,'active'),
       ('${quality}','${company}','quality','Quality','quality@nav.invalid',true,'active'),
       ('${foreignOwner}','${foreignCompany}','owner','Foreign owner','other@nav.invalid',true,'active'),
-      ('${sales}','${company}','sales_manager','Sales','sales@nav.invalid',true,'active');
+      ('${sales}','${company}','sales_manager','Sales','sales@nav.invalid',true,'active'),
+      ('${dispatchStaff}','${company}','dispatch','Dispatch','dispatch@nav.invalid',true,'active');
     insert into public.customers(id,company_id,customer_name,phone) values
       ('${customer}','${company}','Arena Crossrail','+91 98765 43210'),
       ('${otherCustomer}','${foreignCompany}','Foreign Arena Crossrail','9876543210');
@@ -35,6 +38,11 @@ before(async () => {
     insert into public.invoices(id,company_id,invoice_number,customer_id,order_id,place_of_supply_state_code)
       values('${invoice}','${company}','INV-NAV-3371','${customer}','${order}','07');
     insert into public.vendors(id,company_id,vendor_name,vendor_type) values('${id(26)}','${company}','Navigation Test Lab','other');
+    insert into public.packaging_materials(id,company_id,material_code,material_name,material_type,unit,consumption_rate)
+      values('${packagingMaterial}','${company}','PACK-Z-1102','Packing wrap','stretch_film','meter',1),
+        ('${foreignMaterial}','${foreignCompany}','PACK-Z-1102','Packing wrap','stretch_film','meter',1);
+    insert into public.packaging_material_purchases(id,company_id,purchase_number,material_id,vendor_id,quantity,unit,rate,invoice_number,notes)
+      values('${packagingPurchase}','${company}','PKP-NAV-925','${packagingMaterial}','${id(26)}',2,'meter',12,'SUP-BILL-779','Fixture private receipt note');
     insert into public.lab_requests(id,company_id,request_number,sample_ref,material_kind,material_note,lab_vendor_id,tests,promised_date,created_by)
       values('${lab}','${company}','LAB-NAV-414','Sample 414','other','Test coupon','${id(26)}','[]',current_date+7,'${quality}');
     insert into public.measuring_instruments(id,company_id,code,name,unit,range_min,range_max,registered_by)
@@ -52,8 +60,11 @@ before(async () => {
       values('${company}','${batch}','${job}','${profile}',50);`);
   orderNumber = (await db.query("select order_number from public.orders where id = $1", [order])).rows[0].order_number;
   invoiceNumber = (await db.query("select invoice_number from public.invoices where id = $1", [invoice])).rows[0].invoice_number;
+  materialCode = (await db.query("select material_code from public.packaging_materials where id = $1", [packagingMaterial])).rows[0].material_code;
+  purchaseNumber = (await db.query("select purchase_number from public.packaging_material_purchases where id = $1", [packagingPurchase])).rows[0].purchase_number;
   for (const file of ["20261127102000_fs_navigation_search.sql", "20261127102100_fs_shared_record_references.sql",
-    "20261127102300_fs_workflow_search_visibility.sql", "20261127102400_fs_profile_treatment_history.sql"]) {
+    "20261127102300_fs_workflow_search_visibility.sql", "20261127102400_fs_profile_treatment_history.sql",
+    "20261206150000_fs_packaging_search.sql"]) {
     await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
   }
 });
@@ -130,7 +141,7 @@ test("profile treatment history uses the recorded input and exact recipe revisio
 
 test("registered results share the app link contract, and new live links reject a foreign source", async () => {
   const { rows } = await db.query("select type_key,table_name,page_url_pattern,display_label from entity_types where search_read_relation is not null");
-  assert.equal(rows.length, 36);
+  assert.equal(rows.length, 38);
   for (const row of rows) {
     assert.equal(entityType(row.type_key)?.table, row.table_name);
     assert.equal(entityLink(row.type_key, order)?.href, row.page_url_pattern.replace("{id}", order));
@@ -140,4 +151,36 @@ test("registered results share the app link contract, and new live links reject 
   await db.query(`insert into public.record_subscriptions(company_id,user_id,entity_type,entity_id,categories)
     values($1,$2,'order',$3,array['status'])`, [company, owner, order]);
   assert.equal((await db.query("select count(*)::int as total from private.fs_record_source_links where source_table='record_subscriptions' and company_id = $1", [company])).rows[0].total, 1);
+});
+
+test("packaging material and purchase searches reuse existing routes and staff access", async () => {
+  const material = (await search(dispatchStaff, materialCode.replaceAll("-", " ")))[0];
+  assert.equal(material.record_id, packagingMaterial);
+  assert.equal(material.title, "Packing wrap");
+  const purchase = (await search(owner, "SUP BILL 779")).find(result => result.type_key === "packaging_purchase");
+  assert.ok(purchase);
+  assert.equal(purchase.record_id, packagingPurchase);
+  assert.equal(purchase.record_number, purchaseNumber);
+  assert.equal((await search(owner, purchaseNumber))[0].record_id, packagingPurchase);
+  assert.deepEqual(await search(owner, "Fixture private receipt note"), []);
+  assert.equal((await search(foreignOwner, "Packing wrap"))[0].record_id, foreignMaterial);
+  assert.deepEqual(await search(foreignOwner, "SUP BILL 779"), []);
+  for (const actor of [sales, quality]) {
+    assert.deepEqual(await search(actor, materialCode), []);
+    assert.deepEqual(await search(actor, "SUP BILL 779"), []);
+  }
+  assert.equal(searchRecordLink(material.type_key, material.record_id, "dispatch")?.href, `/packaging/materials/${packagingMaterial}`);
+  assert.equal(searchRecordLink(purchase.type_key, purchase.record_id, "owner")?.href, `/packaging/purchases/${packagingPurchase}`);
+  assert.equal(searchRecordLink(purchase.type_key, purchase.record_id, "viewer"), null);
+});
+
+test("packaging index follows receipt corrections and material lifecycle", async () => {
+  await db.query("update public.packaging_material_purchases set invoice_number = 'SUP-CORRECTED-771' where id = $1", [packagingPurchase]);
+  assert.equal((await search(dispatchStaff, "SUP CORRECTED 771"))[0].record_id, packagingPurchase);
+  assert.deepEqual(await search(dispatchStaff, "SUP BILL 779"), []);
+  const temporary = id(36);
+  const { rows: [created] } = await db.query("insert into public.packaging_materials(id,company_id,material_code,material_name,material_type,consumption_rate) values($1,$2,'PK-M2760','Temp reel','strapping',1) returning material_code", [temporary, company]);
+  assert.equal((await search(owner, created.material_code))[0].record_id, temporary);
+  await db.query("delete from public.packaging_materials where id = $1", [temporary]);
+  assert.deepEqual(await search(owner, "Temp reel"), []);
 });

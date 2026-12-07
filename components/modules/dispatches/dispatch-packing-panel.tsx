@@ -18,7 +18,7 @@ export async function DispatchPackingPanel({ dispatchId, page, selectedBundle, r
   const context = await getSessionContext();
   if (context.dealerId || !can(context.role, "read", "dispatches")) return null;
   const requestedBundle = selectedBundle !== undefined;
-  const bundleId = z.string().uuid().safeParse(selectedBundle).data;
+  const bundleId = z.string().guid().safeParse(selectedBundle).data;
   const supabase = await createClient();
   const query = supabase
     .from("packing_list_items")

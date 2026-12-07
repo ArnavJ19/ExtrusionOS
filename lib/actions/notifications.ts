@@ -6,7 +6,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
-const notificationIdSchema = z.string().uuid("Select a valid notification.");
+const notificationIdSchema = z.string().guid("Select a valid notification.");
 
 export async function markNotificationReadAction(notificationId: string) {
   try {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const listFilters = { search: z.string().trim().max(80).default(""), status: z.enum(["all", "active", "inactive", "required", "advisory", "reviewed", "needs_review"]).default("all"), sort: z.enum(["name", "revision"]).default("name") };
 export const WORK_STAGES = ["production", "quality", "packing", "dispatch"] as const;
 export type WorkStage = typeof WORK_STAGES[number];

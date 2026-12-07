@@ -9,7 +9,7 @@ export default async function NewQuotePage({ searchParams }: { searchParams: Pro
   const context = await getSessionContext();
   if (!can(context.role, "create", "quotes")) redirect("/quotes");
   const query = await searchParams;
-  const id = z.string().uuid().safeParse(query.opportunity);
+  const id = z.string().guid().safeParse(query.opportunity);
   let opportunity;
   if (id.success && !context.dealerId && ["owner", "admin"].includes(context.role)) {
     const supabase = await createClient();
@@ -22,5 +22,5 @@ export default async function NewQuotePage({ searchParams }: { searchParams: Pro
     opportunity = { id: id.data, name: String(row.opportunity_name), customer: customer.data };
   }
   return <QuotesClient context={context} mode="form" repeatFromId={typeof query.repeat_from === "string" ? query.repeat_from : undefined}
-    repeatOrderId={z.string().uuid().safeParse(query.repeat_order).data} enquiryId={z.string().uuid().safeParse(query.enquiry).data} opportunity={opportunity} />;
+    repeatOrderId={z.string().guid().safeParse(query.repeat_order).data} enquiryId={z.string().guid().safeParse(query.enquiry).data} opportunity={opportunity} />;
 }

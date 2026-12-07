@@ -22,7 +22,7 @@ export const PREREQUISITE_STATES = {
 export type PrerequisiteRecord = keyof typeof PREREQUISITE_STATES;
 const RECORD_KEYS = Object.keys(PREREQUISITE_STATES) as [PrerequisiteRecord, ...PrerequisiteRecord[]];
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const prerequisiteSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("linked_record"), entity_type: z.enum(RECORD_KEYS) }).strict(),
   z.object({ kind: z.literal("record_state"), entity_type: z.enum(RECORD_KEYS), states: z.array(z.string()).min(1, "A record-state prerequisite needs at least one state") }).strict()

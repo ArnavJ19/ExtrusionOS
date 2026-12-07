@@ -4,6 +4,10 @@ This work follows the Navigation, forms and search section of the FABLE catalogu
 
 The owner dashboard opens on My Work, with the Business Snapshot in an expandable section.
 
+On 6 December, FS-117 and FS-131 added exact links and shared search results for packaging materials and purchase receipts. Staff can search by material code, name or location, purchase number, and supplier invoice reference. Issued business numbers remain the displayed identifiers. The database backfills existing records and refreshes the projection when a source changes. Access follows the existing packaging detail pages and company scope.
+
+All nine focused search tests passed, including older records, corrections, deletions and role and company visibility. All 500 SQL files replayed locally, and the replayed registry matched all 48 application links. The production build generated all 433 pages. Hosted rollout and signed-in packaging acceptance remain open.
+
 ## Catalogue coverage
 
 | Item | Delivered and verified | Open acceptance or coverage |
@@ -18,7 +22,7 @@ The owner dashboard opens on My Work, with the Business Snapshot in an expandabl
 | FS-117 | Expanded the shared type-and-ID registry and live validation. The nightly connection check reads twelve reference sources, including subscriptions, action requests, discussions and document links. Verified that a registered link cannot use another company's source. A schema inventory found 44 candidate tables with a type and a UUID reference. | Classify the remaining references by whether they are live links or historical evidence before enforcing validation on more producers. |
 | FS-129 | Added to the existing customer, order, production, dispatch, invoice, profile and die related evidence panels. The dispatch manifest resolves its exact production and order-line keys through a staff-scoped view. Verified the order inspection and invoice links, customer history permissions, and the production, dispatch and receipt panels in the browser fixtures. | Role-by-role walkthrough of all seven detail pages with factory records. |
 | FS-130 | Connected CRM, profitability, exports, energy, maintenance, die intelligence and compliance to their relevant customer, order, machine, die and instrument sources. Added exact instrument calibration pagination and the back link. | Factory walkthrough of the module connections. |
-| FS-131 | The command palette and Global Search use one trigger-maintained trigram index covering 36 record types, including every type listed as missing in the catalogue. Protected workflow results use their owning command's role and tenant checks. Search links apply route and detail-page permissions. Exercised backfill, typo matching, refreshed titles, archived rows and access boundaries. | Additional catalogue domains with no indexed projection or exact detail route remain open. |
+| FS-131 | The command palette and Global Search use one trigger-maintained trigram index covering 38 record types, including packaging materials and purchase receipts. Protected workflow results use their owning command's role and tenant checks. Search links apply route and detail-page permissions. Exercised backfill, typo matching, refreshed titles, archived rows and access boundaries. | Additional catalogue domains with no indexed projection or exact detail route remain open. |
 
 ## Change locations
 

@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import type { UserRole } from "@/types/app";
 import { hasRouteAccess, isProtectedPath } from "@/lib/auth/route-permissions";
@@ -45,13 +46,18 @@ export async function proxy(request: NextRequest) {
   }
 
   const nonce = Buffer.from(crypto.getRandomValues(new Uint8Array(18))).toString("base64");
-  const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV, getSupabaseUrl());
+  const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV, process.env.NEXT_PUBLIC_SUPABASE_URL);
   function next() {
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("content-security-policy", policy);
     const result = NextResponse.next({ request: { headers: requestHeaders } });
     result.headers.set("content-security-policy", policy);
     return result;
+  }
+
+  // The liveness probe must work without a session or a database-backed rate limiter.
+  if (pathname === "/api/health/live" && (request.method === "GET" || request.method === "HEAD")) {
+    return next();
   }
 
   // Rate limiting for sensitive API endpoints
@@ -66,6 +72,7 @@ export async function proxy(request: NextRequest) {
         {
           status: result.available ? 429 : 503,
           headers: {
+            "Cache-Control": "no-store",
             "Retry-After": String(Math.ceil((result.resetAt - Date.now()) / 1000)),
             "X-RateLimit-Limit": String(matchedLimit.limit),
             "X-RateLimit-Remaining": "0",
@@ -99,7 +106,7 @@ export async function proxy(request: NextRequest) {
     error: authError
   } = await supabase.auth.getUser();
 
-  if (authError && isProtectedPath(pathname)) {
+  if (authError && !isAuthSessionMissingError(authError) && isProtectedPath(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/account-unavailable";
     url.search = "";

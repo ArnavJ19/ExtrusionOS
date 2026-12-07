@@ -19,9 +19,9 @@ const ledgerSchema = z.object({
   state: z.enum(["missing_account", "balance_mismatch", "observed_opening", "verified_opening", "created_with_ledger"]),
   projected: amount.optional(), ledger: amount.optional(), custody: z.string().optional(), location: z.string().nullable().optional(),
   opening_basis: z.string().nullable().optional(),
-  verified_at: z.string().nullable().optional(), verified_by: z.string().nullable().optional(), latest_event_id: z.string().uuid().nullable().optional(),
-  total: z.number().int().nonnegative(), moves: z.array(amount.extend({ id: z.string().uuid(), event_kind: z.string(), recorded_at: z.string(),
-    source_type: z.string(), source_id: z.string().uuid(), actor_name: z.string().nullable(), location_label: z.string().nullable() }))
+  verified_at: z.string().nullable().optional(), verified_by: z.string().nullable().optional(), latest_event_id: z.string().guid().nullable().optional(),
+  total: z.number().int().nonnegative(), moves: z.array(amount.extend({ id: z.string().guid(), event_kind: z.string(), recorded_at: z.string(),
+    source_type: z.string(), source_id: z.string().guid(), actor_name: z.string().nullable(), location_label: z.string().nullable() }))
 });
 
 const quantity = (row: z.infer<typeof amount>) => `${formatFixedDecimal(row.kg, 3)} kg / ${row.pieces} pcs / ${formatFixedDecimal(row.metres, 3)} m`;

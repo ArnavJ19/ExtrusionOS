@@ -9,7 +9,7 @@ const documentText = z.string().trim().max(20_000).refine((value) => !value.incl
 export const factoryRequestSchema = z.discriminatedUnion("mode", [
   z.strictObject({ mode: z.literal("ask"), question: z.string().trim().min(3).max(300) }),
   z.strictObject({ mode: z.literal("signals") }),
-  z.strictObject({ mode: z.literal("draft"), kind: z.enum(factoryDraftKinds), id: z.string().uuid() }),
+  z.strictObject({ mode: z.literal("draft"), kind: z.enum(factoryDraftKinds), id: z.string().guid() }),
   z.strictObject({
     mode: z.literal("intake"), kind: z.enum(["customer_po", "supplier_bill"]), text: documentText,
   }),

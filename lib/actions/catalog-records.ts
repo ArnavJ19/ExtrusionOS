@@ -9,11 +9,11 @@ import { branchSchema, profileSchema } from "@/lib/validations/schemas";
 import { invalidateMasterPicker } from "@/lib/data/master-pickers";
 
 const createCatalogRecordSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("profile"), requestId: z.string().uuid(), record: profileSchema }),
-  z.strictObject({ kind: z.literal("branch"), requestId: z.string().uuid(), record: branchSchema }),
+  z.strictObject({ kind: z.literal("profile"), requestId: z.string().guid(), record: profileSchema }),
+  z.strictObject({ kind: z.literal("branch"), requestId: z.string().guid(), record: branchSchema }),
 ]);
 
-const profileResult = z.object({ id: z.string().uuid() });
+const profileResult = z.object({ id: z.string().guid() });
 const branchResult = profileResult.extend({
   branch_name: z.string(),
   branch_type: z.string(),

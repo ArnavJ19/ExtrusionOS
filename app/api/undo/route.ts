@@ -5,7 +5,7 @@ import { UNDO_KIND_KEYS } from "@/lib/undo/registry";
 
 // AP-093: records that an Undo was used, and marks the person's own notification unread again. Called with fetch so the
 // shared screens that offer Undo bundle no server code. public.ap_undo takes the person from the session.
-const bodySchema = z.object({ kind: z.enum(UNDO_KIND_KEYS), target: z.string().min(1).max(80), id: z.string().uuid().optional() }).strict();
+const bodySchema = z.object({ kind: z.enum(UNDO_KIND_KEYS), target: z.string().min(1).max(80), id: z.string().guid().optional() }).strict();
 
 export async function POST(request: Request) {
   let body: z.infer<typeof bodySchema>;

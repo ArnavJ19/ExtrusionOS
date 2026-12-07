@@ -49,6 +49,7 @@ type Source = {
 };
 
 const sources: Source[] = [
+  { table: "improvement_suggestions", resource: "tasks", route: "/tasks/improvement", action: "Respond to feedback", statusField: "status", aliases: ["improvement_suggestion", "improvement_suggestions"] },
   { table: "production_jobs", resource: "production", route: "/production", action: "Open job workflow", statusField: "status", module: "production_planning", aliases: ["production", "production_job", "production_jobs"] },
   { table: "dispatches", resource: "dispatches", route: "/dispatches", action: "Open dispatch", statusField: "delivery_status", aliases: ["dispatch", "dispatches"] },
   { table: "invoices", resource: "financials", route: "/invoices", action: "Review collection", statusField: "status", aliases: ["invoice", "invoices"] },

@@ -10,13 +10,13 @@ import Link from "next/link";
 import { monthlyTrace, qualityLink, tracePath } from "@/lib/quality/workstream";
 import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 import { ControlRoomDisplay } from "@/components/layout/control-room-display";
+import { measuredKpiValue } from "@/lib/insights/metrics";
 
-// FS-132: every KPI figure on this page (booked revenue, receivables, collections, shipped kg, completed kg, scrap kg,
+// FS-132: every KPI figure on this page (order intake, receivables, collections, shipped kg, scrap kg,
 // recovery and the quote win rate) comes from public.fs_kpi, the one SQL definition the analytics and dashboard
 // snapshots agree with (tests/fs-batch4-sql.test.mjs). The page itself only counts and lists records for attention.
-type KpiItem = { value: number | null; numerator: number | null; denominator: number | null; status: string; note: string | null; jobs?: number; missing_jobs?: number };
+type KpiItem = { value: number | string | null; numerator: number | null; denominator: number | null; status: string; jobs?: number; missing_jobs?: number };
 type KpiValues = Record<string, KpiItem>;
-const value = (k: KpiValues | null, key: string) => Number(k?.[key]?.value ?? 0);
 
 export default async function CommandCenterPage() {
   const context = await getSessionContext();
@@ -112,15 +112,16 @@ export default async function CommandCenterPage() {
   });
   const topCustomersList = Array.from(customerMap.values()).sort((a, b) => b.value - a.value).slice(0, 5);
 
-  const monthlyOrderValue = value(k, "order_intake");
-  const lastMonthOrderValue = value(kLast, "order_intake");
-  const revenueGrowth = lastMonthOrderValue > 0 ? ((monthlyOrderValue - lastMonthOrderValue) / lastMonthOrderValue) * 100 : 0;
-  const recoveryPercent = recovery?.status === "measured" && recovery.value !== null ? Number(recovery.value) : null;
-  const winRate = k?.quote_win_rate?.status === "measured" ? Number(k.quote_win_rate.value) : 0;
+  const monthlyOrderValue = measuredKpiValue(k?.order_intake);
+  const lastMonthOrderValue = measuredKpiValue(kLast?.order_intake);
+  const orderIntakeChange = monthlyOrderValue !== null && lastMonthOrderValue !== null && lastMonthOrderValue > 0
+    ? ((monthlyOrderValue - lastMonthOrderValue) / lastMonthOrderValue) * 100
+    : undefined;
+  const recoveryPercent = measuredKpiValue(recovery);
 
   // Facts only: no targets are invented here (FS-77). Reorder levels and promise dates are the company's own.
   const insights: { text: string; severity: "info" | "warning" | "critical" | "success" }[] = [];
-  if (lastMonthOrderValue > 0) insights.push({ text: `Booked revenue this month is ${formatFixedDecimal(Math.abs(revenueGrowth), 0)}% ${revenueGrowth >= 0 ? "above" : "below"} last month so far.`, severity: "info" });
+  if (orderIntakeChange !== undefined && orderIntakeChange !== 0) insights.push({ text: `Order intake this month to date is ${formatFixedDecimal(Math.abs(orderIntakeChange), 0)}% ${orderIntakeChange > 0 ? "above" : "below"} last month's total.`, severity: "info" });
   if (recovery?.status === "not_captured" && Number(recovery.missing_jobs ?? 0) > 0) insights.push({ text: `Recovery is not captured: ${recovery.missing_jobs} completed production job(s) have no issued billet input.`, severity: "warning" });
   if (lowStockFiltered.length > 0) insights.push({ text: `${lowStockFiltered.length} inventory item(s) at or below their reorder level.`, severity: "warning" });
   if ((delayedOrders.data ?? []).length > 0) insights.push({ text: `${(delayedOrders.data ?? []).length} order(s) past their expected dispatch date.`, severity: "critical" });
@@ -162,27 +163,26 @@ export default async function CommandCenterPage() {
           monthlyQuoteCount: monthlyQuotes.count ?? 0,
           monthlyOrderValue,
           monthlyOrderCount: monthlyOrders.count ?? 0,
-          lastMonthOrderValue,
-          revenueGrowth,
+          orderIntakeChange,
           sentQuoteValue,
           sentQuoteCount: sentQuotes.count ?? 0,
           pendingQuoteCount: pendingQuotes.count ?? 0,
           convertedQuoteCount: convertedQuotes.count ?? 0,
-          quoteConversionRate: winRate,
+          quoteConversionRate: measuredKpiValue(k?.quote_win_rate),
           activeProductionCount: activeProduction.count ?? 0,
           plannedJobCount: plannedJobs.count ?? 0,
           monthlyDispatchCount: monthlyDispatches.count ?? 0,
-          dispatchWeight: value(k, "shipped_kg"),
+          dispatchWeight: measuredKpiValue(k?.shipped_kg),
           delayedOrderCount: (delayedOrders.data ?? []).length,
           pendingDispatchCount: pendingDispatch.count ?? 0,
-          totalReceivableValue: value(k, "receivables_outstanding"),
+          totalReceivableValue: measuredKpiValue(k?.receivables_outstanding),
           overdueInvoiceCount: (overdueInvoices.data ?? []).length,
-          monthlyPaymentValue: value(k, "collections"),
+          monthlyPaymentValue: measuredKpiValue(k?.collections),
           lowStockCount: lowStockFiltered.length,
           totalInventoryCount: totalInventoryItems.count ?? 0,
-          totalProduced: value(k, "production_completed_kg"),
-          totalScrap: value(k, "scrap_kg"),
+          totalScrap: measuredKpiValue(k?.scrap_kg),
           recoveryPercent,
+          hasRecoveryResult: recovery !== undefined,
           recoveryInputKg: Number(recovery?.denominator ?? 0),
           recoveryOutputKg: Number(recovery?.numerator ?? 0),
           recoveryCapturedJobCount: Math.max(0, Number(recovery?.jobs ?? 0) - Number(recovery?.missing_jobs ?? 0)),

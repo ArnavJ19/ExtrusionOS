@@ -23,7 +23,7 @@ export default async function StockAccountPage({ params, searchParams }: {
 }) {
   const [context, route, query] = await Promise.all([getSessionContext(), params, searchParams]);
   if (context.dealerId || !stockReaders.includes(context.role)) redirect("/inventory");
-  const id = z.string().uuid().safeParse(route.id);
+  const id = z.string().guid().safeParse(route.id);
   if (!id.success) notFound();
   const page = Math.max(1, Math.min(100000, Number.parseInt(query.page ?? "1", 10) || 1));
   const client = await createClient();

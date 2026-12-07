@@ -9,7 +9,7 @@ import { getErrorMessage } from "@/lib/utils/errors";
 import { maintenanceSaveInput } from "@/lib/validations/maintenance";
 import { maintenanceBillUploadRules, validateUploadFile } from "@/lib/validations/uploads";
 
-const id = z.string().uuid();
+const id = z.string().guid();
 const correctionInput = z.strictObject({ usage: id, reason: z.string().trim().min(10).max(2000) });
 const billInput = z.strictObject({ request: id, name: z.string().min(1).max(140), size: z.number().int().positive(), type: z.string() });
 const spareMinimumInput = z.strictObject({ part: id, minimum: z.string().max(30), critical: z.boolean() });

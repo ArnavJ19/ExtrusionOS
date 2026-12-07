@@ -8,12 +8,12 @@ export function canInvoiceOrderDispatch(orderStage: string, dispatchStatus: stri
 
 export const invoiceSourceRequest = z.object({
   kind: z.enum(["order","dispatch"]), search: z.string().max(100).default(""),
-  orderId: z.string().uuid().nullable().optional(), invoiceId: z.string().uuid().nullable().optional(), selectedId: z.string().uuid().nullable().optional()
+  orderId: z.string().guid().nullable().optional(), invoiceId: z.string().guid().nullable().optional(), selectedId: z.string().guid().nullable().optional()
 }).refine(value => value.kind !== "dispatch" || Boolean(value.orderId));
 export type InvoiceSourceRequest = z.input<typeof invoiceSourceRequest>;
-const order = z.object({id:z.string().uuid(),order_number:z.string().nullable(),customer_id:z.string().uuid(),current_stage:z.string().min(1),
+const order = z.object({id:z.string().guid(),order_number:z.string().nullable(),customer_id:z.string().guid(),current_stage:z.string().min(1),
   order_value:z.number().finite().nonnegative().nullable(),customer_name:z.string().nullable(),company_name:z.string().nullable()});
-const dispatch = z.object({id:z.string().uuid(),order_id:z.string().uuid(),dispatch_number:z.string().nullable(),
+const dispatch = z.object({id:z.string().guid(),order_id:z.string().guid(),dispatch_number:z.string().nullable(),
   dispatch_date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),delivery_status:z.enum(["pending",...retainedShipmentStatuses]),
   total_weight_kg:z.number().finite().positive()});
 const envelope = z.discriminatedUnion("kind",[

@@ -1,0 +1,12 @@
+import { readFileSync } from "node:fs";
+import { replayMigrationChain } from "./lib/migration-chain-replay.mjs";
+const files = ["20261120100000_order_lifecycle_orchestration.sql", "20261120200000_order_lifecycle_orchestration_batch2.sql", "20261122100000_order_lifecycle_orchestration_batch3.sql"];
+const names = new Set(["private.olo_verify_tasks_b1", "private.olo_verify_tasks_b2", "private.olo_order_core_b1", "private.olo_order_core_b2", "private.olo_run_all_b2", "private.olo_containment_command_b2"]);
+for (const f of files) for (const m of readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), "utf8").matchAll(/create (?:or replace )?function ((?:public|private)\.[a-z0-9_]+)\(/g)) names.add(m[1]);
+const list = [...names].sort();
+const q = `select count(*) n, md5(string_agg(fn || ':' || h, ',' order by fn)) digest from (select n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||')' fn, md5(p.prosrc) h from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname||'.'||p.proname = any(array[${list.map(x => `'${x}'`).join(",")}])) x;`;
+const r = await replayMigrationChain({ syntheticCompanies: false });
+if (r.failures.length) throw Error(JSON.stringify(r.failures));
+console.log("names", list.length, JSON.stringify((await r.db.query(q)).rows[0]));
+const fs = await import("node:fs"); fs.writeFileSync(".tmp-olo-apply/verify-checksum.sql", q + "\n");
+await r.db.close();

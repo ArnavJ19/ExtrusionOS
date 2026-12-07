@@ -11,7 +11,7 @@ export const canSetLineSchedule = (role: string) => (SCHEDULE_WRITERS as readonl
 export const canReadLineSchedule = (role: string) => (SCHEDULE_READERS as readonly string[]).includes(role);
 
 const noControl = (value: string) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid required date").refine((value) => {
   const parsed = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;

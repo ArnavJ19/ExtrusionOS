@@ -59,6 +59,79 @@ test("AP-047 approved corrections post once, cannot overdraw, and unrelated role
   await assert.rejects(() => stock("request_adjustment", { ...payload, request_id: f.next() }, i.sales), e => e.code === "42501");
   await assert.rejects(() => stock("movements", { item_id: id }, i.foreign), /not found/);
 });
+test("FS-75 stock rules value corrections from the ledger and post only after distinct approvals", async () => {
+  const id = await f.item();
+  const authority = (command, payload = {}) => f.call("fs_authority", command, payload, i.owner);
+  await stock("save_stock_policy", { threshold: 5, reason: "Small physical count corrections" }, i.owner);
+  const rule = { transaction_type: "stock_adjustment", min_amount: 0, max_amount: null,
+    approver_roles: ["factory_manager"], second_approver_from: 30, second_approver_roles: ["owner"],
+    reason: "Independent correction approval" };
+  await assert.rejects(() => authority("save_rule", { ...rule, approver_roles: ["sales_manager"] }), /access to this workflow/);
+  await authority("save_rule", rule);
+  const leave = { from_user: i.owner, to_user: i.admin, transaction_types: ["stock_adjustment"],
+    starts_on: istDay(0), ends_on: istDay(2), reason: "Owner taking leave" };
+  await assert.rejects(() => authority("delegate", { ...leave, to_user: i.sales }), /access to stock corrections/);
+  await authority("delegate", leave);
+
+  const req = { request_id: f.next(), item_id: id, direction: "out", quantity: 3, expected_stock: 100, reason: "Count confirmed missing material" };
+  const decide = (actor, basis) => stock("decide_adjustment", {
+    id: req.request_id, decision: "approve", reason: "Independent physical count agrees", ...(basis ? { approval_basis: basis } : {}),
+  }, actor);
+  const queue = async actor => (await stock("requests", { item_id: id }, actor)).rows[0];
+  const balance = async () => Number((await stock("movements", { item_id: id })).item.stock);
+  const denied = error => error.code === "42501";
+
+  await assert.rejects(() => f.asUser("update public.inventory_items set average_rate=1 where id=$1", [id], i.inventory), denied);
+  await assert.rejects(() => f.asUser("select public.post_inventory_adjustment($1,'out',3,'Count confirmed missing material')", [id], i.owner), /independent approval/);
+  assert.equal((await stock("request_adjustment", req)).status, "requested");
+  assert.equal((await stock("request_adjustment", req)).repeated, true);
+  assert.equal(await balance(), 100);
+  const original = await queue(i.factory);
+  assert.equal(Number(original.approval_amount), 30);
+  assert.equal((await queue(i.accounts)).approval_amount, null);
+  assert.equal(await queue(i.foreign), undefined);
+  await assert.rejects(() => decide(i.factory), /Review the current ledger value/);
+  await assert.rejects(() => decide(i.inventory, original.approval_basis), /Another person/);
+  await assert.rejects(() => decide(i.owner, original.approval_basis), denied);
+  await f.raw("update public.inventory_items set average_rate=12 where id=$1", [id]);
+  await assert.rejects(() => decide(i.factory, original.approval_basis), /Review the current ledger value/);
+  const current = await queue(i.factory);
+  assert.equal(Number(current.approval_amount), 36);
+  assert.equal((await decide(i.factory, current.approval_basis)).approval_pending, true);
+  assert.equal((await decide(i.factory, current.approval_basis)).approval_pending, true);
+  assert.equal((await queue(i.admin)).approval_pending, true);
+  assert.equal(await balance(), 100);
+  assert.equal((await decide(i.admin, current.approval_basis)).status, "posted");
+  assert.equal((await decide(i.admin, current.approval_basis)).repeated, true);
+  assert.equal(await balance(), 97);
+  const movement = await f.one("select rate::float8, amount::float8 from public.inventory_movements where inventory_item_id=$1 and movement_type='adjustment_out'", [id]);
+  assert.deepEqual(movement, { rate: 12, amount: 36 });
+  const report = (await authority("report")).approvals.filter(a => a.source_id === req.request_id);
+  assert.deepEqual(report.map(a => [a.step, a.amount, a.completes, a.delegated]).sort(), [[1, 36, false, false], [2, 36, true, true]]);
+  assert.ok(report.every(a => a.reference === `ST-${id.slice(-4)}`));
+});
+test("FS-75 stock corrections need a valued item and a fresh request after the approval basis changes", async () => {
+  const id = await f.item();
+  const rule = await f.call("fs_authority", "save_rule", { transaction_type: "stock_adjustment", min_amount: 0, max_amount: null,
+    approver_roles: ["factory_manager"], second_approver_from: 0, second_approver_roles: ["owner"],
+    reason: "Independent correction approval" }, i.owner);
+  const req = { request_id: f.next(), item_id: id, direction: "out", quantity: 3, expected_stock: 100, reason: "Count confirmed missing material" };
+  await f.raw("update public.inventory_items set average_rate=0 where id=$1", [id]);
+  await assert.rejects(() => stock("request_adjustment", req), /positive ledger rate/);
+  await f.raw("update public.inventory_items set average_rate=10 where id=$1", [id]);
+  await stock("request_adjustment", req);
+  const preview = async () => (await stock("requests", { item_id: id }, i.owner)).rows[0].approval_basis;
+  const input = { id: req.request_id, decision: "approve", reason: "Independent physical count agrees", approval_basis: await preview() };
+  assert.equal((await stock("decide_adjustment", input, i.factory)).approval_pending, true);
+  await f.raw("update public.inventory_items set average_rate=12 where id=$1", [id]);
+  const previewBasis = await preview();
+  await assert.rejects(() => stock("decide_adjustment", { ...input, approval_basis: previewBasis }, i.owner), /approved rate or rule changed/);
+  await f.raw("update public.inventory_items set average_rate=10 where id=$1", [id]);
+  await f.call("fs_authority", "retire_rule", { id: rule.id, reason: "Reviewing the amount bands" }, i.owner);
+  await assert.rejects(() => stock("decide_adjustment", input, i.owner), /approved rate or rule changed/);
+  assert.equal((await stock("decide_adjustment", { ...input, decision: "reject" }, i.owner)).status, "rejected");
+  assert.equal(Number((await stock("movements", { item_id: id })).item.stock), 100);
+});
 test("AP-062 firm demand uses canonical recovery, drafts stay uncertain and free stock is subtracted once", async () => {
   await f.plannedJob({ kg: 800, days: 3 }); await f.plannedJob({ kg: 800, days: 4 }); await f.plannedJob({ kg: 400, days: 3, firm: false });
   await f.seed("insert into billet_batches(company_id,batch_number,alloy,temper,diameter_mm,total_weight_kg,available_weight_kg,status,received_date) values($1,'FREE-1','6063','T5',177.8,500,500,'available',current_date)", [i.company]);

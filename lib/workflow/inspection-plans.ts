@@ -11,7 +11,7 @@ export const UNITS = { mm: "mm", "kg/m": "kg/m", HW: "Webster hardness (HW)", mi
 export type Unit = keyof typeof UNITS;
 const planUnit = z.enum(["mm", "kg/m", "HW", "micron", "percent", "MPa", "visual"]);
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const optionalNumber = z.union([z.number().finite(), z.null()]);
 export const planItemInputSchema = z.object({
   characteristic: z.string().trim().min(2, "Name each characteristic").max(120),

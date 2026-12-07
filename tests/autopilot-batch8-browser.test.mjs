@@ -1,13 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { createBatch8BrowserFixture } from "../scripts/lib/autopilot-batch8-browser-fixture.mjs";
 import { ids as i, istDay } from "../scripts/lib/autopilot-batch8-fixture.mjs";
 
-let fixture, browser; const contexts = []; const evidence = "docs/evidence/AUTOPILOT_BATCH_8";
-test.before(async () => { fixture = await createBatch8BrowserFixture(); browser = await chromium.launch({ headless: true }); mkdirSync(evidence, { recursive: true }); });
+let fixture, browser; const contexts = []; const evidence = process.env.EXTRUSIONOS_BROWSER_EVIDENCE_DIR ?? "docs/evidence/AUTOPILOT_BATCH_8";
+test.before(async () => {
+  fixture = await createBatch8BrowserFixture();
+  const executablePath = process.env.CHROME_PATH ?? [
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  ].find(existsSync);
+  browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+  mkdirSync(evidence, { recursive: true });
+});
 test.after(async () => { await browser?.close(); await fixture?.close(); });
 test.beforeEach(async () => { await fixture.start(); fixture.printRequests.length = 0; });
 test.afterEach(async () => { for (const context of contexts.splice(0)) await context.close(); await fixture.rollback(); });

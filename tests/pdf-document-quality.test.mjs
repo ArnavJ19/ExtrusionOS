@@ -12,6 +12,8 @@ import { generateCSV, generateExcel } from "../lib/reports/pcda/generator.ts";
 import { logoSource, validLogoBytes } from "../lib/pdf/logo.ts";
 import { loadCompanyLogo } from "../lib/pdf/logo-loader-node.ts";
 import { buildQuotePdf } from "../lib/pdf/quote-pdf.ts";
+import { buildVoucherPdf, creditNoteVoucher } from "../lib/pdf/finance-vouchers.ts";
+import { documentVerificationLink, readPrintedDocumentLink } from "../lib/pdf/verification.ts";
 import { PDFName, PDFRawStream } from "pdf-lib";
 
 test("company logos come only from app brand images or this project's public storage", () => {
@@ -76,6 +78,28 @@ async function drawnText(build) {
     PdfDocumentWriter.prototype.text = original;
   }
 }
+
+test("issued credit notes print a signed reference and retain the invoice number", async () => {
+  const company = "11111111-aaaa-4bbb-8ccc-000000000001";
+  const id = "11111111-aaaa-4bbb-8ccc-000000000002";
+  const origin = "https://documents.example.invalid";
+  const secret = "synthetic-signed-document-fixture-32-bytes";
+  const reference = ["credit-note", company, id, 1];
+  const verificationUrl = documentVerificationLink(reference, origin, secret);
+  assert.deepEqual(readPrintedDocumentLink(verificationUrl, origin, secret), reference);
+  assert.equal(readPrintedDocumentLink(verificationUrl, origin, "different-synthetic-document-key"), null);
+
+  const note = { credit_note_number: "CN-021", credit_date: "2026-12-06", subtotal: 100, tax_total: 18, grand_total: 118,
+    reason: "Accepted returned goods", status: "issued" };
+  const invoice = { invoice_number: "INV-312", invoice_date: "2026-11-20", supplier_snapshot: { name: "Issuer" }, customer_snapshot: { name: "Private buyer" } };
+  const posted = await drawnText(() => buildVoucherPdf({ ...creditNoteVoucher({ note, invoice }), verificationUrl }));
+  assert.ok(posted.drawn.includes("Verify issued record"));
+  assert.ok(posted.drawn.some(line => line.includes("INV-312")));
+  assert.equal(posted.pdf.getPageCount(), 1);
+  const reversed = await drawnText(() => buildVoucherPdf({ ...creditNoteVoucher({ note: { ...note, status: "reversed" }, invoice }), verificationUrl }));
+  assert.ok(reversed.drawn.includes("REVERSED CREDIT NOTE"));
+  assert.ok(!reversed.drawn.includes("Verify issued record"));
+});
 
 test("engineering symbols render from embedded fonts instead of '?'", async () => {
   const sample = "Wall 1.80 ± 0.10 mm · coating ≥ 60 µm · area 2.5 m² · ⌀ 50.8 mm · ½ bar · 6 × 2 mm · 520 °C · μ ✓ → ≤";

@@ -17,7 +17,10 @@
   "Batch 2 selected ten IDs: two locally implemented and eight partial. Full parent scopes and hosted/factory acceptance are not inferred from passing local stages.",
   "Read-only hosted baseline now shows Autopilot batch 8 and none of the FS foundation/packed-key/stock-movement changes; no hosted write was performed.",
   "Authorized hosted apply completed 17 November 2026: all fourteen FS foundation/batch-2 migrations plus Autopilot Batch 9 are recorded on AlExMS. Earlier local-only/final_git notes describe the original implementation close-out. See the latest hosted migration receipt; no partial feature parent is promoted by this apply.",
-  "2026-11-18 root batch 4: FS-82, 132, 125 implemented; FS-77, 79, 07, 51, 65, 75, 107 partial. Codex-owned IDs were reconciled from the Codex tracker (codex/v1), whose code is not in this checkout until merged."
+  "2026-11-18 root batch 4: FS-82, 132, 125 implemented; FS-77, 79, 07, 51, 65, 75, 107 partial. Codex-owned IDs were reconciled from the Codex tracker (codex/v1), whose code is not in this checkout until merged.",
+  "2026-12-06 codex/v1 working checkout: see the release, stock, planning, foundry, cash, shop floor, dispatch, access, reporting and navigation workstream evidence for the latest FS-01, FS-06, FS-07, FS-08, FS-26, FS-27, FS-34, FS-40, FS-45, FS-49, FS-52, FS-65, FS-75, FS-77, FS-79, FS-108, FS-109, FS-117, FS-120, FS-131, FS-133 and FS-138 changes.",
+  "2026-12-07 codex/v1 working checkout: FS-19 and FS-126 connect a saved scanned manifest to the dispatch loading and weighing checks and the finance hold. FS-61 and FS-108 carry the updated local gate and release-test evidence.",
+  "Reconciled 39 earlier NOT_STARTED entries against the current source and existing workstream reports. VERIFIED_EXISTING records a delivered implementation from that evidence. Each row retains its remaining scope or acceptance."
  ],
  "selected": [
   "FS-06",
@@ -346,10 +349,10 @@
     "authenticated_acceptance_required"
    ],
    "implementation_evidence": [
-    "FS-06 and FS-112 close portions of the former audit defects; the full six-defect regression/hosted acceptance is not established."
+    "FS-06 and FS-112 close portions of the former audit defects. Casting and chemistry fixtures now follow the current approval sequence, and packaging purchase movements check the receipt balances without posting the quantity again."
    ],
-   "modified_files": [],
-   "tests": [],
+   "modified_files": ["supabase/migrations/20261206130000_fs_packaging_purchase_projection.sql", "scripts/lib/autopilot-batch2-fixture.mjs"],
+   "tests": ["tests/audit-integrity-repairs.test.mjs"],
    "commit_reference": null,
    "blockers": [
     "Remaining parent scope and hosted/factory acceptance are not complete."
@@ -489,7 +492,7 @@
    "id": "FS-06",
    "title": "User lifecycle and access administration",
    "priority": "Critical",
-   "status": "PARTIAL",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [
     "safety_or_integrity",
@@ -501,7 +504,8 @@
     "Non-recursive staff read policies, inactive access refusal, target scoping, self-change and last-owner guards; reason and old/new values are audited.",
     "Owner-scoped invitation revoke/resend rotates the server-only token, validates origin, expires old credentials, audits the reason and reports provider delivery failure separately.",
     "Quarterly access review stores an immutable complete roster/invitation snapshot and hash; serialized roster changes invalidate stale signatures. The real owner review page pages staff and invitations ten at a time.",
-    "Canonical access administration replaces the enterprise direct staff editor; unsupported custom-role creation returns an explicit conflict."
+    "Canonical access administration replaces the enterprise direct staff editor; unsupported custom-role creation returns an explicit conflict.",
+    "The staff security workflow lists devices, signs staff out everywhere, and resets authenticators using the Auth-backed staff commands. The local verification distinguishes session revocation from authenticator removal and checks the signed-in role scope and separate audit events. Ordinary signed-out requests return to login."
    ],
    "modified_files": [
     "supabase/migrations/20261116090000_fs_audit_access_and_rpc_boundary.sql",
@@ -515,7 +519,12 @@
     "components/modules/settings/access-lifecycle.tsx",
     "app/(dashboard)/settings/access/review/page.tsx",
     "app/api/access/roles/route.ts",
-    "components/modules/enterprise-foundation-client.tsx"
+    "components/modules/enterprise-foundation-client.tsx",
+    "supabase/migrations/20261128203021_fs_access_approvals_audit.sql",
+    "lib/actions/staff-security.ts",
+    "components/modules/settings/staff-devices.tsx",
+    "lib/auth.ts",
+    "proxy.ts"
    ],
    "tests": [
     "tests/fs-foundation-sql.test.mjs",
@@ -525,17 +534,19 @@
     "tests/enterprise-access-dealer-workflows.test.mjs",
     "tests/fs-batch2-actions.test.mjs",
     "tests/fs-batch2-sql.test.mjs",
-    "tests/fs-batch2-browser.test.mjs"
+    "tests/fs-batch2-browser.test.mjs",
+    "tests/fs-session-cache.test.mjs",
+    "scripts/verify-fs-access-local.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Provider-wide session revocation, MFA reset and complete hosted lifecycle acceptance remain unfinished. Email failure behavior is tested with a mock; no live invitation was sent."
+    "Confirm the implemented session revocation and MFA reset against the configured hosted Auth tenant, and exercise live invitation delivery and quarterly access review with Omalco's roles."
    ],
-   "acceptance_status": "LOCAL_LIFECYCLE_STAGE_VERIFIED_PARENT_INCOMPLETE",
+   "acceptance_status": "LOCAL_LIFECYCLE_VERIFIED_HOSTED_PROVIDER_ACCEPTANCE_PENDING",
    "acceptance_checklist": [
     "Owner-managed audited deactivation/reactivation/role changes validate server and database authorization, same-company targets and last-owner protection.",
     "Normal employee self-service cannot change access fields; suspended staff lose database access.",
-    "Invitation/admin-session/MFA and access-review gaps remain explicit until every requested lifecycle operation is supported."
+    "Verify hosted invitation delivery, device revocation, MFA recovery and the signed access review with Omalco staff."
    ],
    "last_batch": 2
   },
@@ -550,11 +561,14 @@
     "app_error_events (no direct access): browser errors (error boundary + window error/unhandled-rejection reporter) and server errors (instrumentation.ts onRequestError via service-role-only fs_monitoring_service) stored with route path, role, error name and a message scrubbed of e-mails, numbers, identifiers and GSTINs.",
     "First occurrence of an error per business day alerts owner and admin once; a failed system_job_runs row alerts until the job's next successful run.",
     "/settings/system-health: last run per job with 24-hour failures, the week's top five errors, latest errors paged.",
-    "/api/health (Bearer HEALTH_CHECK_TOKEN or a signed-in owner/admin; 503 on database failure or failed/stuck jobs) and unauthenticated /api/health/live."
+    "/api/health (Bearer HEALTH_CHECK_TOKEN or a signed-in owner/admin; 503 on database failure or failed/stuck jobs) and unauthenticated /api/health/live.",
+    "Root-level failures show a recoverable screen and report the route and reference with a fixed support message. The exact liveness GET and HEAD route skips Auth and the database-backed limiter. Health responses including failures use no-store."
    ],
    "modified_files": [
     "supabase/migrations/20261119130000_fs_batch4_history_monitoring_security.sql",
     "instrumentation.ts",
+    "app/global-error.tsx",
+    "app/global-error.module.css",
     "app/(dashboard)/error.tsx",
     "app/(dashboard)/layout.tsx",
     "components/monitoring/error-reporter.tsx",
@@ -562,16 +576,17 @@
     "components/modules/fs-batch4/system-health.tsx",
     "app/(dashboard)/settings/system-health/page.tsx",
     "app/api/health/route.ts",
-    "app/api/health/live/route.ts"
+    "app/api/health/live/route.ts",
+    "proxy.ts"
    ],
    "tests": [
     "tests/fs-batch4-sql.test.mjs",
-    "tests/fs-batch4.test.mjs"
+    "tests/fs-batch4.test.mjs",
+    "tests/fs-floor-adoption-browser.test.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "No external error tracker (Sentry or similar), uptime monitor or phone alerting: needs a provider account and budget (FABLE input #10). HEALTH_CHECK_TOKEN must be set in Vercel and an uptime monitor pointed at /api/health and /login.",
-    "No app/global-error.tsx yet for errors in the root layout."
+    "Connect the approved external tracker, uptime probes and phone recipients. Hosted checks need the protected health token and a live rehearsal."
    ],
    "acceptance_status": "LOCAL_PGLITE_VERIFIED_EXTERNAL_PROVIDER_PENDING",
    "last_batch": "root-4",
@@ -604,7 +619,8 @@
     "No opening stock is invented. Historical rows and seven-model transition are preserved; FS-119 is not separately counted.",
     "Append-only stock_movements captures the existing central inventory movement atomically, retaining company, unit, source, actor and location dimensions.",
     "Opening balance is explicitly an unsigned observed projection. Drift aborts the source transaction and appears in the paginated reconciliation screen; physical stock is never invented.",
-    "The ledger captures central inventory, packaging, spares, finished and dealer stock, billets, scrap, short lengths and customer custody. Nightly reconciliation and signed opening-count evidence are available."
+    "The ledger captures central inventory, packaging, spares, finished and dealer stock, billets, scrap, short lengths and customer custody. Nightly reconciliation and signed opening-count evidence are available.",
+    "Packaging receipts and reversals post through their existing writer and retain a single stock movement per quantity change. The projection checks both balances for agreement; rate-only edits keep the quantity unchanged."
    ],
    "modified_files": [
     "supabase/migrations/20261116093000_fs_packaging_reconciliation.sql",
@@ -612,7 +628,8 @@
     "app/(dashboard)/inventory/page.tsx",
     "supabase/migrations/20261117095000_fs_stock_ledger_capture.sql",
     "app/(dashboard)/inventory/reconciliation/ledger/page.tsx",
-    "supabase/migrations/20261201210000_fs_stock_ledger.sql"
+    "supabase/migrations/20261201210000_fs_stock_ledger.sql",
+    "supabase/migrations/20261206130000_fs_packaging_purchase_projection.sql"
    ],
    "tests": [
     "tests/fs-foundation-sql.test.mjs",
@@ -700,32 +717,34 @@
    "id": "FS-12",
    "title": "A costing spine: actual cost per job, per kg, per order",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [
     "FS-08",
     "FS-65"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Job and order costing from recorded metal, press, die, finishing, energy, packing and freight. Incomplete cost bases are identified.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_COST_KPI_REPORTING_REPORT.md."],
+   "modified_files": ["app/(dashboard)/insights/costing/page.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Confirm rates and match a production job's cost to signed factory records."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_COST_KPI_REPORTING_REPORT.md"
   },
   {
    "id": "FS-13",
    "title": "An event backbone so modules react to each other",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Transactional outbox, subscriber deliveries, retries and the event register cover the supported business events.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_EVENTS_COMMUNICATION_REPORT.md."],
+   "modified_files": ["app/(dashboard)/events/page.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Verify the hosted scheduler, event volume and retry alerts."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_EVENTS_COMMUNICATION_REPORT.md"
   },
   {
    "id": "FS-14",
@@ -858,9 +877,12 @@
     "FS-115"
    ],
    "risk": [],
-   "implementation_evidence": ["Scanned bundles create one dispatch and close the loading session in one transaction. Gate release checks weighing, documents, vehicle arrival and a private load photo. The shipment pack, freight reconciliation, customer tracking and mobile delivery confirmation use the same dispatch."],
-   "modified_files": ["lib/actions/dispatch-autopilot.ts", "supabase/migrations/20261202110000_fs_verified_dispatch_release.sql", "supabase/migrations/20261202110400_fs_shipment_evidence.sql", "app/api/pdf/shipment/[id]/route.ts"],
-   "tests": ["tests/fs-dispatch-stream.test.mjs", "tests/fs-dispatch-stream-browser.test.mjs", "scripts/verify-fs-dispatch-local.mjs"],
+   "implementation_evidence": [
+    "Scanned bundles create one pending dispatch. The loading session closes against that dispatch after bundle scans, approved weighing and any finance clearance. Gate release checks documents, vehicle arrival and a private load photo. The shipment pack, freight reconciliation, customer tracking and mobile delivery confirmation use the same dispatch.",
+    "The loading station gives the operator a link to verify the saved manifest or open a finance-held dispatch. Retries return the same dispatch. Phone and desktop test sessions verified the handoff and gate release."
+   ],
+   "modified_files": ["lib/actions/dispatch-autopilot.ts", "components/modules/dispatch-autopilot/loading.tsx", "supabase/migrations/20261202110000_fs_verified_dispatch_release.sql", "supabase/migrations/20261202110400_fs_shipment_evidence.sql", "app/api/pdf/shipment/[id]/route.ts"],
+   "tests": ["tests/fs-dispatch-stream.test.mjs", "tests/fs-dispatch-stream-browser.test.mjs", "tests/autopilot-batch4-browser.test.mjs", "tests/autopilot-batch4-sql.test.mjs", "scripts/verify-fs-dispatch-local.mjs"],
    "commit_reference": null,
    "blockers": ["Provider-backed WhatsApp shipment document delivery and physical factory acceptance remain open."],
    "acceptance_status": "LOCAL_WORKFLOW_VERIFIED"
@@ -915,17 +937,18 @@
    "id": "FS-23",
    "title": "Dealer network: stock visibility and scheme management",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [
     "FS-08"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Dealer price slabs, ledger-based custody, discounts, scheme progress and customer-scoped statements are connected.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md."],
+   "modified_files": ["app/portal/dealer/page.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Validate actual dealer prices, schemes and statements in staging."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md"
   },
   {
    "id": "FS-24",
@@ -976,7 +999,8 @@
     "Existing EOS drag-and-drop press timeline (factory planning) and AP-061 auto-arrange (due date, die/alloy grouping, compatible presses, shifts, maintenance, die overlap, billets short) are the board and auto-arrange; drafts can be prepared for any day 14 ahead.",
     "AP-061 builder now leaves out presses with an open breakdown and holds jobs whose die is away over the plan date, naming the return date.",
     "Breakdown re-flow: preview and fingerprinted apply release the stopped press's unreleased slots, prepare new drafts without that press and notify planning; released slots are listed for a floor decision.",
-    "Die failure: dies out of service or away with scheduled work are listed with each order's promise and at-risk flag."
+    "Die failure: dies out of service or away with scheduled work are listed with each order's promise and at-risk flag.",
+    "Compatible free stock comes from released physical billet balances. The scheduler checks measured diameter within its one-millimetre tolerance and rejects new or previously suggested slots if a laboratory hold reduces eligible stock below the requirement."
    ],
    "modified_files": [
     "supabase/migrations/20261118120000_fs_phase4_planning_cockpit.sql",
@@ -993,7 +1017,8 @@
     "components/modules/production-planning/press-schedule-grid.tsx",
     "supabase/migrations/20261201200100_fs_finite_press_planning.sql",
     "supabase/migrations/20261201200300_fs_planning_shared_calculations.sql",
-    "supabase/migrations/20261201200500_fs_press_replan_recommendations.sql"
+    "supabase/migrations/20261201200500_fs_press_replan_recommendations.sql",
+    "supabase/migrations/20261206170000_fs_stock_run_billet_supply.sql"
    ],
    "tests": [
     "tests/fs-phase4-sql.test.mjs",
@@ -1027,7 +1052,8 @@
     "Billet requirement by alloy, diameter and week (8 weeks): firm from live jobs, uncertain from order lines not yet on a job, against free stock, dated billet purchase lines and planned casts; cast-or-buy suggestion with its evidence and every driving job/order listed.",
     "Rows lacking alloy, billet diameter or recorded recovery are listed as 'cannot calculate', never guessed.",
     "Packaging/consumables at or below reorder point (approved AP-033 quantity when present); dies due for replacement from FS-16.",
-    "Owner approves the week's plan by fingerprint (stale plans refused); purchase/foundry record the PO or cast reference per line, once."
+    "Owner approves the week's plan by fingerprint (stale plans refused); purchase/foundry record the PO or cast reference per line, once.",
+    "The weekly plan uses the scheduler's released physical billet balance for each alloy and size. Historical balances awaiting reconciliation and lots on hold contribute zero to free stock."
    ],
    "modified_files": [
     "supabase/migrations/20261118120000_fs_phase4_planning_cockpit.sql",
@@ -1040,7 +1066,8 @@
     "lib/intelligence/destinations.ts",
     "components/modules/autopilot-batch6/reorder.tsx",
     "supabase/migrations/20261201200300_fs_planning_shared_calculations.sql",
-    "supabase/migrations/20261201200400_fs_planning_handoffs.sql"
+    "supabase/migrations/20261201200400_fs_planning_handoffs.sql",
+    "supabase/migrations/20261206170000_fs_stock_run_billet_supply.sql"
    ],
    "tests": [
     "tests/fs-phase4-sql.test.mjs",
@@ -1133,64 +1160,76 @@
    "id": "FS-32",
    "title": "Compliance calendar and document vault",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Renewal owners, expiry dates, private certificate versions and configurable due reminders.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md."],
+   "modified_files": ["app/(dashboard)/compliance/renewals/page.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Enter and verify the factory obligations and scheduled delivery."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md"
   },
   {
    "id": "FS-33",
    "title": "Shop-floor mode: big buttons, scan first, no typing",
    "priority": "Critical",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [
     "safety_or_integrity",
     "authenticated_acceptance_required"
    ],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Eight station screens, press QR selection, staff PIN and badge verification, high contrast, large actions and audible outcomes. See docs/implementation/FS_SHOP_FLOOR_REPORT.md."],
+   "modified_files": ["app/(dashboard)/floor/[station]/page.tsx", "components/modules/floor/floor-app.tsx", "supabase/migrations/20261128100000_fs_shop_floor_safety.sql"],
+   "tests": ["tests/fs-shop-floor.test.mjs", "tests/fs-shop-floor-sql.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Check the tap and scan target across the remaining legacy mobile paths and time the tasks on factory devices."],
+   "acceptance_status": "FLOOR_HUB_LOCAL_DEVICE_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-34",
    "title": "An installable app that works offline",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-33"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Installable floor app, cached floor routes, idempotent offline capture and supervisor conflict handling.",
+    "The press station shows the current shift's scheduled jobs and explicit legacy assignments from the factory calendar. The saved list is scoped to employee and company, says when it was saved, and expires at shift handover.",
+    "See docs/implementation/FS_SHOP_FLOOR_REPORT.md."
+   ],
+   "modified_files": [
+    "app/api/floor/shift-jobs/route.ts",
+    "components/modules/floor/shift-jobs.tsx",
+    "components/modules/floor/floor-app.tsx",
+    "lib/floor/shift-jobs.ts",
+    "lib/i18n/floor-shop.ts",
+    "supabase/migrations/20261205100000_fs_floor_shift_jobs.sql"
+   ],
+   "tests": ["tests/fs-floor-adoption-browser.test.mjs", "tests/fs-floor-adoption-sql.test.mjs", "tests/fs-floor-shift-jobs.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Verify installed operation and shift rollover on shared factory devices. Extend the saved work list as other stations get their own shift assignments."],
+   "acceptance_status": "PRESS_SNAPSHOT_LOCAL_DEVICE_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-35",
    "title": "Hindi and bilingual labels",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-33"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Floor language preference supports English, Hindi and both labels. Eight station guides print in both languages."],
+   "modified_files": ["lib/i18n/floor-shop.ts", "lib/training/station-guides.ts", "app/(dashboard)/floor/[station]/guide/page.tsx"],
+   "tests": ["tests/fs-shop-floor.test.mjs", "tests/fs-shop-floor-sql.test.mjs", "tests/fs-floor-shift-jobs.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Complete the remaining operator labels and review the wording with Omalco staff."],
+   "acceptance_status": "FLOOR_LANGUAGE_LOCAL_OPERATOR_REVIEW_PENDING"
   },
   {
    "id": "FS-36",
@@ -1242,15 +1281,16 @@
    "id": "FS-37",
    "title": "Role home pages that answer \"what do I do now\"",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Role-based My Work queues, approval inbox, quick actions and recent records. Related next actions cover the reviewed detail pages.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md."],
+   "modified_files": ["lib/dashboard/my-work.ts"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Extend useful next actions to the remaining workflows."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"
   },
   {
    "id": "FS-38",
@@ -1300,15 +1340,16 @@
    "id": "FS-39",
    "title": "Design-system pass: density, states and accessibility",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Server-pageable registers, keyboard row activation, saved views and standard CSV controls. Reviewed worklists have shared column and export controls.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md."],
+   "modified_files": ["components/data/data-table.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Extend saved views and the column and export controls to the remaining specialist registers."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"
   },
   {
    "id": "FS-40",
@@ -1317,9 +1358,9 @@
    "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": ["Reuses the packing label queue and shared PDF writer. Quote, issued invoice, delivery challan and packing list print a signed record QR when configured. The shipment pack uses the existing mill test certificate renderer."],
-   "modified_files": ["lib/pdf/loaders.ts", "lib/pdf/dispatch-quality.ts", "lib/pdf/document-kit.ts", "app/verify-document/[token]/page.tsx"],
-   "tests": ["tests/fs-dispatch-stream.test.mjs", "scripts/verify-fs-dispatch-local.mjs"],
+   "implementation_evidence": ["Reuses the packing label queue and shared PDF writer. Quote, issued invoice, delivery challan, packing list and issued credit note print a signed record QR when configured. The shipment pack uses the existing mill test certificate renderer."],
+   "modified_files": ["lib/pdf/loaders.ts", "lib/pdf/dispatch-quality.ts", "lib/pdf/document-kit.ts", "lib/pdf/finance-vouchers.ts", "app/api/pdf/credit-note/[id]/route.ts", "app/verify-document/[token]/page.tsx"],
+   "tests": ["tests/fs-dispatch-stream.test.mjs", "scripts/verify-fs-dispatch-local.mjs", "tests/pdf-document-quality.test.mjs"],
    "commit_reference": null,
    "blockers": ["Complete QR coverage of the remaining PDF family and verify physical printer output."],
    "acceptance_status": "LOCAL_PDFS_AND_VERIFICATION_VERIFIED"
@@ -1328,17 +1369,18 @@
    "id": "FS-41",
    "title": "Generated database types and typed RPC contracts",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-03"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Generated Supabase types, regeneration in CI, and validated master, calendar and reference RPC results.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md."],
+   "modified_files": ["types/database.generated.ts"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Type and validate the remaining legacy RPCs."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md"
   },
   {
    "id": "FS-42",
@@ -1413,53 +1455,55 @@
    "id": "FS-44",
    "title": "Performance at five years of data",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-02"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["A five-year synthetic load harness exercises indexed lists, reports and simultaneous requests. Audit history uses cursor paging.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md."],
+   "modified_files": ["scripts/run-local-performance-assistance.mjs"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Record hosted timings, extend cursor paging, and prove safe ledger partitioning where needed."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md"
   },
   {
    "id": "FS-45",
    "title": "Backups, a restore drill and disaster recovery",
    "priority": "Critical",
-   "status": "BLOCKED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [
     "safety_or_integrity",
     "authenticated_acceptance_required"
    ],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Factory recovery runbook covers isolated restore, private files, paper continuity, reconciliation and FS-88 sign-off."],
+   "modified_files": ["docs/implementation/FS_FACTORY_RECOVERY_RUNBOOK.md"],
    "tests": [],
    "commit_reference": null,
    "blockers": [
-    "Approved backup/PITR plan, Omalco-owned off-provider backup destination, staging restore target and operator restore drill are not available to verify."
+    "Confirm Omalco's approved data-loss and downtime limits, backup plan, independent destination and staging restore target. Run the signed quarterly drill."
    ],
-   "acceptance_status": "EXTERNAL_DEPENDENCY_PENDING"
+   "acceptance_status": "RUNBOOK_READY_HOSTED_DRILL_PENDING"
   },
   {
    "id": "FS-46",
    "title": "Tame the migration chain",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-03",
     "FS-43"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Native replay and a compared fresh-install baseline cover schema, grants and seeded records.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md."],
+   "modified_files": ["scripts/replay-postgres-migrations.mjs"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Adopt the baseline after hosted migration ledger reconciliation and go-live stabilisation."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md"
   },
   {
    "id": "FS-47",
@@ -1491,17 +1535,18 @@
    "id": "FS-48",
    "title": "WhatsApp Business API, not just share links",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [
     "FS-13"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["WhatsApp Business uses message templates, opt-in, signed webhook events and an outbound log.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_EVENTS_COMMUNICATION_REPORT.md."],
+   "modified_files": ["app/api/whatsapp/webhook/route.ts"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Approve live templates and credentials and exercise actual customer delivery."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_EVENTS_COMMUNICATION_REPORT.md"
   },
   {
    "id": "FS-49",
@@ -1510,9 +1555,12 @@
    "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": ["Scheduled bank feed with CSV fallback, invoice UPI links and matching, and supplier debit reconciliation. See docs/evidence/FS_FINANCE/2026-12-01/README.md."],
-   "modified_files": ["app/api/cron/[schedule]/route.ts", "lib/financials/bank-feed.ts", "lib/financials/payment-link.ts", "supabase/migrations/20261130100000_fs_collections_and_bank.sql"],
-   "tests": ["tests/fs-finance.test.mjs", "tests/fs-finance-browser.test.mjs", "tests/invoice-pdf-availability.test.mjs"],
+   "implementation_evidence": [
+    "Scheduled bank feed with CSV fallback, invoice UPI links and matching, and supplier debit reconciliation. See docs/evidence/FS_FINANCE/2026-12-01/README.md.",
+    "The bank import result reports repeated unreferenced rows retained within the file. Exact-file retries and repeated bank references stay idempotent. Separate files retain unreferenced rows for review."
+   ],
+   "modified_files": ["app/api/cron/[schedule]/route.ts", "lib/financials/bank-feed.ts", "lib/financials/payment-link.ts", "components/modules/order-to-cash/bank.tsx", "supabase/migrations/20261130100000_fs_collections_and_bank.sql", "supabase/migrations/20261206172000_fs_bank_import_repeated_rows.sql"],
+   "tests": ["tests/fs-finance.test.mjs", "tests/fs-finance-browser.test.mjs", "tests/invoice-pdf-availability.test.mjs", "tests/autopilot-batch3-sql.test.mjs", "tests/autopilot-batch3.test.mjs", "tests/autopilot-batch3-browser.test.mjs"],
    "commit_reference": "e89221f",
    "blockers": ["Live bank endpoint, merchant settlement and current hosted migration ledger."],
    "acceptance_status": "LOCAL_ACCEPTED_STAGING_PENDING"
@@ -1521,17 +1569,18 @@
    "id": "FS-50",
    "title": "AI that does real work, safely",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-89"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Permission-scoped assistant answers and drafts use factory records. Customer PO and bill intake feed review flows.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md."],
+   "modified_files": ["lib/ai/factory-assistant-server.ts"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Verify the approved image provider and connect an authorised inbound mailbox."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md"
   },
   {
    "id": "FS-51",
@@ -1585,17 +1634,37 @@
    "id": "FS-52",
    "title": "Training, SOPs and in-app help",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-02"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Printable staff and dealer quick guides linked from role home pages and the sample practice workspace. Role walkthrough evidence is recorded under FS-88.",
+    "All eight floor stations link to printable English and Hindi guides.",
+    "Confirmed internal feedback retains its source page and creates one assigned follow-up task. Staff can attach a private screenshot from the suggestion record.",
+    "Floor entry timing shows the last 28 days of press taps and new help calls by station, including timely, late and unavailable timing counts.",
+    "See docs/implementation/FS_RELEASE_FACTORY_PILOT_REPORT.md."
+   ],
+   "modified_files": [
+    "app/(dashboard)/tasks/practice/guides/page.tsx",
+    "app/(dashboard)/tasks/practice/guides/guide-print.tsx",
+    "app/(dashboard)/tasks/practice/guides/guide.module.css",
+    "app/(dashboard)/floor/[station]/guide/page.tsx",
+    "app/(dashboard)/floor/adoption/page.tsx",
+    "app/(dashboard)/tasks/practice/page.tsx",
+    "app/portal/dashboard/page.tsx",
+    "components/modules/my-work-today.tsx",
+    "components/modules/improvement/suggestion-screenshot.tsx",
+    "lib/training/role-guides.ts",
+    "lib/training/station-guides.ts",
+    "supabase/migrations/20261205110000_fs_operator_feedback.sql",
+    "supabase/migrations/20261206100000_fs_floor_capture_timeliness.sql"
+   ],
+   "tests": ["tests/fs-role-guides.test.mjs", "tests/fs-floor-shift-jobs.test.mjs", "tests/fs-floor-adoption-sql.test.mjs", "tests/fs-floor-adoption-browser.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Hindi videos, remaining portal materials, named department champions, timing coverage for the other capture workflows, and supervised practice and adoption reviews remain open."],
+   "acceptance_status": "GUIDES_FEEDBACK_AND_ENTRY_TIMING_LOCAL_FACTORY_TRAINING_PENDING"
   },
   {
    "id": "FS-53",
@@ -1780,29 +1849,29 @@
    "id": "FS-59",
    "title": "Help call from the floor with response-time tracking",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Four types of floor calls route to the assigned people or department roles. The board and wall display open calls. Acknowledgment and resolution feed the department timing report."],
+   "modified_files": ["components/modules/floor/help-call.tsx", "app/(dashboard)/floor/help/page.tsx", "supabase/migrations/20261128100000_fs_shop_floor_safety.sql"],
+   "tests": ["tests/fs-shop-floor.test.mjs", "tests/fs-shop-floor-sql.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Verify delivery to the actual shift recipients on factory phones."],
+   "acceptance_status": "LOCAL_WORKFLOW_VERIFIED_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-60",
    "title": "Safety, incidents and permits to work",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Incidents and near misses flow to investigation and corrective tasks. Four permit types have issue, sign-on and sign-off. Daily safety checks raise actions and the PPE register tracks replacements."],
+   "modified_files": ["app/(dashboard)/safety/page.tsx", "components/modules/floor/incident-report.tsx", "supabase/migrations/20261128100000_fs_shop_floor_safety.sql"],
+   "tests": ["tests/fs-shop-floor.test.mjs", "tests/fs-shop-floor-sql.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Supervisors must validate the checklist and permit wording and rehearse the complete flow on the floor."],
+   "acceptance_status": "LOCAL_WORKFLOW_VERIFIED_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-61",
@@ -1811,7 +1880,7 @@
    "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": ["Vehicle and visitor arrivals link to dispatch, purchase order or an approved returnable pass. The gate accepts a signed dispatch document QR or document number, blocks missing evidence, and closes the visit with the release."],
+   "implementation_evidence": ["Vehicle and visitor arrivals link to dispatch, purchase order or an approved returnable pass. The gate accepts a signed dispatch document QR or document number, blocks missing evidence, and closes the visit with the release. The local browser check confirms that a pending manifest stays out of the gate queue until loading is verified."],
    "modified_files": ["supabase/migrations/20261202110300_fs_gate_register.sql", "app/(dashboard)/dispatches/gate/visits/page.tsx", "components/modules/dispatch-autopilot/gate.tsx"],
    "tests": ["tests/fs-dispatch-stream.test.mjs", "tests/fs-dispatch-stream-browser.test.mjs", "scripts/verify-fs-dispatch-local.mjs"],
    "commit_reference": null,
@@ -1900,11 +1969,13 @@
     "Policy recorded once: stock basis fixed at actual weighed kg; invoice basis (actual weighed or theoretical) decided by the owner per company and per customer, starting undecided; default tolerance where a profile has none; every change appended to weight_basis_events (immutable).",
     "One conversion: private.weight_compare and lib/calculations/weight-basis.ts (theoretical = pieces x cut length x kg/m, kg 3 dp, % 2 dp, half away from zero), equal on the same cases by test.",
     "/settings/weight-basis screen and a dispatch panel showing theoretical and actual kg per bundle with the tolerance check and the applicable invoice basis.",
-    "The invoice policy drives draft and posted quantities. Actual and theoretical kg remain visible and stored with the invoice."
+    "The invoice policy drives draft and posted quantities. Actual and theoretical kg remain visible and stored with the invoice.",
+    "Weight-basis comparisons and scale readings use the shared half-up rounding helper, including values at and just below a kilogram-thousandth tie."
    ],
    "modified_files": [
     "supabase/migrations/20261119140000_fs_batch4_weight_basis_authority.sql",
     "lib/calculations/weight-basis.ts",
+    "lib/devices/scale-protocol.ts",
     "components/modules/fs-batch4/weight-basis.tsx",
     "app/(dashboard)/settings/weight-basis/page.tsx",
     "app/(dashboard)/dispatches/[id]/page.tsx",
@@ -1956,15 +2027,16 @@
    "id": "FS-67",
    "title": "Order 360, Customer 360, Die 360, Profile 360",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["The order timeline and customer and profile records bring linked production, delivery, commercial and drawing evidence together.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md."],
+   "modified_files": ["components/modules/profiles/profile-related-records.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Walk the combined views with actual Omalco data and roles."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"
   },
   {
    "id": "FS-68",
@@ -2013,15 +2085,16 @@
    "id": "FS-69",
    "title": "Customer portal: approvals, live tracking, reorder",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Customer-scoped shipments, released documents, drawing and shade decisions, reorders and complaint-to-NCR handoff.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md."],
+   "modified_files": ["app/portal/self-service/page.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Confirm live portal identities, documents and payment links in staging."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md"
   },
   {
    "id": "FS-70",
@@ -2157,17 +2230,18 @@
    "id": "FS-74",
    "title": "Budgets and an automatic monthly MIS pack",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [
     "FS-77"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Monthly budget versions and the scheduled, versioned MIS pack use the same KPI and reporting sources.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_COST_KPI_REPORTING_REPORT.md."],
+   "modified_files": ["app/(dashboard)/insights/mis/page.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Enter approved budgets and reconcile a real month with Accounts."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_COST_KPI_REPORTING_REPORT.md"
   },
   {
    "id": "FS-75",
@@ -2179,22 +2253,33 @@
    "implementation_evidence": [
     "authority_rules (type x amount band x approving roles, optional second approver from an amount; changes retire and re-add, never edit), authority_delegations (dated stand-ins, max 90 days, admins cannot delegate the owner), authority_approvals (append-only).",
     "private.authority_check: band lookup, nobody approves their own entry (owner included), delegated roles. The approval inbox's role rule now asks the matrix when a type is configured; record-level triggers on quotes and expenses enforce it and hold the first of two approvals (record unchanged except updated_at) until a different permitted person approves.",
-    "/settings/authority screen (rules, delegations, monthly approval report with stand-ins marked); inbox cards show 'first approval by X, second approver needed'."
+    "/settings/authority screen (rules, delegations, monthly approval report with stand-ins marked); inbox cards show 'first approval by X, second approver needed'.",
+    "Purchase-order issue and credit-limit overrides are connected. Owners can now set write-off rules. Receivables enforce the configured amount band, independent second approval and proposer restriction, and the monthly report names the invoice.",
+    "Stock movement corrections use the recorded inventory value for INR bands. The review queue requires the viewed valuation, distinct approvers and the current rule, then posts once. The monthly report lists the stock item and any stand-in."
    ],
    "modified_files": [
     "supabase/migrations/20261119140000_fs_batch4_weight_basis_authority.sql",
+    "supabase/migrations/20261205120000_fs_write_off_authority.sql",
+    "supabase/migrations/20261206120000_fs_stock_adjustment_authority.sql",
+    "lib/fs-batch4/commands.ts",
+    "lib/workflow/approval-authority.ts",
     "components/modules/fs-batch4/authority.tsx",
     "app/(dashboard)/settings/authority/page.tsx",
     "app/(dashboard)/tasks/approvals/page.tsx",
-    "components/modules/tasks/approval-inbox.tsx"
+    "components/modules/tasks/approval-inbox.tsx",
+    "components/modules/autopilot-operations/operations.tsx",
+    "lib/autopilot-batch5/operations.ts"
    ],
    "tests": [
     "tests/fs-batch4-sql.test.mjs",
-    "tests/fs-batch4.test.mjs"
+    "tests/fs-batch4.test.mjs",
+    "tests/fs-write-off-authority-sql.test.mjs",
+    "tests/autopilot-batch5-operations-sql.test.mjs",
+    "tests/autopilot-batch5-operations-browser.test.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Enforced only for quotation, low-margin quotation and expense approvals. Discount, credit-limit override, stock adjustment, write-off, purchase order, payment, concession and price override can be configured but their workflows do not read the matrix yet (the screen says so).",
+    "Connect standalone discounts, payments, concessions, price overrides and stock correction paths outside the stock movements queue. Verify configured rules with signed-in staging staff.",
     "transition_expense_approval keeps its built-in Rs 25,000 ceiling for accounts: the matrix can narrow but not widen expense authority."
    ],
    "acceptance_status": "LOCAL_PGLITE_VERIFIED_PARTIAL_SCOPE",
@@ -2234,31 +2319,46 @@
    "prerequisites": [],
    "risk": [],
    "implementation_evidence": [
-    "private.kpi_values defines each KPI over a business-date period with value, numerator, denominator and status (measured / not_captured / not_measurable): shipped kg, on-time dispatch, OTIF, planned and completed kg, recovery (= yield), process scrap %, scrap kg, QC-rejected kg, OEE quality, OEE availability/performance/OEE (not measurable: need FS-15 run/stop capture and approved ideal rates), kWh/t, die life (median of retired dies), quote win rate, order intake, collections, receivables outstanding/overdue, DSO, conversion cost per tonne (not measurable: FS-12).",
+    "private.kpi_values returns the value, numerator, denominator and measurement status for each business-date period. The costing integration measures conversion cost per tonne when the inputs are known and adds net invoicing. Analytics, dashboard, the morning brief and MIS use the shared calculations.",
     "public.fs_kpi gateway (finance KPIs only for owner/admin/accounts); /insights/kpis page with an 'i' definition on every figure; registry (lib/insights/metrics.ts) and docs/KPI_DICTIONARY.md extended and kept equal by the existing test.",
-    "Production attainment text corrected to what the analytics snapshot actually computes (found discrepancy)."
+    "Analytics labels gross invoices, credit notes, net invoicing and collections separately. Command Center, the owner cockpit and MIS show the shared definition beside their matching KPI figures.",
+    "Analytics shows when quote win and on-time dispatch rates have no eligible records. It reads measurement status from additional fields so older snapshot consumers keep their numeric fields. Command Center retains missing readings and identifies the order intake comparison as month to date against the entire previous month."
    ],
    "modified_files": [
     "supabase/migrations/20261119110000_fs_batch4_kpi_dictionary.sql",
+    "supabase/migrations/20261130100100_fs_cost_kpi_reporting.sql",
+    "supabase/migrations/20261206140000_fs_kpi_rate_evidence.sql",
     "lib/insights/metrics.ts",
     "docs/KPI_DICTIONARY.md",
     "components/modules/fs-batch4/kpi-values.tsx",
+    "components/modules/insights/kpi-info.tsx",
+    "components/modules/command-center-client.tsx",
+    "components/modules/intelligence/cockpit.tsx",
+    "components/modules/costing/mis.tsx",
+    "app/(dashboard)/analytics/page.tsx",
+    "app/(dashboard)/command-center/page.tsx",
+    "lib/analytics/advanced-dashboard.ts",
+    "scripts/lib/autopilot-batch9-fixture.mjs",
     "app/(dashboard)/insights/kpis/page.tsx",
     "app/(dashboard)/insights/page.tsx",
     "lib/auth/route-permissions.ts"
    ],
    "tests": [
     "tests/fs-batch4-sql.test.mjs",
-    "tests/fs-batch4.test.mjs"
+    "tests/fs-batch4.test.mjs",
+    "tests/fs-cost-kpi-reporting.test.mjs",
+    "tests/fs-cost-kpi-reporting-sql.test.mjs",
+    "tests/admin-command-center-practicality.test.mjs",
+    "tests/advanced-analytics.test.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "The 'i' definition is on the KPI page, not yet beside every number on analytics, dashboard and reports.",
-    "Analytics and dashboard snapshots still compute their figures with their own SQL (equal by test, FS-132), not by calling private.kpi_values.",
-    "OEE availability/performance and conversion cost stay not measurable until FS-15 and FS-12."
+    "Connect the shared definitions to the remaining KPI views and printed report figures.",
+    "Verify how FS-15 shift evidence covers an entire reporting period before publishing plant-wide availability, performance and OEE in the dictionary and MIS.",
+    "Hosted migration and signed-in acceptance of the latest changes remain open."
    ],
    "acceptance_status": "LOCAL_PGLITE_VERIFIED_PARTIAL_SCOPE",
-   "last_batch": "root-4",
+   "last_batch": "2026-12-06-kpi-reporting",
    "hosted_schema_verification": {
     "date": "2026-11-18",
     "project_id": "pkawmdxtmsdgigsehcmb",
@@ -2276,17 +2376,18 @@
    "id": "FS-78",
    "title": "Scheduled reports and Excel everywhere",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-127"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Excel exports and scheduled reports use the recipient's current access and support email attachments or WhatsApp delivery.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_EVENTS_COMMUNICATION_REPORT.md."],
+   "modified_files": ["app/(dashboard)/reports/scheduled/page.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Verify each specialist register and live delivery configuration."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_EVENTS_COMMUNICATION_REPORT.md"
   },
   {
    "id": "FS-79",
@@ -2300,20 +2401,28 @@
    "implementation_evidence": [
     "public.fs_history returns a record's field changes (user, time, field, old, new), order stage moves and approval decisions, ten a page, from audit_logs_enterprise; it checks the record is the company's and the role may open its page, and hides cost/margin/profit/supplier-rate/internal-note fields from roles other than owner, admin, accounts and sales manager.",
     "Field-level value capture added (existing changed-fields trigger) to dies, customers, profiles, production jobs, vendors and machines, which previously logged only who touched them.",
-    "RecordHistory mounted on 12 detail pages: orders, quotes, invoices, payments, dispatches, inventory items, dies, customers, profiles, production jobs, vendors, machines."
+    "RecordHistory mounted on 12 original detail pages. The shared panel also covers finishing, packaging jobs, quality inspections, expenses and other operational details.",
+    "Foundry heats and purchase orders now open the same field-level history. A private visibility check limits purchasing history to the same company and permitted staff, while purchase-order tables remain command-only.",
+    "Packaging material and purchase receipt detail pages show the shared History panel. It preserves actors and old and new values, uses the packaging staff and company scope, and restricts receipt amounts at the database. The receipt expense lock still governs corrections. Raw packaging audit entries require financial access, and internal posting links remain in the audit stream."
    ],
    "modified_files": [
     "supabase/migrations/20261119130000_fs_batch4_history_monitoring_security.sql",
     "components/modules/fs-batch4/record-history.tsx",
-    "app/(dashboard)/{orders,quotes,invoices,payments,dispatches,inventory,dies,customers,profiles,production,vendors,machines}/[id]/page.tsx"
+    "app/(dashboard)/{orders,quotes,invoices,payments,dispatches,inventory,dies,customers,profiles,production,vendors,machines}/[id]/page.tsx",
+    "components/modules/shared/record-history.tsx",
+    "app/(dashboard)/foundry/[id]/page.tsx",
+    "components/modules/vendors/purchase-lifecycle.tsx",
+    "supabase/migrations/20261206110000_fs_purchase_order_history.sql",
+    "supabase/migrations/20261206160000_fs_packaging_record_history.sql"
    ],
    "tests": [
     "tests/fs-batch4-sql.test.mjs",
-    "tests/fs-batch4.test.mjs"
+    "tests/fs-batch4.test.mjs",
+    "tests/fs-record-history-sql.test.mjs"
    ],
    "commit_reference": null,
    "blockers": [
-    "Not yet on foundry batches, finishing, packaging, quality inspections, purchase orders, expenses and other detail pages.",
+    "Review the remaining bespoke detail pages and records without mapped audit fields.",
     "History starts from when value capture existed for each table; older rows show only what was recorded."
    ],
    "acceptance_status": "LOCAL_PGLITE_VERIFIED_PARTIAL_SCOPE",
@@ -2351,15 +2460,16 @@
    "id": "FS-81",
    "title": "Master data governance",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Master data completeness, duplicate comparison, reviewed retirement and approved commercial and technical fields.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md."],
+   "modified_files": ["app/(dashboard)/settings/master-cleanup/page.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Review Omalco's outstanding duplicates and incomplete records."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md"
   },
   {
    "id": "FS-82",
@@ -2438,77 +2548,90 @@
    "id": "FS-84",
    "title": "Privacy and data-retention policy",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Operational retention and contact export have an owner-controlled path. The portal and invitations link privacy information.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_ACCESS_APPROVALS_AUDIT_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261128203823_fs_staff_privacy_and_identity.sql"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Confirm Omalco's retention schedule, including backups, historical snapshots and signed documents."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_ACCESS_APPROVALS_AUDIT_REPORT.md"
   },
   {
    "id": "FS-85",
    "title": "Outbound API and webhooks for large customers",
    "priority": "Polish",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Scoped customer API keys, rate-limited authorised reads, signed webhook events and access evidence.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md."],
+   "modified_files": ["app/api/customer/v1/[...resource]/route.ts"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Configure permitted customer destinations and verify credentials and delivery."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md"
   },
   {
    "id": "FS-86",
    "title": "Notification preferences, digests and escalation ladders",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [
     "FS-127"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Urgency levels, per-person preferences, quiet hours, digests and escalation rules share the notification lifecycle.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_EVENTS_COMMUNICATION_REPORT.md."],
+   "modified_files": ["app/(dashboard)/notifications/preferences/page.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Verify the live escalation chain and channel delivery with factory roles."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_EVENTS_COMMUNICATION_REPORT.md"
   },
   {
    "id": "FS-87",
    "title": "Voice and photo-first capture on the floor",
    "priority": "Polish",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": ["Private compressed photos and short voice notes attach to floor incidents, permits, help calls, checklists, breakdowns and NCRs. The server validates the stored file before linking it."],
+   "modified_files": ["components/modules/floor/media-capture.tsx", "lib/floor/media-upload.ts", "supabase/migrations/20261128100000_fs_shop_floor_safety.sql"],
+   "tests": ["tests/fs-shop-floor.test.mjs", "tests/fs-shop-floor-sql.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Extend media to the remaining defect and discrepancy surfaces. Test consent, upload and playback on factory devices."],
+   "acceptance_status": "LOCAL_MEDIA_POLICY_AND_WORKFLOW_VERIFIED_ADDITIONAL_SURFACES_PENDING"
   },
   {
    "id": "FS-88",
    "title": "Go-live readiness score and setup wizard",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "IMPLEMENTED",
    "prerequisites": [
     "FS-02",
     "FS-05",
     "FS-45"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Owner and admin checklist scores live account, master and cutover readiness and records dated, attributable evidence for role walkthroughs, integrations and recovery.",
+    "See docs/implementation/FS_RELEASE_FACTORY_PILOT_REPORT.md."
+   ],
+   "modified_files": [
+    "app/(dashboard)/settings/go-live/page.tsx",
+    "app/(dashboard)/settings/page.tsx",
+    "components/modules/settings/go-live-evidence-form.tsx",
+    "lib/actions/go-live-readiness.ts",
+    "lib/go-live/readiness.ts",
+    "supabase/migrations/20261205090000_fs_go_live_readiness.sql"
+   ],
+   "tests": ["tests/fs-go-live-readiness.test.mjs", "tests/fs-go-live-readiness-sql.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Hosted migration and signed-in Omalco staging acceptance remain open."],
+   "acceptance_status": "LOCAL_IMPLEMENTATION_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING"
   },
   {
    "id": "FS-89",
@@ -2523,7 +2646,7 @@
    "implementation_evidence": [
     "Die creation uses a validated server action and JWT-derived, audited, idempotent database command. Identity spoofing, invalid classifications and cross-company source IDs are refused.",
     "Module flags use an audited compare-and-set command. Direct die/flag/role/role-permission writes are revoked; the enterprise direct staff editor is replaced by canonical access navigation.",
-    "An ESLint boundary detects direct and aliased client table mutations. An exact legacy baseline inventories 32 remaining calls in 16 client files and does not grant new exceptions."
+    "An ESLint boundary detects direct and aliased client table mutations. The current application has an empty exception baseline and passes the boundary check."
    ],
    "modified_files": [
     "supabase/migrations/20261117092000_fs_privileged_commands.sql",
@@ -2544,7 +2667,7 @@
    ],
    "commit_reference": null,
    "blockers": [
-    "Migrate the 32 grandfathered table-write calls and complete Storage/upload boundary coverage before declaring every browser write retired."
+    "Review direct Data API mutation grants on remaining legacy tables and complete the Storage upload boundary review."
    ],
    "acceptance_status": "PRIVILEGED_WRITE_STAGE_VERIFIED_PARENT_INCOMPLETE",
    "last_batch": 2
@@ -2593,33 +2716,34 @@
    "id": "FS-91",
    "title": "Retire or rebuild the first-generation modules",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-89"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Recorded the current maintenance, energy, automation, tender, export, CRM, compliance and data-centre paths and their remaining review in the legacy workstream."],
+   "modified_files": ["docs/implementation/FS_LEGACY_SOFTWARE_REPORT.md"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Finish the remaining server-write conversions and agree which legacy modules Omalco will keep, hide or retire."],
+   "acceptance_status": "MODULE_PATHS_RECONCILED_REMAINING_DECISIONS_OPEN"
   },
   {
    "id": "FS-92",
    "title": "Break up the generic record form and adopt one form library",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-89"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Reviewed master forms and manual expenses share React Hook Form fields and action validation.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md."],
+   "modified_files": ["components/modules/operations/master-record-forms.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Split the remaining legacy transaction forms."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"
   },
   {
    "id": "FS-93",
@@ -2654,29 +2778,31 @@
    "id": "FS-94",
    "title": "Ask only for the columns a screen needs",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Selected data paths use explicit field projections and the lint baseline tracks remaining wildcard reads.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261126111000_fs_indexed_read_paths.sql"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Complete narrow projections in remaining workflow, PDF and configurator reads."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md"
   },
   {
    "id": "FS-95",
    "title": "Streaming, lazy loading and cached reads",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Orders streaming, on-demand charts, scanner and PDF code, tagged master-data reads and a first-load size check.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md."],
+   "modified_files": ["scripts/check-first-load-budget.mjs"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Record signed-in hosted load results."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md"
   },
   {
    "id": "FS-96",
@@ -2711,147 +2837,156 @@
    "id": "FS-97",
    "title": "Re-home the eight task hubs under business modules",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Moved views from all eight task hubs into their business areas while retaining old links and filters.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md."],
+   "modified_files": ["lib/navigation/business-workflows.ts"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Walk the new paths with three Omalco staff."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"
   },
   {
    "id": "FS-98",
    "title": "Replace browser confirm boxes with a consequence review",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Shared consequence review for completion, finishing and transport changes, including measured facts and duplicate-click protection.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md."],
+   "modified_files": ["docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Complete high-consequence operator walkthroughs in staging."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"
   },
   {
    "id": "FS-99",
    "title": "Programmatic labels and automated accessibility checks",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Shared fields expose programmatic labels and errors. The documented signed-in axe run covers ten mounted screens.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md."],
+   "modified_files": ["components/forms/record-field.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Repeat the audit against the most-used hosted screens."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"
   },
   {
    "id": "FS-100",
    "title": "Tighten the content security policy",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Response and bootstrap script nonces restrict production scripts and support scanner routes.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_ACCESS_APPROVALS_AUDIT_REPORT.md."],
+   "modified_files": ["lib/security/content-security-policy.ts"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Verify the current camera policy and signed-in browser behaviour on production-like factory devices."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_ACCESS_APPROVALS_AUDIT_REPORT.md"
   },
   {
    "id": "FS-101",
    "title": "Trigger map and consolidation on the five core tables",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-43"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Generated core trigger map and consolidated history writes on reviewed business tables.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261201090500_fs_core_trigger_catalog.sql"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Review the remaining triggers and keep distinct preconditions explicit."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md"
   },
   {
    "id": "FS-102",
    "title": "Split the giant database functions",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Private handlers split long lifecycle, assurance and purchasing command bodies behind existing public contracts.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md."],
+   "modified_files": ["docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Refactor remaining routines with regression and concurrency evidence."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md"
   },
   {
    "id": "FS-103",
    "title": "Index and policy hygiene from the advisor",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-43"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Reviewed duplicate indexes, hot foreign keys and selected RLS identity queries are consolidated.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md."],
+   "modified_files": ["docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Measure remaining indexes and review overlapping RLS policies."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md"
   },
   {
    "id": "FS-104",
    "title": "Constrain status values and share one state machine",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-43"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Generated state contracts and common quote, dispatch and production transition checks.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261201090200_fs_workflow_payload_contracts.sql"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Review additional legacy status columns and transition paths."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md"
   },
   {
    "id": "FS-105",
    "title": "Contracts for JSON payloads",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Versioned quote, technical and issued-invoice snapshots validate writes and read older supported data.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261201090200_fs_workflow_payload_contracts.sql"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Add contracts for the remaining business JSON payloads."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_DATABASE_CONTRACTS_REPORT.md"
   },
   {
    "id": "FS-106",
    "title": "Schema diet: review 516 tables after ninety days",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "BLOCKED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Navigation visits are collected by day, role and route. The existing usage screen summarises 28 days."],
+   "modified_files": ["components/layout/nav-visit-beacon.tsx", "docs/implementation/FS_LEGACY_SOFTWARE_REPORT.md"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["The retirement review needs 90 days of actual Omalco operating evidence and owner decisions, including non-navigation usage."],
+   "acceptance_status": "NINETY_DAY_FACTORY_EVIDENCE_PENDING"
   },
   {
    "id": "FS-107",
@@ -2862,7 +2997,7 @@
    "risk": [],
    "implementation_evidence": [
     "Decision records 0001-0005 in docs/decisions (single company, command functions, one stock ledger, business date, one KPI path).",
-    "docs/DOCUMENTATION_HOME.md lists the living documents and the exact archive plan; docs/00_README_INDEX.md points to it. Generated playwright-report/ and test-results/ were already ignored and untracked."
+    "docs/DOCUMENTATION_HOME.md lists the living documents and the exact archive plan. It links the current FABLE progress, release and recovery records. Generated playwright-report/ and test-results/ are ignored."
    ],
    "modified_files": [
     "docs/decisions/0001-single-company-omalco.md",
@@ -2900,17 +3035,26 @@
    "id": "FS-108",
    "title": "Faster, layered test suite",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-03"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Independent unit, database and browser layers. The database and browser layer runners restore copies of a verified, pre-migrated test database.",
+    "The checked-in CI matrix runs the layers separately and includes native PostgreSQL concurrency scenarios for allocation, completion and dispatch. The local classification and independent restore tests passed.",
+    "The certificate browser fixture bundles its client before opening the database, closes it if the local listener fails, and exercises the current upload helper at phone and desktop widths.",
+    "The nightly pg_cron regression checks every job registered in the application, one recorded run per job and synthetic company, and an idempotent retry in the same window. The targeted regression passes against the current schema.",
+    "The make-to-stock and planning fixtures post measured purchased billets through the certified receipt workflow. Their SQL regressions exercise physical supply, laboratory holds and the history-only billet view.",
+    "The planning browser fixture resolves font assets from the installed dependency so the same tests run in a disposable source copy. The yard-weighing tests distinguish current lot detail from the guarded monthly reconciliation history.",
+    "Bank import regressions verify the retained-row warning, exact-file replay, repeated references and overlapping unreferenced rows. The cron fixture includes the current bank feed and webhook workers behind the route's authentication check.",
+    "The dispatch browser fixture exercises the actual loading server action and the current database writer. Phone and desktop checks cover repeat submits, a finance hold, verified gate release and delivery confirmation."
+   ],
+   "modified_files": ["scripts/run-test-layer.mjs", "scripts/lib/test-layers.mjs", ".github/workflows/fs-quality.yml", "scripts/lib/autopilot-batch8-browser-fixture.mjs", "scripts/lib/autopilot-batch10-fixture.mjs", "scripts/lib/fs-phase4-browser-fixture.mjs", "scripts/lib/fs-phase4-fixture.mjs"],
+   "tests": ["tests/fs-batch5-unit.test.mjs", "tests/fs-batch5-replay.test.mjs", "tests/autopilot-batch8-browser.test.mjs", "tests/autopilot-batch1-sql.test.mjs", "tests/autopilot-batch2-sql.test.mjs", "tests/autopilot-batch3-sql.test.mjs", "tests/autopilot-batch3.test.mjs", "tests/autopilot-batch10-sql.test.mjs", "tests/autopilot-batch10-browser.test.mjs", "tests/fs-finance.test.mjs", "tests/fs-planning-tooling-sql.test.mjs", "tests/fs-planning-tooling-browser.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Finish replacing source-only assertions, reconcile the remaining failing fixtures in the combined suite and verify the release workflow in GitHub Actions."],
+   "acceptance_status": "LOCAL_LAYER_AND_RESTORE_VERIFIED_CI_PENDING"
   },
   {
    "id": "FS-109",
@@ -2926,7 +3070,8 @@
     "Immutable company-scoped identity links reconcile a legacy lot to one real counted foundry/purchased lot only after exact alloy, temper, geometry, total/available kg and purchased supplier/certificate checks.",
     "Mapped legacy quantities freeze. Linked incoming/laboratory holds reach physical allocation and issue; laboratory changes and physical allocation serialize on the same lock.",
     "A paginated reconciliation page and searched lot selector create a real audited link without creating billets or moving metal. Phone/desktop browser tests verify the complete mapping action.",
-    "Physical billet mapping freezes historical quantities and links lab holds. The press availability calculation counts each mapped source once."
+    "Physical billet mapping freezes historical quantities and links lab holds. The press availability calculation counts each mapped source once.",
+    "Make-to-stock proposals, press scheduling, weekly material planning and purchasing read the same released physical billet balances. The manual command and nightly job size make-to-stock proposals by target alloy. Approval hands the plan to a planner, and press scheduling confirms compatible measured diameter."
    ],
    "modified_files": [
     "supabase/migrations/20261117100000_fs_billet_identity_reconciliation.sql",
@@ -2934,7 +3079,8 @@
     "components/modules/inventory/billet-identity-map.tsx",
     "app/(dashboard)/inventory/billet-reconciliation/page.tsx",
     "app/(dashboard)/inventory/page.tsx",
-    "supabase/migrations/20261201210200_fs_billet_lot_identity.sql"
+    "supabase/migrations/20261201210200_fs_billet_lot_identity.sql",
+    "supabase/migrations/20261206170000_fs_stock_run_billet_supply.sql"
    ],
    "tests": [
     "tests/fs-batch2-sql.test.mjs",
@@ -2942,7 +3088,11 @@
     "tests/fs-batch2-browser.test.mjs",
     "scripts/verify-fs-batch2-postgres.mjs",
     "scripts/verify-fs-stock-ownership.mjs",
-    "scripts/capture-fs-stock-ownership.mjs"
+    "scripts/capture-fs-stock-ownership.mjs",
+    "tests/autopilot-batch10-sql.test.mjs",
+    "tests/autopilot-batch10-browser.test.mjs",
+    "tests/fs-batch7-purchased-billet-receipt-sql.test.mjs",
+    "tests/fs-planning-tooling-sql.test.mjs"
    ],
    "commit_reference": null,
    "blockers": [
@@ -3140,10 +3290,11 @@
    "implementation_evidence": [
     "A sealed entity_types table and shared TypeScript registry cover 17 core types with canonical aliases, labels and safe local routes. Tasks/notifications normalize registered aliases and validate same-company, non-deleted source existence at transaction end, preserving BEFORE-source notifications.",
     "Notification links reuse the helper while retaining current authorization/source revalidation. An owner/admin paginated review reports valid, missing and unregistered links without mutating historical evidence. SQL and TypeScript entries are compared by executable tests.",
-    "Registered purchased billet lots, lab requests and weighing sessions using existing routes. The established deferred source check now covers those types on tasks and notifications."
+    "Registered purchased billet lots, lab requests and weighing sessions using existing routes. The established deferred source check now covers those types on tasks and notifications.",
+    "Registered packaging materials and packaging purchase receipts against their exact detail pages. The SQL registry and application links agree across all 48 registered types."
    ],
-   "modified_files": [],
-   "tests": [],
+   "modified_files": ["lib/entities/registry.ts", "supabase/migrations/20261206150000_fs_packaging_search.sql"],
+   "tests": ["tests/fs-navigation-search-sql.test.mjs"],
    "commit_reference": null,
    "blockers": [
     "Other legacy record types, polymorphic consumers and verified source navigation remain."
@@ -3155,15 +3306,16 @@
    "id": "FS-118",
    "title": "One user identity target; names as keys, not text",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["New record-history, approval, quality and custody actor keys use same-company staff identity.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_ACCESS_APPROVALS_AUDIT_REPORT.md."],
+   "modified_files": ["supabase/migrations/20261128203823_fs_staff_privacy_and_identity.sql"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Reconcile the historical names, supplier references and remaining Auth keys."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_ACCESS_APPROVALS_AUDIT_REPORT.md"
   },
   {
    "id": "FS-119",
@@ -3205,14 +3357,17 @@
    "risk": [],
    "implementation_evidence": [
     "The append-only scrap movements link generation, receipts, furnace charges, sales, processor outflows and corrections to one canonical lot. Yard readings use the lot key.",
+    "Direct yard-weighing reads require a linked scrap lot and an authorized role in the same company. The guarded monthly reconciliation command retains access to its historical records.",
     "See docs/implementation/FS_FOUNDRY_REPORT.md and docs/evidence/FS_FOUNDRY/README.md."
    ],
    "modified_files": [
     "app/(dashboard)/foundry/scrap/[id]/page.tsx",
-    "supabase/migrations/20261201200600_fs_foundry_charge_ledger.sql"
+    "supabase/migrations/20261201200600_fs_foundry_charge_ledger.sql",
+    "supabase/migrations/20261206171000_fs_yard_weighing_access.sql"
    ],
    "tests": [
     "tests/fs-foundry-workstream.test.mjs",
+    "tests/autopilot-batch2-sql.test.mjs",
     "scripts/capture-fs-foundry.mjs",
     "scripts/verify-fs-foundry-concurrency.mjs"
    ],
@@ -3257,17 +3412,18 @@
    "id": "FS-123",
    "title": "Connect energy to job costing",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [
     "FS-12"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Recorded energy allocates to jobs through press hours or measured output and feeds job cost.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_COST_KPI_REPORTING_REPORT.md."],
+   "modified_files": ["app/(dashboard)/insights/costing/energy/page.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Reconcile with actual meter readings and company electricity rates."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_COST_KPI_REPORTING_REPORT.md"
   },
   {
    "id": "FS-124",
@@ -3338,8 +3494,8 @@
     "FS-08"
    ],
    "risk": [],
-   "implementation_evidence": ["Load and allocated-billet issue scans run through transactional commands. The scanner links operators into existing warehouse putaway, pick and reviewed rack counts."],
-   "modified_files": ["app/(dashboard)/scan/page.tsx", "supabase/migrations/20261202110000_fs_verified_dispatch_release.sql", "supabase/migrations/20261202110700_fs_scanned_billet_issue.sql"],
+   "implementation_evidence": ["Load and allocated-billet issue scans run through transactional commands. A saved manifest opens the linked loading and weighing page. The scanner links operators into existing warehouse putaway, pick and reviewed rack counts."],
+   "modified_files": ["app/(dashboard)/scan/page.tsx", "components/modules/dispatch-autopilot/loading.tsx", "supabase/migrations/20261202110000_fs_verified_dispatch_release.sql", "supabase/migrations/20261202110700_fs_scanned_billet_issue.sql"],
    "tests": ["tests/fs-dispatch-stream.test.mjs", "tests/fs-dispatch-stream-browser.test.mjs"],
    "commit_reference": null,
    "blockers": ["The general scan-log screen records evidence. Reviewed stock count and the dedicated putaway and pick flows still need factory scanner acceptance."],
@@ -3349,75 +3505,83 @@
    "id": "FS-127",
    "title": "Deliver notifications through real channels",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [
     "FS-13"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Web Push, email and WhatsApp delivery attempts use the channel fan-out, retries and recorded outcomes.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_EVENTS_COMMUNICATION_REPORT.md."],
+   "modified_files": ["app/api/cron/deliver/route.ts"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Configure live providers and exercise end-to-end receipt."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_EVENTS_COMMUNICATION_REPORT.md"
   },
   {
    "id": "FS-128",
    "title": "Connect or hide tenders and export orders",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Tenders and exports link to authorised quotation and sales order records. Export evidence has a private attachment and verification workflow.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md."],
+   "modified_files": ["app/(dashboard)/exports/register/page.tsx"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Verify the remaining customer export paperwork and live handling rules."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_CUSTOMER_SERVICE_REPORT.md"
   },
   {
    "id": "FS-129",
    "title": "Detail pages: show the whole neighbourhood",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Related business evidence connects the seven catalogue detail pages, including exact dispatch and invoice bundle sources.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md."],
+   "modified_files": ["docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Check the assembled links with all staff roles and factory records."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"
   },
   {
    "id": "FS-130",
    "title": "Give dead-end modules links in and out",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "VERIFIED_EXISTING",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["CRM, profitability, export, energy, maintenance, die and compliance screens link to their owning business records.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md."],
+   "modified_files": ["docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Verify the module links in the factory walkthrough."],
+   "acceptance_status": "EXISTING_SOURCE_AND_PRIOR_VERIFICATION_HOSTED_ACCEPTANCE_PENDING",
+   "report": "docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"
   },
   {
    "id": "FS-131",
    "title": "Search every record type through one index",
    "priority": "High",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-117"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
-   "tests": [],
+   "implementation_evidence": [
+    "Quick Find and the Global Search screen use one scoped index for the reviewed record types.",
+    "Packaging materials match by code, name and location. Packaging purchase receipts match by purchase number or supplier invoice reference. The same triggers backfill existing records and maintain future matches. Search visibility follows the packaging detail-page roles and row-level access."
+   ],
+   "modified_files": ["lib/entities/search-record-link.ts", "lib/entities/registry.ts", "supabase/migrations/20261206150000_fs_packaging_search.sql"],
+   "tests": ["tests/fs-navigation-search-sql.test.mjs"],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Extend the index where catalogue records lack a safe projection or an exact detail route."],
+   "acceptance_status": "LOCAL_PGLITE_VERIFIED_PARTIAL_SCOPE",
+   "report": "docs/implementation/FS_NAVIGATION_WORKSTREAM_REPORT.md"
   },
   {
    "id": "FS-132",
@@ -3474,7 +3638,8 @@
    "implementation_evidence": [
     "Shared half-up rounding matches positive/negative PostgreSQL NUMERIC ties; a finite-aware display formatter replaces 180 UI rounding/formatting expressions without rewriting surrounding dirty source.",
     "Expense and complementary blend arithmetic move into the calculation library. ESLint blocks new Math.round/toFixed in app/components and verifies mutation-boundary detection separately.",
-    "Independent arithmetic verifies 12.5 x 245.2 = 3,065; adding 551.70 tax and 100 freight less 16.70 discount totals 3,700."
+    "Independent arithmetic verifies 12.5 x 245.2 = 3,065, producing 3,700 with 551.70 tax and 100 freight less 16.70 discount.",
+    "The scale parser and FS-65 weight comparisons now use the common rounding code. Bundle variance reuses the same theoretical weight and leaves a percentage blank when its basis rounds to zero."
    ],
    "modified_files": [
     "app/(dashboard)/analytics/page.tsx",
@@ -3557,31 +3722,32 @@
    "id": "FS-134",
    "title": "Shared data-access functions for the hot tables",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [
     "FS-94"
    ],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["Common lookups for master records, staff, dispatchable orders and measured jobs are shared by reviewed callers.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md."],
+   "modified_files": ["lib/data/factory-assistant-records.ts"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Migrate the remaining compatible direct readers."],
+   "acceptance_status": "EXISTING_SOURCE_RECONCILED_REMAINING_SCOPE_OPEN",
+   "report": "docs/implementation/FS_PERFORMANCE_ASSISTED_WORK_REPORT.md"
   },
   {
    "id": "FS-135",
    "title": "Decide now on the tables nothing uses",
    "priority": "Medium",
-   "status": "NOT_STARTED",
+   "status": "PARTIAL",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": [],
-   "modified_files": [],
+   "implementation_evidence": ["A repeatable local catalog replay identifies tables with neither a business foreign key nor a detected routine or view relationship."],
+   "modified_files": ["scripts/review-fable-legacy-schema.mjs", "docs/implementation/FS_LEGACY_SOFTWARE_REPORT.md"],
    "tests": [],
    "commit_reference": null,
-   "blockers": [],
-   "acceptance_status": "NOT_ASSESSED"
+   "blockers": ["Review application and external uses, then record Omalco's keep, hide or retire decisions for the candidates."],
+   "acceptance_status": "LOCAL_CATALOG_REVIEW_OWNER_DECISIONS_PENDING"
   },
   {
    "id": "FS-136",
@@ -3646,9 +3812,9 @@
     "FS-117"
    ],
    "risk": [],
-   "implementation_evidence": ["Invoices and packing lists retain linked upstream numbers. Supported document QR codes verify an issued record and link to its workspace. Internal record summaries use the shared link helper and the dispatch can create a customer-safe order tracking link."],
-   "modified_files": ["lib/pdf/loaders.ts", "lib/pdf/verification.ts", "components/modules/dispatch-autopilot/share.tsx"],
-   "tests": ["tests/fs-dispatch-stream.test.mjs", "scripts/verify-fs-dispatch-local.mjs"],
+   "implementation_evidence": ["Invoices and packing lists retain linked upstream numbers. Supported document QR codes verify an issued record and link to its workspace. Credit notes link to reconciliation on the original invoice, and the verification page refuses reversed notes. Internal record summaries use the shared link helper and the dispatch can create a customer-safe order tracking link."],
+   "modified_files": ["lib/pdf/loaders.ts", "lib/pdf/verification.ts", "app/api/pdf/credit-note/[id]/route.ts", "app/verify-document/[token]/page.tsx", "app/(dashboard)/invoices/[id]/page.tsx", "components/modules/dispatch-autopilot/share.tsx"],
+   "tests": ["tests/fs-dispatch-stream.test.mjs", "scripts/verify-fs-dispatch-local.mjs", "tests/pdf-document-quality.test.mjs"],
    "commit_reference": null,
    "blockers": ["Extend verification to the remaining document variants and carry safe document links into provider-backed customer messages."],
    "acceptance_status": "LOCAL_DOCUMENT_REFERENCES_VERIFIED"
@@ -3675,8 +3841,8 @@
   }
  ],
  "roadmap_sha256": "C7A64D529734A139BE1CB29C2DA452653AA823AC63271A101DB348FC60D3B3F6",
- "workspace": "C:/Users/arnav/OneDrive/Desktop/ExtrusionOS/.worktrees/codex-v1",
- "verification_state": "LOCAL_GATES_PASSED_HOSTED_AND_FACTORY_ACCEPTANCE_PENDING",
+ "workspace": "C:/Users/arnav/OneDrive/Desktop/ExtrusionOS/.worktrees/audit2-wave1",
+ "verification_state": "LOCAL_REPLAY_AND_FOCUSED_CHECKS_PASSED_FULL_SUITE_AND_HOSTED_ACCEPTANCE_OPEN",
  "batch_report": "docs/implementation/FS_BATCH_1_REPORT.md",
  "next_batch": [
   {
@@ -3760,12 +3926,12 @@
   "verified_existing": 0
  },
  "status_counts": {
-  "PARTIAL": 32,
+  "PARTIAL": 60,
   "BLOCKED": 3,
-  "IMPLEMENTED": 52,
-  "NOT_STARTED": 51,
+  "IMPLEMENTED": 55,
+  "NOT_STARTED": 0,
   "SUPERSEDED": 1,
-  "VERIFIED_EXISTING": 0,
+  "VERIFIED_EXISTING": 20,
   "IN_PROGRESS": 0
  },
  "quality_gates": [
@@ -3941,6 +4107,7 @@
  ],
  "latest_hosted_migration_receipt": "docs/evidence/SUPABASE_BATCH9_FS_APPLY/hosted-apply-receipt.json",
  "parallel_workstreams": {
+  "release_and_factory_pilot_report": "docs/implementation/FS_RELEASE_FACTORY_PILOT_REPORT.md",
   "finance_report": "docs/evidence/FS_FINANCE/2026-12-01/README.md",
   "dispatch_documents_delivery_report": "docs/implementation/FS_DISPATCH_DELIVERY_REPORT.md",
   "quality_finishing_traceability_report": "docs/implementation/FS_QUALITY_TRACE_REPORT.md",
@@ -4124,7 +4291,7 @@
  "next_batch_root": [
   {
    "id": "FS-79",
-   "why": "Finish the history tab on foundry, finishing, packaging, quality, purchase orders and expenses (same component)."
+   "why": "Extend the shared panel to remaining bespoke detail pages and classify audited fields that still lack a history mapping."
   },
   {
    "id": "FS-75",
@@ -4132,7 +4299,7 @@
   },
   {
    "id": "FS-77",
-   "why": "Put the KPI 'i' beside every number on analytics/dashboard and make the snapshots call private.kpi_values."
+   "why": "Connect the remaining KPI display and print surfaces and verify period-wide OEE from FS-15 shift evidence."
   },
   {
    "id": "FS-107",

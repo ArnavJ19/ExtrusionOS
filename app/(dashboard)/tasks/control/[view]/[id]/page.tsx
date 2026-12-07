@@ -9,7 +9,7 @@ import { CONTROL_VIEWS, canReadControl, controlDetailSchema, type ControlView } 
 
 export default async function ControlDetailPage({ params, searchParams }: { params: Promise<{ view: string; id: string }>; searchParams: Promise<{ page?: string }> }) {
   const context = await getSessionContext(); const route = await params; const query = await searchParams;
-  if (!Object.hasOwn(CONTROL_VIEWS, route.view) || !z.string().uuid().safeParse(route.id).success) redirect("/tasks/control");
+  if (!Object.hasOwn(CONTROL_VIEWS, route.view) || !z.string().guid().safeParse(route.id).success) redirect("/tasks/control");
   const view = route.view as ControlView;
   if (!canReadControl(context.role, view)) redirect("/tasks/control");
   const page = Math.min(Math.max(Number.parseInt(query.page ?? "1", 10) || 1, 1), 100000);

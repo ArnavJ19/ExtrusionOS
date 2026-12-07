@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-const identity = z.string().uuid().transform(value => value.toLowerCase());
+const identity = z.string().guid().transform(value => value.toLowerCase());
 const materialRow = z.object({
   id: identity,
   company_id: identity,

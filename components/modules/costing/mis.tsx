@@ -5,7 +5,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { FileDown } from "lucide-react";
+import { KpiInfo } from "@/components/modules/insights/kpi-info";
 import { BUDGET_MEASURES, BUDGET_METRICS, type BudgetMeasure } from "@/lib/calculations/costing";
+import { kpiDefinitionFor } from "@/lib/insights/metrics";
 import { misChange, misSections, misValue, monthLabel, type MisPackData } from "@/lib/reports/mis-pack";
 import { businessToday } from "@/lib/utils/business-date";
 import { Empty, Failure, Loading, Message, Pager, Section, buttonClass, costWrite, inputClass, inr, pct, secondaryClass, useCostRead, type Note } from "./shared";
@@ -58,12 +60,18 @@ export function MisPackView({ id }: { id: string }) {
     <div className="space-y-4">{sections.map(s => <Section key={s.key} title={s.title} description={s.note}>
       <div className="overflow-x-auto"><table className="w-full min-w-[620px] table-fixed text-sm"><colgroup><col className="w-[34%]" /><col className="w-[17%]" /><col className="w-[15%]" /><col className="w-[10%]" /><col className="w-[15%]" /><col className="w-[9%]" /></colgroup>
         <thead><tr className="text-left text-xs uppercase text-neutral-500"><th className="py-1">Measure</th><th className="text-right">Actual</th><th className="text-right">Budget</th><th className="text-right">vs budget</th><th className="text-right">Last year</th><th className="text-right">vs LY</th></tr></thead>
-        <tbody>{s.rows.map(r => <tr key={r.key} className="border-t border-neutral-100 align-top"><td className="py-1.5 font-semibold">{r.label}{r.note ? <span className="block text-xs font-normal text-neutral-500">{r.note}</span> : null}</td>
+        <tbody>{s.rows.map(r => {
+          const metric = kpiDefinitionFor(r.key);
+          return <tr key={r.key} className="border-t border-neutral-100 align-top"><td className="py-1.5 font-semibold">
+            {metric ? <KpiInfo metric={metric} label={r.label} /> : r.label}
+            {r.note ? <span className="block text-xs font-normal text-neutral-500">{r.note}</span> : null}
+          </td>
           <td className={`text-right font-bold tabular-nums ${r.actual === null ? "text-amber-800" : ""}`}>{r.actual === null ? r.actualText : misValue(r.actual, r.unit)}</td>
           <td className="text-right tabular-nums">{r.budget === undefined ? "" : misValue(r.budget, r.unit)}</td>
           <td className={`text-right tabular-nums ${r.vsBudget !== undefined && r.trend ? TREND[r.trend] : ""}`}>{r.vsBudget === undefined ? "" : misChange(r.vsBudget)}</td>
           <td className="text-right tabular-nums">{r.lastYear === undefined ? "" : misValue(r.lastYear, r.unit)}</td>
-          <td className="text-right tabular-nums">{r.vsLastYear === undefined ? "" : misChange(r.vsLastYear)}</td></tr>)}</tbody></table></div>
+          <td className="text-right tabular-nums">{r.vsLastYear === undefined ? "" : misChange(r.vsLastYear)}</td></tr>;
+        })}</tbody></table></div>
     </Section>)}
       <Section title="Top exceptions" description="As at generation.">
         {data.data.exceptions?.some(e => e.count > 0) ? <ul className="space-y-1 text-sm">{data.data.exceptions.filter(e => e.count > 0).map(e => <li key={e.key} className="flex justify-between rounded-lg bg-amber-50 px-2 py-1"><span>{e.label}</span><b className="tabular-nums">{e.count}</b></li>)}</ul> : <Empty>No exception at generation.</Empty>}

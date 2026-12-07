@@ -105,7 +105,7 @@ test("FS-72 the net open position nets uncovered fixed-price metal against metal
   assert.equal(num(p.sold_open_kg) - num(base.sold_open_kg), 1000);
   await f.ap("fs_metal_exposure", "book", { order_id: o.order, supplier_reference: "Hindalco PO-778", quantity_kg: 400, rate_per_kg: 246.5 }, i.accounts);
   await assert.rejects(() => f.ap("fs_metal_exposure", "book", { order_id: o.order, supplier_reference: "Second", quantity_kg: 700, rate_per_kg: 246 }, i.accounts), /needs 600/);
-  await f.billetStock({ kg: 250 });
+  await f.legacyBilletStock({ kg: 250 });
   p = await f.ap("fs_metal_exposure", "position", {}, i.owner);
   assert.equal(num(p.uncovered_kg) - num(base.uncovered_kg), 600, "1000 sold - 400 booked");
   assert.equal(num(p.stock.total_kg) - num(base.stock.total_kg), 250);
@@ -187,7 +187,7 @@ test("FS-27 billet demand by week explains every kilogram, separates firm from u
   // Firm: a job of 950 kg at a recorded 95% recovery needs 1,000 kg of billet; 300 kg is in stock.
   const job = await f.job({ profile: prof, kg: 950, plannedIn: 1 });
   await f.seed("update production_jobs set extrusion_efficiency_percent=95 where id=$1", [job.job]);
-  await f.billetStock({ kg: 300, alloy: "6082", diameterMm: 228.6 });
+  await f.billets({ kg: 300, alloy: "6082", diameterMm: 228.6 });
   // Unknown: a job on a profile with no billet diameter recorded is listed, not guessed.
   const bare = await f.profile({ code: "OM-P4-NODIA", alloy: "6082" });
   await f.seed("update aluminium_profiles set billet_diameter_required_inch=null where id=$1", [bare]);
@@ -266,7 +266,7 @@ test("FS-16 remaining die life against open demand raises one replacement warnin
 test("FS-26 the promise date waits for an away die; a breakdown lists scheduled work whose slack is shorter than the stoppage", async () => {
   const press = await f.press({ name: "Press P4-26" }); await f.shifts(press, 1000);
   await setBilletSize(f);
-  await f.billetStock({ kg: 2500 });
+  await f.billets({ kg: 2500 });
   await approveRecipe(f, press);
   await f.seed("update production_jobs set machine_id=$2 where company_id=$1 and profile_id=$3 and machine_id is null", [i.company, press, i.profile2]);
   const plain = await f.ap("fs_promise", "estimate", { profile_id: i.profile2, quantity_kg: 500 }, i.sales);

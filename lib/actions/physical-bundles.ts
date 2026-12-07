@@ -12,7 +12,7 @@ export async function loadFinishingPackingSourcesAction(orderId: string, sourceI
   try {
     const context=await getSessionContext();
     if(context.dealerId||!permitted(context.role))return {success:false as const,error:"Bundle recording is not permitted."};
-    const [p_order,p_source]=z.tuple([z.string().uuid(),z.string().uuid()]).parse([orderId,sourceId]);
+    const [p_order,p_source]=z.tuple([z.string().guid(),z.string().guid()]).parse([orderId,sourceId]);
     const result=await (await createClient()).rpc("get_finishing_packing_sources",{p_order,p_source});
     if(result.error)throw result.error;
     return {success:true as const,receipts:finishingPackingSourcesSchema.parse(result.data)};
@@ -44,7 +44,7 @@ export async function recordPhysicalBundleAction(input:unknown){
     readDispatchManifest(sources,context.companyId,order_id,[Object.fromEntries(Object.entries(observation).map(([key,value])=>[key,String(value)])) as Parameters<typeof readDispatchManifest>[3][number]]);
     const client=await createClient(),saved=await client.rpc("physical_bundle_command",{p_command:"bundle.record",p_payload:{...parsed.data,id:requestId,source_kind:source.sourceKind}});
     if(saved.error?.code==="23514")return {success:false as const,error:getErrorMessage(saved.error,"Review the current finishing receipt and bundle weight.")};
-    if(saved.error)throw saved.error;const data=z.object({id:z.string().uuid(),replayed:z.boolean()}).strict().parse(saved.data);
+    if(saved.error)throw saved.error;const data=z.object({id:z.string().guid(),replayed:z.boolean()}).strict().parse(saved.data);
     let checked:BundleWeightOutcome=null;
     const recorded=await client.rpc("ap_scale",{p_command:"record",p_payload:{bundle_id:data.id,...weight.data}});
     if(!recorded.error&&recorded.data)checked=z.object({source:z.enum(["scale","manual"]),flagged:z.boolean(),deviation_percent:z.number().nullable(),theoretical_kg:z.number().nullable(),tolerance_percent:z.number().nullable()}).passthrough().parse(recorded.data);

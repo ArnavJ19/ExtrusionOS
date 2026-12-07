@@ -13,7 +13,7 @@ type Project = {
   grand_total: number | null; valid_until: string | null; order_number: string | null; drawings_approved: boolean; total_count: number;
 };
 type Template = { id: string; label: string };
-const dimensions = z.object({ name: z.string().trim().min(3).max(120), template_id: z.string().uuid(),
+const dimensions = z.object({ name: z.string().trim().min(3).max(120), template_id: z.string().guid(),
   width_mm: z.coerce.number().min(100).max(10000), height_mm: z.coerce.number().min(100).max(10000),
   quantity: z.coerce.number().int().min(1).max(1000) });
 
@@ -24,7 +24,7 @@ async function saveProject(form: FormData) {
   const fields = dimensions.safeParse(Object.fromEntries(form));
   const id = String(form.get("id") ?? "");
   const expected = String(form.get("expected_updated_at") ?? "");
-  if (!fields.success || (id && !z.string().uuid().safeParse(id).success)) redirect("/portal/configurator?result=details");
+  if (!fields.success || (id && !z.string().guid().safeParse(id).success)) redirect("/portal/configurator?result=details");
   const result = await (await createClient()).rpc("dealer_configurator_command", { p_command: "save", p_payload: {
     ...fields.data, ...(id ? { id, expected_updated_at: expected } : {})
   } });

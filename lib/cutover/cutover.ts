@@ -19,10 +19,10 @@ export function sectionLabel(section: CutoverSectionKey) { return CUTOVER_DEFINI
 
 const totals = z.object({ count: z.number(), quantity: z.number().optional(), amount: z.number().optional() });
 export const cutoverPlanSchema = z.object({
-  id: z.string().uuid(), cutover_date: z.string(), status: z.enum(["draft", "signed_off"]), signed_off_at: z.string().nullable(), signed_off_by: z.string().nullable(),
+  id: z.string().guid(), cutover_date: z.string(), status: z.enum(["draft", "signed_off"]), signed_off_at: z.string().nullable(), signed_off_by: z.string().nullable(),
   locked_through: z.string().nullable(),
   sections: z.array(z.object({
-    id: z.string().uuid(), section: z.enum(CUTOVER_SECTION_KEYS), status: z.enum(["open", "loaded", "signed_off"]), control_count: z.number().nullable(),
+    id: z.string().guid(), section: z.enum(CUTOVER_SECTION_KEYS), status: z.enum(["open", "loaded", "signed_off"]), control_count: z.number().nullable(),
     control_quantity: z.number().nullable(), control_amount: z.number().nullable(), source_file_name: z.string().nullable(), loaded_at: z.string().nullable(),
     loaded_by: z.string().nullable(), signed_off_at: z.string().nullable(), signed_off_by: z.string().nullable(), loaded_totals: totals, ledger_totals: totals.nullable(),
     reversal_reason: z.string().nullable(), can_act: z.boolean(),

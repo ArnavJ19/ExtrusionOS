@@ -10,7 +10,7 @@ export function manifestPage(value: unknown) {
 
 export function dispatchBundleHref(dispatchId: string, bundleId: string) {
   const dispatch = entityLink("dispatch", dispatchId);
-  if (!dispatch || !z.string().uuid().safeParse(bundleId).success) return null;
+  if (!dispatch || !z.string().guid().safeParse(bundleId).success) return null;
   return `${dispatch.href}?bundle=${bundleId}#physical-bundle-manifest`;
 }
 

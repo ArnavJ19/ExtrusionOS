@@ -5,9 +5,9 @@ import { entityLink } from "@/lib/entities/registry";
 import { formatDate } from "@/lib/utils/format";
 
 const snapshot = z.object({ as_of_date: z.string(), total: z.number().int().nonnegative(), groups: z.array(z.object({
-  issue: z.string(), count: z.number().int().nonnegative(), sample: z.array(z.object({ entity_type: z.string(), entity_id: z.string().uuid() }))
+  issue: z.string(), count: z.number().int().nonnegative(), sample: z.array(z.object({ entity_type: z.string(), entity_id: z.string().guid() }))
 })) });
-const trend = z.array(z.object({ id: z.string().uuid(), started_at: z.string(), status: z.enum(["succeeded", "failed", "running"]),
+const trend = z.array(z.object({ id: z.string().guid(), started_at: z.string(), status: z.enum(["succeeded", "failed", "running"]),
   trigger_source: z.enum(["cron", "manual"]), snapshot: snapshot.nullable() }));
 
 export async function ConnectionHealthTrend() {

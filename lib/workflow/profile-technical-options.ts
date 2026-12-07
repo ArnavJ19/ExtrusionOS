@@ -1,5 +1,5 @@
 import {z} from "zod";
-const uuid=z.string().uuid();
+const uuid=z.string().guid();
 const list={profile_id:uuid,page:z.number().int().min(1).max(10000).default(1),search:z.string().trim().max(80).default("")};
 export const technicalOptionCommandSchema=z.discriminatedUnion("command",[
   z.object({command:z.literal("options.list"),...list}).strict(),z.object({command:z.literal("catalog.list"),...list}).strict(),

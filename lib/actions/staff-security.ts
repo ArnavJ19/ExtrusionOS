@@ -5,18 +5,29 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
+import { parseLoginIdentifier } from "@/lib/auth/staff-logins";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { checkRateLimit } from "@/lib/utils/rate-limit";
 
 const credentials = z.object({
-  email: z.string().trim().toLowerCase().email().max(254),
+  // A username (owner/admin-created logins) or an email address.
+  identifier: z.string().trim().toLowerCase().min(1).max(254),
   password: z.string().min(1).max(200),
 });
-const factorCode = z.object({ factorId: z.string().uuid(), code: z.string().regex(/^\d{6}$/) });
+
+/** Resolves the login box value to the Auth email. Unknown usernames return null. */
+async function resolveLoginEmail(identifier: string) {
+  const parsed = parseLoginIdentifier(identifier);
+  if (!parsed) return null;
+  if (parsed.kind === "email") return z.string().email().safeParse(parsed.email).success ? parsed.email : null;
+  const found = await createAdminClient().from("app_users").select("email").eq("username", parsed.username).maybeSingle();
+  return typeof found.data?.email === "string" ? found.data.email.toLowerCase() : null;
+}
+const factorCode = z.object({ factorId: z.string().guid(), code: z.string().regex(/^\d{6}$/) });
 const accountSecurity = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   action: z.enum(["sign_out_all", "reset_mfa"]),
   reason: z.string().trim().min(10).max(2000),
 });
@@ -29,37 +40,46 @@ const deviceSchema = z.array(z.object({
 
 export async function signInStaffAction(input: unknown) {
   const parsed = credentials.safeParse(input);
-  if (!parsed.success) return { error: "Enter your email and password." };
+  if (!parsed.success) return { error: "Enter your username or email and your password." };
   const request = await headers();
   const ip = (request.get("x-vercel-forwarded-for") ?? request.get("x-real-ip") ?? request.get("x-forwarded-for") ?? "")
     .split(",")[0].trim().slice(0, 64) || null;
-  const email = parsed.data.email;
+  const identifier = parsed.data.identifier;
   const rateKey = (value: string) => createHash("sha256").update(value).digest("hex");
   const limits = await Promise.all([
     checkRateLimit(rateKey(`sign-in:source:${ip ?? "unknown"}`), { limit: 60, windowSeconds: 900 }),
-    checkRateLimit(rateKey(`sign-in:account:${email}`), { limit: 8, windowSeconds: 900 }),
+    checkRateLimit(rateKey(`sign-in:account:${identifier}`), { limit: 8, windowSeconds: 900 }),
   ]);
   if (limits.some(limit => !limit.available)) return { error: "Sign-in protection is temporarily unavailable." };
   if (limits.some(limit => !limit.allowed)) return { error: "Too many sign-in attempts. Try again in 15 minutes." };
 
+  let email: string | null = null;
+  try {
+    email = await resolveLoginEmail(identifier);
+  } catch {
+    return { error: "Sign-in is temporarily unavailable." };
+  }
   const db = await createClient();
-  const { data, error } = await db.auth.signInWithPassword(parsed.data);
+  const { data, error } = email
+    ? await db.auth.signInWithPassword({ email, password: parsed.data.password })
+    : { data: { session: null }, error: true };
   if (error || !data.session) {
     try {
       const receipt = await createAdminClient().rpc("record_staff_login_failure", {
-        p_email: email, p_ip: ip, p_agent: request.get("user-agent")?.slice(0, 300) ?? null,
+        p_email: email ?? identifier, p_ip: ip, p_agent: request.get("user-agent")?.slice(0, 300) ?? null,
       });
       if (receipt.error) console.error("Staff sign-in failure could not be recorded", receipt.error.code);
     } catch {
       console.error("Staff sign-in history is unavailable");
     }
-    return { error: "Email or password is incorrect." };
+    return { error: "Username, email or password is incorrect." };
   }
   return { success: true as const };
 }
 
 export async function signOutStaffAction() {
   const db = await createClient();
+  await db.rpc("record_current_login_event", { p_event_type: "logout" });
   const { error } = await db.auth.signOut({ scope: "local" });
   return error ? { error: "Sign-out could not be confirmed. Try again." } : { success: true as const };
 }
@@ -92,7 +112,7 @@ export async function verifyStaffAuthenticatorAction(input: unknown) {
 }
 
 export async function readStaffDevicesAction(input: unknown) {
-  const id = z.string().uuid().safeParse(input);
+  const id = z.string().guid().safeParse(input);
   if (!id.success) return { error: "Choose a staff account." };
   await getSessionContext();
   const db = await createClient();

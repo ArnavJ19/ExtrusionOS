@@ -10,7 +10,7 @@ export default async function ProductionQualityPage({ params, searchParams }: {
   searchParams: Promise<{ page?: string }>;
 }) {
   const [{ id }, { page }] = await Promise.all([params, searchParams]);
-  if (!z.string().uuid().safeParse(id).success) notFound();
+  if (!z.string().guid().safeParse(id).success) notFound();
   const context = await getSessionContext();
   if (context.dealerId || !can(context.role, "read", "production")) redirect("/dashboard");
   const currentPage = Math.min(100000, Math.max(1, Number.parseInt(page ?? "1", 10) || 1));

@@ -14,8 +14,8 @@ import { invalidateMasterPicker } from "@/lib/data/master-pickers";
 const inputSchema = z.strictObject({
   module: z.enum(["customers", "vendors", "inventory", "machines", "quality", "foundry_external_sources", "foundry_scrap",
     "packaging_materials", "packaging_material_purchases", "outsourced_billets"]),
-  recordId: z.string().uuid().optional(),
-  requestId: z.string().uuid().optional(),
+  recordId: z.string().guid().optional(),
+  requestId: z.string().guid().optional(),
   expectedUpdatedAt: z.string().datetime({ offset: true }).optional(),
   observedStock: z.number().finite().nonnegative().optional(),
   record: z.record(z.string(), z.unknown()),
@@ -95,7 +95,7 @@ export async function saveOperationalRecordAction(input: unknown) {
       const result = await db.rpc("save_quality_inspection", { p_request_id: requestId, p_inspection_id: recordId ?? null,
         p_expected_updated_at: expectedUpdatedAt ?? null, p_record: values });
       if (result.error) throw result.error;
-      const id = z.string().uuid().parse(result.data);
+      const id = z.string().guid().parse(result.data);
       revalidatePath("/quality");
       revalidatePath("/quality/database");
       revalidatePath(`/quality/${id}`);
@@ -115,7 +115,7 @@ export async function saveOperationalRecordAction(input: unknown) {
         p_id: recordId ?? null, p_expected_updated_at: recordId ? expectedUpdatedAt : null, p_record: values
       });
       if (result.error) throw result.error;
-      const id = z.string().uuid().parse(result.data);
+      const id = z.string().guid().parse(result.data);
       revalidatePath(config.basePath);
       revalidatePath(`${config.basePath}/database`);
       revalidatePath(`${config.basePath}/${id}`);
@@ -136,7 +136,7 @@ export async function saveOperationalRecordAction(input: unknown) {
         ? "Packaging stock changed since you opened this form. Reload and review the latest balance before adjusting it."
         : "The record is unavailable or you no longer have permission to save it." };
     }
-    const { id } = z.object({ id: z.string().uuid() }).parse(result.data);
+    const { id } = z.object({ id: z.string().guid() }).parse(result.data);
     if (module === "customers") invalidateMasterPicker(session.companyId, "customers");
     revalidatePath(config.basePath);
     revalidatePath(`${config.basePath}/database`);

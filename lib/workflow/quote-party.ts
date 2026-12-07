@@ -1,5 +1,5 @@
 import { z } from "zod";
-const uuid=z.string().uuid(), hash=z.string().regex(/^[a-f0-9]{32}$/);
+const uuid=z.string().guid(), hash=z.string().regex(/^[a-f0-9]{32}$/);
 export const partyOverridesSchema=z.object({delivery_address:z.string().trim().max(1000).optional(),payment_terms:z.string().trim().max(1000).optional(),contact_name:z.string().trim().max(120).optional(),contact_phone:z.string().trim().max(30).optional(),instructions:z.string().trim().max(1000).optional()}).strict();
 export const quotePartyCommandSchema=z.discriminatedUnion("command",[
   z.object({command:z.literal("party.load"),quote_id:uuid}).strict(),

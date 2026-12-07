@@ -96,7 +96,7 @@ export const isOrchestrationManager = (role: string) => (MANAGERS as string[]).i
 export const canWriteDiePreparation = (role: string) => (DIE_WRITERS as string[]).includes(role);
 export const canEditOrchestrationSettings = (role: string) => ["owner", "admin", "factory_manager"].includes(role);
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const page = z.number().int().min(1).max(100000).optional();
 const noControl = (value: string) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
 const note = (min: number, max: number, message: string) => z.string().trim().min(min, message).max(max).refine(noControl, "Remove control characters");

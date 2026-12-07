@@ -3,13 +3,13 @@ import { reportFieldMap, reportFilterOperators, reportQueryFields } from "../rep
 import { savedReportSchema } from "./schemas";
 
 const requiredText = (label: string, max: number) => z.string().trim().min(1, `Enter ${label}`).max(max);
-const optionalRecordId = z.string().uuid().or(z.literal("")).nullable().optional().transform(value => value || null);
+const optionalRecordId = z.string().guid().or(z.literal("")).nullable().optional().transform(value => value || null);
 const messageSources = ["quote", "order", "dispatch", "invoice", "payment", "task"] as const;
 
 export const whatsappRecordSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("template"),
-    requestId: z.string().uuid(),
+    requestId: z.string().guid(),
     payload: z.object({
       template_name: requiredText("a template name", 200),
       template_category: requiredText("a template category", 200),
@@ -18,7 +18,7 @@ export const whatsappRecordSchema = z.discriminatedUnion("kind", [
   }).strict(),
   z.object({
     kind: z.literal("campaign"),
-    requestId: z.string().uuid(),
+    requestId: z.string().guid(),
     payload: z.object({
       campaign_name: requiredText("a campaign name", 200),
       trigger_event: requiredText("a trigger event", 200),
@@ -28,7 +28,7 @@ export const whatsappRecordSchema = z.discriminatedUnion("kind", [
   }).strict(),
   z.object({
     kind: z.literal("log"),
-    requestId: z.string().uuid(),
+    requestId: z.string().guid(),
     payload: z.object({
       customer_id: optionalRecordId,
       template_id: optionalRecordId,
@@ -48,13 +48,13 @@ export const whatsappRecordSchema = z.discriminatedUnion("kind", [
 export const quotationSuggestionStatus = z.enum(["draft", "accepted", "rejected", "converted_to_quote"]);
 
 export const markQuotationSuggestionSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   expected: z.enum(["draft", "accepted", "rejected"]),
   status: z.enum(["accepted", "rejected"]),
 }).strict();
 
 export const saveReportConfigurationSchema = z.object({
-  requestId: z.string().uuid(),
+  requestId: z.string().guid(),
   report: savedReportSchema.strict().superRefine((report, ctx) => {
     const source = report.data_source === "purchases" ? "packaging_material_purchases" : report.data_source;
     const selection = reportFieldMap[source];

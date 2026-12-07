@@ -5,7 +5,6 @@
 // (AP-083) files are built here from database facts and recorded as exported only after the file is built.
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { FINANCE_HELD_MESSAGE } from "@/lib/workflow/dispatch-orchestration";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +16,7 @@ import { buildTallyExport, TALLY_VOUCHER_KINDS, type TallyIssue, type TallyMappi
 import { DISPATCH_FLOOR_ROLES, EWAY_ROLES } from "@/lib/dispatch-autopilot/commands";
 
 type Result<T> = { success: true; data: T } | { success: false; error: string; duplicates?: DuplicateMatch[] };
+export type LoadingHandoff = { dispatchId: string; pending?: "loading" | "finance" | "checks" };
 type DbError = { code?: string; message?: string } | null;
 
 function dbMessage(error: DbError, fallback: string) {
@@ -32,22 +32,22 @@ async function context(roles: readonly string[]) {
   return ctx;
 }
 
-const bundleRows = z.array(z.object({ bundle_number: z.string(), source_line_id: z.string().uuid(), number_of_pieces: z.number().int().positive(),
+const bundleRows = z.array(z.object({ bundle_number: z.string(), source_line_id: z.string().guid(), number_of_pieces: z.number().int().positive(),
   net_length_m: z.coerce.number().positive(), gross_weight_kg: z.coerce.number().positive(), tare_weight_kg: z.coerce.number().nonnegative() })).min(1);
-const loadSchema = z.object({ session_id: z.string().uuid(), order_id: z.string().uuid(), vehicle_number: z.string().nullable(), transporter_name: z.string().nullable(),
-  driver_name: z.string().nullable(), driver_phone: z.string().nullable(), lr_number: z.string().nullable(), already_dispatched: z.string().uuid().nullable(), bundles: bundleRows });
+const loadSchema = z.object({ session_id: z.string().guid(), order_id: z.string().guid(), vehicle_number: z.string().nullable(), transporter_name: z.string().nullable(),
+  driver_name: z.string().nullable(), driver_phone: z.string().nullable(), lr_number: z.string().nullable(), already_dispatched: z.string().guid().nullable(), bundles: bundleRows });
 
 async function completedLoadingId(supabase: Awaited<ReturnType<typeof createClient>>, sessionId: string) {
   const result = await supabase.rpc("ap_dispatch", { p_command: "session", p_payload: { id: sessionId } });
-  const completed = z.object({ status: z.literal("completed"), dispatch_id: z.string().uuid() }).safeParse(result.data);
+  const completed = z.object({ status: z.literal("completed"), dispatch_id: z.string().guid() }).safeParse(result.data);
   return completed.success ? completed.data.dispatch_id : null;
 }
 
-/** AP-018: writes the dispatch from the session's scanned bundles, then closes the session against it. Safe to retry. */
-export async function completeLoadingAction(input: { sessionId: string; confirmDuplicate?: DuplicateConfirmation }): Promise<Result<{ dispatchId: string }>> {
+/** Save the scanned manifest and close its session once the dispatch has passed loading and finance checks. */
+export async function completeLoadingAction(input: { sessionId: string; confirmDuplicate?: DuplicateConfirmation }): Promise<Result<LoadingHandoff>> {
   try {
     const ctx = await context(DISPATCH_FLOOR_ROLES);
-    const sessionId = z.string().uuid().parse(input.sessionId);
+    const sessionId = z.string().guid().parse(input.sessionId);
     const supabase = await createClient();
     const read = await supabase.rpc("ap_dispatch", { p_command: "bundles_for_dispatch", p_payload: { id: sessionId } });
     if (read.error) {
@@ -74,21 +74,20 @@ export async function completeLoadingAction(input: { sessionId: string; confirmD
       }
       if (!saved.dispatchId) return { success: false, error: "The dispatch was not created. Refresh the session and try again." };
       dispatchId = saved.dispatchId;
-      if (saved.held === "finance") {
-        for (const path of ["/dispatches", "/dispatches/loading", "/dispatches/clearance"]) { try { revalidatePath(path); } catch { /* outcome stands */ } }
-        return { success: false, error: `${FINANCE_HELD_MESSAGE} Tap Complete again once this dispatch has left.` };
-      }
-      if (saved.held === "loading") {
-        for (const path of ["/dispatches", "/dispatches/loading", `/dispatches/${dispatchId}/load`]) { try { revalidatePath(path); } catch { /* outcome stands */ } }
-        return { success: false, error: `Manifest created. Complete the bundle scans and weighing on dispatch ${dispatchId}'s loading page, then retry.` };
+      if (saved.held) {
+        for (const path of ["/dispatches", "/dispatches/loading", "/dispatches/clearance", `/dispatches/${dispatchId}/load`]) {
+          try { revalidatePath(path); } catch { /* outcome stands */ }
+        }
+        return { success: true, data: { dispatchId, pending: saved.held } };
       }
     } else {
-      const state = await supabase.from("dispatches").select("delivery_status, dispatch_number")
+      const state = await supabase.from("dispatches").select("delivery_status")
         .eq("company_id", ctx.companyId).eq("id", dispatchId).maybeSingle();
       if (state.error || !state.data) return { success: false, error: "The dispatch could not be checked. Refresh and try again." };
       if (state.data.delivery_status === "pending") {
-        for (const path of ["/dispatches", "/dispatches/loading", "/dispatches/clearance"]) { try { revalidatePath(path); } catch { /* outcome stands */ } }
-        return { success: false, error: `Dispatch ${state.data.dispatch_number ?? "is"} still needs loading, weighing or finance clearance. Complete its loading and gate checks, then retry.` };
+        const clearance = await supabase.rpc("dispatch_finance_command", { p_command: "status", p_payload: { dispatch_id: dispatchId } });
+        const pending = clearance.error ? "checks" : clearance.data?.state === "blocked" ? "finance" : "loading";
+        return { success: true, data: { dispatchId, pending } };
       }
       // Recover a dispatch written by the former two-call loading flow.
       const done = await supabase.rpc("ap_dispatch", { p_command: "complete", p_payload: { id: sessionId, dispatch_id: dispatchId } });
@@ -108,7 +107,7 @@ export type EwayExportResult = { json: string; filename: string; included: { dis
 export async function exportEwayAction(dispatchIds: string[]): Promise<Result<EwayExportResult>> {
   try {
     await context(EWAY_ROLES);
-    const ids = z.array(z.string().uuid()).min(1).max(50).parse(dispatchIds);
+    const ids = z.array(z.string().guid()).min(1).max(50).parse(dispatchIds);
     const supabase = await createClient();
     const read = await supabase.rpc("ap_eway", { p_command: "sources", p_payload: { dispatch_ids: ids } });
     if (read.error) return { success: false, error: dbMessage(read.error, "The dispatches could not be read.") };

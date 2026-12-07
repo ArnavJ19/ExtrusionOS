@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { dieSchema, profileSchema } from "@/lib/validations/schemas";
 
-const entityIdSchema = z.string().uuid();
+const entityIdSchema = z.string().guid();
 
 export async function createDieAction(requestId: string, input: unknown) {
   try {

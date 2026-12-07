@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDispatchFixture, dIds as i, nid, istDay, GSTIN } from "../scripts/lib/autopilot-batch4-fixture.mjs";
+import { attachLoadPhoto, recordArrival, verifyAndActivateDispatch } from "../scripts/lib/fs-dispatch-fixture.mjs";
 
 let f;
 test.before(async () => { f = await createDispatchFixture(); });
@@ -16,6 +17,12 @@ const eway = (command, payload = {}, actor = i.accounts) => f.call("ap_eway", co
 const tally = (command, payload = {}, actor = i.accounts) => f.call("ap_tally", command, payload, actor);
 const share = (command, payload = {}, actor = i.sales) => f.call("ap_share", command, payload, actor);
 const decide = (id, decision, extra = {}, actor = i.dispatchManager) => f.call("ap_proposals", "decide", { id, decision, ...extra }, actor);
+
+async function activateLoad(session, tags, options) {
+  const id = await f.writeDispatch(session.id, i.dispatchUser, { verified: true });
+  await verifyAndActivateDispatch(f, id, tags, options);
+  return id;
+}
 
 /** Order with one line (100 pcs of 6 m at 0.95 kg/m), a ready job of 570 kg and bundles recorded against it. */
 async function readyOrder({ tags = ["B4-A1", "B4-A2"], pieces = 20, customer = i.customer2, approvedKg = 570, packagedKg = 570, gross = 120, tare = 6 } = {}) {
@@ -115,14 +122,16 @@ test("AP-018 completing a load sends the scanned bundles through the dispatch wr
   const s = await dispatch("start", { order_id: o.order, vehicle_number: "MH12AB1234", transporter_name: "VRL Logistics", lr_number: "LR-889" });
   await dispatch("scan", { session_id: s.id, tag: "B4-A1" });
   await dispatch("scan", { session_id: s.id, tag: "B4-A2" });
-  const dispatchId = await f.writeDispatch(s.id);
+  const dispatchId = await f.writeDispatch(s.id, i.dispatchUser, { verified: true });
   const d = await f.one("select delivery_status, number_of_bundles, total_weight_kg, vehicle_number, actual_dispatched_at from dispatches where id=$1", [dispatchId]);
-  assert.equal(d.delivery_status, "dispatched");
+  assert.equal(d.delivery_status, "pending");
   assert.equal(d.number_of_bundles, 2);
   assert.equal(n(d.total_weight_kg), 228);
-  assert.ok(d.actual_dispatched_at, "activated: stock posted by the existing writer, not by the session");
+  assert.equal(d.actual_dispatched_at, null, "manifest creation retains stock until verified dispatch");
   const recovery = await dispatch("bundles_for_dispatch", { id: s.id });
   assert.equal(recovery.already_dispatched, dispatchId, "a retried completion finds the dispatch already written");
+  await verifyAndActivateDispatch(f, dispatchId, ["B4-A1", "B4-A2"]);
+  assert.ok((await f.one("select actual_dispatched_at from dispatches where id=$1", [dispatchId])).actual_dispatched_at);
   const done = await dispatch("complete", { id: s.id, dispatch_id: dispatchId });
   assert.equal(done.status, "completed");
   const repeat = await dispatch("complete", { id: s.id, dispatch_id: dispatchId });
@@ -139,20 +148,26 @@ test("AP-019 vehicle out checks the number plate, warns on a missing e-way bill 
   const s = await dispatch("start", { order_id: o.order, vehicle_number: "MH12AB1234" });
   await dispatch("scan", { session_id: s.id, tag: "B4-A1" });
   await dispatch("scan", { session_id: s.id, tag: "B4-A2" });
-  const dispatchId = await f.writeDispatch(s.id);
+  const dispatchId = await activateLoad(s, ["B4-A1", "B4-A2"]);
   await dispatch("complete", { id: s.id, dispatch_id: dispatchId });
+  await recordArrival(f, dispatchId);
+  await attachLoadPhoto(f, dispatchId);
+  const document = (await f.one("select dispatch_number from dispatches where id=$1", [dispatchId])).dispatch_number;
+  const gateOut = (vehicle_number, extra = {}) => dispatch("gate_out", {
+    dispatch_id: dispatchId, vehicle_number, document_reference: document, ...extra,
+  });
   const queue = await dispatch("gate_queue", {});
   assert.equal(queue.rows.length, 1);
   assert.equal(queue.rows[0].eway_required, true, "an unpriced or valuable consignment needs an e-way bill");
-  await assert.rejects(() => dispatch("gate_out", { dispatch_id: dispatchId, vehicle_number: "MH12AB9999" }), /does not match/);
-  await assert.rejects(() => dispatch("gate_out", { dispatch_id: dispatchId, vehicle_number: "MH12AB9999", override_reason: "Transporter swapped the truck" }), /Only a dispatch supervisor/);
-  await assert.rejects(() => dispatch("gate_out", { dispatch_id: dispatchId, vehicle_number: "mh-12-ab-1234" }), /Give a reason/);
-  const out = await dispatch("gate_out", { dispatch_id: dispatchId, vehicle_number: "mh-12-ab-1234", eway_reason: "Portal down; EWB generated from the phone app" });
+  await assert.rejects(() => gateOut("MH12AB9999"), /does not match/);
+  await assert.rejects(() => gateOut("MH12AB9999", { override_reason: "Transporter swapped the truck" }), /Only a dispatch supervisor/);
+  await assert.rejects(() => gateOut("mh-12-ab-1234"), /Give a reason/);
+  const out = await gateOut("mh-12-ab-1234", { eway_reason: "Portal down; EWB generated from the phone app" });
   assert.equal(out.state, "out");
   assert.equal(out.vehicle_check, "matched");
   assert.equal(out.eway_state, "missing_acknowledged");
   assert.equal((await f.one("select delivery_status from dispatches where id=$1", [dispatchId])).delivery_status, "in_transit");
-  assert.equal((await dispatch("gate_out", { dispatch_id: dispatchId, vehicle_number: "MH12AB1234" })).state, "already_out", "one exit per dispatch");
+  assert.equal((await gateOut("MH12AB1234")).state, "already_out", "one exit per dispatch");
   const register = await dispatch("gate_register", {});
   assert.equal(register.rows[0].vehicle_number, "MH12AB1234");
   assert.equal(register.rows[0].eway_state, "missing_acknowledged");
@@ -161,9 +176,14 @@ test("AP-019 vehicle out checks the number plate, warns on a missing e-way bill 
   const o2 = await readyOrder({ tags: ["B4-K1"] });
   const s2 = await dispatch("start", { order_id: o2.order, vehicle_number: "MH12AB5555" });
   await dispatch("scan", { session_id: s2.id, tag: "B4-K1" });
-  const d2 = await f.writeDispatch(s2.id);
+  const d2 = await activateLoad(s2, ["B4-K1"], { plate: "MH12AB5555" });
+  await dispatch("complete", { id: s2.id, dispatch_id: d2 });
+  await recordArrival(f, d2, "MH12AB5555");
+  await attachLoadPhoto(f, d2);
+  const document2 = (await f.one("select dispatch_number from dispatches where id=$1", [d2])).dispatch_number;
   await dispatch("save_settings", { eway_gate_policy: "block" }, i.dispatchManager);
-  await assert.rejects(() => dispatch("gate_out", { dispatch_id: d2, vehicle_number: "MH12AB5555", eway_reason: "Trying to leave anyway" }), /needs an e-way bill/);
+  await assert.rejects(() => dispatch("gate_out", { dispatch_id: d2, vehicle_number: "MH12AB5555",
+    document_reference: document2, eway_reason: "Trying to leave anyway" }), /needs an e-way bill/);
   await assert.rejects(() => dispatch("save_settings", { eway_gate_policy: "warn" }, i.dispatchUser), err => err.code === "42501");
 });
 
@@ -294,7 +314,7 @@ test("AP-036 the cheapest card is proposed, an override needs a reason, and bill
   const decided = await decide(proposed.proposal_id, "edit", { payload: { option_index: 1, amount: 9000, reason: "Customer wants a dedicated truck" } });
   assert.equal(decided.state, "edited");
   assert.equal((await f.one("select transporter_name from loading_sessions where id=$1", [s.id])).transporter_name, "VRL Logistics", "the chosen transporter fills the blank transporter");
-  const dispatchId = await f.writeDispatch(s.id);
+  const dispatchId = await activateLoad(s, ["B4-A1", "B4-A2"]);
   await dispatch("complete", { id: s.id, dispatch_id: dispatchId });
   const dec = await freight("decision", { target_kind: "dispatch", target_id: dispatchId });
   assert.equal(dec.decision.decision, "overridden", "the loading decision follows the dispatch");
@@ -316,7 +336,7 @@ test("AP-081 the e-way bill source carries the posted invoice; numbers pasted ba
   const o = await readyOrder();
   const s = await dispatch("start", { order_id: o.order, vehicle_number: "MH12AB1234" });
   await dispatch("scan", { session_id: s.id, tag: "B4-A1" });
-  const dispatchId = await f.writeDispatch(s.id);
+  const dispatchId = await activateLoad(s, ["B4-A1"]);
   const before = (await eway("sources", { dispatch_ids: [dispatchId] }))[0];
   assert.equal(before.invoice, null, "no posted invoice yet");
   assert.equal(before.recipient.gstin, GSTIN.maharashtra);
@@ -325,8 +345,9 @@ test("AP-081 the e-way bill source carries the posted invoice; numbers pasted ba
   const invoice = nid(7100);
   await f.seed(`insert into invoices(id,company_id,customer_id,order_id,dispatch_id,invoice_number,invoice_date,status,subtotal,tax_total,grand_total,amount_paid,igst_amount,place_of_supply_state_code,supplier_state_code)
     values($1,$2,$3,$4,$5,'OMX/26-27/0201',current_date,'generated',34200,6156,40356,0,6156,'27','07')`, [invoice, i.company, i.customer2, o.order, dispatchId]);
-  await f.seed(`insert into invoice_items(company_id,invoice_id,profile_id,item_description,quantity,quantity_kg,unit_rate,line_total,gst_percent,hsn_code,line_kind)
-    values($1,$2,$3,'Sliding track',114,114,300,34200,18,'7604','goods')`, [i.company, invoice, i.profile2]);
+  const packed = (await f.one("select id from packing_list_items where dispatch_id=$1", [dispatchId])).id;
+  await f.seed(`insert into invoice_items(company_id,invoice_id,profile_id,item_description,quantity,quantity_kg,unit_rate,line_total,gst_percent,hsn_code,line_kind,source_line_id,source_record_id)
+    values($1,$2,$3,'Sliding track',114,114,300,34200,18,'7604','goods',$4,$5)`, [i.company, invoice, i.profile2, packed, dispatchId]);
   await eway("save_inputs", { dispatch_id: dispatchId, distance_km: 1420 });
   const src = (await eway("sources", { dispatch_ids: [dispatchId] }))[0];
   assert.equal(src.invoice.number, "OMX/26-27/0201");

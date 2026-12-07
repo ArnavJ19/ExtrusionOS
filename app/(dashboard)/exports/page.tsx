@@ -43,7 +43,7 @@ export default async function ExportsPage({ searchParams }: { searchParams: Prom
   if (!isFeatureEnabled(await getFeatureFlagsForCompany(supabase, context.companyId), "export_docs")) {
     return <ModuleDisabled moduleName="export_docs" title="Export Documentation" />;
   }
-  const orderFilter = z.string().uuid().safeParse((await searchParams).order);
+  const orderFilter = z.string().guid().safeParse((await searchParams).order);
   const query = supabase
     .from("export_orders")
     .select("id, order_id, export_customer_name, destination_country, incoterm, port_of_loading, port_of_discharge, shipment_mode, container_number, seal_number, shipping_bill_number, commercial_invoice_number, total_value, currency, payment_status, status, estimated_ship_date, export_documents(document_type, status)")

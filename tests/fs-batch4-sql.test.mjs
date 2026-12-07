@@ -306,13 +306,13 @@ test("FS-75 the authority matrix decides who approves, needs a second different 
   await f.ap("fs_authority", "revoke_delegation", { id: del.id }, i.owner);
   const exp2 = await f.pendingExpense({ total: 8000 });
   await assert.rejects(() => f.decide("expense", exp2, "approve", i.accounts), e => e.code === "NOT_LISTED", "after revocation accounts no longer approves");
-  await assert.rejects(() => f.raw("update authority_approvals set amount=0"), /cannot be changed/);
+  await assert.rejects(() => f.raw("update authority_approvals set amount=0"), /append-only/);
 });
 
 test("FS-75 a blank second-approver list saves, the second approval follows the second-approver roles, and enforced types use only inbox roles", async () => {
   // The screen sends JSON null for a blank list; that reads as "no second-approver roles", not an error.
-  const blank = await f.ap("fs_authority", "save_rule", { transaction_type: "discount", min_amount: 0, max_amount: null, approver_roles: ["owner"], second_approver_from: null,
-    second_approver_roles: null, reason: "Owner approves every discount" }, i.owner);
+  const blank = await f.ap("fs_authority", "save_rule", { transaction_type: "purchase_order", min_amount: 0, max_amount: null, approver_roles: ["owner"], second_approver_from: null,
+    second_approver_roles: null, reason: "Owner approves purchase orders" }, i.owner);
   assert.equal((await one("select second_approver_roles r from authority_rules where id=$1", [blank.id])).r, null);
 
   // First approver sales manager, second approver owner only.
@@ -333,11 +333,12 @@ test("FS-75 a blank second-approver list saves, the second approval follows the 
   await assert.rejects(() => f.ap("fs_authority", "save_rule", { transaction_type: "expense", approver_roles: ["quality"], reason: "Quality approves expenses" }, i.owner), /approval inbox/);
   await assert.rejects(() => f.ap("fs_authority", "save_rule", { transaction_type: "low_margin_quote", approver_roles: ["owner"], second_approver_from: 0,
     second_approver_roles: ["factory_manager"], reason: "Factory second" }, i.owner), /approval inbox/);
-  await f.ap("fs_authority", "save_rule", { transaction_type: "stock_adjustment", approver_roles: ["inventory_manager"], reason: "Stores approve adjustments" }, i.owner);
+  await assert.rejects(() => f.ap("fs_authority", "save_rule", { transaction_type: "discount", approver_roles: ["owner"],
+    reason: "Owner approves standalone discounts" }, i.owner), /connected to approval authority/);
   const prodRole = (await one("select role from app_users where id=$1", [i.production])).role;
   assert.ok(!["owner", "admin", "sales_manager", "accounts"].includes(prodRole));
   const leave = { from_user: i.owner, to_user: i.production, starts_on: istDay(0), ends_on: istDay(3), reason: "Owner travelling" };
   await assert.rejects(() => f.ap("fs_authority", "delegate", { ...leave, transaction_types: ["expense"] }, i.owner), /approval inbox/);
-  await assert.rejects(() => f.ap("fs_authority", "delegate", leave, i.owner), /approval inbox/, "all types includes the enforced ones");
-  assert.ok((await f.ap("fs_authority", "delegate", { ...leave, transaction_types: ["stock_adjustment"] }, i.owner)).id);
+  await assert.rejects(() => f.ap("fs_authority", "delegate", leave, i.owner), /access to stock corrections/, "all types includes stock approval");
+  await assert.rejects(() => f.ap("fs_authority", "delegate", { ...leave, transaction_types: ["stock_adjustment"] }, i.owner), /access to stock corrections/);
 });

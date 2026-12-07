@@ -4,7 +4,7 @@
 // names states for the screens.
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const noControl = (value: string) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
 const search = z.string().trim().max(80).refine(noControl, "Remove control characters").optional();
 const page = z.number().int().min(1).max(100000).optional();
@@ -96,7 +96,7 @@ export type BundleRow = z.infer<typeof bundleRowSchema>;
 export const releaseDetailSchema = z.object({
   job: z.object({ id: z.string(), job_number: text, status: z.string(), completed_at: text, order_id: z.string(), order_number: text, customer: text, expected_dispatch_date: text,
     profile_code: text, profile_name: text, alloy: text, temper: text, machine_name: text }).passthrough(),
-  flow: z.record(z.unknown()).nullable(), release: releaseSchema.nullable(), containment: text, spec: z.record(z.unknown()).nullable(), spec_text: z.string(),
+  flow: z.record(z.string(), z.unknown()).nullable(), release: releaseSchema.nullable(), containment: text, spec: z.record(z.string(), z.unknown()).nullable(), spec_text: z.string(),
   bundles: z.array(z.object({ id: z.string(), bundle_number: z.string(), state: z.enum(BUNDLE_STATES), pieces: z.number(), net_kg: kg, location: text, dispatch_number: text,
     invoice_number: text, recorded_at: z.string() }).passthrough()),
   packaging_jobs: z.array(z.object({ id: z.string(), packaging_number: z.string(), status: z.string(), weight_kg: kg, pieces: z.number(), scheduled_date: text }).passthrough()),

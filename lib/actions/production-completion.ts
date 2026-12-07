@@ -18,7 +18,7 @@ const scrapLine = z.object({
 });
 
 const schema = z.object({
-  job_id: z.string().uuid(),
+  job_id: z.string().guid(),
   actual_weight_kg: z.coerce.number().positive("Enter the good output weight."),
   actual_pieces: z.coerce.number().int().min(0),
   actual_meters: z.coerce.number().min(0).nullable().optional(),

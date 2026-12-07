@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const identity = z.string().uuid();
+export const identity = z.string().guid();
 export const salesRoles = ["owner", "admin", "sales_manager", "sales"];
 export const accountRoles = ["owner", "admin", "accounts"];
 export const qualityRoles = ["owner", "admin", "quality"];

@@ -8,10 +8,10 @@ import { getErrorMessage } from "@/lib/utils/errors";
 import { manualTaskSchema, taskStatusSchema } from "@/lib/validations/enterprise-work";
 
 const taskCreateSchema = manualTaskSchema.omit({ status: true, related_entity_type: true, related_entity_id: true })
-  .extend({ requestId: z.string().uuid().optional() });
+  .extend({ requestId: z.string().guid().optional() });
 
 const taskUpdateSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   status: taskStatusSchema,
 });
 

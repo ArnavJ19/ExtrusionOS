@@ -94,13 +94,13 @@ export function indianMobile(value: string) {
   return /^[6-9]\d{9}$/.test(digits) ? `+91${digits}` : null;
 }
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const page = z.number().int().min(1).max(100000).optional();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
 const clean = (value: string) => !/[\u0000-\u001f\u007f]/.test(value);
 const text = (min: number, max: number, label: string) => z.string().trim().min(min, `${label}: at least ${min} characters`).max(max, `${label}: at most ${max} characters`).refine(clean, `${label}: remove control characters`);
-const kg = (label: string, min = 0) => z.number({ invalid_type_error: `${label} must be a number` }).finite().min(min, `${label} must be at least ${min}`).max(200000, `${label} is more than 2,00,000 kg`);
-const money = (label: string) => z.number({ invalid_type_error: `${label} must be a number` }).finite().min(0, `${label} cannot be negative`).max(1_000_000_000);
+const kg = (label: string, min = 0) => z.number({ error: `${label} must be a number` }).finite().min(min, `${label} must be at least ${min}`).max(200000, `${label} is more than 2,00,000 kg`);
+const money = (label: string) => z.number({ error: `${label} must be a number` }).finite().min(0, `${label} cannot be negative`).max(1_000_000_000);
 const alloy = z.string().trim().min(2, "Choose the alloy").max(20);
 const enumOf = <T extends Record<string, string>>(labels: T) => z.enum(Object.keys(labels) as [keyof T & string, ...(keyof T & string)[]]);
 
@@ -110,7 +110,7 @@ const finance = {
   invoice_number: text(1, 40, "Bill number"),
   invoice_date: day,
   due_date: day.optional(),
-  rate_per_kg: z.number({ invalid_type_error: "Rate per kg must be a number" }).finite().min(0.01, "Enter the rate per kg").max(100000),
+  rate_per_kg: z.number({ error: "Rate per kg must be a number" }).finite().min(0.01, "Enter the rate per kg").max(100000),
   tax_amount: money("GST amount").optional(),
   freight_amount: money("Freight").optional(),
   discount_amount: money("Discount").optional(),

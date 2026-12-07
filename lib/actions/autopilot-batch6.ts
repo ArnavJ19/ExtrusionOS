@@ -38,7 +38,7 @@ export type EinvoiceExportResult = { json: string; filename: string; included: {
 export async function exportEinvoiceAction(invoiceIds: string[]): Promise<Result<EinvoiceExportResult>> {
   try {
     await allowed(FINANCE_ROLES);
-    const ids = z.array(z.string().uuid()).min(1).max(100).parse(invoiceIds);
+    const ids = z.array(z.string().guid()).min(1).max(100).parse(invoiceIds);
     const supabase = await createClient();
     const read = await supabase.rpc("ap_einvoice", { p_command: "sources", p_payload: { invoice_ids: ids } });
     if (read.error) return { success: false, error: dbMessage(read.error, "The invoices could not be read.") };
@@ -105,7 +105,7 @@ async function readOptions(jobId: string): Promise<{ data?: BilletOptions; error
 export async function billetOptionsAction(jobId: string): Promise<Result<BilletOptions>> {
   try {
     await allowed(BILLET_READERS);
-    const read = await readOptions(z.string().uuid().parse(jobId));
+    const read = await readOptions(z.string().guid().parse(jobId));
     return read.data ? { success: true, data: read.data } : { success: false, error: read.error ?? "Options are unavailable." };
   } catch { return { success: false, error: "Billet options could not be calculated. Check your session and retry." }; }
 }
@@ -113,7 +113,7 @@ export async function billetOptionsAction(jobId: string): Promise<Result<BilletO
 export async function chooseBilletLengthAction(input: { jobId: string; machineId: string; chosenMm: number }): Promise<Result<{ chosen_mm: number }>> {
   try {
     await allowed(BILLET_PLANNERS);
-    const v = z.object({ jobId: z.string().uuid(), machineId: z.string().uuid(), chosenMm: z.number().positive().max(3000) }).parse(input);
+    const v = z.object({ jobId: z.string().guid(), machineId: z.string().guid(), chosenMm: z.number().positive().max(3000) }).parse(input);
     const read = await readOptions(v.jobId);
     if (!read.data) return { success: false, error: read.error ?? "Options are unavailable." };
     const entry = read.data.plans.find(p => p.press?.machine_id === v.machineId);

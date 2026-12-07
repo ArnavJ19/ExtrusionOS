@@ -9,7 +9,7 @@ import { getErrorMessage } from "@/lib/utils/errors";
 
 export async function issueDispatchCreditNoteAction(input: { dispatch_id: string; reason: string; idempotency_key: string }) {
   try {
-    const parsed = z.object({ dispatch_id: z.string().uuid(), reason: z.string().trim().min(8), idempotency_key: z.string().uuid() }).safeParse(input);
+    const parsed = z.object({ dispatch_id: z.string().guid(), reason: z.string().trim().min(8), idempotency_key: z.string().guid() }).safeParse(input);
     if (!parsed.success) return { success: false as const, error: parsed.error.issues[0]?.message ?? "Check the credit note details." };
     const context = await getSessionContext();
     if (!can(context.role, "create", "financials")) return { success: false as const, error: "You do not have permission to issue credit notes." };
@@ -32,7 +32,7 @@ export async function issueDispatchCreditNoteAction(input: { dispatch_id: string
 
 export async function reverseCreditNoteAction(input: { credit_note_id: string; dispatch_id: string; reason: string }) {
   try {
-    const parsed = z.object({ credit_note_id: z.string().uuid(), dispatch_id: z.string().uuid(), reason: z.string().trim().min(8) }).safeParse(input);
+    const parsed = z.object({ credit_note_id: z.string().guid(), dispatch_id: z.string().guid(), reason: z.string().trim().min(8) }).safeParse(input);
     if (!parsed.success) return { success: false as const, error: parsed.error.issues[0]?.message ?? "Check the reversal details." };
     const context = await getSessionContext();
     if (!can(context.role, "update", "financials")) return { success: false as const, error: "You do not have permission to reverse credit notes." };

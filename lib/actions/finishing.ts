@@ -8,10 +8,10 @@ import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
 const finishingTransitionSchema = z.object({
-  job_id: z.string().uuid("Select a finishing job"),
+  job_id: z.string().guid("Select a finishing job"),
   expected_updated_at: z.string().datetime({ offset: true }),
   status: z.enum(["sent_to_vendor", "in_process", "received", "rejected", "completed"]),
-  vendor_id: z.string().uuid("Select a finishing vendor").optional().nullable().or(z.literal("")),
+  vendor_id: z.string().guid("Select a finishing vendor").optional().nullable().or(z.literal("")),
   sent_date: z.string().optional().nullable(),
   received_date: z.string().optional().nullable(),
   output_weight_kg: z.coerce.number().nonnegative("Accepted output cannot be negative").optional().nullable(),
@@ -25,12 +25,12 @@ type FinishingActionResult =
 
 const measuredQuantity = z.string().regex(/^\d{1,8}(\.\d{1,3})?$/).refine(value => Number(value) > 0);
 const sharedLotSchema = z.strictObject({
-  request: z.string().uuid(), allocation: z.string().uuid(), kg: measuredQuantity, length: measuredQuantity,
+  request: z.string().guid(), allocation: z.string().guid(), kg: measuredQuantity, length: measuredQuantity,
   pieces: z.string().regex(/^[1-9]\d{0,8}$/), reference: z.string().trim().min(5).max(500)
 });
 
 const measurementSchema = z.strictObject({
-  lot: z.string().uuid(), version: z.string().datetime({ offset: true }), length: measuredQuantity,
+  lot: z.string().guid(), version: z.string().datetime({ offset: true }), length: measuredQuantity,
   pieces: z.string().regex(/^[1-9]\d{0,8}$/), reference: z.string().trim().min(5).max(500)
 });
 
@@ -47,7 +47,7 @@ export async function recordSharedFinishingMeasurementsAction(input: unknown): P
       p_lot: value.lot, p_version: value.version, p_pieces: Number(value.pieces), p_length_m: value.length, p_reference: value.reference
     });
     if (result.error) throw result.error;
-    const jobId = z.string().uuid().parse(result.data);
+    const jobId = z.string().guid().parse(result.data);
     revalidatePath(`/production/finishing/${jobId}`);
     return { success: true, jobId };
   } catch (error) {
@@ -69,7 +69,7 @@ export async function recordSharedFinishingLotAction(input: unknown): Promise<Fi
       p_length_m: value.length, p_reference: value.reference
     });
     if (result.error) throw result.error;
-    const jobId = z.string().uuid().parse(result.data);
+    const jobId = z.string().guid().parse(result.data);
     revalidatePath("/production/[id]", "page");
     revalidatePath("/production/finishing");
     revalidatePath("/production/finishing/database");
@@ -80,7 +80,7 @@ export async function recordSharedFinishingLotAction(input: unknown): Promise<Fi
 }
 
 const finishingRetrySchema = z.object({
-  rejected_job_id: z.string().uuid("Select a rejected finishing job"),
+  rejected_job_id: z.string().guid("Select a rejected finishing job"),
   planned_date: z.string().min(1, "Retry planned date is required"),
   remarks: z.string().trim().max(2000, "Corrective instruction is too long").optional().nullable()
 });

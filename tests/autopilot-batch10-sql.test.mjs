@@ -185,6 +185,31 @@ test("AP-068 nothing is suggested without demand, above the target, or without f
   assert.equal(registry.schedule, "nightly");
 });
 
+test("AP-068 the scheduled run uses released physical stock of the target alloy and stays within its measured limit", async () => {
+  const press = await f.press({ name: "Press with measured supply" });
+  await f.shifts(press, 1000);
+  const { order } = await f.order({ kg: 900 });
+  await f.ap("ap_stock_runs", "save_target", { profile_id: i.profile2, piece_length_m: 6, target_kg: 4000 }, i.owner);
+  await f.seed(`insert into private.billet_batches(id,company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,received_date,status)
+    values($1,$2,'UNMAPPED-AP68','6063','T5',5000,5000,current_date,'available')`, [f.next(), i.company]);
+
+  await f.billets({ kg: 100, alloy: "6061" });
+  const allocated = await f.billets({ kg: 100 });
+  await f.seed("update foundry_billets set status='allocated',order_id=$2 where outsourced_batch_id=$1", [allocated, order]);
+  const held = await f.billets({ kg: 100 });
+  await f.holdBilletLot(held);
+  assert.equal((await f.ap("ap_stock_runs", "suggest", {}, i.owner)).proposals, 0,
+    "wrong alloy, historical, allocated and held supply is unavailable");
+  await assert.rejects(() => f.asUser("select * from private.fs_released_billet_stock($1,'6063',null,null)", [i.company], i.salesManager), denied);
+
+  await f.billets({ kg: 1000.8 });
+  const scheduled = await f.ap("ap_jobs", "run_now", { job_key: "stock.make_to_stock" }, i.owner);
+  assert.equal(scheduled.state, "succeeded");
+  const { rows: [suggestion] } = await f.ap("ap_stock_runs", "list", {}, i.productionManager);
+  assert.deepEqual([num(suggestion.basis.billet_free_kg), num(suggestion.suggested_kg)], [1000.8, 800]);
+  assert.equal((await f.db.query("select job_run_id is not null as linked from stock_run_suggestions where id=$1", [suggestion.id])).rows[0].linked, true);
+});
+
 // ---------------------------------------------------------------- AP-055
 test("AP-055 the confirmed run order groups by shade, counts colour changes against due-date order, and late jobs need a reason", async () => {
   const a = await f.coatingJob({ shade: "RAL 9010", kg: 400, due: 2 }), b = await f.coatingJob({ shade: "RAL 7016", kg: 400, due: 3 }), c = await f.coatingJob({ shade: "ral  9010", kg: 400, due: 4 });

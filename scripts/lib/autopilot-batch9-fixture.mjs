@@ -31,14 +31,19 @@ export function addBatch9Helpers(f) {
   /** An issued invoice for a gated-out dispatch with one goods line of `kg` at `rate` per kg, GST 18%. */
   async function invoice({ customer = i.customer2, kg = 570, rate = 300, status = "sent" } = {}) {
     const o = await f.order({ customer, kg });
-    const dispatch = f.next(), invoiceId = f.next();
+    const dispatch = f.next(), invoiceId = f.next(), packedItem = f.next();
     await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles) values($1,$2,$3,$4,current_date,'dispatched',$5,1)",
       [dispatch, i.company, o.order, `DC-9-${dispatch.slice(-4)}`, kg]);
+    await f.seed(`insert into packing_list_items(id,company_id,dispatch_id,profile_id,bundle_number,number_of_pieces,gross_weight_kg,
+      net_length_m,cut_length,order_item_id,source_kind,source_record_id)
+      values($1,$2,$3,$4,$5,10,$6,60,6,$7,'production',$8)`,
+    [packedItem, i.company, dispatch, i.profile2, `B-9-${packedItem.slice(-4)}`, kg, o.line, o.order]);
     const value = Math.round(kg * rate * 100) / 100, tax = Math.round(value * 18) / 100;
     await f.seed(`insert into invoices(id,company_id,customer_id,order_id,dispatch_id,invoice_number,invoice_date,due_date,status,subtotal,tax_total,grand_total,amount_paid,issued_at)
       values($1,$2,$3,$4,$5,$6,current_date-3,current_date+27,$7,$8,$9,$10,0,now())`, [invoiceId, i.company, customer, o.order, dispatch, `OMX/26-27/9${invoiceId.slice(-3)}`, status, value, tax, value + tax]);
-    await f.seed(`insert into invoice_items(company_id,invoice_id,profile_id,item_description,quantity,quantity_kg,invoice_calc_uom,unit_rate,line_total,gst_percent,line_kind)
-      values($1,$2,$3,'Sliding track',$4,$4,'kg',$5,$6,18,'goods')`, [i.company, invoiceId, i.profile2, kg, rate, value]);
+    await f.seed(`insert into invoice_items(company_id,invoice_id,profile_id,item_description,quantity,quantity_kg,invoice_calc_uom,unit_rate,line_total,
+      gst_percent,line_kind,source_line_id,source_record_id)
+      values($1,$2,$3,'Sliding track',$4,$4,'kg',$5,$6,18,'goods',$7,$8)`, [i.company, invoiceId, i.profile2, kg, rate, value, packedItem, dispatch]);
     return { ...o, dispatch, invoice: invoiceId, value, tax };
   }
   /** In-house scrap: a process-scrap record classified as `category` and sent to the foundry pool, or another scrap type kept in the yard. */

@@ -6,14 +6,14 @@ import { createClient } from "@/lib/supabase/server";
 
 const requestSchema = z.object({
   type: z.string().regex(/^[a-z_]+$/).max(60),
-  id: z.string().uuid(),
+  id: z.string().guid(),
   page: z.number().int().min(1).max(10000),
 });
 const value = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 const responseSchema = z.object({
   has_more: z.boolean(),
   rows: z.array(z.object({
-    id: z.string().uuid(),
+    id: z.string().guid(),
     action_type: z.string(),
     occurred_at: z.string(),
     actor_name: z.string().nullable(),

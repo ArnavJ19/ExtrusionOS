@@ -27,6 +27,8 @@ test("FS-108 all full-suite files appear in exactly one independent test layer",
   const layers = collectTestLayers(cwd);
   assert.deepEqual(testLayers.flatMap(layer => layers[layer]).sort(), expected);
   assert.ok(layers.unit.includes("tests/fs-batch5-unit.test.mjs"));
-  assert.ok(layers.database.includes("tests/fs-batch4.test.mjs"));
+  assert.ok(layers.unit.includes("tests/fs-batch4.test.mjs"));
+  assert.ok(layers.database.includes("tests/fs-batch4-sql.test.mjs"));
+  assert.ok(layers.database.includes("tests/fs-batch5-replay.test.mjs"));
   assert.ok(layers.browser.includes("tests/fs-batch4-browser.test.mjs"));
 });

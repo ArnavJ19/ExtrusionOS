@@ -12,7 +12,7 @@ export default async function NewQualityInspectionPage({ searchParams }: { searc
   const { stockBatch } = await searchParams;
   if (stockBatch) {
     if (!canRunErpControl(context.role, "stock_qc_release")) redirect("/quality");
-    if (!z.string().uuid().safeParse(stockBatch).success) notFound();
+    if (!z.string().guid().safeParse(stockBatch).success) notFound();
     const db = await createClient();
     const { data, error } = await db.from("profile_stock_batches").select("id, profile_id, bundle_number, total_weight_kg")
       .eq("company_id", context.companyId).eq("id", stockBatch).is("dealer_id", null).in("status", ["available", "reserved", "rejected"])

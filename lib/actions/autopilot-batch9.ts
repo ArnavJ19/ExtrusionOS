@@ -21,7 +21,7 @@ const message = (error: { code?: string; message?: string } | null) => error?.co
   : ["PGRST202", "42883"].includes(error?.code ?? "") ? "This needs the Autopilot batch 9 database upgrade." : "The request could not be completed. Retry in a moment.";
 function refresh(path: string) { try { revalidatePath(path); } catch { /* the database outcome stands */ } }
 
-const pasteSchema = z.object({ text: z.string().min(3, "Paste the enquiry").max(20000, "The enquiry is longer than 20,000 characters"), customer_id: z.string().uuid().optional() }).strict();
+const pasteSchema = z.object({ text: z.string().min(3, "Paste the enquiry").max(20000, "The enquiry is longer than 20,000 characters"), customer_id: z.string().guid().optional() }).strict();
 
 /** AP-008: parse the pasted text, resolve every code for the customer (phone, name or chosen) and save the draft enquiry. */
 export async function pasteEnquiryAction(input: z.infer<typeof pasteSchema>): Promise<Result<{ id: string; lines: number; high: number; unknown: number }>> {
@@ -55,11 +55,11 @@ export async function pasteEnquiryAction(input: z.infer<typeof pasteSchema>): Pr
   }
 }
 
-const draftItemSchema = z.object({ seq: z.number(), profile_id: z.string().uuid(), profile_code: z.string(), item_description: z.string(), quantity_pieces: z.number().int().positive(),
+const draftItemSchema = z.object({ seq: z.number(), profile_id: z.string().guid(), profile_code: z.string(), item_description: z.string(), quantity_pieces: z.number().int().positive(),
   length_per_piece_m: z.number().positive(), section_weight_kg_per_m: z.number().positive(), billet_rate_per_kg: z.number().min(0), billet_rate_found: z.boolean(),
   conversion_charge_per_kg: z.number().min(0), finishing_type: z.string(), finishing_charge_type: z.enum(["per_kg", "per_sqft"]), finishing_charge: z.number().min(0),
   finishing_rate_found: z.boolean(), packing_charge: z.number(), transport_charge: z.number(), margin_percent: z.number(), minimum_margin_percent: z.number(), gst_percent: z.number(), confidence: z.string() }).passthrough();
-const draftSchema = z.object({ enquiry_id: z.string().uuid(), enquiry_number: z.string(), customer: z.object({ id: z.string().uuid(), customer_name: z.string(), company_name: z.string().nullable(),
+const draftSchema = z.object({ enquiry_id: z.string().guid(), enquiry_number: z.string(), customer: z.object({ id: z.string().guid(), customer_name: z.string(), company_name: z.string().nullable(),
   gst_number: z.string().nullable(), billing_address: z.string().nullable(), shipping_address: z.string().nullable() }).passthrough(), items: z.array(draftItemSchema).max(100),
   skipped: z.array(z.object({ seq: z.unknown(), text: z.string().nullable(), reason: z.string() }).passthrough()), gst_percent: z.number(), validity_days: z.number(), notes: z.string() }).passthrough();
 export type EnquiryQuoteDraft = z.infer<typeof draftSchema> & { profiles: Record<string, unknown>[] };
@@ -70,7 +70,7 @@ export async function enquiryQuoteDraftAction(id: string): Promise<Result<Enquir
     const ctx = await getSessionContext();
     if (ctx.dealerId || !["owner", "admin"].includes(ctx.role)) return { success: false, error: "Only owners and admins prepare priced quotations." };
     const supabase = await createClient();
-    const out = await supabase.rpc("ap_enquiry", { p_command: "draft", p_payload: { id: z.string().uuid().parse(id) } });
+    const out = await supabase.rpc("ap_enquiry", { p_command: "draft", p_payload: { id: z.string().guid().parse(id) } });
     if (out.error) return { success: false, error: message(out.error) };
     const draft = draftSchema.parse(out.data);
     const ids = [...new Set(draft.items.map(i => i.profile_id))];
@@ -89,7 +89,7 @@ export async function linkEnquiryQuoteAction(id: string, quoteId: string): Promi
     const ctx = await getSessionContext();
     if (ctx.dealerId) return { success: false, error: "Not available." };
     const supabase = await createClient();
-    const out = await supabase.rpc("ap_enquiry", { p_command: "link_quote", p_payload: { id: z.string().uuid().parse(id), quote_id: z.string().uuid().parse(quoteId) } });
+    const out = await supabase.rpc("ap_enquiry", { p_command: "link_quote", p_payload: { id: z.string().guid().parse(id), quote_id: z.string().guid().parse(quoteId) } });
     if (out.error) return { success: false, error: message(out.error) };
     refresh("/quotes/enquiries");
     return { success: true, data: { status: (out.data as { status: string }).status } };
@@ -98,7 +98,7 @@ export async function linkEnquiryQuoteAction(id: string, quoteId: string): Promi
   }
 }
 
-const registerSchema = z.object({ machine_id: z.string().uuid(), shift_day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), shift_name: z.string().trim().max(40).optional(), template_id: z.string().uuid().optional(),
+const registerSchema = z.object({ machine_id: z.string().guid(), shift_day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), shift_name: z.string().trim().max(40).optional(), template_id: z.string().guid().optional(),
   storage_path: z.string().min(10).max(400), file_name: z.string().trim().min(1).max(200), mime_type: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]) }).strict();
 
 /**
@@ -136,8 +136,8 @@ export async function storedFileUrlAction(kind: "register" | "drawing", id: stri
     const ctx = await getSessionContext();
     if (ctx.dealerId) return { success: false, error: "Not available." };
     const supabase = await createClient();
-    const read = kind === "register" ? await supabase.rpc("ap_register", { p_command: "get", p_payload: { id: z.string().uuid().parse(id) } })
-      : await supabase.rpc("ap_geometry", { p_command: "get", p_payload: { id: z.string().uuid().parse(id) } });
+    const read = kind === "register" ? await supabase.rpc("ap_register", { p_command: "get", p_payload: { id: z.string().guid().parse(id) } })
+      : await supabase.rpc("ap_geometry", { p_command: "get", p_payload: { id: z.string().guid().parse(id) } });
     if (read.error) return { success: false, error: message(read.error) };
     const path = (read.data as { storage_path: string }).storage_path;
     if (!path.startsWith(`${ctx.companyId}/`)) return { success: false, error: "The file is not available." };
@@ -149,7 +149,7 @@ export async function storedFileUrlAction(kind: "register" | "drawing", id: stri
   }
 }
 
-const drawingSchema = z.object({ profile_id: z.string().uuid(), storage_path: z.string().min(10).max(400), file_name: z.string().trim().min(1).max(200) }).strict();
+const drawingSchema = z.object({ profile_id: z.string().guid(), storage_path: z.string().min(10).max(400), file_name: z.string().trim().min(1).max(200) }).strict();
 
 /** AP-048: read back the uploaded DXF, measure its closed outlines and propose kg/m and perimeter to the profile master. */
 export async function readProfileDrawingAction(input: z.infer<typeof drawingSchema>): Promise<Result<{ id: string; status: string; kg_per_m: number | null; warnings: string[] }>> {

@@ -6,7 +6,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils/format";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const ledgerSchema = z.object({
   item_code: z.string(),
   item_name: z.string(),

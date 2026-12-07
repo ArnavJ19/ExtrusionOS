@@ -9,7 +9,7 @@ import { getErrorMessage } from "@/lib/utils/errors";
 
 const qrSchema = z.object({
   entity_type: z.enum(QR_ENTITY_TYPES),
-  entity_id: z.string().uuid(),
+  entity_id: z.string().guid(),
 });
 
 export async function POST(request: Request) {

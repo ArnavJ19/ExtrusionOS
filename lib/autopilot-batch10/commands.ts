@@ -4,13 +4,13 @@
 // schemas only refuse malformed input early.
 import { z } from "zod";
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const page = z.number().int().min(1).max(100000).optional();
 const search = z.string().trim().max(80).optional();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
 const clean = (value: string) => !/[\u0000-\u001f\u007f]/.test(value);
 const text = (min: number, max: number, label: string) => z.string().trim().min(min, `${label}: at least ${min} characters`).max(max, `${label}: at most ${max} characters`).refine(clean, `${label}: remove control characters`);
-const num = (min: number, max: number, label: string) => z.number({ invalid_type_error: `${label}: enter a number` }).finite().min(min, `${label}: at least ${min}`).max(max, `${label}: at most ${max}`);
+const num = (min: number, max: number, label: string) => z.number({ error: `${label}: enter a number` }).finite().min(min, `${label}: at least ${min}`).max(max, `${label}: at most ${max}`);
 
 // ---- AP-021 energy from shift meter readings
 export const ENERGY_ROLES = ["owner", "admin", "factory_manager", "production_manager", "production", "accounts"] as const;

@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
 import { createDispatchBrowserFixture } from "../scripts/lib/autopilot-batch4-browser-fixture.mjs";
 import { dIds as id, istDay } from "../scripts/lib/autopilot-batch4-fixture.mjs";
-import { openLoad, pairedWeight, finishWeight, attachLoadPhoto, recordArrival, truck, hash, tag } from "../scripts/lib/fs-dispatch-fixture.mjs";
+import { openLoad, stageDispatchWeight, finishWeight, attachLoadPhoto, recordArrival, truck, hash, tag } from "../scripts/lib/fs-dispatch-fixture.mjs";
 
 const evidence = "docs/evidence/FS_DISPATCH_DELIVERY";
 
@@ -36,24 +36,25 @@ test("mobile loading and confirmation connect to the verified desktop gate relea
     await expect(phone.getByRole("status").filter({hasText:`Loaded ${tag}`})).toBeVisible();
     await shot("01-mobile-load")(phone);
     await phone.getByRole("button",{name:/Complete loading/}).click();
-    await expect(phone.getByRole("status").filter({hasText:"Dispatch written from the scanned bundles"})).toBeVisible();
+    await expect(phone.getByRole("link",{name:"Verify loading and weighing"})).toBeVisible();
     const dispatch = await fixture.run(async ()=> (await fixture.f.db.query(
-      "select d.id,d.dispatch_number from loading_sessions l join dispatches d on d.id=l.dispatch_id where l.id=$1",[load.session.id])).rows[0]);
+      "select id,dispatch_number,delivery_status from dispatches where order_id=$1",[load.order])).rows[0]);
+    assert.equal(dispatch.delivery_status,"pending");
+    await expect(phone.getByRole("link",{name:"Verify loading and weighing"})).toHaveAttribute("href",`/dispatches/${dispatch.id}/load`);
     await mount(desktop,"gate");
-    await expect(desktop.getByText("Finalize a weighbridge session before release.")).toBeVisible();
-    await desktop.getByLabel("Invoice or delivery challan number").fill(dispatch.dispatch_number);
-    await desktop.getByLabel(/Number plate for/).fill(truck);
-    await desktop.getByRole("button",{name:"Vehicle out"}).click();
-    await expect(desktop.getByRole("alert").filter({hasText:/Finalize the truck weighing/})).toBeVisible();
+    await expect(desktop.getByText("No loaded vehicle is waiting.")).toBeVisible();
     await shot("02-release-held")(desktop);
 
     const weighing = await fixture.run(async ()=>{
-      const weight = await pairedWeight(fixture.f,dispatch.id);
+      const weight = await stageDispatchWeight(fixture.f,dispatch.id,[tag]);
       await finishWeight(fixture.f,weight,dispatch.id);
+      await fixture.f.asUser("select public.transition_dispatch_delivery_atomic($1,'dispatched',null,null)",[dispatch.id],id.dispatchUser);
       await recordArrival(fixture.f,dispatch.id);
       await attachLoadPhoto(fixture.f,dispatch.id);
       return (await fixture.f.asUser("select public.fs_document_weighing('dispatch',$1) value",[dispatch.id]))[0].value;
     });
+    await phone.getByRole("button",{name:/Complete loading/}).click();
+    await expect(phone.getByRole("status").filter({hasText:"Dispatch written from the scanned bundles"})).toBeVisible();
     await mount(phone,"document-weighing",{weighing});
     await expect(phone.getByText("Independent manual weighing approval recorded.")).toBeVisible();
     await shot("03-approved-weighing")(phone);

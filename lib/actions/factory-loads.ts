@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
 const releaseSchema = z.object({
-  queue_ids: z.array(z.string().uuid()).min(1, "Select at least one queued order"),
+  queue_ids: z.array(z.string().guid()).min(1, "Select at least one queued order"),
   mode: z.enum(["consolidate", "override"]),
   group_code: z.string().trim().max(80).optional().default(""),
   reason: z.string().trim().max(500).optional().default("")

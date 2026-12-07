@@ -19,9 +19,9 @@ import {
 } from "@/lib/workflow/factory-planning";
 import { calendarFromRead, calendarReadSchema, plusDays } from "@/lib/calendar/working-time";
 
-const orderIdSchema = z.string().uuid().transform(value => value.toLowerCase());
+const orderIdSchema = z.string().guid().transform(value => value.toLowerCase());
 const vehicleListInputSchema = z.object({
-  load_id: z.string().uuid().nullable().optional().default(null),
+  load_id: z.string().guid().nullable().optional().default(null),
   page: z.number().int().min(1).max(10000).optional().default(1),
   search: z.string().trim().max(80).optional().default("")
 }).strict();
@@ -31,7 +31,7 @@ const deliveryProposalSchema = z.object({
   assumptions: z.array(z.string()).max(20), missing: z.array(z.string()).max(30)
 }).strict();
 const loadSaveResultSchema = z.object({ success: z.literal(true), load: z.object({
-  id: z.string().uuid(), vehicle_id: z.string().uuid(), registration_number: z.string(), vehicle_label: z.string(), load_date: z.string(),
+  id: z.string().guid(), vehicle_id: z.string().guid(), registration_number: z.string(), vehicle_label: z.string(), load_date: z.string(),
   status: z.enum(["reviewed", "closed", "cancelled"]), capacity_kg: z.number().finite().positive(), total_weight_kg: z.number().finite().nonnegative(),
   item_count: z.number().int().nonnegative(), version: z.number().int().positive(), items: z.array(z.unknown()).max(500)
 }).strict(), replayed: z.boolean() }).strict();
@@ -143,7 +143,7 @@ export async function moveFactoryProductionJobAction(input: unknown) {
     revalidatePath("/production/schedule");
     revalidatePath("/production");
     revalidatePath(`/production/${parsed.data.production_job_id}`);
-    return { success: true as const, slotId: z.string().uuid().parse(result.data?.slot_id), replayed: result.data?.replayed === true };
+    return { success: true as const, slotId: z.string().guid().parse(result.data?.slot_id), replayed: result.data?.replayed === true };
   } catch {
     return resultError("The schedule change could not be confirmed. Refresh the schedule and retry.");
   }
@@ -235,7 +235,7 @@ export async function saveFactoryVehicleLoadAction(input: unknown) {
 
 export async function releaseFactoryVehicleLoadBundlesAction(input:unknown){
   try{const c=await getSessionContext();if(c.dealerId||!canManageVehicleLoads(c.role))return resultError("You do not have permission to release vehicle loads.");
-    const p=z.object({request_id:z.string().uuid(),load_id:z.string().uuid(),expected_version:z.number().int().positive(),bundle_ids:z.array(z.string().uuid()).min(1).max(500),reason:z.string().trim().min(8).max(1000)}).strict().parse(input);
+    const p=z.object({request_id:z.string().guid(),load_id:z.string().guid(),expected_version:z.number().int().positive(),bundle_ids:z.array(z.string().guid()).min(1).max(500),reason:z.string().trim().min(8).max(1000)}).strict().parse(input);
     const r=await(await createClient()).rpc("release_factory_vehicle_load_bundles",{p_payload:p});if(r.error)return resultError(r.error.message);
     const result=loadSaveResultSchema.parse({success:true,...r.data});revalidatePath("/dispatches/loads");return result;
   }catch{return resultError("Bundle release could not be confirmed. Reload the saved load or retry the same release identity.");}

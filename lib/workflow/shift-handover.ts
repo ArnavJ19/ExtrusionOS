@@ -12,7 +12,7 @@ const IST_OFFSET = 5.5 * HOUR; // India observes no daylight saving, so the offs
 export const MAX_WINDOW_HOURS = 24;
 
 const noControl = (value: string) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const iso = z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Choose a valid date and time");
 
 export const handoverCommandSchema = z.discriminatedUnion("command", [
@@ -113,7 +113,7 @@ export const handoverSummarySchema = z.object({
   press: z.array(z.object({
     id: uuid, machine: z.string(), planned_minutes: z.number(), running_minutes: z.number(), unclassified_minutes: z.number(),
     missing_standard_minutes: z.number(), gross_kg: num, good_kg: num, pushes: count, weighed_pushes: count, conflicting_pushes: count,
-    availability: num, performance: num, quality: num, oee: num, reasons: z.record(z.number()),
+    availability: num, performance: num, quality: num, oee: num, reasons: z.record(z.string(), z.number()),
   })).max(100).optional(),
   pending_loads: z.array(z.object({ id: uuid, dispatch_number: str, dispatch_date: z.string(), order_number: str, vehicle_number: str, transporter_name: str, total_weight_kg: num, overdue: z.boolean() }).strict()).max(100), pending_loads_total: count
 }).strict();

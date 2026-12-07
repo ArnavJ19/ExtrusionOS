@@ -6,7 +6,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 
-const id=z.string().uuid();
+const id=z.string().guid();
 const reason=z.string().trim().min(10).max(2000);
 const kind=z.enum(["in_house","outsourced"]);
 export async function searchPhysicalBilletLotsAction(input:unknown) {
