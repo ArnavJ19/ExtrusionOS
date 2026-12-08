@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDispatchFixture, dIds as i } from "../scripts/lib/autopilot-batch4-fixture.mjs";
+import { gateOutDispatch, shipVerified } from "../scripts/lib/fs-dispatch-fixture.mjs";
 
 // Order lifecycle orchestration Phase 6 (migration 20261125100000): packaging release by route, the bundle register and
 // trace, finished-goods transfers with second-person receipt, the loading guards and the invoice of a dispatch that
@@ -47,11 +48,11 @@ async function packed({ tags = [], profile = i.profile2, approvedKg, packagedKg 
   for (const tag of tags) bundles[tag] = await f.bundle({ order: o.order, job, tag });
   return { ...o, job, bundles };
 }
-/** A first-stage QC decision written by QA (production triggers on). */
+/** A first-stage QC decision written by QA through the inspection save command (production triggers on). */
 async function inspect(job, profile, kg) {
   const id = f.next();
-  await f.asUser(`insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status,batch_number,inspector_name,surface_finish_ok,weight_per_meter_actual)
-    values($1,$2,$3,$4,now(),$5,'approved','LOT-P6','QA day shift',true,0.95)`, [id, i.company, job, profile, kg], i.quality);
+  await f.asUser("select public.save_quality_inspection($1,null,null,$2)", [id, { production_job_id: job, profile_id: profile, inspection_date: new Date().toISOString(),
+    quantity_checked_kg: kg, status: "approved", batch_number: "LOT-P6", surface_finish_ok: true, weight_per_meter_actual: 0.95 }], i.quality);
   return id;
 }
 const send = (bundleIds, actor = i.production, location = LOC, id = f.next()) => pf("fg.send", { id, location_id: location, bundle_ids: bundleIds }, actor);
@@ -191,7 +192,9 @@ test("invoicing link: a dispatch that left without an issued invoice gives finan
   const a = await packed({ tags: ["P6-I1", "P6-I2"], packagedKg: 570 });
   const s = await dispatch("start", { order_id: a.order, vehicle_number: "MH12AB1234", transporter_id: i.transporter });
   for (const tag of ["P6-I1", "P6-I2"]) await dispatch("scan", { session_id: s.id, tag });
-  const d = await f.writeDispatch(s.id);
+  const d = await shipVerified(f, s.id, ["P6-I1", "P6-I2"], { plate: "MH12AB1234" });
+  await dispatch("complete", { id: s.id, dispatch_id: d });
+  await gateOutDispatch(f, d, "MH12AB1234");
   await engine();
   const [task] = await tasks("dispatch_invoice", d);
   assert.deepEqual([task.status, task.dept, task.cycle], ["open", "finance", 1]);

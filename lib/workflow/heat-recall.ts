@@ -19,6 +19,7 @@ export const heatRecallSchema = z.object({
     root_cause: z.string().nullable(), corrective_action: z.string().nullable(), effectiveness_reference: z.string().nullable(),
   }).nullable(),
   can_release: z.boolean(),
+  quality_recall: z.object({ id: z.string().guid(), reason: z.string(), opened_at: z.string() }).nullable().optional(),
   hold_count: z.number().int(),
   holds: z.array(z.object({
     id: z.string().guid(), production_job_id: z.string().guid().nullable(), finishing_job_id: z.string().guid().nullable(), stock_id: z.string().guid().nullable(),

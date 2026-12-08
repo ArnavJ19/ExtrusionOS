@@ -38,6 +38,9 @@ test("FABLE recall, scheduled counts and foundry reconciliation use physical evi
         await query("update invoices set dispatch_id=$1 where id=$2", [dispatch, ids.invoice]);
         await query("insert into invoice_items(company_id,invoice_id,line_kind,source_record_id,source_line_id) " +
           "values($1,$2,'goods',$3,$4)", [ids.company, ids.invoice, dispatch, packing]);
+        // Seeds skip triggers, so rebuild the trace edges the lineage sync triggers would have written.
+        await query("delete from lineage_edges where company_id=$1", [ids.company]);
+        await query("insert into lineage_edges select * from private.fs_trace_source_edges e where e.company_id=$1 and (e.quantity_kg is null or e.quantity_kg >= 0)", [ids.company]);
         await f.db.exec("set local session_replication_role=origin; release savepoint recall_seed");
       } catch (error) {
         await f.db.exec("rollback to savepoint recall_seed; release savepoint recall_seed");
@@ -46,7 +49,7 @@ test("FABLE recall, scheduled counts and foundry reconciliation use physical evi
       const trace = await as("select public.get_metal_trace('invoice',$1::text) value", [ids.invoice]);
       assert.equal(trace.rows[0].jobs[0].trace_state, "traced");
       assert.equal(trace.rows[0].jobs[0].sources[0].heat_id, ids.batch);
-      const fail = await as("select public.record_foundry_chemistry_test($1,'cast',$2,'pass','Synthetic failing retest') value",
+      const fail = await as("select public.record_foundry_chemistry_test($1,'retest',$2,'pass','Synthetic failing retest') value",
         [ids.batch, { Si: 2 }], ids.quality);
       const { invoice_number: verifiedNumber } = await one("select invoice_number from invoices where id=$1", [ids.invoice]);
       const confirm = (actor = ids.owner, invoice = verifiedNumber) => as(
@@ -92,8 +95,26 @@ test("FABLE recall, scheduled counts and foundry reconciliation use physical evi
         const version = (await one("select updated_at::text from quality_inspections where id=$1", [inspection])).updated_at;
         await as("select public.save_quality_inspection($1,$2,$3,$4) value", [approval, inspection, version, { ...record, status: "approved" }], ids.quality);
       };
-      await reinspect(nid(7210), nid(7211), { profile_stock_batch_id: goodStock, quantity_checked_kg: 9.5 });
+      await reinspect(nid(7210), nid(7211), { profile_stock_batch_id: goodStock, profile_id: ids.profile2, quantity_checked_kg: 9.5 });
       assert.equal((await one("select qc_status from profile_stock_batches where id=$1", [goodStock])).qc_status, "on_hold");
+      // Owner policy: the quality recall opened by the same failed chemistry wins over the heat recall's bundle release.
+      await assert.rejects(disposition(goodHold.id, "release", {}), /close that quality recall first/i);
+      const qualityRecall = (await as("select public.get_heat_recall($1) value", [ids.batch], ids.admin)).quality_recall;
+      assert.equal(qualityRecall.reason, "Foundry chemistry failed for this heat");
+      await assert.rejects(as("select public.close_quality_recall($1,$2) value", [qualityRecall.id, note], ids.quality),
+        /customer notification tasks|approved passing heat retest/i);
+      const { limits } = await one("select s.limits from alloy_specifications s join foundry_batches b on (b.company_id,b.alloy)=(s.company_id,s.alloy) " +
+        "where b.id=$1 and s.status='approved' order by s.revision desc limit 1", [ids.batch]);
+      const passing = Object.fromEntries(Object.entries(limits).map(([element, range]) =>
+        [element, Number(((Number(range.min ?? 0) + Number(range.max ?? range.min ?? 0)) / 2).toFixed(3))]));
+      const retest = await as("select public.record_foundry_chemistry_test($1,'retest',$2,'pass','Synthetic passing retest') value",
+        [ids.batch, passing], ids.quality);
+      await as("select public.approve_foundry_chemistry_test($1) value", [retest], ids.owner);
+      for (const { task_id: task } of await query("select task_id from private.fs_quality_recall_notices where recall_id=$1", [qualityRecall.id])) {
+        await as("select public.set_manual_task_status($1,'completed') value", [task], ids.owner);
+      }
+      await as("select public.close_quality_recall($1,$2) value", [qualityRecall.id, note], ids.quality);
+      assert.equal((await as("select public.get_heat_recall($1) value", [ids.batch], ids.admin)).quality_recall, null);
       await disposition(goodHold.id, "release", {});
       await assert.rejects(disposition(scrapHold.id, "scrap", { weighed_kg: 10.199 }), /weighed on-site bundle/i);
       await disposition(scrapHold.id, "scrap", { weighed_kg: 10.2 });
@@ -176,7 +197,7 @@ test("FABLE recall, scheduled counts and foundry reconciliation use physical evi
       assert.equal(report.totals.remelted_kg, report.totals.furnace_return_kg);
       assert.equal(report.totals.sold_kg, 5);
       assert.equal(report.rows.find(row => row.alloy === "6063").generated_kg, 20);
-      assert.equal(report.totals.closing_kg, report.totals.generated_kg - 5);
+      assert.equal(report.totals.closing_kg, Number((report.totals.generated_kg - 5).toFixed(3)));
       assert.equal(report.totals.yard_projection_kg, report.totals.closing_kg);
       await assert.rejects(as("select public.get_foundry_scrap_reconciliation($1) value", [day === month ? "2026-01-02" : day]), /calendar month/i);
       const foreign = await as("select public.get_foundry_scrap_reconciliation($1) value", [month], ids.foreign);

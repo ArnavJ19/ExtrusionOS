@@ -191,7 +191,7 @@ test('FS batch 2: real history, source-key and authorization behavior', { timeou
       const account=await f.one('select id,observed_opening_quantity,opening_basis from stock_ledger_accounts where inventory_item_id=$1',[item]);
       assert.equal(Number(account.observed_opening_quantity),100);assert.equal(account.opening_basis,'observed_projection');
       assert.equal(Number((await f.one('select sum(quantity) kg from stock_movements where account_id=$1',[account.id])).kg),-3);
-      await assert.rejects(f.raw('update stock_movements set quantity=1 where source_movement_id=$1',[movement]),/append-only/i);
+      await assert.rejects(f.raw('update stock_movements set quantity=1 where source_movement_id=$1',[movement]),/append-only|cannot be changed or deleted/i);
       await f.raw('update inventory_items set current_stock=90 where id=$1',[item]);
       await assert.rejects(post(-1,'adjustment_out',1),/ledger disagrees/i);
       assert.equal(Number((await f.one('select current_stock from inventory_items where id=$1',[item])).current_stock),90);

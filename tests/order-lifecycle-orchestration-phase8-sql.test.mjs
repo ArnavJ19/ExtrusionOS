@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDispatchFixture, dIds as i } from "../scripts/lib/autopilot-batch4-fixture.mjs";
+import { gateOutDispatch, shipVerified } from "../scripts/lib/fs-dispatch-fixture.mjs";
 
 // Order lifecycle orchestration Phase 8 (migration 20261127100000): the exception register for the thirty exception
 // workflows of directive section 37, the alert-matrix rows of section 41 no module raised yet, and the acceptance
@@ -61,11 +62,12 @@ async function packed({ tags = [], kg = 570 } = {}) {
   for (const tag of tags) await f.bundle({ order: o.order, job, tag });
   return { ...o, job };
 }
-async function ship(order, tags, vehicle = "MH12AB1234") {
+async function ship(order, tags, vehicle = "MH12AB1234", gate = {}) {
   const s = await f.call("ap_dispatch", "start", { order_id: order, vehicle_number: vehicle, transporter_id: i.transporter }, i.dispatchUser);
   for (const tag of tags) await f.call("ap_dispatch", "scan", { session_id: s.id, tag }, i.dispatchUser);
-  const d = await f.writeDispatch(s.id);
+  const d = await shipVerified(f, s.id, tags, { plate: vehicle });
   await f.call("ap_dispatch", "complete", { id: s.id, dispatch_id: d }, i.dispatchUser);
+  await gateOutDispatch(f, d, vehicle, gate);
   return d;
 }
 async function deliver(d) {
@@ -512,11 +514,9 @@ test("quality: containments, partial acceptance through the reproduction task, a
 test("dispatch and delivery: missing e-way bill and LR, transport delay, transit damage, refused bundles and the payment follow-up task", async () => {
   await f.call("olo_command", "settings.save", { delivery_confirmation_days: 3 }, i.owner);
   const a = await packed({ tags: ["P8-D1", "P8-D2", "P8-D3"] });
-  const d = await ship(a.order, ["P8-D1", "P8-D2", "P8-D3"]);
+  const d = await ship(a.order, ["P8-D1", "P8-D2", "P8-D3"], "MH12AB1234", { documents: false, eway_reason: "EWB portal down at 18:40, generating on arrival" });
   const told = await roles(`olo-dispatched:${d}`);
   assert.deepEqual(told, ["accounts", "dispatch", "dispatch_manager", "sales", "sales_manager"], "material dispatched → sales, finance and logistics");
-  await f.seed("insert into dispatch_gate_exits(company_id,dispatch_id,vehicle_number,vehicle_check,eway_state,eway_reason,recorded_by) values($1,$2,'MH12AB1234','matched','missing_acknowledged','EWB portal down at 18:40, generating on arrival',$3)",
-    [i.company, d, i.dispatchUser]);
   await f.seed("update dispatches set actual_dispatched_at=now()-interval '5 days', dispatch_date=current_date-5, transporter_name='VRL Logistics', lr_number=null, eway_bill_number=null where id=$1", [d]);
   await ev();
   let e = await ex("dispatch_documentation_issue", d);
@@ -615,9 +615,7 @@ test("alert matrix: quotation accepted, finance clearance, billet receipt, die r
 
 test("closure and lifecycle: an order's open exception blocks closure, can be carried past operational closure with a reason, never past final; the lifecycle lists it", async () => {
   const a = await packed({ tags: ["P8-C1"] });
-  const d = await ship(a.order, ["P8-C1"]);
-  await f.seed("insert into dispatch_gate_exits(company_id,dispatch_id,vehicle_number,vehicle_check,eway_state,eway_reason,recorded_by) values($1,$2,'MH12AB1234','matched','missing_acknowledged','Portal down; generating on arrival',$3)",
-    [i.company, d, i.dispatchUser]);
+  const d = await ship(a.order, ["P8-C1"], "MH12AB1234", { documents: false, eway_reason: "Portal down; generating on arrival" });
   await ev(["dispatch_documentation_issue"]);
   const e = await ex("dispatch_documentation_issue", d);
   const key = `register:${e.id}`;
@@ -797,7 +795,7 @@ test("acceptance: a completed run keeps its die, press, profile and billet refer
   await f.seed(`insert into foundry_billets(id,company_id,foundry_batch_id,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status,source_type,order_id,production_job_id)
     values($1,$2,$3,'FB-P8-9',9,7,178,800,'6063','O',60,'consumed','in_house',$4,$5)`, [billet, i.company, FB, a.order, job]);
   for (const sql of ["update production_jobs set die_id=null where id=$1", "update production_jobs set machine_id=null where id=$1", "update production_jobs set profile_id=null where id=$1"]) {
-    await assert.rejects(() => f.raw(sql, [job]), /Completed production job evidence is immutable/);
+    await assert.rejects(() => f.raw(sql, [job]), /Completed production job evidence is immutable|physical or inspection history/);
   }
   await assert.rejects(() => f.raw("update foundry_billets set production_job_id=null where id=$1", [billet]));
   const kept = await one("select die_id, machine_id from production_jobs where id=$1", [job]);

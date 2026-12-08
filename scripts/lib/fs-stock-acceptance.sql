@@ -67,7 +67,7 @@ insert into public.inventory_items(id,company_id,item_code,item_name,item_catego
 select '91000000-0000-4000-8000-000000000046',company_id,'PKG-'||material_code,material_name,'packing_material','m',240
 from public.packaging_materials where id='91000000-0000-4000-8000-000000000047';
 
-insert into public.billet_batches(id,company_id,batch_number,alloy,temper,diameter_mm,length_mm,total_weight_kg,available_weight_kg,received_date,status)
+insert into private.billet_batches(id,company_id,batch_number,alloy,temper,diameter_mm,length_mm,total_weight_kg,available_weight_kg,received_date,status)
 values ('91000000-0000-4000-8000-000000000050','91000000-0000-4000-8000-000000000001','LEGACY-HEAT-6','6063','T5',177.8,750,82,82,private.business_today(),'available');
 set local session_replication_role=replica;
 insert into public.foundry_batches(id,company_id,batch_number,batch_sequence,furnace_number,alloy,temper,billet_diameter_mm,billet_length_mm,billet_count)

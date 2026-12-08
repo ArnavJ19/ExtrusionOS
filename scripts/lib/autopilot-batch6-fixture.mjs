@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createOperationsFixture, ids as baseIds, istDay } from "./autopilot-batch5-operations-fixture.mjs";
 import { createPressFixture, pIds } from "./autopilot-batch2-fixture.mjs";
 
@@ -8,6 +9,26 @@ export { pIds };
 // Autopilot batch 6 fixture. Builds on the batch 5 operations fixture (full migration chain, synthetic Omalco company,
 // one user per role, customers, invoices, approved billet rate 245/kg) and adds helpers for weighed die bundles,
 // draft and sent quotations, consumables with consumption history, rejected jobs and receipts, and TDS receipts.
+/** A historical goods line on `invoiceId`, linked to a packed bundle of its own dispatch as FS-114 requires
+ *  (fs_invoice_packed_line_required): seeds the dispatch and packing line when the invoice has none. */
+export async function seedPackedGoodsLine(f, invoiceId, { description = "Sliding track", hsn = "7604", quantity = 40, rate = 250, total = 10000, gst = 18 } = {}) {
+  const i = baseIds;
+  const [inv] = (await f.db.query("select order_id, dispatch_id, invoice_number from invoices where id=$1", [invoiceId])).rows;
+  let dispatch = inv.dispatch_id;
+  if (!dispatch) {
+    dispatch = randomUUID();
+    await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles) values($1,$2,$3,$4,current_date-20,'delivered',114,1)",
+      [dispatch, i.company, inv.order_id ?? (await f.order({ kg: 114, pieces: 20 })).order, `DC-${inv.invoice_number.slice(-8)}`]);
+    await f.seed("update invoices set dispatch_id=$2 where id=$1", [invoiceId, dispatch]);
+  }
+  const line = randomUUID();
+  await f.seed(`insert into packing_list_items(id,company_id,dispatch_id,profile_id,bundle_number,number_of_pieces,gross_weight_kg,tare_weight_kg,net_length_m,source_kind,source_record_id)
+    values($1,$2,$3,$4,$5,20,120,6,120,'production',$6)`, [line, i.company, dispatch, i.profile2, `HB-${line.slice(-6)}`,
+    (await f.db.query("select order_id from dispatches where id=$1", [dispatch])).rows[0].order_id]);
+  await f.seed(`insert into invoice_items(company_id,invoice_id,item_description,hsn_code,quantity,unit_rate,line_total,gst_percent,line_kind,source_record_id,source_line_id)
+    values($1,$2,$3,$4,$5,$6,$7,$8,'goods',$9,$10)`, [i.company, invoiceId, description, hsn, quantity, rate, total, gst, dispatch, line]);
+}
+
 export async function createBatch6Fixture() {
   const f = await createOperationsFixture();
   return addBatch6Helpers(f);

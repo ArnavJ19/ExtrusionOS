@@ -65,3 +65,21 @@ export async function attachLoadPhoto(f, dispatch) {
 export async function recordArrival(f, dispatch, plate = truck) {
   return f.call("fs_gate_register","arrive",{ kind:"vehicle", name:"Demo driver", purpose:"Outbound delivery", vehicle:plate, dispatch_id:dispatch },dIds.dispatchUser);
 }
+
+/** Writes the scanned load through the verified loading writer, then scans, weighs and activates it (the dispatch leaves). */
+export async function shipVerified(f, sessionId, labels, options) {
+  const dispatch = await f.writeDispatch(sessionId, dIds.dispatchUser, { verified: true });
+  await verifyAndActivateDispatch(f, dispatch, labels, options);
+  return dispatch;
+}
+
+/** Takes an activated dispatch through the gate: vehicle arrival, load photo and the verified gate-out. By default the
+ *  e-way bill and LR number are on file; pass `documents: false` to leave with the e-way bill acknowledged missing. */
+export async function gateOutDispatch(f, dispatch, plate = truck, { documents = true, ...extra } = {}) {
+  await recordArrival(f, dispatch, plate);
+  await attachLoadPhoto(f, dispatch);
+  if (documents) await f.db.query("update dispatches set eway_bill_number=coalesce(nullif(btrim(eway_bill_number),''),'351234567890'), lr_number=coalesce(nullif(btrim(lr_number),''),'LR-'||dispatch_number) where id=$1", [dispatch]);
+  const [{ dispatch_number: document }] = (await f.db.query("select dispatch_number from dispatches where id=$1", [dispatch])).rows;
+  return f.call("ap_dispatch", "gate_out", { dispatch_id: dispatch, vehicle_number: plate, document_reference: document,
+    ...(documents ? {} : { eway_reason: "E-way bill generated from the portal app" }), ...extra }, dIds.dispatchUser);
+}

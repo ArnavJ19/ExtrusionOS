@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
 import { createBatch6BrowserFixture } from "../scripts/lib/autopilot-batch6-browser-fixture.mjs";
-import { ids as i, istDay } from "../scripts/lib/autopilot-batch6-fixture.mjs";
+import { ids as i, istDay, seedPackedGoodsLine } from "../scripts/lib/autopilot-batch6-fixture.mjs";
 
 let fixture, browser; const contexts = []; const evidence = "docs/evidence/AUTOPILOT_BATCH_6";
 test.before(async () => { fixture = await createBatch6BrowserFixture("ops"); browser = await chromium.launch({ headless: true }); mkdirSync(evidence, { recursive: true }); });
@@ -110,7 +110,7 @@ for (const width of [375, 1280]) {
   test(`AP-082 applicability, export and IRN import at ${width}px`, async () => {
     const { city, pincode, ...historicalBuyer } = SNAPSHOTS[1];
     await setup(f => f.seed("update invoices set issued_at=now(), subtotal=10000, tax_total=1800, grand_total=11800, igst_amount=1800, supplier_snapshot=$2, customer_snapshot=$3 where id=$1", [i.inv1, SNAPSHOTS[0], historicalBuyer]));
-    await setup(f => f.seed("insert into invoice_items(company_id,invoice_id,item_description,hsn_code,quantity,unit_rate,line_total,gst_percent,line_kind) values($1,$2,'Sliding track 6 m','7604',40,250,10000,18,'goods')", [i.company, i.inv1]));
+    await setup(f => seedPackedGoodsLine(f, i.inv1, { description: "Sliding track 6 m" }));
     const v = await open(width, "einvoice", i.accounts);
     await v.page.getByLabel("E-invoicing applies").selectOption("true");
     await v.page.getByLabel("From invoice date").fill(istDay(-90));

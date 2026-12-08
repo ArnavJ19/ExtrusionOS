@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDispatchFixture, dIds as i, istDay } from "../scripts/lib/autopilot-batch4-fixture.mjs";
+import { gateOutDispatch, shipVerified } from "../scripts/lib/fs-dispatch-fixture.mjs";
 
 // Order lifecycle orchestration Phase 7 (migration 20261126100000): shipment tracking, delivery receipts and
 // discrepancies, customer acceptance, the complaint workflow with replacement and credit note, payment follow-up with
@@ -29,7 +30,8 @@ test.after(async () => { await f?.close(); });
 test.beforeEach(async () => { await f.start(); });
 // The engine logs its own failures instead of blocking the business change, so each scenario also proves it logged none.
 test.afterEach(async () => {
-  const errors = await q("select source, message from olo_engine_errors");
+  let errors = [];
+  try { errors = await q("select source, message from olo_engine_errors"); } catch { /* the scenario failed mid-statement; its own error is reported */ }
   await f.rollback();
   assert.deepEqual(errors, [], "the orchestration engine logged no errors");
 });
@@ -46,8 +48,9 @@ async function packed({ tags = [], kg = 570 } = {}) {
 async function ship(order, tags, vehicle = "MH12AB1234") {
   const s = await ap("start", { order_id: order, vehicle_number: vehicle, transporter_id: i.transporter });
   for (const tag of tags) await ap("scan", { session_id: s.id, tag });
-  const d = await f.writeDispatch(s.id);
+  const d = await shipVerified(f, s.id, tags, { plate: vehicle });
   await ap("complete", { id: s.id, dispatch_id: d });
+  await gateOutDispatch(f, d, vehicle);
   return d;
 }
 /** Marks a dispatch delivered with its proof of delivery on file (the existing delivery transition). */
@@ -70,14 +73,14 @@ test("shipment tracking: updates move the shipment through its states; sales rec
   const a = await packed({ tags: ["P7-T1", "P7-T2"] });
   const d = await ship(a.order, ["P7-T1", "P7-T2"]);
   let g = await dt("get", { dispatch_id: d });
-  assert.deepEqual([g.shipment.state, g.shipment.acceptance.outcome, g.manifest.bundles, Number(g.manifest.kg)], ["dispatched", "not_delivered", 2, 228],
-    "leaving the gate does not confirm delivery");
-  await assert.rejects(() => dt("tracking.record", { id: f.next(), dispatch_id: d, kind: "in_transit", source: "customer", note: "Customer says truck passed Nashik" }, i.sales),
+  assert.deepEqual([g.shipment.state, g.shipment.acceptance.outcome, g.manifest.bundles, Number(g.manifest.kg)], ["in_transit", "not_delivered", 2, 228],
+    "the verified gate exit puts the load in transit; it does not confirm delivery");
+  await assert.rejects(() => dt("tracking.record", { id: f.next(), dispatch_id: d, kind: "delayed", source: "customer", note: "Customer says the truck is held at Nashik" }, i.sales),
     /dispatch records in-transit and delay updates/);
   await f.seed("update dispatches set remarks='Unload at gate 3; call Mr Sharma first' where id=$1", [d]);
   const u1 = f.next();
   g = await dt("tracking.record", { id: u1, dispatch_id: d, kind: "in_transit", source: "driver", location: "Nashik toll", note: "Driver called: crossed Nashik at 14:10" });
-  assert.deepEqual([g.replayed, g.dispatch.delivery_status, g.shipment.state, g.tracking[0].status_changed_to], [false, "in_transit", "in_transit", "in_transit"]);
+  assert.deepEqual([g.replayed, g.dispatch.delivery_status, g.shipment.state, g.tracking[0].status_changed_to], [false, "in_transit", "in_transit", null], "the gate exit already moved it; the update is recorded without a second status change");
   assert.equal((await dt("tracking.record", { id: u1, dispatch_id: d, kind: "in_transit", source: "driver", note: "Driver called: crossed Nashik at 14:10" })).replayed, true, "a retry is not recorded twice");
   assert.equal((await one("select remarks from dispatches where id=$1", [d])).remarks, "Unload at gate 3; call Mr Sharma first", "the dispatch's own remarks are kept");
   const eta = new Date(Date.now() + 2 * 86400000).toISOString();

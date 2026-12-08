@@ -80,7 +80,7 @@ export function addBatch8Helpers(f) {
   async function orderHistory(customer, entries) {
     for (const [daysAgo, kg] of entries) {
       const o = await f.order({ kg, pieces: 100, customer });
-      await f.seed("update orders set order_date=current_date-$2::int where id=$1", [o.order, daysAgo]);
+      await f.seed("update orders set order_date=private.ist_today()-$2::int where id=$1", [o.order, daysAgo]);
     }
   }
   /** An assurance action (NOV-069 incoming decision and others) previewed and committed as the employee. */

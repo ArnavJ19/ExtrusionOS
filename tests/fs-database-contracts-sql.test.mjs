@@ -89,7 +89,7 @@ test("fresh migration replay enforces master reviews, historical references, wor
     await t.test("reference health and audited transition contracts survive the migration", async () => {
       await actor(owner);
       const { result } = await one("select public.get_fs_reference_health() as result");
-      assert.equal(result.length, 17);
+      assert.ok(result.length >= 17, "later FS work only adds reference checks");
       assert.ok(result.every(entry => entry.validated && entry.unresolved === 0));
       await actor();
       const transitions = await one(`select private.fs_workflow_can_transition('quote','expired','sent') as blocked,

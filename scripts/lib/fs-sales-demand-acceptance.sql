@@ -47,7 +47,7 @@ insert into public.order_items(company_id,order_id,profile_id,item_description,q
   finishing_type,manufacturing_weight_kg,net_rate,hsn_code,gst_percent)
 values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000010','10000000-0000-4000-8000-000000000004',
   'Warehouse track production',240,6,1440,1200,'mill_finish',1200,300,'760421',18);
-insert into public.billet_batches(company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,rate_per_kg,received_date,status)
+insert into private.billet_batches(company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,rate_per_kg,received_date,status)
 values ('10000000-0000-4000-8000-000000000001','DEMO-SUPPLY-1','6063','T5',300,300,240,private.ist_today(),'available');
 insert into public.system_series(id,company_id,series_code,series_name,system_type)
 values ('10000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000001','DEMO-3T','Three-track demo','three_track_sliding_window');

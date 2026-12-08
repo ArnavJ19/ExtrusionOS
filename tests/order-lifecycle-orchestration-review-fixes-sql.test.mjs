@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDispatchFixture, dIds as i } from "../scripts/lib/autopilot-batch4-fixture.mjs";
+import { finishWeight, stageDispatchWeight } from "../scripts/lib/fs-dispatch-fixture.mjs";
 
 // Review fixes for orchestration batches 2 and 3 (migration 20261123200000), through the real dispatch writer:
 //   1. a dispatch cannot leave while any bundle comes from a job under open QC containment;
@@ -19,7 +20,9 @@ const fin = (command, payload = {}, actor = i.accounts) => f.call("dispatch_fina
 const qc = (command, payload, actor = i.quality) => f.call("quality_containment_command", command, payload, actor);
 const gateOut = d => f.asUser("select public.transition_dispatch_delivery_atomic($1,'dispatched') id", [d], i.dispatchUser);
 
-/** A ready order (570 kg job, QC-approved and packaged), two bundles scanned onto a vehicle and written as a dispatch. */
+/** A ready order (570 kg job, QC-approved and packaged), two bundles scanned onto a vehicle and written as a dispatch
+ *  through the verified loading writer, then scanned and weighed at the gate (the FS verified dispatch release), so
+ *  only the finance and containment checks stand between it and the gate-out. */
 async function loaded({ terms } = {}) {
   const o = await f.order({});
   const job = await f.readyJob({ order: o.order, line: o.line, kg: 570 });
@@ -27,7 +30,8 @@ async function loaded({ terms } = {}) {
   if (terms) await fin("terms.set", { scope: "order", order_id: o.order, terms, reason: "Agreed in the order confirmation" });
   const s = await dispatch("start", { order_id: o.order, vehicle_number: "MH12AB1234", transporter_id: i.transporter });
   for (const tag of ["RF-A1", "RF-A2"]) await dispatch("scan", { session_id: s.id, tag });
-  const d = await f.writeDispatch(s.id);
+  const d = await f.writeDispatch(s.id, i.dispatchUser, { verified: true });
+  await finishWeight(f, await stageDispatchWeight(f, d, ["RF-A1", "RF-A2"]), d);
   return { ...o, job, session: s.id, dispatch: d };
 }
 /** An open containment on the job, seeded directly (the material was packed and loaded before QA held the lot). */
@@ -59,8 +63,11 @@ test("finance: a dispatch whose payment terms are not met is kept pending, relea
   assert.equal((await dispatch("complete", { id: a.session, dispatch_id: a.dispatch })).status, "completed");
 });
 
-test("finance: on credit terms the writer still activates the dispatch at once", async () => {
+test("finance: on credit terms the verified, weighed load leaves without a finance release", async () => {
   const a = await loaded();
+  assert.equal((await one("select delivery_status from dispatches where id=$1", [a.dispatch])).delivery_status, "pending", "the verified writer waits for the gate");
+  assert.notEqual((await fin("status", { dispatch_id: a.dispatch })).state, "blocked");
+  await gateOut(a.dispatch);
   assert.equal((await one("select delivery_status from dispatches where id=$1", [a.dispatch])).delivery_status, "dispatched");
 });
 

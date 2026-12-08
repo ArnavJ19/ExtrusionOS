@@ -39,9 +39,9 @@ test("Profile users can recover a lost attachment confirmation without uploading
     await page.locator("input[type=file]").setInputFiles({
       name: "Section A.dxf", mimeType: "application/octet-stream", buffer: Buffer.from("Synthetic drawing bytes"),
     });
-    await expect(page.getByRole("button", { name: "Retry attachment" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Retry upload" })).toBeEnabled();
     assert.equal(registration.success, true);
-    await page.getByRole("button", { name: "Retry attachment" }).click();
+    await page.getByRole("button", { name: "Retry upload" }).click();
     await expect(page.getByRole("status")).toHaveText('Document "Section A.dxf" uploaded');
     assert.equal(uploads.length, 1);
     assert.equal(uploads[0].mimetype, "image/vnd.dxf");
@@ -66,7 +66,7 @@ test("Dispatch staff register private delivery proof through the capture control
     await page.goto(fixture.base);
     await page.evaluate(([actor, id]) => window.mount("proof", actor, { id }), [operator, dispatch]);
     await page.getByLabel("Transport event remarks").fill("Received at gate");
-    const input = page.locator("input[type=file]");
+    const input = page.getByLabel("Take photo or upload POD");
     await expect(input).toHaveAttribute("capture", "environment");
     await input.setInputFiles({ name: "Receipt.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 synthetic proof") });
     await expect(page.getByRole("status")).toContainText("Proof of delivery uploaded");

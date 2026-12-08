@@ -15,6 +15,11 @@ const denied = e => e.code === "42501";
 const num = v => (v === null || v === undefined ? v : Number(v));
 const one = async (sql, params = []) => (await f.db.query(sql, params)).rows[0];
 const rx = (rpc, command, payload, actor) => f.call("ap_scrap_receipt", command, payload, actor);
+// Foundry tables take writes only through the audited save command (FS foundry commands); its row guards still apply.
+async function foundrySave(kind, table, id, record, actor) {
+  const version = id ? (await one(`select updated_at::text v from ${table} where id=$1`, [id])).v : null;
+  return (await f.asUser("select public.save_foundry_record($1,$2,$3,$4,$5) id", [kind, f.next(), id, version, record], actor))[0].id;
+}
 const checks = { matches_type: true, dry: true, no_iron_steel: true, no_plastic_rubber_wood: true, no_sealed_containers: true, single_alloy: true, clean_surface: true };
 
 /** An object stored in the documents bucket, as the browser upload leaves it. */
@@ -190,15 +195,14 @@ test("exit after step 1: four refusals, the fifth needs a reason and alerts the 
 test("purchase money on metal sources is written by accounts only; floor-recorded external sources queue for accounts", async () => {
   const done = await inspected();
   const c = await rx(null, "complete", { receipt_id: done.id, scrap_type_id: await typeId(), alloy: "6063", readiness: "ready_to_use" }, i.production);
-  await assert.rejects(() => f.asUser("update foundry_aluminium_scrap set rate=150 where id=$1", [c.accepted_scrap_id], i.productionManager), /changed by accounts/);
-  await assert.rejects(() => f.asUser("update foundry_aluminium_scrap set vendor_id=$2 where id=$1", [c.accepted_scrap_id, i.vendor], i.productionManager), /changed by accounts/);
-  await f.asUser("update foundry_aluminium_scrap set notes='Stacked in bay 3' where id=$1", [c.accepted_scrap_id], i.productionManager);
+  await assert.rejects(() => f.asUser("update foundry_aluminium_scrap set notes='Direct write' where id=$1", [c.accepted_scrap_id], i.productionManager), denied);
+  await assert.rejects(() => foundrySave("scrap", "foundry_aluminium_scrap", c.accepted_scrap_id, { rate: 150 }, i.productionManager), /changed by accounts/);
+  await assert.rejects(() => foundrySave("scrap", "foundry_aluminium_scrap", c.accepted_scrap_id, { vendor_id: i.vendor }, i.productionManager), /changed by accounts/);
+  await foundrySave("scrap", "foundry_aluminium_scrap", c.accepted_scrap_id, { notes: "Stacked in bay 3" }, i.productionManager);
 
-  const src = f.next();
-  await assert.rejects(() => f.asUser(`insert into foundry_external_aluminium_sources(id,company_id,source_number,item_type,weight_kg,quantity,source_origin,rate,unit)
-    values($1,$2,'EAS-T-1','aluminum_ingot',2000,80,'Hindalco Renukoot',230,'kg')`, [src, i.company], i.productionManager), /entered by accounts/);
-  await f.asUser(`insert into foundry_external_aluminium_sources(id,company_id,source_number,item_type,weight_kg,quantity,source_origin,unit,alloy)
-    values($1,$2,'EAS-T-1','aluminum_ingot',2000,80,'Hindalco Renukoot','kg','6063')`, [src, i.company], i.productionManager);
+  const ingot = { item_type: "aluminum_ingot", weight_kg: 2000, quantity: 80, source_origin: "Hindalco Renukoot", unit: "kg" };
+  await assert.rejects(() => foundrySave("external_source", null, null, { ...ingot, rate: 230 }, i.productionManager), /entered by accounts/);
+  const src = await foundrySave("external_source", null, null, { ...ingot, alloy: "6063" }, i.productionManager);
   assert.equal((await one("select finance_status from foundry_external_aluminium_sources where id=$1", [src])).finance_status, "pending");
   assert.match((await one("select body from notifications where condition_key=$1", [`fsr:source:${src}`])).body, /^EAS-[0-9-]+: 2,000\.000 kg aluminum ingot alloy 6063\./);
   const queue = await rx(null, "finance_queue", {}, i.accounts);

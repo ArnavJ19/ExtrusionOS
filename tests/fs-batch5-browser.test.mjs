@@ -47,7 +47,7 @@ for (const width of [375, 1280]) {
       await form.getByLabel("Quantity Used").fill("1.5");
       await expect(form.getByText(/Spare value at current rate .?4\.01/)).toBeVisible();
       await form.getByRole("button", { name: "Log Breakdown", exact: true }).click();
-      const issue = page.getByText("Seal leaks during press operation", { exact: true });
+      const issue = page.getByText("Breakdown · Seal leaks during press operation", { exact: true });
       await expect(issue).toBeVisible();
       const saved = await fixture.f.one("select id,cost from breakdown_logs where machine_ref_id=$1", [machine]);
       assert.equal(Number(saved.cost), 1.01);

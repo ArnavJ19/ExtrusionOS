@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createBatch6Fixture, ids as i, istDay } from "../scripts/lib/autopilot-batch6-fixture.mjs";
+import { createBatch6Fixture, ids as i, istDay, seedPackedGoodsLine } from "../scripts/lib/autopilot-batch6-fixture.mjs";
 import { buildInvoiceItems } from "../lib/pcda/invoice.ts";
 import { buildEinvoiceExport } from "../lib/compliance/e-invoice.ts";
 import { buildTallyExport } from "../lib/integrations/tally-xml.ts";
@@ -18,7 +18,7 @@ const seller = { legal_name: "Omalco Extrusion Pvt Ltd", gst_number: "07AAACX123
 const buyer = { company_name: "Sharma Fabricators", gst_number: "27ABCDE1234F1Z0", billing_address: "Gate 3 Chakan MIDC" };
 async function legacyInvoice(id = i.inv1, snapshot = buyer) {
   await f.seed("update invoices set issued_at=now(), subtotal=10000, tax_total=1800, grand_total=11800, igst_amount=1800, supplier_snapshot=$2, customer_snapshot=$3 where id=$1", [id, seller, snapshot]);
-  await f.seed("insert into invoice_items(company_id,invoice_id,item_description,hsn_code,quantity,unit_rate,line_total,gst_percent,line_kind) values($1,$2,'Sliding track','7604',40,250,10000,18,'goods')", [i.company, id]);
+  await seedPackedGoodsLine(f, id);
 }
 
 test("the production invoice writer freezes buyer city/PIN and its sources build a valid e-invoice without master fallback", async () => {

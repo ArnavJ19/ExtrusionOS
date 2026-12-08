@@ -557,7 +557,9 @@ test("worker gateway: refused for signed-in people; people's gateway refused for
   // People cannot queue or edit a message the worker would send; the manual log still works.
   await assert.rejects(f.asUser("insert into outbound_messages(company_id,channel,message_body,recipient_phone,status) values($1,'whatsapp','Pay now','919800000000','queued')", [i.company], i.sales), denied);
   await assert.rejects(f.asUser("insert into outbound_messages(company_id,channel,message_body,recipient_phone,status,message_type) values($1,'whatsapp','x','919800000000','manually_logged','staff_alert')", [i.company], i.sales), denied);
-  await f.asUser("insert into outbound_messages(company_id,channel,message_body,recipient_phone,status,sent_at) values($1,'whatsapp','Called and confirmed','919800000000','manually_logged',now())", [i.company], i.sales);
+  // Manual logs go through the audited WhatsApp record command (FS batch 5); direct inserts stay refused.
+  await assert.rejects(f.asUser("insert into outbound_messages(company_id,channel,message_body,recipient_phone,status,sent_at) values($1,'whatsapp','Called and confirmed','919800000000','manually_logged',now())", [i.company], i.sales), denied);
+  await f.asUser("select public.save_whatsapp_record($1,'log',$2) id", [f.next(), { customer_id: i.customer2, recipient_phone: "919800000000", message_body: "Called and confirmed" }], i.sales);
   await comms("consent_set", { customer_id: i.customer2, opted_in: true, note: "Agreed in person" }, i.sales);
   await f.order({ kg: 100 });
   await tick();

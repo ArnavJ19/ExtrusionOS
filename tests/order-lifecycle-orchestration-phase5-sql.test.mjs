@@ -69,15 +69,21 @@ async function order({ kg = 1000, status = "completed", profile = i.profile2 } =
 /** Moves a job to a status with the press-slot and completion workflows set aside (they are tested elsewhere); every
  * orchestration trigger still runs. */
 async function jobStatus(job, status) {
-  await f.db.exec("alter table production_jobs disable trigger guard_production_job_status; alter table production_jobs disable trigger enforce_production_completion_integrity; alter table production_jobs disable trigger validate_production_start_resources");
+  await f.db.exec("set constraints all immediate; alter table production_jobs disable trigger guard_production_job_status; alter table production_jobs disable trigger enforce_production_completion_integrity; alter table production_jobs disable trigger validate_production_start_resources");
   try { await raw("update production_jobs set status=$2, completed_at=case when $2='completed' then now() else completed_at end where id=$1", [job, status]); }
-  finally { await f.db.exec("alter table production_jobs enable trigger guard_production_job_status; alter table production_jobs enable trigger enforce_production_completion_integrity; alter table production_jobs enable trigger validate_production_start_resources"); }
+  finally {
+    await f.db.exec("set constraints all immediate; alter table production_jobs enable trigger guard_production_job_status; alter table production_jobs enable trigger enforce_production_completion_integrity; alter table production_jobs enable trigger validate_production_start_resources");
+    // ALTER TABLE needs the queued deferred events fired first; put the initially deferred constraints back afterwards.
+    await f.db.exec("do $d$ declare v text; begin select string_agg(distinct format('%I.%I', n.nspname, c.conname), ',') into v from pg_constraint c join pg_namespace n on n.oid = c.connamespace where c.condeferred; if v is not null then execute 'set constraints ' || v || ' deferred'; end if; end $d$");
+  }
 }
-/** A first-stage QC decision written by QA, so the production QC guards run. */
+/** A first-stage QC decision written by QA through the inspection save command, so the production QC guards run. */
+const saveInspection = (requestId, record) => f.asUser("select public.save_quality_inspection($1,null,null,$2)", [requestId,
+  { inspection_date: new Date().toISOString(), weight_per_meter_actual: 0.95, ...record }], i.quality);
 async function inspect(a, kg, status = "approved") {
   const ins = id();
-  await f.asUser(`insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status,batch_number,inspector_name,surface_finish_ok,weight_per_meter_actual)
-    values($1,$2,$3,$4,now(),$5,$6,'LOT-P5','QA day shift',$7,0.95)`, [ins, i.company, a.job, a.profile, kg, status, status === "approved"], i.quality);
+  await saveInspection(ins, { production_job_id: a.job, profile_id: a.profile, quantity_checked_kg: kg, status, batch_number: "LOT-P5", surface_finish_ok: status === "approved",
+    ...(status === "approved" ? {} : { notes: "Recorded by QA day shift" }) });
   return ins;
 }
 /** A treatment batch with one input of `kg` from the job, written with the production triggers enabled. */
@@ -119,7 +125,7 @@ test("runs: a completed run gives QA one initial QC task that closes only when e
   assert.deepEqual(t.map(x => [x.status, x.dept, x.cycle]), [["open", "quality", 1]]);
   const body = await one("select description from tasks where workflow_kind='initial_qc' and workflow_job_id=$1", [a.job]);
   assert.match(body.description, /artificial ageing required/);
-  await assert.rejects(() => f.asUser("update tasks set status='completed' where workflow_kind='initial_qc' and workflow_job_id=$1", [a.job], i.quality), /every produced kilogram/);
+  await assert.rejects(() => f.asUser("update tasks set status='completed' where workflow_kind='initial_qc' and workflow_job_id=$1", [a.job], i.quality), e => e.code === "42501" || /every produced kilogram/.test(e.message), "tasks are written through the task commands only");
   await inspect(a, 600);
   assert.equal((await tasks("initial_qc", a.job))[0].status, "open", "400 kg still has no decision");
   await qcc("open", { job_id: a.job, scope_kg: 400, stage: "first_stage", defect: "Twist beyond tolerance on bundle 4", defect_kind: "non_destructive" });
@@ -380,8 +386,7 @@ test("final QC: a coated or anodized job that needs ageing uses its after-finish
     values($1,$2,$3,$4,'anodizing',current_date-2,current_date,1000,980,20,'completed')`, [fin, i.company, a.order, a.job]);
   let k = await flow(a.job);
   assert.deepEqual([k.qc_stage, num(k.qc_source_kg), num(k.awaiting_decision_kg)], ["after_finishing", 980, 980], "the finishing loss is not awaiting QC");
-  await f.asUser(`insert into quality_inspections(id,company_id,production_job_id,finishing_job_id,profile_id,inspection_date,quantity_checked_kg,status,batch_number,inspector_name,surface_finish_ok,weight_per_meter_actual)
-    values($1,$2,$3,$4,$5,now(),980,'approved','LOT-P5-AN','QA day shift',true,0.95)`, [id(), i.company, a.job, fin, a.profile], i.quality);
+  await saveInspection(id(), { production_job_id: a.job, finishing_job_id: fin, profile_id: a.profile, quantity_checked_kg: 980, status: "approved", batch_number: "LOT-P5-AN", surface_finish_ok: true });
   k = await flow(a.job);
   assert.deepEqual([num(k.approved_kg), num(k.awaiting_decision_kg), k.stage], [980, 0, "awaiting_ageing"]);
   await assert.rejects(() => load(a, 1000), /Only 980 kg of job .* has passed first-stage QC/);

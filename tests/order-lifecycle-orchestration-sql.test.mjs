@@ -9,7 +9,7 @@ import { createAutopilotFixture, apIds as i } from "../scripts/lib/autopilot-bat
 let f;
 let seq = 9000;
 const id = () => `0e100000-0000-4000-8000-${String(seq++).padStart(12, "0")}`;
-const P1 = "0e100000-0000-4000-8000-000000000001", P2 = "0e100000-0000-4000-8000-000000000002", BATCH = "0e100000-0000-4000-8000-000000000003";
+const P1 = "0e100000-0000-4000-8000-000000000001", P2 = "0e100000-0000-4000-8000-000000000002", BATCH = "0e100000-0000-4000-8000-000000000003", SPEC = "0e100000-0000-4000-8000-000000000004";
 
 const q = async (sql, p = []) => (await f.db.query(sql, p)).rows;
 const one = async (sql, p = []) => (await q(sql, p))[0];
@@ -39,6 +39,11 @@ test.before(async () => {
   await seed("update dies set die_type='solid', die_status='active' where id=$1", [i.die]);
   await seed(`insert into foundry_batches(id,company_id,batch_number,alloy,temper,billet_length_mm,billet_diameter_mm,billet_count,batch_sequence,furnace_number,status,production_date,billet_diameter_inch,billet_weight_density_kg)
     values($1,$2,'FB-OLO','6063','T5',800,178,40,1,'F-1','issued',current_date,7,60)`, [BATCH, i.company]);
+  // The billet gate allocates only heats with independently approved passing chemistry against an approved specification.
+  await seed(`insert into alloy_specifications(id,company_id,alloy,revision,source_reference,limits,status,created_by,approved_by,approved_at)
+    values($1,$2,'6063',90,'Synthetic lab reference','{"Si":{"min":0.2,"max":0.6}}','approved',$3,$4,now())`, [SPEC, i.company, i.owner, i.admin]);
+  await seed(`insert into foundry_chemistry_tests(company_id,foundry_batch_id,specification_id,sample_stage,spectrometer_reference,composition,result,tested_by,tested_at,approved_by,approved_at)
+    values($1,$2,$3,'cast','SPEC-OLO','{"Si":0.42}','pass',$4,now(),$5,now())`, [i.company, BATCH, SPEC, i.quality, i.owner]);
 });
 test.after(async () => { await f?.close(); });
 test.beforeEach(async () => { await f.start(); inTx = true; });
@@ -139,7 +144,7 @@ test("billets: allocated stock means no task; the priority allocator verifies an
 
   const assignee = t.assigned_to;
   assert.ok([i.inventory, i.productionManager].includes(assignee), "assigned to the billet inventory department");
-  await assert.rejects(() => f.asUser("update tasks set status='completed' where id=$1", [t.id], assignee), /closes when the billets are allocated/);
+  await assert.rejects(() => f.asUser("update tasks set status='completed' where id=$1", [t.id], assignee), e => e.code === "42501" || /closes when the billets are allocated/.test(e.message));
   await assert.rejects(() => f.asUser("insert into tasks(company_id,title,workflow_key,workflow_kind,workflow_department,workflow_cycle,workflow_due_at) values($1,'Fake','x:1','billet_allocation','foundry',1,now())", [i.company], i.owner), denied);
   const ack = await olo("tasks.acknowledge", { task_id: t.id }, assignee);
   assert.equal(ack.status, "open", "acknowledging does not complete the work");
@@ -186,10 +191,16 @@ test("billets: in-house cast billets are allocated before outsourced ones by the
   await seed("insert into outsourced_billet_batches(id,company_id,batch_number,vendor_id,received_date,alloy,temper,billet_count,billet_diameter_inch,billet_diameter_mm,billet_length_mm,weight_kg,status) values($1,$2,'OB-OLO',$3,current_date,'6063','T5',1,7,178,800,60,'received')", [outsourcedBatch, i.company, i.vendor]);
   const ext = id(), own = id();
   await seed("insert into foundry_billets(id,company_id,outsourced_batch_id,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status,source_type,created_at) values($1,$2,$3,'OB-1',1,7,178,800,'6063','T5',60,'cast','outsourced',now()-interval '2 days')", [ext, i.company, outsourcedBatch]);
+  // A second heat without approved chemistry: its billet is held and must be skipped, not abort the run.
+  const heldBatch = id(), held = id();
+  await seed(`insert into foundry_batches(id,company_id,batch_number,alloy,temper,billet_length_mm,billet_diameter_mm,billet_count,batch_sequence,furnace_number,status,production_date,billet_diameter_inch,billet_weight_density_kg)
+    values($1,$2,'FB-OLO-HELD','6063','T5',800,178,1,2,'F-1','issued',current_date,7,60)`, [heldBatch, i.company]);
   await seed("insert into foundry_billets(id,company_id,foundry_batch_id,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status,source_type) values($1,$2,$3,$4,1,7,178,800,'6063','T5',60,'cast','in_house')", [own, i.company, BATCH, billetCode(1)]);
+  await seed("insert into foundry_billets(id,company_id,foundry_batch_id,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status,source_type) values($1,$2,$3,$4,1,7,178,800,'6063','T5',60,'cast','in_house')", [held, i.company, heldBatch, billetCode(1).replace(/-1-1$/, "-2-1")]);
   await allocate();
   assert.equal((await one("select order_id from foundry_billets where id=$1", [own])).order_id, a.order);
   assert.equal((await one("select order_id from foundry_billets where id=$1", [ext])).order_id, null);
+  assert.equal((await one("select order_id from foundry_billets where id=$1", [held])).order_id, null, "a held heat is skipped, not fatal");
 });
 
 test("material risk: a shortfall after higher-priority demand opens one shortage task before rank 5, and new stock resolves it", async () => {

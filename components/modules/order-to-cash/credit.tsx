@@ -28,7 +28,7 @@ export function ExposureTable({ e }: { e: Exposure }) {
   </dl>;
 }
 
-function DecideHold({ hold, onDone, setMessage }: { hold: Hold; onDone: (text: string) => void; setMessage: (m: { tone: "ok" | "error"; text: string } | null) => void }) {
+function DecideHold({ hold, onDone, setMessage, pageReceipt }: { hold: Hold; onDone: (text: string) => void; setMessage: (m: { tone: "ok" | "error"; text: string } | null) => void; pageReceipt?: boolean }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   async function decide(decision: "approve" | "reject") {
@@ -39,7 +39,8 @@ function DecideHold({ hold, onDone, setMessage }: { hold: Hold; onDone: (text: s
     setBusy(false);
     if (done) {
       const receipt = done.authority_pending ? "First approval recorded. Credit stays on hold until a second approver decides." : text;
-      setMessage({ tone: "ok", text: receipt });
+      // The holds queue announces the receipt once at page level; elsewhere the card shows it.
+      setMessage(pageReceipt ? null : { tone: "ok", text: receipt });
       onDone(receipt);
     }
   }
@@ -50,7 +51,7 @@ function DecideHold({ hold, onDone, setMessage }: { hold: Hold; onDone: (text: s
   </div>;
 }
 
-function HoldCard({ hold, onChanged }: { hold: Hold; onChanged: (text?: string) => void }) {
+function HoldCard({ hold, onChanged, pageReceipt }: { hold: Hold; onChanged: (text?: string) => void; pageReceipt?: boolean }) {
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   return <article className="space-y-2 rounded-xl border border-neutral-200 p-3">
     <div className="flex flex-wrap items-center justify-between gap-2"><Link href={`/orders/${hold.order_id}#credit`} className="font-bold underline">{hold.order_number ?? "Order"}</Link><Pill value={hold.status} /></div>
@@ -60,7 +61,7 @@ function HoldCard({ hold, onChanged }: { hold: Hold; onChanged: (text?: string) 
       {hold.expires_at && hold.status === "approved" ? ` · approval valid until ${fmtWhen(hold.expires_at)} for exposure up to ${inr(hold.approved_exposure)}` : ""}</p>
     {hold.decision_note ? <p className="text-sm">Note: {hold.decision_note}</p> : null}
     {hold.cleared_note ? <p className="text-sm text-neutral-600">{hold.cleared_note}</p> : null}
-    {hold.can_decide ? <DecideHold hold={hold} onDone={onChanged} setMessage={setMessage} /> : hold.status === "held" ? <p className="text-xs text-neutral-500">Waiting for an approver other than the person who entered the order.</p> : null}
+    {hold.can_decide ? <DecideHold hold={hold} onDone={onChanged} setMessage={setMessage} pageReceipt={pageReceipt} /> : hold.status === "held" ? <p className="text-xs text-neutral-500">Waiting for an approver other than the person who entered the order.</p> : null}
     <Message value={message} />
   </article>;
 }
@@ -164,7 +165,7 @@ export function CreditHoldsClient() {
     <Section title="Orders on credit hold" actions={<select aria-label="Hold status" value={status} onChange={e => { setStatus(e.target.value as typeof status); setPage(1); }} className={`${inputClass} w-40`}>
       <option value="held">Waiting</option><option value="approved">Approved</option><option value="rejected">Refused</option><option value="cleared">Cleared</option><option value="all">All</option></select>}>
       {loading && !data ? <Loading what="holds" /> : error ? <Failure text={error} /> : !data?.rows.length ? <Empty>No orders in this list.</Empty>
-        : <div className="space-y-2">{data.rows.map(h => <HoldCard key={h.id} hold={h} onChanged={text => { if (text) setDecided({ tone: "ok", text }); void reload(); }} />)}</div>}
+        : <div className="space-y-2">{data.rows.map(h => <HoldCard key={h.id} hold={h} pageReceipt onChanged={text => { if (text) setDecided({ tone: "ok", text }); void reload(); }} />)}</div>}
       {data ? <Pager page={page} total={data.total_count} onPage={setPage} /> : null}
     </Section>
     <CreditSettings />

@@ -122,18 +122,18 @@ test("changing a foundry alloy replaces the previous chemistry with the selected
     };
     window.renderEntry("foundry");
   });
-  const chemistry = page.getByRole("heading", { name: "Alloy Chemistry", exact: true }).locator("../../..");
-  await expect(chemistry).toContainText("Source: Synthetic 6063; revision 1");
+  const chemistry = page.getByRole("region", { name: "Alloy chemistry", exact: true });
+  await expect(chemistry).toContainText("Synthetic 6063; revision 1");
   await expect(chemistry.locator("input").first()).toHaveValue("Si");
   await chemistry.locator("input").nth(1).fill("0.3");
-  await expect(chemistry).toContainText("chemistry was altered");
+  await expect(chemistry).toContainText("changed planning ranges will be saved");
 
   await page.getByRole("combobox", { name: "Alloy", exact: true }).click();
   await page.getByRole("option", { name: "6061", exact: true }).click();
-  await expect(chemistry).toContainText("Source: Synthetic 6061; revision 2");
+  await expect(chemistry).toContainText("Synthetic 6061; revision 2");
   await expect(chemistry.locator("input").first()).toHaveValue("Mg");
   await expect(chemistry.locator("input").nth(1)).toHaveValue("0.8");
-  await expect(chemistry).not.toContainText("chemistry was altered");
+  await expect(chemistry).not.toContainText("changed planning ranges will be saved");
 
   await page.getByRole("combobox", { name: "Alloy", exact: true }).click();
   await page.getByRole("option", { name: "6082", exact: true }).click();

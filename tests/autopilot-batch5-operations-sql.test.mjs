@@ -134,7 +134,7 @@ test("FS-75 stock corrections need a valued item and a fresh request after the a
 });
 test("AP-062 firm demand uses canonical recovery, drafts stay uncertain and free stock is subtracted once", async () => {
   await f.plannedJob({ kg: 800, days: 3 }); await f.plannedJob({ kg: 800, days: 4 }); await f.plannedJob({ kg: 400, days: 3, firm: false });
-  await f.seed("insert into billet_batches(company_id,batch_number,alloy,temper,diameter_mm,total_weight_kg,available_weight_kg,status,received_date) values($1,'FREE-1','6063','T5',177.8,500,500,'available',current_date)", [i.company]);
+  await f.seed("insert into private.billet_batches(company_id,batch_number,alloy,temper,diameter_mm,total_weight_kg,available_weight_kg,status,received_date) values($1,'FREE-1','6063','T5',177.8,500,500,'available',current_date)", [i.company]);
   const v = await plan("billet_forecast", { show: "all" });
   const group = v.rows.find(x => x.alloy === "6063");
   assert.equal(group.days.length, 7);
@@ -301,6 +301,8 @@ test("AP-085 blockers prevent both direct and proposal month close; second-perso
   assert.equal((await f.one("select status from month_close_exceptions where id=$1", [ex.id])).status, "used");
 });
 test("AP-085 stale exception requests fail and only the nominated head closes", async () => {
+  // The shared invoice is dated relative to today; pin it into the month under close so it stays an open item.
+  await f.seed("update invoices set invoice_date='2026-10-15' where id=$1", [i.inv2]);
   const check = await accounts("close_checklist", { month: "2026-10" });
   const ex = await accounts("request_close_exception", { month: "2026-10", fingerprint: check.fingerprint, reason: "Tally export approved for next working day" });
   await f.seed("update invoices set grand_total=21000 where id=$1", [i.inv2]);

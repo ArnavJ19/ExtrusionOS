@@ -223,7 +223,7 @@ test("AP-072 a line below its floor blocks sending until another approver approv
 
 test("Batch 5 adds the morning job without changing earlier jobs; new tables have RLS and no grants", async () => {
   const jobs = (await f.db.query("select job_key, schedule from private.ap_job_registry() order by job_key")).rows;
-  assert.equal(jobs.length, 33);
+  assert.ok(jobs.length >= 33, "later batches only add jobs");
   assert.ok(jobs.some(j => j.job_key === "quotes.followups" && j.schedule === "morning"));
   assert.ok(jobs.some(j => j.job_key === "stock.reconcile" && j.schedule === "nightly"));
   for (const t of ["quote_followup_settings", "quote_followup_steps", "price_floors", "quote_floor_exceptions"]) {

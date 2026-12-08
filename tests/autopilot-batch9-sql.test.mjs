@@ -59,7 +59,7 @@ test("AP-074 scrap stock by grade reconciles generation - remelt - sales; the be
   await f.scrap({ kg: 200, type: "coating_rejection" });
   await f.scrap({ kg: 100, category: "saw_cut", daysAgo: 1 });
   // The foundry charged 50 kg of the butt-end lot into a furnace.
-  await f.seed("update foundry_aluminium_scrap set available_weight_kg=250 where id=$1", [butt.lot]);
+  await f.remelt(butt.lot, 250);
   const stock = (await f.ap("ap_scrap_sale", "stock", {}, i.inventory)).grades;
   const clean = stock.find(g => g.code === "EXT-CLEAN"), painted = stock.find(g => g.code === "PAINTED");
   assert.deepEqual([clean.generated_kg, clean.pool_kg, clean.remelted_kg, clean.on_hand_kg].map(num), [400, 400, 50, 350]);

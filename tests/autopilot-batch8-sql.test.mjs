@@ -117,7 +117,7 @@ test("AP-069 weekly booked and available kg for the profile's presses, unschedul
 test("AP-050 health falls on a slower order rhythm, lower volume, overdue invoices, complaints and lost quotations; healthy history costs nothing", async () => {
   // Customer 3: ordered every ~30 days for a year, then nothing for 100 days.
   await f.orderHistory(i.customer3, [[100, 1000], [130, 1000], [160, 1000], [190, 1000], [220, 1000], [250, 1000], [280, 1000]]);
-  await f.seed("insert into invoices(id,company_id,customer_id,invoice_number,invoice_date,due_date,subtotal,tax_total,grand_total,amount_paid,status) values($1,$2,$3,'INV-8-OD',current_date-120,current_date-75,10000,1800,11800,0,'sent')",
+  await f.seed("insert into invoices(id,company_id,customer_id,invoice_number,invoice_date,due_date,subtotal,tax_total,grand_total,amount_paid,status) values($1,$2,$3,'INV-8-OD',private.ist_today()-120,private.ist_today()-75,10000,1800,11800,0,'sent')",
     [f.next(), i.company, i.customer3]);
   // Seeds bypass triggers, so the complaint number (orchestration Phase 7) is given here.
   for (let n = 0; n < 2; n++) await f.seed("insert into customer_complaints(id,company_id,customer_id,description,logged_by,logged_at,fingerprint,complaint_number) values($5,$1,$2,'Surface lines on last lot',$3,now()-interval '10 days',$4,$6)", [i.company, i.customer3, i.sales, f.next(), f.next(), `CC-AP8-000${n + 1}`]);
@@ -152,8 +152,8 @@ test("AP-050 health falls on a slower order rhythm, lower volume, overdue invoic
 
 test("AP-050 Monday tells sales how many customers are at risk, once per week; other days are quiet", async () => {
   await f.orderHistory(i.customer3, [[100, 1000], [130, 1000], [160, 1000], [190, 1000]]);
-  await f.seed("insert into invoices(id,company_id,customer_id,invoice_number,invoice_date,due_date,subtotal,tax_total,grand_total,amount_paid,status) values($1,$2,$3,'INV-8-M',current_date-120,current_date-75,10000,1800,11800,0,'sent')", [f.next(), i.company, i.customer3]);
-  const day = async offset => (await f.one("select (current_date - (extract(isodow from current_date)::int - 1) + $1::int)::text d", [offset])).d;
+  await f.seed("insert into invoices(id,company_id,customer_id,invoice_number,invoice_date,due_date,subtotal,tax_total,grand_total,amount_paid,status) values($1,$2,$3,'INV-8-M',private.ist_today()-120,private.ist_today()-75,10000,1800,11800,0,'sent')", [f.next(), i.company, i.customer3]);
+  const day = async offset => (await f.one("select (private.ist_today() - (extract(isodow from private.ist_today())::int - 1) + $1::int)::text d", [offset])).d;
   const notices = async () => (await f.one("select count(distinct condition_key)::int n from notifications where notification_type='customer_health'")).n;
   await f.one("select private.ap8_health_run($1, null, $2::date) v", [i.company, await day(2)]);
   assert.equal(await notices(), 0, "Wednesday: scored, nobody told");
@@ -216,7 +216,7 @@ test("AP-020 a certificate draft keeps what was read; confirming checks the spec
   assert.deepEqual(ok.edited_fields.sort(), ["cu", "mg", "mn", "ti", "zn"], "the fields the person had to type");
   // Releasing the accepted material links the batch; its empty heat number is filled from the certificate.
   const batch = f.next();
-  await f.seed("insert into billet_batches(id,company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,received_date,status) values($1,$2,'B-8-1','6063','F',1000,1000,current_date,'available')", [batch, i.company]);
+  await f.seed("insert into private.billet_batches(id,company_id,batch_number,alloy,temper,total_weight_kg,available_weight_kg,received_date,status) values($1,$2,'B-8-1','6063','F',1000,1000,current_date,'available')", [batch, i.company]);
   await f.seed("insert into incoming_stock_releases(company_id,receipt_line_id,billet_batch_id,quantity_kg,released_by) values($1,$2,$3,1000,$4)", [i.company, r.line, batch, i.inventory]);
   const coverage = await f.ap("ap_mtc", "coverage", {}, i.quality);
   assert.equal(coverage.traced, coverage.batches, "every billet batch traces to a certificate");

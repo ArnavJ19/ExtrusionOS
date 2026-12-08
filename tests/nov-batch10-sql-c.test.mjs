@@ -266,9 +266,12 @@ test("NOV-074: readings are immutable, paired explicitly and reconciled within t
   await assert.rejects(() => read(id, "gross", 4900, -30), /in the future/);
   await assert.rejects(() => read(id, "gross", 4900, 60 * 49), /more than 48 hours old/);
   await assert.rejects(() => f.prepare({ action: "weigh.read", id, kind: "gross", weight_value: 4900, unit: "lb", read_at: at(5), source: "manual", stable: true, vehicle_registration_read: "MH121000" }, i.dispatch), /Use kg or t/);
-  confirmed(await read(id, "gross", 4860, 10, { source: "device", provider_ref: "PKT-1001", stable: false }));
-  await assert.rejects(() => read(id, "gross", 4860, 9, { source: "device", provider_ref: "PKT-1001" }), /repeated packet/);
-  confirmed(await read(id, "gross", 4850, 5, { source: "device", provider_ref: "PKT-1002" }));
+  // Device weights arrive only as verified edge readings (FS instrument evidence); a typed "device" slip is refused.
+  const typedDevice = await read(id, "gross", 4860, 10, { source: "device", provider_ref: "PKT-1001", stable: false });
+  assert.equal(typedDevice.state, "rejected");
+  assert.match(JSON.stringify(typedDevice.result), /verified edge reading/);
+  confirmed(await read(id, "gross", 4860, 10, { stable: false }));
+  confirmed(await read(id, "gross", 4850, 5));
   const tare = await readingId(id, 4200), unstable = await readingId(id, 4860), gross = await readingId(id, 4850);
   await assert.rejects(() => f.prepare({ action: "weigh.pair", id, gross_reading_id: unstable, tare_reading_id: tare, note }, i.dispatch), /Only stable readings/);
   await assert.rejects(() => f.prepare({ action: "weigh.pair", id, gross_reading_id: tare, tare_reading_id: gross, note }, i.dispatch), /one gross and one tare/);

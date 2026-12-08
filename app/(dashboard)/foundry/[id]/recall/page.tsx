@@ -80,6 +80,11 @@ export default async function HeatRecallPage({ params, searchParams }: {
       </section>
       <section className="space-y-3">
         <h2 className="font-bold">Material holds ({data.hold_count})</h2>
+        {open && data.quality_recall ? <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+          Quality recall open since {new Date(data.quality_recall.opened_at).toLocaleDateString("en-IN")}: {data.quality_recall.reason}.
+          Held material can be reworked or scrapped, but not released, until quality records an approved passing heat retest and closes that recall.{" "}
+          <Link href={"/quality/trace?view=recalls&id=" + data.quality_recall.id} className="font-semibold underline">Open the quality recall</Link>
+        </p> : null}
         {data.holds.map(hold => {
           const href = hold.stock_id ? "/inventory/stock-balances/" + hold.stock_id : hold.finishing_job_id ?
             "/production/finishing/" + hold.finishing_job_id : "/production/" + hold.production_job_id;
@@ -116,9 +121,9 @@ export default async function HeatRecallPage({ params, searchParams }: {
               </details> : null}
               {data.can_release ? <details><summary className="cursor-pointer font-semibold">Review disposition</summary>
                 <div className="mt-3 space-y-4">
-                  <HeatRecallForm heat={id} recall={ncr.id} hold={hold.id} command="release" label="Release after passing reinspection">
+                  {data.quality_recall ? null : <HeatRecallForm heat={id} recall={ncr.id} hold={hold.id} command="release" label="Release after passing reinspection">
                     <EvidenceField name="reason" label="Release reason and reinspection reference" />
-                  </HeatRecallForm>
+                  </HeatRecallForm>}
                   {hold.stock_id ? <HeatRecallForm heat={id} recall={ncr.id} hold={hold.id} command="scrap" label="Post weighed bundle to scrap">
                     <QuantityField name="weighed" label="Whole bundle weight in kg" />
                     <EvidenceField name="reason" label="Scrap disposition and weigh sheet" />

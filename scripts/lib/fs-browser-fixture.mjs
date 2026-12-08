@@ -43,7 +43,7 @@ export async function createFsBrowserFixture({ maintenance = false, attachments 
   const sourceNames=['searchPhysicalBilletLotsAction','reconcileBilletIdentityAction','approveManualWeighingAction'];
   const nitridingNames=['recordDieNitridingAction'],referenceNames=['validateReferenceRepairsAction'];
   const configurationNames=['saveCompanyConfigurationAction'];
-  const maintenanceNames=['prepareMaintenanceBillAction','saveMaintenanceRecordAction','resolveMaintenanceBreakdownAction','reverseMaintenanceSpareUsageAction','readMaintenanceSpareLedgerAction','changeMaintenanceSpareCountAction'];
+  const maintenanceNames=['prepareMaintenanceBillAction','saveMaintenanceRecordAction','resolveMaintenanceBreakdownAction','reverseMaintenanceSpareUsageAction','readMaintenanceSpareLedgerAction','changeMaintenanceSpareCountAction','updateMaintenanceSpareMinimumAction'];
   const actionNames=[...foundationNames,...lifecycleNames,...sourceNames,...nitridingNames,...referenceNames,...configurationNames,
     ...(maintenance ? maintenanceNames : []),...(attachments ? attachmentNames : []),...(energy ? energyNames : []),
     ...(profitability ? profitabilityNames : []),...(communications ? communicationNames : []),...(catalog ? catalogNames : [])];
@@ -63,6 +63,8 @@ export async function createFsBrowserFixture({ maintenance = false, attachments 
     '@/lib/actions/company-configuration':proxy(configurationNames)
   };
   if (maintenance) aliases['@/lib/actions/maintenance']=proxy(maintenanceNames);
+  // The breakdown form's photo capture shares the floor kit, which reaches the autopilot gateway (a server module).
+  if (maintenance) aliases['@/lib/actions/autopilot']="export async function autopilotAction(){return {success:false,error:'Floor commands are outside this browser fixture',unavailable:true}}";
   if (energy) aliases['@/lib/actions/energy']=proxy(energyNames);
   if (profitability) aliases['@/lib/actions/profitability']=proxy(profitabilityNames);
   if (communications) aliases['@/lib/actions/commercial-records']=proxy(communicationNames);

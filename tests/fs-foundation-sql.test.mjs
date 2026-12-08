@@ -103,11 +103,11 @@ test('FS batch 1: executable authorization, chemistry, reconciliation and releas
     });
     await scenario('missing specs, impossible totals, missing and unapproved elements fail closed', async () => {
       const heat=await batch(f);
-      await assert.rejects(record(f,heat,{Al:99,Si:1}),/specification missing/i);
+      await assert.rejects(record(f,heat,{Al:99,Si:1}),/specification missing|approve an applicable alloy specification/i);
       await specification(f);
-      for(const composition of [{Al:60,Si:60},{Al:-1,Si:1},{Al:'99',Si:1},{}]) await assert.rejects(record(f,heat,composition),/chemistry_composition_possible/i);
-      await assert.rejects(record(f,heat,{Al:99,Si:1}),/Missing measured percentage for Mg/);
-      await assert.rejects(record(f,heat,{Al:98,Si:0.5,Mg:0.5,Fe:1}),/No approved limit for reported element Fe/);
+      for(const composition of [{Al:60,Si:60},{Al:-1,Si:1},{Al:'99',Si:1},{}]) await assert.rejects(record(f,heat,composition),/chemistry_composition_possible|Measured percentage/i);
+      await assert.rejects(record(f,heat,{Al:99,Si:1}),/Missing measured percentage for Mg|Provide every element required/);
+      await assert.rejects(record(f,heat,{Al:98,Si:0.5,Mg:0.5,Fe:1}),/No approved limit for reported element Fe|reported elements lack an approved limit/);
     });
     await scenario('the server overrides claimed pass/fail and binds exact approved revision', async () => {
       const spec=await specification(f), heat=await batch(f);
@@ -118,7 +118,7 @@ test('FS batch 1: executable authorization, chemistry, reconciliation and releas
       const passed=await record(f,heat,{Al:98.8,Si:0.5,Mg:0.7},i.quality,'fail');
       const row=await f.one('select result,specification_id from foundry_chemistry_tests where id=$1',[passed]);
       assert.deepEqual(row,{result:'pass',specification_id:spec});
-      await assert.rejects(f.asUser('select public.approve_foundry_chemistry_test($1)',[passed],i.quality),/different person/i);
+      await assert.rejects(f.asUser('select public.approve_foundry_chemistry_test($1)',[passed],i.quality),/different (person|quality user)/i);
       await f.asUser('select public.approve_foundry_chemistry_test($1)',[passed],i.owner);
       assert.equal((await f.one('select private.fs_batch_chemistry_releasable($1,$2) ok',[heat,i.company])).ok,true);
       await record(f,heat,{Al:98,Si:2,Mg:0});
@@ -157,7 +157,7 @@ test('FS batch 1: executable authorization, chemistry, reconciliation and releas
       assert.ok(rows.every(row=>row.parent!==null));
       assert.ok(rows.some(row=>row.constraint==='fs_spare_usage_breakdown_fk'));
       assert.ok(rows.some(row=>row.constraint==='fs_expense_legacy_maintenance_fk' && row.parent==='breakdown_logs'));
-      await assert.rejects(f.asUser('select public.get_fs_reference_health()',[],i.sales),/Only an active owner/i);
+      await assert.rejects(f.asUser('select public.get_fs_reference_health()',[],i.sales),/Only (an )?active owners?/i);
     });
     await scenario('packaging reconciliation pages on server and reports missing stock without inventing zero', async () => {
       for(let n=0;n<12;n++) await f.seed("insert into packaging_materials(id,company_id,material_code,material_name,material_type,unit,current_stock,consumption_rate) values($1,$2,$3,'FS test film','stretch_film','meter',100,1)",[nid(99100+n),i.company,`FS-${n.toString().padStart(2,'0')}`]);
@@ -180,7 +180,7 @@ test('FS batch 1: executable authorization, chemistry, reconciliation and releas
       await f.asOwnerFor('delete from packaging_job_materials where id=$1',[line.id],i.productionManager);
       assert.deepEqual(await balances(),[100,100]);
       await f.seed("update inventory_items set current_stock=99 where company_id=$1 and item_code='PKG-FS-GUARD'",[i.company]);
-      await assert.rejects(f.asOwnerFor(insert,[i.company,job,material,i.productionManager],i.productionManager),/balances disagree/i);
+      await assert.rejects(f.asOwnerFor(insert,[i.company,job,material,i.productionManager],i.productionManager),/balances disagree|Reconcile packaging and inventory/i);
       assert.deepEqual(await balances(),[100,99]);
       assert.equal(Number((await f.one('select count(*) n from packaging_job_materials where job_id=$1',[job])).n),0);
     });

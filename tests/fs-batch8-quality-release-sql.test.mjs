@@ -67,7 +67,7 @@ test("keyed stock inspections and job evidence gate reservations and packing", {
       const approval = nid(99704);
       const version = await currentVersion(draft);
       await assert.rejects(save(approval, { ...approved, surface_finish_ok: false }, ids.quality, draft, version), /passing surface/i);
-      await assert.rejects(save(approval, approved, ids.quality, draft, version), /planned results are missing/i);
+      await assert.rejects(save(approval, approved, ids.quality, draft, version), /planned results are missing|\d+ missing and \d+ out-of-limit results/i);
 
       await query("update inspection_plans set status='superseded',superseded_at=clock_timestamp() where id=$1", [ids.plan]);
       await query(`insert into inspection_plans(id,company_id,profile_id,version,status,sampling_instruction,created_by,approved_by,approved_at)
@@ -96,11 +96,11 @@ test("keyed stock inspections and job evidence gate reservations and packing", {
       await assert.rejects(save(nid(99709), { ...inspected, status: "rejected", notes: "Surface coating peeled" }), /open reservations/i);
       await save(nid(99709), { ...inspected, status: "rework", notes: "Surface coating peeled" });
       assert.deepEqual(await holds(), [{ source_kind: "reservation", source_id: reservation, reason: "stock_hold" }]);
-      await assert.rejects(tag(reservation, nid(99710)), /QC hold/i);
+      await assert.rejects(tag(reservation, nid(99710)), /QC hold|latest inspection on this stock batch is rework/i);
       await assert.rejects(f.asUser("select public.save_ready_dispatch_atomic(null,$1,$2)", [{ order_id: ids.order, dispatch_date: "2026-11-24",
         total_weight_kg: 5.51, total_tare_weight_kg: 1 }, [{ source_kind: "reservation", source_line_id: reservation, source_record_id: ids.order,
         reservation_id: reservation, profile_stock_batch_id: stock.id, profile_id: ids.profile2,
-        bundle_number: "FS8-9707", number_of_pieces: 1, net_length_m: 5.8, gross_weight_kg: 6.51, tare_weight_kg: 1 }]], ids.owner), /QC hold/i);
+        bundle_number: "FS8-9707", number_of_pieces: 1, net_length_m: 5.8, gross_weight_kg: 6.51, tare_weight_kg: 1 }]], ids.owner), /QC hold|latest inspection on this stock batch is rework/i);
       assert.equal(Number((await query("select total_weight_kg from profile_stock_batches where id=$1", [stock.id]))[0].total_weight_kg), 11.02);
       assert.equal(Number((await query("select count(*) n from profile_stock_consumptions where reservation_id=$1", [reservation]))[0].n), 0);
       await f.asUser("update profile_stock_reservations set status='released' where id=$1", [reservation], ids.owner);

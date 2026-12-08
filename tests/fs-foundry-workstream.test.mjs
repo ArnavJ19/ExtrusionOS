@@ -95,8 +95,10 @@ test("chemistry is computed on the server and the earlier result is held until i
   await one("select public.approve_metal_balance_tolerance('melting',0.1,0,'Test tolerance reference')");
   await as(quality);
   await one("select public.approve_foundry_alloy_spec($1)", [spec]);
-  await as(operator);
+  // Setup: the heat is already cast (foundry tables take staff writes only through their commands).
+  await database.exec("reset role");
   await database.query("update public.foundry_batches set status='cast' where id=$1", [heat]);
+  await as(operator);
   await assert.rejects(one("select public.record_measured_foundry_cast($1,2,44,0,3,15,'','test slip')", [heat]), /exceed the charge/);
   await one("select public.record_measured_foundry_cast($1,2,44,0,3,13,'','test slip')", [heat]);
   await assert.rejects(one("select public.record_foundry_chemistry_test($1,'cast',$2,'pass')", [heat, { Si: 60, Mg: 60 }]), /at most 100/);
@@ -111,7 +113,9 @@ test("chemistry is computed on the server and the earlier result is held until i
   await assert.rejects(one("select public.review_foundry_sample($1,null)", [borderline]), /concession reason/);
   await one("select public.review_foundry_sample($1,'Reviewed against the borderline procedure')", [borderline]);
   assert.equal((await one("select result from public.foundry_chemistry_tests where id=$1", [borderline])).result, "borderline");
-  await assert.rejects(database.query("update public.foundry_batches set status='ready' where id=$1", [heat]), /homogenising/);
+  await assert.rejects(database.query("update public.foundry_batches set status='ready' where id=$1", [heat]), /permission denied/);
+  const { version } = await one("select updated_at::text version from public.foundry_batches where id=$1", [heat]);
+  await assert.rejects(one("select public.save_foundry_record('heat',$1,$2,$3,$4)", [id(60), heat, version, { status: "ready" }]), /homogenising/);
 });
 
 test("an indexed sale uses the weighed bin once and carries the accounts TCS amount to the invoice", async () => {

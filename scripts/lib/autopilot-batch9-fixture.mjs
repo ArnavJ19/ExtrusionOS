@@ -47,6 +47,20 @@ export function addBatch9Helpers(f) {
     return { ...o, dispatch, invoice: invoiceId, value, tax };
   }
   /** In-house scrap: a process-scrap record classified as `category` and sent to the foundry pool, or another scrap type kept in the yard. */
+  /** Runs one fixture write with triggers enabled (f.seed turns them off). */
+  const withTriggers = async (sql, params = []) => (await f.raw(sql, params)).rows;
+  /** The foundry charges kilograms of a scrap lot into a furnace: a heat and charge sheet, then the charge line posts the remelt. */
+  async function remelt(lot, availableKg) {
+    const heat = f.next(), sheet = f.next();
+    const { weight_kg: weight, available_weight_kg: available } = await f.one("select weight_kg, available_weight_kg from foundry_aluminium_scrap where id=$1", [lot]);
+    const charge = Number(available ?? weight) - availableKg;
+    await f.seed(`insert into foundry_batches(id,company_id,batch_number,batch_sequence,furnace_number,alloy,temper,billet_diameter_mm,billet_length_mm,billet_count)
+      values($1,$2,$3,1,'MF-01','6063','T5',177.8,750,1)`, [heat, i.company, `HEAT-9-${heat.slice(-4)}`]);
+    await f.seed(`insert into foundry_charge_sheets(id,company_id,heat_id,alloy,charged_kg,predicted_chemistry,weighed_lots,reviewed_fingerprint,posted_by)
+      values($1,$2,$3,'6063',$4,'{}','[]','fixture',$5)`, [sheet, i.company, heat, charge, i.owner]);
+    await withTriggers(`insert into foundry_charge_lines(company_id,sheet_id,scrap_lot_id,external_lot_id,source_label,charge_kg,weight_reference)
+      values($1,$2,$3,null,'Fixture scrap charge',$4,'WT-9')`, [i.company, sheet, lot, charge]);
+  }
   async function scrap({ kg, type = "process_scrap", category = "butt_end", daysAgo = 2 } = {}) {
     const record = f.next();
     const scrapJob = type === "process_scrap" ? (await f.job({ status: "completed", plannedIn: -3 })).job : null;
@@ -55,7 +69,8 @@ export function addBatch9Helpers(f) {
     let lot = null;
     if (type === "process_scrap") {
       lot = f.next();
-      await f.seed(`insert into foundry_aluminium_scrap(id,company_id,scrap_number,scrap_source,weight_kg,available_weight_kg,scrap_quality,status,received_date,alloy,scrap_category,source_scrap_record_id)
+      // Triggers stay on for the lot so its FS stock ledger account opens with the receipt; withdrawals reconcile to it.
+      await withTriggers(`insert into foundry_aluminium_scrap(id,company_id,scrap_number,scrap_source,weight_kg,available_weight_kg,scrap_quality,status,received_date,alloy,scrap_category,source_scrap_record_id)
         values($1,$2,$3,'in_house',$4,$4,'clean','available',current_date-$5::int,'6063',$6,$7)`, [lot, i.company, `SCR-9-${lot.slice(-4)}`, kg, daysAgo, category, record]);
       await f.seed("insert into production_scrap_lines(company_id,scrap_record_id,production_job_id,category,weight_kg,recoverable,alloy,foundry_scrap_id) values($1,$2,$3,$4,$5,true,'6063',$6)", [i.company, record, scrapJob, category, kg, lot]);
     }
@@ -86,7 +101,7 @@ export function addBatch9Helpers(f) {
   }
   const decide = (id, decision = "accept", actor = i.owner, extra = {}) => f.call("ap_proposals", "decide", { id, decision, ...extra }, actor);
   const openProposals = type => f.db.query("select * from proposals where company_id=$1 and proposal_type=$2 and status='open' order by created_at, target_key", [i.company, type]).then(r => r.rows);
-  return { ...f, rate, floor, invoice, scrap, stock, preparedBundle, bill, decide, openProposals };
+  return { ...f, rate, floor, invoice, scrap, remelt, stock, preparedBundle, bill, decide, openProposals };
 }
 
 export { addBatch8Helpers };
