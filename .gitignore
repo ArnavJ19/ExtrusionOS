@@ -13,3 +13,9 @@ test-results/
 .worktrees/
 .vercel
 .env*
+
+# local scratch / logs
+.tmp-*
+scripts/.tmp-*
+debug.log
+.claude/worktrees/
