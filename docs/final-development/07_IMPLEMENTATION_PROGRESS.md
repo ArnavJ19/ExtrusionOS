@@ -43,3 +43,25 @@ Branch `feat/final-consolidation`. Each entry names its evidence. Nothing here i
 | §12 durable events | Added event version, correlation and causation; failed emits are re-emitted by the scheduled scan with the same dedupe key. Already present and kept: outbox, dedupe, delivery history, backoff retry, dead letter after 5 attempts, audited manual retry, scheduled-job health | `20261213500000`; `tests/phase3-event-backbone-sql.test.mjs` |
 | Critical effects | Stock, holds, financial posting and authorisation stay transactional; alert and event failures are recorded and never block or release anything | triggers catch into `domain_event_emit_errors` / `olo_engine_errors` |
 | Not in scope of this phase | Phase 4 SOP engine | directive Phase 4 |
+
+## Phase 4 — Enterprise SOP enforcement engine (13 Dec 2026)
+
+| §13 capability | Before this phase | Now | Evidence |
+| --- | --- | --- | --- |
+| Version-controlled procedures, maker-checker release | Present (`procedure_versions`, plan released by a different reviewer) | Kept | `20261022390000`, `20261028010000` |
+| Department / role assignment | Owner, backup, verification roles present | Each procedure can be tagged with one of the 36 §13.1 areas | `operating_procedures.department_area` |
+| Employee qualification | Only for QC release and production start | A plan can require a competency; the performer needs independent standing (same rule as the existing gates: not expired, not revoked, not outdated by a procedure revision) at start and at completion | `private.sop_require_qualification` |
+| Mandatory sequential steps | Present | Kept as the default | |
+| Parallel prerequisites | Missing | Neighbouring steps in the same group may be recorded in any order; the next step waits for the whole group | `allowed_steps` in the run view |
+| Conditional branches | Missing | A step can apply only when an earlier measurement is above or below a value; otherwise it is shown as not applicable | `when` |
+| Numeric measurements, approved ranges | Present (out of range → independent rework review) | Kept | |
+| Instrument-generated evidence | Missing | A measurement can require an active instrument whose latest check passed and is still valid, with the reading inside the instrument's range | `measuring_instruments`, `instrument_checks` |
+| Photographs, documents | Missing | Stored in this run's storage folder and checked to exist before the step is accepted | `floor-media/…/sop_step/<run>/`, `documents/…/sop-evidence/<run>/` |
+| Signatures | Missing | The performer types their registered full name | |
+| QR scanning | Missing | Scanned ExtrusionOS labels (EO/EO2) or typed codes, matched to a die, billet, bundle, machine or active instrument of the company | |
+| Time-based restrictions, mandatory waiting | Missing | A step can require 1 minute to 7 days after the previous step's evidence; refused earlier. Clock-window restrictions (e.g. only on a given shift) are not added | `wait_minutes` |
+| Independent verification, repeat inspection | Present | Kept | |
+| Recurring procedures, effectiveness review | Present (opening/closing routines; procedure improvements with measured outcome) | Kept | |
+| Exception requests, authorised deviations, corrective action | Present elsewhere (`exception_requests`, NCR/CAPA); not re-audited in this phase | — | |
+| Linked to business commands and DB gates | Transaction steps are rechecked at submit and completion | Unchanged and tested: a released checklist cannot complete while the linked record is outside its accepted states | phase 4 SQL test |
+| §13.1 coverage of 36 areas | No register | `/tasks/procedures/coverage` shows each area as covered, instructions only, draft or missing. **No operating parameters were invented**: an area without an approved Omalco procedure stays "missing" until its business owner writes and approves one (D-11) | `sop_coverage_command` |

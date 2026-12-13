@@ -65,3 +65,14 @@ Measured in run 3:
 | `sql/fs-schema-contracts.sql` | Phase 3 contracts (event columns, reconciliation in the scan, deadlines in the hourly run, 4 handoff triggers, lead-time RLS and anon refusal) | pass |
 
 Full gates: lint pass; typecheck pass; build pass (`/production/preparation` built); unit 1,431/1,431; PGlite `test:database` 2,213/2,213 (a first run made while lint, typecheck and build ran concurrently showed load-related failures in Autopilot batch 6/7 suites; batch 7 alone passed 13/13 and the isolated full rerun passed everything); `db:checksums` 522 match; `db:authority --check` current; native PostgreSQL 17 `test:postgres`: 2 baselines + 522 migrations replayed, contracts pass, all 10 batches pass.
+
+## Phase 4 (13 Dec 2026)
+
+| Test | Covers | Result |
+| --- | --- | --- |
+| `tests/phase4-sop-engine-sql.test.mjs` | Plan validation of new kinds and modifiers; qualification gate (none, expired, independent) using the shared competency standing rule; die QR/typed scan matched to records; calibrated instrument offered only when its latest check passed and is current, reading inside its range; typed-name signature; photo and document must exist in this run's storage folder; waiting period refusal; conditional step skipped or applied; parallel group in any order; coverage register of 36 areas with role checks and audit; database output parsed by the UI schemas | 6/6 |
+| `tests/phase4-sop-unit.test.mjs` | Plan rules in the editor, bounded evidence fields and run-shaped storage paths, run view defaults, scan parsing (label id, typed code, links refused) | 4/4 |
+| `tests/guided-sop.test.mjs`, `tests/sop-server-actions.test.mjs` (existing) | Regression of the guided SOP engine, including transaction prerequisites rechecked at completion | 13/13 |
+| `sql/fs-schema-contracts.sql` | Phase 4 contracts (36 areas, qualification, evidence and allowed steps in the command, shared competency rule, anon refused, evidence check private) | pass |
+
+Full gates: lint pass; typecheck pass; build pass (`/tasks/procedures/coverage` built); unit 1,435/1,435 (1,431 earlier plus 4 new); PGlite `test:database` 2,218/2,219 — the one failure, `AP-066` in `tests/autopilot-batch2-sql.test.mjs`, depends on the wall clock (its shift window is taken when the test starts and the run crossed the 22:00 shift change); it passes when run alone. A second full run was invalidated by the harness's own guard because a new migration file was added during it ("Migration source changed after preparing the test database"), not by a defect. `db:checksums` 523 match; `db:authority --check` current; native PostgreSQL 17 `test:postgres`: 2 baselines + 523 migrations replayed, contracts pass, all 10 batches pass.

@@ -28,6 +28,10 @@
     { "id": "P3-02", "domain": "orchestration", "status": "partial", "evidence": ["supabase/migrations/20261213700000_phase3_department_handoffs.sql", "tests/phase3-department-handoffs-sql.test.mjs"], "hosted": "not_applied" },
     { "id": "P3-03", "domain": "orchestration", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213600000_phase3_preparation_deadlines.sql", "app/(dashboard)/production/preparation/page.tsx", "tests/phase3-preparation-deadlines-sql.test.mjs"], "hosted": "not_applied" },
     { "id": "P3-04", "domain": "orchestration", "status": "partial", "evidence": ["docs/final-development/10_DEPARTMENT_HANDOFF_MATRIX.md"], "hosted": "n/a" },
-    { "id": "P3-05", "domain": "events", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213500000_phase3_event_backbone.sql", "tests/phase3-event-backbone-sql.test.mjs"], "hosted": "not_applied" }
+    { "id": "P3-05", "domain": "events", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213500000_phase3_event_backbone.sql", "tests/phase3-event-backbone-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P4-01", "domain": "sop", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213800000_phase4_sop_engine.sql", "tests/phase4-sop-engine-sql.test.mjs", "tests/phase4-sop-unit.test.mjs"], "hosted": "not_applied" },
+    { "id": "P4-02", "domain": "sop", "status": "verified_complete", "evidence": ["tests/phase4-sop-engine-sql.test.mjs", "tests/guided-sop.test.mjs"], "hosted": "n/a" },
+    { "id": "P4-03", "domain": "sop", "status": "partial", "evidence": ["app/(dashboard)/tasks/procedures/coverage/page.tsx", "tests/phase4-sop-engine-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P4-04", "domain": "sop", "status": "not_reaudited", "evidence": [], "hosted": "not_reaudited" }
   ]
 }

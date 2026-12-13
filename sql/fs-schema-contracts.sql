@@ -180,3 +180,22 @@ begin
     raise exception 'Phase 3 contract: preparation lead times must keep RLS and refuse anon';
   end if;
 end $$;
+
+-- Phase 4 SOP engine contracts (20261213800000).
+do $$
+declare v text := (select prosrc from pg_proc where oid = 'public.guided_sop_command(text,jsonb)'::regprocedure);
+begin
+  if (select count(*) from private.sop_areas()) <> 36 then
+    raise exception 'Phase 4 contract: the department coverage register must list the 36 §13.1 areas';
+  end if;
+  if position('sop_require_qualification' in v) = 0 or position('sop_step_evidence' in v) = 0 or position('allowed_steps' in v) = 0 then
+    raise exception 'Phase 4 contract: guided SOP commands must check qualification, verify step evidence and enforce allowed steps';
+  end if;
+  if position('competency_standing' in (select prosrc from pg_proc where oid = 'private.sop_require_qualification(public.sop_execution_plans,uuid)'::regprocedure)) = 0 then
+    raise exception 'Phase 4 contract: SOP qualification must use the shared competency standing rule';
+  end if;
+  if has_function_privilege('anon', 'public.sop_coverage_command(text,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'private.sop_step_evidence(uuid,uuid,text,jsonb,jsonb,numeric)', 'execute') then
+    raise exception 'Phase 4 contract: SOP coverage must refuse anon and evidence checks must stay private';
+  end if;
+end $$;

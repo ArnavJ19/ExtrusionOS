@@ -38,6 +38,10 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P3-03 | Preparation deadlines with re-evaluation (§10) | `20261213600000`, `/production/preparation` | `implemented_unverified` (hosted) | deadline tests | D-09 (lead times), D-10 |
 | P3-04 | Verification-based task lifecycle (§11) | task guards | `partial` | `10` | D-09 (second-person verification) |
 | P3-05 | Durable events: correlation, causation, version, reconciliation (§12) | `20261213500000` | `implemented_unverified` (hosted) | event backbone tests | D-10 |
+| P4-01 | SOP engine capabilities (§13): versioning, roles, qualification, sequential/parallel/conditional steps, measurements and ranges, instrument evidence, photo, document, signature, QR scan, waiting periods, independent verification, maker-checker, repeat inspection, recurring routines, effectiveness review | `20261213800000` + existing SOP migrations | `implemented_unverified` (hosted) | phase 4 SQL + unit tests | D-12 |
+| P4-02 | SOP linked to transaction gates: a checklist cannot override a failed physical or financial prerequisite | `guided_sop_command` transaction steps (rechecked at submit and complete) | `verified_complete` | phase 4 SQL test; `tests/guided-sop.test.mjs` | — |
+| P4-03 | Coverage of the 36 departmental areas (§13.1) | `sop_coverage_command`, `/tasks/procedures/coverage` | `partial` | coverage test | D-11 (owner-approved procedures per area) |
+| P4-04 | Exception requests, authorised deviations, corrective action | existing `exception_requests`, NCR/CAPA | `not_reaudited` | — | — |
 
 ## Domain requirements (Phases 2–20)
 
