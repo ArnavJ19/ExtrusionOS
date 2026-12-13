@@ -21,8 +21,9 @@ export function DelayNoticeCard({ notice, canSend, onChanged }: { notice: DelayN
   const open = notice.status === "prepared" && canSend;
   const wa = whatsappLink(notice.phone, message);
   async function run<T>(command: string, payload: Record<string, unknown>, ok: string) {
-    setBusy(true); const out = await apWrite<T>("ap_delay", command, { id: notice.id, ...payload }, setNote, ok); setBusy(false);
-    // A copy keeps the card on screen, so its note stays on the card; other changes remount it and report to the list.
+    // A copy keeps the card on screen, so its note stays on the card; other changes remount it and report once, on the list
+    // (AUD-008: announcing on both left two identical status messages while the list refetched).
+    setBusy(true); const out = await apWrite<T>("ap_delay", command, { id: notice.id, ...payload }, setNote, command === "copy" ? ok : undefined); setBusy(false);
     if (out) onChanged(command === "copy" ? undefined : ok); return out;
   }
   async function save() { return run("edit", { message, ...(date ? { new_date: date } : {}) }, "Notice updated."); }

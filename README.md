@@ -1,97 +1,65 @@
-# ExtrusionOS Pro
+# ExtrusionOS
 
-Quotation, Die Management, and Order Tracking for Aluminium Extrusion MSMEs.
+ExtrusionOS is the factory operating system for **Omalco Extrusion Pvt. Ltd.** It covers enquiry to cash for an aluminium extrusion plant: sales and quotations, orders, planning, foundry and billets, dies, presses and post-press, quality and traceability, stock and custody, packing, dispatch, finance, and the doors-and-windows systems configurator.
 
-## Architecture Summary
+It is a single-company deployment. Public sign-up is closed and staff join by invitation or owner-issued username logins. The schema keeps `company_id` and Row Level Security on every business table as a safety layer, and the database refuses a second `companies` row (`supabase/migrations/20261109000000_single_tenant_omalco.sql`).
 
-ExtrusionOS Pro is a multi-tenant vertical SaaS product built with Next.js App Router, TypeScript, Tailwind CSS, Supabase Auth, PostgreSQL, Storage, and Row Level Security. Each user belongs to one company through `app_users.company_id`; every operational table carries `company_id`, and RLS restricts data access to that tenant.
+> The canonical development and release record is [`docs/final-development/`](docs/final-development/). Start with `00_MASTER_REQUIREMENTS_MATRIX.md`, `07_IMPLEMENTATION_PROGRESS.md` and `16_CONTINUATION_CHECKPOINT.md`. Batch documents in the repository root (`AUTOPILOT_*`, `NOV_*`, `EOS_*`, `FABLE_*`) are historical and are not proof of current behaviour.
 
-The app focuses on three business pains for Indian aluminium extrusion MSMEs: accurate quotation costing, practical die tracking, and visibility into order/dispatch status. The implementation avoids ERP sprawl and keeps V1 focused on customers, profile master data, dies, quotations with live costing, order stages, dispatch tracking, settings, and PDF quotation output.
+## Stack
 
-## Project Structure
+- Next.js 16 App Router, React 19, TypeScript, Tailwind CSS
+- Supabase Auth, PostgreSQL 17, Storage, Row Level Security, `pg_cron`
+- React Hook Form and Zod 4 for validation; `pdf-lib` for documents
+- Vercel for hosting
 
-```txt
-app/
-  (auth)/login, signup, onboarding
-  (dashboard)/dashboard, customers, profiles, dies, quotes, orders, dispatches, settings
-  api/pdf/quote/[id]
-components/
-  layout, ui, modules
-lib/
-  calculations, supabase, validations, pdf, utils
-supabase/
-  schema.sql, rls.sql, seed.sql
-types/
-  app.ts, database.ts
-```
+Business rules that must hold under concurrency (stock, allocation, chemistry release, approvals, posting) live in PostgreSQL functions and triggers. TypeScript in `lib/` validates input, calls those commands and shapes results. React components do not hold business rules.
 
-## Setup
-
-1. Create a Supabase project.
-2. Run `supabase/schema.sql` in SQL Editor.
-3. Run `supabase/rls.sql` in SQL Editor.
-4. Optionally run `supabase/seed.sql` after replacing the demo user UUID with an actual auth user id.
-5. Copy `.env.example` to `.env.local` and set Supabase URL plus either `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-6. Install dependencies with `npm install`.
-7. Start locally with `npm run dev`.
-
-## Supabase Storage
-
-Create these private buckets:
+## Repository layout
 
 ```txt
-company-assets
-profile-drawings
-die-drawings
-quote-pdfs
-dispatch-documents
+app/(auth)/           login, invitation acceptance, access gates (no public sign-up)
+app/(dashboard)/      staff workspaces: orders, production, foundry, dies, quality, inventory, dispatches, payments, tasks, ...
+app/floor, app/safety shop-floor station workspaces (PIN/token sessions, offline queue)
+app/portal/           customer and dealer portal (restricted fields only)
+app/api/              PDFs, cron, health, webhooks, exports, edge-agent intake
+components/           layout, shared UI and module components
+lib/                  commands, validation, calculations, PDF, auth and permissions
+supabase/migrations/  the authoritative, append-only migration chain
+supabase/schema.sql, rls.sql  the original baseline that the migration chain builds on
+sql/                  schema and security contracts checked after replay
+scripts/              replay, contract generation, verification and evidence scripts
+tests/                unit, PGlite database and Playwright browser tests
+docs/                 architecture, database, KPI dictionary, runbooks, evidence
 ```
 
-All file paths should start with `company_id/`, for example `company_id/profiles/profile_id/file.pdf`.
+## Local setup
 
-## Deployment
+1. Use Node 22 (`engines.node`). Install with `npm ci`.
+2. Copy `.env.example` to `.env.local`. Point it at a **local or staging** Supabase project, never at production, for development.
+3. Build the schema the way the replay harness does (`scripts/lib/migration-chain-replay.mjs`): `supabase/schema.sql`, then `supabase/rls.sql`, then every file in `supabase/migrations/` in filename order. `npm run test:replay` proves that order from empty.
+4. `npm run dev`.
 
-1. Push the repo to GitHub.
-2. Import into Vercel.
-3. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel environment variables.
-4. Keep `SUPABASE_SERVICE_ROLE_KEY` server-only if you later add server-side admin jobs.
-5. Deploy.
+`SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, provider tokens and signing secrets are server-only. See `docs/DEPLOYMENT_AND_ENVIRONMENT.md` and `docs/final-development/13_EXTERNAL_CONFIGURATION_REGISTER.md`.
 
-## Local Checks
+## Checks
 
-The regression suite includes headless browser checks for shared form controls.
-Install the existing Playwright package's Chromium runtime once before running
-the suite:
+| Command | What it proves |
+| --- | --- |
+| `npm run lint` | ESLint, including repository rules (no wildcard selects, server-only boundaries) |
+| `npm run typecheck` | TypeScript against generated database types |
+| `npm run build` | Production build |
+| `node scripts/check-first-load-budget.mjs` | First-load JavaScript budget per key route (after a build) |
+| `npm run test:unit` | Pure logic and source-contract tests |
+| `npm run test:database` | SQL behaviour on disposable PGlite databases built from the full migration chain |
+| `npm run test:browser` | Playwright journeys against loopback-only fixtures (`npx playwright install chromium` once) |
+| `npm run test:replay` | From-empty replay of every migration |
+| `npm run test:postgres` | Native PostgreSQL 17 replay plus real multi-backend concurrency checks. Needs `FS_REPLAY_DATABASE_URL` for a local database named `fs_replay`, or `FS_REPLAY_DOCKER_CONTAINER` |
+| `npm run db:replay` / `npm run db:contracts` | Replays into an isolated local Supabase and checks generated types, states and the trigger catalogue |
+| `npm audit --omit=dev --audit-level=high` | Runtime dependency advisories |
 
-```bash
-npx playwright install chromium
-```
+None of these commands touch a hosted Supabase project. CI runs the same gates in `.github/workflows/fs-quality.yml` and `.github/workflows/database-contracts.yml`; the `Release gate` job requires every one.
 
-Run the project checks:
+## Releasing
 
-```bash
-npm test
-npm run lint
-npm run typecheck
-npm run build
-```
-
-Browser regressions use loopback-only fixtures, and SQL regressions use disposable
-PGlite databases. These commands do not apply migrations to a Supabase project.
-Run typecheck and build sequentially because build refreshes generated types.
-
-## Test Checklist
-
-- Signup creates an auth user, company, owner profile, and company settings.
-- User without profile is redirected to onboarding.
-- Customer/profile/die rows are isolated by company.
-- Profile duplicate code is rejected per company.
-- Die duplicate number is rejected per company.
-- Quote calculator updates total meters, weight, GST, grand total, price/kg, and price/m live.
-- Draft quote saves quote and line items to Supabase.
-- Quote PDF route downloads a professional PDF.
-- Approved quote converts to an order once.
-- Order stage update writes `order_stage_history`.
-- Dispatch creation records bundles, transporter, vehicle, e-way bill, and LR number.
-- Delivered dispatch can move the order to delivered.
-- Settings updates company profile and quotation defaults.
+Hosted migrations and production deployments are applied only by an authorised release owner, following `docs/final-development/11_MIGRATION_AND_DEPLOYMENT_PLAN.md`. Development completion and factory acceptance are tracked separately in `docs/final-development/10_FACTORY_ACCEPTANCE_CHECKLIST.md`.

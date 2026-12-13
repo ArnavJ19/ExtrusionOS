@@ -47,6 +47,11 @@ export async function verifyFsBatch4Postgres(pg) {
 
   sql(`insert into inventory_items(id,company_id,item_code,item_name,item_category,unit)
     values('${stockItem}','${company}','FS4-NATIVE-UNIT','Synthetic unit race','packing_material','meter')`);
+  // Since 20261206120000 a correction above the company threshold (default 0) needs independent approval.
+  // This check is about the base-unit race, so the fixture sets a threshold the 1.250 posting stays within.
+  sql(`insert into stock_adjustment_policies(company_id,threshold,reason,updated_by)
+    values('${company}',5,'SYNTHETIC native unit-race fixture','${owner}')
+    on conflict (company_id) do update set threshold=excluded.threshold`);
   const posting = session();
   const editing = session();
   const edited = editing.completed.then(

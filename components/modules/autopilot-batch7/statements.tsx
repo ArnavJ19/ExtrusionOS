@@ -23,7 +23,8 @@ function StatementCard({ s, onChanged }: { s: Statement; onChanged: (text?: stri
   const [via, setVia] = useState("whatsapp"); const [reason, setReason] = useState(""); const [note, setNote] = useState<Note>(null); const [busy, setBusy] = useState(false);
   const wa = whatsappLink(s.phone, s.message);
   async function run(command: string, payload: Record<string, unknown>, ok: string) {
-    setBusy(true); const out = await apWrite("ap_statement", command, { id: s.id, ...payload }, setNote, ok); setBusy(false); if (out) onChanged(command === "copy" ? undefined : ok);
+    // AUD-009: report once. A copy stays on the card; other changes are announced by the list, not by both.
+    setBusy(true); const out = await apWrite("ap_statement", command, { id: s.id, ...payload }, setNote, command === "copy" ? ok : undefined); setBusy(false); if (out) onChanged(command === "copy" ? undefined : ok);
   }
   return <article className="min-w-0 space-y-3 rounded-2xl border border-neutral-200 bg-white p-4">
     <div className="flex flex-wrap items-start justify-between gap-2">
