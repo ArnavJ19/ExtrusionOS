@@ -16,22 +16,21 @@ The parallel Phase 0 domain audit (11 read-only agents) ended with no results be
 
 ## Phase 2 status
 
-The authority register, migration checksums, domain map and ARCHITECTURE rewrite are done (`02`, `03`, `07`). The consolidation work itself has **not** started; it is the backlog in `02`, starting with stock authority. The PGlite database layer passed 2,197/2,197.
+Complete (see `02`, `03`, `07`). Native PostgreSQL 17 passes all 10 batches; PGlite 2,204/2,204.
 
 ## Exact next actions, in order
 
-1. Re-run `npm run test:postgres` **on its own** with `FS_REPLAY_SQL_TIMEOUT_MS=600000` (nothing else using the CPU):
-   `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
-   `FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`.
-   Fix batches 4–10 failures that come from superseded fixtures. Do not weaken real controls. Recreate the container before each run, because the replay needs an empty database.
-2. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
-3. AUD-002: start the local Supabase stack as in `database-contracts.yml`, then run `npm run db:replay`, `sql/database-contracts.sql` and `node scripts/generate-db-contracts.mjs`. Commit regenerated types if they drift.
-4. Phase 0: run the domain audit again (the script is saved under the session's workflow scripts as `extrusionos-phase0-discovery`) and fill rows `00`/`requirements-register.json` from it.
-5. Phase 2 consolidation, backlog item 1 (stock authority): route the non-ledger balance writers listed in `03` through the ledger posting functions, with PGlite and native concurrency tests.
+1. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
+2. AUD-002: start the local Supabase stack as in `database-contracts.yml`, then run `npm run db:replay`, `sql/database-contracts.sql` and `node scripts/generate-db-contracts.mjs`. Commit regenerated types if they drift.
+3. Any Windows checkout made before `.gitattributes` (including the main checkout): delete `supabase/**/*.sql` and `git checkout -- supabase sql` so SQL is LF, before applying a migration from it.
+4. Phase 3 (orchestration and the SOP engine).
+
+Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
+`FS_REPLAY_SQL_TIMEOUT_MS=600000 FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`. Recreate the container before each run.
 
 ## Owner decisions blocking release
 
-See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted).
+See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted), D-06 (read-only hosted comparison for the CRLF defect), D-07 (apply the Phase 2 migrations), D-08 (line-by-line dispatch of finished shared lots).
 
 ## Files changed on this branch
 

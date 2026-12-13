@@ -130,3 +130,31 @@ do $$ begin
   if exists(select 1 from pg_attribute where attrelid='public.invoice_items'::regclass and attname in ('packing_list_item_id','packing_dispatch_id') and attgenerated<>'s') then
     raise exception 'FS-114: packed keys must derive from the canonical source fields'; end if;
 end $$;
+
+-- Phase 2 consolidation contracts.
+do $$ declare missing text; orphan text; begin
+  -- Every scheduled Autopilot job must reach a handler through the ap_job_execute wrapper chain, and no dispatcher
+  -- may be left outside it (each batch wrapped the previous one; a broken rename would silently drop jobs).
+  with recursive chain(fn) as (
+    select 'ap_job_execute'::text collate "C"
+    union
+    select m[1] from chain c join pg_proc p on p.pronamespace='private'::regnamespace and p.proname::text=c.fn
+    cross join lateral regexp_matches(p.prosrc,'private\.([a-z0-9_]*job_execute[a-z0-9_]*)\(','g') m),
+  reach as (select string_agg(p.prosrc,E'\n') src from pg_proc p where p.pronamespace='private'::regnamespace and p.proname::text in (select fn from chain))
+  select string_agg(r.job_key,', ') into missing from private.ap_job_registry() r, reach where position(''''||r.job_key||'''' in reach.src)=0;
+  if missing is not null then raise exception 'Phase 2: scheduled jobs without a reachable handler: %',missing; end if;
+  with recursive chain(fn) as (
+    select 'ap_job_execute'::text collate "C"
+    union
+    select m[1] from chain c join pg_proc p on p.pronamespace='private'::regnamespace and p.proname::text=c.fn
+    cross join lateral regexp_matches(p.prosrc,'private\.([a-z0-9_]*job_execute[a-z0-9_]*)\(','g') m)
+  select string_agg(p.proname,', ') into orphan from pg_proc p
+  where p.pronamespace='private'::regnamespace and p.proname ~ 'job_execute' and p.proname::text not in (select fn from chain);
+  if orphan is not null then raise exception 'Phase 2: dispatcher functions outside the ap_job_execute chain: %',orphan; end if;
+  if not exists(select 1 from pg_trigger where tgrelid='public.inventory_items'::regclass and tgname='fs_inventory_ledger_balance'
+    and tgdeferrable and tginitdeferred and tgenabled<>'D') then
+    raise exception 'Phase 2: inventory balances must be checked against the stock ledger at commit'; end if;
+  if not exists(select 1 from pg_class where oid='public.audit_trail'::regclass and 'security_invoker=true'=any(reloptions))
+    or has_table_privilege('anon','public.audit_trail','select') then
+    raise exception 'Phase 2: audit_trail must apply the readers'' RLS and stay closed to anon'; end if;
+end $$;

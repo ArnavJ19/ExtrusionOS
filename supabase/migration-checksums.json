@@ -516,6 +516,9 @@
   "20261207190000_fix_job_hold_linked_sample_retest.sql": "120205e4fad055039c3d65990cce13fc3a77496b7a1ddeec27007cd8e5f70bae",
   "20261207200000_fix_allocator_skips_held_billets.sql": "d3cf86b15ddb7069a117f0c625ab2b0e822fdfeb3196b597a3ddafcc7fffa8d6",
   "20261207210000_quality_recall_precedes_heat_release.sql": "d02653e984bb2f501aa1ce6786eee9bdae91e7072a1af16a171170e81494c3c7",
-  "20261213100000_aud001_chemistry_audit_evidence.sql": "ffeab240f0b6d37b6dd76fea4e38c10fda60e8a0cbe7998b9b707e372deb0847"
+  "20261213100000_aud001_chemistry_audit_evidence.sql": "ffeab240f0b6d37b6dd76fea4e38c10fda60e8a0cbe7998b9b707e372deb0847",
+  "20261213200000_phase2_inventory_ledger_commit_check.sql": "e5417e84332fe6c1c8067134228a0bca953df99a84138ca1d920473f955a15aa",
+  "20261213300000_phase2_unified_audit_trail.sql": "f44d820aebd69e65e98b66f7779c82ec8b69b1973181155a32f6a025aad1d25e",
+  "20261213400000_fix_shared_finished_lot_packing.sql": "74957c7a88f2dce6a6c5f85849b80715b81469a085284e915318d020aabe7d5b"
  }
 }

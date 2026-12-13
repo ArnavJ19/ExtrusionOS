@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checksum, compareChecksums } from "../scripts/check-migration-checksums.mjs";
+import { checksum, compareChecksums, hasCarriageReturn } from "../scripts/check-migration-checksums.mjs";
 import { argumentType, classifyStatement, functionSignature, splitSqlStatements, writtenTables } from "../scripts/lib/sql-statements.mjs";
 
 test("statements split only at top-level semicolons", () => {
@@ -41,4 +41,24 @@ test("migration checksums ignore line endings and flag changed, removed and new 
   assert.equal(checksum("select 1;\r\nselect 2;\r\n"), checksum("select 1;\nselect 2;\n"));
   assert.deepEqual(compareChecksums({ a: "1", b: "2", c: "3" }, { a: "1", b: "9", d: "4" }),
     { changed: ["b"], removed: ["c"], unrecorded: ["d"] });
+});
+
+test("CRLF migrations are refused because exact-text function patches would not match", () => {
+  const patch = "    else\n      insert into public.finishing_jobs(";
+  const windowsCopy = `${patch}\n`.replace(/\n/g, "\r\n");
+  assert.equal(hasCarriageReturn(windowsCopy), true);
+  assert.equal(windowsCopy.replace(/\r/g, "").includes(patch.replace(/\n/g, "\r\n")), false);
+  assert.equal(hasCarriageReturn(`${patch}\n`), false);
+  assert.equal(checksum(windowsCopy), checksum(`${patch}\n`));
+});
+
+test("trigger order lists same-event triggers in PostgreSQL name order", async () => {
+  const { triggerOrder, bodyFingerprint } = await import("../scripts/generate-db-authority-register.mjs");
+  const t = (name, timing, events) => ({ table: "public.jobs", name, timing, events, function: `private.${name}`, created_in: "m.sql", current_in: null });
+  const text = triggerOrder({ triggers: [t("zz_b", "before", ["update"]), t("a_a", "before", ["insert", "update of status"]), t("z_c", "after", ["update"])] }, 3);
+  const rows = text.split("\n").filter(line => line.startsWith("| ") && !line.startsWith("| Order") && !line.startsWith("| ---"));
+  assert.deepEqual(rows.map(row => row.split("|").slice(1, 5).map(cell => cell.trim())), [
+    ["1", "before", "insert", "`a_a`"], ["1", "before", "update of status", "`a_a`"], ["2", "before", "update", "`zz_b`"], ["1", "after", "update", "`z_c`"]]);
+  assert.equal(bodyFingerprint("a\r\nb"), bodyFingerprint("a\nb"));
+  assert.notEqual(bodyFingerprint("a"), bodyFingerprint("b"));
 });

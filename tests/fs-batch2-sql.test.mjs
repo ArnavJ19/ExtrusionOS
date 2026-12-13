@@ -192,7 +192,16 @@ test('FS batch 2: real history, source-key and authorization behavior', { timeou
       assert.equal(Number(account.observed_opening_quantity),100);assert.equal(account.opening_basis,'observed_projection');
       assert.equal(Number((await f.one('select sum(quantity) kg from stock_movements where account_id=$1',[account.id])).kg),-3);
       await assert.rejects(f.raw('update stock_movements set quantity=1 where source_movement_id=$1',[movement]),/append-only|cannot be changed or deleted/i);
-      await f.raw('update inventory_items set current_stock=90 where id=$1',[item]);
+      // Phase 2: a balance change without a movement is refused at commit.
+      await f.db.exec('savepoint p2_drift');
+      await f.db.query('update inventory_items set current_stock=90 where id=$1',[item]);
+      await assert.rejects(f.db.exec('set constraints fs_inventory_ledger_balance immediate'),/does not match the stock ledger/i);
+      await f.db.exec('rollback to savepoint p2_drift; release savepoint p2_drift; set constraints fs_inventory_ledger_balance deferred');
+      assert.equal(Number((await f.one('select current_stock from inventory_items where id=$1',[item])).current_stock),97);
+      // The movement-backed postings above satisfy the same check.
+      await f.db.exec('savepoint p2_ok; set constraints fs_inventory_ledger_balance immediate; set constraints fs_inventory_ledger_balance deferred; release savepoint p2_ok');
+      // Drift recorded before that check existed (simulated with triggers off) is still contained and reported.
+      await f.seed('update inventory_items set current_stock=90 where id=$1',[item]);
       await assert.rejects(post(-1,'adjustment_out',1),/ledger disagrees/i);
       assert.equal(Number((await f.one('select current_stock from inventory_items where id=$1',[item])).current_stock),90);
       const result=(await f.asUser("select public.get_stock_ledger_reconciliation(1,'FS2-STOCK') result",[],i.inventory))[0].result;

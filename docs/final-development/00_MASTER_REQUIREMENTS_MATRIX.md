@@ -19,6 +19,21 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | AUD-009 | One status announcement per statement action | `components/modules/autopilot-batch7/statements.tsx` | `implemented_unverified` | code change | Browser check |
 | AUD-010 | Root setup/architecture docs match the system | `README.md`, `docs/ARCHITECTURE.md` | `verified_complete` | both rewritten for the current system | — |
 
+## Phase 2 — architecture and database consolidation
+
+| ID | Requirement | Owner | Status | Evidence | Remaining |
+| --- | --- | --- | --- | --- | --- |
+| P2-01 | Function/trigger/table ownership register from the catalog | `scripts/generate-db-authority-register.mjs` | `verified_complete` | `03`, CI check | — |
+| P2-02 | Append-only, platform-independent migration history | `scripts/check-migration-checksums.mjs`, `.gitattributes` | `verified_complete` | CRLF-vs-LF catalog diff | Re-checkout older Windows copies (`16`) |
+| P2-03 | One stock authority for inventory balances | `20261213200000` | `implemented_unverified` (hosted) | PGlite both ways, native contract | D-07 |
+| P2-04 | One audit read path | `20261213300000`, `/audit-logs` | `implemented_unverified` (hosted, browser) | schema contract | D-07; browser check |
+| P2-05 | Notification/task re-raising across schedule windows | `ap_job_once` | `verified_complete` for notifications | 432 job runs, 0 re-raised | Task path not exercised by seeded data |
+| P2-06 | Trigger firing order documented | `trigger-order.md` | `verified_complete` | CI check | — |
+| P2-07 | Dispatcher reaches every scheduled job | `sql/fs-schema-contracts.sql` | `verified_complete` | negative check | — |
+| P2-08 | Finished shared lots dispatchable | `20261213400000` | `implemented_unverified` (hosted) | native batch 10 | D-07, D-08 |
+| P2-09 | Hosted built from LF migrations | hosted DB | `not_reaudited` | — | D-06 (read-only comparison) |
+| P2-10 | Batch-named code in domain folders | `02` domain map | `partial` | map done | D-01 |
+
 ## Domain requirements (Phases 2–20)
 
 Every domain below is `not_reaudited`. The parallel domain audit could not run (usage limit). Rows are listed so the matrix is complete in scope, not to claim status.
@@ -27,7 +42,7 @@ Every domain below is `not_reaudited`. The parallel domain audit could not run (
 | --- | --- | --- |
 | Identity, access, security, portals, AI governance | §39, §46–48 | `not_reaudited` |
 | CRM, sales, commercial, metal exposure, approval authority | §32, §33, §36 | `not_reaudited` |
-| Orchestration, events, tasks, Autopilot, SOP engine | §8–13, §37–38 | `not_reaudited` |
+| Orchestration, events, tasks, Autopilot, SOP engine | §8–13, §37–38 | `not_reaudited` (Phase 2 measured notifications and the dispatcher) |
 | Planning/APS, dies, maintenance | §14–16, §27–28 | `not_reaudited` |
 | Foundry, billets, metal reconciliation, foundry costing | §17–20 | `not_reaudited` (AUD-001 fixed) |
 | MES, shop floor, recipes, equipment integration | §21–23, §43 | `not_reaudited` |

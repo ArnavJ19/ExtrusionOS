@@ -4,6 +4,11 @@
 // normalised to LF, so Windows and Linux checkouts agree). A migration that has been
 // applied to a database must never change: a correction is a new migration.
 //
+// It also refuses CRLF files. Several migrations patch function bodies by exact
+// multi-line text; on a CRLF checkout those patches silently match nothing, so the
+// same migration would build a different database on Windows. .gitattributes keeps
+// SQL at LF; an older Windows checkout must re-checkout supabase/ before applying.
+//
 //   node scripts/check-migration-checksums.mjs           fail on any changed, removed or unrecorded file
 //   node scripts/check-migration-checksums.mjs --record  record new files only; never rewrites an existing hash
 import { createHash } from "node:crypto";
@@ -14,6 +19,8 @@ const migrations = new URL("../supabase/migrations/", import.meta.url);
 const manifestFile = new URL("../supabase/migration-checksums.json", import.meta.url);
 
 export const checksum = text => createHash("sha256").update(text.replace(/\r\n/g, "\n"), "utf8").digest("hex");
+
+export const hasCarriageReturn = text => text.includes("\r");
 
 export function compareChecksums(recorded, current) {
   const changed = [], removed = [], unrecorded = [];
@@ -31,6 +38,13 @@ function currentChecksums() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const crlf = readdirSync(migrations).filter(f => f.endsWith(".sql") && hasCarriageReturn(readFileSync(new URL(f, migrations), "utf8")));
+  if (crlf.length) {
+    console.error(`${crlf.length} migration(s) have CRLF line endings; text patches inside them would not apply.`);
+    console.error("Re-checkout with LF: delete supabase/migrations/*.sql and run git checkout -- supabase/migrations");
+    for (const file of crlf.slice(0, 20)) console.error(`  crlf: ${file}`);
+    process.exit(1);
+  }
   const current = currentChecksums();
   const recorded = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")).migrations : {};
   const { changed, removed, unrecorded } = compareChecksums(recorded, current);

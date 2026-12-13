@@ -13,6 +13,16 @@
     { "id": "AUD-007", "domain": "ux", "status": "not_reaudited", "evidence": [], "hosted": "n/a" },
     { "id": "AUD-008", "domain": "ux", "status": "implemented_unverified", "evidence": ["components/modules/autopilot-batch7/delay.tsx"], "hosted": "not_deployed" },
     { "id": "AUD-009", "domain": "ux", "status": "implemented_unverified", "evidence": ["components/modules/autopilot-batch7/statements.tsx"], "hosted": "not_deployed" },
-    { "id": "AUD-010", "domain": "platform", "status": "verified_complete", "evidence": ["README.md", "docs/ARCHITECTURE.md"], "hosted": "n/a" }
+    { "id": "AUD-010", "domain": "platform", "status": "verified_complete", "evidence": ["README.md", "docs/ARCHITECTURE.md"], "hosted": "n/a" },
+    { "id": "P2-01", "domain": "platform", "status": "verified_complete", "evidence": ["scripts/generate-db-authority-register.mjs", "docs/final-development/db-authority-register.json"], "hosted": "n/a" },
+    { "id": "P2-02", "domain": "platform", "status": "verified_complete", "evidence": ["scripts/check-migration-checksums.mjs", ".gitattributes", "supabase/migration-checksums.json"], "hosted": "not_reaudited" },
+    { "id": "P2-03", "domain": "inventory", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213200000_phase2_inventory_ledger_commit_check.sql", "tests/fs-batch2-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P2-04", "domain": "audit", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213300000_phase2_unified_audit_trail.sql", "app/(dashboard)/audit-logs/page.tsx", "app/api/reports/audit-logs/export/route.ts"], "hosted": "not_applied" },
+    { "id": "P2-05", "domain": "orchestration", "status": "verified_complete", "evidence": ["docs/final-development/03_DATABASE_AUTHORITY_REGISTER.md"], "hosted": "n/a" },
+    { "id": "P2-06", "domain": "platform", "status": "verified_complete", "evidence": ["docs/final-development/trigger-order.md"], "hosted": "n/a" },
+    { "id": "P2-07", "domain": "orchestration", "status": "verified_complete", "evidence": ["sql/fs-schema-contracts.sql"], "hosted": "n/a" },
+    { "id": "P2-08", "domain": "dispatch", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213400000_fix_shared_finished_lot_packing.sql", "scripts/verify-fs-batch10-postgres.mjs"], "hosted": "not_applied" },
+    { "id": "P2-09", "domain": "platform", "status": "not_reaudited", "evidence": [], "hosted": "not_reaudited" },
+    { "id": "P2-10", "domain": "platform", "status": "partial", "evidence": ["docs/final-development/02_ARCHITECTURE_CONSOLIDATION.md"], "hosted": "n/a" }
   ]
 }

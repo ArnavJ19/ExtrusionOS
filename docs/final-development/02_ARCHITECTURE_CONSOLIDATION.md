@@ -47,10 +47,24 @@ When D-01 is settled, the move is one commit per domain: `git mv`, update import
 | `scripts/check-migration-checksums.mjs` (`npm run db:checksums`) | Append-only migration history |
 | `scripts/lib/sql-statements.mjs` | Comment-, string- and dollar-quote-aware SQL statement splitter and DDL classifier (unit-tested in `tests/migration-tooling.test.mjs`) |
 
-## Consolidation backlog, ordered by risk
+## Consolidation results (13 Dec 2026)
 
-1. **Stock authority (§29):** route every balance change on `inventory_items` and `profile_stock_batches` through the ledger posting functions, then make the balances projections. Begin with `ap5_inventory_adjustment_unchecked`, `operator_workflow_command` and `project_packaging_consumption`.
-2. **One audit record (§48):** `audit_logs` versus `audit_logs_enterprise`. Pick the canonical one, keep the other as a view for compatibility, and remove dead `compliance_audit_records` only after confirming it is unused in the hosted database.
-3. **Notification and task paths (§11–12):** one enqueue function each, with a dedupe key per operational condition.
-4. **Trigger order on `production_jobs` and the other high-stack tables:** write the order and owner of each trigger before any change.
-5. **Autopilot dispatcher:** registry-driven job execution, instead of redefining `ap_job_execute` for each batch.
+Each backlog item was checked against the replayed catalog before any change. Several register signals turned out to be by design; only real gaps were changed.
+
+| Item | What the evidence showed | Change | Proof |
+| --- | --- | --- | --- |
+| Stock authority (§29) | Finished stock, packaging, billets and spares are copied into `stock_movements` by row triggers, so their balances cannot drift. All four functions that change `inventory_items.current_stock` also post an `inventory_movements` row. The other "writers" change location or reorder level only. The remaining gap: a privileged path could change the balance without a movement, which was only noticed at the next posting. | `20261213200000`: deferred constraint trigger refuses, at commit, an inventory balance the ledger does not explain | `tests/fs-batch2-sql.test.mjs` fails without the migration and passes with it; schema contract |
+| One audit record (§48) | `audit_logs` (activity events, 68 database writers + server actions) and `audit_logs_enterprise` (row-change journals) are different records, not duplicates. The Audit Logs page and CSV export read only the second, so chemistry approvals, exports and approvals were invisible to reviewers. `compliance_audit_records` is the register of external compliance audits, not an audit log. | `20261213300000`: `public.audit_trail` view (security invoker) over both; page and export read it | Schema contract; typecheck/lint |
+| Notifications and tasks (§11–12) | Scheduled jobs run once per window through `ap_job_once` (unique company/job/window). Notifications pass one `before insert` trigger (`fs_notification_levels`) that applies per-type settings. Tasks carry `handoff_key`, `trigger_key` and `workflow_key` unique keys. Re-raising across windows was measured by running every job twice (see `03`). | None beyond what the measurement found | `03` |
+| Trigger order | `production_jobs` has 49 triggers; firing order was undocumented | `docs/final-development/trigger-order.md`, generated and CI-checked with the register | `npm run db:authority -- --check` |
+| Autopilot dispatcher | 20 wrapper functions deep; all 36 scheduled jobs reach a handler and none is orphaned. A rewrite of the live pg_cron path would add risk without changing behaviour. | Contract: build fails if a job loses its handler or a dispatcher leaves the chain | `sql/fs-schema-contracts.sql`, negative check run |
+
+### Defects found while consolidating
+
+1. **Platform-dependent migrations (critical for anyone applying migrations from Windows).** Git checked out `.sql` with CRLF on Windows. Migrations that patch a function by exact multi-line text then matched nothing and did nothing, so the same chain built a different database on Windows than on Linux CI. A full catalog comparison of a CRLF replay and an LF replay (2,486 functions, 1,029 triggers, all policies) found exactly one difference: `public.link_billets_to_production_job`, patched by `20261125140000_fs_shared_finishing_lots.sql`. Under CRLF, shared production jobs again got one whole-run finishing job, which blocks per-line finishing lots. Fixed by `.gitattributes` (`*.sql text eol=lf`) and `db:checksums` now refuses CRLF migration files. **The hosted database may have been built from a CRLF copy and should be compared read-only before relying on shared finishing lots** (owner decision D-06).
+2. **Finished shared jobs could never be dispatched.** `20261202100800` compared accepted finished kg with the press output kg; finishing rejections make that impossible. `20261213400000` restores per-lot release (still capped by `zzzz_fs_bind_packed_finishing`) and keeps the whole-job rule for mill finish.
+
+### Deferred, with reasons
+
+- Moving batch-named folders into domain folders: blocked by D-01 (uncommitted work in the main checkout).
+- Replacing the dispatcher chain with a handler table: no behaviour gain; the contract above now protects the chain.
