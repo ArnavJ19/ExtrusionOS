@@ -65,3 +65,23 @@ Branch `feat/final-consolidation`. Each entry names its evidence. Nothing here i
 | Exception requests, authorised deviations, corrective action | Present elsewhere (`exception_requests`, NCR/CAPA); not re-audited in this phase | — | |
 | Linked to business commands and DB gates | Transaction steps are rechecked at submit and completion | Unchanged and tested: a released checklist cannot complete while the linked record is outside its accepted states | phase 4 SQL test |
 | §13.1 coverage of 36 areas | No register | `/tasks/procedures/coverage` shows each area as covered, instructions only, draft or missing. **No operating parameters were invented**: an area without an approved Omalco procedure stays "missing" until its business owner writes and approves one (D-11) | `sop_coverage_command` |
+
+## Phase 5 — Advanced planning and scheduling (13 Dec 2026)
+
+| §14–16 capability | Before this phase | Now | Evidence |
+| --- | --- | --- | --- |
+| Configurable resources (any press tonnage, not hard-coded to two presses) | Present: `machines` with type and tonnage; ageing ovens, finishing lines, cutting and packing are machine types | Kept | `machines` |
+| Resource calendars, shift schedules, machine capacity | Present: factory calendar, per-machine shift capacity | Kept; now also summed into a weekly forecast | `factory_calendar_*`, `factory_shift_capacities` |
+| Approved production rates, die and billet-diameter compatibility, changeover, maintenance windows, preheating | Present: approved press recipes (rate, recovery, die-change minutes), `fs_press_fits`, die availability windows, maintenance blocks, die preheat standards, all enforced by the slot triggers | Kept | `20261201200100`, slot triggers |
+| Alloy/temper compatibility, tool availability | Present (billet spec per profile/die/order, press tools) | Kept | |
+| Quench capability, ageing-oven capacity, finishing / cutting / labour capacity | Ovens and lines can carry shift capacity, but no job routing loads them | **Gap.** The forecast lists them as resources; their load is not modelled and they show "not measured" until capacity and routing exist | — |
+| Drag-and-drop, finite-capacity allocation, forward scheduling | Present: schedule board, finite free-window search, auto-arrange drafts | Kept | `/production/schedule`, `ap_press_plan` |
+| Backward scheduling | Present in Phase 3 preparation deadlines (start minus preparation) | Kept | `20261213600000` |
+| Alternative resource selection, maintenance-aware scheduling | Present: alternative press for breakdowns, maintenance blocks refused by the capacity trigger | Kept | `fs_press_alternative` |
+| Bottleneck identification, capacity forecasting | Missing | Weekly load against recorded capacity per resource for up to 12 weeks; scheduled kg plus planned jobs without a slot; the highest-loaded measured resource each week is the bottleneck; unmeasured resources are stated, not assumed | `private.aps_load_forecast`, `/production/aps` |
+| Material requirements planning, ATP/CTP | Present: weekly MRP; promise estimate from capacity, billet, die and recipe (capable-to-promise) | Kept | `fs4_mrp`, `fs4_promise_estimate` |
+| Schedule freezing, manager-approved rescheduling | Released slots were locked; no time fence | Optional frozen horizon (unset until the owner sets it). Inside it a planner submits a move or cancel request; a different manager approves with a note; the slot triggers recheck feasibility; a stale request never applies; managers' direct changes are recorded | `aa_phase5_frozen_schedule`, `schedule_change_requests` |
+| Versioned planning scenarios, simulation (§16) | Present: isolated scenarios with share and second-planner acceptance; press down, extra shift, urgent order, delayed receipt | Added die failure, billet shortage and customer delivery-date change | `scenario_simulate` |
+| Scenario impact on cost and profitability; outsourced finishing; additional press | Missing | **Gap**: scenarios report delay, lateness and unscheduled kg only | — |
+| Configurable optimisation objectives (delivery, utilisation, die/alloy changeover, recovery, contribution per machine-hour, WIP) | Auto-arrange orders by due date and priority, then prefers the same die and alloy | **Not changed**: a configurable objective needs the owner's ranking of objectives (D-13) | `ap6_plan_build` |
+| AI schedule accepted only after feasibility check | Every slot write passes the feasibility triggers whatever its source | Kept | slot triggers |

@@ -86,6 +86,7 @@ export default async function ProductionPage() {
       {!context.dealerId ? <div className="flex flex-wrap gap-2">
         <Link href="/production/metal-balance" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Metal balance</Link>
         <Link href="/production/metal-trace" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Metal trace</Link>
+        <Link href="/production/aps" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Schedule control</Link>
       </div> : null}
       {!context.dealerId ? <Link href="/production/usage" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Record machine time and energy</Link> : null}
       {!context.dealerId && ["owner","admin","production_manager","production","factory_manager"].includes(context.role) ? <Link href="/production/workstation" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Open press workstation</Link> : null}

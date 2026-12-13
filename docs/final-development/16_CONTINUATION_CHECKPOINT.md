@@ -26,6 +26,10 @@ Implemented on this branch, not applied to hosted (D-10): `20261213500000` (even
 
 Implemented on this branch, not applied to hosted (D-12): `20261213800000` adds photo, document, signature and QR-scan evidence, calibrated-instrument measurements, mandatory waiting periods, conditional and parallel steps, a qualification gate on plans and the 36-area coverage register (`/tasks/procedures/coverage`). No procedure content or operating parameter was invented; every area without an approved Omalco procedure stays "missing" (D-11). See `07` for the §13 capability table.
 
+## Phase 5 status
+
+Implemented on this branch, not applied to hosted (D-14): `20261213900000` adds the optional frozen schedule with manager-approved reschedule requests, the weekly capacity forecast with bottleneck per resource, and die-failure, billet-shortage and delivery-date scenarios; `/production/aps`. Open policy and gaps: D-13 and the Phase 5 table in `07`.
+
 ## Exact next actions, in order
 
 1. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
@@ -33,14 +37,15 @@ Implemented on this branch, not applied to hosted (D-12): `20261213800000` adds 
 3. Any Windows checkout made before `.gitattributes` (including the main checkout): delete `supabase/**/*.sql` and `git checkout -- supabase sql` so SQL is LF, before applying a migration from it.
 4. Owner answers D-09 (PO document, RFQ/gate routing, second-person task verification, lead times), then set the lead times on `/production/preparation`.
 5. Owner answers D-11 and department heads write and release procedures for the missing areas.
-6. Phase 5.
+6. Owner answers D-13 (frozen horizon, objective order, oven/finishing/labour capacity).
+7. Phase 6.
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
 `FS_REPLAY_SQL_TIMEOUT_MS=600000 FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`. Recreate the container before each run.
 
 ## Owner decisions blocking release
 
-See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted), D-06 (read-only hosted comparison for the CRLF defect), D-07 (apply the Phase 2 migrations), D-08 (line-by-line dispatch of finished shared lots), D-09 (Phase 3 policy), D-10 (apply Phase 3 migrations), D-11 (owner-approved procedure for each of the 36 areas), D-12 (apply the Phase 4 migration).
+See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted), D-06 (read-only hosted comparison for the CRLF defect), D-07 (apply the Phase 2 migrations), D-08 (line-by-line dispatch of finished shared lots), D-09 (Phase 3 policy), D-10 (apply Phase 3 migrations), D-11 (owner-approved procedure for each of the 36 areas), D-12 (apply the Phase 4 migration), D-13 (Phase 5 planning policy), D-14 (apply the Phase 5 migration).
 
 ## Files changed on this branch
 

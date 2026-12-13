@@ -42,6 +42,11 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P4-02 | SOP linked to transaction gates: a checklist cannot override a failed physical or financial prerequisite | `guided_sop_command` transaction steps (rechecked at submit and complete) | `verified_complete` | phase 4 SQL test; `tests/guided-sop.test.mjs` | — |
 | P4-03 | Coverage of the 36 departmental areas (§13.1) | `sop_coverage_command`, `/tasks/procedures/coverage` | `partial` | coverage test | D-11 (owner-approved procedures per area) |
 | P4-04 | Exception requests, authorised deviations, corrective action | existing `exception_requests`, NCR/CAPA | `not_reaudited` | — | — |
+| P5-01 | Finite-capacity planning model (§14) | existing planning engine | `partial` | `07` Phase 5 table | gaps: oven, finishing, labour load |
+| P5-02 | Bottleneck and capacity forecast (§15) | `20261213900000`, `/production/aps` | `implemented_unverified` (hosted) | phase 5 SQL test | D-14 |
+| P5-03 | Schedule freezing and manager-approved rescheduling (§15) | `20261213900000` | `implemented_unverified` (hosted) | phase 5 SQL test | D-13 (fence length), D-14 |
+| P5-04 | Scenario simulation (§16) | NOV-024 + `20261213900000` | `partial` | phase 5 SQL test | cost/profit impact not modelled |
+| P5-05 | Configurable optimisation objectives (§15) | `ap6_plan_build` | `partial` | — | D-13 |
 
 ## Domain requirements (Phases 2–20)
 

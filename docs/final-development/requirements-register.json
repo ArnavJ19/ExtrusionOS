@@ -32,6 +32,11 @@
     { "id": "P4-01", "domain": "sop", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213800000_phase4_sop_engine.sql", "tests/phase4-sop-engine-sql.test.mjs", "tests/phase4-sop-unit.test.mjs"], "hosted": "not_applied" },
     { "id": "P4-02", "domain": "sop", "status": "verified_complete", "evidence": ["tests/phase4-sop-engine-sql.test.mjs", "tests/guided-sop.test.mjs"], "hosted": "n/a" },
     { "id": "P4-03", "domain": "sop", "status": "partial", "evidence": ["app/(dashboard)/tasks/procedures/coverage/page.tsx", "tests/phase4-sop-engine-sql.test.mjs"], "hosted": "not_applied" },
-    { "id": "P4-04", "domain": "sop", "status": "not_reaudited", "evidence": [], "hosted": "not_reaudited" }
+    { "id": "P4-04", "domain": "sop", "status": "not_reaudited", "evidence": [], "hosted": "not_reaudited" },
+    { "id": "P5-01", "domain": "planning", "status": "partial", "evidence": ["docs/final-development/07_IMPLEMENTATION_PROGRESS.md"], "hosted": "n/a" },
+    { "id": "P5-02", "domain": "planning", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213900000_phase5_aps.sql", "app/(dashboard)/production/aps/page.tsx", "tests/phase5-aps-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P5-03", "domain": "planning", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213900000_phase5_aps.sql", "tests/phase5-aps-sql.test.mjs", "tests/phase5-aps-unit.test.mjs"], "hosted": "not_applied" },
+    { "id": "P5-04", "domain": "planning", "status": "partial", "evidence": ["supabase/migrations/20261213900000_phase5_aps.sql", "tests/phase5-aps-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P5-05", "domain": "planning", "status": "partial", "evidence": [], "hosted": "n/a" }
   ]
 }

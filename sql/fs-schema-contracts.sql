@@ -199,3 +199,20 @@ begin
     raise exception 'Phase 4 contract: SOP coverage must refuse anon and evidence checks must stay private';
   end if;
 end $$;
+
+-- Phase 5 planning contracts (20261213900000).
+do $$
+begin
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.production_plan_slots'::regclass and tgname = 'aa_phase5_frozen_schedule' and tgenabled <> 'D') then
+    raise exception 'Phase 5 contract: the frozen schedule guard must exist and be enabled on production_plan_slots';
+  end if;
+  if not (select relrowsecurity from pg_class where oid = 'public.planning_policies'::regclass)
+     or not (select relrowsecurity from pg_class where oid = 'public.schedule_change_requests'::regclass)
+     or has_function_privilege('anon', 'public.aps_command(text,jsonb)', 'execute')
+     or has_table_privilege('authenticated', 'public.schedule_change_requests', 'insert') then
+    raise exception 'Phase 5 contract: planning policy and reschedule requests keep RLS, refuse anon and are written only through aps_command';
+  end if;
+  if position('die_failure' in (select prosrc from pg_proc where oid = 'private.scenario_validate_changes(jsonb,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 5 contract: scenarios must support die failure, billet shortage and delivery-date changes';
+  end if;
+end $$;

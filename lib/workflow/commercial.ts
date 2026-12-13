@@ -66,14 +66,19 @@ export const REASON_CODES = { price: "Price", lead_time: "Lead time", availabili
 export const EVIDENCE_KINDS = { customer_stated: "Customer stated the reason", sales_observed: "Sales observed it" } as const;
 export const ORIGIN_KINDS = { cutting_remnant: "Cutting remnant", approved_excess: "Approved excess output" } as const;
 export const PARTY_KEYS = { gst_number: "GST number (customer name if none)", customer_name: "Customer name" } as const;
-export const SCENARIO_KINDS = { machine_down: "A press is down", extra_shift: "An extra shift", urgent_order: "An urgent order", delayed_receipt: "A delayed receipt" } as const;
+export const SCENARIO_KINDS = { machine_down: "A press is down", extra_shift: "An extra shift", urgent_order: "An urgent order", delayed_receipt: "A delayed receipt",
+  die_failure: "A die fails", billet_shortage: "A billet shortage", due_date_change: "A customer changes the delivery date" } as const;
 
 const bracket = z.object({ from: amount(0, 100000000, "Bracket start", 3), to: amount(0.001, 100000000, "Bracket end", 3).optional(), rate: amount(0.0001, 10000000, "Rate", 4) }).strict();
 const scenarioChange = z.discriminatedUnion("type", [
   z.object({ type: z.literal("machine_down"), machine_id: uuid, from_date: day, days: whole(1, 14, "Days") }).strict(),
   z.object({ type: z.literal("extra_shift"), machine_id: uuid, date: day, kg: amount(0.001, 1000000, "Extra kilograms", 3) }).strict(),
   z.object({ type: z.literal("urgent_order"), machine_id: uuid, kg: amount(0.001, 1000000, "Quantity", 3), due_date: day }).strict(),
-  z.object({ type: z.literal("delayed_receipt"), job_id: uuid, days: whole(1, 14, "Delay") }).strict()
+  z.object({ type: z.literal("delayed_receipt"), job_id: uuid, days: whole(1, 14, "Delay") }).strict(),
+  // Phase 5 (20261213900000): a die failure is named through a job on that die.
+  z.object({ type: z.literal("die_failure"), job_id: uuid, from_date: day, days: whole(1, 14, "Days") }).strict(),
+  z.object({ type: z.literal("billet_shortage"), alloy: z.string().trim().min(1).max(40), from_date: day, days: whole(1, 14, "Days") }).strict(),
+  z.object({ type: z.literal("due_date_change"), job_id: uuid, due_date: day }).strict()
 ]);
 export type ScenarioChange = z.infer<typeof scenarioChange>;
 
