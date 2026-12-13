@@ -17,7 +17,7 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | AUD-007 | No horizontal overflow on phone widths | shared layout | `not_reaudited` | — | Browser sweep at 375 px |
 | AUD-008 | One status announcement per delay-notice action | `components/modules/autopilot-batch7/delay.tsx` | `implemented_unverified` | code change | Browser check |
 | AUD-009 | One status announcement per statement action | `components/modules/autopilot-batch7/statements.tsx` | `implemented_unverified` | code change | Browser check |
-| AUD-010 | Root setup/architecture docs match the system | `README.md` | `verified_complete` for README; `docs/ARCHITECTURE.md` still describes the V1 folder plan | — | Rewrite `docs/ARCHITECTURE.md` with the domain map (Phase 2) |
+| AUD-010 | Root setup/architecture docs match the system | `README.md`, `docs/ARCHITECTURE.md` | `verified_complete` | both rewritten for the current system | — |
 
 ## Domain requirements (Phases 2–20)
 

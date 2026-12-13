@@ -21,7 +21,9 @@
     "typecheck": "tsc --noEmit",
     "db:replay": "node scripts/replay-db-contracts.mjs",
     "db:contracts": "node scripts/generate-db-contracts.mjs",
-    "db:baseline": "node scripts/verify-db-baseline.mjs"
+    "db:baseline": "node scripts/verify-db-baseline.mjs",
+    "db:checksums": "node scripts/check-migration-checksums.mjs",
+    "db:authority": "node --no-warnings scripts/generate-db-authority-register.mjs"
   },
   "dependencies": {
     "@fontsource/outfit": "^5.2.8",

@@ -51,7 +51,7 @@ export async function verifyFsBatch10Postgres(pg) {
   assert.throws(() => run(viewer, allocate(firstLot, firstLine, 40, 8)), /not permitted/i);
   assert.throws(() => run(foreign, allocate(firstLot, firstLine, 40, 8)), /unavailable/i);
   await serialize(pg, `begin; ${asActor(planner)} ${allocate(firstLot, firstLine, 40, 8)}`,
-    `${asActor(planner)} ${allocate(id(8), firstLine, 30, 6)}`, /remaining measured output/i, "fs10_finishing_allocation_race");
+    `${asActor(planner)} ${allocate(id(8), firstLine, 30, 6)}`, /(remaining measured output|measured output remaining)/i, "fs10_finishing_allocation_race");
   assert.equal(run(planner, allocate(firstLot, firstLine, 40, 8)), firstLot);
   run(planner, allocate(secondLot, secondLine, 30, 6));
   assert.equal(pg.sql(`select count(*) from public.finishing_jobs where production_job_id='${job}';`), "2");

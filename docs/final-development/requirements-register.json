@@ -13,6 +13,6 @@
     { "id": "AUD-007", "domain": "ux", "status": "not_reaudited", "evidence": [], "hosted": "n/a" },
     { "id": "AUD-008", "domain": "ux", "status": "implemented_unverified", "evidence": ["components/modules/autopilot-batch7/delay.tsx"], "hosted": "not_deployed" },
     { "id": "AUD-009", "domain": "ux", "status": "implemented_unverified", "evidence": ["components/modules/autopilot-batch7/statements.tsx"], "hosted": "not_deployed" },
-    { "id": "AUD-010", "domain": "platform", "status": "partial", "evidence": ["README.md"], "hosted": "n/a" }
+    { "id": "AUD-010", "domain": "platform", "status": "verified_complete", "evidence": ["README.md", "docs/ARCHITECTURE.md"], "hosted": "n/a" }
   ]
 }

@@ -1,5 +1,8 @@
 import { spawn, spawnSync } from 'node:child_process';
 
+// Slow local machines (Docker Desktop on Windows) can raise this; CI keeps the default.
+const statementTimeout=Number(process.env.FS_REPLAY_SQL_TIMEOUT_MS)||180000;
+
 export function localFsPostgres() {
   const container=process.env.FS_REPLAY_DOCKER_CONTAINER;
   let executable=process.env.FS_REPLAY_PSQL||'psql',args=['-X','-qAt','-v','ON_ERROR_STOP=1'];
@@ -19,7 +22,7 @@ export function localFsPostgres() {
     args.push('--dbname',value);
   }
   const sql=input=>{
-    const result=spawnSync(executable,args,{input,encoding:'utf8',timeout:180000,maxBuffer:16*1024*1024,windowsHide:true});
+    const result=spawnSync(executable,args,{input,encoding:'utf8',timeout:statementTimeout,maxBuffer:16*1024*1024,windowsHide:true});
     if(result.status!==0){
       const migration=result.stdout?.split(/\r?\n/).findLast(line=>line.startsWith('Replay '));
       throw Error([migration,result.stderr||result.error?.message||'PostgreSQL verification failed'].filter(Boolean).join('\n'));

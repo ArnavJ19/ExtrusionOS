@@ -104,7 +104,7 @@ export async function verifyFsBatch7Postgres(pg) {
     source_kind: "production", source_line_id: job, source_record_id: order, order_item_id: south, profile_id: profile,
     bundle_number: tag, number_of_pieces: 7, net_length_m: 42, gross_weight_kg: 38.001, tare_weight_kg: 1,
   }])}'::jsonb);`;
-  await serialize(pg, `begin; ${send("FS7-NATIVE-1")}`, send("FS7-NATIVE-2"), /remaining measured output/i, "fs7_dispatch_race");
+  await serialize(pg, `begin; ${send("FS7-NATIVE-1")}`, send("FS7-NATIVE-2"), /(remaining measured output|measured output remaining)/i, "fs7_dispatch_race");
   assert.equal(pg.sql(`select count(*)||'|'||sum(net_weight_kg) from packing_list_items where production_job_id='${job}' and order_item_id='${south}'`), "1|37.001");
   assert.equal(pg.sql(`select count(*) from prepared_physical_bundles where id='${recorded.id}' and dispatch_id is not null`), "1");
   console.log("FS batch 7: independent sessions committed one shared completion, one prepared tag and one exact-line dispatch at recorded precision.");

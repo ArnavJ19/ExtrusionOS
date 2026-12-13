@@ -32,6 +32,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm run db:checksums
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
@@ -62,6 +63,8 @@ jobs:
       - run: npm run test:${{ matrix.layer }}
       - if: matrix.layer == 'database' && !cancelled()
         run: npm run test:replay
+      - if: matrix.layer == 'database' && !cancelled()
+        run: npm run db:authority -- --check
 
   dependency-audit:
     name: Dependency audit
