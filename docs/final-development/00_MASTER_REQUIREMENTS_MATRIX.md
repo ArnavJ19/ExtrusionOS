@@ -33,6 +33,11 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P2-08 | Finished shared lots dispatchable | `20261213400000` | `implemented_unverified` (hosted) | native batch 10 | D-07, D-08 |
 | P2-09 | Hosted built from LF migrations | hosted DB | `not_reaudited` | — | D-06 (read-only comparison) |
 | P2-10 | Batch-named code in domain folders | `02` domain map | `partial` | map done | D-01 |
+| P3-01 | Lifecycle with alternate routes (§8) | OLO engine | `verified_complete` | `10` | — |
+| P3-02 | 24-row department handoff matrix (§9) | `20261213700000` + existing | `partial` | `10`; handoff tests | D-09 (PO received) |
+| P3-03 | Preparation deadlines with re-evaluation (§10) | `20261213600000`, `/production/preparation` | `implemented_unverified` (hosted) | deadline tests | D-09 (lead times), D-10 |
+| P3-04 | Verification-based task lifecycle (§11) | task guards | `partial` | `10` | D-09 (second-person verification) |
+| P3-05 | Durable events: correlation, causation, version, reconciliation (§12) | `20261213500000` | `implemented_unverified` (hosted) | event backbone tests | D-10 |
 
 ## Domain requirements (Phases 2–20)
 

@@ -158,3 +158,25 @@ do $$ declare missing text; orphan text; begin
     or has_table_privilege('anon','public.audit_trail','select') then
     raise exception 'Phase 2: audit_trail must apply the readers'' RLS and stay closed to anon'; end if;
 end $$;
+
+-- Phase 3 orchestration contracts (20261213500000..700000).
+do $$
+begin
+  if (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'domain_events'
+      and column_name in ('event_version', 'correlation_id', 'causation_id')) <> 3 then
+    raise exception 'Phase 3 contract: domain_events must carry event_version, correlation_id and causation_id';
+  end if;
+  if position('fs_events_reconcile' in (select prosrc from pg_proc where oid = 'private.fs_events_scan(uuid)'::regprocedure)) = 0 then
+    raise exception 'Phase 3 contract: the scheduled event scan must reconcile failed emits';
+  end if;
+  if position('preparation_alerts' in (select prosrc from pg_proc where oid = 'private.olo_run_all(uuid,text)'::regprocedure)) = 0 then
+    raise exception 'Phase 3 contract: the orchestration run must evaluate preparation deadlines';
+  end if;
+  if (select count(*) from pg_trigger where tgname = 'zzzz_phase3_handoff_alerts' and not tgisinternal and tgenabled <> 'D') <> 4 then
+    raise exception 'Phase 3 contract: the four department handoff triggers must exist and be enabled';
+  end if;
+  if not (select relrowsecurity from pg_class where oid = 'public.preparation_lead_times'::regclass)
+     or has_function_privilege('anon', 'public.preparation_planning(text,jsonb)', 'execute') then
+    raise exception 'Phase 3 contract: preparation lead times must keep RLS and refuse anon';
+  end if;
+end $$;

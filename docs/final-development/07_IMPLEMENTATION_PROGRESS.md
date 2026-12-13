@@ -31,3 +31,15 @@ Branch `feat/final-consolidation`. Each entry names its evidence. Nothing here i
 | Shared finished-lot dispatch defect | Fixed | `20261213400000`; native batch 10 passes |
 | Native PostgreSQL 17 | All 10 batches pass for the first time (519 migrations) | `08` |
 | Deferred | Folder moves (D-01); dispatcher rewrite (no behaviour gain) | `02` |
+
+## Phase 3 — Unified operational orchestration (13 Dec 2026)
+
+| Item | Result | Evidence |
+| --- | --- | --- |
+| §8 lifecycle with alternate routes | Verified: OLO creates tasks only for the route an order takes (QC route, ageing, finishing, mill finish, outsourced billets) | `docs/ORDER_LIFECYCLE_ORCHESTRATION.md`; `10` |
+| §9 department matrix | 21 of 24 rows already served; 3 added (new RFQ, value addition, loading completed); PO received is a gap (D-09) | `20261213700000`; `10`; `tests/phase3-department-handoffs-sql.test.mjs` |
+| §10 preparation deadlines | Deadline = planned start − preparation duration − risk buffer, for billets (allocate / cast + homogenise / purchase) and the die (correction + preheat soak from the approved standard). Re-evaluated from the live schedule on every read and hourly; alerts resolve when on time. Rank-5 billet and rank-3 die triggers unchanged. Durations start unset and show "Lead time not set" | `20261213600000`; `/production/preparation`; `tests/phase3-preparation-deadlines-sql.test.mjs` |
+| §11 task lifecycle | Verified present (table in `10`); second-person verification of ordinary tasks needs a decision (D-09) | `10` |
+| §12 durable events | Added event version, correlation and causation; failed emits are re-emitted by the scheduled scan with the same dedupe key. Already present and kept: outbox, dedupe, delivery history, backoff retry, dead letter after 5 attempts, audited manual retry, scheduled-job health | `20261213500000`; `tests/phase3-event-backbone-sql.test.mjs` |
+| Critical effects | Stock, holds, financial posting and authorisation stay transactional; alert and event failures are recorded and never block or release anything | triggers catch into `domain_event_emit_errors` / `olo_engine_errors` |
+| Not in scope of this phase | Phase 4 SOP engine | directive Phase 4 |

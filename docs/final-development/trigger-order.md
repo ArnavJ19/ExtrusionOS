@@ -91,7 +91,7 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 1 | after | delete | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
 | 2 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 
-## public.dispatches (37)
+## public.dispatches (38)
 
 | Order | Timing | Event | Trigger | Function | Current definition |
 | --- | --- | --- | --- | --- | --- |
@@ -129,7 +129,8 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 7 | after | insert | `validate_dispatch_readiness` | `public.validate_dispatch_readiness` | migrations/20260718021000_dispatch_readiness_and_delivery.sql |
 | 8 | after | insert | `zz_record_event_dispatches` | `private.record_event_from_source` | migrations/20261022370000_record_subscriptions.sql |
 | 9 | after | insert | `zzz_olo_b3_dispatches` | `private.olo_after_dispatch_finance_change` | migrations/20261122100000_order_lifecycle_orchestration_batch3.sql |
-| 10 | after | insert | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
+| 10 | after | insert | `zzzz_phase3_handoff_alerts` | `private.phase3_handoff_alerts` | migrations/20261213700000_phase3_department_handoffs.sql |
+| 11 | after | insert | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
 | 1 | after | update | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
 | 2 | after | update | `check_dispatch_metal_balance` | `private.capture_metal_stage_variance` | migrations/20261201200900_fs_foundry_metal_reconciliation.sql |
 | 3 | after | update of actual_dispatched_at, delivery_status | `fs_customer_webhook_dispatch` | `private.fs_customer_queue_webhooks` | migrations/20261128112000_fs_customer_api_and_webhooks.sql |
@@ -144,7 +145,8 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 12 | after | update of delivery_status | `zzz_olo_p7_dispatches` | `private.olo_after_closure_change` | migrations/20261126100000_order_lifecycle_orchestration_phase7.sql |
 | 13 | after | update of actual_dispatched_at, delivery_status | `zzz_olo_p8_dispatched` | `private.olo_p8_after_dispatch` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
 | 14 | after | update of delivery_status, eway_bill_number, lr_number, actual_dispatched_at | `zzzz_olo_p8_dispatches` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
-| 15 | after | update | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
+| 15 | after | update of actual_dispatched_at | `zzzz_phase3_handoff_alerts` | `private.phase3_handoff_alerts` | migrations/20261213700000_phase3_department_handoffs.sql |
+| 16 | after | update | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
 | 1 | after | delete | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
 | 2 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 
@@ -608,7 +610,7 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 3 | after | delete | `fs_trace_billet` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
 | 4 | after | delete | `zzz_olo_verify_billets` | `private.olo_after_change` | migrations/20261120100000_order_lifecycle_orchestration.sql |
 
-## public.finishing_jobs (18)
+## public.finishing_jobs (19)
 
 | Order | Timing | Event | Trigger | Function | Current definition |
 | --- | --- | --- | --- | --- | --- |
@@ -633,6 +635,7 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 8 | after | insert | `fs_trace_finishing` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
 | 9 | after | insert | `route_completed_finishing_to_packaging` | `public.route_completed_finishing_to_packaging` | migrations/20261019020000_finishing_accepted_dispositions.sql |
 | 10 | after | insert | `zz_department_handoff` | `private.trigger_department_handoff` | migrations/20261022260000_department_handoffs.sql |
+| 11 | after | insert | `zzzz_phase3_handoff_alerts` | `private.phase3_handoff_alerts` | migrations/20261213700000_phase3_department_handoffs.sql |
 | 1 | after | update | `aa_guard_finishing_material_lineage` | `private.guard_finishing_material_lineage` | migrations/20261019020000_finishing_accepted_dispositions.sql |
 | 2 | after | update | `ab_fs_finishing_custody` | `private.fs_capture_finishing_custody` | migrations/20261125122000_fs_finishing_custody.sql |
 | 3 | after | update | `audit_finishing_jobs` | `public.record_enterprise_audit` | dynamic SQL or baseline |
@@ -645,6 +648,7 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 10 | after | update of status | `route_completed_finishing_to_packaging` | `public.route_completed_finishing_to_packaging` | migrations/20261019020000_finishing_accepted_dispositions.sql |
 | 11 | after | update | `zz_department_handoff` | `private.trigger_department_handoff` | migrations/20261022260000_department_handoffs.sql |
 | 12 | after | update | `zzz_reconcile_handoff_source` | `private.trigger_handoff_reconciliation` | migrations/20261103200000_november_operations_control.sql |
+| 13 | after | update of status | `zzzz_phase3_handoff_alerts` | `private.phase3_handoff_alerts` | migrations/20261213700000_phase3_department_handoffs.sql |
 | 1 | after | delete | `audit_finishing_jobs` | `public.record_enterprise_audit` | dynamic SQL or baseline |
 | 2 | after | delete | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
 | 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |

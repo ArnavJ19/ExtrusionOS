@@ -52,3 +52,16 @@ Measured in run 3:
 | `tests/autopilot-batch2-sql.test.mjs` | AP-028 edit date derived from the proposal; asserts `edited_fields = ['scheduled_for']` | No dependency on the day of the week |
 | `scripts/verify-fs-postgres.mjs` | Superseding guard wording | Release still refused for a failed latest sample |
 | `scripts/verify-fs-batch4-postgres.mjs` | Synthetic stock-adjustment threshold | The unit race is tested without bypassing maker-checker |
+
+## Phase 3 (13 Dec 2026)
+
+| Test | Covers | Result |
+| --- | --- | --- |
+| `tests/phase3-event-backbone-sql.test.mjs` | Correlation per business transaction, causation from a subscriber, version 1; a failed emit re-emitted once by the scheduled scan with its original dedupe key, no duplicates, safe closure of unqualified or unsupported sources | 3/3 |
+| `tests/phase3-preparation-deadlines-sql.test.mjs` | Unset lead times reported not invented; cast route 11 h + 2 h buffer = late, die preheat 2 h + 2 h = due within 24 h; exact deadline arithmetic; no duplicate alerts on repeat runs; reschedule resolves alerts; stock allocation route; prepared die; held job; role, validation, anon and company isolation | 3/3 |
+| `tests/phase3-department-handoffs-sql.test.mjs` | New RFQ, value addition and loading-completed alerts raise once and resolve on the real next state; an alert failure is recorded and never blocks the finishing job | 3/3 |
+| `tests/phase3-preparation-unit.test.mjs` | Lead-time input limits and response coercion | 2/2 |
+| `tests/fs-events-communication-sql.test.mjs` (existing) | Regression after `fs_emit` / `fs_events_dispatch` / `fs_events_scan` changes | 24/24 |
+| `sql/fs-schema-contracts.sql` | Phase 3 contracts (event columns, reconciliation in the scan, deadlines in the hourly run, 4 handoff triggers, lead-time RLS and anon refusal) | pass |
+
+Full gates: lint pass; typecheck pass; build pass (`/production/preparation` built); unit 1,431/1,431; PGlite `test:database` 2,213/2,213 (a first run made while lint, typecheck and build ran concurrently showed load-related failures in Autopilot batch 6/7 suites; batch 7 alone passed 13/13 and the isolated full rerun passed everything); `db:checksums` 522 match; `db:authority --check` current; native PostgreSQL 17 `test:postgres`: 2 baselines + 522 migrations replayed, contracts pass, all 10 batches pass.

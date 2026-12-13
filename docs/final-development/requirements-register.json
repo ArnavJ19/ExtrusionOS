@@ -23,6 +23,11 @@
     { "id": "P2-07", "domain": "orchestration", "status": "verified_complete", "evidence": ["sql/fs-schema-contracts.sql"], "hosted": "n/a" },
     { "id": "P2-08", "domain": "dispatch", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213400000_fix_shared_finished_lot_packing.sql", "scripts/verify-fs-batch10-postgres.mjs"], "hosted": "not_applied" },
     { "id": "P2-09", "domain": "platform", "status": "not_reaudited", "evidence": [], "hosted": "not_reaudited" },
-    { "id": "P2-10", "domain": "platform", "status": "partial", "evidence": ["docs/final-development/02_ARCHITECTURE_CONSOLIDATION.md"], "hosted": "n/a" }
+    { "id": "P2-10", "domain": "platform", "status": "partial", "evidence": ["docs/final-development/02_ARCHITECTURE_CONSOLIDATION.md"], "hosted": "n/a" },
+    { "id": "P3-01", "domain": "orchestration", "status": "verified_complete", "evidence": ["docs/final-development/10_DEPARTMENT_HANDOFF_MATRIX.md"], "hosted": "n/a" },
+    { "id": "P3-02", "domain": "orchestration", "status": "partial", "evidence": ["supabase/migrations/20261213700000_phase3_department_handoffs.sql", "tests/phase3-department-handoffs-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P3-03", "domain": "orchestration", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213600000_phase3_preparation_deadlines.sql", "app/(dashboard)/production/preparation/page.tsx", "tests/phase3-preparation-deadlines-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P3-04", "domain": "orchestration", "status": "partial", "evidence": ["docs/final-development/10_DEPARTMENT_HANDOFF_MATRIX.md"], "hosted": "n/a" },
+    { "id": "P3-05", "domain": "events", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213500000_phase3_event_backbone.sql", "tests/phase3-event-backbone-sql.test.mjs"], "hosted": "not_applied" }
   ]
 }

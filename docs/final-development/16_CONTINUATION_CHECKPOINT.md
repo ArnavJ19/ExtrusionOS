@@ -18,19 +18,24 @@ The parallel Phase 0 domain audit (11 read-only agents) ended with no results be
 
 Complete (see `02`, `03`, `07`). Native PostgreSQL 17 passes all 10 batches; PGlite 2,204/2,204.
 
+## Phase 3 status
+
+Implemented on this branch, not applied to hosted (D-10): `20261213500000` (event correlation, causation, version, failed-emit reconciliation), `20261213600000` (preparation deadlines, `/production/preparation`), `20261213700000` (new RFQ, value addition and loading-completed handoffs). Matrix and §11 lifecycle in `10_DEPARTMENT_HANDOFF_MATRIX.md`. Open policy: D-09.
+
 ## Exact next actions, in order
 
 1. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
 2. AUD-002: start the local Supabase stack as in `database-contracts.yml`, then run `npm run db:replay`, `sql/database-contracts.sql` and `node scripts/generate-db-contracts.mjs`. Commit regenerated types if they drift.
 3. Any Windows checkout made before `.gitattributes` (including the main checkout): delete `supabase/**/*.sql` and `git checkout -- supabase sql` so SQL is LF, before applying a migration from it.
-4. Phase 3 (orchestration and the SOP engine).
+4. Owner answers D-09 (PO document, RFQ/gate routing, second-person task verification, lead times), then set the lead times on `/production/preparation`.
+5. Phase 4 (SOP engine).
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
 `FS_REPLAY_SQL_TIMEOUT_MS=600000 FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`. Recreate the container before each run.
 
 ## Owner decisions blocking release
 
-See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted), D-06 (read-only hosted comparison for the CRLF defect), D-07 (apply the Phase 2 migrations), D-08 (line-by-line dispatch of finished shared lots).
+See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted), D-06 (read-only hosted comparison for the CRLF defect), D-07 (apply the Phase 2 migrations), D-08 (line-by-line dispatch of finished shared lots), D-09 (Phase 3 policy), D-10 (apply Phase 3 migrations).
 
 ## Files changed on this branch
 
