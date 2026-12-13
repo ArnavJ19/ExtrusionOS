@@ -1,6 +1,6 @@
 # 16 — Continuation checkpoint
 
-**As of:** 13 Dec 2026 (IST), commit after `6e336db2` on `feat/final-consolidation` (worktree `.worktrees/final-dev`). Not pushed. Nothing applied to hosted Supabase.
+**As of:** 13 Dec 2026 (IST), commit `aa66f01f` and later on `feat/final-consolidation` (worktree `.worktrees/final-dev`). Not pushed. Nothing applied to hosted Supabase.
 
 ## Why execution stopped here
 
@@ -14,17 +14,20 @@ The parallel Phase 0 domain audit (11 read-only agents) ended with no results be
 - Lint, typecheck, 1,429 unit tests, runtime audit, production build and first-load budget pass.
 - Registers `00`, `01`, `06`, `08`, `09`, `14`, `16` and `requirements-register.json` written.
 
+## Phase 2 status
+
+The authority register, migration checksums, domain map and ARCHITECTURE rewrite are done (`02`, `03`, `07`). The consolidation work itself has **not** started; it is the backlog in `02`, starting with stock authority. The PGlite database layer passed 2,197/2,197.
+
 ## Exact next actions, in order
 
-1. Re-run `npm run test:postgres` **on its own** (nothing else using the CPU):
+1. Re-run `npm run test:postgres` **on its own** with `FS_REPLAY_SQL_TIMEOUT_MS=600000` (nothing else using the CPU):
    `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
    `FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`.
    Fix batches 4–10 failures that come from superseded fixtures. Do not weaken real controls. Recreate the container before each run, because the replay needs an empty database.
-2. Read the result of `npm run test:database` (it was running at the checkpoint) and fix failures.
-3. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
-4. AUD-002: start the local Supabase stack as in `database-contracts.yml`, then run `npm run db:replay`, `sql/database-contracts.sql` and `node scripts/generate-db-contracts.mjs`. Commit regenerated types if they drift.
-5. Phase 0: run the domain audit again (the script is saved under the session's workflow scripts as `extrusionos-phase0-discovery`) and fill rows `00`/`requirements-register.json` from it.
-6. Rewrite `docs/ARCHITECTURE.md` with the domain map (rest of AUD-010), then begin Phase 2 consolidation only from the audited duplication list.
+2. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
+3. AUD-002: start the local Supabase stack as in `database-contracts.yml`, then run `npm run db:replay`, `sql/database-contracts.sql` and `node scripts/generate-db-contracts.mjs`. Commit regenerated types if they drift.
+4. Phase 0: run the domain audit again (the script is saved under the session's workflow scripts as `extrusionos-phase0-discovery`) and fill rows `00`/`requirements-register.json` from it.
+5. Phase 2 consolidation, backlog item 1 (stock authority): route the non-ledger balance writers listed in `03` through the ledger posting functions, with PGlite and native concurrency tests.
 
 ## Owner decisions blocking release
 
