@@ -9,7 +9,7 @@
     { "id": "AUD-003", "domain": "platform", "status": "partial", "evidence": ["docs/final-development/08_TEST_AND_REGRESSION_REGISTER.md"], "hosted": "n/a" },
     { "id": "AUD-004", "domain": "platform", "status": "awaiting_external_config", "evidence": [".github/rulesets/main-release-protection.json"], "hosted": "n/a" },
     { "id": "AUD-005", "domain": "dies", "status": "verified_complete", "evidence": ["tests/autopilot-batch2-sql.test.mjs"], "hosted": "n/a" },
-    { "id": "AUD-006", "domain": "platform", "status": "implemented_unverified", "evidence": ["scripts/check-first-load-budget.mjs"], "hosted": "n/a" },
+    { "id": "AUD-006", "domain": "platform", "status": "verified_complete", "evidence": ["scripts/check-first-load-budget.mjs"], "hosted": "n/a" },
     { "id": "AUD-007", "domain": "ux", "status": "not_reaudited", "evidence": [], "hosted": "n/a" },
     { "id": "AUD-008", "domain": "ux", "status": "implemented_unverified", "evidence": ["components/modules/autopilot-batch7/delay.tsx"], "hosted": "not_deployed" },
     { "id": "AUD-009", "domain": "ux", "status": "implemented_unverified", "evidence": ["components/modules/autopilot-batch7/statements.tsx"], "hosted": "not_deployed" },

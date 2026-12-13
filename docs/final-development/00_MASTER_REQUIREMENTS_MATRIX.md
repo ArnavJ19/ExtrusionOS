@@ -8,12 +8,12 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 
 | ID | Requirement | Authoritative entity / command | Status after this pass | Evidence | Remaining action |
 | --- | --- | --- | --- | --- | --- |
-| AUD-001 | Each chemistry recording and approval yields exactly one chemistry row and one canonical audit row, including under concurrent submission | `foundry_chemistry_tests`; `record_approved_foundry_chemistry`, `record_foundry_sample`, `review_foundry_sample` | see `07` | `20261213100000_aud001_chemistry_audit_evidence.sql`; `tests/fs-foundry-workstream.test.mjs` (fails without the migration, passes with it); native check in `scripts/verify-fs-postgres.mjs` | Apply to hosted on authorisation (D-04) |
+| AUD-001 | Each chemistry recording and approval yields exactly one chemistry row and one canonical audit row, including under concurrent submission | `foundry_chemistry_tests`; `record_approved_foundry_chemistry`, `record_foundry_sample`, `review_foundry_sample` | see `07` | `implemented_unverified` (hosted) — verified locally | `20261213100000_aud001_chemistry_audit_evidence.sql`; `tests/fs-foundry-workstream.test.mjs` (fails without the migration, passes with it); native PG17 run: 1 row, 1 audit, backends [1694,1696] | Apply to hosted on authorisation (D-04) |
 | AUD-002 | Generated DB types equal the replayed schema | `types/database.ts`, `scripts/generate-db-contracts.mjs` | `not_reaudited` | — | Run `db:replay` + `db:contracts` against local Supabase |
 | AUD-003 | Every release gate passes on one commit | `.github/workflows/fs-quality.yml` | `partial` | `08` | Database and browser layers, replay, contracts still to run on this commit |
 | AUD-004 | `main` protected by required gates | GitHub ruleset | `awaiting_external_config` | `.github/rulesets/main-release-protection.json` | Owner applies (D-02) |
 | AUD-005 | AP-028 die-service edit records `edited` | `ap_proposals.decide` | `verified_complete` (test defect fixed) | `tests/autopilot-batch2-sql.test.mjs` | — |
-| AUD-006 | First-load budget measures real build output | `scripts/check-first-load-budget.mjs` | see `07` / `09` | — | — |
+| AUD-006 | First-load budget measures real build output | `scripts/check-first-load-budget.mjs` | `verified_complete` | production build + `09` | — |
 | AUD-007 | No horizontal overflow on phone widths | shared layout | `not_reaudited` | — | Browser sweep at 375 px |
 | AUD-008 | One status announcement per delay-notice action | `components/modules/autopilot-batch7/delay.tsx` | `implemented_unverified` | code change | Browser check |
 | AUD-009 | One status announcement per statement action | `components/modules/autopilot-batch7/statements.tsx` | `implemented_unverified` | code change | Browser check |
