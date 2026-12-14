@@ -99,9 +99,12 @@ export default async function DieDetailPage({ params, searchParams }: { params: 
           </div>
           <p className="mt-2 text-sm font-medium text-slate-500">Complete die technical identity, performance, trials, corrections, and nitriding history.</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <Link href={`/dies/${die.id}/passport`} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-900 transition hover:border-orange/60">Engineering passport</Link>
         {can(context.role, "update", "dies") && (
           <Link href={`/dies/${die.id}/edit`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange/20 transition hover:bg-orange/90"><Pencil className="h-4 w-4" /> Edit Die</Link>
         )}
+        </div>
       </div>
 
       <RecordNextAction context={context} record={{ kind: "die", id, status: die.die_status }} />

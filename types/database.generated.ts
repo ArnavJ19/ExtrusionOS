@@ -5299,6 +5299,180 @@ isOneToOne: false
       referencedColumns: ["company_id","id"]
     }
                   ]
+                },"die_dimensional_observations": {
+                  Row: {
+                    "characteristic": string,"company_id": string,"die_id": string,"id": string,"lower_tolerance_mm": number,"nominal_mm": number,"note": string | null,"observed_mm": number,"production_job_id": string | null,"recorded_at": string,"recorded_by": string,"trial_id": string | null,"upper_tolerance_mm": number,"within_tolerance": boolean | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "characteristic": string,"company_id": string,"die_id": string,"id"?: string,"lower_tolerance_mm": number,"nominal_mm": number,"note"?: string | null,"observed_mm": number,"production_job_id"?: string | null,"recorded_at"?: string,"recorded_by": string,"trial_id"?: string | null,"upper_tolerance_mm": number,"within_tolerance"?: never
+                  }
+                  Update: {
+                    "characteristic"?: string,"company_id"?: string,"die_id"?: string,"id"?: string,"lower_tolerance_mm"?: number,"nominal_mm"?: number,"note"?: string | null,"observed_mm"?: number,"production_job_id"?: string | null,"recorded_at"?: string,"recorded_by"?: string,"trial_id"?: string | null,"upper_tolerance_mm"?: number,"within_tolerance"?: never
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "die_dimensional_observations_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_dimensional_observations_company_id_recorded_by_fkey"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "die_dimensional_observations_die_id_fkey"
+      columns: ["die_id"]
+isOneToOne: false
+      referencedRelation: "die_amortization_status"
+      referencedColumns: ["die_id"]
+    },{
+      foreignKeyName: "die_dimensional_observations_die_id_fkey"
+      columns: ["die_id"]
+isOneToOne: false
+      referencedRelation: "dies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_dimensional_observations_production_job_id_fkey"
+      columns: ["production_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_dimensional_observations_production_job_id_fkey"
+      columns: ["production_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs_authorized"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_dimensional_observations_trial_id_fkey"
+      columns: ["trial_id"]
+isOneToOne: false
+      referencedRelation: "die_trials"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"die_engineering_approvals": {
+                  Row: {
+                    "alloy": string | null,"approval_kind": string,"approved_at": string,"approved_by": string,"billet_diameter_mm": number | null,"billet_length_max_mm": number | null,"billet_length_min_mm": number | null,"company_id": string,"die_id": string,"evidence_trial_id": string | null,"id": string,"machine_id": string | null,"note": string,"revoke_reason": string | null,"revoked_at": string | null,"revoked_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alloy"?: string | null,"approval_kind": string,"approved_at"?: string,"approved_by": string,"billet_diameter_mm"?: number | null,"billet_length_max_mm"?: number | null,"billet_length_min_mm"?: number | null,"company_id": string,"die_id": string,"evidence_trial_id"?: string | null,"id"?: string,"machine_id"?: string | null,"note": string,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null
+                  }
+                  Update: {
+                    "alloy"?: string | null,"approval_kind"?: string,"approved_at"?: string,"approved_by"?: string,"billet_diameter_mm"?: number | null,"billet_length_max_mm"?: number | null,"billet_length_min_mm"?: number | null,"company_id"?: string,"die_id"?: string,"evidence_trial_id"?: string | null,"id"?: string,"machine_id"?: string | null,"note"?: string,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "die_engineering_approvals_company_id_approved_by_fkey"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "die_engineering_approvals_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_engineering_approvals_company_id_revoked_by_fkey"
+      columns: ["company_id","revoked_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "die_engineering_approvals_die_id_fkey"
+      columns: ["die_id"]
+isOneToOne: false
+      referencedRelation: "die_amortization_status"
+      referencedColumns: ["die_id"]
+    },{
+      foreignKeyName: "die_engineering_approvals_die_id_fkey"
+      columns: ["die_id"]
+isOneToOne: false
+      referencedRelation: "dies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_engineering_approvals_evidence_trial_id_fkey"
+      columns: ["evidence_trial_id"]
+isOneToOne: false
+      referencedRelation: "die_trials"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_engineering_approvals_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"die_failures": {
+                  Row: {
+                    "close_note": string | null,"closed_at": string | null,"closed_by": string | null,"company_id": string,"description": string,"die_id": string,"failure_mode": string,"id": string,"machine_id": string | null,"occurred_at": string,"outcome": string | null,"production_job_id": string | null,"pushes_at_failure": number | null,"recorded_at": string,"recorded_by": string,"repair_cost": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "close_note"?: string | null,"closed_at"?: string | null,"closed_by"?: string | null,"company_id": string,"description": string,"die_id": string,"failure_mode": string,"id"?: string,"machine_id"?: string | null,"occurred_at": string,"outcome"?: string | null,"production_job_id"?: string | null,"pushes_at_failure"?: number | null,"recorded_at"?: string,"recorded_by": string,"repair_cost"?: number | null
+                  }
+                  Update: {
+                    "close_note"?: string | null,"closed_at"?: string | null,"closed_by"?: string | null,"company_id"?: string,"description"?: string,"die_id"?: string,"failure_mode"?: string,"id"?: string,"machine_id"?: string | null,"occurred_at"?: string,"outcome"?: string | null,"production_job_id"?: string | null,"pushes_at_failure"?: number | null,"recorded_at"?: string,"recorded_by"?: string,"repair_cost"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "die_failures_company_id_closed_by_fkey"
+      columns: ["company_id","closed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "die_failures_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_failures_company_id_recorded_by_fkey"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "die_failures_die_id_fkey"
+      columns: ["die_id"]
+isOneToOne: false
+      referencedRelation: "die_amortization_status"
+      referencedColumns: ["die_id"]
+    },{
+      foreignKeyName: "die_failures_die_id_fkey"
+      columns: ["die_id"]
+isOneToOne: false
+      referencedRelation: "dies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_failures_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_failures_production_job_id_fkey"
+      columns: ["production_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_failures_production_job_id_fkey"
+      columns: ["production_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs_authorized"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"die_health_metrics": {
                   Row: {
                     "average_recovery_percent": number | null,"basis": NonNullable<Json>,"billets_since_new": number,"billets_since_nitriding": number | null,"company_id": string,"correction_count": number | null,"cost_per_kg": number | null,"die_id": string,"health_score": number | null,"id": string,"kg_since_nitriding": number | null,"last_correction_date": string | null,"last_nitriding_date": string | null,"last_trial_date": string | null,"life_used_percent": number | null,"measured_press_output_kg": number | null,"next_nitriding_due_date": string | null,"open_correction_count": number,"previous_recovery_percent": number | null,"rated_life_kg": number | null,"recent_recovery_percent": number | null,"recommendation": string | null,"recovery_trend": string | null,"rejection_rate": number | null,"runs_since_nitriding": number | null,"total_die_cost": number | null,"total_output_kg": number | null,"total_rejection_kg": number | null,"trial_count": number | null,"updated_at": string
@@ -12403,6 +12577,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"maintenance_condition_rules": {
+                  Row: {
+                    "approved_at": string | null,"approved_by": string | null,"company_id": string,"id": string,"metric": string,"proposed_at": string,"proposed_by": string,"rationale": string,"retired_at": string | null,"retired_by": string | null,"status": string,"threshold": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"company_id": string,"id"?: string,"metric": string,"proposed_at"?: string,"proposed_by": string,"rationale": string,"retired_at"?: string | null,"retired_by"?: string | null,"status"?: string,"threshold": number
+                  }
+                  Update: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"company_id"?: string,"id"?: string,"metric"?: string,"proposed_at"?: string,"proposed_by"?: string,"rationale"?: string,"retired_at"?: string | null,"retired_by"?: string | null,"status"?: string,"threshold"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maintenance_condition_rules_company_id_approved_by_fkey"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "maintenance_condition_rules_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_condition_rules_company_id_proposed_by_fkey"
+      columns: ["company_id","proposed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "maintenance_condition_rules_company_id_retired_by_fkey"
+      columns: ["company_id","retired_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"maintenance_cost_settings": {
+                  Row: {
+                    "company_id": string,"labour_rate_per_hour": number,"reason": string,"updated_at": string,"updated_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"labour_rate_per_hour": number,"reason": string,"updated_at"?: string,"updated_by": string
+                  }
+                  Update: {
+                    "company_id"?: string,"labour_rate_per_hour"?: number,"reason"?: string,"updated_at"?: string,"updated_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maintenance_cost_settings_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: true
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_cost_settings_company_id_updated_by_fkey"
+      columns: ["company_id","updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
                 },"maintenance_schedules": {
                   Row: {
                     "assigned_to": string | null,"company_id": string,"created_at": string,"description": string | null,"frequency_type": string,"frequency_value": number,"id": string,"last_done_date": string | null,"machine_id": string,"machine_ref_id": string | null,"machine_type": string,"maintenance_type": string,"next_due_date": string,"status": string,"updated_at": string
@@ -12543,6 +12781,106 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "maintenance_spare_parts"
       referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"maintenance_work_order_parts": {
+                  Row: {
+                    "added_at": string,"added_by": string,"company_id": string,"id": string,"note": string | null,"quantity_required": number,"spare_part_id": string,"work_order_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_at"?: string,"added_by": string,"company_id": string,"id"?: string,"note"?: string | null,"quantity_required": number,"spare_part_id": string,"work_order_id": string
+                  }
+                  Update: {
+                    "added_at"?: string,"added_by"?: string,"company_id"?: string,"id"?: string,"note"?: string | null,"quantity_required"?: number,"spare_part_id"?: string,"work_order_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maintenance_work_order_parts_company_id_added_by_fkey"
+      columns: ["company_id","added_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "maintenance_work_order_parts_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_work_order_parts_spare_part_id_fkey"
+      columns: ["spare_part_id"]
+isOneToOne: false
+      referencedRelation: "maintenance_spare_parts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_work_order_parts_work_order_id_fkey"
+      columns: ["work_order_id"]
+isOneToOne: false
+      referencedRelation: "maintenance_work_orders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"maintenance_work_orders": {
+                  Row: {
+                    "asset_kind": string,"assigned_at": string | null,"assigned_by": string | null,"cancel_reason": string | null,"company_id": string,"completed_at": string | null,"completed_by": string | null,"created_at": string,"created_by": string,"die_id": string | null,"due_on": string | null,"external_cost": number | null,"id": string,"labour_hours": number | null,"labour_rate_per_hour": number | null,"machine_id": string | null,"outcome_note": string | null,"priority": string,"source_id": string | null,"source_kind": string,"started_at": string | null,"status": string,"technician_id": string | null,"title": string,"work_order_number": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asset_kind": string,"assigned_at"?: string | null,"assigned_by"?: string | null,"cancel_reason"?: string | null,"company_id": string,"completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"created_by": string,"die_id"?: string | null,"due_on"?: string | null,"external_cost"?: number | null,"id"?: string,"labour_hours"?: number | null,"labour_rate_per_hour"?: number | null,"machine_id"?: string | null,"outcome_note"?: string | null,"priority"?: string,"source_id"?: string | null,"source_kind": string,"started_at"?: string | null,"status"?: string,"technician_id"?: string | null,"title": string,"work_order_number": string
+                  }
+                  Update: {
+                    "asset_kind"?: string,"assigned_at"?: string | null,"assigned_by"?: string | null,"cancel_reason"?: string | null,"company_id"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"created_by"?: string,"die_id"?: string | null,"due_on"?: string | null,"external_cost"?: number | null,"id"?: string,"labour_hours"?: number | null,"labour_rate_per_hour"?: number | null,"machine_id"?: string | null,"outcome_note"?: string | null,"priority"?: string,"source_id"?: string | null,"source_kind"?: string,"started_at"?: string | null,"status"?: string,"technician_id"?: string | null,"title"?: string,"work_order_number"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maintenance_work_orders_company_id_assigned_by_fkey"
+      columns: ["company_id","assigned_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "maintenance_work_orders_company_id_completed_by_fkey"
+      columns: ["company_id","completed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "maintenance_work_orders_company_id_created_by_fkey"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "maintenance_work_orders_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_work_orders_company_id_technician_id_fkey"
+      columns: ["company_id","technician_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "maintenance_work_orders_die_id_fkey"
+      columns: ["die_id"]
+isOneToOne: false
+      referencedRelation: "die_amortization_status"
+      referencedColumns: ["die_id"]
+    },{
+      foreignKeyName: "maintenance_work_orders_die_id_fkey"
+      columns: ["die_id"]
+isOneToOne: false
+      referencedRelation: "dies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_work_orders_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["id"]
     }
                   ]
                 },"master_consolidation_reviews": {
@@ -30746,6 +31084,9 @@ isOneToOne: false
                            },
 "department_handoff_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"die_engineering_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
 "die_preparation_command":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json

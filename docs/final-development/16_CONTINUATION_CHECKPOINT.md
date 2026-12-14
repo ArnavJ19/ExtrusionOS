@@ -40,7 +40,11 @@ Implemented on this branch, not applied to hosted (D-18): `20261214100000` adds 
 
 ## Phase 8 status
 
-Implemented on this branch, not applied to hosted (D-20): `20261215100000` adds the material-release decision over every existing hold, customer / drawing-revision / supplier / identity restrictions enforced at every movement, concessions with a second approver, five genealogy sources, the descendants read, SPC capability gating, first-pass yield and Pareto, and the engineering-document register. Open: D-19, customer-owned metal and replacement material in the lineage.
+Implemented on this branch and applied to hosted 14 Dec 2026: `20261215100000` adds the material-release decision over every existing hold, customer / drawing-revision / supplier / identity restrictions enforced at every movement, concessions with a second approver, five genealogy sources, the descendants read, SPC capability gating, first-pass yield and Pareto, and the engineering-document register. Open: D-19, customer-owned metal and replacement material in the lineage.
+
+## Phase 9 status
+
+Implemented on this branch, not applied to hosted (D-23): `20261215300000` adds the die engineering passport, press/alloy/billet approvals, dimensional observations, die failures, die fitness with planned-job and quotation risks, maintenance work orders from every source with technician assignment, condition rules with a second approver, and reliability (MTBF, MTTR, repeat faults, recovery trends, nitriding interval recommendations). Pages: `/dies/[id]/passport`, `/dies/conditions`, `/maintenance/work-orders`, `/maintenance/reliability`.
 
 ## Exact next actions, in order
 
@@ -50,10 +54,11 @@ Implemented on this branch, not applied to hosted (D-20): `20261215100000` adds 
 4. Owner answers D-09 (PO document, RFQ/gate routing, second-person task verification, lead times), then set the lead times on `/production/preparation`.
 5. Owner answers D-11 and department heads write and release procedures for the missing areas.
 6. Owner answers D-13 (frozen horizon, objective order, oven/finishing/labour capacity).
-7. Owner answers D-15 (metal valuation). P6-F1 is fixed on the branch (`20261215200000`); apply it to hosted.
+7. Owner answers D-15 (metal valuation). P6-F1 (`20261215200000`) is fixed and applied to hosted.
 8. Owner answers D-17 (recipe approval, OPC UA/MQTT, commissioning).
 9. Owner answers D-19 (Phase 8 advisories, concessions, document requirements).
-10. Phase 9.
+10. Owner answers D-21 (die fitness enforcement, amortization basis) and D-22 (spares on work orders, labour rate); apply Phase 9 (D-23).
+11. Phase 10.
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
 `FS_REPLAY_SQL_TIMEOUT_MS=600000 FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`. Recreate the container before each run.

@@ -317,3 +317,29 @@ begin
     end loop;
   end loop;
 end $$;
+
+-- Phase 9 die engineering and maintenance work orders (20261215300000).
+do $$
+declare t text;
+begin
+  foreach t in array array['die_engineering_approvals','die_dimensional_observations','die_failures','maintenance_cost_settings',
+      'maintenance_condition_rules','maintenance_work_orders','maintenance_work_order_parts'] loop
+    if not (select relrowsecurity from pg_class where oid = ('public.' || t)::regclass)
+       or has_table_privilege('anon', 'public.' || t, 'select') or has_table_privilege('authenticated', 'public.' || t, 'select')
+       or has_table_privilege('authenticated', 'public.' || t, 'insert') then
+      raise exception 'Phase 9 contract: public.% is reached only through die_engineering_command', t;
+    end if;
+  end loop;
+  if has_function_privilege('anon', 'public.die_engineering_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.die_engineering_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.die_engineering_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 9 contract: die_engineering_command is a security-definer command for signed-in staff only';
+  end if;
+  if position('A different person must approve a condition rule' in pg_get_functiondef('public.die_engineering_command(text,jsonb)'::regprocedure)) = 0
+     or position('Only the assigned technician or maintenance management' in pg_get_functiondef('public.die_engineering_command(text,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 9 contract: condition rules need a second person and work orders move only by their technician or managers';
+  end if;
+  if position('''enforced'', false' in pg_get_functiondef('private.p9_die_fitness(uuid,uuid,uuid,text,numeric)'::regprocedure)) = 0 then
+    raise exception 'Phase 9 contract: die fitness is advisory until owner decision D-21';
+  end if;
+end $$;
