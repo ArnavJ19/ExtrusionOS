@@ -1,6 +1,6 @@
 {
 "generated_from": "PGlite replay of supabase/schema.sql, rls.sql and supabase/migrations/*.sql; history from migration text",
-"migrations": 528,
+"migrations": 529,
 "summary": {"functions":2542,"security_definer_functions":1897,"security_definer_callable_by_authenticated":492,"security_definer_callable_by_anon":9,"functions_defined_more_than_once":325,"triggers":1057,"disabled_triggers":0,"tables":883,"public_tables_without_rls":0,"tables_with_more_than_5_writer_functions":25},
 "functions": [
 {"name":"private.action_request_entities","signature":"p_request text","language":"sql","security_definer":false,"authenticated_execute":false,"anon_execute":false,"body":"d4749bba72822078","definitions":1,"created_in":"migrations/20261022370000_record_subscriptions.sql","current_in":"migrations/20261022370000_record_subscriptions.sql"},
