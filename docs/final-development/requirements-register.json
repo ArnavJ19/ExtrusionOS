@@ -37,6 +37,10 @@
     { "id": "P5-02", "domain": "planning", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213900000_phase5_aps.sql", "app/(dashboard)/production/aps/page.tsx", "tests/phase5-aps-sql.test.mjs"], "hosted": "not_applied" },
     { "id": "P5-03", "domain": "planning", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213900000_phase5_aps.sql", "tests/phase5-aps-sql.test.mjs", "tests/phase5-aps-unit.test.mjs"], "hosted": "not_applied" },
     { "id": "P5-04", "domain": "planning", "status": "partial", "evidence": ["supabase/migrations/20261213900000_phase5_aps.sql", "tests/phase5-aps-sql.test.mjs"], "hosted": "not_applied" },
-    { "id": "P5-05", "domain": "planning", "status": "partial", "evidence": [], "hosted": "n/a" }
+    { "id": "P5-05", "domain": "planning", "status": "partial", "evidence": [], "hosted": "n/a" },
+    { "id": "P6-01", "domain": "foundry", "status": "partial", "evidence": ["docs/final-development/07_IMPLEMENTATION_PROGRESS.md"], "hosted": "n/a" },
+    { "id": "P6-02", "domain": "foundry", "status": "implemented_unverified", "evidence": ["lib/foundry/charge-advisor.ts", "lib/foundry/linear-program.ts", "tests/phase6-foundry-unit.test.mjs", "tests/phase6-foundry-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P6-03", "domain": "foundry", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213950000_phase6_foundry_intelligence.sql", "app/(dashboard)/foundry/costing/page.tsx", "tests/phase6-foundry-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P6-04", "domain": "foundry", "status": "not_reaudited", "evidence": [], "hosted": "not_reaudited" }
   ]
 }

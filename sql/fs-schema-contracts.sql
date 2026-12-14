@@ -216,3 +216,30 @@ begin
     raise exception 'Phase 5 contract: scenarios must support die failure, billet shortage and delivery-date changes';
   end if;
 end $$;
+
+-- Phase 6 foundry intelligence contracts (20261213950000).
+do $$
+declare t text;
+begin
+  foreach t in array array['foundry_charge_materials','foundry_charge_material_prices','foundry_element_recoveries','foundry_cost_standards','foundry_heat_costs','foundry_metal_values'] loop
+    if not (select relrowsecurity from pg_class where oid = format('public.%I', t)::regclass)
+       or has_table_privilege('anon', format('public.%I', t), 'select')
+       or has_table_privilege('authenticated', format('public.%I', t), 'insert')
+       or has_table_privilege('authenticated', format('public.%I', t), 'update') then
+      raise exception 'Phase 6 contract: % keeps RLS, refuses anon and is written only through foundry_intel_command', t;
+    end if;
+  end loop;
+  if exists (select 1 from pg_policies where schemaname = 'public'
+       and tablename in ('foundry_charge_material_prices','foundry_cost_standards','foundry_heat_costs','foundry_metal_values')
+       and position('p6_cost_readable' in coalesce(qual, '')) = 0) then
+    raise exception 'Phase 6 contract: price-bearing foundry tables are readable only by owner, admin and accounts';
+  end if;
+  if has_function_privilege('anon', 'public.foundry_intel_command(text,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'private.p6_heat_cost(uuid,uuid,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'private.p6_lot_value(uuid,text,uuid)', 'execute') then
+    raise exception 'Phase 6 contract: heat costing is reachable only through foundry_intel_command';
+  end if;
+  if not exists (select 1 from pg_indexes where schemaname = 'public' and tablename = 'foundry_metal_values' and indexdef ~ 'UNIQUE.*scrap_lot_id') then
+    raise exception 'Phase 6 contract: a scrap lot carries one metal value, so a credit is never counted twice';
+  end if;
+end $$;
