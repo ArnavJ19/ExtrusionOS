@@ -1,5 +1,7 @@
 export type CoreExportPlanItem = {
   table: string;
+  /** Relation to read instead of the table, for tables whose sensitive columns are granted only through a view. */
+  source?: string;
   skipReason?: string;
 };
 
@@ -34,8 +36,8 @@ export const coreExportPlan: CoreExportPlanItem[] = [
   // Material flow (foundry / billets / scrap)
   { table: "foundry_batches" },
   { table: "foundry_billets" },
-  { table: "foundry_aluminium_scrap" },
-  { table: "foundry_external_aluminium_sources" },
+  { table: "foundry_aluminium_scrap", source: "foundry_aluminium_scrap_authorized" },
+  { table: "foundry_external_aluminium_sources", source: "foundry_external_aluminium_sources_authorized" },
   { table: "outsourced_billets" },
   { table: "scrap_records" },
   // Machines & packaging
@@ -68,7 +70,7 @@ export async function exportCoreTables(
       continue;
     }
     try {
-      const rows = await fetchRows(item.table);
+      const rows = await fetchRows(item.source ?? item.table);
       data[item.table] = rows;
       manifest.successful.push({ table: item.table, rows: rows.length });
     } catch (error) {

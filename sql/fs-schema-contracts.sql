@@ -130,3 +130,263 @@ do $$ begin
   if exists(select 1 from pg_attribute where attrelid='public.invoice_items'::regclass and attname in ('packing_list_item_id','packing_dispatch_id') and attgenerated<>'s') then
     raise exception 'FS-114: packed keys must derive from the canonical source fields'; end if;
 end $$;
+
+-- Phase 2 consolidation contracts.
+do $$ declare missing text; orphan text; begin
+  -- Every scheduled Autopilot job must reach a handler through the ap_job_execute wrapper chain, and no dispatcher
+  -- may be left outside it (each batch wrapped the previous one; a broken rename would silently drop jobs).
+  with recursive chain(fn) as (
+    select 'ap_job_execute'::text collate "C"
+    union
+    select m[1] from chain c join pg_proc p on p.pronamespace='private'::regnamespace and p.proname::text=c.fn
+    cross join lateral regexp_matches(p.prosrc,'private\.([a-z0-9_]*job_execute[a-z0-9_]*)\(','g') m),
+  reach as (select string_agg(p.prosrc,E'\n') src from pg_proc p where p.pronamespace='private'::regnamespace and p.proname::text in (select fn from chain))
+  select string_agg(r.job_key,', ') into missing from private.ap_job_registry() r, reach where position(''''||r.job_key||'''' in reach.src)=0;
+  if missing is not null then raise exception 'Phase 2: scheduled jobs without a reachable handler: %',missing; end if;
+  with recursive chain(fn) as (
+    select 'ap_job_execute'::text collate "C"
+    union
+    select m[1] from chain c join pg_proc p on p.pronamespace='private'::regnamespace and p.proname::text=c.fn
+    cross join lateral regexp_matches(p.prosrc,'private\.([a-z0-9_]*job_execute[a-z0-9_]*)\(','g') m)
+  select string_agg(p.proname,', ') into orphan from pg_proc p
+  where p.pronamespace='private'::regnamespace and p.proname ~ 'job_execute' and p.proname::text not in (select fn from chain);
+  if orphan is not null then raise exception 'Phase 2: dispatcher functions outside the ap_job_execute chain: %',orphan; end if;
+  if not exists(select 1 from pg_trigger where tgrelid='public.inventory_items'::regclass and tgname='fs_inventory_ledger_balance'
+    and tgdeferrable and tginitdeferred and tgenabled<>'D') then
+    raise exception 'Phase 2: inventory balances must be checked against the stock ledger at commit'; end if;
+  if not exists(select 1 from pg_class where oid='public.audit_trail'::regclass and 'security_invoker=true'=any(reloptions))
+    or has_table_privilege('anon','public.audit_trail','select') then
+    raise exception 'Phase 2: audit_trail must apply the readers'' RLS and stay closed to anon'; end if;
+end $$;
+
+-- Phase 3 orchestration contracts (20261213500000..700000).
+do $$
+begin
+  if (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'domain_events'
+      and column_name in ('event_version', 'correlation_id', 'causation_id')) <> 3 then
+    raise exception 'Phase 3 contract: domain_events must carry event_version, correlation_id and causation_id';
+  end if;
+  if position('fs_events_reconcile' in (select prosrc from pg_proc where oid = 'private.fs_events_scan(uuid)'::regprocedure)) = 0 then
+    raise exception 'Phase 3 contract: the scheduled event scan must reconcile failed emits';
+  end if;
+  if position('preparation_alerts' in (select prosrc from pg_proc where oid = 'private.olo_run_all(uuid,text)'::regprocedure)) = 0 then
+    raise exception 'Phase 3 contract: the orchestration run must evaluate preparation deadlines';
+  end if;
+  if (select count(*) from pg_trigger where tgname = 'zzzz_phase3_handoff_alerts' and not tgisinternal and tgenabled <> 'D') <> 4 then
+    raise exception 'Phase 3 contract: the four department handoff triggers must exist and be enabled';
+  end if;
+  if not (select relrowsecurity from pg_class where oid = 'public.preparation_lead_times'::regclass)
+     or has_function_privilege('anon', 'public.preparation_planning(text,jsonb)', 'execute') then
+    raise exception 'Phase 3 contract: preparation lead times must keep RLS and refuse anon';
+  end if;
+end $$;
+
+-- Phase 4 SOP engine contracts (20261213800000).
+do $$
+declare v text := (select prosrc from pg_proc where oid = 'public.guided_sop_command(text,jsonb)'::regprocedure);
+begin
+  if (select count(*) from private.sop_areas()) <> 36 then
+    raise exception 'Phase 4 contract: the department coverage register must list the 36 §13.1 areas';
+  end if;
+  if position('sop_require_qualification' in v) = 0 or position('sop_step_evidence' in v) = 0 or position('allowed_steps' in v) = 0 then
+    raise exception 'Phase 4 contract: guided SOP commands must check qualification, verify step evidence and enforce allowed steps';
+  end if;
+  if position('competency_standing' in (select prosrc from pg_proc where oid = 'private.sop_require_qualification(public.sop_execution_plans,uuid)'::regprocedure)) = 0 then
+    raise exception 'Phase 4 contract: SOP qualification must use the shared competency standing rule';
+  end if;
+  if has_function_privilege('anon', 'public.sop_coverage_command(text,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'private.sop_step_evidence(uuid,uuid,text,jsonb,jsonb,numeric)', 'execute') then
+    raise exception 'Phase 4 contract: SOP coverage must refuse anon and evidence checks must stay private';
+  end if;
+end $$;
+
+-- Phase 5 planning contracts (20261213900000).
+do $$
+begin
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.production_plan_slots'::regclass and tgname = 'aa_phase5_frozen_schedule' and tgenabled <> 'D') then
+    raise exception 'Phase 5 contract: the frozen schedule guard must exist and be enabled on production_plan_slots';
+  end if;
+  if not (select relrowsecurity from pg_class where oid = 'public.planning_policies'::regclass)
+     or not (select relrowsecurity from pg_class where oid = 'public.schedule_change_requests'::regclass)
+     or has_function_privilege('anon', 'public.aps_command(text,jsonb)', 'execute')
+     or has_table_privilege('authenticated', 'public.schedule_change_requests', 'insert') then
+    raise exception 'Phase 5 contract: planning policy and reschedule requests keep RLS, refuse anon and are written only through aps_command';
+  end if;
+  if position('die_failure' in (select prosrc from pg_proc where oid = 'private.scenario_validate_changes(jsonb,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 5 contract: scenarios must support die failure, billet shortage and delivery-date changes';
+  end if;
+end $$;
+
+-- Phase 6 foundry intelligence contracts (20261213950000).
+do $$
+declare t text;
+begin
+  foreach t in array array['foundry_charge_materials','foundry_charge_material_prices','foundry_element_recoveries','foundry_cost_standards','foundry_heat_costs','foundry_metal_values'] loop
+    if not (select relrowsecurity from pg_class where oid = format('public.%I', t)::regclass)
+       or has_table_privilege('anon', format('public.%I', t), 'select')
+       or has_table_privilege('authenticated', format('public.%I', t), 'insert')
+       or has_table_privilege('authenticated', format('public.%I', t), 'update') then
+      raise exception 'Phase 6 contract: % keeps RLS, refuses anon and is written only through foundry_intel_command', t;
+    end if;
+  end loop;
+  if exists (select 1 from pg_policies where schemaname = 'public'
+       and tablename in ('foundry_charge_material_prices','foundry_cost_standards','foundry_heat_costs','foundry_metal_values')
+       and position('p6_cost_readable' in coalesce(qual, '')) = 0) then
+    raise exception 'Phase 6 contract: price-bearing foundry tables are readable only by owner, admin and accounts';
+  end if;
+  if has_function_privilege('anon', 'public.foundry_intel_command(text,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'private.p6_heat_cost(uuid,uuid,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'private.p6_lot_value(uuid,text,uuid)', 'execute') then
+    raise exception 'Phase 6 contract: heat costing is reachable only through foundry_intel_command';
+  end if;
+  if not exists (select 1 from pg_indexes where schemaname = 'public' and tablename = 'foundry_metal_values' and indexdef ~ 'UNIQUE.*scrap_lot_id') then
+    raise exception 'Phase 6 contract: a scrap lot carries one metal value, so a credit is never counted twice';
+  end if;
+end $$;
+
+-- Phase 7 MES and device contracts (20261214100000).
+do $$
+begin
+  if not (select relrowsecurity from pg_class where oid = 'public.edge_device_health'::regclass)
+     or has_table_privilege('anon', 'public.edge_device_health', 'select')
+     or has_table_privilege('authenticated', 'public.edge_device_health', 'insert')
+     or has_table_privilege('authenticated', 'public.edge_device_health', 'update') then
+    raise exception 'Phase 7 contract: device health keeps RLS, refuses anon and is written only by instrument functions';
+  end if;
+  if has_function_privilege('anon', 'public.mes_command(text,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'private.p7_job_record(uuid,uuid)', 'execute')
+     or has_function_privilege('authenticated', 'private.p7_device_health(uuid,uuid,text,text)', 'execute')
+     or has_function_privilege('authenticated', 'public.record_instrument_rejection(uuid,text,text,text)', 'execute') then
+    raise exception 'Phase 7 contract: MES reads go through mes_command; rejection logging is for device credentials only';
+  end if;
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.press_recipe_revisions'::regclass and tgname = 'p7_recipe_scope_fixed') then
+    raise exception 'Phase 7 contract: an approved recipe keeps its scope and limits';
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'press_recipe_limits_need_source') then
+    raise exception 'Phase 7 contract: recipe limits carry their engineering source';
+  end if;
+  if position('simulated' in pg_get_functiondef('public.ingest_foundry_instrument_packet(uuid,text,text,timestamptz,text,uuid,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 7 contract: simulated device packets never post weighing or process evidence';
+  end if;
+end $$;
+-- Phase 8 quality release, genealogy and QMS contracts (20261215100000).
+do $$
+declare t text;
+begin
+  foreach t in array array['public.quality_material_restrictions','public.quality_concessions','public.quality_engineering_documents'] loop
+    if not (select relrowsecurity from pg_class where oid = t::regclass)
+       or has_table_privilege('anon', t, 'select') or has_table_privilege('authenticated', t, 'select')
+       or has_table_privilege('authenticated', t, 'insert') or has_table_privilege('authenticated', t, 'update') then
+      raise exception 'Phase 8 contract: % keeps RLS and is read and written only through quality_release_command', t;
+    end if;
+  end loop;
+  if has_function_privilege('anon', 'public.quality_release_command(text,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'private.p8_release_decision(uuid,text,uuid,uuid)', 'execute')
+     or has_function_privilege('authenticated', 'private.p8_assert_unrestricted(uuid,text,uuid,uuid,text)', 'execute') then
+    raise exception 'Phase 8 contract: the release decision is read through quality_release_command only';
+  end if;
+  if (select count(*) from pg_trigger where tgname like 'a0_p8_guard_%' and not tgisinternal) <> 7 then
+    raise exception 'Phase 8 contract: restrictions are enforced at allocation, issue, production start, packing, transfers and dispatch';
+  end if;
+  if not exists (select 1 from pg_constraint where conrelid = 'public.quality_concessions'::regclass
+      and pg_get_constraintdef(oid) like '%approved_by <> requested_by%') then
+    raise exception 'Phase 8 contract: a concession is approved by a second person';
+  end if;
+  if position('Only a customer or drawing-revision restriction can be waived' in pg_get_functiondef('public.quality_release_command(text,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 8 contract: concessions never waive recall, laboratory, inspection or containment holds';
+  end if;
+  if position('capability_note' in pg_get_functiondef('private.ap8_spc_chart(uuid,uuid,text)'::regprocedure)) = 0 then
+    raise exception 'Phase 8 contract: SPC capability is gated on sample size and stability';
+  end if;
+end $$;
+
+-- P6-F1 metal lot purchase prices (20261215200000).
+do $$
+declare t text; c text;
+begin
+  foreach t in array array['public.foundry_aluminium_scrap', 'public.foundry_external_aluminium_sources'] loop
+    if has_table_privilege('anon', t, 'select') or has_table_privilege('authenticated', t, 'select')
+       or to_regclass(t || '_authorized') is null or has_table_privilege('anon', t || '_authorized', 'select') then
+      raise exception 'P6-F1 contract: % is read through its column grant or %_authorized only', t, t;
+    end if;
+    foreach c in array array['rate','base_amount','tax_amount','freight_amount','discount_amount','total_amount'] loop
+      if has_column_privilege('authenticated', t, c, 'select')
+         or pg_get_viewdef((t || '_authorized')::regclass) !~* ('then (s\.)?' || c || '\M') then
+        raise exception 'P6-F1 contract: %.% is shown only to owner, admin and accounts', t, c;
+      end if;
+    end loop;
+  end loop;
+end $$;
+
+-- Phase 9 die engineering and maintenance work orders (20261215300000).
+do $$
+declare t text;
+begin
+  foreach t in array array['die_engineering_approvals','die_dimensional_observations','die_failures','maintenance_cost_settings',
+      'maintenance_condition_rules','maintenance_work_orders','maintenance_work_order_parts'] loop
+    if not (select relrowsecurity from pg_class where oid = ('public.' || t)::regclass)
+       or has_table_privilege('anon', 'public.' || t, 'select') or has_table_privilege('authenticated', 'public.' || t, 'select')
+       or has_table_privilege('authenticated', 'public.' || t, 'insert') then
+      raise exception 'Phase 9 contract: public.% is reached only through die_engineering_command', t;
+    end if;
+  end loop;
+  if has_function_privilege('anon', 'public.die_engineering_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.die_engineering_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.die_engineering_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 9 contract: die_engineering_command is a security-definer command for signed-in staff only';
+  end if;
+  if position('A different person must approve a condition rule' in pg_get_functiondef('public.die_engineering_command(text,jsonb)'::regprocedure)) = 0
+     or position('Only the assigned technician or maintenance management' in pg_get_functiondef('public.die_engineering_command(text,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 9 contract: condition rules need a second person and work orders move only by their technician or managers';
+  end if;
+  if position('''enforced'', false' in pg_get_functiondef('private.p9_die_fitness(uuid,uuid,uuid,text,numeric)'::regprocedure)) = 0 then
+    raise exception 'Phase 9 contract: die fitness is advisory until owner decision D-21';
+  end if;
+end $$;
+
+-- Phase 10 canonical inventory, integrity and retail counters (20261215400000).
+do $$
+begin
+  if not (select relrowsecurity from pg_class where oid = 'public.inventory_retail_sites'::regclass)
+     or has_table_privilege('anon', 'public.inventory_retail_sites', 'select') or has_table_privilege('authenticated', 'public.inventory_retail_sites', 'select')
+     or has_table_privilege('authenticated', 'public.inventory_retail_sites', 'insert') then
+    raise exception 'Phase 10 contract: public.inventory_retail_sites is reached only through inventory_authority_command';
+  end if;
+  if has_function_privilege('anon', 'public.inventory_authority_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.inventory_authority_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.inventory_authority_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 10 contract: inventory_authority_command is a security-definer command for signed-in staff only';
+  end if;
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.stock_movements'::regclass and tgname = 'zz_p10_ledger_nonnegative'
+      and tgdeferrable and tginitdeferred and not tgisinternal) then
+    raise exception 'Phase 10 contract: the stock ledger must refuse, at commit, an outflow that leaves an account negative';
+  end if;
+  if position('p6_cost_roles' in pg_get_functiondef('public.inventory_authority_command(text,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 10 contract: invoice amounts on the retail trace are limited to the cost roles';
+  end if;
+end $$;
+
+-- Phase 11 authority completion, payment releases, metal register and profit by dimension (20261215500000).
+do $$
+declare t text;
+begin
+  foreach t in array array['payment_release_requests','commercial_control_settings'] loop
+    if not (select relrowsecurity from pg_class where oid = ('public.' || t)::regclass)
+       or has_table_privilege('anon', 'public.' || t, 'select') or has_table_privilege('authenticated', 'public.' || t, 'select')
+       or has_table_privilege('authenticated', 'public.' || t, 'insert') then
+      raise exception 'Phase 11 contract: public.% is reached only through commercial_control_command', t;
+    end if;
+  end loop;
+  if has_function_privilege('anon', 'public.commercial_control_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.commercial_control_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.commercial_control_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 11 contract: commercial_control_command is a security-definer command for signed-in staff only';
+  end if;
+  if (select count(*) from pg_trigger where not tgisinternal and tgname in ('zz_p11_payment_release','zz_p11_authority_discount','zz_p11_authority_price_override',
+      'zz_p11_authority_concession') and tgenabled <> 'D') <> 4 then
+    raise exception 'Phase 11 contract: discount, payment, price override and concession are enforced by their guards';
+  end if;
+  if position('''discount'',''payment'',''concession'',''price_override''' in pg_get_functiondef('public.fs_authority(text,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 11 contract: rules may be published for every authority type';
+  end if;
+end $$;

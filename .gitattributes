@@ -1,0 +1,3 @@
+# Migrations patch function bodies by exact text. A CRLF checkout changes what they do,
+# so SQL is always checked out with LF on every platform.
+*.sql text eol=lf

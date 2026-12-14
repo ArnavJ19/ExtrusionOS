@@ -1,100 +1,29 @@
-# Architecture Guidelines — ExtrusionOS
+# Architecture — ExtrusionOS
+
+ExtrusionOS is a single-company factory operating system for Omalco Extrusion, built as a modular monolith: one Next.js application and one Supabase PostgreSQL database. The domain map, ownership decisions and consolidation backlog are in [`docs/final-development/02_ARCHITECTURE_CONSOLIDATION.md`](final-development/02_ARCHITECTURE_CONSOLIDATION.md). Database object ownership is in [`03_DATABASE_AUTHORITY_REGISTER.md`](final-development/03_DATABASE_AUTHORITY_REGISTER.md).
 
 ## 1. Stack
 
-ExtrusionOS uses:
+- Next.js 16 App Router, React 19, TypeScript, Tailwind CSS
+- Supabase Auth (invitation and owner-issued username logins; no public sign-up), PostgreSQL 17, Storage, Row Level Security, `pg_cron`
+- React Hook Form and Zod 4; `pdf-lib` for documents
+- Vercel hosting
 
-- Next.js App Router
-- TypeScript
-- Tailwind CSS
-- Supabase Auth
-- Supabase PostgreSQL
-- Supabase Storage
-- Supabase Row Level Security
-- React Hook Form
-- Zod
-- PDF generation
-- Vercel deployment
+Do not introduce a new backend, database, auth provider or state-management framework unless explicitly requested.
 
-Do not introduce a new backend, database, auth provider, or state-management framework unless explicitly requested.
+## 2. Where things live
 
----
+| Layer | Location | Responsibility |
+| --- | --- | --- |
+| Database commands | `supabase/migrations/` (append-only, checksummed) | Every rule that must hold under concurrency: stock posting, allocation, chemistry and material release, approvals, dispatch, financial posting. Security-definer functions derive `company_id` and role from `auth.uid()`; triggers guard history and state transitions. |
+| Server commands | `lib/actions/`, `lib/*/commands.ts`, `app/api/` | Authenticate, validate with Zod, call one database command, shape the result. No duplicated business rules. |
+| Pure calculations | `lib/calculations/`, `lib/systems-configurator/*-engine.ts`, `lib/geometry/` | Deterministic maths shared by UI previews and server checks |
+| UI | `app/(dashboard)/<domain>/`, `components/modules/<domain>/` | Overview → database (server-paginated) → detail → create/edit, per `CLAUDE.md` §7–9 |
+| Shop floor | `app/floor`, `app/safety`, `lib/offline/` | Station sessions, large-target UI, offline queue with retry-safe request ids |
+| Portal | `app/portal`, `app/confirm` | Customer/dealer views limited to safe fields; token links are hashed, expiring and revocable |
+| Automation | `pg_cron` → `private.ap_job_execute`, OLO engine (`private.olo_*`), outbox `private.fs_emit` → `domain_events` | Scheduled proposals, lifecycle orchestration, event delivery |
 
-## 2. Recommended Folder Structure
-
-```text
-/app
-  /(auth)
-    /login
-    /signup
-    /onboarding
-  /(dashboard)
-    /dashboard
-    /customers
-    /profiles
-    /dies
-    /quotes
-    /orders
-    /production
-    /dispatches
-    /inventory
-    /payments
-    /quality
-    /vendors
-    /reports
-    /settings
-  /api
-
-/components
-  /layout
-  /ui
-  /forms
-  /tables
-  /dashboard
-  /customers
-  /profiles
-  /dies
-  /quotes
-  /orders
-  /production
-  /dispatches
-  /inventory
-  /payments
-  /quality
-  /vendors
-  /reports
-  /settings
-  /systems-configurator
-
-/lib
-  /supabase
-  /queries
-  /actions
-  /validations
-  /calculations
-  /permissions
-  /formatters
-  /pdf
-  /storage
-  /audit
-  /alerts
-  /utils
-
-/types
-  database.ts
-  app.ts
-  permissions.ts
-
-/supabase
-  /migrations
-  /seed
-  schema.sql
-  rls.sql
-
-/docs
-```
-
-Follow existing project structure if it differs but is consistent and safe.
+Some code still sits in folders named after its delivery batch (`autopilot-batch*`, `fs-batch4`). Their business-domain owners are listed in `02_ARCHITECTURE_CONSOLIDATION.md`. Do not add new code to batch-named folders.
 
 ---
 
@@ -349,6 +278,8 @@ Examples:
 - User role changed
 - Settings updated
 - Data exported
+
+Audit evidence is written by database commands or row triggers, not by the client (for example, chemistry recording and approval in `20261213100000_aud001_chemistry_audit_evidence.sql`). `audit_logs` and `audit_logs_enterprise` both exist today; consolidating them is backlog item 2 in `02_ARCHITECTURE_CONSOLIDATION.md`.
 
 Audit logs should include:
 

@@ -96,6 +96,8 @@ export default async function InventoryPage() {
         <Link className="inline-flex min-h-10 items-center rounded-xl bg-charcoal px-4 text-sm font-bold text-white" href="/inventory/warehouse">Warehouse map</Link>
         <Link className="inline-flex min-h-10 items-center rounded-xl border px-4 text-sm font-bold" href="/inventory/warehouse?view=ledger">Stock ledger</Link>
         <Link className="inline-flex min-h-10 items-center rounded-xl border px-4 text-sm font-bold" href="/inventory/warehouse?view=counts">Cycle counts</Link>
+        <Link className="inline-flex min-h-10 items-center rounded-xl border px-4 text-sm font-bold" href="/inventory/authority">Stock position and integrity</Link>
+        <Link className="inline-flex min-h-10 items-center rounded-xl border px-4 text-sm font-bold" href="/inventory/retail">Retail counters</Link>
       </div> : null}
       {!context.dealerId ? <ModuleWorkflows module="inventory" role={context.role} /> : null}
     </div>

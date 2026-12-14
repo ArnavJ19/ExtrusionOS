@@ -13,6 +13,7 @@ import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 export type SpcPoint = { value: number; at: string; source: string; job_id: string | null; outside: boolean };
 export type SpcChartData = { item_id: string; chart_key: string; subgroup: string; subgroup_label: string; characteristic: string; unit: string; profile_code: string | null; plan_version: number;
   nominal: number | null; lower_limit: number | null; upper_limit: number | null; center: number | null; points: SpcPoint[]; count: number; mean: number | null; sigma: number | null; cpk: number | null;
+  cp?: number | null; pp?: number | null; ppk?: number | null; control_upper?: number | null; control_lower?: number | null; beyond_control?: number; capability_note?: string | null;
   rules: { rule: string; message: string }[]; open_alarms: { id: string; rule: string; raised_at: string }[] };
 type Alarm = { id: string; item_id: string; subgroup: string; subgroup_label: string; characteristic: string; rule: string; reading_at: string; reading_value: number;
   limits: { lower: number | null; upper: number | null; center: number | null; unit: string }; status: string; raised_at: string; review_outcome: string | null; review_note: string | null; reviewed_at: string | null; reviewed_by: string | null };
@@ -40,8 +41,11 @@ export function SpcChart({ chart }: { chart: SpcChartData }) {
     </svg>
     <figcaption className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-neutral-600">
       <span>Limits {n(chart.lower_limit)} – {n(chart.upper_limit)} {chart.unit} (plan v{chart.plan_version})</span><span>Centre {n(chart.center)}</span>
-      <span>Mean {n(chart.mean)}</span><span>σ {n(chart.sigma, 4)}</span><span>Cpk {chart.cpk === null ? "—" : n(chart.cpk, 2)}</span><span>{chart.count} readings</span>
+      <span>Mean {n(chart.mean)}</span><span>σ {n(chart.sigma, 4)}</span><span>{chart.count} readings</span>
+      {chart.control_upper != null && chart.control_lower != null ? <span>Control limits {n(chart.control_lower)} – {n(chart.control_upper)}</span> : null}
+      {chart.cpk != null ? <span>Cp {n(chart.cp ?? null, 2)} · Cpk {n(chart.cpk, 2)} · Pp {n(chart.pp ?? null, 2)} · Ppk {n(chart.ppk ?? null, 2)}</span> : <span>Capability —</span>}
     </figcaption>
+    {chart.capability_note ? <p className="mt-1 text-xs text-neutral-500">{chart.capability_note}</p> : null}
   </figure>;
 }
 

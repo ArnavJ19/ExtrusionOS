@@ -23,6 +23,8 @@ export default async function FoundryPage() {
       <nav aria-label="Foundry operations" className="flex flex-wrap gap-2">
         <Link className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold" href="/foundry/specifications">Alloy specifications</Link>
         <Link className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold" href="/foundry/reconciliation">Metal reconciliation</Link>
+        <Link className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold" href="/foundry/charge-advisor">Charge advisor</Link>
+        {["owner", "admin", "accounts"].includes(context.role) ? <Link className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold" href="/foundry/costing">Heat costing</Link> : null}
         {context.role !== "viewer" ? <Link className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold" href="/foundry/instruments">Instrument readings</Link> : null}
       </nav>
       <div className="rounded-3xl border border-amber-200 bg-amber-50 p-5 shadow-sm">

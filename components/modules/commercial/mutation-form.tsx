@@ -108,7 +108,9 @@ export function CommercialLookup({ field, kind, parent, value, disabled, inputId
 }
 
 const describe = (change: ScenarioChange) => change.type === "machine_down" ? `Press down from ${change.from_date} for ${change.days} day(s)` : change.type === "extra_shift" ? `Extra ${change.kg} kg on ${change.date}`
-  : change.type === "urgent_order" ? `Urgent order of ${change.kg} kg due ${change.due_date}` : `Receipt delayed ${change.days} day(s) for one job`;
+  : change.type === "urgent_order" ? `Urgent order of ${change.kg} kg due ${change.due_date}` : change.type === "die_failure" ? `The die of one job fails from ${change.from_date} for ${change.days} day(s)`
+  : change.type === "billet_shortage" ? `No ${change.alloy} billet from ${change.from_date} for ${change.days} day(s)` : change.type === "due_date_change" ? `One job's delivery date moves to ${change.due_date}`
+  : `Receipt delayed ${change.days} day(s) for one job`;
 
 /** NOV-024: builds the list of hypothetical changes one at a time; the value is kept as JSON text in the form. */
 function ChangesBuilder({ id, value, disabled, onChange }: { id: string; value: string; disabled: boolean; onChange: (value: string) => void }) {
@@ -122,7 +124,10 @@ function ChangesBuilder({ id, value, disabled, onChange }: { id: string; value: 
     const number = (key: string) => Number(draft[key]);
     const next = kind === "machine_down" ? { type: kind, machine_id: draft.machine_id, from_date: draft.from_date, days: number("days") }
       : kind === "extra_shift" ? { type: kind, machine_id: draft.machine_id, date: draft.date, kg: number("kg") }
-      : kind === "urgent_order" ? { type: kind, machine_id: draft.machine_id, kg: number("kg"), due_date: draft.due_date } : { type: kind, job_id: draft.job_id, days: number("days") };
+      : kind === "urgent_order" ? { type: kind, machine_id: draft.machine_id, kg: number("kg"), due_date: draft.due_date }
+      : kind === "die_failure" ? { type: kind, job_id: draft.job_id, from_date: draft.from_date, days: number("days") }
+      : kind === "billet_shortage" ? { type: kind, alloy: draft.alloy?.trim(), from_date: draft.from_date, days: number("days") }
+      : kind === "due_date_change" ? { type: kind, job_id: draft.job_id, due_date: draft.due_date } : { type: kind, job_id: draft.job_id, days: number("days") };
     if (Object.values(next).some(entry => entry === undefined || entry === "" || Number.isNaN(entry))) { setProblem("Complete every field of this change first."); return; }
     if (changes.length >= 6) { setProblem("A scenario holds at most six changes."); return; }
     onChange(JSON.stringify([...changes, next])); setDraft({}); setProblem("");
@@ -133,12 +138,14 @@ function ChangesBuilder({ id, value, disabled, onChange }: { id: string; value: 
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="space-y-1"><span className="form-label">Kind of change</span><select className="form-input" value={kind} disabled={disabled} onChange={event => { setKind(event.target.value as ScenarioChange["type"]); setDraft({}); setProblem(""); }}>
         {Object.entries(SCENARIO_KINDS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-      {kind !== "delayed_receipt" ? <div className="space-y-1"><span className="form-label">Press</span><CommercialLookup field={{ label: "Press" }} kind="machines" value={draft.machine_id ?? ""} disabled={disabled} inputId={`${id}-machine`} onChange={next => set("machine_id", next)} /></div>
-        : <div className="space-y-1"><span className="form-label">Production job</span><CommercialLookup field={{ label: "Production job" }} kind="jobs" value={draft.job_id ?? ""} disabled={disabled} inputId={`${id}-job`} onChange={next => set("job_id", next)} /></div>}
-      {kind === "machine_down" ? <><label className="space-y-1"><span className="form-label">First day down</span><input className="form-input" type="date" value={draft.from_date ?? ""} disabled={disabled} onChange={event => set("from_date", event.target.value)} /></label>
-        <label className="space-y-1"><span className="form-label">Days down</span><input className="form-input" type="number" step="1" min={1} max={14} value={draft.days ?? ""} disabled={disabled} onChange={event => set("days", event.target.value)} /></label></> : null}
+      {kind === "billet_shortage" ? <label className="space-y-1"><span className="form-label">Billet alloy</span><input className="form-input" maxLength={40} value={draft.alloy ?? ""} disabled={disabled} onChange={event => set("alloy", event.target.value)} /></label>
+        : !["delayed_receipt", "die_failure", "due_date_change"].includes(kind) ? <div className="space-y-1"><span className="form-label">Press</span><CommercialLookup field={{ label: "Press" }} kind="machines" value={draft.machine_id ?? ""} disabled={disabled} inputId={`${id}-machine`} onChange={next => set("machine_id", next)} /></div>
+        : <div className="space-y-1"><span className="form-label">{kind === "die_failure" ? "Production job whose die fails" : "Production job"}</span><CommercialLookup field={{ label: "Production job" }} kind="jobs" value={draft.job_id ?? ""} disabled={disabled} inputId={`${id}-job`} onChange={next => set("job_id", next)} /></div>}
+      {kind === "machine_down" || kind === "die_failure" || kind === "billet_shortage" ? <><label className="space-y-1"><span className="form-label">{kind === "machine_down" ? "First day down" : "First day unavailable"}</span><input className="form-input" type="date" value={draft.from_date ?? ""} disabled={disabled} onChange={event => set("from_date", event.target.value)} /></label>
+        <label className="space-y-1"><span className="form-label">{kind === "machine_down" ? "Days down" : "Days unavailable"}</span><input className="form-input" type="number" step="1" min={1} max={14} value={draft.days ?? ""} disabled={disabled} onChange={event => set("days", event.target.value)} /></label></> : null}
       {kind === "extra_shift" ? <><label className="space-y-1"><span className="form-label">Day of the extra shift</span><input className="form-input" type="date" value={draft.date ?? ""} disabled={disabled} onChange={event => set("date", event.target.value)} /></label>
         <label className="space-y-1"><span className="form-label">Extra capacity (kg)</span><input className="form-input" type="number" step="0.001" min={0.001} value={draft.kg ?? ""} disabled={disabled} onChange={event => set("kg", event.target.value)} /></label></> : null}
+      {kind === "due_date_change" ? <label className="space-y-1"><span className="form-label">New delivery date</span><input className="form-input" type="date" value={draft.due_date ?? ""} disabled={disabled} onChange={event => set("due_date", event.target.value)} /></label> : null}
       {kind === "urgent_order" ? <><label className="space-y-1"><span className="form-label">Quantity (kg)</span><input className="form-input" type="number" step="0.001" min={0.001} value={draft.kg ?? ""} disabled={disabled} onChange={event => set("kg", event.target.value)} /></label>
         <label className="space-y-1"><span className="form-label">Due date</span><input className="form-input" type="date" value={draft.due_date ?? ""} disabled={disabled} onChange={event => set("due_date", event.target.value)} /></label></> : null}
       {kind === "delayed_receipt" ? <label className="space-y-1"><span className="form-label">Delay (days)</span><input className="form-input" type="number" step="1" min={1} max={14} value={draft.days ?? ""} disabled={disabled} onChange={event => set("days", event.target.value)} /></label> : null}

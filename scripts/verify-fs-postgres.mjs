@@ -100,7 +100,8 @@ export function verifyFsMaterialGates(pg,spec) {
   assert.equal(sql(`select result from foundry_chemistry_tests where id='${failed}'`),'fail');
   assert.throws(()=>sql(asRole(owner,`select public.approve_foundry_chemistry_test('${failed}')`)),/Failed chemistry/i);
   assert.equal(sql(`select private.fs_batch_chemistry_releasable('${heat}','${c}')`),'f');
-  assert.throws(()=>sql(guardedMutation(`update foundry_batches set status='ready' where id='${heat}'`)),/latest chemistry/i);
+  // 20261201200700 superseded the 'latest chemistry' wording; the guard must still refuse release on the failed latest sample.
+  assert.throws(()=>sql(guardedMutation(`update foundry_batches set status='ready' where id='${heat}'`)),/latest (chemistry|cast assay)/i);
   assert.throws(()=>sql(guardedMutation(`update foundry_billets set status='issued' where id='${u(31)}'`)),/Billet is held/i);
   assert.equal(sql(`select status from foundry_batches where id='${heat}'`),'cast');
   assert.equal(sql(`select status from foundry_billets where id='${u(31)}'`),'cast');

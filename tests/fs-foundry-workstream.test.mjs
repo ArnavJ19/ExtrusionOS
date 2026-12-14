@@ -113,6 +113,15 @@ test("chemistry is computed on the server and the earlier result is held until i
   await assert.rejects(one("select public.review_foundry_sample($1,null)", [borderline]), /concession reason/);
   await one("select public.review_foundry_sample($1,'Reviewed against the borderline procedure')", [borderline]);
   assert.equal((await one("select result from public.foundry_chemistry_tests where id=$1", [borderline])).result, "borderline");
+  // AUD-001: every recorded sample and every approval leaves exactly one canonical audit row,
+  // whichever writer (manual RPC, file/instrument capture) produced it. Failed attempts leave none.
+  await database.exec("reset role");
+  const audits = (await database.query(
+    "select action, entity_id, actor_id from public.audit_logs where company_id=$1 and action like 'foundry_chemistry_%' order by created_at, action",
+    [company])).rows;
+  assert.deepEqual(audits.filter(a => a.action === "foundry_chemistry_recorded").map(a => a.entity_id).sort(), [sample, borderline].sort());
+  assert.deepEqual(audits.filter(a => a.action === "foundry_chemistry_approved").map(a => [a.entity_id, a.actor_id]), [[borderline, owner]]);
+  await as(owner);
   await assert.rejects(database.query("update public.foundry_batches set status='ready' where id=$1", [heat]), /permission denied/);
   const { version } = await one("select updated_at::text version from public.foundry_batches where id=$1", [heat]);
   await assert.rejects(one("select public.save_foundry_record('heat',$1,$2,$3,$4)", [id(60), heat, version, { status: "ready" }]), /homogenising/);

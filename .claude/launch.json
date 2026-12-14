@@ -1,0 +1,154 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "extrusionos-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "autopilot-batch4-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/autopilot-batch4-preview.mjs"
+      ],
+      "port": 4174
+    },
+    {
+      "name": "autopilot-batch6-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/autopilot-batch6-preview.mjs"
+      ],
+      "port": 4186
+    },
+    {
+      "name": "autopilot-batch7-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/autopilot-batch7-preview.mjs"
+      ],
+      "port": 4187
+    },
+    {
+      "name": "autopilot-batch8-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/autopilot-batch8-preview.mjs"
+      ],
+      "port": 4188
+    },
+    {
+      "name": "autopilot-batch9-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/autopilot-batch9-preview.mjs"
+      ],
+      "port": 4189
+    },
+    {
+      "name": "autopilot-batch10-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/autopilot-batch10-preview.mjs"
+      ],
+      "port": 4190
+    },
+    {
+      "name": "foundry-scrap-receiving-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/foundry-scrap-receiving-preview.mjs"
+      ],
+      "port": 4191
+    },
+    {
+      "name": "olo-phase4-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/olo-phase4-preview.mjs"
+      ],
+      "port": 4192
+    },
+    {
+      "name": "olo-phase5-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/olo-phase5-preview.mjs"
+      ],
+      "port": 4193
+    },
+    {
+      "name": "olo-phase6-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/olo-phase6-preview.mjs"
+      ],
+      "port": 4194
+    },
+    {
+      "name": "olo-phase7-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/olo-phase7-preview.mjs"
+      ],
+      "port": 4195
+    },
+    {
+      "name": "olo-phase8-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/olo-phase8-preview.mjs"
+      ],
+      "port": 4196
+    },
+    {
+      "name": "fs-shop-floor-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/fs-shop-floor-preview.mjs"
+      ],
+      "port": 4197
+    },
+    {
+      "name": "fs-events-communication-screens",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--no-warnings",
+        "--experimental-strip-types",
+        "scripts/fs-events-communication-preview.mjs"
+      ],
+      "port": 4198
+    }
+  ]
+}

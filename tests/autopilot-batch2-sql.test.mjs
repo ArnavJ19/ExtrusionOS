@@ -266,9 +266,14 @@ test("AP-028 push counters reach the die interval, a proposal books the service,
   const p = await proposalFor("die.service_due", `${i.die}:nitriding`);
   assert.ok(p);
   await assert.rejects(() => decide(p.id, "accept", {}, i.production), /not available to you/);
-  const tomorrow = new Date(Date.now() + 5.5 * 3600e3 + 86400e3 * 2).toISOString().slice(0, 10);
-  const accepted = await decide(p.id, "edit", { payload: { scheduled_for: tomorrow } }, i.productionManager);
+  // AUD-005: derive the edited date from the proposed date so it always differs. A fixed
+  // "today + 2" collided with the next-working-day proposal across weekends and read as accepted.
+  const proposed = new Date(`${String(p.payload.scheduled_for).slice(0, 10)}T00:00:00Z`);
+  assert.ok(!Number.isNaN(proposed.getTime()), "the proposal carries a service date");
+  const editedDay = new Date(proposed.getTime() + 86400e3).toISOString().slice(0, 10);
+  const accepted = await decide(p.id, "edit", { payload: { scheduled_for: editedDay } }, i.productionManager);
   assert.equal(accepted.state, "edited");
+  assert.deepEqual(accepted.edited_fields, ["scheduled_for"]);
   service = await f.call("ap_dies", "service", { die_id: i.die }, i.production);
   assert.equal(service.flag, "due_booked");
   await f.db.query("delete from system_job_runs where job_key='dies.predict_service'");

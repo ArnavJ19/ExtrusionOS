@@ -48,3 +48,10 @@ test('FS-90 export refuses truncation above 10000 rows',async()=>{
   assert.equal((await f.post({kind:'module',module:'customers'})).status,500);
   assert.equal(f.state.audits.length,0);
 });
+test('P6-F1 core export reads metal lots through the authorized views, keyed by table name',async()=>{
+  const f=fixture(),body=await (await f.post({kind:'core'})).json();
+  const read=f.state.queries.map(call=>call.table);
+  for(const table of ['foundry_aluminium_scrap','foundry_external_aluminium_sources']){
+    assert.ok(read.includes(`${table}_authorized`));assert.ok(!read.includes(table));assert.ok(Object.hasOwn(body.data,table));
+  }
+});

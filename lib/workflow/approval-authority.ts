@@ -8,19 +8,25 @@ const text = (min: number, max: number, label: string) => z.string().trim().min(
 const INBOX_APPROVERS = ["owner","admin","sales_manager","accounts"] as const;
 const FINANCE_APPROVERS = ["owner", "admin", "accounts"] as const;
 const STOCK_APPROVERS = ["owner", "admin", "inventory_manager", "factory_manager"] as const;
+const CONCESSION_APPROVERS = ["owner", "admin", "quality"] as const;
+const FLOOR_APPROVERS = ["owner", "admin"] as const;
 
 export const AUTHORITY_TYPES = {
   quote: "Quotation approval", low_margin_quote: "Low-margin quotation", expense: "Expense", discount: "Discount", credit_limit_override: "Credit-limit override",
   stock_adjustment: "Stock adjustment", write_off: "Write-off", purchase_order: "Purchase order", payment: "Payment", concession: "Quality concession", price_override: "Price override",
 } as const;
 export type AuthorityType = keyof typeof AUTHORITY_TYPES;
-export const ENFORCED_AUTHORITY_TYPES: AuthorityType[] = ["quote", "low_margin_quote", "expense", "purchase_order", "credit_limit_override", "write_off", "stock_adjustment"];
+/** Phase 11 connected the last four types (discount, payment, concession, price override); every type is enforced once a rule exists. */
+export const ENFORCED_AUTHORITY_TYPES: AuthorityType[] = ["quote", "low_margin_quote", "expense", "discount", "price_override", "purchase_order", "payment",
+  "credit_limit_override", "write_off", "stock_adjustment", "concession"];
 export const APPROVER_ROLES = ["owner", "admin", "sales_manager", "accounts", "factory_manager", "production_manager", "inventory_manager", "dispatch_manager", "quality"] as const;
 export type ApproverRole = (typeof APPROVER_ROLES)[number];
 /** Each connected workflow limits rules to the roles that can open its approvals. */
 export function approverRolesFor(type: AuthorityType): readonly ApproverRole[] {
   if (type === "stock_adjustment") return STOCK_APPROVERS;
-  if (type === "purchase_order" || type === "credit_limit_override" || type === "write_off") return FINANCE_APPROVERS;
+  if (type === "purchase_order" || type === "credit_limit_override" || type === "write_off" || type === "payment") return FINANCE_APPROVERS;
+  if (type === "concession") return CONCESSION_APPROVERS;
+  if (type === "price_override") return FLOOR_APPROVERS;
   return INBOX_APPROVERS;
 }
 const rolesFit = (v: { transaction_type: AuthorityType; approver_roles: string[]; second_approver_roles: string[] | null }) => {

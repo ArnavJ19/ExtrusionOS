@@ -27,7 +27,7 @@ export const instrumentPacket = z.object({
   device_id: z.string().guid(),
   packet_id: z.string().regex(/^[A-Za-z0-9_.-]{1,72}$/),
   measured_at: z.string().datetime({ offset: true }),
-  subject_kind: z.enum(["weighing_session", "heat", "scrap_bin", "homogenising", "treatment", "production_job", "machine"]),
+  subject_kind: z.enum(["weighing_session", "heat", "scrap_bin", "homogenising", "treatment", "production_job", "machine", "die", "packaging_job"]),
   subject_id: z.string().guid(),
   readings: z.record(z.string(), z.unknown())
 }).strict();

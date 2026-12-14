@@ -31,6 +31,9 @@ export default async function QualityPage() {
             <Link href={tracePath} className={qualityLink}>Trace a lot or bundle</Link>
             {context.role !== "accounts" && <Link href={`${tracePath}?view=recalls`} className={qualityLink}>View recall register</Link>}
             <Link href={`${tracePath}?view=custody`} className={qualityLink}>View vendor custody</Link>
+            {context.role !== "accounts" && <Link href="/quality/release" className={qualityLink}>Material release and restrictions</Link>}
+            {["owner", "admin", "quality", "factory_manager", "production_manager"].includes(context.role) && <Link href="/quality/analytics" className={qualityLink}>First-pass yield and Pareto</Link>}
+            {["owner", "admin", "quality", "factory_manager", "production_manager"].includes(context.role) && <Link href="/quality/engineering-documents" className={qualityLink}>Engineering documents</Link>}
           </div>
         </section>
       )}

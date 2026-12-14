@@ -68,7 +68,9 @@ export async function verifyFsBatch9Postgres(pg) {
   assert.deepEqual([custody.sent_kg, custody.vendor_kg, custody.accepted_kg, custody.rejected_in_custody_kg], [50, 0, 41.375, 8.625]);
   assert.ok(custody.signoff_at);
   assert.equal(pg.sql(`select count(*) from public.stock_custody_events where source_id='${finishing}' and event_kind='finishing_receipt' and actor_staff_id='${production}';`), "1");
-  assert.equal(pg.sql(`select count(*) from public.stock_movements where source_id='${finishing}';`), "4");
+  assert.equal(pg.sql(`select count(*) from public.stock_movements where source_id='${finishing}' and source_type='finishing_job';`), "4");
+  // 20261202101000 adds a separate vendor-custody account; its issue and receipt legs must net to zero once received back.
+  assert.equal(pg.sql(`select count(*)||'|'||sum(quantity) from public.stock_movements where source_id='${finishing}' and source_type='finishing_custody';`), "2|0.000");
   assert.equal(pg.sql(`select count(*) from public.packaging_jobs where finishing_job_id='${finishing}';`), "1");
   assert.throws(() => run(foreign, `select public.get_finishing_custody('${finishing}');`), /unavailable/i);
   assert.throws(() => run(production, `update public.finishing_jobs set output_weight_kg=50 where id='${finishing}';`), /permission denied/i);

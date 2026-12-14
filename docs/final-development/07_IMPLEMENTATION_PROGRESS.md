@@ -1,0 +1,199 @@
+# 07 — Implementation progress
+
+Branch `feat/final-consolidation`. Each entry names its evidence. Nothing here is applied to hosted Supabase or deployed.
+
+## Phase 1 — Critical stabilisation (13 Dec 2026)
+
+| Item | Result | Evidence |
+| --- | --- | --- |
+| AUD-001 chemistry audit evidence | Fixed | Migration `20261213100000`; PGlite test fails without it and passes with it; native PG17: two overlapping backends → 1 row, 1 audit |
+| AUD-005 AP-028 calendar flake | Fixed (test defect) | `tests/autopilot-batch2-sql.test.mjs` |
+| AUD-006 first-load budget | Fixed; all 6 routes within 400 KiB | `scripts/check-first-load-budget.mjs`, `09` |
+| AUD-008/009 duplicate status messages | Fixed in code; browser check pending | `components/modules/autopilot-batch7/{delay,statements}.tsx` |
+| AUD-010 obsolete docs | Fixed | `README.md`, `docs/ARCHITECTURE.md` §1–2 |
+| AUD-004 branch protection | Ruleset prepared; owner to apply | `.github/rulesets/main-release-protection.json` |
+| Native verifiers vs superseding rules | Batch 1 (guard wording), batch 4 (stock-correction maker-checker), batches 7/10 (over-allocation wording) updated. Every control is still asserted. | `scripts/verify-fs-*.mjs` |
+| PGlite database layer | 2,197 / 2,197 pass | `08` |
+| Open | AUD-002 types (local Supabase stack), AUD-007 overflow and browser layer, native batches 6–10 (run in progress) | `16` |
+
+## Phase 2 — Architecture and database consolidation (13 Dec 2026, complete)
+
+| Item | Result | Evidence |
+| --- | --- | --- |
+| Ownership register from the real catalog, with body fingerprints | Done | `db-authority-register.json`; counts equal the native PG17 catalog |
+| Append-only, LF-only migration history | Done; first CI step | `db:checksums`, `.gitattributes` |
+| Trigger firing order | Done; generated and CI-checked | `trigger-order.md` |
+| Stock authority | Inventory balance must match the ledger at commit | `20261213200000`; `tests/fs-batch2-sql.test.mjs` (fails without, passes with) |
+| One audit read path | `audit_trail` view; Audit Logs page and export use it | `20261213300000`; schema contract |
+| Notifications/tasks | Measured: second scheduling window re-raised 0 of 24 notifications across 432 job runs | `03` |
+| Dispatcher | Chain guarded by contract (36/36 jobs reachable) | `sql/fs-schema-contracts.sql` |
+| CRLF defect | One function built differently on Windows; fixed at the source | `02`, D-06 |
+| Shared finished-lot dispatch defect | Fixed | `20261213400000`; native batch 10 passes |
+| Native PostgreSQL 17 | All 10 batches pass for the first time (519 migrations) | `08` |
+| Deferred | Folder moves (D-01); dispatcher rewrite (no behaviour gain) | `02` |
+
+## Phase 3 — Unified operational orchestration (13 Dec 2026)
+
+| Item | Result | Evidence |
+| --- | --- | --- |
+| §8 lifecycle with alternate routes | Verified: OLO creates tasks only for the route an order takes (QC route, ageing, finishing, mill finish, outsourced billets) | `docs/ORDER_LIFECYCLE_ORCHESTRATION.md`; `10` |
+| §9 department matrix | 21 of 24 rows already served; 3 added (new RFQ, value addition, loading completed); PO received is a gap (D-09) | `20261213700000`; `10`; `tests/phase3-department-handoffs-sql.test.mjs` |
+| §10 preparation deadlines | Deadline = planned start − preparation duration − risk buffer, for billets (allocate / cast + homogenise / purchase) and the die (correction + preheat soak from the approved standard). Re-evaluated from the live schedule on every read and hourly; alerts resolve when on time. Rank-5 billet and rank-3 die triggers unchanged. Durations start unset and show "Lead time not set" | `20261213600000`; `/production/preparation`; `tests/phase3-preparation-deadlines-sql.test.mjs` |
+| §11 task lifecycle | Verified present (table in `10`); second-person verification of ordinary tasks needs a decision (D-09) | `10` |
+| §12 durable events | Added event version, correlation and causation; failed emits are re-emitted by the scheduled scan with the same dedupe key. Already present and kept: outbox, dedupe, delivery history, backoff retry, dead letter after 5 attempts, audited manual retry, scheduled-job health | `20261213500000`; `tests/phase3-event-backbone-sql.test.mjs` |
+| Critical effects | Stock, holds, financial posting and authorisation stay transactional; alert and event failures are recorded and never block or release anything | triggers catch into `domain_event_emit_errors` / `olo_engine_errors` |
+| Not in scope of this phase | Phase 4 SOP engine | directive Phase 4 |
+
+## Phase 4 — Enterprise SOP enforcement engine (13 Dec 2026)
+
+| §13 capability | Before this phase | Now | Evidence |
+| --- | --- | --- | --- |
+| Version-controlled procedures, maker-checker release | Present (`procedure_versions`, plan released by a different reviewer) | Kept | `20261022390000`, `20261028010000` |
+| Department / role assignment | Owner, backup, verification roles present | Each procedure can be tagged with one of the 36 §13.1 areas | `operating_procedures.department_area` |
+| Employee qualification | Only for QC release and production start | A plan can require a competency; the performer needs independent standing (same rule as the existing gates: not expired, not revoked, not outdated by a procedure revision) at start and at completion | `private.sop_require_qualification` |
+| Mandatory sequential steps | Present | Kept as the default | |
+| Parallel prerequisites | Missing | Neighbouring steps in the same group may be recorded in any order; the next step waits for the whole group | `allowed_steps` in the run view |
+| Conditional branches | Missing | A step can apply only when an earlier measurement is above or below a value; otherwise it is shown as not applicable | `when` |
+| Numeric measurements, approved ranges | Present (out of range → independent rework review) | Kept | |
+| Instrument-generated evidence | Missing | A measurement can require an active instrument whose latest check passed and is still valid, with the reading inside the instrument's range | `measuring_instruments`, `instrument_checks` |
+| Photographs, documents | Missing | Stored in this run's storage folder and checked to exist before the step is accepted | `floor-media/…/sop_step/<run>/`, `documents/…/sop-evidence/<run>/` |
+| Signatures | Missing | The performer types their registered full name | |
+| QR scanning | Missing | Scanned ExtrusionOS labels (EO/EO2) or typed codes, matched to a die, billet, bundle, machine or active instrument of the company | |
+| Time-based restrictions, mandatory waiting | Missing | A step can require 1 minute to 7 days after the previous step's evidence; refused earlier. Clock-window restrictions (e.g. only on a given shift) are not added | `wait_minutes` |
+| Independent verification, repeat inspection | Present | Kept | |
+| Recurring procedures, effectiveness review | Present (opening/closing routines; procedure improvements with measured outcome) | Kept | |
+| Exception requests, authorised deviations, corrective action | Present elsewhere (`exception_requests`, NCR/CAPA); not re-audited in this phase | — | |
+| Linked to business commands and DB gates | Transaction steps are rechecked at submit and completion | Unchanged and tested: a released checklist cannot complete while the linked record is outside its accepted states | phase 4 SQL test |
+| §13.1 coverage of 36 areas | No register | `/tasks/procedures/coverage` shows each area as covered, instructions only, draft or missing. **No operating parameters were invented**: an area without an approved Omalco procedure stays "missing" until its business owner writes and approves one (D-11) | `sop_coverage_command` |
+
+## Phase 5 — Advanced planning and scheduling (13 Dec 2026)
+
+| §14–16 capability | Before this phase | Now | Evidence |
+| --- | --- | --- | --- |
+| Configurable resources (any press tonnage, not hard-coded to two presses) | Present: `machines` with type and tonnage; ageing ovens, finishing lines, cutting and packing are machine types | Kept | `machines` |
+| Resource calendars, shift schedules, machine capacity | Present: factory calendar, per-machine shift capacity | Kept; now also summed into a weekly forecast | `factory_calendar_*`, `factory_shift_capacities` |
+| Approved production rates, die and billet-diameter compatibility, changeover, maintenance windows, preheating | Present: approved press recipes (rate, recovery, die-change minutes), `fs_press_fits`, die availability windows, maintenance blocks, die preheat standards, all enforced by the slot triggers | Kept | `20261201200100`, slot triggers |
+| Alloy/temper compatibility, tool availability | Present (billet spec per profile/die/order, press tools) | Kept | |
+| Quench capability, ageing-oven capacity, finishing / cutting / labour capacity | Ovens and lines can carry shift capacity, but no job routing loads them | **Gap.** The forecast lists them as resources; their load is not modelled and they show "not measured" until capacity and routing exist | — |
+| Drag-and-drop, finite-capacity allocation, forward scheduling | Present: schedule board, finite free-window search, auto-arrange drafts | Kept | `/production/schedule`, `ap_press_plan` |
+| Backward scheduling | Present in Phase 3 preparation deadlines (start minus preparation) | Kept | `20261213600000` |
+| Alternative resource selection, maintenance-aware scheduling | Present: alternative press for breakdowns, maintenance blocks refused by the capacity trigger | Kept | `fs_press_alternative` |
+| Bottleneck identification, capacity forecasting | Missing | Weekly load against recorded capacity per resource for up to 12 weeks; scheduled kg plus planned jobs without a slot; the highest-loaded measured resource each week is the bottleneck; unmeasured resources are stated, not assumed | `private.aps_load_forecast`, `/production/aps` |
+| Material requirements planning, ATP/CTP | Present: weekly MRP; promise estimate from capacity, billet, die and recipe (capable-to-promise) | Kept | `fs4_mrp`, `fs4_promise_estimate` |
+| Schedule freezing, manager-approved rescheduling | Released slots were locked; no time fence | Optional frozen horizon (unset until the owner sets it). Inside it a planner submits a move or cancel request; a different manager approves with a note; the slot triggers recheck feasibility; a stale request never applies; managers' direct changes are recorded | `aa_phase5_frozen_schedule`, `schedule_change_requests` |
+| Versioned planning scenarios, simulation (§16) | Present: isolated scenarios with share and second-planner acceptance; press down, extra shift, urgent order, delayed receipt | Added die failure, billet shortage and customer delivery-date change | `scenario_simulate` |
+| Scenario impact on cost and profitability; outsourced finishing; additional press | Missing | **Gap**: scenarios report delay, lateness and unscheduled kg only | — |
+| Configurable optimisation objectives (delivery, utilisation, die/alloy changeover, recovery, contribution per machine-hour, WIP) | Auto-arrange orders by due date and priority, then prefers the same die and alloy | **Not changed**: a configurable objective needs the owner's ranking of objectives (D-13) | `ap6_plan_build` |
+| AI schedule accepted only after feasibility check | Every slot write passes the feasibility triggers whatever its source | Kept | slot triggers |
+
+## Phase 6 — Foundry and billet intelligence (13 Dec 2026)
+
+| §17–20 capability | Before this phase | Now | Evidence |
+| --- | --- | --- | --- |
+| Foundry lifecycle: scrap request, receipt, weighbridge, segregation, lot assay, alloy release, weighed charge sheet, cast result, dross and reject lots, homogenising run, billet lot identity, scanned issue to press, heat recall | Present across the FS foundry migrations | Kept | `20261201200600` charge ledger and the FS foundry chain |
+| Foundry users do not see pricing | Scrap and external metal lots carry purchase `rate`, `base_amount` and `total_amount`; the company-wide read policy lets production, quality and viewer read them through the API. The screens do not show them | **P6-F1 fixed and applied to hosted 14 Dec 2026** (`20261215200000`): the six price columns are no longer granted to `authenticated`; `foundry_aluminium_scrap_authorized` and `foundry_external_aluminium_sources_authorized` carry every column with prices only for owner, admin and accounts. The generic database page and the owner/admin export read those views; record history already marks the fields confidential. Test `tests/p6f1-metal-lot-prices-sql.test.mjs`. All new Phase 6 price tables are readable only by owner, admin and accounts | — |
+| Charge-mix recommendation (§18) | Charge sheets predicted chemistry from assays after the charge was chosen; no recommendation | Advisor reads approved limits, assayed available lots, charge materials, element recoveries with assay uncertainty and historical melt loss; a linear program finds the lowest-cost and the most-scrap charges inside the limits narrowed by uncertainty. Lots without an assay or with an incomplete one are listed as not considered. Prices only for owner, admin and accounts; others get the most-scrap plan. It states that spectro tests and quality release decide | `lib/foundry/charge-advisor.ts`, `lib/foundry/linear-program.ts`, `/foundry/charge-advisor` |
+| Contamination, operating restrictions | Dross is refused at charge; alloy compatibility checked | The advisor uses the same compatibility rule and excludes dross; a scrap-share ceiling can be set per plan. Contamination beyond the assay (oil, paint, iron inserts) is **not modelled** | — |
+| Furnace capacity | Not recorded (no furnace machine type) | **Gap**: charge size is entered per plan | — |
+| Actual heat cost (§19) | None. Job costing used billet lot price or a standard billet rate | Heat cost from the posted weighed charge sheet: purchased metal at landed bill value excluding GST (base + freight − discount), master alloy additions at the dated material price, seven conversion costs each with a reference (0 allowed, blank not), reject credit at the melt value, dross credit, irrecoverable loss shown and absorbed, actual cost per kg of accepted billet; fixed once finalised | `foundry_heat_costs`, `/foundry/costing` |
+| Standard versus actual, variance | None | Standards per alloy and effective date, proposed by one person and approved by another; variance by metal, additions, conversion and credits only against an approved standard | `foundry_cost_standards` |
+| No double counting on remelt | — | A credited reject or dross lot carries one value (`foundry_metal_values`, unique per lot); a heat that remelts it is charged that value; a lot cannot be valued twice; an in-house lot without a value blocks the heat cost until accounts record it once | `tests/phase6-foundry-sql.test.mjs` |
+| Billet lot value into job costing | — | **Not linked**: job costing (FS-12) still uses the billet lot price or the standard billet rate. Using the heat's actual cost needs an owner decision on the billet valuation method (D-15) | — |
+| Mass conservation and discrepancy workflow (§20) | Metal balance trace, cast-loss review with a different reviewer, count sheets approved by a person other than the counter, variance tasks | Kept; heat costing adds a warning when the cast result's charged kg and the charge sheet plus additions differ, and when output exceeds input | `20261201200900` |
+
+## Phase 7 — Advanced MES and factory digitalization (14 Dec 2026)
+
+| §21–23 capability | Before this phase | Now | Evidence |
+| --- | --- | --- | --- |
+| Execution record per job (§21): order and lines, profile, drawing revision, alloy/temper, press, die, billets and heats, operator, shift, recipe, pushes, pressure and ram speed, conditions, output, rejects, scrap split, downtime, corrections, rework, QC, handoffs | Each piece recorded by its own workflow (push events, measurements, recipe runs, stops, scrap lines, corrections, final QC, finishing, packing); no single view | One read assembles all of it from the existing records (nothing copied) and names what is missing for the job's status, plus the kg not accounted for between billet input, output and scrap | `mes_command('job.record')`, `lib/production/job-record.ts`, `/production/[id]/record` |
+| Multi-line jobs, partial production, interrupted runs, shift handovers, controlled corrections, rework | Present: job lines, run segments, press stops, shift handovers, output corrections with reason, rework resolutions | Kept; shown in the record | FS press and quality chain |
+| Versioned recipes per profile and press, captured at start, actuals recorded | Present (FS-53) | Kept | `20261201200000` |
+| Recipe scope beyond profile + press: die, alloy, temper, billet diameter, quench and heat-treatment requirement | None | Set on a draft by a press manager, frozen once approved; the job record flags a recipe scoped to a different die, alloy, temper or billet diameter | `press_recipe_revisions.applies_*`, trigger `p7_recipe_scope_fixed` |
+| Approved limits | Point setpoints only | Optional min/max per numeric setting, only with a named engineering source; the setpoint must lie inside; no default limits anywhere | `press_recipe_limits_need_source`, `private.p7_valid_limits` |
+| Deviation analysis and recommendations | Suggested recipe from the best of ≥3 runs | Per setting: runs, mean actual, mean deviation, runs outside approved limits; recovery inside versus outside the limits only with ≥3 runs on each side, stated as a correlation; recovery below the revision's standard | `lib/production/recipe-deviation.ts`, `/production/recipe-control` |
+| Recipe maker-checker | The approving manager may be the drafter | **Not changed** (existing fixtures and practice self-approve); owner decision D-17 | — |
+| Device kinds (§23) | Weighbridge, platform scale, spectrometer, press PLC, oven, energy meter | Adds tensile tester, hardness tester, digital calliper (calibration required), billet furnace, die oven, packaging scale, each with its own reading validation | `foundry_edge_devices_kind_check` |
+| Simulated versus commissioned | Not distinguished | Every device is `not_confirmed` until an owner, admin or factory manager records it as commissioned or simulated with a reference (audited); simulated packets are kept as flagged events and never become weighing or process evidence | `mode`, `foundry_instrument_events.simulated` |
+| Connection health, rejected packets | Not recorded | Last packet, last accepted, accepted / repeated / refused counts and the last refusal per device; the instrument API logs refusals with the device credential | `edge_device_health`, `record_instrument_rejection` |
+| Device identity, authorization, calibration, timestamps, packet IDs, duplicate prevention, data-quality validation, audit | Present (token digest, calibration window, 7-day clock window, unique packet ID with same-readings replay, per-kind ranges) | Kept | `20261201200800` |
+| Local buffering and offline sync | Edge agent retried five times, then dropped the packet | Every packet is written to a disk spool before sending, replayed in order with the same ID after a restart or outage, refusals set aside for review | `scripts/edge/spool.mjs` |
+| Protocols | JSON lines on stdin (serial adapter) or TCP | Adds controlled CSV import with deterministic packet IDs and read-only Modbus TCP (functions 3 and 4 only). **OPC UA and MQTT are not built**: they need a vendor client library and a commissioning decision (D-17) | `scripts/edge/*.mjs` |
+| Safety | — | ExtrusionOS reads equipment only. No write path to a PLC exists; the Modbus adapter refuses write functions. It does not replace interlocks, emergency stops or safety systems | `tests/phase7-mes-unit.test.mjs` |
+
+## Phase 8 — Quality management and traceability (14 Dec 2026)
+
+| §24–26 capability | Before this phase | Now | Evidence |
+| --- | --- | --- | --- |
+| One material-release decision (§24) | Each movement guard checked its own holds (recall, heat and lot laboratory, in-process and laboratory job holds, containment, finishing receipt, final stock inspection); no single answer | `p8_release_decision` reads all of them over the material's lineage and returns holds, advisories and concessions with the record each comes from. It releases nothing; every guard still runs | `20261215100000`, `/quality/release` |
+| Recall precedence | Open quality recall wins over heat-recall release (`20261207210000`) | Kept; a concession never waives a recall | phase 8 SQL test |
+| Customer, drawing-revision, supplier-lot and material-identity restrictions | Not present | Opened by owner, admin, quality or factory manager with a reason; lifted only by a different person; enforced at billet allocation, issue and consumption, production start, packing, finished-goods transfer, stock transfer and dispatch over everything made from the restricted record | `a0_p8_guard_*` triggers |
+| Concessions | Not present | Request by quality, managers, sales or dispatch manager; approval by owner, admin or quality who is not the requester; one customer; at most 180 days; only for customer or drawing-revision restrictions | `quality_concessions` |
+| Nonconformance, rework, heat treatment in the decision | Not consolidated | Shown as advisories (not enforced by a movement guard today); owner decision D-19 whether any becomes a hold | decision `advisories` |
+| Genealogy (§25) | Supplier lot → heat → billet → job → finishing → packaging → stock → packed → dispatch → invoice, transformations, rework | Adds heat-treatment batches and customer returns (material), remelted process scrap, suppliers and customers (shown, carry no hold) | `fs_trace_source_edges`, `fs_trace_nodes` |
+| Containment from a failed result | Heat chemistry failure opens recalls; failed samples open containment | A descendants read lists every downstream record with its hold count, the dispatches and customers reached; opening a restriction reports the descendant count and notifies quality, factory and dispatch managers | `descendants` command |
+| Split, merged, mixed-source, partial, external finishing, rework | Present through the edge sources above | Kept | FS trace chain |
+| Customer-owned metal, replacement material | Toll returns and complaint replacements exist as records | **Not linked into the genealogy** (no edge source); left open | — |
+| SPC capability (§26) | Cpk from two or more readings, overall sigma, spec limits as the only limits | Individuals-chart control limits from the data; Cp/Cpk (within, MR̄/1.128) and Pp/Ppk (overall) only with ≥ 25 readings, both specification limits, variation, and no reading outside control limits; otherwise a stated reason | `ap8_spc_chart`, `lib/calculations/spc.ts` |
+| Defect Pareto, first-pass yield | Not present | Process scrap by category (kg), NCRs by source, first-pass yield from first final inspections; a rate only with ≥ 20 jobs | `/quality/analytics` |
+| Control plan, PFMEA, MSA, PPAP, first-article inspection | Not present | Register of revisions with where the controlled copy is held, customer requirement flag, second-person approval, automatic supersession; states that it is not a certification | `/quality/engineering-documents` |
+| Drawings, inspection plans, alloy specifications, sampling, laboratory, calibration, NCR, CAPA, complaints, MTC, CoC, recalls | Present (FS quality workstream, AP batches) | Kept; not re-audited in this phase | — |
+
+## Phase 9 — Die engineering and asset intelligence (14 Dec 2026)
+
+| §27–28 capability | Before this phase | Now | Evidence |
+| --- | --- | --- | --- |
+| Die identity, drawing, supplier, steel, construction (§27) | On the die record (87 columns) and the die detail page | Kept; the passport (`/dies/[id]/passport`) reads it with everything below in one view | `p9_passport` |
+| Press, alloy and billet approvals | Free-text `press_compatibility` and `billet_diameter_required_inch` only | Structured approvals by owner, admin, factory manager, production manager or quality, with an optional passed or conditional trial of the same die as evidence; revoked with a reason | `die_engineering_approvals` |
+| Trials, corrections, polishing, nitriding, section-weight drift, recovery | Recorded (die trials, corrections, nitriding history, die health metrics, AP batch 6 drift) | Shown in the passport; correction cost only for owner, admin and accounts | phase 9 SQL test |
+| Dimensional observations | Trial dimensional status only | Measured value against nominal and tolerance, from a job or trial of the die; out-of-tolerance results feed fitness | `die_dimensional_observations` |
+| Die failures | Not recorded as such | Failure mode, press, job, pushes since new at the time; closed with an outcome by engineers; an open failure makes the die unfit | `die_failures` |
+| Life, remaining life, development cost, amortization, cost per tonne | Rated life and health score in die health metrics | Remaining life from rated life and good output. Development cost = die cost + corrections up to the first passed trial; straight-line amortization on rated-life output (not applicable to customer-owned dies); cost per tonne = die + corrections + failure repairs + completed work orders over good output. Basis is stated; owner decision D-21 | passport `cost` |
+| Fitness and its connections | Die status only | Blocking reasons (status, open failure, critical work order, press/alloy/billet not approved where approvals exist) and advisories (not yet approved, life ≥ 90 %, nitriding due, weight drift, tolerance, open NCRs). Planned jobs in 30 days and open quotations on an unfit die are listed at `/dies/conditions`. **Not enforced** at scheduling or quoting (D-21) | `p9_die_fitness`, `p9_risks` |
+| Maintenance work orders (§28) | Calendar schedules, usage-based PM work orders, breakdown logs with spare usage — no common work order for machines and dies | `MWO-00001` work orders on a machine or die from a breakdown, preventive schedule, usage plan, approved condition rule, die service booking or die failure (the source must belong to the asset), with technician assignment, start, spare-part requirements against stock, labour hours at the configured rate, outside cost, completion note; one open work order per source and asset | `maintenance_work_orders`, `/maintenance/work-orders` |
+| Spare parts on a work order | Issued only through breakdown spare usage | Listed as requirements with shortage against stock; **stock is not moved** — issuing to non-breakdown work orders is owner decision D-22 | `maintenance_work_order_parts` |
+| Condition-based maintenance | Die service thresholds (two-person) for nitriding/correction warnings | Five condition rules (die recovery drop, life used, open die failures, machine breakdowns and same-category breakdowns in 90 days); proposed by an engineer, approved by a different person, one approved rule per condition; breaches listed with evidence and a "Raise work order" action | `maintenance_condition_rules`, `p9_conditions` |
+| MTBF, MTTR, repeat faults, recovery trends | Press MTBF/MTTR on running hours in asset performance | Machine MTBF on calendar hours less downtime and MTTR from breakdowns; die pushes per failure; repeat faults with recorded root causes; ten largest recovery drops — each with an evidence flag (< 3 events insufficient, < 6 low) | `/maintenance/reliability` |
+| Optimal nitriding intervals | Not present | Per die type, the quarter-point of kg produced between nitridings, rounded to 100 kg, only with ≥ 5 services; limitations stated; "Propose this threshold" opens the existing two-person die service threshold proposal prefilled | `p9_reliability` `intervals` |
+| Maintenance cost | Breakdown cost | Breakdown cost plus completed work-order labour and outside cost, shown to owner, admin, accounts and factory manager | phase 9 SQL test |
+
+All Phase 9 tables are closed to every role; `public.die_engineering_command` is the only path and audits every write. Migration `20261215300000`, applied to hosted 14 Dec 2026 (D-23; ledger version 20261214144508; RLS on, tables closed to anon and authenticated, verified). Tests: `tests/phase9-die-sql.test.mjs` (8), `tests/phase9-die-unit.test.mjs` (6).
+
+## Phase 10 — Canonical inventory and warehouse management (14 Dec 2026)
+
+§29–31 were re-audited against the replayed catalog first. Most of what the directive lists already existed; this phase adds no second ledger and no competing write path.
+
+| §29–31 capability | Before this phase (verified) | Now | Evidence |
+| --- | --- | --- | --- |
+| One inventory authority (§29) | `stock_ledger_accounts` + append-only `stock_movements` hold finished bundles, remnants, billets, spares, packaging, finishing custody, foundry scrap and inventory items; Phase 2 made inventory-item balances provably equal their ledger | Kept. One read places every stock state the directive names (17) against the record and ledger that hold it, with live totals; a by-site matrix of finished bundles by state | `p10_register`, `/inventory/authority` |
+| Movement fields: identity, ownership, location, quantity, unit, type, source, actor, time | On every `stock_movements` row (account, owner type/id/dealer, branch, rack, custody position, kg/pieces/metres, unit, movement type, source record, actor, timestamps) | Unchanged | catalog |
+| Unauthorized negative stock | Refused by the inventory-item, spare and metal writers; not structural for other accounts | Deferred constraint trigger: at commit an outflow may not leave its ledger account negative (kg or pieces) at its custody position. No authorized-negative path exists (conservative) | `zz_p10_ledger_nonnegative`, phase 10 SQL test |
+| Double allocation | Reservation capacity trigger refuses reservations above the bundle | Kept; the integrity scan also reports any bundle whose open reservations exceed it | `over_allocated` |
+| Duplicated movements, invalid ownership | Event-sourced legs are unique; direct postings and ownership were not cross-checked | Integrity scan reports possible duplicate postings and a bundle dealer that disagrees with the ledger owner. Report only: correcting either is a stock workflow | `possible_duplicate`, `ownership_mismatch` |
+| Ledger drift, unknown position, stale transfers | Packaging and inventory-item reconciliations | Scan adds finished-bundle ledger drift, bundles with no position, transfers in transit over 7 days | `/inventory/authority/integrity` |
+| Bundle identity, split, merge, partial consumption, QR reprints, putaway, rack scans, picking, dispatch staging, cycle counts, independent recount, approved adjustments (§30) | All present: `profile_stock_batches` bundle tags, `bundle_transformations`, `profile_stock_consumptions`, `label_print_jobs` (reason required), `stock_workspace_command` putaway/pick with rack scan and scan-identity reuse refused, `scan_dispatch_bundle`, `cycle_counts` with an independent supervisor recount, `cycle_count_adjustments`, `stock_adjustment_requests` | Unchanged | catalog |
+| Piece-level identity | No piece table | A piece that must be identified is split into a one-piece bundle with its own tag and label (the existing split); the trace marks single pieces. No parallel piece register was added | trace `single_piece` |
+| Measured vs theoretical kg | Bundle kg and weighing captures; theoretical kg not shown beside it | Every bundle shows measured kg and theoretical kg (length x section weight) separately with the variance; outside the profile's weight tolerance (5 % when none is set, D-24) it is flagged for review. Neither figure is overwritten | `/inventory/authority/bundles?state=variance` |
+| Om Udyog / retail counter (§31) | Inter-site transfers with a movement document, branch receipts, bundle split, counter sales that post order, dispatch, invoice and gate exit | Retail counter sites designated on existing branches by owner or admin (audited). For any bundle: transfers and receipt, splits into smaller bundles or single pieces, counter sales, invoices and payment, and a kg balance (started + merged in + transformation variance − sold − dispatched − on hand − scrapped = unexplained). A reconciliation list covers every bundle received at a counter. Invoice amounts only for owner, admin, accounts | `/inventory/retail`, `/inventory/retail/[id]`, `p10_trace` |
+
+`public.inventory_retail_sites` is closed to every role; `public.inventory_authority_command` is the only path and audits designation changes. Migration `20261215400000`, applied to hosted 14 Dec 2026 (D-26; ledger version 20261214155434; preflight found no negative ledger position; RLS on, table closed to anon and authenticated, guard deferred and enabled, verified). Tests: `tests/phase10-inventory-sql.test.mjs` (5), `tests/phase10-inventory-unit.test.mjs` (5).
+
+Not done in this phase: counter sales are not restricted to stock at the counter's own site (D-25); dealer stock at dealer premises is read from the dealer ledger owner only; retiring legacy compatibility fields (`profile_stock_batches.location`, `inventory_items.current_stock`) was not attempted because both are still written by existing flows and are already held equal to the ledger.
+
+## Phase 11 — Commercial, financial and costing intelligence (14 Dec 2026)
+
+§32–36 were re-audited against the replayed catalog. Most of §32 and §35 already existed; this phase connects the four authority types that were recorded but not enforced, adds payment releases, a per-order metal register and profit by dimension, over the existing records only.
+
+| §32–36 capability | Before this phase (verified) | Now | Evidence |
+| --- | --- | --- | --- |
+| Lead → enquiry → quotation → revision → follow-up → validity → outcome → sample → dormant revival (§32) | `leads`, `quote_enquiries`, `quote_revisions`, `quote_followup_*`, `quote_validity_*`, `quote_outcomes`, `sample_*` | Unchanged | catalog |
+| Traceable quoted rates with an approved commercial basis | Quote costing lines, `quote_metal_terms` revisions, `price_floors` + `quote_floor_exceptions`, quotation approval through the authority engine | A price below floor is now decided through the authority rules (`price_override`), with a second person above the band | `zz_p11_authority_price_override` |
+| Credit control, credit holds | `customer_credit_limits`, `order_credit_holds`, `credit_limit_override` enforced | Unchanged | catalog |
+| Metal exposure register (§33) | Company-level `fs4_metal_exposure`, `metal_bookings`, `order_metal_terms` | Per open order: basis (and whether it was recorded), customer acceptance, advance money on account, billets reserved, purchase-order and external bookings, price-protected kg and rate, quoted vs today's reference rate, movement and contribution at risk. The four facts the directive separates are separate fields and notes; none implies another | `p11_metal_register`, `/insights/metal-exposure/register` |
+| One costing spine; profit by order, line, customer, salesperson, profile, die, alloy, press, route, segment, business unit (§34) | `fs12_job_costs` (actual vs standard basis, missing evidence, revenue net of credit notes), `/insights/costing/profit` by order/customer/profile/die/press | Contribution, gross (after conversion and die) and net (after an owner-set overhead per good kg) by 12 dimensions over `fs12_job_costs`. Only complete, invoiced jobs count as profit; standard-rate jobs are counted separately; jobs missing evidence are listed with the reasons, never as profit | `p11_profit`, `/insights/costing/profit/by` |
+| Financial controls with Tally as the authority (§35) | `bank_statements`, `cash_forecast_*`, `finance_purchase_match_approvals`, `finance_tally_reconciliations`, `tally_export_*`, `accounting_period_locks`, e-invoice/e-way exports, `credit_notes`, `supplier_purchase_bills` | Supplier payments can require an approved, unexpired, single-use payment release (below) | `zz_p11_payment_release` |
+| Central approval authority: 11 types, bands, multiple approvers, maker-checker, delegation, versioned rules, no self-approval (§36) | `authority_rules` / `authority_delegations` / append-only `authority_approvals`; 7 types enforced (quote, low-margin quote, expense, purchase order, credit limit, stock adjustment, write-off) | All 11 enforced once a rule is published: discount (at quotation approval), payment (payment release), concession (quality concession approval), price override (floor exception). Rules for every type can be saved. Coverage per type, policy history per type | `fs_authority`, `/settings/authority/coverage` |
+| Expiry, rejection reasons, escalation, emergency exceptions | Rules retire with a reason; no expiry or escalation | Payment releases expire after a set number of days (7, D-27), a rejection needs a reason, anything waiting past the escalation time (24 h) is listed, and owner/admin may release an emergency payment for one day that a different person must review | `payment_release_requests`, `p11_coverage` |
+
+`public.payment_release_requests` and `public.commercial_control_settings` are closed to every role; `public.commercial_control_command` is the only path, audits every write and notifies finance roles. With no published rule for a type, every flow behaves exactly as before. Migration `20261215500000`, applied to hosted 14 Dec 2026 (D-30; ledger version 20261214173358; tables closed, command for signed-in staff only, four guards enabled, reads verified). Tests: `tests/phase11-commercial-sql.test.mjs` (5), `tests/phase11-commercial-unit.test.mjs` (5); `tests/fs-batch4-sql.test.mjs` updated now that a discount rule is accepted.
+
+Not done in this phase: discounts on orders and invoices (only quotation discounts are enforced, D-29); net margin stays blank until the owner sets an overhead rate (D-28); concession bands are roles-only because a concession carries no amount (D-28).

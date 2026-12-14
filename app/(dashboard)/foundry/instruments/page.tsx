@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { InstrumentRegister } from "@/components/modules/foundry/foundry-registers";
+import { DeviceHealthPanel } from "@/components/modules/production/mes";
+import { mesAction } from "@/lib/actions/mes";
+import { deviceListSchema } from "@/lib/workflow/mes";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,11 +15,13 @@ export default async function InstrumentsPage({ searchParams }: { searchParams: 
   const db = await createClient();
   const events = db.from("foundry_instrument_events").select("id,kind,instrument_code,subject_kind,subject_id,packet_id,measured_at,readings", { count: "exact" }).eq("company_id", context.companyId);
   if (filter) events.ilike("packet_id", `%${filter}%`);
-  const [devices, readings, machines] = await Promise.all([
+  const [devices, readings, machines, health] = await Promise.all([
     db.rpc("list_foundry_instruments", { p_page: number }),
     events.order("measured_at", { ascending: false }).range((number - 1) * 10, number * 10 - 1),
-    db.from("machines").select("id,machine_name").eq("company_id", context.companyId).eq("is_active", true).order("machine_name").limit(50)
+    db.from("machines").select("id,machine_name").eq("company_id", context.companyId).eq("is_active", true).order("machine_name").limit(50),
+    mesAction({ command: "devices.list" })
   ]);
+  const deviceHealth = health.success ? deviceListSchema.safeParse(health.data).data : undefined;
   const total = Math.max(devices.data?.total ?? 0, readings.count ?? 0);
   return <div className="space-y-5">
     <PageHeader title="Instrument readings" description="Registered devices, calibration and verified readings." backHref="/foundry" backLabel="Foundry" />
@@ -24,6 +29,7 @@ export default async function InstrumentsPage({ searchParams }: { searchParams: 
       <span className="form-label">Find packet ID</span><input className="form-input" name="packet" defaultValue={filter} /></label>
       <button type="submit" className="rounded-xl border px-4 py-2 text-sm font-bold">Search readings</button></form>
     {[devices, readings, machines].some(item => item.error) ? <p role="alert">Some instrument records could not be loaded.</p> : null}
+    {deviceHealth ? <DeviceHealthPanel list={deviceHealth} /> : null}
     <InstrumentRegister role={context.role} devices={devices.data?.devices ?? []} events={readings.data ?? []}
       machines={(machines.data ?? []).map(machine => [machine.id, machine.machine_name])} />
     <nav className="flex gap-3 text-sm font-semibold underline" aria-label="Instrument pages">
