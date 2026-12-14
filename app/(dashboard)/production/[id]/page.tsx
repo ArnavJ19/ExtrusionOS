@@ -206,6 +206,7 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
       <RecordDetailClient moduleKey="production" context={context} recordId={id} canEdit={canUpdate} />
       {!context.dealerId && <div className="flex flex-wrap gap-4 text-sm">
         {sharedJobReaders.includes(context.role) && <Link href={`/production/${id}/lines`} className={qualityLink}>Production order lines</Link>}
+        {sharedJobReaders.includes(context.role) && <Link href={`/production/${id}/record`} className={qualityLink}>Execution record</Link>}
         {traceReaders.includes(context.role) && <Link href={traceHref(id, "job")} className={qualityLink}>Trace production material</Link>}
       </div>}
       {canSummarise("job", context.role, Boolean(context.dealerId)) ? <CopySummaryButton kind="job" id={id} canInternal={canInternalSummary("job", context.role, Boolean(context.dealerId))} /> : null}

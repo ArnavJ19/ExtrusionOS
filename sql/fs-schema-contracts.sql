@@ -243,3 +243,29 @@ begin
     raise exception 'Phase 6 contract: a scrap lot carries one metal value, so a credit is never counted twice';
   end if;
 end $$;
+
+-- Phase 7 MES and device contracts (20261214100000).
+do $$
+begin
+  if not (select relrowsecurity from pg_class where oid = 'public.edge_device_health'::regclass)
+     or has_table_privilege('anon', 'public.edge_device_health', 'select')
+     or has_table_privilege('authenticated', 'public.edge_device_health', 'insert')
+     or has_table_privilege('authenticated', 'public.edge_device_health', 'update') then
+    raise exception 'Phase 7 contract: device health keeps RLS, refuses anon and is written only by instrument functions';
+  end if;
+  if has_function_privilege('anon', 'public.mes_command(text,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'private.p7_job_record(uuid,uuid)', 'execute')
+     or has_function_privilege('authenticated', 'private.p7_device_health(uuid,uuid,text,text)', 'execute')
+     or has_function_privilege('authenticated', 'public.record_instrument_rejection(uuid,text,text,text)', 'execute') then
+    raise exception 'Phase 7 contract: MES reads go through mes_command; rejection logging is for device credentials only';
+  end if;
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.press_recipe_revisions'::regclass and tgname = 'p7_recipe_scope_fixed') then
+    raise exception 'Phase 7 contract: an approved recipe keeps its scope and limits';
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'press_recipe_limits_need_source') then
+    raise exception 'Phase 7 contract: recipe limits carry their engineering source';
+  end if;
+  if position('simulated' in pg_get_functiondef('public.ingest_foundry_instrument_packet(uuid,text,text,timestamptz,text,uuid,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 7 contract: simulated device packets never post weighing or process evidence';
+  end if;
+end $$;

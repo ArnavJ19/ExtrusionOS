@@ -41,6 +41,9 @@
     { "id": "P6-01", "domain": "foundry", "status": "partial", "evidence": ["docs/final-development/07_IMPLEMENTATION_PROGRESS.md"], "hosted": "n/a" },
     { "id": "P6-02", "domain": "foundry", "status": "implemented_unverified", "evidence": ["lib/foundry/charge-advisor.ts", "lib/foundry/linear-program.ts", "tests/phase6-foundry-unit.test.mjs", "tests/phase6-foundry-sql.test.mjs"], "hosted": "not_applied" },
     { "id": "P6-03", "domain": "foundry", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261213950000_phase6_foundry_intelligence.sql", "app/(dashboard)/foundry/costing/page.tsx", "tests/phase6-foundry-sql.test.mjs"], "hosted": "not_applied" },
-    { "id": "P6-04", "domain": "foundry", "status": "not_reaudited", "evidence": [], "hosted": "not_reaudited" }
+    { "id": "P6-04", "domain": "foundry", "status": "not_reaudited", "evidence": [], "hosted": "not_reaudited" },
+    { "id": "P7-01", "domain": "production", "status": "implemented_unverified", "evidence": ["lib/production/job-record.ts", "app/(dashboard)/production/[id]/record/page.tsx", "tests/phase7-mes-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P7-02", "domain": "production", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261214100000_phase7_mes.sql", "lib/production/recipe-deviation.ts", "tests/phase7-mes-sql.test.mjs", "tests/phase7-mes-unit.test.mjs"], "hosted": "not_applied" },
+    { "id": "P7-03", "domain": "devices", "status": "implemented_unverified", "evidence": ["scripts/edge/spool.mjs", "scripts/edge/modbus-tcp.mjs", "scripts/edge/csv-source.mjs", "tests/phase7-mes-unit.test.mjs"], "hosted": "not_applied" }
   ]
 }

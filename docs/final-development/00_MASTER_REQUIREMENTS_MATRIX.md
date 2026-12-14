@@ -51,6 +51,9 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P6-02 | Charge-mix recommendation engine (§18) | `20261213950000`, `lib/foundry/charge-advisor.ts` | `implemented_unverified` (hosted) | phase 6 unit + SQL tests | contamination and furnace capacity not modelled; D-16 |
 | P6-03 | Actual heat and billet-lot costing with standard and variance (§19) | `20261213950000`, `/foundry/costing` | `implemented_unverified` (hosted) | phase 6 SQL test | D-15, D-16 |
 | P6-04 | Mass conservation and controlled discrepancy workflow (§20) | FS metal reconciliation | `not_reaudited` | — | — |
+| P7-01 | Complete execution record per production job (§21) | `20261214100000`, `/production/[id]/record` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | — |
+| P7-02 | Controlled recipes with scope, approved limits and deviation analysis (§22) | `20261214100000`, `/production/recipe-control` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | recipe second approver D-17 |
+| P7-03 | Edge devices: kinds, simulated/commissioned, health, buffering, CSV and Modbus adapters (§23) | `20261214100000`, `scripts/edge/` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | OPC UA, MQTT and site commissioning D-17 |
 
 ## Domain requirements (Phases 2–20)
 

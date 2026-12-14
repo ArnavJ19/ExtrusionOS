@@ -44,7 +44,11 @@ export async function POST(request: Request) {
     p_subject_kind: p.subject_kind, p_subject: p.subject_id, p_values: p.readings
   });
   if (error?.code === "42501") return NextResponse.json({ error: "Instrument credential rejected." }, { status: 401 });
-  if (error?.code === "23514" || error?.code === "23505") return NextResponse.json({ error: error.message }, { status: 422 });
+  if (error?.code === "23514" || error?.code === "23505") {
+    // Connection health shows refusals; logging one never changes the answer to the device.
+    await db.rpc("record_instrument_rejection", { p_device: p.device_id, p_token: token, p_packet: p.packet_id, p_reason: error.message }).then(() => undefined, () => undefined);
+    return NextResponse.json({ error: error.message }, { status: 422 });
+  }
   if (error) return NextResponse.json({ error: "Instrument capture unavailable. Retry this packet ID." }, { status: 503 });
   return NextResponse.json({ id: data });
 }
