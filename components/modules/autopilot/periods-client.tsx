@@ -31,13 +31,14 @@ export function PeriodsClient({ initial, userId }: { initial: PeriodOverview; us
   async function run(command: string, payload: Record<string, unknown>, done: string) {
     setBusy(true); setMessage(null);
     const result = await autopilotAction("ap_period", command, payload);
-    setBusy(false);
-    if (!result.success) { setMessage({ text: result.error, tone: "error" }); return false; }
-    setMessage({ text: done, tone: "ok" });
+    if (!result.success) { setBusy(false); setMessage({ text: result.error, tone: "error" }); return false; }
+    // Report success only once the months list shows the new state, so nobody
+    // acts on a card that is about to change underneath them.
     const fresh = await autopilotAction("ap_period", "overview", {});
     const parsed = fresh.success ? periodOverviewSchema.safeParse(fresh.data) : null;
     if (parsed?.success) setData(parsed.data);
     await loadFlags(); router.refresh();
+    setBusy(false); setMessage({ text: done, tone: "ok" });
     return true;
   }
 
@@ -59,8 +60,8 @@ export function PeriodsClient({ initial, userId }: { initial: PeriodOverview; us
             {month.reopen.status === "approved" && data.can_close ? <button type="button" disabled={busy} className="min-h-10 rounded-lg border px-3 font-bold" onClick={() => run("reclose", { id: month.reopen!.id }, `${month.label} closed again.`)}>Close again now</button> : null}
           </div>
           {decision?.id === month.reopen.id ? <div className="mt-2 space-y-2"><input className="h-10 w-full rounded-lg border border-neutral-300 px-2" placeholder="Decision note" value={decision.note} maxLength={300} onChange={event => setDecision({ ...decision, note: event.target.value })} />
-            <div className="flex gap-2"><button type="button" disabled={busy || decision.note.trim().length < 5} className="min-h-10 rounded-lg bg-neutral-950 px-3 font-bold text-white disabled:opacity-50" onClick={async () => { if (await run("approve_reopen", { id: decision.id, note: decision.note.trim() }, "Reopen approved.")) setDecision(null); }}>Approve</button>
-              <button type="button" disabled={busy || decision.note.trim().length < 5} className="min-h-10 rounded-lg border px-3 disabled:opacity-50" onClick={async () => { if (await run("reject_reopen", { id: decision.id, note: decision.note.trim() }, "Reopen rejected.")) setDecision(null); }}>Reject</button></div></div> : null}
+            <div className="flex gap-2"><button type="button" disabled={busy || decision.note.trim().length < 5} className="min-h-10 rounded-lg bg-neutral-950 px-3 font-bold text-white disabled:opacity-50" onClick={async () => { if (await run("approve_reopen", { id: decision.id, note: decision.note.trim() }, "Reopen approved.")) setDecision(current => current?.id === decision.id ? null : current); }}>Approve</button>
+              <button type="button" disabled={busy || decision.note.trim().length < 5} className="min-h-10 rounded-lg border px-3 disabled:opacity-50" onClick={async () => { if (await run("reject_reopen", { id: decision.id, note: decision.note.trim() }, "Reopen rejected.")) setDecision(current => current?.id === decision.id ? null : current); }}>Reject</button></div></div> : null}
         </div> : null}
         <div className="mt-2 flex flex-wrap gap-2">
           {month.state === "open_ended" && (data.can_close_month ?? data.can_close) ? <button type="button" className="min-h-10 rounded-lg border px-3 font-semibold" onClick={() => setForm({ kind: "close", month: month.month, reason: `Month close for ${month.label}` })}>Close month</button> : null}
@@ -69,7 +70,7 @@ export function PeriodsClient({ initial, userId }: { initial: PeriodOverview; us
         {form?.month === month.month ? <div className="mt-2 space-y-2"><label className="block text-xs font-semibold">{form.kind === "close" ? "Reason for closing" : "Why must an entry be dated in this month?"}
           <textarea className="mt-1 min-h-16 w-full rounded-lg border border-neutral-300 p-2 text-sm" value={form.reason} maxLength={500} onChange={event => setForm({ ...form, reason: event.target.value })} /></label>
           <div className="flex gap-2"><button type="button" disabled={busy || form.reason.trim().length < 10} className="min-h-10 rounded-lg bg-neutral-950 px-3 font-bold text-white disabled:opacity-50"
-            onClick={async () => { if (await run(form.kind === "close" ? "close_month" : "request_reopen", { month: form.month, reason: form.reason.trim() }, form.kind === "close" ? `${month.label} closed.` : "Reopen requested; another person decides it.")) setForm(null); }}>{form.kind === "close" ? "Close month" : "Send request"}</button>
+            onClick={async () => { if (await run(form.kind === "close" ? "close_month" : "request_reopen", { month: form.month, reason: form.reason.trim() }, form.kind === "close" ? `${month.label} closed.` : "Reopen requested; another person decides it.")) setForm(current => current === form ? null : current); }}>{form.kind === "close" ? "Close month" : "Send request"}</button>
             <button type="button" className="min-h-10 rounded-lg border px-3" onClick={() => setForm(null)}>Cancel</button></div></div> : null}
       </li>)}</ul>
     </section>
