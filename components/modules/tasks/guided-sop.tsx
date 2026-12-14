@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ScanField } from "@/components/modules/tasks/scan-field";
@@ -93,9 +93,16 @@ function StepForm({ step, taskId, view, companyId, reviewMode, performer, state 
   const [requestId] = useState(() => crypto.randomUUID());
   const [scan, setScan] = useState("");
   const [uploading, setUploading] = useState(false);
-  // The form remounts on every run revision, so the time it was opened is current enough; the database enforces the wait.
-  const [openedAt] = useState(() => Date.now());
-  const waiting = step.available_at && new Date(step.available_at).getTime() > openedAt;
+  // The database enforces the wait; the screen re-checks when the mandatory waiting period ends so the step can be confirmed.
+  const availableAt = step.available_at ? new Date(step.available_at).getTime() : null;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (availableAt === null || availableAt <= now) return;
+    // setTimeout caps at about 24.8 days; a longer wait simply re-checks then.
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(availableAt - now + 250, 2_000_000_000));
+    return () => clearTimeout(timer);
+  }, [availableAt, now]);
+  const waiting = availableAt !== null && availableAt > now;
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
@@ -129,7 +136,7 @@ function StepForm({ step, taskId, view, companyId, reviewMode, performer, state 
             {step.instrument ? <label className="block text-sm">Instrument used<select name="instrument" required className="form-input"><option value="">Select a calibrated instrument</option>{step.options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
               {step.options.length === 0 ? <span className="text-xs text-red-800">No active instrument has a passed, current calibration. Record a calibration check first.</span> : null}</label> : null}
           </> : null}
-          {!reviewMode && step.kind === "transaction" ? <label className="block text-sm">Related {labelRole(step.source_type ?? "transaction")}<select name="source" required className="form-input"><option value="">Select a related transaction</option>{step.options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select><span className="text-xs text-slate-500">Accepted states: {step.states?.join(", ")}. The record and its relationship are verified again on completion.</span></label> : null}
+          {!reviewMode && step.kind === "transaction" ? <label className="block text-sm">Related {labelRole(step.source_type ?? "transaction")} reference ID<select name="source" required className="form-input"><option value="">Select a related transaction</option>{step.options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select><span className="text-xs text-slate-500">Accepted states: {step.states?.join(", ")}. The record and its relationship are verified again on completion.</span></label> : null}
           {!reviewMode && step.kind === "photo" ? <label className="block text-sm">Photograph<input name="file" type="file" accept="image/*" capture="environment" required className="form-input" /></label> : null}
           {!reviewMode && step.kind === "document" ? <label className="block text-sm">Document (PDF, photo, CSV or Excel, up to 10 MB)<input name="file" type="file" accept=".pdf,.csv,.xlsx,image/*" required className="form-input" /></label> : null}
           {!reviewMode && step.kind === "signature" ? <label className="block text-sm">Sign by typing your full name as registered<input name="signature" required minLength={2} maxLength={120} autoComplete="off" className="form-input" /></label> : null}

@@ -20,7 +20,11 @@ async function open(width, screen, actor = i.owner, options = {}) {
   await page.goto(fixture.base); await page.evaluate(([s, u, o]) => window.mount(s, u, o), [screen, actor, options]);
   return { page, done: async name => {
     assert.deepEqual(errors, []);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no horizontal page scroll");
+    // On overflow, name the widest unclipped elements so a CI-only failure can be traced.
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth ? null : [...document.querySelectorAll("body *")]
+      .filter(el => { for (let p = el.parentElement; p; p = p.parentElement) if (["auto", "scroll", "hidden"].includes(getComputedStyle(p).overflowX)) return false; return el.getBoundingClientRect().right > innerWidth; })
+      .slice(-5).map(el => `${el.tagName}.${String(el.className).slice(0, 60)} right=${Math.round(el.getBoundingClientRect().right)} "${(el.textContent ?? "").slice(0, 40)}"`));
+    assert.equal(overflow, null, `no horizontal page scroll on ${name}: ${JSON.stringify(overflow)}`);
     await page.screenshot({ path: `${evidence}/${name}-${width}.png`, fullPage: true });
   } };
 }

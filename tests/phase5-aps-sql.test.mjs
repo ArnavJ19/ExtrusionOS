@@ -54,6 +54,13 @@ test("frozen horizon: unset by default; only owner/admin set it; planners need a
   await asEmployee(i.production, "update production_plan_slots set status='draft' where id=$1", [far.slot]);
   await assert.rejects(asEmployee(i.production, "insert into production_plan_slots(company_id,production_job_id,machine_id,planned_start_at,planned_end_at,capacity_kg,status) select company_id,production_job_id,machine_id,now()+interval '2 hours',now()+interval '3 hours',100,'scheduled' from production_plan_slots where id=$1", [far.slot]),
     /frozen schedule/, "adding work inside the fence needs a manager");
+  // PR #25 review: a draft cannot be scheduled into the fence by a planner either (20261214200000).
+  const near = await scheduledSlot(6);
+  await f.seed("update production_plan_slots set status='draft' where id=$1", [near.slot]);
+  await assert.rejects(asEmployee(i.production, "update production_plan_slots set status='scheduled' where id=$1", [near.slot]),
+    /Only a manager can schedule new work there/, "scheduling a draft inside the fence needs a manager");
+  await asEmployee(i.productionManager, "update production_plan_slots set status='scheduled' where id=$1", [near.slot])
+    .catch(e => assert.doesNotMatch(e.message, /frozen schedule/));
 });
 
 test("a manager may change a frozen slot directly; it is recorded", async () => {
@@ -129,6 +136,11 @@ test("scenarios: die failure and billet shortage delay matching jobs; a delivery
   assert.ok(delayed.finish_date > base.finish_date, "the job waits for the die");
   assert.ok(dieDown.summary.jobs_delayed >= 1);
   await assert.rejects(run([{ type: "die_failure", job_id: f.next(), from_date: today, days: 3 }]), /not in the horizon or has no die/);
+  // PR #25 review: an outage that starts after the job could finish does not delay it (20261214200000).
+  const later = (await one("select (private.ist_today()+3)::text d")).d;
+  const dieLater = await run([{ type: "die_failure", job_id: job, from_date: later, days: 2 }]);
+  assert.equal(dieLater.scenario.find(j => j.id === job).finish_date, base.finish_date, "work before the outage runs");
+  assert.equal("blocked" in dieLater.scenario.find(j => j.id === job), false);
   if (mine.alloy) {
     const short = await run([{ type: "billet_shortage", alloy: mine.alloy, from_date: today, days: 2 }]);
     assert.ok(short.scenario.find(j => j.id === job).finish_date > base.finish_date);
