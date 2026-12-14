@@ -44,7 +44,7 @@ Implemented on this branch and applied to hosted 14 Dec 2026: `20261215100000` a
 
 ## Phase 9 status
 
-Implemented on this branch, not applied to hosted (D-23): `20261215300000` adds the die engineering passport, press/alloy/billet approvals, dimensional observations, die failures, die fitness with planned-job and quotation risks, maintenance work orders from every source with technician assignment, condition rules with a second approver, and reliability (MTBF, MTTR, repeat faults, recovery trends, nitriding interval recommendations). Pages: `/dies/[id]/passport`, `/dies/conditions`, `/maintenance/work-orders`, `/maintenance/reliability`.
+Implemented on this branch and applied to hosted 14 Dec 2026 (D-23): `20261215300000` adds the die engineering passport, press/alloy/billet approvals, dimensional observations, die failures, die fitness with planned-job and quotation risks, maintenance work orders from every source with technician assignment, condition rules with a second approver, and reliability (MTBF, MTTR, repeat faults, recovery trends, nitriding interval recommendations). Pages: `/dies/[id]/passport`, `/dies/conditions`, `/maintenance/work-orders`, `/maintenance/reliability`.
 
 ## Exact next actions, in order
 
@@ -57,7 +57,7 @@ Implemented on this branch, not applied to hosted (D-23): `20261215300000` adds 
 7. Owner answers D-15 (metal valuation). P6-F1 (`20261215200000`) is fixed and applied to hosted.
 8. Owner answers D-17 (recipe approval, OPC UA/MQTT, commissioning).
 9. Owner answers D-19 (Phase 8 advisories, concessions, document requirements).
-10. Owner answers D-21 (die fitness enforcement, amortization basis) and D-22 (spares on work orders, labour rate); apply Phase 9 (D-23).
+10. Owner answers D-21 (die fitness enforcement, amortization basis) and D-22 (spares on work orders, labour rate). Phase 9 is applied (D-23).
 11. Phase 10.
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
