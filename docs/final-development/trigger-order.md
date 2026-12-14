@@ -229,6 +229,55 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 3 | after | delete | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
 | 4 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 
+## public.quotes (31)
+
+| Order | Timing | Event | Trigger | Function | Current definition |
+| --- | --- | --- | --- | --- | --- |
+| 1 | before | insert | `a_guard_quote_header_cost_writes` | `private.guard_quote_header_cost_writes` | migrations/20261008010000_access_projection_integrity.sql |
+| 2 | before | insert | `aa_assign_business_number` | `private.assign_business_number` | dynamic SQL or baseline |
+| 3 | before | insert | `assign_current_dealer_to_quote_trigger` | `public.assign_current_dealer_to_quote` | migrations/20260515004300_dealer_order_workflow_hardening.sql |
+| 4 | before | insert | `b_guard_quote_relationship_writes` | `private.guard_quote_relationship_writes` | migrations/20261008010000_access_projection_integrity.sql |
+| 5 | before | insert | `derive_quote_header_financials` | `private.derive_quote_header_financials` | migrations/20260812000000_security_and_notification_integrity.sql |
+| 6 | before | insert | `quote_preparation_stage_guard` | `private.guard_quote_preparation_stage` | migrations/20261021190916_collaboration_procedure_routines.sql |
+| 7 | before | insert | `sales_quote_opportunity_customer` | `private.guard_sales_quote_opportunity` | migrations/20261201100000_fs_sales_demand.sql |
+| 8 | before | insert | `zz_dealer_configurator_quote_scope` | `private.dealer_configurator_quote_scope` | migrations/20261201105000_fs_dealer_system_projects.sql |
+| 9 | before | insert | `zz_require_complete_quote_costing` | `private.require_complete_quote_costing` | migrations/20260929000000_business_logic_fixes.sql |
+| 1 | before | update of status | `a_guard_low_margin_quote_approval` | `private.guard_low_margin_quote_approval` | migrations/20261008010000_access_projection_integrity.sql |
+| 2 | before | update | `a_guard_quote_header_cost_writes` | `private.guard_quote_header_cost_writes` | migrations/20261008010000_access_projection_integrity.sql |
+| 3 | before | update of quote_number | `aa_lock_business_number` | `private.assign_business_number` | dynamic SQL or baseline |
+| 4 | before | update | `assign_current_dealer_to_quote_trigger` | `public.assign_current_dealer_to_quote` | migrations/20260515004300_dealer_order_workflow_hardening.sql |
+| 5 | before | update of status | `b_ap5_guard_price_floor` | `private.ap5_guard_price_floor` | migrations/20261112200000_autopilot_batch_5.sql |
+| 6 | before | update | `b_guard_quote_relationship_writes` | `private.guard_quote_relationship_writes` | migrations/20261008010000_access_projection_integrity.sql |
+| 7 | before | update | `derive_quote_header_financials` | `private.derive_quote_header_financials` | migrations/20260812000000_security_and_notification_integrity.sql |
+| 8 | before | update of status | `enforce_quote_status_transition` | `private.enforce_quote_status_transition` | migrations/20260718051000_quote_status_transitions.sql |
+| 9 | before | update of status | `quote_preparation_stage_guard` | `private.guard_quote_preparation_stage` | migrations/20261021190916_collaboration_procedure_routines.sql |
+| 10 | before | update of opportunity_id, customer_id | `sales_quote_opportunity_customer` | `private.guard_sales_quote_opportunity` | migrations/20261201100000_fs_sales_demand.sql |
+| 11 | before | update | `set_quotes_updated_at` | `public.set_updated_at` | schema.sql |
+| 12 | before | update of status | `z_capture_quote_party_issue` | `private.capture_quote_party_issue` | migrations/20261028110000_quote_party_population.sql |
+| 13 | before | update | `z_sales_quote_release` | `private.guard_sales_quote_release` | migrations/20261201100000_fs_sales_demand.sql |
+| 14 | before | update of status | `zz_fs_authority_quote` | `private.authority_quote_guard` | migrations/20261128203822_fs_record_history_and_authority.sql |
+| 15 | before | update | `zz_p11_authority_discount` | `private.p11_discount_guard` | migrations/20261215500000_phase11_commercial_authority.sql |
+| 16 | before | update of subtotal, gst_percent, gst_amount, grand_total | `zz_reconcile_draft_quote_tax` | `private.reconcile_draft_quote_tax` | migrations/20261028100000_commercial_review.sql |
+| 17 | before | update | `zz_require_complete_quote_costing` | `private.require_complete_quote_costing` | migrations/20260929000000_business_logic_fixes.sql |
+| 1 | before | delete | `fs_preserve_business_history` | `private.fs_refuse_business_delete` | dynamic SQL or baseline |
+| 1 | after | insert | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
+| 2 | after | insert | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
+| 3 | after | insert | `zz_sales_quote_opportunity` | `private.sales_opportunity_event` | migrations/20261201100000_fs_sales_demand.sql |
+| 4 | after | insert | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
+| 1 | after | update | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
+| 2 | after | update of deleted_at | `audit_quotes_soft_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
+| 3 | after | update | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
+| 4 | after | update of status, valid_until | `zz_ap3_condition_quotes` | `private.ap3_on_condition_event` | migrations/20261111100000_autopilot_batch_3.sql |
+| 5 | after | update of status, valid_until | `zz_ap5_quote_followups` | `private.ap5_on_quote_status` | migrations/20261112200000_autopilot_batch_5.sql |
+| 6 | after | update | `zz_bind_rates_on_quote_approval` | `private.bind_rates_on_quote_approval` | migrations/20261022340000_costing_rates.sql |
+| 7 | after | update of status | `zz_record_event_quotes` | `private.record_event_from_source` | migrations/20261022370000_record_subscriptions.sql |
+| 8 | after | update of status, revision_number, total_before_gst, opportunity_id, deleted_at | `zz_sales_quote_opportunity` | `private.sales_opportunity_event` | migrations/20261201100000_fs_sales_demand.sql |
+| 9 | after | update of status | `zzz_olo_p8_quote_accepted` | `private.olo_p8_after_quote` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
+| 10 | after | update | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
+| 1 | after | delete | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
+| 2 | after | delete | `audit_quotes_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
+| 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
+
 ## public.orders (30)
 
 | Order | Timing | Event | Trigger | Function | Current definition |
@@ -280,54 +329,6 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 13 | after | update | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
 | 1 | after | delete | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
 | 2 | after | delete | `audit_orders_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
-| 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
-
-## public.quotes (30)
-
-| Order | Timing | Event | Trigger | Function | Current definition |
-| --- | --- | --- | --- | --- | --- |
-| 1 | before | insert | `a_guard_quote_header_cost_writes` | `private.guard_quote_header_cost_writes` | migrations/20261008010000_access_projection_integrity.sql |
-| 2 | before | insert | `aa_assign_business_number` | `private.assign_business_number` | dynamic SQL or baseline |
-| 3 | before | insert | `assign_current_dealer_to_quote_trigger` | `public.assign_current_dealer_to_quote` | migrations/20260515004300_dealer_order_workflow_hardening.sql |
-| 4 | before | insert | `b_guard_quote_relationship_writes` | `private.guard_quote_relationship_writes` | migrations/20261008010000_access_projection_integrity.sql |
-| 5 | before | insert | `derive_quote_header_financials` | `private.derive_quote_header_financials` | migrations/20260812000000_security_and_notification_integrity.sql |
-| 6 | before | insert | `quote_preparation_stage_guard` | `private.guard_quote_preparation_stage` | migrations/20261021190916_collaboration_procedure_routines.sql |
-| 7 | before | insert | `sales_quote_opportunity_customer` | `private.guard_sales_quote_opportunity` | migrations/20261201100000_fs_sales_demand.sql |
-| 8 | before | insert | `zz_dealer_configurator_quote_scope` | `private.dealer_configurator_quote_scope` | migrations/20261201105000_fs_dealer_system_projects.sql |
-| 9 | before | insert | `zz_require_complete_quote_costing` | `private.require_complete_quote_costing` | migrations/20260929000000_business_logic_fixes.sql |
-| 1 | before | update of status | `a_guard_low_margin_quote_approval` | `private.guard_low_margin_quote_approval` | migrations/20261008010000_access_projection_integrity.sql |
-| 2 | before | update | `a_guard_quote_header_cost_writes` | `private.guard_quote_header_cost_writes` | migrations/20261008010000_access_projection_integrity.sql |
-| 3 | before | update of quote_number | `aa_lock_business_number` | `private.assign_business_number` | dynamic SQL or baseline |
-| 4 | before | update | `assign_current_dealer_to_quote_trigger` | `public.assign_current_dealer_to_quote` | migrations/20260515004300_dealer_order_workflow_hardening.sql |
-| 5 | before | update of status | `b_ap5_guard_price_floor` | `private.ap5_guard_price_floor` | migrations/20261112200000_autopilot_batch_5.sql |
-| 6 | before | update | `b_guard_quote_relationship_writes` | `private.guard_quote_relationship_writes` | migrations/20261008010000_access_projection_integrity.sql |
-| 7 | before | update | `derive_quote_header_financials` | `private.derive_quote_header_financials` | migrations/20260812000000_security_and_notification_integrity.sql |
-| 8 | before | update of status | `enforce_quote_status_transition` | `private.enforce_quote_status_transition` | migrations/20260718051000_quote_status_transitions.sql |
-| 9 | before | update of status | `quote_preparation_stage_guard` | `private.guard_quote_preparation_stage` | migrations/20261021190916_collaboration_procedure_routines.sql |
-| 10 | before | update of opportunity_id, customer_id | `sales_quote_opportunity_customer` | `private.guard_sales_quote_opportunity` | migrations/20261201100000_fs_sales_demand.sql |
-| 11 | before | update | `set_quotes_updated_at` | `public.set_updated_at` | schema.sql |
-| 12 | before | update of status | `z_capture_quote_party_issue` | `private.capture_quote_party_issue` | migrations/20261028110000_quote_party_population.sql |
-| 13 | before | update | `z_sales_quote_release` | `private.guard_sales_quote_release` | migrations/20261201100000_fs_sales_demand.sql |
-| 14 | before | update of status | `zz_fs_authority_quote` | `private.authority_quote_guard` | migrations/20261128203822_fs_record_history_and_authority.sql |
-| 15 | before | update of subtotal, gst_percent, gst_amount, grand_total | `zz_reconcile_draft_quote_tax` | `private.reconcile_draft_quote_tax` | migrations/20261028100000_commercial_review.sql |
-| 16 | before | update | `zz_require_complete_quote_costing` | `private.require_complete_quote_costing` | migrations/20260929000000_business_logic_fixes.sql |
-| 1 | before | delete | `fs_preserve_business_history` | `private.fs_refuse_business_delete` | dynamic SQL or baseline |
-| 1 | after | insert | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
-| 2 | after | insert | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
-| 3 | after | insert | `zz_sales_quote_opportunity` | `private.sales_opportunity_event` | migrations/20261201100000_fs_sales_demand.sql |
-| 4 | after | insert | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
-| 1 | after | update | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
-| 2 | after | update of deleted_at | `audit_quotes_soft_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
-| 3 | after | update | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
-| 4 | after | update of status, valid_until | `zz_ap3_condition_quotes` | `private.ap3_on_condition_event` | migrations/20261111100000_autopilot_batch_3.sql |
-| 5 | after | update of status, valid_until | `zz_ap5_quote_followups` | `private.ap5_on_quote_status` | migrations/20261112200000_autopilot_batch_5.sql |
-| 6 | after | update | `zz_bind_rates_on_quote_approval` | `private.bind_rates_on_quote_approval` | migrations/20261022340000_costing_rates.sql |
-| 7 | after | update of status | `zz_record_event_quotes` | `private.record_event_from_source` | migrations/20261022370000_record_subscriptions.sql |
-| 8 | after | update of status, revision_number, total_before_gst, opportunity_id, deleted_at | `zz_sales_quote_opportunity` | `private.sales_opportunity_event` | migrations/20261201100000_fs_sales_demand.sql |
-| 9 | after | update of status | `zzz_olo_p8_quote_accepted` | `private.olo_p8_after_quote` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
-| 10 | after | update | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
-| 1 | after | delete | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
-| 2 | after | delete | `audit_quotes_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
 | 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 
 ## public.invoices (27)
@@ -1016,3 +1017,27 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 2 | after | delete | `audit_customers_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
 | 3 | after | delete | `fs_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
 | 4 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
+
+## public.expense_payments (10)
+
+| Order | Timing | Event | Trigger | Function | Current definition |
+| --- | --- | --- | --- | --- | --- |
+| 1 | before | insert | `a_enforce_period_lock` | `private.enforce_accounting_period_lock` | migrations/20261021190000_accounting_period_lock.sql |
+| 2 | before | insert | `enforce_expense_payment_guards_bi` | `public.enforce_expense_payment_guards` | migrations/20260809000002_expense_approval_and_payment_hardening.sql |
+| 3 | before | insert | `zz_p11_payment_release` | `private.p11_payment_guard` | migrations/20261215500000_phase11_commercial_authority.sql |
+| 1 | before | update | `a_enforce_period_lock` | `private.enforce_accounting_period_lock` | migrations/20261021190000_accounting_period_lock.sql |
+| 2 | before | update | `enforce_expense_payment_guards_bu` | `public.enforce_expense_payment_guards` | migrations/20260809000011_expense_payment_update_guard.sql |
+| 3 | before | update | `expense_payments_immutable_guard` | `private.guard_expense_settlement_row` | migrations/20261020010000_expense_ledger_integrity.sql |
+| 4 | before | update | `set_expense_payments_updated_at` | `public.set_updated_at` | migrations/20260531000000_expenses_module.sql |
+| 1 | before | delete | `a_enforce_period_lock` | `private.enforce_accounting_period_lock` | migrations/20261021190000_accounting_period_lock.sql |
+| 2 | before | delete | `expense_payments_immutable_guard` | `private.guard_expense_settlement_row` | migrations/20261020010000_expense_ledger_integrity.sql |
+| 1 | after | insert | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
+| 2 | after | insert | `log_expense_payment_audit` | `public.log_expense_payment_audit` | migrations/20260531000000_expenses_module.sql |
+| 3 | after | insert | `sync_expense_payment_totals` | `public.sync_expense_payment_totals` | migrations/20260531000000_expenses_module.sql |
+| 4 | after | insert | `zz_ap_flag_backdated` | `private.ap_flag_backdated` | dynamic SQL or baseline |
+| 1 | after | update | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
+| 2 | after | update | `log_expense_payment_audit` | `public.log_expense_payment_audit` | migrations/20260531000000_expenses_module.sql |
+| 3 | after | update | `sync_expense_payment_totals` | `public.sync_expense_payment_totals` | migrations/20260531000000_expenses_module.sql |
+| 1 | after | delete | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
+| 2 | after | delete | `log_expense_payment_audit` | `public.log_expense_payment_audit` | migrations/20260531000000_expenses_module.sql |
+| 3 | after | delete | `sync_expense_payment_totals` | `public.sync_expense_payment_totals` | migrations/20260531000000_expenses_module.sql |

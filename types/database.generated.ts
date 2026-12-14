@@ -1821,6 +1821,32 @@ isOneToOne: false
       referencedColumns: ["company_id","id"]
     }
                   ]
+                },"commercial_control_settings": {
+                  Row: {
+                    "approval_valid_days": number,"company_id": string,"escalate_after_hours": number,"overhead_per_kg": number | null,"reason": string,"updated_at": string,"updated_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approval_valid_days"?: number,"company_id": string,"escalate_after_hours"?: number,"overhead_per_kg"?: number | null,"reason": string,"updated_at"?: string,"updated_by": string
+                  }
+                  Update: {
+                    "approval_valid_days"?: number,"company_id"?: string,"escalate_after_hours"?: number,"overhead_per_kg"?: number | null,"reason"?: string,"updated_at"?: string,"updated_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "commercial_control_settings_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: true
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "commercial_control_settings_company_id_updated_by_fkey"
+      columns: ["company_id","updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
                 },"commercial_events": {
                   Row: {
                     "action": string,"actor_id": string | null,"actor_name": string,"company_id": string,"entity_id": string,"facts": NonNullable<Json>,"id": string,"note": string,"recorded_at": string,"view_name": string
@@ -16527,6 +16553,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"payment_release_requests": {
+                  Row: {
+                    "amount": number,"company_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"emergency": boolean,"expense_id": string,"expires_at": string | null,"id": string,"reason": string,"requested_at": string,"requested_by": string,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string,"used_at": string | null,"used_payment_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"company_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"emergency"?: boolean,"expense_id": string,"expires_at"?: string | null,"id"?: string,"reason": string,"requested_at"?: string,"requested_by": string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string,"used_at"?: string | null,"used_payment_id"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"company_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"emergency"?: boolean,"expense_id"?: string,"expires_at"?: string | null,"id"?: string,"reason"?: string,"requested_at"?: string,"requested_by"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string,"used_at"?: string | null,"used_payment_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_release_requests_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_release_requests_company_id_requested_by_fkey"
+      columns: ["company_id","requested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "payment_release_requests_expense_id_fkey"
+      columns: ["expense_id"]
+isOneToOne: false
+      referencedRelation: "expense_ledger"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_release_requests_expense_id_fkey"
+      columns: ["expense_id"]
+isOneToOne: false
+      referencedRelation: "expense_ledger_authorized"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"payment_reminders": {
                   Row: {
                     "company_id": string,"copied_at": string | null,"created_at": string,"customer_id": string,"id": string,"invoices": NonNullable<Json>,"job_run_id": string | null,"message": string,"phone": string | null,"reminder_date": string,"sent_at": string | null,"sent_by": string | null,"sent_via": string | null,"skip_reason": string | null,"skipped_by": string | null,"status": string,"total_due": number,"worst_days": number
@@ -30990,6 +31054,9 @@ isOneToOne: false
                            },
 "commercial_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"commercial_control_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
 "commercial_review_command":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json

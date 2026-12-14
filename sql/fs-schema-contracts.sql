@@ -365,3 +365,28 @@ begin
     raise exception 'Phase 10 contract: invoice amounts on the retail trace are limited to the cost roles';
   end if;
 end $$;
+
+-- Phase 11 authority completion, payment releases, metal register and profit by dimension (20261215500000).
+do $$
+declare t text;
+begin
+  foreach t in array array['payment_release_requests','commercial_control_settings'] loop
+    if not (select relrowsecurity from pg_class where oid = ('public.' || t)::regclass)
+       or has_table_privilege('anon', 'public.' || t, 'select') or has_table_privilege('authenticated', 'public.' || t, 'select')
+       or has_table_privilege('authenticated', 'public.' || t, 'insert') then
+      raise exception 'Phase 11 contract: public.% is reached only through commercial_control_command', t;
+    end if;
+  end loop;
+  if has_function_privilege('anon', 'public.commercial_control_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.commercial_control_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.commercial_control_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 11 contract: commercial_control_command is a security-definer command for signed-in staff only';
+  end if;
+  if (select count(*) from pg_trigger where not tgisinternal and tgname in ('zz_p11_payment_release','zz_p11_authority_discount','zz_p11_authority_price_override',
+      'zz_p11_authority_concession') and tgenabled <> 'D') <> 4 then
+    raise exception 'Phase 11 contract: discount, payment, price override and concession are enforced by their guards';
+  end if;
+  if position('''discount'',''payment'',''concession'',''price_override''' in pg_get_functiondef('public.fs_authority(text,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 11 contract: rules may be published for every authority type';
+  end if;
+end $$;

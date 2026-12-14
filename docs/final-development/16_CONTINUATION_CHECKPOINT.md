@@ -50,6 +50,10 @@ Implemented on this branch and applied to hosted 14 Dec 2026 (D-23): `2026121530
 
 Implemented on this branch and applied to hosted 14 Dec 2026 (D-26): `20261215400000` re-audits §29–31 and adds, without a second ledger: a register of the 17 stock states against the record and ledger that hold each, a by-site matrix, a bundle database with measured and theoretical kg side by side, a report-only integrity scan (negative balances, ledger drift, over-allocation, possible duplicate movements, ownership disagreements, unknown positions, weight outside tolerance, stale transfers), a commit-time guard that refuses any outflow leaving a ledger account negative, retail counter sites (Om Udyog) designated by owner or admin, and a trace and reconciliation from factory bundle through transfer, receipt, split to single pieces, counter sale, invoice and payment. Pages: `/inventory/authority`, `/inventory/authority/bundles`, `/inventory/authority/integrity`, `/inventory/retail`, `/inventory/retail/[id]`. Open: D-24, D-25.
 
+## Phase 11 status
+
+Implemented on this branch, not applied to hosted (D-30): `20261215500000` re-audits §32–36 and connects the four authority types that were recorded but not enforced (discount at quotation approval, payment through payment releases, quality concessions, price-floor exceptions), adds payment releases with maker-checker, expiry, rejection reasons and emergency releases reviewed by another person, a coverage and escalation view with policy history per type, a per-order metal exposure register that keeps acceptance, advance, reservation and price protection apart, and profit by 12 dimensions from the existing job costing. Pages: `/vendors/payment-releases`, `/settings/authority/coverage`, `/insights/metal-exposure/register`, `/insights/costing/profit/by`. Open: D-27, D-28, D-29, D-30.
+
 ## Exact next actions, in order
 
 1. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
@@ -63,14 +67,15 @@ Implemented on this branch and applied to hosted 14 Dec 2026 (D-26): `2026121540
 9. Owner answers D-19 (Phase 8 advisories, concessions, document requirements).
 10. Owner answers D-21 (die fitness enforcement, amortization basis) and D-22 (spares on work orders, labour rate). Phase 9 is applied (D-23).
 11. Owner answers D-24 (weight tolerance) and D-25 (retail counters, site-scoped counter sales); designate the Om Udyog counter on `/inventory/retail`.
-12. Phase 11 (commercial, financial and costing intelligence, §32–36).
+12. Release owner answers D-30 (apply Phase 11); owner answers D-27, D-28 (overhead rate) and D-29 (order/invoice discounts).
+13. Phase 12 of the directive.
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
 `FS_REPLAY_SQL_TIMEOUT_MS=600000 FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`. Recreate the container before each run.
 
 ## Owner decisions blocking release
 
-See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted), D-06 (read-only hosted comparison for the CRLF defect), D-07 (apply the Phase 2 migrations), D-08 (line-by-line dispatch of finished shared lots), D-09 (Phase 3 policy), D-10 (apply Phase 3 migrations), D-11 (owner-approved procedure for each of the 36 areas), D-12 (apply the Phase 4 migration), D-13 (Phase 5 planning policy), D-14 (apply the Phase 5 migration), D-15 (metal valuation), D-16 (apply the Phase 6 migration), D-17 (Phase 7 policy), D-18 (apply the Phase 7 migration), D-19 (Phase 8 policy), D-20 (apply the Phase 8 migration), D-21/D-22 (Phase 9 policy), D-24/D-25 (Phase 10 policy), D-26 (Phase 10 applied).
+See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted), D-06 (read-only hosted comparison for the CRLF defect), D-07 (apply the Phase 2 migrations), D-08 (line-by-line dispatch of finished shared lots), D-09 (Phase 3 policy), D-10 (apply Phase 3 migrations), D-11 (owner-approved procedure for each of the 36 areas), D-12 (apply the Phase 4 migration), D-13 (Phase 5 planning policy), D-14 (apply the Phase 5 migration), D-15 (metal valuation), D-16 (apply the Phase 6 migration), D-17 (Phase 7 policy), D-18 (apply the Phase 7 migration), D-19 (Phase 8 policy), D-20 (apply the Phase 8 migration), D-21/D-22 (Phase 9 policy), D-24/D-25 (Phase 10 policy), D-26 (Phase 10 applied), D-27/D-28/D-29 (Phase 11 policy), D-30 (apply the Phase 11 migration).
 
 ## Files changed on this branch
 

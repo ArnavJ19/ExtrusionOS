@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { CostTabs } from "@/components/modules/costing/shared";
@@ -10,7 +11,7 @@ export default async function Page() {
   const context = await getSessionContext();
   if (context.dealerId || !(COST_ROLES as readonly string[]).includes(context.role)) redirect("/dashboard");
   return <div className="space-y-5">
-    <PageHeader title="Actual profit" description="Profit per order, customer, profile, die and press from fully costed, invoiced jobs." />
+    <PageHeader title="Actual profit" description="Profit per order, customer, profile, die and press from fully costed, invoiced jobs." actions={<Link href="/insights/costing/profit/by" className="text-sm font-bold underline">Contribution, gross and net by dimension</Link>} />
     <CostTabs current="/insights/costing/profit" />
     <ProfitByDimension />
   </div>;

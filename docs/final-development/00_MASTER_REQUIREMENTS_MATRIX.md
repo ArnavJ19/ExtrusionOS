@@ -61,6 +61,10 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P10-01 | One inventory authority: 17 stock states, by-site position, commit-time negative-stock guard, integrity scan (§29) | `20261215400000`, `/inventory/authority`, `/inventory/authority/integrity` | `implemented_unverified` | phase 10 SQL + unit tests | report-only scan; applied to hosted 14 Dec 2026 (D-26) |
 | P10-02 | Physical bundles: measured vs theoretical kg; existing QR, putaway, pick, counts, split/merge re-audited (§30) | `20261215400000`, `/inventory/authority/bundles` | `implemented_unverified` | phase 10 SQL test | default tolerance D-24 |
 | P10-03 | Retail counter (Om Udyog) chain: transfer, receipt, split to pieces, counter sale, invoice, kg and financial reconciliation (§31) | `20261215400000`, `/inventory/retail`, `/inventory/retail/[id]` | `implemented_unverified` | phase 10 SQL + unit tests | site-scoped counter sales D-25; applied to hosted 14 Dec 2026 (D-26) |
+| P11-01 | Authority completion: discount, payment, concession and price override enforced; coverage, escalation, policy history (§36) | `20261215500000`, `/settings/authority/coverage` | `implemented_unverified` | phase 11 SQL + unit tests | D-27, D-28; not applied (D-30) |
+| P11-02 | Payment releases: maker-checker, expiry, rejection reason, emergency with later review (§35, §36) | `20261215500000`, `/vendors/payment-releases` | `implemented_unverified` | phase 11 SQL test | D-27; not applied (D-30) |
+| P11-03 | Metal exposure register per order: acceptance, advance, reservation and price protection kept apart (§33) | `20261215500000`, `/insights/metal-exposure/register` | `implemented_unverified` | phase 11 SQL + unit tests | advance definition D-29; not applied (D-30) |
+| P11-04 | Profit by 12 dimensions: contribution, gross, net; estimated and unevidenced jobs kept out of profit (§34) | `20261215500000`, `/insights/costing/profit/by` | `implemented_unverified` | phase 11 SQL test | overhead rate D-28; not applied (D-30) |
 | P7-03 | Edge devices: kinds, simulated/commissioned, health, buffering, CSV and Modbus adapters (§23) | `20261214100000`, `scripts/edge/` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | OPC UA, MQTT and site commissioning D-17 |
 
 ## Domain requirements (Phases 2–20)
@@ -70,12 +74,12 @@ Every domain below is `not_reaudited`. The parallel domain audit could not run (
 | Domain | Directive sections | Status |
 | --- | --- | --- |
 | Identity, access, security, portals, AI governance | §39, §46–48 | `not_reaudited` |
-| CRM, sales, commercial, metal exposure, approval authority | §32, §33, §36 | `not_reaudited` |
+| CRM, sales, commercial, metal exposure, approval authority | §32, §33, §36 | re-audited in Phase 11 (P11-01..03) |
 | Orchestration, events, tasks, Autopilot, SOP engine | §8–13, §37–38 | `not_reaudited` (Phase 2 measured notifications and the dispatcher) |
 | Planning/APS, dies, maintenance | §14–16, §27–28 | `not_reaudited` |
 | Foundry, billets, metal reconciliation, foundry costing | §17–20 | `not_reaudited` (AUD-001 fixed) |
 | MES, shop floor, recipes, equipment integration | §21–23, §43 | `not_reaudited` |
 | Quality, material release authority, traceability, QMS | §24–26 | `not_reaudited` |
 | Inventory, warehouse, QR bundles, dispatch, dealer/retail | §29–31 | re-audited in Phase 10 (P10-01..03) |
-| Finance, procurement, costing, profitability, KPIs | §34–35, §53 | `not_reaudited` |
+| Finance, procurement, costing, profitability, KPIs | §34–35, §53 | §34–35 re-audited in Phase 11 (P11-02, P11-04); §53 not re-audited |
 | UX consolidation, control tower, configurator, performance, observability, DR | §40–45, §49–52 | `not_reaudited` |

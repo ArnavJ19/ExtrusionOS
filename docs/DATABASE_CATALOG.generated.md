@@ -6,7 +6,7 @@ Generated from the ordered PostgreSQL migration replay by `scripts/generate-db-c
 | --- | --- | ---: | ---: |
 | private | Table | 71 | 45 |
 | private | View | 25 | 0 |
-| public | Table | 820 | 820 |
+| public | Table | 822 | 822 |
 | public | View | 33 | 0 |
 
 PostgreSQL runs triggers for the same event and timing in name order. The catalog includes the event, timing, columns, conditions, and function arguments from PostgreSQL.
@@ -187,7 +187,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 
 ## quotes
 
-30 triggers.
+31 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -215,6 +215,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `zz_bind_rates_on_quote_approval` | AFTER UPDATE FOR EACH ROW | `private.bind_rates_on_quote_approval()` | zz bind rates on quote approval |
 | `zz_dealer_configurator_quote_scope` | BEFORE INSERT FOR EACH ROW | `private.dealer_configurator_quote_scope()` | zz dealer configurator quote scope |
 | `zz_fs_authority_quote` | BEFORE UPDATE OF status FOR EACH ROW | `private.authority_quote_guard()` | zz fs authority quote |
+| `zz_p11_authority_discount` | BEFORE UPDATE FOR EACH ROW | `private.p11_discount_guard()` | zz p11 authority discount |
 | `zz_reconcile_draft_quote_tax` | BEFORE UPDATE OF subtotal, gst_percent, gst_amount, grand_total FOR EACH ROW | `private.reconcile_draft_quote_tax()` | zz reconcile draft quote tax |
 | `zz_record_event_quotes` | AFTER UPDATE OF status FOR EACH ROW | `private.record_event_from_source()` | zz record event quotes |
 | `zz_require_complete_quote_costing` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.require_complete_quote_costing()` | zz require complete quote costing |

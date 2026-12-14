@@ -333,8 +333,9 @@ test("FS-75 a blank second-approver list saves, the second approval follows the 
   await assert.rejects(() => f.ap("fs_authority", "save_rule", { transaction_type: "expense", approver_roles: ["quality"], reason: "Quality approves expenses" }, i.owner), /approval inbox/);
   await assert.rejects(() => f.ap("fs_authority", "save_rule", { transaction_type: "low_margin_quote", approver_roles: ["owner"], second_approver_from: 0,
     second_approver_roles: ["factory_manager"], reason: "Factory second" }, i.owner), /approval inbox/);
-  await assert.rejects(() => f.ap("fs_authority", "save_rule", { transaction_type: "discount", approver_roles: ["owner"],
-    reason: "Owner approves standalone discounts" }, i.owner), /connected to approval authority/);
+  // Phase 11 connected the remaining types; a discount rule is decided at quotation approval with inbox roles.
+  await assert.rejects(() => f.ap("fs_authority", "save_rule", { transaction_type: "discount", approver_roles: ["quality"],
+    reason: "Quality approves discounts" }, i.owner), /approval inbox/);
   const prodRole = (await one("select role from app_users where id=$1", [i.production])).role;
   assert.ok(!["owner", "admin", "sales_manager", "accounts"].includes(prodRole));
   const leave = { from_user: i.owner, to_user: i.production, starts_on: istDay(0), ends_on: istDay(3), reason: "Owner travelling" };
