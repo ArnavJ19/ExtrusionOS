@@ -51,7 +51,7 @@ for (const width of [375, 1280]) {
     await setup(f => f.invoice({ kg: 570, rate: 300 }));
     const v = await open(width, "cash", i.accounts);
     await expect(v.page.getByText("Next thirteen weeks")).toBeVisible();
-    assert.equal(await v.page.locator("tbody").first().locator("tr").count(), 13);
+    await expect(v.page.locator("tbody").first().locator("tr")).toHaveCount(13);
     await v.page.getByLabel("Balance ₹").fill("100000"); await v.page.getByRole("button", { name: "Save balance" }).click();
     await v.page.getByLabel("Minimum ₹").fill("99999999"); await v.page.getByRole("button", { name: "Save minimum" }).click();
     await expect(v.page.getByText("Below minimum").first()).toBeVisible();
