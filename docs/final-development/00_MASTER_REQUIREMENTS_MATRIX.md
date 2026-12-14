@@ -58,6 +58,9 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P8-03 | SPC capability gating, Pareto, first-pass yield, engineering documents (§26) | `20261215100000`, `/quality/analytics`, `/quality/engineering-documents` | `implemented_unverified` (hosted) | phase 8 SQL + unit tests | no PFMEA/PPAP content is supplied; D-19 |
 | P9-01 | Die engineering passport: approvals, observations, failures, life, cost, fitness and its connections (§27) | `20261215300000`, `/dies/[id]/passport`, `/dies/conditions` | `implemented_unverified` | phase 9 SQL + unit tests | fitness not enforced, cost basis D-21; applied to hosted 14 Dec 2026 (D-23) |
 | P9-02 | Maintenance work orders, condition rules, MTBF/MTTR, repeat faults, nitriding intervals (§28) | `20261215300000`, `/maintenance/work-orders`, `/maintenance/reliability` | `implemented_unverified` | phase 9 SQL + unit tests | spares not issued to work orders, labour rate D-22; applied to hosted 14 Dec 2026 (D-23) |
+| P10-01 | One inventory authority: 17 stock states, by-site position, commit-time negative-stock guard, integrity scan (§29) | `20261215400000`, `/inventory/authority`, `/inventory/authority/integrity` | `implemented_unverified` | phase 10 SQL + unit tests | report-only scan; not applied D-26 |
+| P10-02 | Physical bundles: measured vs theoretical kg; existing QR, putaway, pick, counts, split/merge re-audited (§30) | `20261215400000`, `/inventory/authority/bundles` | `implemented_unverified` | phase 10 SQL test | default tolerance D-24 |
+| P10-03 | Retail counter (Om Udyog) chain: transfer, receipt, split to pieces, counter sale, invoice, kg and financial reconciliation (§31) | `20261215400000`, `/inventory/retail`, `/inventory/retail/[id]` | `implemented_unverified` | phase 10 SQL + unit tests | site-scoped counter sales D-25; not applied D-26 |
 | P7-03 | Edge devices: kinds, simulated/commissioned, health, buffering, CSV and Modbus adapters (§23) | `20261214100000`, `scripts/edge/` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | OPC UA, MQTT and site commissioning D-17 |
 
 ## Domain requirements (Phases 2–20)
@@ -73,6 +76,6 @@ Every domain below is `not_reaudited`. The parallel domain audit could not run (
 | Foundry, billets, metal reconciliation, foundry costing | §17–20 | `not_reaudited` (AUD-001 fixed) |
 | MES, shop floor, recipes, equipment integration | §21–23, §43 | `not_reaudited` |
 | Quality, material release authority, traceability, QMS | §24–26 | `not_reaudited` |
-| Inventory, warehouse, QR bundles, dispatch, dealer/retail | §29–31 | `not_reaudited` |
+| Inventory, warehouse, QR bundles, dispatch, dealer/retail | §29–31 | re-audited in Phase 10 (P10-01..03) |
 | Finance, procurement, costing, profitability, KPIs | §34–35, §53 | `not_reaudited` |
 | UX consolidation, control tower, configurator, performance, observability, DR | §40–45, §49–52 | `not_reaudited` |

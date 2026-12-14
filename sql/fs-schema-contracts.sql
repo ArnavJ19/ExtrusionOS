@@ -343,3 +343,25 @@ begin
     raise exception 'Phase 9 contract: die fitness is advisory until owner decision D-21';
   end if;
 end $$;
+
+-- Phase 10 canonical inventory, integrity and retail counters (20261215400000).
+do $$
+begin
+  if not (select relrowsecurity from pg_class where oid = 'public.inventory_retail_sites'::regclass)
+     or has_table_privilege('anon', 'public.inventory_retail_sites', 'select') or has_table_privilege('authenticated', 'public.inventory_retail_sites', 'select')
+     or has_table_privilege('authenticated', 'public.inventory_retail_sites', 'insert') then
+    raise exception 'Phase 10 contract: public.inventory_retail_sites is reached only through inventory_authority_command';
+  end if;
+  if has_function_privilege('anon', 'public.inventory_authority_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.inventory_authority_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.inventory_authority_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 10 contract: inventory_authority_command is a security-definer command for signed-in staff only';
+  end if;
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.stock_movements'::regclass and tgname = 'zz_p10_ledger_nonnegative'
+      and tgdeferrable and tginitdeferred and not tgisinternal) then
+    raise exception 'Phase 10 contract: the stock ledger must refuse, at commit, an outflow that leaves an account negative';
+  end if;
+  if position('p6_cost_roles' in pg_get_functiondef('public.inventory_authority_command(text,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 10 contract: invoice amounts on the retail trace are limited to the cost roles';
+  end if;
+end $$;

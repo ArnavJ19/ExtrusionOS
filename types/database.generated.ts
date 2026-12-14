@@ -11099,6 +11099,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"inventory_retail_sites": {
+                  Row: {
+                    "branch_id": string,"company_id": string,"designated_at": string,"designated_by": string,"label": string,"note": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id": string,"company_id": string,"designated_at"?: string,"designated_by": string,"label": string,"note"?: string | null
+                  }
+                  Update: {
+                    "branch_id"?: string,"company_id"?: string,"designated_at"?: string,"designated_by"?: string,"label"?: string,"note"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inventory_retail_sites_company_id_branch_id_fkey"
+      columns: ["company_id","branch_id"]
+isOneToOne: true
+      referencedRelation: "branches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "inventory_retail_sites_company_id_designated_by_fkey"
+      columns: ["company_id","designated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "inventory_retail_sites_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"inventory_transactions": {
                   Row: {
                     "audit_log_id": string | null,"batch_id": string | null,"company_id": string,"created_at": string,"created_by_role": string | null,"created_by_user_id": string | null,"dealer_order_id": string | null,"from_location_id": string | null,"from_owner_id": string | null,"from_owner_type": string,"id": string,"inventory_item_id": string,"inventory_state": string,"item_type": string,"order_id": string | null,"quantity": number,"reason": string | null,"shipment_id": string | null,"status": string,"to_location_id": string | null,"to_owner_id": string | null,"to_owner_type": string,"unit": string
@@ -31641,6 +31673,9 @@ isOneToOne: false
                            },
 "inspection_plan_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"inventory_authority_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
 "invoice_communication_preview":
 { Args: { "p_invoice_id": string }; Returns: Json
