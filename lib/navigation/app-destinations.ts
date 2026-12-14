@@ -48,6 +48,9 @@ export const APP_DESTINATIONS = [
   { href: "/compliance", label: "Compliance", icon: "ShieldCheck", roles: ["owner", "admin", "quality"], module: "bis_compliance" },
   // AP-044: one Insights entry for analytics, profitability and the report builder (each keeps its own access rule).
   { href: "/insights", label: "Insights", icon: "BarChart3", roles: ["owner", "admin", "sales_manager", "accounts"], aliases: ["/reports", "/report-builder", "/analytics", "/profitability"] },
+  // Phase 12 §37–38: recommendations for every staff role; money-bearing ones are withheld by the database outside finance roles.
+  { href: "/insights/intelligence/recommendations", label: "Recommendations", icon: "WandSparkles", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production",
+    "dispatch_manager", "dispatch", "accounts", "quality", "viewer", "factory_manager", "inventory_manager"] },
   { href: "/automation", label: "Automation", icon: "WandSparkles", roles: ["owner", "admin"], module: "automation" },
   { href: "/expenses", label: "Expenses", icon: "IndianRupee", roles: ["owner", "admin", "accounts", "viewer"] },
   { href: "/invoices", label: "Invoices", icon: "FileText", roles: ["owner", "admin", "accounts", "viewer"] },

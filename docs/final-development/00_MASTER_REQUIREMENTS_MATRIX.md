@@ -65,6 +65,9 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P11-02 | Payment releases: maker-checker, expiry, rejection reason, emergency with later review (§35, §36) | `20261215500000`, `/vendors/payment-releases` | `implemented_unverified` | phase 11 SQL test | D-27; applied to hosted 14 Dec 2026 (D-30) |
 | P11-03 | Metal exposure register per order: acceptance, advance, reservation and price protection kept apart (§33) | `20261215500000`, `/insights/metal-exposure/register` | `implemented_unverified` | phase 11 SQL + unit tests | advance definition D-29; applied to hosted 14 Dec 2026 (D-30) |
 | P11-04 | Profit by 12 dimensions: contribution, gross, net; estimated and unevidenced jobs kept out of profit (§34) | `20261215500000`, `/insights/costing/profit/by` | `implemented_unverified` | phase 11 SQL test | overhead rate D-28; applied to hosted 14 Dec 2026 (D-30) |
+| P12-01 | One operational intelligence framework: 15 domains over existing jobs, proposals and exceptions, with job freshness (§37) | `20261215600000`, `/insights/intelligence` | `implemented_unverified` | phase 12 SQL + unit tests | not applied (D-32) |
+| P12-02 | 18 deterministic recommendations, each with the ten required fields; money kinds for finance roles only (§38) | `20261215600000`, `/insights/intelligence/recommendations` | `implemented_unverified` | phase 12 SQL + unit tests | thresholds D-31; not applied (D-32) |
+| P12-03 | AI governance: provider configuration, audit history, human review, protected decisions with their controls (§39) | `20261215600000`, `/ai/governance` | `implemented_unverified` | phase 12 SQL + unit tests | not applied (D-32) |
 | P7-03 | Edge devices: kinds, simulated/commissioned, health, buffering, CSV and Modbus adapters (§23) | `20261214100000`, `scripts/edge/` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | OPC UA, MQTT and site commissioning D-17 |
 
 ## Domain requirements (Phases 2–20)
@@ -73,9 +76,9 @@ Every domain below is `not_reaudited`. The parallel domain audit could not run (
 
 | Domain | Directive sections | Status |
 | --- | --- | --- |
-| Identity, access, security, portals, AI governance | §39, §46–48 | `not_reaudited` |
+| Identity, access, security, portals, AI governance | §39, §46–48 | §39 re-audited in Phase 12 (P12-03); §46–48 not re-audited |
 | CRM, sales, commercial, metal exposure, approval authority | §32, §33, §36 | re-audited in Phase 11 (P11-01..03) |
-| Orchestration, events, tasks, Autopilot, SOP engine | §8–13, §37–38 | `not_reaudited` (Phase 2 measured notifications and the dispatcher) |
+| Orchestration, events, tasks, Autopilot, SOP engine | §8–13, §37–38 | §8–13 in Phases 3–4; §37–38 re-audited in Phase 12 (P12-01, P12-02) |
 | Planning/APS, dies, maintenance | §14–16, §27–28 | `not_reaudited` |
 | Foundry, billets, metal reconciliation, foundry costing | §17–20 | `not_reaudited` (AUD-001 fixed) |
 | MES, shop floor, recipes, equipment integration | §21–23, §43 | `not_reaudited` |
