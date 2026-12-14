@@ -26,7 +26,7 @@ export function OrderBookClient({ canSet }: { canSet: boolean }) {
   if (!v) return null;
   const weighted = v.pipeline.stages.reduce((s, x) => s + Number(x.weighted_kg ?? 0), 0);
   return <div className="space-y-5">
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <Stat label="Order book" value={tonnes(v.order_book.open_kg)} hint={`${v.order_book.lines} open line(s) to dispatch`} />
       <Stat label="Still to make" value={tonnes(v.order_book.to_make_kg)} hint="Ordered − produced − from stock" />
       <Stat label="Weighted pipeline" value={v.pipeline.stages.some(s => s.quotes > 0 && s.probability_percent === null) ? "Partly unknown" : tonnes(weighted)} hint="Open quotes × win probability" />
@@ -39,7 +39,7 @@ export function OrderBookClient({ canSet }: { canSet: boolean }) {
           <td className="p-2 text-right tabular-nums">{p.weekly_capacity_kg ? kgText(p.weekly_capacity_kg) : "Not set"}</td><td className="p-2 text-right font-bold tabular-nums">{p.weeks_of_load ?? "—"}</td></tr>)}</tbody>
       </table></div> : <Empty>No open production jobs.</Empty>}
     </Section>
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <Section title="By alloy" description={v.basis.order_book}><Bars rows={v.order_book.by_alloy.map(r => ({ label: r.key, kg: r.open_kg }))} /></Section>
       <Section title="By finish"><Bars rows={v.order_book.by_finish.map(r => ({ label: r.label, kg: r.open_kg }))} /></Section>
     </div>
@@ -52,7 +52,7 @@ export function OrderBookClient({ canSet }: { canSet: boolean }) {
           <td className="p-2 text-right font-bold tabular-nums">{s.weighted_kg === null ? "—" : kgText(s.weighted_kg)}</td></tr>; })}</tbody>
       </table></div>
     </Section>
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <Section title="Customer concentration" description={v.basis.concentration}>
         {v.concentration.top5.length ? <ol className="space-y-1 text-sm">{v.concentration.top5.map(c => <li key={c.customer_id} className="flex justify-between gap-2"><span className="min-w-0 truncate">{c.name}</span><span className="tabular-nums">{inr(c.value)} · {pct(c.share_percent)}</span></li>)}</ol> : <Empty>No invoices in the last twelve months.</Empty>}
       </Section>
@@ -62,8 +62,8 @@ export function OrderBookClient({ canSet }: { canSet: boolean }) {
       </Section>
     </div>
     <Section title="Next three months (projection)" description={v.basis.projection}>
-      <div className="grid gap-3 sm:grid-cols-3">{v.projection.months.map(m => <Stat key={m.month} label={fmtDay(m.month).replace(/^\d+ /, "")} value={tonnes(m.projected_kg)} />)}</div>
-      {v.projection.customers.length ? <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">{v.projection.customers.map(c => <li key={c.customer_id} className="flex justify-between gap-2"><span className="min-w-0 truncate">{c.name}</span><span className="tabular-nums">{kgText(c.projected_kg)}</span></li>)}</ul>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">{v.projection.months.map(m => <Stat key={m.month} label={fmtDay(m.month).replace(/^\d+ /, "")} value={tonnes(m.projected_kg)} />)}</div>
+      {v.projection.customers.length ? <ul className="mt-2 grid grid-cols-1 gap-1 text-sm sm:grid-cols-2">{v.projection.customers.map(c => <li key={c.customer_id} className="flex justify-between gap-2"><span className="min-w-0 truncate">{c.name}</span><span className="tabular-nums">{kgText(c.projected_kg)}</span></li>)}</ul>
         : <Empty>No orders in the same months last year to project from.</Empty>}
     </Section>
     {canSet ? <Settings current={v.settings} onSaved={() => setKey(k => k + 1)} /> : null}

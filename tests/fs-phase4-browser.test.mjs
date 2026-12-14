@@ -22,8 +22,11 @@ async function open(width, screen, actor = i.owner, options = {}) {
     assert.deepEqual(errors, []);
     // On overflow, name the widest unclipped elements so a CI-only failure can be traced.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth ? null : [...document.querySelectorAll("body *")]
-      .filter(el => { for (let p = el.parentElement; p; p = p.parentElement) if (["auto", "scroll", "hidden"].includes(getComputedStyle(p).overflowX)) return false; return el.getBoundingClientRect().right > innerWidth; })
-      .slice(-5).map(el => `${el.tagName}.${String(el.className).slice(0, 60)} right=${Math.round(el.getBoundingClientRect().right)} "${(el.textContent ?? "").slice(0, 40)}"`));
+      .filter(el => { for (let p = el.parentElement; p; p = p.parentElement) if (["auto", "scroll", "hidden"].includes(getComputedStyle(p).overflowX)) return false;
+        // A box past the edge, or text that overflows its own box (a long word in a narrow column).
+        return el.getBoundingClientRect().right > innerWidth || (el.scrollWidth > el.clientWidth + 1 && !["auto", "scroll", "hidden"].includes(getComputedStyle(el).overflowX)); })
+      .slice(-5).map(el => `${el.tagName}.${String(el.className).slice(0, 60)} right=${Math.round(el.getBoundingClientRect().right)} scroll=${el.scrollWidth}/${el.clientWidth} "${(el.textContent ?? "").slice(0, 40)}"`)
+      .concat(`document ${document.documentElement.scrollWidth}/${document.documentElement.clientWidth}/${innerWidth}`));
     assert.equal(overflow, null, `no horizontal page scroll on ${name}: ${JSON.stringify(overflow)}`);
     await page.screenshot({ path: `${evidence}/${name}-${width}.png`, fullPage: true });
   } };
