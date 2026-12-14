@@ -32,7 +32,7 @@ Implemented on this branch, not applied to hosted (D-14): `20261213900000` adds 
 
 ## Phase 6 status
 
-Implemented on this branch, not applied to hosted (D-16): `20261213950000` adds actual heat costing with maker-checker standards and one-time credits, and the charge-advisor inputs; `/foundry/costing`, `/foundry/charge-advisor`. Open: finding P6-F1 (purchase price columns on metal lots readable by foundry roles through the API), D-15 valuation policy, contamination and furnace capacity in the advisor.
+Implemented on this branch, not applied to hosted (D-16): `20261213950000` adds actual heat costing with maker-checker standards and one-time credits, and the charge-advisor inputs; `/foundry/costing`, `/foundry/charge-advisor`. P6-F1 (purchase prices on metal lots readable by foundry roles) is fixed by `20261215200000`, not yet applied to hosted. Open: D-15 valuation policy, contamination and furnace capacity in the advisor.
 
 ## Phase 7 status
 
@@ -50,7 +50,7 @@ Implemented on this branch, not applied to hosted (D-20): `20261215100000` adds 
 4. Owner answers D-09 (PO document, RFQ/gate routing, second-person task verification, lead times), then set the lead times on `/production/preparation`.
 5. Owner answers D-11 and department heads write and release procedures for the missing areas.
 6. Owner answers D-13 (frozen horizon, objective order, oven/finishing/labour capacity).
-7. Owner answers D-15 (metal valuation) and fixes P6-F1 as its own slice.
+7. Owner answers D-15 (metal valuation). P6-F1 is fixed on the branch (`20261215200000`); apply it to hosted.
 8. Owner answers D-17 (recipe approval, OPC UA/MQTT, commissioning).
 9. Owner answers D-19 (Phase 8 advisories, concessions, document requirements).
 10. Phase 9.

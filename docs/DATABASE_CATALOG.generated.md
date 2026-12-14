@@ -7,7 +7,7 @@ Generated from the ordered PostgreSQL migration replay by `scripts/generate-db-c
 | private | Table | 71 | 45 |
 | private | View | 25 | 0 |
 | public | Table | 812 | 812 |
-| public | View | 31 | 0 |
+| public | View | 33 | 0 |
 
 PostgreSQL runs triggers for the same event and timing in name order. The catalog includes the event, timing, columns, conditions, and function arguments from PostgreSQL.
 

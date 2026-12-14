@@ -88,7 +88,7 @@ function Settings({ current, onSaved }: { current: Book["settings"]; onSaved: ()
       <label className="text-xs font-bold">Unsent %<input className={`${inputClass} w-24`} inputMode="decimal" value={unsent} onChange={e => setUnsent(e.target.value)} /></label>
       <label className="text-xs font-bold">Sent %<input className={`${inputClass} w-24`} inputMode="decimal" value={sent} onChange={e => setSent(e.target.value)} /></label>
       <label className="text-xs font-bold">Drop threshold %<input className={`${inputClass} w-24`} inputMode="decimal" value={drop} onChange={e => setDrop(e.target.value)} /></label>
-      <label className="min-w-0 flex-1 text-xs font-bold">Reason<input className={inputClass} value={reason} onChange={e => setReason(e.target.value)} /></label>
+      <label className="min-w-0 flex-1 basis-40 text-xs font-bold">Reason<input className={inputClass} value={reason} onChange={e => setReason(e.target.value)} /></label>
       <button type="button" className={buttonClass} disabled={reason.trim().length < 5} onClick={async () => {
         if (await fsWrite("fs_order_book", "save_settings", { probability_unsent_percent: numberOrUndefined(unsent), probability_sent_percent: numberOrUndefined(sent), drop_threshold_percent: numberOrUndefined(drop), reason: reason.trim() }, setMessage, "Saved.")) { setReason(""); onSaved(); }
       }}>Save</button></div>

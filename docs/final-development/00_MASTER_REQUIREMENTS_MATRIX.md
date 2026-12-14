@@ -47,7 +47,7 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P5-03 | Schedule freezing and manager-approved rescheduling (§15) | `20261213900000` | `implemented_unverified` (hosted) | phase 5 SQL test | D-13 (fence length), D-14 |
 | P5-04 | Scenario simulation (§16) | NOV-024 + `20261213900000` | `partial` | phase 5 SQL test | cost/profit impact not modelled |
 | P5-05 | Configurable optimisation objectives (§15) | `ap6_plan_build` | `partial` | — | D-13 |
-| P6-01 | Foundry lifecycle and traceability (§17) | FS foundry chain | `partial` | `07` Phase 6 table | P6-F1 price columns readable by foundry roles |
+| P6-01 | Foundry lifecycle and traceability (§17) | FS foundry chain | `partial` | `07` Phase 6 table | P6-F1 fixed on branch (`20261215200000`), not applied to hosted |
 | P6-02 | Charge-mix recommendation engine (§18) | `20261213950000`, `lib/foundry/charge-advisor.ts` | `implemented_unverified` (hosted) | phase 6 unit + SQL tests | contamination and furnace capacity not modelled; D-16 |
 | P6-03 | Actual heat and billet-lot costing with standard and variance (§19) | `20261213950000`, `/foundry/costing` | `implemented_unverified` (hosted) | phase 6 SQL test | D-15, D-16 |
 | P6-04 | Mass conservation and controlled discrepancy workflow (§20) | FS metal reconciliation | `not_reaudited` | — | — |

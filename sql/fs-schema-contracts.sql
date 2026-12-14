@@ -299,3 +299,21 @@ begin
     raise exception 'Phase 8 contract: SPC capability is gated on sample size and stability';
   end if;
 end $$;
+
+-- P6-F1 metal lot purchase prices (20261215200000).
+do $$
+declare t text; c text;
+begin
+  foreach t in array array['public.foundry_aluminium_scrap', 'public.foundry_external_aluminium_sources'] loop
+    if has_table_privilege('anon', t, 'select') or has_table_privilege('authenticated', t, 'select')
+       or to_regclass(t || '_authorized') is null or has_table_privilege('anon', t || '_authorized', 'select') then
+      raise exception 'P6-F1 contract: % is read through its column grant or %_authorized only', t, t;
+    end if;
+    foreach c in array array['rate','base_amount','tax_amount','freight_amount','discount_amount','total_amount'] loop
+      if has_column_privilege('authenticated', t, c, 'select')
+         or pg_get_viewdef((t || '_authorized')::regclass) !~* ('then (s\.)?' || c || '\M') then
+        raise exception 'P6-F1 contract: %.% is shown only to owner, admin and accounts', t, c;
+      end if;
+    end loop;
+  end loop;
+end $$;
