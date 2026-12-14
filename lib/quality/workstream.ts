@@ -16,8 +16,9 @@ export const traceLabels: Record<string, string> = {
   charge_lot: "Charge lot", scrap: "Scrap lot", job: "Production job", finishing: "Finishing receipt",
   packaging: "Packaging job", stock: "Stock bundle", transformation: "Bundle transformation", packed: "Packed bundle",
   dispatch: "Dispatch", invoice: "Invoice", order_line: "Order line", drawing: "Drawing", rework: "Rework order",
+  treatment: "Heat-treatment batch", return: "Customer return", customer: "Customer", supplier: "Supplier",
 };
-export const traceKinds = Object.keys(traceLabels).filter(kind => kind !== "drawing");
+export const traceKinds = Object.keys(traceLabels).filter(kind => !["drawing", "customer", "supplier"].includes(kind));
 export function traceHref(id: string, kind?: string) {
   if (kind === "drawing") return `${tracePath}?${new URLSearchParams({ view: "drawing", id })}`;
   return `${tracePath}?${new URLSearchParams({ q: id, ...(kind ? { kind } : {}) })}`;

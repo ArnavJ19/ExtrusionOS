@@ -269,3 +269,33 @@ begin
     raise exception 'Phase 7 contract: simulated device packets never post weighing or process evidence';
   end if;
 end $$;
+-- Phase 8 quality release, genealogy and QMS contracts (20261215100000).
+do $$
+declare t text;
+begin
+  foreach t in array array['public.quality_material_restrictions','public.quality_concessions','public.quality_engineering_documents'] loop
+    if not (select relrowsecurity from pg_class where oid = t::regclass)
+       or has_table_privilege('anon', t, 'select') or has_table_privilege('authenticated', t, 'select')
+       or has_table_privilege('authenticated', t, 'insert') or has_table_privilege('authenticated', t, 'update') then
+      raise exception 'Phase 8 contract: % keeps RLS and is read and written only through quality_release_command', t;
+    end if;
+  end loop;
+  if has_function_privilege('anon', 'public.quality_release_command(text,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'private.p8_release_decision(uuid,text,uuid,uuid)', 'execute')
+     or has_function_privilege('authenticated', 'private.p8_assert_unrestricted(uuid,text,uuid,uuid,text)', 'execute') then
+    raise exception 'Phase 8 contract: the release decision is read through quality_release_command only';
+  end if;
+  if (select count(*) from pg_trigger where tgname like 'a0_p8_guard_%' and not tgisinternal) <> 7 then
+    raise exception 'Phase 8 contract: restrictions are enforced at allocation, issue, production start, packing, transfers and dispatch';
+  end if;
+  if not exists (select 1 from pg_constraint where conrelid = 'public.quality_concessions'::regclass
+      and pg_get_constraintdef(oid) like '%approved_by <> requested_by%') then
+    raise exception 'Phase 8 contract: a concession is approved by a second person';
+  end if;
+  if position('Only a customer or drawing-revision restriction can be waived' in pg_get_functiondef('public.quality_release_command(text,jsonb)'::regprocedure)) = 0 then
+    raise exception 'Phase 8 contract: concessions never waive recall, laboratory, inspection or containment holds';
+  end if;
+  if position('capability_note' in pg_get_functiondef('private.ap8_spc_chart(uuid,uuid,text)'::regprocedure)) = 0 then
+    raise exception 'Phase 8 contract: SPC capability is gated on sample size and stability';
+  end if;
+end $$;

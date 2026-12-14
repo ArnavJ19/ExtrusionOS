@@ -5,15 +5,15 @@ Generated from the ordered PostgreSQL migration replay by `scripts/generate-db-c
 | Schema | Relation kind | Count | RLS enabled |
 | --- | --- | ---: | ---: |
 | private | Table | 71 | 45 |
-| private | View | 24 | 0 |
-| public | Table | 809 | 809 |
+| private | View | 25 | 0 |
+| public | Table | 812 | 812 |
 | public | View | 31 | 0 |
 
 PostgreSQL runs triggers for the same event and timing in name order. The catalog includes the event, timing, columns, conditions, and function arguments from PostgreSQL.
 
 ## dispatches
 
-38 triggers.
+39 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -36,6 +36,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `fs_customer_webhook_dispatch` | AFTER INSERT OR UPDATE OF actual_dispatched_at, delivery_status FOR EACH ROW | `private.fs_customer_queue_webhooks()` | fs customer webhook dispatch |
 | `fs_preserve_business_history` | BEFORE DELETE FOR EACH ROW | `private.fs_refuse_business_delete()` | fs preserve business history |
 | `fs_sync_search_index` | AFTER INSERT OR DELETE OR UPDATE FOR EACH ROW | `private.fs_sync_search_index()` | fs sync search index |
+| `p8_trace_customer` | AFTER INSERT OR DELETE OR UPDATE OF order_id, total_weight_kg, actual_dispatched_at FOR EACH ROW | `private.fs_trace_sync_edges()` | p8 trace customer |
 | `record_dispatch_status_change` | AFTER INSERT OR UPDATE OF delivery_status FOR EACH ROW | `public.record_dispatch_status_change()` | record dispatch status change |
 | `set_actual_dispatch_activation` | BEFORE INSERT OR UPDATE OF delivery_status, actual_dispatched_at FOR EACH ROW | `private.set_actual_dispatch_activation()` | set actual dispatch activation |
 | `set_dispatches_updated_at` | BEFORE UPDATE FOR EACH ROW | `public.set_updated_at()` | set dispatches updated at |
@@ -129,10 +130,11 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 
 ## production_jobs
 
-49 triggers.
+50 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
+| `a0_p8_guard_job_start` | BEFORE UPDATE OF status FOR EACH ROW | `private.p8_guard_job_start()` | a0 p8 guard job start |
 | `a_a_olo_p8_commercial_start` | BEFORE UPDATE OF status FOR EACH ROW | `private.olo_p8_guard_commercial_start()` | a a olo p8 commercial start |
 | `aa_assign_business_number` | BEFORE INSERT FOR EACH ROW | `private.assign_business_number()` | aa assign business number |
 | `aa_fs_guard_shared_production_job` | BEFORE UPDATE FOR EACH ROW | `private.fs_guard_shared_production_job()` | aa fs guard shared production job |

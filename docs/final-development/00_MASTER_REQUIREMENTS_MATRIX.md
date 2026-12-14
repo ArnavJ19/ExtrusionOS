@@ -53,6 +53,9 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P6-04 | Mass conservation and controlled discrepancy workflow (§20) | FS metal reconciliation | `not_reaudited` | — | — |
 | P7-01 | Complete execution record per production job (§21) | `20261214100000`, `/production/[id]/record` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | — |
 | P7-02 | Controlled recipes with scope, approved limits and deviation analysis (§22) | `20261214100000`, `/production/recipe-control` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | recipe second approver D-17 |
+| P8-01 | Unified material release authority with restrictions and concessions (§24) | `20261215100000`, `/quality/release` | `implemented_unverified` (hosted) | phase 8 SQL + unit tests | advisories not enforced D-19 |
+| P8-02 | Forward and reverse genealogy, descendants of a failed result (§25) | `20261215100000`, `/quality/trace`, `/quality/release` | `partial` | phase 8 SQL test | customer-owned metal and replacement material not in the lineage |
+| P8-03 | SPC capability gating, Pareto, first-pass yield, engineering documents (§26) | `20261215100000`, `/quality/analytics`, `/quality/engineering-documents` | `implemented_unverified` (hosted) | phase 8 SQL + unit tests | no PFMEA/PPAP content is supplied; D-19 |
 | P7-03 | Edge devices: kinds, simulated/commissioned, health, buffering, CSV and Modbus adapters (§23) | `20261214100000`, `scripts/edge/` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | OPC UA, MQTT and site commissioning D-17 |
 
 ## Domain requirements (Phases 2–20)

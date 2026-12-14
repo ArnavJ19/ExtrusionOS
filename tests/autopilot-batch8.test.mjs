@@ -116,8 +116,10 @@ test("AP-052 centre line, outside-limit and run-of-seven rules, Cpk and the draw
   assert.deepEqual(evaluateSpc([1.42, 1.43, 1.44, 1.43, 1.45, 1.46, 1.44], limits).rules, ["run_of_seven"]);
   assert.deepEqual(evaluateSpc([1.4, 1.38, 1.56], limits).rules, ["outside_limits"]);
   assert.deepEqual(evaluateSpc([1.39, 1.41, 1.4, 1.42, 1.38, 1.41, 1.39], limits).rules, []);
+  // Phase 8 §26: five readings give no capability figure; a stable series of 30 does.
   const e = evaluateSpc([1.39, 1.41, 1.4, 1.42, 1.38], limits);
-  assert.ok(e.cpk > 1);
+  assert.equal(e.cpk, null);
+  assert.ok(evaluateSpc(Array.from({ length: 30 }, (_, k) => [1.39, 1.41, 1.4, 1.42, 1.38][k % 5]), limits).cpk > 1);
   const s = spcScale([], limits); assert.ok(s.min < 1.3 && s.max > 1.5);
 });
 

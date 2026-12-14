@@ -38,6 +38,10 @@ Implemented on this branch, not applied to hosted (D-16): `20261213950000` adds 
 
 Implemented on this branch, not applied to hosted (D-18): `20261214100000` adds recipe scope and approved limits, `mes_command` (job record, recipe deviations and scope, device list and mode), six device kinds, simulated/commissioned mode, device health and refusal logging. The edge agent now spools to disk and replays, and reads CSV files and Modbus TCP (read only). Open: D-17 (recipe second approver, OPC UA/MQTT, commissioning records).
 
+## Phase 8 status
+
+Implemented on this branch, not applied to hosted (D-20): `20261215100000` adds the material-release decision over every existing hold, customer / drawing-revision / supplier / identity restrictions enforced at every movement, concessions with a second approver, five genealogy sources, the descendants read, SPC capability gating, first-pass yield and Pareto, and the engineering-document register. Open: D-19, customer-owned metal and replacement material in the lineage.
+
 ## Exact next actions, in order
 
 1. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
@@ -48,14 +52,15 @@ Implemented on this branch, not applied to hosted (D-18): `20261214100000` adds 
 6. Owner answers D-13 (frozen horizon, objective order, oven/finishing/labour capacity).
 7. Owner answers D-15 (metal valuation) and fixes P6-F1 as its own slice.
 8. Owner answers D-17 (recipe approval, OPC UA/MQTT, commissioning).
-9. Phase 8.
+9. Owner answers D-19 (Phase 8 advisories, concessions, document requirements).
+10. Phase 9.
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
 `FS_REPLAY_SQL_TIMEOUT_MS=600000 FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`. Recreate the container before each run.
 
 ## Owner decisions blocking release
 
-See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted), D-06 (read-only hosted comparison for the CRLF defect), D-07 (apply the Phase 2 migrations), D-08 (line-by-line dispatch of finished shared lots), D-09 (Phase 3 policy), D-10 (apply Phase 3 migrations), D-11 (owner-approved procedure for each of the 36 areas), D-12 (apply the Phase 4 migration), D-13 (Phase 5 planning policy), D-14 (apply the Phase 5 migration), D-15 (metal valuation), D-16 (apply the Phase 6 migration), D-17 (Phase 7 policy), D-18 (apply the Phase 7 migration).
+See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted), D-06 (read-only hosted comparison for the CRLF defect), D-07 (apply the Phase 2 migrations), D-08 (line-by-line dispatch of finished shared lots), D-09 (Phase 3 policy), D-10 (apply Phase 3 migrations), D-11 (owner-approved procedure for each of the 36 areas), D-12 (apply the Phase 4 migration), D-13 (Phase 5 planning policy), D-14 (apply the Phase 5 migration), D-15 (metal valuation), D-16 (apply the Phase 6 migration), D-17 (Phase 7 policy), D-18 (apply the Phase 7 migration), D-19 (Phase 8 policy), D-20 (apply the Phase 8 migration).
 
 ## Files changed on this branch
 

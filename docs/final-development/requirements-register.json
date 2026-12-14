@@ -44,6 +44,9 @@
     { "id": "P6-04", "domain": "foundry", "status": "not_reaudited", "evidence": [], "hosted": "not_reaudited" },
     { "id": "P7-01", "domain": "production", "status": "implemented_unverified", "evidence": ["lib/production/job-record.ts", "app/(dashboard)/production/[id]/record/page.tsx", "tests/phase7-mes-sql.test.mjs"], "hosted": "not_applied" },
     { "id": "P7-02", "domain": "production", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261214100000_phase7_mes.sql", "lib/production/recipe-deviation.ts", "tests/phase7-mes-sql.test.mjs", "tests/phase7-mes-unit.test.mjs"], "hosted": "not_applied" },
-    { "id": "P7-03", "domain": "devices", "status": "implemented_unverified", "evidence": ["scripts/edge/spool.mjs", "scripts/edge/modbus-tcp.mjs", "scripts/edge/csv-source.mjs", "tests/phase7-mes-unit.test.mjs"], "hosted": "not_applied" }
+    { "id": "P7-03", "domain": "devices", "status": "implemented_unverified", "evidence": ["scripts/edge/spool.mjs", "scripts/edge/modbus-tcp.mjs", "scripts/edge/csv-source.mjs", "tests/phase7-mes-unit.test.mjs"], "hosted": "not_applied" },
+    { "id": "P8-01", "domain": "quality", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261215100000_phase8_quality_release.sql", "app/(dashboard)/quality/release/page.tsx", "tests/phase8-quality-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P8-02", "domain": "quality", "status": "partial", "evidence": ["supabase/migrations/20261215100000_phase8_quality_release.sql", "tests/phase8-quality-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P8-03", "domain": "quality", "status": "implemented_unverified", "evidence": ["lib/calculations/spc.ts", "lib/quality/release.ts", "app/(dashboard)/quality/engineering-documents/page.tsx", "tests/phase8-quality-unit.test.mjs"], "hosted": "not_applied" }
   ]
 }

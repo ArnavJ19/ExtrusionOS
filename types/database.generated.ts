@@ -20387,6 +20387,56 @@ isOneToOne: false
       referencedColumns: ["company_id","id"]
     }
                   ]
+                },"quality_concessions": {
+                  Row: {
+                    "approval_note": string | null,"approved_at": string | null,"approved_by": string | null,"company_id": string,"customer_id": string,"id": string,"reason": string,"requested_at": string,"requested_by": string,"restriction_id": string,"revoke_note": string | null,"revoked_at": string | null,"revoked_by": string | null,"valid_until": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approval_note"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"company_id": string,"customer_id": string,"id"?: string,"reason": string,"requested_at"?: string,"requested_by": string,"restriction_id": string,"revoke_note"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"valid_until": string
+                  }
+                  Update: {
+                    "approval_note"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"company_id"?: string,"customer_id"?: string,"id"?: string,"reason"?: string,"requested_at"?: string,"requested_by"?: string,"restriction_id"?: string,"revoke_note"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"valid_until"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quality_concessions_company_id_approved_by_fkey"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_concessions_company_id_customer_id_fkey"
+      columns: ["company_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_concessions_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quality_concessions_company_id_requested_by_fkey"
+      columns: ["company_id","requested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_concessions_company_id_restriction_id_fkey"
+      columns: ["company_id","restriction_id"]
+isOneToOne: false
+      referencedRelation: "quality_material_restrictions"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_concessions_company_id_revoked_by_fkey"
+      columns: ["company_id","revoked_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
                 },"quality_containments": {
                   Row: {
                     "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"company_id": string,"containment_number": string,"defect": string,"defect_kind": string,"id": string,"inspection_mode": string,"ncr_id": string | null,"opened_at": string,"opened_by": string,"order_id": string | null,"production_job_id": string,"profile_id": string | null,"released_accepted_kg": number,"released_rejected_kg": number,"required_samples": number | null,"resolved_at": string | null,"sampling_reference": string | null,"scope_kg": number,"stage": string,"status": string,"suspended_approved_kg": number
@@ -20453,6 +20503,50 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "aluminium_profiles"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"quality_engineering_documents": {
+                  Row: {
+                    "approval_note": string | null,"approved_at": string | null,"approved_by": string | null,"company_id": string,"customer_id": string | null,"customer_required": boolean,"document_kind": string,"document_number": string,"id": string,"prepared_at": string,"prepared_by": string,"profile_id": string | null,"reference": string,"revision": string,"status": string,"superseded_at": string | null,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approval_note"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"company_id": string,"customer_id"?: string | null,"customer_required"?: boolean,"document_kind": string,"document_number": string,"id"?: string,"prepared_at"?: string,"prepared_by": string,"profile_id"?: string | null,"reference": string,"revision": string,"status"?: string,"superseded_at"?: string | null,"title": string
+                  }
+                  Update: {
+                    "approval_note"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"company_id"?: string,"customer_id"?: string | null,"customer_required"?: boolean,"document_kind"?: string,"document_number"?: string,"id"?: string,"prepared_at"?: string,"prepared_by"?: string,"profile_id"?: string | null,"reference"?: string,"revision"?: string,"status"?: string,"superseded_at"?: string | null,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quality_engineering_documents_company_id_approved_by_fkey"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_engineering_documents_company_id_customer_id_fkey"
+      columns: ["company_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_engineering_documents_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quality_engineering_documents_company_id_prepared_by_fkey"
+      columns: ["company_id","prepared_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_engineering_documents_company_id_profile_id_fkey"
+      columns: ["company_id","profile_id"]
+isOneToOne: false
+      referencedRelation: "aluminium_profiles"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"quality_inspection_billet_sources": {
@@ -20681,6 +20775,44 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "quality_reversals"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"quality_material_restrictions": {
+                  Row: {
+                    "company_id": string,"customer_id": string | null,"id": string,"lift_note": string | null,"lifted_at": string | null,"lifted_by": string | null,"opened_at": string,"opened_by": string,"reason": string,"restriction_kind": string,"subject_id": string,"subject_kind": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"customer_id"?: string | null,"id"?: string,"lift_note"?: string | null,"lifted_at"?: string | null,"lifted_by"?: string | null,"opened_at"?: string,"opened_by": string,"reason": string,"restriction_kind": string,"subject_id": string,"subject_kind": string
+                  }
+                  Update: {
+                    "company_id"?: string,"customer_id"?: string | null,"id"?: string,"lift_note"?: string | null,"lifted_at"?: string | null,"lifted_by"?: string | null,"opened_at"?: string,"opened_by"?: string,"reason"?: string,"restriction_kind"?: string,"subject_id"?: string,"subject_kind"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quality_material_restrictions_company_id_customer_id_fkey"
+      columns: ["company_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_material_restrictions_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quality_material_restrictions_company_id_lifted_by_fkey"
+      columns: ["company_id","lifted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "quality_material_restrictions_company_id_opened_by_fkey"
+      columns: ["company_id","opened_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"quality_ncrs": {
@@ -31053,6 +31185,9 @@ isOneToOne: false
 { Args: { "p": Json,"p_command": string,"p_id": string }; Returns: Json
                            },
 "quality_containment_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
+                           },
+"quality_release_command":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
 "quality_reversal_command":
