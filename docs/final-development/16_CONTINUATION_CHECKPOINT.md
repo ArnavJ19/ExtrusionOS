@@ -52,7 +52,7 @@ Implemented on this branch and applied to hosted 14 Dec 2026 (D-26): `2026121540
 
 ## Phase 11 status
 
-Implemented on this branch, not applied to hosted (D-30): `20261215500000` re-audits §32–36 and connects the four authority types that were recorded but not enforced (discount at quotation approval, payment through payment releases, quality concessions, price-floor exceptions), adds payment releases with maker-checker, expiry, rejection reasons and emergency releases reviewed by another person, a coverage and escalation view with policy history per type, a per-order metal exposure register that keeps acceptance, advance, reservation and price protection apart, and profit by 12 dimensions from the existing job costing. Pages: `/vendors/payment-releases`, `/settings/authority/coverage`, `/insights/metal-exposure/register`, `/insights/costing/profit/by`. Open: D-27, D-28, D-29, D-30.
+Implemented on this branch and applied to hosted 14 Dec 2026 (D-30): `20261215500000` re-audits §32–36 and connects the four authority types that were recorded but not enforced (discount at quotation approval, payment through payment releases, quality concessions, price-floor exceptions), adds payment releases with maker-checker, expiry, rejection reasons and emergency releases reviewed by another person, a coverage and escalation view with policy history per type, a per-order metal exposure register that keeps acceptance, advance, reservation and price protection apart, and profit by 12 dimensions from the existing job costing. Pages: `/vendors/payment-releases`, `/settings/authority/coverage`, `/insights/metal-exposure/register`, `/insights/costing/profit/by`. Open: D-27, D-28, D-29.
 
 ## Exact next actions, in order
 
@@ -67,7 +67,7 @@ Implemented on this branch, not applied to hosted (D-30): `20261215500000` re-au
 9. Owner answers D-19 (Phase 8 advisories, concessions, document requirements).
 10. Owner answers D-21 (die fitness enforcement, amortization basis) and D-22 (spares on work orders, labour rate). Phase 9 is applied (D-23).
 11. Owner answers D-24 (weight tolerance) and D-25 (retail counters, site-scoped counter sales); designate the Om Udyog counter on `/inventory/retail`.
-12. Release owner answers D-30 (apply Phase 11); owner answers D-27, D-28 (overhead rate) and D-29 (order/invoice discounts).
+12. Owner answers D-27, D-28 (overhead rate) and D-29 (order/invoice discounts). Phase 11 is applied (D-30).
 13. Phase 12 of the directive.
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
@@ -75,7 +75,7 @@ Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex
 
 ## Owner decisions blocking release
 
-See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted), D-06 (read-only hosted comparison for the CRLF defect), D-07 (apply the Phase 2 migrations), D-08 (line-by-line dispatch of finished shared lots), D-09 (Phase 3 policy), D-10 (apply Phase 3 migrations), D-11 (owner-approved procedure for each of the 36 areas), D-12 (apply the Phase 4 migration), D-13 (Phase 5 planning policy), D-14 (apply the Phase 5 migration), D-15 (metal valuation), D-16 (apply the Phase 6 migration), D-17 (Phase 7 policy), D-18 (apply the Phase 7 migration), D-19 (Phase 8 policy), D-20 (apply the Phase 8 migration), D-21/D-22 (Phase 9 policy), D-24/D-25 (Phase 10 policy), D-26 (Phase 10 applied), D-27/D-28/D-29 (Phase 11 policy), D-30 (apply the Phase 11 migration).
+See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration work in the main checkout), D-02 (apply the ruleset), D-03 (repository visibility), D-04 (apply the AUD-001 migration to hosted), D-06 (read-only hosted comparison for the CRLF defect), D-07 (apply the Phase 2 migrations), D-08 (line-by-line dispatch of finished shared lots), D-09 (Phase 3 policy), D-10 (apply Phase 3 migrations), D-11 (owner-approved procedure for each of the 36 areas), D-12 (apply the Phase 4 migration), D-13 (Phase 5 planning policy), D-14 (apply the Phase 5 migration), D-15 (metal valuation), D-16 (apply the Phase 6 migration), D-17 (Phase 7 policy), D-18 (apply the Phase 7 migration), D-19 (Phase 8 policy), D-20 (apply the Phase 8 migration), D-21/D-22 (Phase 9 policy), D-24/D-25 (Phase 10 policy), D-26 (Phase 10 applied), D-27/D-28/D-29 (Phase 11 policy), D-30 (Phase 11 applied).
 
 ## Files changed on this branch
 
