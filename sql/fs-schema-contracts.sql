@@ -433,3 +433,17 @@ begin
     raise exception 'Phase 13 contract: 22 workspaces';
   end if;
 end $$;
+
+-- Phase 14 configurator engineering integration read (20261215800000).
+do $$
+begin
+  if has_function_privilege('anon', 'public.configurator_integration_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.configurator_integration_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.configurator_integration_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 14 contract: configurator_integration_command is a security-definer read for signed-in staff only';
+  end if;
+  if has_function_privilege('authenticated', 'private.p14_configuration_findings(uuid,uuid)', 'execute')
+     or has_function_privilege('authenticated', 'private.p14_integration_map(uuid,uuid)', 'execute') then
+    raise exception 'Phase 14 contract: findings and the integration map are read only through configurator_integration_command';
+  end if;
+end $$;

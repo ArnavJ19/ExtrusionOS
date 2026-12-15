@@ -228,6 +228,30 @@ Not done in this phase: recommendations are computed on read and are not stored,
 | Shop-floor experience (§43) | Large touch targets, QR press and badge scanning, English/Hindi, high contrast, PIN/badge operator accountability on shared devices, offline queue and sync status, help calls, daily checks, press job/billet/stop capture at the workstation | Shift handover is now one tap from every station, in English and Hindi; each operator workspace opens its station first | `components/modules/floor/floor-app.tsx`, `lib/i18n/floor-shop.ts` |
 | UI standardization (§44) | Shared page header, empty/error/loading components, review dialog; four tables could push a phone page sideways | Those four tables scroll inside their own box; a test fails any new table without an overflow container; new pages use the standard header, server-side paging and stated empty/error states | `tests/phase13-workspaces-unit.test.mjs` |
 
-`public.workspace_assignments` is closed to every role; `public.workspace_command` is the only path and derives company, person and role from the session. Migration `20261215700000`, not applied to hosted (D-34). Tests: `tests/phase13-workspaces-sql.test.mjs` (3), `tests/phase13-workspaces-unit.test.mjs` (6).
+`public.workspace_assignments` is closed to every role; `public.workspace_command` is the only path and derives company, person and role from the session. Migration `20261215700000`, not applied to hosted (D-34). Tests: `tests/phase13-workspaces-sql.test.mjs` (4), `tests/phase13-workspaces-unit.test.mjs` (6). Review fixes on PR #27: shipment evidence no longer clears a missing proof of delivery; decisions waiting use the approval inbox's authority predicates.
 
 Not done in this phase: OEE stays "unavailable" until press run/stop time and ideal rates are approved (FS-15); press utilisation is a point-in-time share of presses running, not time-weighted; the workspace attention read does not yet include stores-specific evidence (count sheets without a second counter) or quality-specific evidence (inspections without instrument readings); saved views and print layouts were not changed in this phase; a 375 px browser sweep of every page (AUD-007) still needs the signed-in browser layer.
+
+## Phase 14 — Systems configurator and engineering integration (15 Dec 2026)
+
+§45 was re-audited against the committed configurator and the separate fenestration workstream (D-01); see `04_CONFIGURATOR_ENGINEERING_AUDIT.md`. The committed configurator already covers:
+- templates with engineering sign-off;
+- cut, glass, beading and hardware lines;
+- cut optimization with offcut reuse;
+- profile stock reservation;
+- costing, quotation and order lines;
+- fingerprinted output release with atomic production hand-off;
+- PDFs, an SVG elevation and profile-section DXF import.
+
+The advanced engineering items are in the uncommitted fenestration workstream (D-01): engineering model, dimensioned drawings, 3D, sections, hardware placement, DXF export, CAM, installation and warranty. They are not copied here, because a copy would be a second engine for the same records.
+
+| §45 capability | Before this phase (verified) | Now | Evidence |
+| --- | --- | --- | --- |
+| Configurator output uses the same controlled profiles, materials and commercial records | Lines carried profile, hardware and glass ids, but nothing checked that they still resolved to live, approved, matching master records | One check over every live configuration, 17 findings in four areas. Engineering: unlinked, inactive, unapproved-drawing or drifted profile. Materials: uncontrolled hardware and glass. Manufacturing: no cut list, stale order lines, order without lines, in production without hand-off. Commercial: no quotation, deleted quotation, customer mismatch. | `p14_configuration_findings`, `/systems-configurator/integrity` |
+| Integration with the 16 named records | Scattered across pages | One map per configuration: each integration linked, gap, not recorded, or not in this release (owned by D-01) | `p14_integration_map`, `/systems-configurator/projects/[id]/integration` |
+| Technical audit of geometry, drawings, DXF, constraints and outputs | Not done as one audit | Optimization conservation tested over 150 deterministic runs; DXF areas, voids, arcs and units verified exactly; finding P14-A2 (per-bar kerf counted twice in the display) recorded for D-01 | `tests/phase14-configurator-unit.test.mjs`, `04` |
+| No fabricated engineering certification | n/a | Verified: no structural check or certificate is generated; structural validation is D-01 specification 10 | `04` |
+
+The read is restricted to configurator roles and returns no amount. Company and role come from the session. Migration `20261215800000` creates no table and changes nothing existing. The kg/m drift tolerance is 2 % (D-35). Tests: `tests/phase14-configurator-sql.test.mjs` (4), `tests/phase14-configurator-unit.test.mjs` (4). Review fixes on PR #28 (migration `20261215900000`, read only): a stale order link now means the output changed after the order lines were saved, and "released" now follows the hand-off gate (a ready, current, independently approved snapshot).
+
+Not done in this phase (all D-01): dimensioned 2D engineering drawings, 3D, cross-sections, hardware placement, DXF export, installation documentation, warranty and replacement records, hardware procurement and hardware/glass stock reservation.
