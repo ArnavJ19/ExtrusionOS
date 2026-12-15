@@ -148,11 +148,12 @@ begin
   return query select 'view_boundaries', 'database', 'Readable views run as the caller or filter rows explicitly',
     case when v_n = 0 then 'pass' else 'review' end, v_n, v_objects, 'Views readable by signed-in users with neither security_invoker nor security_barrier';
 
-  -- The audit trail itself cannot be edited or deleted.
+  -- The audit trail itself cannot be edited or deleted. Only triggers that fire in normal operation count (tgenabled
+  -- 'O' or 'A'): a disabled or replica-only trigger protects nothing.
   select coalesce(jsonb_agg(t.name order by t.name), '[]'), count(*) into v_objects, v_n
     from (values ('audit_logs'), ('audit_logs_enterprise'), ('record_history_events'), ('record_history_fields')) t(name)
     where not exists (select 1 from pg_trigger tg join pg_class c on c.oid = tg.tgrelid join pg_proc fp on fp.oid = tg.tgfoid
-      where c.relnamespace = 'public'::regnamespace and c.relname = t.name and not tg.tgisinternal and (tg.tgtype & 2) = 2 and (tg.tgtype & 24) <> 0
+      where c.relnamespace = 'public'::regnamespace and c.relname = t.name and not tg.tgisinternal and tg.tgenabled in ('O', 'A') and (tg.tgtype & 2) = 2 and (tg.tgtype & 24) <> 0
         and fp.proname = any(private.p15_append_only_guards()));
   return query select 'audit_append_only', 'audit', 'The audit trail refuses edits and deletes',
     case when v_n = 0 then 'pass' else 'fail' end, v_n, v_objects, 'Audit tables without an append-only guard';
@@ -206,7 +207,7 @@ returns table (domain text, table_name text, protection text, guards text[], his
 language sql stable security definer set search_path = pg_catalog as $$
   with cat as (select k.domain, k.table_name, c.oid from private.p15_audit_catalog() k
       left join pg_class c on c.relnamespace = 'public'::regnamespace and c.relname = k.table_name and c.relkind in ('r', 'p')),
-  trg as (select c.oid, fp.proname, tg.tgtype from cat c join pg_trigger tg on tg.tgrelid = c.oid and not tg.tgisinternal join pg_proc fp on fp.oid = tg.tgfoid),
+  trg as (select c.oid, fp.proname, tg.tgtype from cat c join pg_trigger tg on tg.tgrelid = c.oid and not tg.tgisinternal and tg.tgenabled in ('O', 'A') join pg_proc fp on fp.oid = tg.tgfoid),
   cols as (select c.oid, a.attname::text col from cat c join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped)
   select c.domain, c.table_name,
     case when c.oid is null then 'missing'

@@ -85,6 +85,16 @@ test("P15 §48: every consequential table is append-only or keeps its history; a
 
   // Write-once evidence keyed without a row id is append-only.
   for (const table of ["cycle_count_adjustments", "finance_purchase_match_approvals"]) assert.equal(all.find((r) => r.table === table).protection, "append_only");
+
+  // A disabled trigger protects nothing: the table becomes a gap and the checks fail instead of passing silently.
+  await f.db.exec("alter table public.price_floors disable trigger p15_audit_history; alter table public.audit_logs_enterprise disable trigger user;");
+  const weakened = auditCoverageSchema.parse(await cmd("audit_coverage", { search: "price_floors" }));
+  assert.equal(weakened.rows.find((r) => r.table === "price_floors").protection, "gap");
+  const checks = securityChecksSchema.parse(await cmd("security_checks")).checks;
+  assert.equal(checks.find((c) => c.key === "consequential_traceability").state, "fail");
+  assert.ok(checks.find((c) => c.key === "consequential_traceability").objects.includes("price_floors"));
+  assert.equal(checks.find((c) => c.key === "audit_append_only").state, "fail");
+  assert.ok(checks.find((c) => c.key === "audit_append_only").objects.includes("audit_logs_enterprise"));
 });
 
 test("P15 security: governance reads are owner and admin only; inputs are validated", async () => {
