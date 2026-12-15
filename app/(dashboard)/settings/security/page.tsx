@@ -88,6 +88,8 @@ export default async function SecurityPage() {
           <StaffDevices id={context.userId} name={context.fullName || "your account"} canManage={false} />
           <Link className="text-sm font-semibold underline" href="/settings/access">Users &amp; Roles</Link>
           <Link className="text-sm font-semibold underline" href="/audit-logs?module=access">Access audit</Link>
+          <Link className="text-sm font-semibold underline" href="/settings/security/verification">Security verification</Link>
+          <Link className="text-sm font-semibold underline" href="/settings/security/audit-coverage">Audit coverage</Link>
           {context.role === "owner" ? <Link className="text-sm font-semibold underline" href="/settings/privacy">Privacy &amp; retention</Link> : null}
         </div>}
       />

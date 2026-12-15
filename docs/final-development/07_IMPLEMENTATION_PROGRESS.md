@@ -255,3 +255,35 @@ The advanced engineering items are in the uncommitted fenestration workstream (D
 The read is restricted to configurator roles and returns no amount. Company and role come from the session. Migration `20261215800000` creates no table and changes nothing existing. The kg/m drift tolerance is 2 % (D-35). Tests: `tests/phase14-configurator-sql.test.mjs` (4), `tests/phase14-configurator-unit.test.mjs` (4). Review fixes on PR #28 (migration `20261215900000`, read only): a stale order link now means the output changed after the order lines were saved, and "released" now follows the hand-off gate (a ready, current, independently approved snapshot).
 
 Not done in this phase (all D-01): dimensioned 2D engineering drawings, 3D, cross-sections, hardware placement, DXF export, installation documentation, warranty and replacement records, hardware procurement and hardware/glass stock reservation.
+
+
+## Phase 15 — Security, privacy and enterprise governance (15 Dec 2026)
+
+§46–48 were re-audited across the database, the application and the repository.
+
+**§46 security verification.** The full matrix is in `06_SECURITY_AND_ACCESS_MATRIX.md`.
+- The database already had RLS on every table, a fixed search path on every security-definer function, and token checks on the three signed-out functions.
+- One gap was found and fixed: the signed-out role still held SELECT, REFERENCES and TRIGGER on most public tables and usage on sequences, and new tables got the same by default. Row-level policies returned it nothing, but the grants are now removed, now and by default (D-38).
+- Ten database checks are re-derived from the live catalogue on every call to `/settings/security/verification`, and they also run in the PG17 replay contract.
+- A static test checks the application side:
+  - every API route authorizes on the server;
+  - no client module reaches the service-role key;
+  - CSP, the same-origin check and headers apply;
+  - signatures compare in constant time.
+
+**§47 repository security.** See `05_REPOSITORY_SECURITY_REPORT.md`.
+- The repository is still public. GitHub secret scanning and push protection are on, with 0 alerts.
+- `scripts/security/scan-repository.mjs` scanned 4,905 tracked files and 252 commits on every ref and found no credential. Values are never printed.
+- 1,144 evidence files, 144 audit-output files and 7 root logs need a retention decision. Visibility, the `main` ruleset and retention are owner decisions (D-40). Nothing was changed on GitHub.
+
+**§48 auditability.** `private.p15_audit_catalog()` lists 86 consequential manufacturing, inventory, approval and financial tables. Each is now either:
+- append-only by a guard trigger, where a correction is a new record; or
+- history-traced: every insert, change and delete is written to `audit_logs_enterprise` with the previous and new values, actor, role, module and time.
+
+How the gaps were closed:
+- 47 tables that had neither gained the existing generic history trigger (`private.audit_row_change`).
+- Two write-once evidence tables without a row id became append-only.
+
+The audit trail itself refuses edits. Coverage per table, including actor, reason, event and recorded time, is at `/settings/security/audit-coverage` (D-39).
+
+**Migration and tests.** Migration `20261216100000` creates no table and changes no row. Tests: `tests/phase15-security-sql.test.mjs` (4), `tests/phase15-security-unit.test.mjs` (5).
