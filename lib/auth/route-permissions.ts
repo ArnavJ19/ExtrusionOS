@@ -86,6 +86,10 @@ const roleRules: RoleRule[] = [
   { prefix: "/insights/order-book", roles: ["owner", "admin", "sales_manager", "accounts", "factory_manager"] },
   { prefix: "/insights/metal-exposure", roles: ["owner", "admin", "accounts"] },
   { prefix: "/insights/cockpit", roles: ["owner", "admin"] },
+  // Phase 12 §37–38: the intelligence framework and recommendations are for all staff; the database withholds money-bearing
+  // recommendations from roles that do not read money (roles mirror private.olo_reader_roles()).
+  { prefix: "/insights/intelligence", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "dispatch_manager", "dispatch", "accounts",
+    "quality", "viewer", "factory_manager", "inventory_manager"] },
   // Cost, KPIs and management reporting (FS-12/74/123; roles mirror lib/fs-costing/commands and public.fs_costing / public.fs_mis).
   { prefix: "/insights/costing", roles: ["owner", "admin", "accounts"] },
   { prefix: "/insights/mis", roles: ["owner", "admin", "accounts"] },
@@ -145,6 +149,8 @@ const roleRules: RoleRule[] = [
   { prefix: "/quality/certificates", roles: ["owner", "admin", "quality", "factory_manager", "production_manager", "inventory_manager"] },
   { prefix: "/quality/spc", roles: ["owner", "admin", "quality", "factory_manager", "production_manager"] },
   { prefix: "/vendors/comparisons", roles: ["owner", "admin", "accounts"] },
+  // Phase 11 §35/§36: payment releases (public.commercial_control_command re-checks the finance roles).
+  { prefix: "/vendors/payment-releases", roles: ["owner", "admin", "accounts"] },
   // Autopilot batch 3 (order-to-cash): credit holds, draft jobs, invoice drafts, GST rules, bank matching, reminders.
   { prefix: "/orders/credit", roles: ["owner", "admin", "accounts", "sales_manager", "sales"] },
   { prefix: "/production/drafts", roles: ["owner", "admin", "production_manager", "factory_manager", "sales_manager"] },
@@ -198,6 +204,8 @@ const roleRules: RoleRule[] = [
   { prefix: "/barcode", roles: ["owner", "admin", "production_manager", "dispatch_manager"] },
   { prefix: "/energy", roles: ["owner", "admin", "production_manager"] },
   { prefix: "/maintenance", roles: ["owner", "admin", "production_manager"] },
+  // Phase 12 §39: AI governance (public.intelligence_command re-checks owner/admin).
+  { prefix: "/ai/governance", roles: ["owner", "admin"] },
   { prefix: "/ai/factory-assistant", roles: ["owner", "admin", "sales_manager", "sales", "accounts", "factory_manager", "production_manager", "quality"] },
   { prefix: "/ai", roles: ["owner", "admin", "sales_manager", "sales"] },
   { prefix: "/crm", roles: ["owner", "admin", "sales_manager", "sales"] },

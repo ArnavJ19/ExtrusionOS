@@ -390,3 +390,24 @@ begin
     raise exception 'Phase 11 contract: rules may be published for every authority type';
   end if;
 end $$;
+
+-- Phase 12 operational intelligence framework, recommendations and AI governance (20261215600000).
+do $$
+begin
+  if not (select relrowsecurity from pg_class where oid = 'public.intelligence_settings'::regclass)
+     or has_table_privilege('anon', 'public.intelligence_settings', 'select') or has_table_privilege('authenticated', 'public.intelligence_settings', 'select')
+     or has_table_privilege('authenticated', 'public.intelligence_settings', 'insert') then
+    raise exception 'Phase 12 contract: public.intelligence_settings is reached only through intelligence_command';
+  end if;
+  if has_function_privilege('anon', 'public.intelligence_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.intelligence_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.intelligence_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 12 contract: intelligence_command is a security-definer command for signed-in staff only';
+  end if;
+  if has_function_privilege('authenticated', 'private.p12_signals(uuid)', 'execute') or has_function_privilege('authenticated', 'private.p12_governance(uuid)', 'execute') then
+    raise exception 'Phase 12 contract: detectors and governance are read only through intelligence_command';
+  end if;
+  if (select count(*) from private.p12_catalog()) <> 18 or (select count(*) from private.p12_domains()) <> 15 then
+    raise exception 'Phase 12 contract: 18 recommendation kinds across 15 domains';
+  end if;
+end $$;

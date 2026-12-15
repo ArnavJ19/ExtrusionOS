@@ -10967,6 +10967,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"intelligence_settings": {
+                  Row: {
+                    "company_id": string,"delay_horizon_days": number,"die_failures_90d": number,"downtime_min_minutes": number,"downtime_ratio": number,"energy_ratio": number,"idle_horizon_days": number,"ncr_repeat": number,"overdue_grace_days": number,"reason": string,"recovery_drop_points": number,"rejection_percent": number,"stagnant_days": number,"supplier_open_days": number,"updated_at": string,"updated_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"delay_horizon_days"?: number,"die_failures_90d"?: number,"downtime_min_minutes"?: number,"downtime_ratio"?: number,"energy_ratio"?: number,"idle_horizon_days"?: number,"ncr_repeat"?: number,"overdue_grace_days"?: number,"reason": string,"recovery_drop_points"?: number,"rejection_percent"?: number,"stagnant_days"?: number,"supplier_open_days"?: number,"updated_at"?: string,"updated_by": string
+                  }
+                  Update: {
+                    "company_id"?: string,"delay_horizon_days"?: number,"die_failures_90d"?: number,"downtime_min_minutes"?: number,"downtime_ratio"?: number,"energy_ratio"?: number,"idle_horizon_days"?: number,"ncr_repeat"?: number,"overdue_grace_days"?: number,"reason"?: string,"recovery_drop_points"?: number,"rejection_percent"?: number,"stagnant_days"?: number,"supplier_open_days"?: number,"updated_at"?: string,"updated_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "intelligence_settings_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: true
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "intelligence_settings_company_id_updated_by_fkey"
+      columns: ["company_id","updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
                 },"inventory_discrepancies": {
                   Row: {
                     "approved_at": string | null,"approved_by": string | null,"company_id": string,"created_at": string,"dealer_id": string,"dealer_order_id": string | null,"difference_quantity": number,"expected_quantity": number,"id": string,"recount_quantity": number | null,"reported_by_name": string | null,"reported_by_role": string | null,"reported_by_user_id": string | null,"reported_quantity": number,"resolution_notes": string | null,"resolution_reason": string | null,"resolved_at": string | null,"resolved_by": string | null,"shipment_id": string,"shipment_item_id": string,"status": string,"updated_at": string
@@ -31740,6 +31766,9 @@ isOneToOne: false
                            },
 "inspection_plan_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"intelligence_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
 "inventory_authority_command":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
