@@ -59,3 +59,14 @@ The remaining §45 items are the D-01 workstream: parametric engineering model, 
 - the 80 unapplied migrations reconciled with the 9 already on hosted.
 
 After the merge, P14-A2 and the per-bar display should be corrected in that code.
+
+## Review fixes (PR #28, migration 20261215900000)
+
+- **Stale order link.** `system_order_links.configuration_updated` only records whether the project status moved when the order was linked, so it is not a staleness signal. A link is now stale when the configuration's output revision counter moved after `linked_at`.
+- **Released.** The flag now follows the hand-off gate (`private.assert_configuration_output_release`):
+  - the latest snapshot is ready, with nothing unresolved or estimated;
+  - the snapshot matches the current output and rule revisions;
+  - the snapshot has an approved review, for that output, by someone other than its author.
+  
+  An output revision row alone no longer counts as released.
+- Both changes are read only. They read the revision tables directly rather than calling the revision helpers, which insert rows and take locks.

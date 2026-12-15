@@ -86,8 +86,15 @@ test("P14 §45: commercial and manufacturing records must be the controlled ones
   const o = await f.order({ kg: 300, customer: quoteCustomer });
   await f.seed("update system_configurations set order_id=$2, status='in_production' where id=$1", [quoted, o.order]);
   assert.deepEqual(await codes(quoted), ["not_handed_off", "order_without_lines"]);
-  await f.seed("insert into system_order_links(company_id,configuration_id,order_id,lines,linked_by,configuration_updated) values($1,$2,$3,'[]',$4,true)", [i.company, quoted, o.order, i.sales]);
+  // A successful link (configuration_updated = true) is not stale by itself.
+  await f.seed("insert into system_order_links(company_id,configuration_id,order_id,lines,linked_by,configuration_updated,linked_at) values($1,$2,$3,'[]',$4,true,clock_timestamp())", [i.company, quoted, o.order, i.sales]);
+  assert.deepEqual(await codes(quoted), ["not_handed_off"]);
+  // The output changing after the order lines were saved makes the link stale.
+  // Linked cut lists are immutable, so the output revision counter is moved directly (as any later output change would).
+  await f.seed(`insert into configuration_output_revisions(company_id,configuration_id,revision,updated_at) values($1,$2,1,clock_timestamp())
+    on conflict(company_id,configuration_id) do update set revision=configuration_output_revisions.revision+1, updated_at=clock_timestamp()`, [i.company, quoted]);
   assert.deepEqual(await codes(quoted), ["not_handed_off", "order_link_stale"]);
+  assert.equal(integrationMapSchema.parse(await cmd("configuration", { configuration_id: quoted })).released, false, "no approved snapshot, so not released");
 
   const summary = integritySummarySchema.parse(await cmd("summary", {}));
   assert.ok(summary.areas.manufacturing.configurations >= 1);
