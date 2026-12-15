@@ -37,6 +37,7 @@ test("the deployed cron runs the bank feed after authentication", async () => {
     } },
     "@/lib/jobs/cron-auth": require("../lib/jobs/cron-auth.ts"),
     "@/lib/jobs/registry": require("../lib/jobs/registry.ts"),
+    "@/lib/observability/log": { logEvent: () => {} },
   };
   const path = fileURLToPath(new URL("../app/api/cron/[schedule]/route.ts", import.meta.url));
   const route = new Module(path);

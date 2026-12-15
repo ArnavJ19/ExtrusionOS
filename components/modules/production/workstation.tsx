@@ -11,6 +11,7 @@ import { PressStation } from "@/components/modules/press/press-station";
 import { StationCrew } from "@/components/modules/autopilot-batch10/crew";
 import { FloorLanguageToggle } from "@/components/modules/autopilot-batch9/floor-language";
 import { floorText, type FloorLanguage } from "@/lib/i18n/floor";
+import { visibleInterval } from "@/lib/hooks/visible-interval";
 type Station=Extract<WorkstationResult,{kind:"stations"}>["items"][number];
 type Session=Extract<WorkstationResult,{kind:"session"}>;
 type Queue=Extract<WorkstationResult,{kind:"queue"}>;
@@ -29,9 +30,9 @@ export function Workstation({companyId,userId,operatorName,today,lang="en"}:{com
       if(!current||currentLease.current!==session!.id)return;
       if(result.success&&result.data.kind==="queue"){setQueue(result.data);setMessage("");}else{setQueue(null);setLocked(true);setMessage(t("ws.sessionUnverified"));}}
     void load().catch(()=>{if(current){setQueue(null);setLocked(true);setMessage(t("ws.connectionLost"));}});
-    const polling=setInterval(()=>{void load().catch(()=>{if(current){setQueue(null);setLocked(true);}});},30000);
+    const stopPolling=visibleInterval(()=>{void load().catch(()=>{if(current){setQueue(null);setLocked(true);}});},30000);
     const expiry=setInterval(()=>{if(workstationExpired(session.expires_at)){setQueue(null);setLocked(true);setMessage(t("ws.expired"));}},1000);
-    return()=>{current=false;clearInterval(polling);clearInterval(expiry);};},[session,locked,queueVersion]);
+    return()=>{current=false;stopPolling();clearInterval(expiry);};},[session,locked,queueVersion]);
   async function open(){if(requesting.current||locked)return;requesting.current=true;setPending(true);setQueue(null);setMessage("");
     try{const result=await workstationAction({command:"station.open",id:identity.current,machine_id:machine});
       if(result.success&&result.data.kind==="session"&&result.data.operator_id===userId){currentLease.current=result.data.id;setSession(result.data);try{localStorage.setItem(stationPreferenceKey(companyId),machine);}catch{/* Optional preference. */}}

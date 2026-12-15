@@ -83,6 +83,12 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P15-03 | Application boundaries: every API route authorizes on the server; service-role key server-only; CSP, same-origin, headers; constant-time signatures (§46) | `tests/phase15-security-unit.test.mjs`, `06_SECURITY_AND_ACCESS_MATRIX.md` | `verified_complete` | phase 15 unit test | — |
 | P15-04 | Repository security: visibility, secret scan of tree and history, artifact inventory, rotation and retention recommendations (§47) | `05_REPOSITORY_SECURITY_REPORT.md`, `scripts/security/scan-repository.mjs` | `implemented_unverified` | scanner unit test; scan run 15 Dec | owner (D-40: visibility, ruleset, retention) |
 | P15-05 | Consequential records traceable: append-only or before/after history with actor, role, time; corrections are new records (§48) | `20261216100000`, `/settings/security/audit-coverage` | `implemented_unverified` | phase 15 SQL test | release owner (D-39, D-41) |
+| P16-01 | Row-level policies evaluate session helpers once per statement; business foreign keys indexed; regressions fail the contract (§49) | `20261216200000`, `private.p16_performance_checks` | `implemented_unverified` | phase 16 SQL test; benchmark 2,024 → 9 ms | release owner (D-44) |
+| P16-02 | Unnecessary polling removed: data polls pause in hidden tabs and catch up on return (§49) | `lib/hooks/visible-interval.ts` | `verified_complete` | phase 16 unit test | — |
+| P16-03 | Performance objectives measured and documented with bottleneck and remediation; no invented benchmarks (§50) | `09_PERFORMANCE_BENCHMARKS.md` | `partial` | hosted pg_stat_statements; local benchmark | staging with multi-year volume for end-to-end p95 |
+| P16-04 | Actionable health view: database, jobs, events, delivery, integrations, devices, reconciliation, errors, failed transactions, RPC latency, incidents (§51) | `20261216200000`, `/settings/system-health`, `/settings/system-health/latency` | `implemented_unverified` | phase 16 SQL test | release owner (D-44) |
+| P16-05 | Operational incident register with containment and resolution, audit-traced (§51) | `20261216200000`, `/settings/system-health/incidents` | `implemented_unverified` | phase 16 SQL test | release owner (D-44) |
+| P16-06 | Structured server logs with deployment identity and redaction (§51) | `lib/observability/log.ts` | `verified_complete` | phase 16 unit test | — |
 | P7-03 | Edge devices: kinds, simulated/commissioned, health, buffering, CSV and Modbus adapters (§23) | `20261214100000`, `scripts/edge/` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | OPC UA, MQTT and site commissioning D-17 |
 
 ## Domain requirements (Phases 2–20)
@@ -100,4 +106,4 @@ Every domain below is `not_reaudited`. The parallel domain audit could not run (
 | Quality, material release authority, traceability, QMS | §24–26 | `not_reaudited` |
 | Inventory, warehouse, QR bundles, dispatch, dealer/retail | §29–31 | re-audited in Phase 10 (P10-01..03) |
 | Finance, procurement, costing, profitability, KPIs | §34–35, §53 | §34–35 re-audited in Phase 11 (P11-02, P11-04); §53 not re-audited |
-| UX consolidation, control tower, configurator, performance, observability, DR | §40–45, §49–52 | §40–44 re-audited in Phase 13 (P13-01..04); §45 in Phase 14 (P14-01..06); §49–52 not re-audited |
+| UX consolidation, control tower, configurator, performance, observability, DR | §40–45, §49–52 | §40–44 re-audited in Phase 13 (P13-01..04); §45 in Phase 14 (P14-01..06); §49–51 in Phase 16 (P16-01..06); §52 not re-audited |

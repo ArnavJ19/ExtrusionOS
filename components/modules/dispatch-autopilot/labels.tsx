@@ -10,6 +10,7 @@ import { Printer } from "lucide-react";
 import { autopilotAction } from "@/lib/actions/autopilot";
 import { fmtWhen } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Pager, Pill, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
+import { visibleInterval } from "@/lib/hooks/visible-interval";
 
 type Note = { tone: "ok" | "error"; text: string } | null;
 type Station = { id: string; name: string; location: string | null; auto_print: boolean; is_default: boolean; active: boolean; queued: number };
@@ -68,7 +69,7 @@ export function LabelStationClient({ supervisor }: { supervisor: boolean }) {
     if (!r.success) { setQueueError(r.error); return; }
     setQueueError(null); setQueue(r.data as { rows: LabelJob[]; total_count: number });
   }, [station]);
-  useEffect(() => { void loadQueue(); const t = setInterval(() => { void loadQueue(); }, 4000); return () => clearInterval(t); }, [loadQueue]);
+  useEffect(() => { void loadQueue(); const stop = visibleInterval(() => { void loadQueue(); }, 4000); return stop; }, [loadQueue]);
 
   const confirmPrinted = useCallback(async (job: LabelJob) => {
     const r = await autopilotAction("ap_dispatch", "label_printed", { job_id: job.id });

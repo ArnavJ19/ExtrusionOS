@@ -74,6 +74,12 @@
     { "id": "P15-02", "domain": "security", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216100000_phase15_security_governance.sql", "tests/phase15-security-sql.test.mjs"], "hosted": "not_applied" },
     { "id": "P15-03", "domain": "security", "status": "verified_complete", "evidence": ["tests/phase15-security-unit.test.mjs", "docs/final-development/06_SECURITY_AND_ACCESS_MATRIX.md"], "hosted": "n/a" },
     { "id": "P15-04", "domain": "security", "status": "implemented_unverified", "evidence": ["docs/final-development/05_REPOSITORY_SECURITY_REPORT.md", "scripts/security/scan-repository.mjs", "scripts/security/secret-patterns.mjs"], "hosted": "n/a" },
-    { "id": "P15-05", "domain": "audit", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216100000_phase15_security_governance.sql", "app/(dashboard)/settings/security/audit-coverage/page.tsx", "tests/phase15-security-sql.test.mjs"], "hosted": "not_applied" }
+    { "id": "P15-05", "domain": "audit", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216100000_phase15_security_governance.sql", "app/(dashboard)/settings/security/audit-coverage/page.tsx", "tests/phase15-security-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P16-01", "domain": "performance", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216200000_phase16_performance_observability.sql", "tests/phase16-performance-sql.test.mjs", "scripts/perf/rls-initplan-benchmark.mjs"], "hosted": "not_applied" },
+    { "id": "P16-02", "domain": "performance", "status": "verified_complete", "evidence": ["lib/hooks/visible-interval.ts", "tests/phase16-performance-unit.test.mjs"], "hosted": "n/a" },
+    { "id": "P16-03", "domain": "performance", "status": "partial", "evidence": ["docs/final-development/09_PERFORMANCE_BENCHMARKS.md"], "hosted": "n/a" },
+    { "id": "P16-04", "domain": "observability", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216200000_phase16_performance_observability.sql", "app/(dashboard)/settings/system-health/page.tsx", "app/(dashboard)/settings/system-health/latency/page.tsx", "tests/phase16-performance-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P16-05", "domain": "observability", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216200000_phase16_performance_observability.sql", "app/(dashboard)/settings/system-health/incidents/page.tsx", "tests/phase16-performance-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P16-06", "domain": "observability", "status": "verified_complete", "evidence": ["lib/observability/log.ts", "tests/phase16-performance-unit.test.mjs"], "hosted": "n/a" }
   ]
 }

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { autopilotAction } from "@/lib/actions/autopilot";
 import { ASSET_MANAGERS, formatRatio, pressReasonLabel, type PressPeriod, type PressShift } from "@/lib/press/asset-performance";
 import { fmtClock, fmtKg, fmtNum } from "@/lib/press/types";
+import { visibleInterval } from "@/lib/hooks/visible-interval";
 
 export function PressPeriodMeasures({ period }: { period: PressPeriod }) {
   return <>
@@ -44,8 +45,8 @@ export function ShiftPerformance({ today, role }: { today: string; role: string 
       setResult(response.success ? { rows: (response.data as { shifts: PressShift[] }).shifts ?? [] } : { rows: [], error: response.error });
     };
     void load();
-    const poll = setInterval(() => void load(), 30000);
-    return () => { active = false; clearInterval(poll); };
+    const stopPoll = visibleInterval(() => void load(), 30000);
+    return () => { active = false; stopPoll(); };
   }, [day]);
   return <section id="shift-oee" aria-labelledby="shift-oee-heading" className="space-y-4 rounded-2xl border bg-white p-4 sm:p-5">
     <div className="flex flex-wrap items-start justify-between gap-3">

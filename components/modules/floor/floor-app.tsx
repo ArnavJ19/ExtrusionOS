@@ -20,6 +20,7 @@ import { HelpButtons } from "./help-call";
 import { ChecklistList, ChecklistRun, useChecklists, type TodayCheck } from "./checklist";
 import { IncidentReport } from "./incident-report";
 import { ShiftJobs } from "./shift-jobs";
+import { visibleInterval } from "@/lib/hooks/visible-interval";
 
 const ICONS: Record<Station, typeof Factory> = { press: Gauge, saw: Scissors, ageing: Thermometer, qc_bench: ShieldCheck, packing: PackageCheck, gate: Truck, furnace: Flame, stores: Warehouse };
 type StationData = { machines: { id: string; name: string; type: string | null }[]; open_calls: number; business_date: string };
@@ -43,7 +44,7 @@ export function FloorApp({ companyId, userId, userName, role, lang, bilingual, s
   }, [cacheKey]);
   // Entries sent later from the phone queue change the open-call count, so the station data is read again.
   const queue = useOfflineQueue(companyId, userId, () => { void load(); });
-  useEffect(() => { setData(d => d ?? cacheRead<StationData>(`${cacheKey}:stations`)); void load(); const timer = setInterval(() => { void load(); }, 60000); return () => clearInterval(timer); }, [load, cacheKey]);
+  useEffect(() => { setData(d => d ?? cacheRead<StationData>(`${cacheKey}:stations`)); void load(); const stop = visibleInterval(() => { void load(); }, 60000); return stop; }, [load, cacheKey]);
 
   return <FloorFrame highContrast={contrast}>
     <div className="flex flex-wrap items-center justify-between gap-3">

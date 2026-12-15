@@ -14435,6 +14435,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"operational_incidents": {
+                  Row: {
+                    "company_id": string,"id": string,"impact": string | null,"mitigated_at": string | null,"mitigated_by": string | null,"mitigation": string | null,"opened_at": string,"opened_by": string,"resolution": string | null,"resolved_at": string | null,"resolved_by": string | null,"severity": string,"signal_key": string | null,"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"id"?: string,"impact"?: string | null,"mitigated_at"?: string | null,"mitigated_by"?: string | null,"mitigation"?: string | null,"opened_at"?: string,"opened_by": string,"resolution"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"severity": string,"signal_key"?: string | null,"status"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"id"?: string,"impact"?: string | null,"mitigated_at"?: string | null,"mitigated_by"?: string | null,"mitigation"?: string | null,"opened_at"?: string,"opened_by"?: string,"resolution"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"severity"?: string,"signal_key"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "operational_incidents_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "operational_incidents_mitigated_by_fkey"
+      columns: ["mitigated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "operational_incidents_opened_by_fkey"
+      columns: ["opened_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "operational_incidents_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"operator_location_history": {
                   Row: {
                     "company_id": string,"entity_id": string,"entity_type": string,"id": string,"location": string | null,"previous_location": string | null,"reason": string,"recorded_at": string,"recorded_by": string | null
@@ -31898,6 +31936,9 @@ isOneToOne: false
                            },
 "operational_assurance_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
+                           },
+"operations_health_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
 "operator_workflow_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json

@@ -11,6 +11,7 @@ import { IDLE_REASONS, formatMinutes, idleReasonLabel, type IdleReason } from "@
 import { fmtClock, fmtKg, fmtNum, fmtTime, type ShiftActual, type ShiftTarget } from "@/lib/press/types";
 import { ProposalCards } from "@/components/modules/autopilot/proposal-cards";
 import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import { visibleInterval } from "@/lib/hooks/visible-interval";
 
 
 type Press = { machine_id: string; name: string; running: { id: string; job_number: string | null }[] | null; target: ShiftTarget | null; actual: ShiftActual | null;
@@ -73,7 +74,7 @@ export function FloorClient({ role, today }: { role: string; today: string }) {
   const loadDowntime = useCallback(() => read<Downtime>("downtime", { ...range, page: gapPage }, setDowntime, "downtime"), [read, range, gapPage]);
   const loadChanges = useCallback(() => read<DieChanges>("die_changes", { page: changePage }, setChanges, "changes"), [read, changePage]);
   const loadSettings = useCallback(() => read<Settings>("settings", {}, setSettings, "settings"), [read]);
-  useEffect(() => { void loadFloor(); const poll = setInterval(() => { void loadFloor(); }, 30000); return () => clearInterval(poll); }, [loadFloor]);
+  useEffect(() => { void loadFloor(); const stop = visibleInterval(() => { void loadFloor(); }, 30000); return stop; }, [loadFloor]);
   useEffect(() => { void loadDowntime(); }, [loadDowntime]);
   useEffect(() => { void loadChanges(); }, [loadChanges]);
   useEffect(() => { void loadSettings(); }, [loadSettings]);

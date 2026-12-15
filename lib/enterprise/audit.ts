@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logEvent } from "@/lib/observability/log";
 
 export async function logAuditEvent(
   _supabase: SupabaseClient,
@@ -81,7 +82,7 @@ export async function logEnterpriseAuditEvent(_supabase: SupabaseClient, input: 
 
   if (error) {
     // Log audit failure server-side but do not block business operations
-    console.error(`[AUDIT_LOG_FAILURE] ${input.actionType} on ${input.entityType}/${input.entityId}: ${error.message}`);
+    logEvent("error", "audit_log.write_failed", { action: input.actionType, entity: input.entityType, entity_id: input.entityId, code: error.code });
   }
 
   return { data, error };

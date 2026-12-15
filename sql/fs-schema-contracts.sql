@@ -462,3 +462,23 @@ begin
     raise exception 'Phase 15 contract: database security checks fail: %', v_failed;
   end if;
 end $$;
+
+-- Phase 16 performance and observability (20261216200000).
+do $$
+declare v_failed text;
+begin
+  if has_function_privilege('anon', 'public.operations_health_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.operations_health_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.operations_health_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 16 contract: operations_health_command is a security-definer read for signed-in staff only';
+  end if;
+  if not (select relrowsecurity from pg_class where oid = 'public.operational_incidents'::regclass)
+     or has_table_privilege('authenticated', 'public.operational_incidents', 'update')
+     or has_table_privilege('anon', 'public.operational_incidents', 'select') then
+    raise exception 'Phase 16 contract: operational_incidents changes only through the command';
+  end if;
+  select string_agg(check_key || ' (' || finding_count || ')', ', ') into v_failed from private.p16_performance_checks() where state = 'fail';
+  if v_failed is not null then
+    raise exception 'Phase 16 contract: performance checks fail: %', v_failed;
+  end if;
+end $$;
