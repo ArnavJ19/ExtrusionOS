@@ -134,6 +134,8 @@ test("P12 detectors: each condition is found with all ten fields; money stays wi
   const floor = await allSignals(i.production);
   assert.equal(floor.first.restricted, true);
   assert.ok(floor.rows.length > 0 && floor.rows.every((r) => !MONEY.includes(r.kind)));
+  assert.ok(floor.rows.every((r) => r.impact_value === null), "no amount reaches a role that does not read money, e.g. a delayed order's value");
+  assert.ok(rows.some((r) => r.kind === "orders_likely_delayed" && r.impact_value !== null), "finance roles still see it");
   // Filters
   const quality = await allSignals(i.owner, { domain: "quality" });
   assert.ok(quality.rows.length > 0 && quality.rows.every((r) => r.domain === "quality"));
@@ -143,6 +145,17 @@ test("P12 detectors: each condition is found with all ten fields; money stays wi
   const before = await one("select count(*)::int n from audit_logs");
   await ic("signals", {}, i.owner);
   assert.equal((await one("select count(*)::int n from audit_logs")).n, before.n);
+});
+
+test("P12 a payment promise is kept only by cash, as collections counts it; a credit note does not keep it", async () => {
+  await seedConditions();
+  const broken = async () => (await allSignals(i.owner, { kind: "broken_payment_promises" })).rows.filter((r) => r.sources[0].id === i.inv1);
+  assert.equal((await broken()).length, 1);
+  await f.seed(`update invoices set credited_amount=coalesce(credited_amount,0)+5000 where id=$1`, [i.inv1]);
+  assert.equal((await broken()).length, 1, "a credit is not money received");
+  await f.seed(`insert into payments(id,company_id,invoice_id,payment_date,amount,payment_method,payment_status) values($1,$2,$3,current_date,5000,'bank_transfer','PAID')`,
+    [f.next(), i.company, i.inv1]);
+  assert.equal((await broken()).length, 0, "cash received since the promise keeps it");
 });
 
 test("P12 thresholds are owner settings, audited, and change what is detected", async () => {

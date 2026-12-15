@@ -402,17 +402,19 @@ begin
     'Overdue balance', inv.due, 'high', 'From invoice balances; receipts not yet recorded are not seen.', '/customers/' || inv.customer_id, now()
   from inv left join public.customers c on c.id = inv.customer_id and c.company_id = p_company;
 
-  -- Broken payment promises
+  -- Broken payment promises: cash received since the promise, as the collections workflow counts it (credits and non-cash
+  -- adjustments do not fulfil a promise; a disputed promise is handled as a dispute, not as broken).
   return query
   select 'broken_payment_promises', 'high', coalesce(i.invoice_number, 'Invoice'),
-    format('Promised %s by %s; %s received since the promise.', round(cp.amount, 2), to_char(cp.due_date, 'DD Mon YYYY'),
-      round(greatest(0, coalesce(i.amount_paid, 0) - cp.baseline_paid + coalesce(i.credited_amount, 0) - cp.baseline_credited), 2)),
+    format('Promised %s by %s; %s cash received since the promise.', round(cp.amount, 2), to_char(cp.due_date, 'DD Mon YYYY'), round(greatest(cash.received - cp.baseline_cash, 0), 2)),
     jsonb_build_array(jsonb_build_object('type', 'invoice', 'id', i.id, 'label', coalesce(i.invoice_number, 'Invoice'), 'href', '/invoices/' || i.id)),
-    'Promised amount not received', cp.amount - greatest(0, coalesce(i.amount_paid, 0) - cp.baseline_paid + coalesce(i.credited_amount, 0) - cp.baseline_credited),
-    'high', 'Compares receipts and credits recorded on the invoice since the promise was made.', '/invoices/' || i.id, cp.created_at
+    'Promised amount not received', greatest(cp.amount - greatest(cash.received - cp.baseline_cash, 0), 0),
+    'high', 'Counts cash receipts on the invoice since the promise; credits and adjustments are not counted as payment.', '/invoices/' || i.id, cp.created_at
   from public.collection_promises cp join public.invoices i on i.id = cp.invoice_id and i.company_id = p_company
-  where cp.company_id = p_company and cp.withdrawn_at is null and cp.due_date < v_today and coalesce(i.balance_due, 0) > 0
-    and coalesce(i.amount_paid, 0) - cp.baseline_paid + coalesce(i.credited_amount, 0) - cp.baseline_credited < cp.amount;
+  cross join lateral (select private.coordination_invoice_cash(cp.company_id, cp.invoice_id) received) cash
+  where cp.company_id = p_company and cp.withdrawn_at is null and cp.due_date < v_today and coalesce(cp.disputed_amount, 0) = 0
+    and i.deleted_at is null and i.status <> 'cancelled' and coalesce(i.balance_due, 0) > 0
+    and greatest(cash.received - cp.baseline_cash, 0) < cp.amount;
 
   -- Supplier delivery risk: open purchase orders not fully received after the set number of days
   return query
@@ -580,7 +582,9 @@ begin
     ), counted as (select r.*, count(*) over () total from all_rows r order by r.rank, r.observed_at desc nulls last, r.subject, r.kind, r.sources::text offset (v_page - 1) * 10 limit 10)
     select coalesce(jsonb_agg(jsonb_build_object(
         'kind', x.kind, 'domain', x.domain, 'title', x.title, 'subject', x.subject, 'severity', x.severity,
-        'condition', x.condition, 'sources', x.sources, 'impact', x.impact, 'impact_value', x.impact_value,
+        'condition', x.condition, 'sources', x.sources, 'impact', x.impact,
+        -- amounts (order value, balances, exposure) only for the roles that read money, whatever the kind
+        'impact_value', case when v_money then x.impact_value end,
         'action', x.action, 'department', x.department, 'respond_within_hours', x.respond_hours,
         'respond_by', coalesce(x.observed_at, v_now) + make_interval(hours => x.respond_hours),
         'authorization', x.authorization_rule, 'confidence', x.confidence, 'uncertainty', x.uncertainty, 'verification', x.verification,
