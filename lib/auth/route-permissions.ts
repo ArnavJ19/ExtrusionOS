@@ -49,6 +49,7 @@ export const protectedPrefixes = [
   "/safety",
   "/scan",
   "/search",
+  "/workspace",
   "/settings",
   "/shipments",
   "/systems-configurator",
@@ -197,6 +198,11 @@ const roleRules: RoleRule[] = [
   // AP-007: stores, accounts and the plant head load and sign off their own opening sections.
   { prefix: "/settings/data/cutover", roles: ["owner", "admin", "accounts", "inventory_manager", "factory_manager", "production_manager", "sales_manager"] },
   { prefix: "/settings", roles: ["owner", "admin"] },
+  // Phase 13 §40–42: My workspace for every staff role (each workspace rechecks the role); the control tower for management;
+  // workspace assignment for owner and admin.
+  { prefix: "/workspace", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer"] },
+  { prefix: "/insights/control-tower", roles: ["owner", "admin", "factory_manager"] },
+  { prefix: "/settings/workspaces", roles: ["owner", "admin"] },
   { prefix: "/dashboard", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer", "dealer_admin", "dealer_staff"] },
   { prefix: "/audit-logs", roles: ["owner", "admin", "viewer"] },
   { prefix: "/command-center", roles: ["owner", "admin"] },

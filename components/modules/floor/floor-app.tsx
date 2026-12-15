@@ -8,6 +8,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ClipboardCheck, Download, Factory, Flame, Gauge, KeyRound, LifeBuoy, PackageCheck, Scissors, ShieldCheck, Sun, Thermometer, Truck, Warehouse, QrCode } from "lucide-react";
 import { STATIONS, STATION_CHECKLIST, STATION_WORK, SAFETY_SUPERVISORS, parseFloorScan, type Station } from "@/lib/floor/shop-floor";
+// Phase 13 §43: shift handover from the station (roles mirror the /production/handover route rule).
+const HANDOVER_ROLES: readonly string[] = ["owner", "admin", "production_manager", "production", "factory_manager", "quality", "dispatch_manager"];
 import { floorPair, type FloorKey, type FloorLanguage } from "@/lib/i18n/floor";
 import { FloorLanguageToggle } from "@/components/modules/autopilot-batch9/floor-language";
 import { useOfflineQueue } from "@/components/modules/offline/offline-queue";
@@ -121,6 +123,9 @@ function StationScreen({ station, t, lang, bilingual, role, companyId, userId, m
     <Link href={`/floor/${station}/guide`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 font-bold">
       <ClipboardCheck className="h-5 w-5" aria-hidden="true" /><Bi start {...t("sf.stationGuide")} />
     </Link>
+    {HANDOVER_ROLES.includes(role) ? <Link href="/production/handover" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 font-bold">
+      <ClipboardCheck className="h-5 w-5" aria-hidden="true" /><Bi start {...t("sf.handover")} />
+    </Link> : null}
     {usesPress ? <section className="space-y-2 rounded-2xl border-2 border-slate-200 bg-white p-3">
       <p className="text-lg font-black">{pressName ? t("sf.pressChosen", { name: pressName }).main : t("sf.anyPress").main}</p>
       <div className="grid grid-cols-2 gap-3">

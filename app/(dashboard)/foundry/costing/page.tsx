@@ -23,9 +23,9 @@ export default async function HeatCostingPage() {
             <Link className="font-bold underline" href={`/foundry/costing/${h.heat_id}`}>{h.heat_number ?? "Heat"}</Link> · {h.alloy ?? "—"} · {h.production_date ?? "—"} · {h.status}</li>)}</ul>
             : <p className="text-sm text-slate-600">Every cast heat with a weighed result is costed.</p>}</section>
         <section className="space-y-3 rounded-3xl border border-slate-200 bg-white p-5"><h2 className="font-bold">Costed heats</h2>
-          {list.costed.length ? <table className="w-full text-left text-sm"><thead><tr className="text-xs uppercase text-slate-500"><th>Heat</th><th>Alloy</th><th>Accepted kg</th><th>Actual ₹/kg</th><th>Standard ₹/kg</th><th>Variance ₹/kg</th></tr></thead>
+          {list.costed.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="text-xs uppercase text-slate-500"><th>Heat</th><th>Alloy</th><th>Accepted kg</th><th>Actual ₹/kg</th><th>Standard ₹/kg</th><th>Variance ₹/kg</th></tr></thead>
             <tbody>{list.costed.map((c) => <tr key={c.heat_id} className="border-t"><td><Link className="underline" href={`/foundry/costing/${c.heat_id}`}>{c.heat_number ?? "Heat"}</Link></td><td>{c.alloy}</td>
-              <td>{c.accepted_kg.toLocaleString("en-IN")}</td><td>{inr(c.actual_per_kg)}</td><td>{inr(c.standard_per_kg)}</td><td>{inr(c.variance_per_kg)}</td></tr>)}</tbody></table>
+              <td>{c.accepted_kg.toLocaleString("en-IN")}</td><td>{inr(c.actual_per_kg)}</td><td>{inr(c.standard_per_kg)}</td><td>{inr(c.variance_per_kg)}</td></tr>)}</tbody></table></div>
             : <p className="text-sm text-slate-600">No heat is costed yet.</p>}</section>
         <section className="space-y-3 rounded-3xl border border-slate-200 bg-white p-5"><h2 className="font-bold">Cost standards</h2><CostStandards standards={list.standards} /></section>
         <section className="space-y-3 rounded-3xl border border-slate-200 bg-white p-5"><h2 className="font-bold">Value of an in-house scrap lot</h2>

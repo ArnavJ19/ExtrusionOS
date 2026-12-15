@@ -16,7 +16,7 @@ export default async function AlloySpecificationDetail({ params }: { params: Pro
   if (!data) notFound();
   const limits = alloyLimitsSchema.safeParse(data.limits);
   return <div className="mx-auto max-w-3xl space-y-5"><PageHeader title={`${data.alloy}, revision ${data.revision}`} description={`${data.status}. ${data.source_reference}`} />
-    {limits.success ? <table className="industrial-table"><thead><tr><th>Element</th><th>Minimum %</th><th>Maximum %</th></tr></thead><tbody>{Object.entries(limits.data).map(([element, range]) => <tr key={element}><td>{element}</td><td>{range.min}</td><td>{range.max}</td></tr>)}</tbody></table> : <p role="alert">The saved limits could not be verified. Quality must check this record before approval.</p>}
+    {limits.success ? <div className="overflow-x-auto"><table className="industrial-table"><thead><tr><th>Element</th><th>Minimum %</th><th>Maximum %</th></tr></thead><tbody>{Object.entries(limits.data).map(([element, range]) => <tr key={element}><td>{element}</td><td>{range.min}</td><td>{range.max}</td></tr>)}</tbody></table></div> : <p role="alert">The saved limits could not be verified. Quality must check this record before approval.</p>}
     <p className="break-all text-sm text-neutral-600">Drafted by staff {data.created_by}. {data.approved_at ? `Approved by ${data.approved_by} at ${data.approved_at}.` : "Awaiting independent approval."}</p>
     {limits.success && data.status === "draft" && data.created_by !== context.userId && ["owner", "quality"].includes(context.role) ? <ApproveAlloySpecification id={id} /> : null}
     {data.status === "draft" && data.created_by === context.userId ? <p>A different quality approver or owner must approve this draft.</p> : null}

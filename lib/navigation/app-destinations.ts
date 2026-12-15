@@ -6,6 +6,9 @@ import type { EnterpriseModuleName, UserRole } from "@/types/app";
 export const APP_DESTINATIONS = [
   { href: "/dashboard/kpis", label: "KPI Dashboards", icon: "BarChart3", roles: ["owner", "admin", "sales_manager", "production_manager", "factory_manager", "inventory_manager", "dispatch_manager", "accounts", "quality"] },
   { href: "/dashboard", label: "Dashboard", icon: "BarChart3", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer", "dealer_admin", "dealer_staff"] },
+  // Phase 13 §41: each person's workspace (assigned by the owner, else the role default) and the management control tower.
+  { href: "/workspace", label: "My workspace", icon: "CheckSquare", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer"] },
+  { href: "/insights/control-tower", label: "Control tower", icon: "Activity", roles: ["owner", "admin", "factory_manager"] },
   { href: "/command-center", label: "Command Center", icon: "Activity", roles: ["owner", "admin"] },
   { href: "/customers", label: "Customers", icon: "Users", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "factory_manager", "dispatch_manager", "accounts", "viewer"] },
   { href: "/crm", label: "CRM", icon: "Target", roles: ["owner", "admin", "sales_manager", "sales"], module: "crm" },

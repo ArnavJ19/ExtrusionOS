@@ -27,9 +27,9 @@ export function HeatCostSheetView({ sheet }: { sheet: HeatCostSheet }) {
       {sheet.missing.length ? <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-900"><b>Still needed</b>
         <ul className="list-disc pl-5">{sheet.missing.map((m) => <li key={m}>{m}</li>)}</ul></div> : null}
       {sheet.warnings.length ? <ul className="list-disc rounded-xl border border-slate-200 p-3 pl-8 text-slate-700">{sheet.warnings.map((w) => <li key={w}>{w}</li>)}</ul> : null}
-      <table className="w-full text-left"><thead><tr className="text-xs uppercase text-slate-500"><th>Charged metal</th><th>kg</th><th>Value per kg</th><th>Basis</th></tr></thead>
+      <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr className="text-xs uppercase text-slate-500"><th>Charged metal</th><th>kg</th><th>Value per kg</th><th>Basis</th></tr></thead>
         <tbody>{sheet.lines.map((l) => <tr key={l.lot_id} className="border-t"><td>{l.label}</td><td>{kg(l.kg)}</td><td>{inr(l.value_per_kg)}</td><td>{l.basis.replaceAll("_", " ")}</td></tr>)}
-          {sheet.additions.map((a) => <tr key={a.material_id} className="border-t"><td>{a.name} (addition)</td><td>{kg(a.kg)}</td><td>{inr(a.cost_per_kg)}</td><td>material price</td></tr>)}</tbody></table>
+          {sheet.additions.map((a) => <tr key={a.material_id} className="border-t"><td>{a.name} (addition)</td><td>{kg(a.kg)}</td><td>{inr(a.cost_per_kg)}</td><td>material price</td></tr>)}</tbody></table></div>
       <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
         <dt>Metal</dt><dd>{inr(sheet.metal_cost)}</dd><dt>Master alloy additions</dt><dd>{inr(sheet.additions_cost)}</dd>
         <dt>Conversion</dt><dd>{inr(sheet.conversion_cost)}</dd>
@@ -133,11 +133,11 @@ function PlanView({ plan, canSeeCost }: { plan: Plan; canSeeCost: boolean }) {
     <section className="space-y-2 rounded-2xl border border-slate-200 p-4 text-sm">
       <h3 className="font-bold">{plan.objective === "lowest_cost" ? "Lowest-cost charge" : "Most-scrap charge"}</h3>
       {!plan.feasible ? <p role="alert" className="text-amber-900">{plan.reason}</p> : <>
-        <table className="w-full text-left"><thead><tr className="text-xs uppercase text-slate-500"><th>Charge</th><th>kg</th></tr></thead>
-          <tbody>{plan.lines.map((l) => <tr key={l.key} className="border-t"><td>{l.label}{l.kind === "material" ? " (material)" : ""}</td><td>{kg(l.kg)}</td></tr>)}</tbody></table>
+        <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr className="text-xs uppercase text-slate-500"><th>Charge</th><th>kg</th></tr></thead>
+          <tbody>{plan.lines.map((l) => <tr key={l.key} className="border-t"><td>{l.label}{l.kind === "material" ? " (material)" : ""}</td><td>{kg(l.kg)}</td></tr>)}</tbody></table></div>
         <p>Scrap {kg(plan.scrap_kg)} · purchased metal {kg(plan.purchased_kg)}{canSeeCost ? ` · cost ${inr(plan.total_cost)} (${inr(plan.cost_per_kg)}/kg charged)` : ""}</p>
-        <table className="w-full text-left"><thead><tr className="text-xs uppercase text-slate-500"><th>Element</th><th>Predicted %</th><th>Specification %</th><th>Aimed within %</th></tr></thead>
-          <tbody>{plan.predicted.map((e) => <tr key={e.element} className="border-t"><td>{e.element}</td><td>{e.predicted}</td><td>{e.min} – {e.max}</td><td>{e.target_min} – {e.target_max}</td></tr>)}</tbody></table>
+        <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr className="text-xs uppercase text-slate-500"><th>Element</th><th>Predicted %</th><th>Specification %</th><th>Aimed within %</th></tr></thead>
+          <tbody>{plan.predicted.map((e) => <tr key={e.element} className="border-t"><td>{e.element}</td><td>{e.predicted}</td><td>{e.min} – {e.max}</td><td>{e.target_min} – {e.target_max}</td></tr>)}</tbody></table></div>
       </>}
     </section>
   );
@@ -176,9 +176,9 @@ export function ChargeSetup({ setup }: { setup: SetupList }) {
   const s = useSend();
   return (
     <div className="space-y-4 text-sm">
-      <table className="w-full text-left"><thead><tr className="text-xs uppercase text-slate-500"><th>Material</th><th>Kind</th><th>Composition %</th><th>Certificate</th>{setup.can_see_cost ? <th>Price ₹/kg today</th> : null}</tr></thead>
+      <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr className="text-xs uppercase text-slate-500"><th>Material</th><th>Kind</th><th>Composition %</th><th>Certificate</th>{setup.can_see_cost ? <th>Price ₹/kg today</th> : null}</tr></thead>
         <tbody>{setup.materials.map((m) => <tr key={m.id} className="border-t"><td>{m.name}{m.active ? "" : " (inactive)"}</td><td>{MATERIAL_KIND_LABEL[m.kind]}</td>
-          <td>{Object.entries(m.composition).map(([e, v]) => `${e} ${v}`).join(", ")}</td><td>{m.certificate_reference}</td>{setup.can_see_cost ? <td>{inr(m.cost_per_kg)}</td> : null}</tr>)}</tbody></table>
+          <td>{Object.entries(m.composition).map(([e, v]) => `${e} ${v}`).join(", ")}</td><td>{m.certificate_reference}</td>{setup.can_see_cost ? <td>{inr(m.cost_per_kg)}</td> : null}</tr>)}</tbody></table></div>
       {!setup.materials.length ? <p className="text-slate-600">No charge materials yet. Add primary aluminium and the master alloys the furnace uses.</p> : null}
       {setup.can_manage_metallurgy ? <form className="grid gap-2 sm:grid-cols-4" onSubmit={(e) => { e.preventDefault(); const d = new FormData(e.currentTarget);
         const composition = parseComposition(String(d.get("composition") ?? ""));
@@ -199,8 +199,8 @@ export function ChargeSetup({ setup }: { setup: SetupList }) {
         <Button disabled={s.busy} className="sm:col-span-4">Record price</Button>
       </form> : null}
       <h3 className="pt-2 font-bold">Element recovery and assay uncertainty</h3>
-      <table className="w-full text-left"><thead><tr className="text-xs uppercase text-slate-500"><th>Element</th><th>Recovery %</th><th>Assay uncertainty ±%</th><th>Source</th></tr></thead>
-        <tbody>{setup.recoveries.map((r) => <tr key={r.element} className="border-t"><td>{r.element}</td><td>{r.recovery_percent}</td><td>{r.assay_uncertainty_percent}</td><td>{r.source_reference}</td></tr>)}</tbody></table>
+      <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr className="text-xs uppercase text-slate-500"><th>Element</th><th>Recovery %</th><th>Assay uncertainty ±%</th><th>Source</th></tr></thead>
+        <tbody>{setup.recoveries.map((r) => <tr key={r.element} className="border-t"><td>{r.element}</td><td>{r.recovery_percent}</td><td>{r.assay_uncertainty_percent}</td><td>{r.source_reference}</td></tr>)}</tbody></table></div>
       {!setup.recoveries.length ? <p className="text-slate-600">No recoveries recorded. The advisor assumes full recovery and does not narrow limits until these are entered from trial heats.</p> : null}
       {setup.can_manage_metallurgy ? <form className="grid gap-2 sm:grid-cols-4" onSubmit={(e) => { e.preventDefault(); const d = new FormData(e.currentTarget);
         s.send({ command: "recovery.set", element: String(d.get("element")).trim(), recovery_percent: Number(d.get("recovery")), assay_uncertainty_percent: Number(d.get("uncertainty")), source_reference: String(d.get("source")) }, "Recovery saved."); }}>
