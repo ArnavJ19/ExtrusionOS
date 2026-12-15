@@ -70,6 +70,19 @@ end $$;
 create trigger a0_p13_workspace_known before insert or update on public.workspace_assignments for each row execute function private.p13_guard_workspace();
 
 -- ---------------------------------------------------------------- §40 the attention read for one workspace
+-- Whether the person may decide a payment release of this amount under the configured payment authority (as
+-- private.authority_enforce checks it): allowed at the first step, or as the second approver where a rule needs two.
+create function private.p13_release_allowed(p_company uuid, p_actor uuid, p_amount numeric, p_requester uuid)
+returns boolean language plpgsql stable security definer set search_path = pg_catalog as $$
+declare v jsonb;
+begin
+  v := private.authority_check_step(p_company, 'payment', p_amount, p_actor, p_requester, 1);
+  if not coalesce((v ->> 'configured')::boolean, false) then return true; end if;
+  if coalesce((v ->> 'allowed')::boolean, false) then return true; end if;
+  if not coalesce((v ->> 'requires_second')::boolean, false) then return false; end if;
+  return coalesce((private.authority_check_step(p_company, 'payment', p_amount, p_actor, p_requester, 2) ->> 'allowed')::boolean, false);
+end $$;
+
 create function private.p13_attention(p_company uuid, p_actor uuid, p_role text, p_workspace text)
 returns jsonb language plpgsql stable security definer set search_path = pg_catalog as $$
 declare w record; v_money boolean := p_role = any(private.p6_cost_roles()); v_now timestamptz := clock_timestamp(); v_today date := private.business_today();
@@ -131,15 +144,16 @@ begin
       and coalesce(t.workflow_due_at, (t.due_date + 1)::timestamptz) < v_now;
   v_overdue := jsonb_build_object('count', n, 'state', 'ok', 'items', items, 'href', '/tasks/database');
 
-  -- What evidence is missing: records whose required evidence was never recorded, by department.
+  -- What evidence is missing: records whose required evidence was never recorded, by department. Shipment evidence
+  -- (load photo, lorry receipt, test certificate, e-way bill) is not proof of delivery, so it does not clear the POD gap.
   n := 0; items := '[]'::jsonb;
   if 'dispatch' = any(w.departments) then
     select count(*), coalesce((select jsonb_agg(jsonb_build_object('title', 'No proof of delivery: ' || coalesce(d2.dispatch_number, 'dispatch'), 'detail', 'Delivered ' || to_char(d2.delivered_at at time zone 'Asia/Kolkata', 'DD Mon'),
         'href', '/dispatches/' || d2.id, 'due', null, 'severity', 'medium') order by d2.delivered_at)
         from (select d.* from public.dispatches d where d.company_id = p_company and d.delivery_status = 'delivered' and d.delivered_at >= v_now - interval '30 days'
-          and d.proof_of_delivery_url is null and not exists (select 1 from public.shipment_evidence e where e.company_id = p_company and e.dispatch_id = d.id) order by d.delivered_at limit 5) d2), '[]'::jsonb)
+          and d.proof_of_delivery_url is null order by d.delivered_at limit 5) d2), '[]'::jsonb)
       into n2, items2 from public.dispatches d where d.company_id = p_company and d.delivery_status = 'delivered' and d.delivered_at >= v_now - interval '30 days'
-        and d.proof_of_delivery_url is null and not exists (select 1 from public.shipment_evidence e where e.company_id = p_company and e.dispatch_id = d.id);
+        and d.proof_of_delivery_url is null;
     n := n + n2; items := items || items2;
   end if;
   if w.departments && array['production', 'factory_management', 'production_planning'] then
@@ -162,10 +176,15 @@ begin
   v_evidence := jsonb_build_object('count', n, 'state', 'ok', 'items', (select coalesce(jsonb_agg(e), '[]'::jsonb) from (select e from jsonb_array_elements(items) e limit 5) z), 'href', '/tasks');
 
   -- What is waiting for my decision: proposals I may decide, and the approvals my role gives.
+  -- Quotations and expenses use the approval inbox's own predicate (role defaults, configured authority bands, second
+  -- approver), so a decision the person cannot take is never counted; payment releases use the same authority check.
   select (select count(*) from public.proposals pr where pr.company_id = p_company and pr.status = 'open' and p_role = any(pr.decide_roles))
-    + case when p_role in ('owner', 'admin', 'sales_manager') then (select count(*) from public.quotes q where q.company_id = p_company and q.deleted_at is null and q.status = 'internal_review') else 0 end
-    + case when p_role in ('owner', 'admin', 'accounts') then (select count(*) from public.expense_ledger e where e.company_id = p_company and e.approval_status = 'pending_approval') else 0 end
-    + case when p_role in ('owner', 'admin') then (select count(*) from public.payment_release_requests r where r.company_id = p_company and r.status = 'requested') else 0 end
+    + case when p_role in ('owner', 'admin', 'sales_manager') then (select count(*) from public.quotes q where q.company_id = p_company and q.deleted_at is null and q.status = 'internal_review'
+        and private.approval_role_allowed(p_role, 'quote', q.low_margin_approval_required, q.grand_total)) else 0 end
+    + case when p_role in ('owner', 'admin', 'accounts') then (select count(*) from public.expense_ledger e where e.company_id = p_company and e.deleted_at is null and e.approval_status = 'pending_approval'
+        and private.approval_role_allowed(p_role, 'expense', null, e.total_amount)) else 0 end
+    + case when p_role in ('owner', 'admin') then (select count(*) from public.payment_release_requests r where r.company_id = p_company and r.status = 'requested'
+        and r.requested_by is distinct from p_actor and private.p13_release_allowed(p_company, p_actor, r.amount, r.requested_by)) else 0 end
     into n;
   v_approvals := jsonb_build_object('count', n, 'state', 'ok', 'items', '[]'::jsonb,
     'href', case when p_role in ('owner', 'admin', 'sales_manager', 'accounts') then '/tasks/approvals' else '/automation/proposals' end);
@@ -403,7 +422,7 @@ begin
 end $$;
 revoke all on function public.workspace_command(text, jsonb) from public, anon;
 grant execute on function public.workspace_command(text, jsonb) to authenticated;
-revoke all on function private.p13_workspaces(), private.p13_guard_workspace(), private.p13_attention(uuid, uuid, text, text),
+revoke all on function private.p13_release_allowed(uuid, uuid, numeric, uuid), private.p13_workspaces(), private.p13_guard_workspace(), private.p13_attention(uuid, uuid, text, text),
   private.p13_metric(text, text, text, text, numeric, text, text, text, text, timestamptz), private.p13_control_tower(uuid, text) from public, anon, authenticated;
 
 comment on table public.workspace_assignments is 'Phase 13 §41: the staff workspace(s) the owner or admin assigned to a person; adds no permission.';

@@ -140,3 +140,26 @@ test("P13 §42: the control tower returns 19 drillable metrics in explicit state
   await refused(ws("control_tower", {}, i.production), /not permitted/);
   await refused(ws("control_tower", {}, i.sales), /not permitted/);
 });
+
+test("P13 review fixes: shipment evidence is not proof of delivery; decisions count only what the person may approve", async () => {
+  const dispatchManager = i.dispatchManager;
+  const before = attentionSchema.parse(await ws("attention", { workspace: "dispatch" }, dispatchManager)).evidence.count;
+  const o = await f.order({ kg: 200 });
+  const dispatch = f.next();
+  await f.seed(`insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles) values($1,$2,$3,'DC-P13-POD',current_date,'pending',200,1)`, [dispatch, i.company, o.order]);
+  await f.seed("update dispatches set delivery_status='delivered', delivered_at=now(), proof_of_delivery_url=null where id=$1", [dispatch]);
+  await f.seed("insert into shipment_evidence(company_id,dispatch_id,kind,storage_path,mime_type,uploaded_by) values($1,$2,'eway_bill',$3,'application/pdf',$4)",
+    [i.company, dispatch, `${i.company}/${dispatch}/eway.pdf`, i.dispatchManager]);
+  const after = attentionSchema.parse(await ws("attention", { workspace: "dispatch" }, dispatchManager));
+  assert.equal(after.evidence.count, before + 1, "an e-way bill does not clear the missing proof of delivery");
+  assert.ok(after.evidence.items.some((x) => x.href === `/dispatches/${dispatch}`));
+
+  // A low-margin quotation needs the owner or admin (inbox default), so a sales manager is not shown it as their decision.
+  const sm = attentionSchema.parse(await ws("attention", { workspace: "sales_manager" }, i.salesManager)).approvals.count;
+  const own = attentionSchema.parse(await ws("attention", { workspace: "owner" }, i.owner)).approvals.count;
+  await f.reviewQuote({ total: 30000, lowMargin: true });
+  assert.equal(attentionSchema.parse(await ws("attention", { workspace: "sales_manager" }, i.salesManager)).approvals.count, sm);
+  assert.equal(attentionSchema.parse(await ws("attention", { workspace: "owner" }, i.owner)).approvals.count, own + 1);
+  await f.reviewQuote({ total: 30000 });
+  assert.equal(attentionSchema.parse(await ws("attention", { workspace: "sales_manager" }, i.salesManager)).approvals.count, sm + 1);
+});
