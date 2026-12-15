@@ -91,6 +91,10 @@
     { "id": "P18-02", "domain": "kpi", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216400000_phase18_kpi_dictionary.sql", "tests/phase18-kpi-sql.test.mjs"], "hosted": "not_applied" },
     { "id": "P18-03", "domain": "kpi", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216400000_phase18_kpi_dictionary.sql", "tests/phase18-kpi-sql.test.mjs"], "hosted": "not_applied" },
     { "id": "P18-04", "domain": "kpi", "status": "implemented_unverified", "evidence": ["app/(dashboard)/insights/kpis/dictionary/page.tsx", "app/(dashboard)/insights/kpis/dictionary/[key]/page.tsx", "app/api/reports/kpi-dictionary/export/route.ts", "lib/kpi/values.ts"], "hosted": "not_applied" },
-    { "id": "P18-05", "domain": "kpi", "status": "partial", "evidence": ["lib/kpi/dictionary.ts"], "hosted": "n/a", "note": "Working capital not measurable (stock not valued at cost); cash-flow forecast accuracy covers receipts only" }
+    { "id": "P18-05", "domain": "kpi", "status": "partial", "evidence": ["lib/kpi/dictionary.ts"], "hosted": "n/a", "note": "Working capital not measurable (stock not valued at cost); cash-flow forecast accuracy covers receipts only" },
+    { "id": "P19-01", "domain": "testing", "status": "verified_complete", "evidence": ["scripts/verify-phase19-postgres.mjs"], "hosted": "n/a" },
+    { "id": "P19-02", "domain": "testing", "status": "verified_complete", "evidence": ["tests/phase19-properties.test.mjs"], "hosted": "n/a" },
+    { "id": "P19-03", "domain": "testing", "status": "verified_complete", "evidence": ["sql/phase19-invariants.sql", "tests/phase19-scenarios-sql.test.mjs"], "hosted": "n/a" },
+    { "id": "P19-04", "domain": "testing", "status": "partial", "evidence": ["docs/final-development/08_TEST_AND_REGRESSION_REGISTER.md"], "hosted": "n/a", "note": "43 of 50 scenarios verified; 7 partial named in the register" }
   ]
 }

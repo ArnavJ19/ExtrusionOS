@@ -86,3 +86,77 @@ Full gates: lint pass; typecheck pass; build pass (`/tasks/procedures/coverage` 
 | `sql/fs-schema-contracts.sql` | Phase 5 contracts (frozen guard enabled, RLS on policy and requests, anon refused, no direct inserts, new scenario kinds) | pass |
 
 Full gates: lint pass; typecheck pass; build pass (`/production/aps` built); unit 1,437/1,437; `db:checksums` 524 match; `db:authority --check` current; native PostgreSQL 17 `test:postgres`: 2 baselines + 524 migrations replayed, contracts pass, all 10 batches pass. PGlite `test:database` 2,213/2,224. The run crossed IST midnight, and 11 tests in five files (`fs-events-communication`, `fs-phase4`, `nov-batch3`, `order-lifecycle-orchestration`, `order-lifecycle-orchestration-phase8`) failed on the gap between the IST business date and the UTC date, for example "A payment receipt dated 2026-12-13 cannot predate its invoice dated 2026-12-14". The same 11 fail identically with the Phase 5 migration removed (rerun at 18:46 UTC, 80 pass / 11 fail both ways), so they are pre-existing and depend on the clock: they fail only between 00:00 and 05:30 IST. Recorded as a test-harness defect: these tests mix UTC and IST "today".
+
+## Phase 19 — §54 scenario validation matrix (15 Dec 2026)
+
+**What was added.**
+- `tests/phase19-properties.test.mjs`: 8 fast-check properties, 400 generated cases each. They cover receipt allocation and invoice settlement to the paisa, bundle piece conservation, furnace charge split, billet planning, process mass balance, margin and per-kg agreement, and price from a target margin.
+- `tests/phase19-scenarios-sql.test.mjs` (3): lifecycle scenarios through the real commands, with the invariant sweep after every step.
+- `scripts/verify-phase19-postgres.mjs`: native PostgreSQL, independent `psql` backends with real row locks. It runs in `npm run test:postgres` after the FS gates.
+- `sql/phase19-invariants.sql`: 17 cross-domain invariants, read-only. They cover money (paid and credited amounts equal receipts and credit notes, balance within total), company isolation of child records, and metal (allocation and reservation within what exists).
+
+**Where the invariants ran.**
+- After the PGlite scenarios and after the native scenarios.
+- Against hosted on 15 Dec 2026: all 17 hold, but hosted has no transactional rows yet (0 invoices, payments, dispatches, jobs, billets), so that run proves only that the sweep executes there.
+
+**Matrix status.**
+- **Verified**: a test drives the scenario through the database, valid and invalid paths.
+- **Partial**: some aspects are tested, gaps named.
+- The native PostgreSQL 18.3 run here passed 9/9. CI runs it on PostgreSQL 17.
+
+| # | Scenario | Evidence | Status |
+| --- | --- | --- | --- |
+| 1 | Standard extrusion order | OLO stage tests (`order-lifecycle-orchestration*-sql`), `phase19-scenarios-sql` invoice → receipts to paid | Partial: no single test runs quote → cash end to end |
+| 2 | New profile and die development | `order-lifecycle-orchestration-phase8-sql` custom die trial failure/approval; `phase9-die-sql` approvals need a passed trial | Verified |
+| 3 | Customer drawing approval | `nov-batch3-sql` NOV-056 drawing revision; OLO phase 8 customer drawing revision | Verified |
+| 4 | Quotation revision | `autopilot-batch3-sql` AP-031 requote; `quote-revision-compare` | Verified |
+| 5 | Advance-payment order | `order-lifecycle-orchestration-batch3-sql` advances cover the requirement | Verified |
+| 6 | Credit-limit order | `autopilot-batch3-sql` AP-032 over-limit → credit hold, approver ≠ creator, expired cover refused | Verified |
+| 7 | Urgent-order insertion | `order-line-schedule-sql` urgent line; `nov-batch9-sql-c` NOV-024 | Partial: no test of re-sequencing a frozen schedule for an urgent job |
+| 8 | In-house billet manufacturing | `verify-fs-postgres` cast result and melt loss; `phase6-foundry-sql` heat cost | Verified |
+| 9 | External billet procurement | `fs-batch7-purchased-billet-receipt-sql`; `verify-fs-batch7-postgres` certified receipt | Verified |
+| 10 | Billet chemistry failure | **`verify-phase19-postgres`** failed heat held; `fs-foundry-workstream` | Verified |
+| 11 | Failed chemistry after billet issue | **`verify-phase19-postgres`**: a failing retest opens a heat recall and holds the free billets; allocated billets stay traceable | Verified |
+| 12 | Heat recall after dispatch | `fs-recall-count-scrap-sql`; `phase8-quality-sql` recall on an ancestor | Verified |
+| 13 | Concurrent billet allocation | **`verify-phase19-postgres`**: held race and simultaneous race, exactly one winner, counts exact | Verified (native) |
+| 14 | Wrong billet diameter | **`verify-phase19-postgres`** refused, billet stays free | Verified (native) |
+| 15 | Wrong alloy | **`verify-phase19-postgres`** refused, billet stays free | Verified (native) |
+| 16 | Die failure | `phase9-die-sql` open failure blocks fitness, jobs and quotes at risk; `phase5-aps-sql` | Verified |
+| 17 | Press breakdown | `fs-events-communication-sql` dispatcher tasks; `fs-phase4-sql` FS-26; `nov-batch5-sql` NOV-026; Phase 18 MTTR | Verified |
+| 18 | Partial production | `order-lifecycle-orchestration-sql` partial QC is not completion; `phase19-scenarios-sql` | Verified |
+| 19 | Multi-line production | `autopilot-batch5-operations-sql` AP-063 line dates; `order-line-schedule-sql` | Verified |
+| 20 | Extrusion rejection | `task-trigger-sql` rejected inspection task; OLO phase 5 final QC rejection; `phase19-scenarios-sql` | Verified |
+| 21 | Ageing failure | OLO phase 8 ageing deviation; `order-lifecycle-orchestration-phase5-sql` ageing after finishing | Partial: no hardness-failure → rework path test |
+| 22 | Rework and reinspection | `department-handoff-sql` rework hands over approved kg; `inspection-plan-sql`; `guided-sop-sql` 66 | Verified |
+| 23 | External finishing | `department-handoff-sql` finishing receipt → QC once; `finishing-receipts-browser` | Verified |
+| 24 | Customer-owned metal | `nov-batch10-sql-c` NOV-032; `nov-batch9-sql-c` NOV-029 | Verified |
+| 25 | Partial packaging | `department-handoff-sql` packed kg handed once | Partial: no split-shift partial pack test |
+| 26 | Bundle splitting | `phase10-inventory-sql` retail split with kg balance; `phase19-properties` piece conservation | Verified |
+| 27 | Concurrent stock allocation | `verify-fs-batch7-postgres` independent sessions commit one dispatch; `stock-production-sql` over-allocation rolls back | Verified (native) |
+| 28 | Inter-warehouse transfer | OLO phase 6 finished-goods transfer (scan in, short close); `nov-batch10-sql-b` | Verified |
+| 29 | Retail sale | `phase10-inventory-sql` counter sale → invoice | Verified |
+| 30 | Dealer receipt | `dealer-boundary-hardening` atomic idempotent receipt; `enterprise-access-dealer-workflows` | Verified |
+| 31 | Partial dispatch | `eos-batch6-core-sql` 29; `nov-batch6-sql` NOV-058 short close; `phase19-scenarios-sql` | Verified |
+| 32 | Finance-blocked dispatch | `autopilot-batch3-sql` AP-032 gate-out refused under credit hold; `dispatch-reservation-availability` | Verified |
+| 33 | Failed loading verification | `fs-dispatch-stream` verified loading and retry; `autopilot-batch4-sql` AP-018 refusals recorded | Verified |
+| 34 | Delivery discrepancy | `nov-batch5-sql` NOV-076; `nov-batch9-sql` NOV-078; Phase 18 delivery discrepancies | Verified |
+| 35 | Customer complaint | OLO phase 7 complaint flow; `autopilot-batch6-sql` AP-053 | Verified |
+| 36 | Product return | `nov-batch5-sql` NOV-076 returns; `financial-closure` returned dispatches leave receivables | Verified |
+| 37 | Replacement order | OLO phase 7 free replacement on its own dispatch, never invoiced | Verified |
+| 38 | Credit-note issue | `credit-note-idempotency`, `credit-note-reissue`, `autopilot-batch9-sql` AP-075 | Verified |
+| 39 | Bank reconciliation | `autopilot-batch3-sql` AP-024 statement import idempotent, reversed line re-receipted | Verified |
+| 40 | Month-end closure | `autopilot-batch1-sql` AP-059 close by proposal, approved reopen, back-dated flags | Verified |
+| 41 | Offline shop-floor capture | `fs-shop-floor-sql` offline queue sends once; `offline-transport-browser`; Phase 17 | Verified |
+| 42 | Duplicate submission | `phase19-scenarios-sql` receipt retry posts once; **native** duplicate allocation; `approval-inbox-sql` | Verified |
+| 43 | Network interruption | **`verify-phase19-postgres`** killed backend leaves no allocation or lock; retry succeeds | Verified (native) |
+| 44 | Cross-company access | **native** foreign owner sees and allocates nothing; `phase19-scenarios-sql`; per-phase SQL tests | Verified |
+| 45 | Cross-department access | **native** sales refused allocation; production refused receipts; per-phase role tests | Verified |
+| 46 | Expired device/operator session | `autopilot-batch2-sql` AP-011 station session; Phase 17 sign-in expired prompt | Verified |
+| 47 | Failed scheduled job | `autopilot-batch1-sql` AP-001 three failed windows alert; `autopilot-batch6-sql` AP-100 | Verified |
+| 48 | Failed event delivery | `fs-events-communication-sql` dispatcher and webhook statuses; Phase 16 delivery signals | Verified |
+| 49 | Backup restoration | Phase 17 local restore drill 9/9 (`12_DISASTER_RECOVERY_RUNBOOK.md` §8) | Partial: no hosted backup or drill (D-47) |
+| 50 | Deployment compatibility and rollback | Phase 17 compatibility check, `check-migration-ledger`, schema contracts | Partial: no rollback drill run |
+
+**Aspects not covered in this environment.**
+- **UI behaviour.** `npm run test:browser` needs Chromium, and the CI browser job runs it. It was not run here.
+- **Rollback drills.** Rollback and recovery drills are procedures owned by the owner (runbook §5, plan §3).
