@@ -62,6 +62,14 @@ Implemented on this branch, not applied to hosted (D-32): `20261215600000` re-au
 
 Implemented on this branch, not applied to hosted (D-34): `20261215700000` re-audits §40–44. 22 workspaces over the 15 roles (`/workspace`, `/workspace/[key]`), each answering what needs attention, what is assigned, blocked, overdue, what evidence is missing, what waits for my decision, and the next action; the dashboard opens with the person's workspace. Owner/admin assign workspaces on `/settings/workspaces` (audited, no added permission). `/insights/control-tower` shows 19 drillable metrics in explicit states (measured, measured zero, not recorded, unavailable, restricted). Floor stations link shift handover in English and Hindi; four overflow-prone tables fixed and guarded by a test. Open: D-33, D-34.
 
+## Phase 14 status
+
+`20261215800000` re-audits §45 (`04_CONFIGURATOR_ENGINEERING_AUDIT.md`).
+- `/systems-configurator/integrity` checks every live configuration against the controlled profile, drawing, hardware, glass, quotation, customer and order records.
+- `/systems-configurator/projects/[id]/integration` maps one configuration onto the 16 §45 integrations.
+- Advanced engineering stays in the fenestration workstream (D-01).
+- Apply approved (D-36); kg/m tolerance D-35.
+
 ## Exact next actions, in order
 
 1. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
@@ -78,7 +86,8 @@ Implemented on this branch, not applied to hosted (D-34): `20261215700000` re-au
 12. Owner answers D-27, D-28 (overhead rate) and D-29 (order/invoice discounts). Phase 11 is applied (D-30).
 13. Release owner answers D-32 (apply Phase 12); owner reviews D-31 thresholds on `/insights/intelligence`.
 14. Owner answers D-33 (who gets which workspace) and assigns them on `/settings/workspaces`; release owner answers D-34 (apply Phase 13).
-15. Phase 14 of the directive (systems configurator and engineering integration).
+15. Owner of D-01: fix `20261213060000_fenestration_site_surveys`, replay the fenestration chain, reconcile with the 9 hosted migrations, then merge; fix P14-A2 in `profile-optimization.ts` with it.
+16. Phase 15 of the directive (security, privacy and enterprise governance, §46–48).
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
 `FS_REPLAY_SQL_TIMEOUT_MS=600000 FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`. Recreate the container before each run.

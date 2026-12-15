@@ -19,6 +19,7 @@ export const APP_DESTINATIONS = [
   { href: "/ai/quotation-assistant", label: "AI Quotes", icon: "Bot", roles: ["owner", "admin", "sales_manager", "sales"], module: "ai_assistant" },
   { href: "/ai/factory-assistant", label: "Factory Assistant", icon: "Bot", roles: ["owner", "admin", "sales_manager", "sales", "accounts", "factory_manager", "production_manager", "quality"], module: "ai_assistant" },
   { href: "/systems-configurator", label: "Configurator", icon: "PackageCheck", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "viewer"] },
+  { href: "/systems-configurator/integrity", label: "Configurator integrity", icon: "ShieldCheck", roles: ["owner", "admin", "sales_manager", "production_manager", "factory_manager"] },
   { href: "/communications/whatsapp", label: "WhatsApp", icon: "FileText", roles: ["owner", "admin", "sales_manager", "sales"] },
   { href: "/barcode", label: "QR Gen", icon: "QrCode", roles: ["owner", "admin", "production_manager", "dispatch_manager"] },
   { href: "/scan", label: "Scanner", icon: "Search", roles: ["owner", "admin", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "quality"] },

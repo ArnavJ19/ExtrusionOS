@@ -31140,6 +31140,9 @@ isOneToOne: false
 "configurator_engineering_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"configurator_integration_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
+                           },
 "configure_foundry_instrument":
 { Args: { "p_calibration": string,"p_code": string,"p_kind": string,"p_label": string,"p_machine": string }; Returns: Json
                            },
