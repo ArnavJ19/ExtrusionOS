@@ -68,6 +68,10 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P12-01 | One operational intelligence framework: 15 domains over existing jobs, proposals and exceptions, with job freshness (§37) | `20261215600000`, `/insights/intelligence` | `implemented_unverified` | phase 12 SQL + unit tests | not applied (D-32) |
 | P12-02 | 18 deterministic recommendations, each with the ten required fields; money kinds for finance roles only (§38) | `20261215600000`, `/insights/intelligence/recommendations` | `implemented_unverified` | phase 12 SQL + unit tests | thresholds D-31; not applied (D-32) |
 | P12-03 | AI governance: provider configuration, audit history, human review, protected decisions with their controls (§39) | `20261215600000`, `/ai/governance` | `implemented_unverified` | phase 12 SQL + unit tests | not applied (D-32) |
+| P13-01 | Six-question attention read with next action for every workspace; home page opens with it (§40) | `20261215700000`, `/workspace/[key]`, `/dashboard` | `implemented_unverified` | phase 13 SQL + unit tests | not applied (D-34) |
+| P13-02 | 22 role workspaces over the 15 roles; owner/admin assignment, audited, no added permission (§41) | `20261215700000`, `/workspace`, `/settings/workspaces` | `implemented_unverified` | phase 13 SQL + unit tests | policy D-33; not applied (D-34) |
+| P13-03 | Control tower: 19 drillable metrics with measured / zero / not recorded / unavailable / restricted states (§42) | `20261215700000`, `/insights/control-tower` | `implemented_unverified` | phase 13 SQL + unit tests | not applied (D-34) |
+| P13-04 | Shop floor: shift handover from every station, bilingual (§43); tables overflow-safe and guarded by a test (§44) | `floor-app.tsx`, four table fixes | `implemented_unverified` | phase 13 unit test | browser sweep pending (AUD-007) |
 | P7-03 | Edge devices: kinds, simulated/commissioned, health, buffering, CSV and Modbus adapters (§23) | `20261214100000`, `scripts/edge/` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | OPC UA, MQTT and site commissioning D-17 |
 
 ## Domain requirements (Phases 2–20)
@@ -85,4 +89,4 @@ Every domain below is `not_reaudited`. The parallel domain audit could not run (
 | Quality, material release authority, traceability, QMS | §24–26 | `not_reaudited` |
 | Inventory, warehouse, QR bundles, dispatch, dealer/retail | §29–31 | re-audited in Phase 10 (P10-01..03) |
 | Finance, procurement, costing, profitability, KPIs | §34–35, §53 | §34–35 re-audited in Phase 11 (P11-02, P11-04); §53 not re-audited |
-| UX consolidation, control tower, configurator, performance, observability, DR | §40–45, §49–52 | `not_reaudited` |
+| UX consolidation, control tower, configurator, performance, observability, DR | §40–45, §49–52 | §40–44 re-audited in Phase 13 (P13-01..04); §45, §49–52 not re-audited |
