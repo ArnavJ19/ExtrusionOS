@@ -70,6 +70,15 @@ Applied to hosted 15 Dec 2026: `20261215800000` (ledger 20261215092452, D-36) an
 - Advanced engineering stays in the fenestration workstream (D-01).
 - Apply approved (D-36); kg/m tolerance D-35.
 
+
+## Phase 15 status
+
+Implemented on `feat/phase15-security`, not applied to hosted (D-41). Migration `20261216100000` does three things:
+- removes signed-out (`anon`) table and sequence privileges, now and by default;
+- adds `private.p15_security_checks()` (10 checks, shown on `/settings/security/verification`);
+- adds the §48 audit catalogue and coverage (`/settings/security/audit-coverage`): it attaches the generic history trigger to 47 untraced consequential tables and makes 2 evidence tables append-only.
+
+§47 report: `05_REPOSITORY_SECURITY_REPORT.md`. No credential was found in the tree or the history. The repository is public (D-40).
 ## Exact next actions, in order
 
 1. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
@@ -87,7 +96,8 @@ Applied to hosted 15 Dec 2026: `20261215800000` (ledger 20261215092452, D-36) an
 13. Release owner answers D-32 (apply Phase 12); owner reviews D-31 thresholds on `/insights/intelligence`.
 14. Owner answers D-33 (who gets which workspace) and assigns them on `/settings/workspaces`; release owner answers D-34 (apply Phase 13).
 15. Owner of D-01: fix `20261213060000_fenestration_site_surveys`, replay the fenestration chain, reconcile with the 9 hosted migrations, then merge; fix P14-A2 in `profile-optimization.ts` with it.
-16. Phase 15 of the directive (security, privacy and enterprise governance, §46–48).
+16. Release owner answers D-41 (apply Phase 15); owner answers D-40 (repository visibility, `main` ruleset, artifact retention).
+17. Phase 16 of the directive (performance, reliability and scale, §49–52).
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
 `FS_REPLAY_SQL_TIMEOUT_MS=600000 FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`. Recreate the container before each run.

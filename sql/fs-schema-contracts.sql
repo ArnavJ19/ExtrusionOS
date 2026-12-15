@@ -447,3 +447,18 @@ begin
     raise exception 'Phase 14 contract: findings and the integration map are read only through configurator_integration_command';
   end if;
 end $$;
+
+-- Phase 15 security posture and audit coverage (20261216100000).
+do $$
+declare v_failed text;
+begin
+  if has_function_privilege('anon', 'public.governance_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.governance_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.governance_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 15 contract: governance_command is a security-definer read for signed-in staff only';
+  end if;
+  select string_agg(check_key, ', ') into v_failed from private.p15_security_checks() where state = 'fail';
+  if v_failed is not null then
+    raise exception 'Phase 15 contract: database security checks fail: %', v_failed;
+  end if;
+end $$;

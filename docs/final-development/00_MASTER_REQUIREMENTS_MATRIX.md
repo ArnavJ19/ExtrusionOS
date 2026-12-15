@@ -78,6 +78,11 @@ Status vocabulary: `verified_complete`, `implemented_unverified`, `partial`, `de
 | P14-04 | Parametric configuration, revision control, glass calculations, cutting optimization, manufacturing documentation | committed configurator | `implemented_unverified` | existing configurator tests | extended by D-01 |
 | P14-05 | 2D dimensioned drawings, 3D, cross-sections, hardware placement, DXF export, installation documentation | fenestration workstream (uncommitted) | `partial` | D-01 reports "local and unverified" | owner of D-01 |
 | P14-06 | Hardware procurement, hardware/glass stock reservation, warranty and replacement for installed units | fenestration workstream (uncommitted) | `missing` | — | owner of D-01 |
+| P15-01 | Database security posture verified and enforced: RLS, grants, security-definer search paths, signed-out functions, policies, views, audit append-only (§46) | `20261216100000`, `/settings/security/verification`, PG17 contract | `implemented_unverified` | phase 15 SQL test | release owner (D-41) |
+| P15-02 | Signed-out role holds no table, view or sequence privilege, now and by default (§46) | `20261216100000` | `implemented_unverified` | phase 15 SQL test | release owner (D-38, D-41) |
+| P15-03 | Application boundaries: every API route authorizes on the server; service-role key server-only; CSP, same-origin, headers; constant-time signatures (§46) | `tests/phase15-security-unit.test.mjs`, `06_SECURITY_AND_ACCESS_MATRIX.md` | `verified_complete` | phase 15 unit test | — |
+| P15-04 | Repository security: visibility, secret scan of tree and history, artifact inventory, rotation and retention recommendations (§47) | `05_REPOSITORY_SECURITY_REPORT.md`, `scripts/security/scan-repository.mjs` | `implemented_unverified` | scanner unit test; scan run 15 Dec | owner (D-40: visibility, ruleset, retention) |
+| P15-05 | Consequential records traceable: append-only or before/after history with actor, role, time; corrections are new records (§48) | `20261216100000`, `/settings/security/audit-coverage` | `implemented_unverified` | phase 15 SQL test | release owner (D-39, D-41) |
 | P7-03 | Edge devices: kinds, simulated/commissioned, health, buffering, CSV and Modbus adapters (§23) | `20261214100000`, `scripts/edge/` | `implemented_unverified` (hosted) | phase 7 SQL + unit tests | OPC UA, MQTT and site commissioning D-17 |
 
 ## Domain requirements (Phases 2–20)
@@ -86,7 +91,7 @@ Every domain below is `not_reaudited`. The parallel domain audit could not run (
 
 | Domain | Directive sections | Status |
 | --- | --- | --- |
-| Identity, access, security, portals, AI governance | §39, §46–48 | §39 re-audited in Phase 12 (P12-03); §46–48 not re-audited |
+| Identity, access, security, portals, AI governance | §39, §46–48 | §39 re-audited in Phase 12 (P12-03); §46–48 in Phase 15 (P15-01..05) |
 | CRM, sales, commercial, metal exposure, approval authority | §32, §33, §36 | re-audited in Phase 11 (P11-01..03) |
 | Orchestration, events, tasks, Autopilot, SOP engine | §8–13, §37–38 | §8–13 in Phases 3–4; §37–38 re-audited in Phase 12 (P12-01, P12-02) |
 | Planning/APS, dies, maintenance | §14–16, §27–28 | `not_reaudited` |

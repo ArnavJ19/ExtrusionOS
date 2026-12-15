@@ -31778,6 +31778,9 @@ isOneToOne: false
 "get_unread_notification_count":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"governance_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
+                           },
 "guided_sop_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
