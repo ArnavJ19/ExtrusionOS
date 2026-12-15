@@ -65,8 +65,8 @@ test("FS-77 KPI values follow the dictionary: recovery over billet input, not ca
   assert.equal(v.recovery.status, "not_captured");
   assert.equal(v.recovery.value, null);
   assert.match(v.recovery.note, /no issued billet input/);
-  // OEE parts without data are not measurable, not zero; no target is stored.
-  for (const k of ["oee", "oee_availability", "oee_performance"]) { assert.equal(v[k].status, "not_measurable", k); assert.equal(v[k].value, null); }
+  // OEE parts without press run segments are not captured, never zero (Phase 18 measures them from the segments); no target is stored.
+  for (const k of ["oee", "oee_availability", "oee_performance"]) { assert.equal(v[k].status, "not_captured", k); assert.equal(v[k].value, null); }
   // FS-12 made conversion cost measurable; jobs without press time and die cost leave it "not captured", never zero.
   assert.equal(v.conversion_cost_per_tonne.status, "not_captured"); assert.equal(v.conversion_cost_per_tonne.value, null);
   // Finance KPIs only for owner, admin and accounts.

@@ -96,6 +96,8 @@ const roleRules: RoleRule[] = [
   { prefix: "/insights/mis", roles: ["owner", "admin", "accounts"] },
   // FS-77: the KPI dictionary with values (finance KPIs are withheld by the database for other roles).
   { prefix: "/insights/kpis", roles: ["owner", "admin", "accounts", "sales_manager", "factory_manager", "production_manager", "quality", "dispatch_manager"] },
+  // Phase 18: the canonical KPI dictionary; the same roles as KPI_ROLE_DEPARTMENTS in lib/kpi/dictionary.ts.
+  { prefix: "/insights/kpis/dictionary", roles: ["owner", "admin", "accounts", "sales_manager", "factory_manager", "production_manager", "quality", "dispatch_manager", "inventory_manager"] },
   { prefix: "/production/material-plan", roles: ["owner", "admin", "factory_manager", "inventory_manager", "accounts", "production_manager"] },
   { prefix: "/production/promise", roles: ["owner", "admin", "sales_manager", "sales", "factory_manager", "production_manager"] },
   { prefix: "/production/press-planning", roles: ["owner", "admin", "factory_manager", "production_manager", "production", "quality", "inventory_manager"] },

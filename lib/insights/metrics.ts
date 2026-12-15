@@ -115,17 +115,17 @@ export const METRICS = {
   },
   oee_availability: {
     key: "oee_availability", label: "OEE availability %", unit: "%", area: "production", financial: false,
-    definition: "Run time ÷ planned production time per press. Not measurable until press run and stop time is captured (FS-15)", excludes: "—",
+    definition: "Press run-segment hours ÷ planned shift hours of the presses that ran. Not reliable below 95 % of completed kg covered by run segments (Phase 18)", excludes: "—",
     source: "public.fs_kpi (private.kpi_values)", shownOn: ["/insights/kpis"], kpiKey: "oee_availability"
   },
   oee_performance: {
     key: "oee_performance", label: "OEE performance %", unit: "%", area: "production", financial: false,
-    definition: "Actual output rate ÷ approved ideal rate per press and profile. Not measurable until ideal rates are approved", excludes: "—",
+    definition: "Actual kg ÷ (run hours × the segment's standard kg per hour). Not reliable below 95 % of completed kg covered by run segments (Phase 18)", excludes: "—",
     source: "public.fs_kpi (private.kpi_values)", shownOn: ["/insights/kpis"], kpiKey: "oee_performance"
   },
   oee: {
     key: "oee", label: "OEE %", unit: "%", area: "production", financial: false,
-    definition: "Availability × performance × quality. Not measurable while availability and performance are not", excludes: "—",
+    definition: "Availability × performance × quality. Reported only when all three are measured (Phase 18)", excludes: "—",
     source: "public.fs_kpi (private.kpi_values)", shownOn: ["/insights/kpis"], kpiKey: "oee"
   },
   kwh_per_tonne: {

@@ -86,6 +86,11 @@
     { "id": "P17-03", "domain": "continuity", "status": "implemented_unverified", "evidence": ["scripts/dr/backup-storage.mjs", "docs/final-development/12_DISASTER_RECOVERY_RUNBOOK.md"], "hosted": "not_run" },
     { "id": "P17-04", "domain": "continuity", "status": "partial", "evidence": ["scripts/dr/restore-drill.mjs", "docs/final-development/12_DISASTER_RECOVERY_RUNBOOK.md"], "hosted": "not_run" },
     { "id": "P17-05", "domain": "continuity", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216300000_phase17_business_continuity.sql", "app/(dashboard)/settings/continuity/page.tsx", "tests/phase17-continuity-sql.test.mjs"], "hosted": "not_applied" },
-    { "id": "P17-06", "domain": "continuity", "status": "implemented_unverified", "evidence": ["docs/final-development/11_MIGRATION_AND_DEPLOYMENT_PLAN.md", "lib/continuity/continuity.ts"], "hosted": "n/a" }
+    { "id": "P17-06", "domain": "continuity", "status": "implemented_unverified", "evidence": ["docs/final-development/11_MIGRATION_AND_DEPLOYMENT_PLAN.md", "lib/continuity/continuity.ts"], "hosted": "n/a" },
+    { "id": "P18-01", "domain": "kpi", "status": "verified_complete", "evidence": ["lib/kpi/dictionary.ts", "docs/final-development/17_KPI_DICTIONARY.md", "tests/phase18-kpi-unit.test.mjs"], "hosted": "n/a" },
+    { "id": "P18-02", "domain": "kpi", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216400000_phase18_kpi_dictionary.sql", "tests/phase18-kpi-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P18-03", "domain": "kpi", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216400000_phase18_kpi_dictionary.sql", "tests/phase18-kpi-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P18-04", "domain": "kpi", "status": "implemented_unverified", "evidence": ["app/(dashboard)/insights/kpis/dictionary/page.tsx", "app/(dashboard)/insights/kpis/dictionary/[key]/page.tsx", "app/api/reports/kpi-dictionary/export/route.ts", "lib/kpi/values.ts"], "hosted": "not_applied" },
+    { "id": "P18-05", "domain": "kpi", "status": "partial", "evidence": ["lib/kpi/dictionary.ts"], "hosted": "n/a", "note": "Working capital not measurable (stock not valued at cost); cash-flow forecast accuracy covers receipts only" }
   ]
 }
