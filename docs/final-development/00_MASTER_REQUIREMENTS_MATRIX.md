@@ -106,4 +106,4 @@ Every domain below is `not_reaudited`. The parallel domain audit could not run (
 | Quality, material release authority, traceability, QMS | §24–26 | `not_reaudited` |
 | Inventory, warehouse, QR bundles, dispatch, dealer/retail | §29–31 | re-audited in Phase 10 (P10-01..03) |
 | Finance, procurement, costing, profitability, KPIs | §34–35, §53 | §34–35 re-audited in Phase 11 (P11-02, P11-04); §53 not re-audited |
-| UX consolidation, control tower, configurator, performance, observability, DR | §40–45, §49–52 | §40–44 re-audited in Phase 13 (P13-01..04); §45 in Phase 14 (P14-01..06); §49–51 in Phase 16 (P16-01..06); §52 not re-audited |
+| UX consolidation, control tower, configurator, performance, observability, DR | §40–45, §49–52 | §40–44 re-audited in Phase 13 (P13-01..04); §45 in Phase 14 (P14-01..06); §49–51 in Phase 16 (P16-01..06); §52 in Phase 17 (P17-01..06) |

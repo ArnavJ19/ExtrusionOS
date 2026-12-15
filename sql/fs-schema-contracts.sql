@@ -482,3 +482,25 @@ begin
     raise exception 'Phase 16 contract: performance checks fail: %', v_failed;
   end if;
 end $$;
+
+-- Phase 17 business continuity (20261216300000).
+do $$
+declare v_table text;
+begin
+  if has_function_privilege('anon', 'public.continuity_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.continuity_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.continuity_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 17 contract: continuity_command is a security-definer command for signed-in staff only';
+  end if;
+  foreach v_table in array array['continuity_backups', 'continuity_drills'] loop
+    if not (select relrowsecurity from pg_class where oid = ('public.' || v_table)::regclass)
+       or has_table_privilege('authenticated', 'public.' || v_table, 'insert') or has_table_privilege('authenticated', 'public.' || v_table, 'update')
+       or has_table_privilege('authenticated', 'public.' || v_table, 'delete') or has_table_privilege('anon', 'public.' || v_table, 'select')
+       or not exists (select 1 from pg_trigger where tgrelid = ('public.' || v_table)::regclass and tgname = 'p17_keep_record') then
+      raise exception 'Phase 17 contract: % is append-only and written only through the command', v_table;
+    end if;
+  end loop;
+  if (select (private.p17_objectives() ->> 'rpo_minutes')::int) <> 15 or (select (private.p17_objectives() ->> 'rto_minutes')::int) <> 120 then
+    raise exception 'Phase 17 contract: the proposed objectives are RPO 15 minutes and RTO 120 minutes (D-45)';
+  end if;
+end $$;

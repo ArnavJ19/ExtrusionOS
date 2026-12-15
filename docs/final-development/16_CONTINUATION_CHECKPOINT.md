@@ -89,6 +89,14 @@ Implemented on `feat/phase16-performance`, stacked on Phase 15; not applied to h
 - adds an incident register (`/settings/system-health/incidents`).
 
 On the application side, data polls pause in hidden tabs and server events are logged as structured JSON. The measurements are in `09_PERFORMANCE_BENCHMARKS.md`.
+## Phase 17 status
+
+Implemented on `feat/phase17-continuity`, stacked on Phase 16; not applied to hosted (D-46). §52 re-audited; see `12_DISASTER_RECOVERY_RUNBOOK.md` and `11_MIGRATION_AND_DEPLOYMENT_PLAN.md`.
+- Migration `20261216300000`: append-only backup receipts and recovery drills (measured RPO/RTO, second-person review), 12 continuity signals, runtime compatibility check. Pages `/settings/continuity`, `/backups`, `/drills`.
+- Scripts `scripts/dr/`: encrypted database backup, encrypted storage backup with `--verify`, restore drill into an empty local database (9 checks). A local PostgreSQL 18.3 drill passed 9/9.
+- Offline queue: sign-in-expired prompt; another employee's queued entries are counted, never shown.
+- Objectives RPO 15 min / RTO 2 h are proposed (D-45) and **not demonstrated**. Hosted is on the Supabase Free plan: no provider backup, no point-in-time recovery (D-47).
+
 ## Exact next actions, in order
 
 1. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
@@ -108,7 +116,8 @@ On the application side, data polls pause in hidden tabs and server events are l
 15. Owner of D-01: fix `20261213060000_fenestration_site_surveys`, replay the fenestration chain, reconcile with the 9 hosted migrations, then merge; fix P14-A2 in `profile-optimization.ts` with it.
 16. Release owner answers D-41 (apply Phase 15); owner answers D-40 (repository visibility, `main` ruleset, artifact retention).
 17. Release owner answers D-44 (apply Phase 16); owner answers D-43 (event-delivery cadence). Load multi-year synthetic volume on staging and measure the §50 p95 end to end; fix the home attention list (`ap_home_work`) if it stays the bottleneck.
-18. Phase 17 of the directive (disaster recovery and business continuity, §52).
+18. Owner answers D-45 (objectives) and D-47 (Pro plan with point-in-time recovery, off-provider place, key custody, retention); release owner answers D-46 (apply Phase 17). Then run the first hosted backup and a restore drill, record both on `/settings/continuity`, and have a second person confirm the drill.
+19. Phase 18 of the directive (KPI standardization and management reporting, §53).
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
 `FS_REPLAY_SQL_TIMEOUT_MS=600000 FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`. Recreate the container before each run.

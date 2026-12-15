@@ -80,6 +80,12 @@
     { "id": "P16-03", "domain": "performance", "status": "partial", "evidence": ["docs/final-development/09_PERFORMANCE_BENCHMARKS.md"], "hosted": "n/a" },
     { "id": "P16-04", "domain": "observability", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216200000_phase16_performance_observability.sql", "app/(dashboard)/settings/system-health/page.tsx", "app/(dashboard)/settings/system-health/latency/page.tsx", "tests/phase16-performance-sql.test.mjs"], "hosted": "not_applied" },
     { "id": "P16-05", "domain": "observability", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216200000_phase16_performance_observability.sql", "app/(dashboard)/settings/system-health/incidents/page.tsx", "tests/phase16-performance-sql.test.mjs"], "hosted": "not_applied" },
-    { "id": "P16-06", "domain": "observability", "status": "verified_complete", "evidence": ["lib/observability/log.ts", "tests/phase16-performance-unit.test.mjs"], "hosted": "n/a" }
+    { "id": "P16-06", "domain": "observability", "status": "verified_complete", "evidence": ["lib/observability/log.ts", "tests/phase16-performance-unit.test.mjs"], "hosted": "n/a" },
+    { "id": "P17-01", "domain": "continuity", "status": "verified_complete", "evidence": ["lib/offline/queue.ts", "components/modules/offline/offline-core.tsx", "tests/phase17-continuity-unit.test.mjs"], "hosted": "n/a" },
+    { "id": "P17-02", "domain": "continuity", "status": "implemented_unverified", "evidence": ["scripts/dr/backup-database.mjs", "scripts/dr/archive.mjs", "tests/phase17-continuity-unit.test.mjs", "docs/final-development/12_DISASTER_RECOVERY_RUNBOOK.md"], "hosted": "not_run" },
+    { "id": "P17-03", "domain": "continuity", "status": "implemented_unverified", "evidence": ["scripts/dr/backup-storage.mjs", "docs/final-development/12_DISASTER_RECOVERY_RUNBOOK.md"], "hosted": "not_run" },
+    { "id": "P17-04", "domain": "continuity", "status": "partial", "evidence": ["scripts/dr/restore-drill.mjs", "docs/final-development/12_DISASTER_RECOVERY_RUNBOOK.md"], "hosted": "not_run" },
+    { "id": "P17-05", "domain": "continuity", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216300000_phase17_business_continuity.sql", "app/(dashboard)/settings/continuity/page.tsx", "tests/phase17-continuity-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P17-06", "domain": "continuity", "status": "implemented_unverified", "evidence": ["docs/final-development/11_MIGRATION_AND_DEPLOYMENT_PLAN.md", "lib/continuity/continuity.ts"], "hosted": "n/a" }
   ]
 }
