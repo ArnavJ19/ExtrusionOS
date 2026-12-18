@@ -90,7 +90,24 @@ test("P17 §52: the archive is authenticated AES-256-GCM: round trip, tamper and
     await assert.rejects(decryptFile(join(dir, "b.enc"), join(dir, "b"), key), /authentication/);
     await assert.rejects(decryptFile(join(dir, "a.enc"), join(dir, "c"), Buffer.alloc(32, 7)), /authentication/);
     assert.equal(existsSync(join(dir, "b")) || existsSync(join(dir, "c")) || existsSync(join(dir, "b.partial")), false);
+    // An empty storage object round-trips (header and tag only), and its tag is still checked.
+    writeFileSync(join(dir, "empty"), Buffer.alloc(0));
+    await encryptFile(join(dir, "empty"), join(dir, "e.enc"), key);
+    assert.equal(readFileSync(join(dir, "e.enc")).length, 6 + 12 + 16);
+    await decryptFile(join(dir, "e.enc"), join(dir, "e.out"), key);
+    assert.equal(readFileSync(join(dir, "e.out")).length, 0);
+    const emptyChanged = readFileSync(join(dir, "e.enc")); emptyChanged[emptyChanged.length - 1] ^= 1; writeFileSync(join(dir, "f.enc"), emptyChanged);
+    await assert.rejects(decryptFile(join(dir, "f.enc"), join(dir, "f"), key), /authentication/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("P17 §52 review: the manifest and the dump read one exported snapshot", () => {
+  const backup = readFileSync(new URL("../scripts/dr/backup-database.mjs", import.meta.url), "utf8");
+  const lib = readFileSync(new URL("../scripts/dr/lib.mjs", import.meta.url), "utf8");
+  assert.match(lib, /pg_export_snapshot\(\)/);
+  assert.match(lib, /set transaction snapshot/);
+  assert.match(backup, /--snapshot=\$\{held\.id\}/);
+  assert.match(backup, /snapshot\(url, held\.id\)/);
 });
 
 test("P17 §52: the restore keeps sign-in identities byte-for-byte in the columns the drill database has", () => {
@@ -133,3 +150,12 @@ test("P17 §52: the continuity pages are owner/admin only; backups are never com
   }
   assert.match(read("scripts/dr/restore-drill.mjs"), /localUrl\(process\.env\.EOS_RESTORE_DATABASE_URL/);
 });
+
+test("P17 §52 review: list commands accept search and order, and a page of at most 50", async () => {
+  const { continuityCommandSchema } = await import("../lib/continuity/continuity.ts");
+  assert.equal(continuityCommandSchema.safeParse({ command: "backups", payload: { search: "nas", sort: "largest", limit: 50 } }).success, true);
+  assert.equal(continuityCommandSchema.safeParse({ command: "backups", payload: { limit: 51 } }).success, false);
+  assert.equal(continuityCommandSchema.safeParse({ command: "drills", payload: { sort: "largest" } }).success, false);
+  assert.equal(continuityCommandSchema.safeParse({ command: "drills", payload: { search: "x".repeat(81) } }).success, false);
+});
+

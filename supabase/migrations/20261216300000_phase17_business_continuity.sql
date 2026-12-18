@@ -232,6 +232,11 @@ create function public.continuity_command(p_command text, p_payload jsonb defaul
 returns jsonb language plpgsql security definer set search_path = public, private, pg_catalog as $$
 declare a jsonb; p jsonb := coalesce(p_payload, '{}'::jsonb); v_company uuid; v_actor uuid;
   v_page integer := greatest(1, least(1000, coalesce(nullif(p ->> 'page', '')::integer, 1))); v_kind text := nullif(p ->> 'kind', '');
+  -- Lists: search, order and a larger page only for choosing a backup in a drill (at most 50).
+  v_limit integer := greatest(1, least(50, coalesce(nullif(p ->> 'limit', '')::integer, 10)));
+  v_sort text := coalesce(nullif(p ->> 'sort', ''), 'newest');
+  v_search text := nullif(left(btrim(coalesce(p ->> 'search', '')), 80), '');
+  v_like text := '%' || replace(replace(replace(coalesce(nullif(left(btrim(coalesce(p ->> 'search', '')), 80), ''), ''), '\', '\\'), '%', '\%'), '_', '\_') || '%';
   v_rows jsonb; v_total integer; v_required text[]; b public.continuity_backups%rowtype; d public.continuity_drills%rowtype;
   v_checks jsonb; v_check jsonb; v_demo uuid;
 begin
@@ -261,23 +266,33 @@ begin
 
   elsif p_command = 'backups' then
     if v_kind is not null and v_kind not in ('database', 'files') then raise exception 'Unknown backup kind %', v_kind using errcode = '22023'; end if;
-    select count(*) into v_total from continuity_backups x where x.company_id = v_company and (v_kind is null or x.kind = v_kind);
+    if v_sort not in ('newest', 'oldest', 'largest') then raise exception 'Unknown sort %', v_sort using errcode = '22023'; end if;
+    select count(*) into v_total from continuity_backups x where x.company_id = v_company and (v_kind is null or x.kind = v_kind)
+      and (v_search is null or x.location_label ilike v_like or x.tool ilike v_like or x.note ilike v_like or x.sha256 ilike v_like);
     select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'kind', x.kind, 'taken_at', x.taken_at, 'location_label', x.location_label,
         'off_provider', x.off_provider, 'encryption', x.encryption, 'sha256', x.sha256, 'size_bytes', x.size_bytes, 'object_count', x.object_count,
         'tool', x.tool, 'note', x.note, 'recorded_at', x.recorded_at, 'recorded_by', (select u.full_name from app_users u where u.id = x.recorded_by))
-        order by x.taken_at desc, x.id), '[]'::jsonb) into v_rows
-      from (select * from continuity_backups x where x.company_id = v_company and (v_kind is null or x.kind = v_kind)
-        order by x.taken_at desc, x.id limit 10 offset (v_page - 1) * 10) x;
+        order by x.rank), '[]'::jsonb) into v_rows
+      from (select x.*, row_number() over (order by case when v_sort = 'largest' then x.size_bytes end desc nulls last,
+          case when v_sort = 'oldest' then x.taken_at end asc, x.taken_at desc, x.id) rank
+        from continuity_backups x where x.company_id = v_company and (v_kind is null or x.kind = v_kind)
+        and (v_search is null or x.location_label ilike v_like or x.tool ilike v_like or x.note ilike v_like or x.sha256 ilike v_like)
+        order by rank limit v_limit offset (v_page - 1) * v_limit) x;
     return jsonb_build_object('rows', v_rows, 'total', v_total, 'page', v_page, 'read_at', now());
 
   elsif p_command = 'drills' then
     if v_kind is not null and v_kind not in ('database_restore', 'files_restore', 'deployment_rollback', 'manual_factory', 'offline_outage') then
       raise exception 'Unknown drill kind %', v_kind using errcode = '22023';
     end if;
-    select count(*) into v_total from continuity_drills x where x.company_id = v_company and (v_kind is null or x.kind = v_kind);
-    select coalesce(jsonb_agg(private.p17_drill_json(x) order by x.finished_at desc, x.id), '[]'::jsonb) into v_rows
-      from (select * from continuity_drills x where x.company_id = v_company and (v_kind is null or x.kind = v_kind)
-        order by x.finished_at desc, x.id limit 10 offset (v_page - 1) * 10) x;
+    if v_sort not in ('newest', 'oldest', 'slowest') then raise exception 'Unknown sort %', v_sort using errcode = '22023'; end if;
+    select count(*) into v_total from continuity_drills x where x.company_id = v_company and (v_kind is null or x.kind = v_kind)
+      and (v_search is null or x.notes ilike v_like or x.review_note ilike v_like or x.checks::text ilike v_like);
+    select coalesce(jsonb_agg(private.p17_drill_json(y.d) order by y.rank), '[]'::jsonb) into v_rows
+      from (select x d, row_number() over (order by case when v_sort = 'slowest' then x.rto_minutes end desc nulls last,
+          case when v_sort = 'oldest' then x.finished_at end asc, x.finished_at desc, x.id) rank
+        from continuity_drills x where x.company_id = v_company and (v_kind is null or x.kind = v_kind)
+        and (v_search is null or x.notes ilike v_like or x.review_note ilike v_like or x.checks::text ilike v_like)
+        order by rank limit 10 offset (v_page - 1) * 10) y;
     return jsonb_build_object('rows', v_rows, 'total', v_total, 'page', v_page, 'read_at', now());
 
   elsif p_command = 'backup.record' then
