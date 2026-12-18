@@ -85,6 +85,23 @@ test("P16 §51: health signals come from the source records and turn to warn or 
   assert.equal(latency.available, false);
 });
 
+test("P16 §51 review: a manual run does not prove the scheduler is alive, and failed customer messages raise the signal", async () => {
+  // Only an old cron run and a fresh manual run: the scheduler is silent.
+  await f.seed(`insert into system_job_runs(company_id,job_key,window_key,trigger_source,status,started_at,finished_at)
+    values($1,'jobs.hourly','hour:20261201T01','cron','succeeded',now()-interval '40 hours',now()-interval '40 hours')`, [i.company]);
+  await f.seed(`insert into system_job_runs(company_id,job_key,window_key,trigger_source,requested_by,status,started_at,finished_at)
+    values($1,'jobs.hourly','manual:20261215T0100','manual',$2,'succeeded',now()-interval '5 minutes',now())`, [i.company, i.owner]);
+  assert.equal(signal(operationsHealthSchema.parse(await cmd("health")), "jobs_silent").state, "fail", "manual run masks nothing");
+
+  // A customer message that failed for good is out of the backlog, but the signal still asks for attention.
+  assert.equal(signal(operationsHealthSchema.parse(await cmd("health")), "message_backlog").state, "ok");
+  await f.seed(`insert into outbound_messages(company_id,channel,message_body,recipient_phone,status,created_at)
+    values($1,'whatsapp','Synthetic dispatch note','919800000001','failed',now() - interval '1 hour')`, [i.company]);
+  const after = signal(operationsHealthSchema.parse(await cmd("health")), "message_backlog");
+  assert.equal(after.state, "fail", "a failed customer message fails the signal");
+  assert.match(after.detail, /0 overdue, 1 failed/);
+});
+
 test("P16 §51: incidents are recorded, contained and resolved with the cause; they are traced and owner/admin only", async () => {
   await refused(cmd("incident.open", { title: "x", severity: "major" }), /title/);
   await refused(cmd("incident.open", { title: "Press 2 PLC readings missing", severity: "urgent" }), /Severity/);
@@ -106,12 +123,23 @@ test("P16 §51: incidents are recorded, contained and resolved with the cause; t
   assert.equal(done.total, 1);
   assert.equal(done.rows[0].mitigation, "Sent dispatch notes by SMS meanwhile");
   assert.equal(signal(operationsHealthSchema.parse(await cmd("health")), "incidents_open").state, "ok");
+  // Search reads title, impact and resolution; sorting is server-side.
+  await f.seed("update operational_incidents set opened_at = opened_at - interval '1 hour' where id=$1", [opened.id]); // one transaction shares now()
+  await cmd("incident.open", { title: "Press 3 hydraulic leak", severity: "minor" });
+  await cmd("incident.open", { title: "Weighbridge offline", severity: "critical", impact: "Gate passes written by hand" });
+  assert.equal(incidentListSchema.parse(await cmd("incidents", { search: "token had expired" })).total, 1, "matches the resolution");
+  assert.equal(incidentListSchema.parse(await cmd("incidents", { search: "100%_" })).total, 0, "LIKE wildcards are literal");
+  const bySeverity = incidentListSchema.parse(await cmd("incidents", { status: "active", sort: "severity" }));
+  assert.deepEqual(bySeverity.rows.map((r) => r.severity), ["critical", "minor"]);
+  const oldest = incidentListSchema.parse(await cmd("incidents", { sort: "oldest" }));
+  assert.equal(oldest.rows[0].title, "WhatsApp messages not sending");
+  await refused(cmd("incidents", { sort: "random" }), /sort|Invalid/);
 
   // Every change is in the audit trail; signed-in users cannot change the register directly.
   const trail = (await f.db.query("select count(*)::int n from audit_logs_enterprise where entity_id=$1 and module_name='operations'", [opened.id])).rows[0].n;
   assert.ok(trail >= 3, `${trail} audit rows`);
   await refused(asUser(i.owner, "update public.operational_incidents set title='edited' where id=$1", [opened.id]), /permission denied/);
-  assert.equal((await asUser(i.owner, "select count(*)::int n from public.operational_incidents")).rows[0].n, 1);
+  assert.equal((await asUser(i.owner, "select count(*)::int n from public.operational_incidents")).rows[0].n, 3);
   assert.equal((await asUser(i.sales, "select count(*)::int n from public.operational_incidents")).rows[0].n, 0);
 
   for (const actor of [i.sales, i.accounts, i.production]) await refused(cmd("health", {}, actor), /not|permission|denied|allowed/i);
