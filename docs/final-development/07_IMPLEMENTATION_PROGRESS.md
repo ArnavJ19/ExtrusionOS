@@ -403,3 +403,33 @@ Four disagreements were found:
 - Changed for the corrected semantics: FS-77 (OEE parts without segments are "not captured") and P13 (no control tower metric is unavailable).
 - Not fixed here: P9 reliability reads `breakdown_logs.downtime_minutes`, which defaults to 0, before the recorded start and end. The Phase 18 KPIs use start and end first.
 
+## Phase 19 — Exhaustive integration and adversarial testing (15 Dec 2026)
+
+**Approach.** The 50 §54 scenarios were audited against the 3,019 existing tests. Each one is listed in `08_TEST_AND_REGRESSION_REGISTER.md` with its evidence and status: 43 verified, 7 partial with the gap named. New tests closed the gaps that matter most for an extrusion factory: billet allocation under contention, wrong material, chemistry failure before and after issue, interrupted and duplicated posting, and the quantity and money invariants.
+
+**Added.**
+- **Native PostgreSQL** (`scripts/verify-phase19-postgres.mjs`, part of `npm run test:postgres`). Independent backends with real row locks:
+  - two orders race for one billet, both as a held race and a simultaneous one, and exactly one wins with exact requirement counts;
+  - a session killed before commit leaves no allocation and no lock, and the retry succeeds;
+  - a duplicate allocation is refused;
+  - a wrong-diameter, wrong-alloy or failed-chemistry billet is held;
+  - a failing retest after issue opens a heat recall and holds the heat's free billets;
+  - another company and the sales role are refused;
+  - all invariants hold afterwards.
+  - 9/9 checks passed on PostgreSQL 18.3 here.
+- **Property-based tests** (`tests/phase19-properties.test.mjs`). Eight fast-check properties, 400 generated cases each, on the calculations behind receipts, invoice settlement, bundling, furnace charge, billet planning, process mass balance and margins. Money is checked in exact paise and kg in grams.
+- **Invariant sweep** (`sql/phase19-invariants.sql`). 17 read-only cross-domain invariants, run after the PGlite and native scenarios. On hosted all hold, but hosted has no transactional rows yet.
+- **Lifecycle scenarios** (`tests/phase19-scenarios-sql.test.mjs`). Each step runs through the real commands, with the sweep after every step:
+  - invoice → part receipt → retry posts once → over-allocation, another company and the wrong role refused with nothing left behind → paid in full;
+  - partial production with rejection and a partial shipment;
+  - a negative tare refused;
+  - proof that the sweep detects a broken record.
+
+**Defects found.**
+- **Fixed: a positive requirement could be planned as zero billets.** A property test found it in the full suite: `ceilQuantity` rounded to six decimals before the ceiling, so a requirement below 0.000001 billets planned none. The SQL planners already use `greatest(1, ceil(...))`. Any positive quantity now needs at least one billet; the counterexample is kept as a regression case.
+- **Corrected test assumption.** `invoices.balance_due` is generated, so an invariant on it could never fail. It was replaced by checks on the stored paid and credited amounts.
+
+**Open.**
+- The 7 partial scenarios: no single quote-to-cash test, urgent insertion into a frozen schedule, an ageing hardness failure, a split-shift partial pack, a hosted backup drill and a rollback drill.
+- Browser UI tests were not run here (no Chromium); CI runs them.
+

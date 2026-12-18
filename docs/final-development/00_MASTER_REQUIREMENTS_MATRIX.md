@@ -107,3 +107,4 @@ Every domain below is `not_reaudited`. The parallel domain audit could not run (
 | Inventory, warehouse, QR bundles, dispatch, dealer/retail | §29–31 | re-audited in Phase 10 (P10-01..03) |
 | Finance, procurement, costing, profitability, KPIs | §34–35, §53 | §34–35 re-audited in Phase 11 (P11-02, P11-04); §53 in Phase 18 (P18-01..05) |
 | UX consolidation, control tower, configurator, performance, observability, DR | §40–45, §49–52 | §40–44 re-audited in Phase 13 (P13-01..04); §45 in Phase 14 (P14-01..06); §49–51 in Phase 16 (P16-01..06); §52 in Phase 17 (P17-01..06) |
+| Integration and adversarial testing | §54 | Phase 19 (P19-01..04): 43 of 50 scenarios verified, 7 partial, listed in `08_TEST_AND_REGRESSION_REGISTER.md` |

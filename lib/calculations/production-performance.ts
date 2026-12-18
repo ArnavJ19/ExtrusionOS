@@ -19,8 +19,11 @@ function finitePositive(value: unknown): number | null {
 }
 
 // Removes binary floating-point noise before rounding up, so 1000.0000000000001 kg / 25 kg is 40 billets.
+// A positive quantity always needs at least one unit, however small (the SQL planners use greatest(1, ceil(...))):
+// rounding to six places must never turn a real requirement into zero billets (found by tests/phase19-properties).
 export function ceilQuantity(value: number) {
-  return Math.ceil(Number(value.toFixed(6)));
+  const units = Math.ceil(Number(value.toFixed(6)));
+  return value > 0 && units < 1 ? 1 : units;
 }
 
 export type BilletInputPlan =

@@ -108,6 +108,15 @@ Implemented on `feat/phase18-kpi`, stacked on Phase 17. Not applied to hosted (D
   - the KPI workspace and control tower read the canonical figures.
 - Pages `/insights/kpis/dictionary`, `/insights/kpis/dictionary/[key]` and the CSV export `/api/reports/kpi-dictionary/export`.
 
+## Phase 19 status
+
+Implemented on `feat/phase19-validation`, stacked on Phase 18. No migration.
+- §54 matrix in `08_TEST_AND_REGRESSION_REGISTER.md`: 43 scenarios verified, 7 partial.
+- Native verifier `scripts/verify-phase19-postgres.mjs` (9/9 on PG 18.3; CI on PG 17).
+- Properties `tests/phase19-properties.test.mjs` (8 × 400).
+- Invariants `sql/phase19-invariants.sql` (17; hosted holds but has no transactional rows).
+- Scenarios `tests/phase19-scenarios-sql.test.mjs` (3).
+
 ## Exact next actions, in order
 
 1. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
@@ -129,7 +138,8 @@ Implemented on `feat/phase18-kpi`, stacked on Phase 17. Not applied to hosted (D
 17. Release owner answers D-44 (apply Phase 16); owner answers D-43 (event-delivery cadence). Load multi-year synthetic volume on staging and measure the §50 p95 end to end; fix the home attention list (`ap_home_work`) if it stays the bottleneck.
 18. Owner answers D-45 (objectives) and D-47 (Pro plan with point-in-time recovery, off-provider place, key custody, retention); release owner answers D-46 (apply Phase 17). Then run the first hosted backup and a restore drill, record both on `/settings/continuity`, and have a second person confirm the drill.
 19. Owner reviews D-48 (KPI definitions, coverage thresholds, owners); release owner answers D-49 (apply Phase 18).
-20. Phase 19 of the directive (exhaustive integration and adversarial testing, §54).
+20. Close the seven partial §54 scenarios: one quote-to-cash test, urgent insertion into a frozen schedule, an ageing hardness failure, a split-shift partial pack, a hosted backup drill and a rollback drill (D-47).
+21. Phase 20 of the directive (final release, §55–57).
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
 `FS_REPLAY_SQL_TIMEOUT_MS=600000 FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`. Recreate the container before each run.
