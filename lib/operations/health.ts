@@ -52,10 +52,12 @@ export const incidentSchema = z.object({
 export const incidentListSchema = z.object({ rows: z.array(incidentSchema), total: z.number().int(), page: z.number().int(), read_at: z.string() }).strict();
 
 const page = z.number().int().min(1).max(1000).optional();
+export const INCIDENT_SORTS = ["newest", "oldest", "severity"] as const;
 export const operationsHealthCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("health"), payload: z.object({}).strict() }).strict(),
   z.object({ command: z.literal("rpc_latency"), payload: z.object({ page }).strict() }).strict(),
-  z.object({ command: z.literal("incidents"), payload: z.object({ page, status: z.enum([...INCIDENT_STATUSES, "active"]).optional() }).strict() }).strict(),
+  z.object({ command: z.literal("incidents"), payload: z.object({ page, status: z.enum([...INCIDENT_STATUSES, "active"]).optional(),
+    search: z.string().trim().max(80).optional(), sort: z.enum(INCIDENT_SORTS).optional() }).strict() }).strict(),
   z.object({ command: z.literal("incident.open"), payload: z.object({
     title: z.string().trim().min(3).max(160), severity: z.enum(INCIDENT_SEVERITIES),
     signal_key: z.enum(HEALTH_SIGNAL_KEYS).optional(), impact: z.string().trim().max(1000).optional(),
