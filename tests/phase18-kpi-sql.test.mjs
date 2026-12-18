@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createBatch4Fixture, ids as i, istDay } from "../scripts/lib/fs-batch4-fixture.mjs";
 import { KPI_DICTIONARY, canReadKpi } from "../lib/kpi/dictionary.ts";
+import { seedCosting } from "../scripts/lib/fs-cost-kpi-seed.mjs";
 
 // Phase 18 (migration 20261216400000): one canonical KPI dictionary. Each KPI is computed once; every screen, report
 // and export that shows it reads that computation, and advanced figures need measured coverage.
@@ -103,6 +104,48 @@ test("P18 §53: OEE is measured from press run segments and the shift calendar, 
   k = await kpi();
   assert.equal(k.oee_availability.status, "not_captured");
   assert.match(k.oee_availability.note, /without a shift calendar/);
+});
+
+test("P18 §53 review: recorded stops and breakdowns are not run time, and performance needs a standard rate", async () => {
+  const press = await f.press({ name: "Press P18 stops" });
+  await f.shifts(press, 1000); // 16 planned hours today
+  const job = await f.job({ kg: 600, input: 700 });
+  await segment(job, press, { start: "08:00", hours: 4, rate: 200 });
+  // A one-hour die change and an overlapping half-hour breakdown inside the run: 1 h 15 min down, not double counted.
+  await f.seed(`insert into press_stops(id,company_id,machine_id,production_job_id,reason,starts_at,ends_at,opened_by)
+    values($5,$1,$2,$3,'die_change',(current_date + time '09:00') at time zone 'Asia/Kolkata',(current_date + time '10:00') at time zone 'Asia/Kolkata',$4)`, [i.company, press, job, i.production, f.next()]);
+  await f.seed(`insert into breakdown_logs(company_id,machine_id,machine_ref_id,machine_type,breakdown_date,start_time,end_time,issue_description,status)
+    values($1,$3,$2,'extrusion_press',current_date,(current_date + time '09:45') at time zone 'Asia/Kolkata',(current_date + time '10:15') at time zone 'Asia/Kolkata','Puller jam','resolved')`, [i.company, press, String(press)]);
+  let k = await kpi();
+  assert.equal(num(k.oee_availability.numerator), 2.75, "4 h run less 1 h 15 min of stops");
+  assert.equal(num(k.oee_availability.value), 17.19, "2.75 of 16 planned hours");
+  assert.equal(num(k.oee_performance.value), 109.09, "600 kg against 2.75 h × 200 kg/h = 550 kg");
+  assert.equal(num(k.kg_per_press_hour.value), 218.18);
+
+  // A completed job whose segment has no standard rate keeps availability measured but leaves performance unreliable.
+  const unrated = await f.job({ kg: 800, input: 900 });
+  await f.seed(`insert into press_run_segments(company_id,production_job_id,machine_id,starts_at,ends_at)
+    values($1,$2,$3,(current_date + time '13:00') at time zone 'Asia/Kolkata',(current_date + time '15:00') at time zone 'Asia/Kolkata')`, [i.company, unrated, press]);
+  await f.seed("update production_jobs set machine_id=$2 where id=$1", [unrated, press]);
+  k = await kpi();
+  assert.equal(k.oee_availability.status, "measured", "every completed kg has run segments");
+  assert.equal(k.oee_performance.status, "insufficient_coverage");
+  assert.equal(num(k.oee_performance.coverage), 42.9, "600 of 1,400 kg is rated");
+  assert.equal(k.oee.status, "insufficient_coverage");
+});
+
+test("P18 §53 review: jobs costed at standard or estimated rates are not counted as actual margin", async () => {
+  await seedCosting(f);
+  const day = { from: istDay(-1), to: istDay(-1) };
+  const k = (await f.ap("kpi_command", "values", day, i.owner)).items;
+  const p11 = (await f.db.query("select sum(evidenced_jobs)::int ev, sum(estimated_jobs)::int est from private.p11_profit($1,'order',$2,$3)", [i.company, day.from, day.to])).rows[0];
+  assert.ok(p11.est > 0, "the seeded costing uses a standard billet rate");
+  assert.ok(num(k.contribution_margin.estimated_jobs) >= p11.est, "estimated jobs are reported, not hidden");
+  for (const key of ["contribution_margin", "order_profitability", "contribution_per_kg"]) {
+    assert.notEqual(k[key].status, "measured", `${key}: an estimate is not an actual margin`);
+    assert.equal(k[key].value, null);
+  }
+  assert.ok(num(k.contribution_margin.coverage) < 100, "coverage counts only actual-cost jobs");
 });
 
 test("P18 §53: the KPI workspace, fs_kpi and the dictionary agree on every shared figure", async () => {

@@ -415,7 +415,7 @@ minimum coverage is reported as not reliable, never as a number. Money figures a
 | Field | Value |
 | --- | --- |
 | Definition | Press run time as a share of planned production time. |
-| Formula | Σ run hours of press run segments ÷ Σ planned shift hours of the same presses |
+| Formula | Σ run hours of press run segments, less recorded press stops and breakdowns, ÷ Σ planned shift hours of the same presses |
 | Unit | % (higher is better) |
 | Source records | press_run_segments, factory_shift_capacities, factory_calendar_exceptions |
 | Inclusion | Run segments overlapping the period (clipped to it); shift hours of presses that ran, per weekday, less holiday and shutdown days |
@@ -434,11 +434,11 @@ minimum coverage is reported as not reliable, never as a number. Money figures a
 | Field | Value |
 | --- | --- |
 | Definition | Actual output against the approved standard rate for the time run. |
-| Formula | Σ actual kg ÷ Σ (run hours × standard kg per hour) |
+| Formula | Σ actual kg ÷ Σ (productive run hours × standard kg per hour) |
 | Unit | % (higher is better) |
-| Source records | press_run_segments, production_jobs |
-| Inclusion | Jobs completed in the period whose segments are all closed |
-| Exclusion | Jobs without run segments |
+| Source records | press_run_segments, press_stops, breakdown_logs, production_jobs |
+| Inclusion | Jobs completed in the period whose segments are all closed and carry a standard rate |
+| Exclusion | Jobs without run segments or a standard rate (they lower the coverage); stop and breakdown time |
 | Time basis | Indian business dates (Asia/Kolkata) inside the selected period (job completion date) |
 | Business owner | Production manager |
 | Required evidence | Approved recipe standard rate on every segment |
@@ -472,9 +472,9 @@ minimum coverage is reported as not reliable, never as a number. Money figures a
 | Field | Value |
 | --- | --- |
 | Definition | Output of completed jobs per hour the press actually ran them. |
-| Formula | Σ actual kg ÷ Σ run hours, jobs with closed run segments |
+| Formula | Σ actual kg ÷ Σ productive run hours (segments less stops and breakdowns), jobs with closed, rated run segments |
 | Unit | kg/h (higher is better) |
-| Source records | press_run_segments, production_jobs |
+| Source records | press_run_segments, press_stops, breakdown_logs, production_jobs |
 | Inclusion | Jobs completed in the period whose segments are all closed |
 | Exclusion | Jobs without run segments (they lower the coverage) |
 | Time basis | Indian business dates (Asia/Kolkata) inside the selected period (job completion date) |
