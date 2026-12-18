@@ -49,9 +49,13 @@ select invariant, violations from (
   where r.status <> 'cancelled' and (select count(*) from public.foundry_billets b where b.company_id = r.company_id and b.allocation_requirement_id = r.id
     and b.status = 'allocated') > r.billets_required
   union all
+  -- What is still reserved (the reservation less what dispatch already consumed, as private.p10_open_reservation counts
+  -- it) never exceeds what is left in the batch; a partial dispatch reduces both.
   select 'reservations_within_stock_batch', count(*) from (
     select r.profile_stock_batch_id from public.profile_stock_reservations r join public.profile_stock_batches b on b.id = r.profile_stock_batch_id
-    where r.status = 'active' group by r.profile_stock_batch_id, b.total_weight_kg having sum(r.reserved_weight_kg) > b.total_weight_kg + 0.001) x
+    left join lateral (select sum(x.consumed_weight_kg) kg from public.profile_stock_consumptions x where x.company_id = r.company_id and x.reservation_id = r.id) c on true
+    where r.status = 'active' group by r.profile_stock_batch_id, b.total_weight_kg
+    having sum(greatest(coalesce(r.initial_reserved_weight_kg, r.reserved_weight_kg) - coalesce(c.kg, 0), 0)) > b.total_weight_kg + 0.001) x
   union all
   select 'completed_job_has_completion', count(*) from public.production_jobs j
   where j.status = 'completed' and (j.completed_at is null or coalesce(j.actual_quantity_kg, 0) < 0)

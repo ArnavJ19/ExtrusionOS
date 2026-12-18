@@ -21,8 +21,8 @@ export async function verifyFsBatch9Postgres(pg) {
     insert into public.order_items(id,company_id,order_id,profile_id,item_description,quantity_pieces,length_per_piece_m,
       section_weight_kg_per_m,quantity_kg,manufacturing_weight_kg,net_rate,gst_percent,finishing_type)
       values('${line}','${company}','${order}','${profile}','Native synthetic finishing line',140,5,1,700,700,350,18,'powder_coating');
-    insert into public.production_jobs(id,company_id,order_id,profile_id,source_record_id,source_line_id,job_number,planned_date,status,finishing_type,actual_quantity_kg,actual_pieces,actual_meters)
-      values('${job}','${company}','${order}','${profile}','${order}','${line}','FS9-JOB',current_date,'completed','powder_coating',70,14,70);
+    insert into public.production_jobs(id,company_id,order_id,profile_id,source_record_id,source_line_id,job_number,planned_date,status,finishing_type,actual_quantity_kg,actual_pieces,actual_meters,completed_at)
+      values('${job}','${company}','${order}','${profile}','${order}','${line}','FS9-JOB',current_date,'completed','powder_coating',70,14,70,now());
     insert into public.finishing_jobs(id,company_id,order_id,production_job_id,finishing_type,input_weight_kg,status)
       values('${finishing}','${company}','${order}','${job}','powder_coating',50,'planned');
     commit;`);

@@ -104,6 +104,25 @@ test("P19 §54 scenarios 18, 20, 31: partial production, rejection and a partial
   await invariantsHold("refused packing line");
 });
 
+test("P19 §54 review: a partial dispatch of reserved stock keeps the reservation within what is left", async () => {
+  // All 100 kg reserved for an order, then 40 kg dispatched: the batch has 60 kg left and 60 kg still reserved.
+  const o = await f.order({ kg: 100 });
+  const { dispatch } = await f.shipment({ order: o.order, line: o.line, kg: 40 });
+  const batch = f.next(), reservation = f.next();
+  await f.seed(`insert into profile_stock_batches(id,company_id,profile_id,finish,length_m,quantity_pieces,total_weight_kg,status,origin_type)
+    values($1,$2,$3,'mill',6,10,100,'reserved','opening_balance')`, [batch, i.company, i.profile2]);
+  await f.seed(`insert into profile_stock_reservations(id,company_id,profile_stock_batch_id,profile_id,order_id,reserved_weight_kg,initial_reserved_weight_kg,status)
+    values($1,$2,$3,$4,$5,100,100,'active')`, [reservation, i.company, batch, i.profile2, o.order]);
+  await f.seed(`insert into profile_stock_consumptions(company_id,reservation_id,profile_stock_batch_id,profile_id,order_id,dispatch_id,consumed_weight_kg)
+    values($1,$2,$3,$4,$5,$6,40)`, [i.company, reservation, batch, i.profile2, o.order, dispatch]);
+  await f.seed("update profile_stock_batches set total_weight_kg = 60 where id=$1", [batch]);
+  await invariantsHold("partial dispatch of reserved stock");
+  // Reserving more than is left is still caught.
+  await f.seed("update profile_stock_reservations set initial_reserved_weight_kg = 120, reserved_weight_kg = 120 where id=$1", [reservation]);
+  const rows = (await f.db.query(INVARIANTS)).rows;
+  assert.equal(n(rows.find((r) => r.invariant === "reservations_within_stock_batch").violations), 1);
+});
+
 test("P19 §54: the invariant sweep catches a broken record (it is not vacuous)", async () => {
   const inv = await f.invoice({ kg: 100, rate: 300 });
   await f.seed("update invoices set amount_paid = amount_paid + 5 where id=$1", [inv.invoice]);
