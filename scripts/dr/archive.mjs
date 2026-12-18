@@ -8,7 +8,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { closeSync, createReadStream, createWriteStream, fstatSync, openSync, readFileSync, readSync, renameSync, rmSync } from "node:fs";
 import { once } from "node:events";
-import { Transform } from "node:stream";
+import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 
@@ -67,7 +67,9 @@ export async function decryptFile(path, target, key) {
   decipher.setAAD(MAGIC); decipher.setAuthTag(tag);
   const partial = `${target}.partial`;
   try {
-    await pipeline(createReadStream(path, { start: head.length, end: size - TAG - 1 }), decipher, createWriteStream(partial, { flags: "wx" }));
+    // An empty source file encrypts to header + tag only; there is no ciphertext range to read, but the tag is still verified.
+    const body = size === head.length + TAG ? Readable.from([]) : createReadStream(path, { start: head.length, end: size - TAG - 1 });
+    await pipeline(body, decipher, createWriteStream(partial, { flags: "wx" }));
     renameSync(partial, target);
   } catch (error) {
     rmSync(partial, { force: true });

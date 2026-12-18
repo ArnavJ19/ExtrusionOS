@@ -167,25 +167,44 @@ $$;
 revoke all on function private.p18_unavailable(text) from public, anon, authenticated;
 
 -- 3. OEE availability and performance, and kg per press-hour, from press run segments and the shift calendar.
+--    Run time is the segments' time less recorded press stops and breakdowns on the same press (multiranges, so
+--    overlapping stops are not subtracted twice). Performance needs a standard rate on every segment of a job.
 create or replace function private.p18_oee(p_company uuid, p_from date, p_to date, p_quality jsonb)
 returns jsonb language plpgsql stable security definer set search_path = pg_catalog, private as $$
 declare
   v_start timestamptz := p_from::timestamp at time zone 'Asia/Kolkata';
   v_end timestamptz := (p_to + 1)::timestamp at time zone 'Asia/Kolkata';
-  r record; p record; jb record; v_cov numeric; a jsonb; pf jsonb; kph jsonb; o jsonb; v_weak jsonb;
+  r record; p record; jb record; v_cov numeric; v_rate_cov numeric; a jsonb; pf jsonb; kph jsonb; o jsonb; v_weak jsonb;
 begin
-  -- Coverage: share of completed kg whose job has a closed run segment.
+  -- Coverage: share of completed kg whose job has a closed run segment; for performance, also a standard rate on each.
   select coalesce(sum(j.actual_kg), 0) total,
     coalesce(sum(j.actual_kg) filter (where exists (select 1 from public.press_run_segments s
-      where s.company_id = p_company and s.production_job_id = j.job_id and s.ends_at is not null)), 0) covered
+      where s.company_id = p_company and s.production_job_id = j.job_id and s.ends_at is not null)), 0) covered,
+    coalesce(sum(j.actual_kg) filter (where exists (select 1 from public.press_run_segments s
+      where s.company_id = p_company and s.production_job_id = j.job_id and s.ends_at is not null)
+      and not exists (select 1 from public.press_run_segments s
+      where s.company_id = p_company and s.production_job_id = j.job_id and (s.ends_at is null or s.standard_kg_per_hour is null))), 0) rated
     into r from private.kpi_completed_jobs(p_company, p_from, p_to) j;
   v_cov := case when r.total > 0 then round(r.covered * 100 / r.total, 1) end;
+  v_rate_cov := case when r.total > 0 then round(r.rated * 100 / r.total, 1) end;
 
-  with s as (
-    select s.machine_id, extract(epoch from (least(s.ends_at, v_end) - greatest(s.starts_at, v_start))) / 3600 h
+  with seg as (
+    select s.machine_id, tstzrange(greatest(s.starts_at, v_start), least(s.ends_at, v_end)) span
     from public.press_run_segments s
     where s.company_id = p_company and s.ends_at is not null and s.starts_at < v_end and s.ends_at > v_start),
-  presses as (select distinct s.machine_id from s),
+  stops as (
+    select x.machine_id, tstzrange(greatest(x.starts_at, v_start), least(coalesce(x.ends_at, v_end), v_end)) span
+    from public.press_stops x where x.company_id = p_company and x.starts_at < v_end and coalesce(x.ends_at, v_end) > v_start
+    union all
+    select l.machine_ref_id, tstzrange(greatest(l.start_time, v_start), least(coalesce(l.end_time, l.resolved_at, v_end), v_end))
+    from public.breakdown_logs l where l.company_id = p_company and l.machine_ref_id is not null and l.start_time is not null
+      and l.start_time < v_end and coalesce(l.end_time, l.resolved_at, v_end) > v_start),
+  per_press as (
+    select g.machine_id, range_agg(g.span) - coalesce((select range_agg(t.span) from stops t where t.machine_id = g.machine_id and not isempty(t.span)),
+      '{}'::tstzmultirange) productive
+    from seg g where not isempty(g.span) group by g.machine_id),
+  run as (select coalesce(sum(extract(epoch from upper(x) - lower(x)) / 3600), 0) h from per_press pp cross join lateral unnest(pp.productive) x),
+  presses as (select machine_id from per_press),
   days as (
     select g::date d from generate_series(p_from::timestamp, p_to::timestamp, interval '1 day') g
     where not exists (select 1 from public.factory_calendar_exceptions x where x.company_id = p_company and x.removed_at is null
@@ -194,7 +213,7 @@ begin
     select sum(extract(epoch from (c.ends_local - c.starts_local)) / 3600 + case when c.ends_local < c.starts_local then 24 else 0 end) h
     from days join public.factory_shift_capacities c on c.company_id = p_company and c.weekday = extract(isodow from days.d)
     where c.machine_id in (select presses.machine_id from presses))
-  select (select coalesce(sum(s.h), 0) from s) run_h, (select coalesce(planned.h, 0) from planned) plan_h,
+  select (select run.h from run) run_h, (select coalesce(planned.h, 0) from planned) plan_h,
     (select count(*) from presses where not exists (select 1 from public.factory_shift_capacities c
       where c.company_id = p_company and c.machine_id = presses.machine_id)) uncalendared,
     (select count(*) from presses) presses
@@ -205,20 +224,39 @@ begin
     when p.plan_h <= 0 then private.kpi_item(null, round(p.run_h, 2), 0, '%', 'not_captured', 'No planned shift hours in the period.')
     else private.kpi_ratio(round(p.run_h, 2), round(p.plan_h, 2), '%', null) end;
 
-  select coalesce(sum(j.actual_kg), 0) kg, coalesce(sum(x.std_kg), 0) std_kg, coalesce(sum(x.h), 0) h, count(*) jobs into jb
-  from private.kpi_completed_jobs(p_company, p_from, p_to) j
-  join lateral (
-    select sum(extract(epoch from (s.ends_at - s.starts_at)) / 3600 * s.standard_kg_per_hour) std_kg,
-      sum(extract(epoch from (s.ends_at - s.starts_at)) / 3600) h, bool_and(s.ends_at is not null) closed, count(*) segments
-    from public.press_run_segments s where s.company_id = p_company and s.production_job_id = j.job_id) x on x.segments > 0 and x.closed;
+  -- Per job: productive hours are its segments less stops and breakdowns on its press; only jobs whose segments are all
+  -- closed and rated count toward performance and kg per press-hour.
+  with jobs as (
+    select j.job_id, j.actual_kg from private.kpi_completed_jobs(p_company, p_from, p_to) j
+    where exists (select 1 from public.press_run_segments s where s.company_id = p_company and s.production_job_id = j.job_id)
+      and not exists (select 1 from public.press_run_segments s where s.company_id = p_company and s.production_job_id = j.job_id
+        and (s.ends_at is null or s.standard_kg_per_hour is null))),
+  seg as (
+    select s.production_job_id job_id, s.machine_id, s.standard_kg_per_hour rate, tstzrange(s.starts_at, s.ends_at) span
+    from public.press_run_segments s join jobs on jobs.job_id = s.production_job_id where s.company_id = p_company),
+  cut as (
+    select g.job_id, g.rate, tstzmultirange(g.span) - coalesce((select range_agg(t.span) from (
+        select tstzrange(x.starts_at, coalesce(x.ends_at, upper(g.span))) span from public.press_stops x
+        where x.company_id = p_company and x.machine_id = g.machine_id and x.starts_at < upper(g.span) and coalesce(x.ends_at, upper(g.span)) > lower(g.span)
+        union all
+        select tstzrange(l.start_time, coalesce(l.end_time, l.resolved_at, upper(g.span))) from public.breakdown_logs l
+        where l.company_id = p_company and l.machine_ref_id = g.machine_id and l.start_time is not null
+          and l.start_time < upper(g.span) and coalesce(l.end_time, l.resolved_at, upper(g.span)) > lower(g.span)) t where not isempty(t.span)),
+      '{}'::tstzmultirange) productive
+    from seg g),
+  hours as (
+    select c.job_id, sum(extract(epoch from upper(x) - lower(x)) / 3600) h, sum(extract(epoch from upper(x) - lower(x)) / 3600 * c.rate) std_kg
+    from cut c cross join lateral unnest(c.productive) x group by c.job_id)
+  select coalesce(sum(j.actual_kg), 0) kg, coalesce(sum(h.std_kg), 0) std_kg, coalesce(sum(h.h), 0) h, count(*) jobs into jb
+  from jobs j left join hours h on h.job_id = j.job_id;
   pf := case when jb.std_kg > 0 then private.kpi_ratio(jb.kg, round(jb.std_kg, 3), '%', null)
-    else private.kpi_item(null, jb.kg, 0, '%', 'not_captured', 'No completed job with closed run segments in the period.') end;
+    else private.kpi_item(null, jb.kg, 0, '%', 'not_captured', 'No completed job with closed, rated run segments in the period.') end;
   kph := case when jb.h > 0 then private.kpi_item(round(jb.kg / jb.h, 2), jb.kg, round(jb.h, 2), 'kg/h', 'measured')
-    else private.kpi_item(null, jb.kg, 0, 'kg/h', 'not_captured', 'No completed job with closed run segments in the period.') end;
+    else private.kpi_item(null, jb.kg, 0, 'kg/h', 'not_captured', 'No completed job with closed, rated run segments in the period.') end;
 
   a := private.p18_gate(a, v_cov, private.p18_min('oee_availability'));
-  pf := private.p18_gate(pf, v_cov, private.p18_min('oee_performance'));
-  kph := private.p18_gate(kph, v_cov, private.p18_min('kg_per_press_hour'));
+  pf := private.p18_gate(pf, v_rate_cov, private.p18_min('oee_performance'));
+  kph := private.p18_gate(kph, v_rate_cov, private.p18_min('kg_per_press_hour'));
   if a ->> 'status' = 'measured' and pf ->> 'status' = 'measured' and p_quality ->> 'status' = 'measured' then
     o := private.kpi_item(round((a ->> 'value')::numeric * (pf ->> 'value')::numeric * (p_quality ->> 'value')::numeric / 10000, 2), null, null, '%', 'measured',
       'Availability ' || (a ->> 'value') || ' % × performance ' || (pf ->> 'value') || ' % × quality ' || (p_quality ->> 'value') || ' %.');
@@ -227,7 +265,7 @@ begin
     o := private.kpi_item(null, null, null, '%', coalesce(v_weak ->> 'status', 'not_captured'),
       'OEE needs availability, performance and quality all measured. ' || coalesce(v_weak ->> 'note', ''));
   end if;
-  return jsonb_build_object('oee_availability', a, 'oee_performance', pf, 'oee', o || jsonb_build_object('coverage', v_cov), 'kg_per_press_hour', kph);
+  return jsonb_build_object('oee_availability', a, 'oee_performance', pf, 'oee', o || jsonb_build_object('coverage', least(v_cov, v_rate_cov)), 'kg_per_press_hour', kph);
 end;
 $$;
 revoke all on function private.p18_oee(uuid, date, date, jsonb) from public, anon, authenticated;
@@ -368,14 +406,27 @@ language sql stable security definer set search_path = pg_catalog, private as $$
 $$;
 revoke all on function private.p18_stockouts(uuid) from public, anon, authenticated;
 
--- Job costing: contribution margin, order profitability and contribution per kg over evidenced jobs.
+-- Job costing: contribution margin, order profitability and contribution per kg over jobs with ACTUAL cost evidence.
+-- private.p11_profit counts jobs costed at standard or estimated rates as evidenced; they are excluded here, with the
+-- same rule p11_profit uses to flag them, so an estimate is never reported as an actual margin.
 create or replace function private.p18_profit(p_company uuid, p_from date, p_to date) returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, private as $$
-declare f record; v_cov numeric; v_none jsonb;
+declare f record; v_cov numeric; v_none jsonb; v_overhead numeric;
 begin
-  select coalesce(sum(t.jobs), 0) jobs, coalesce(sum(t.evidenced_jobs), 0) evidenced, sum(t.revenue) revenue, sum(t.contribution) contribution,
-    sum(t.good_kg) filter (where t.evidenced_jobs > 0) good_kg, sum(t.net) net, coalesce(bool_or(t.net is null and t.revenue is not null), false) no_overhead
-    into f from private.p11_profit(p_company, 'order', p_from, p_to) t;
+  select s.overhead_per_kg into v_overhead from private.p11_settings(p_company) s;
+  with j as (
+    select c.*, (c.metal_basis ~* '(standard|estimate)' or c.conversion_basis ~* '(standard|estimate)' or c.finishing_basis ~* '(standard|estimate)'
+        or c.packing_basis ~* '(standard|profile packing rate|estimate)' or c.die_basis ~* '(standard|estimate)') estimated
+    from private.fs12_job_costs(p_company, p_from, p_to, null) c),
+  actual as (select * from j where j.complete and j.revenue is not null and not j.estimated)
+  select (select count(*) from j) jobs, (select count(*) from actual) evidenced, (select count(*) from j where j.complete and j.revenue is not null and j.estimated) estimated,
+    (select sum(revenue) from actual) revenue,
+    (select sum(revenue - (coalesce(metal_cost, 0) + coalesce(energy_cost, 0) + coalesce(finishing_cost, 0) + coalesce(packing_cost, 0) + coalesce(freight_cost, 0)
+      + coalesce(other_cost, 0) - coalesce(scrap_credit, 0))) from actual) contribution,
+    (select sum(revenue - (coalesce(metal_cost, 0) + coalesce(energy_cost, 0) + coalesce(finishing_cost, 0) + coalesce(packing_cost, 0) + coalesce(freight_cost, 0)
+      + coalesce(other_cost, 0) - coalesce(scrap_credit, 0)) - coalesce(conversion_cost, 0) - coalesce(die_cost, 0)) from actual) gross,
+    (select sum(good_kg) from actual) good_kg
+    into f;
   if f.jobs = 0 then
     v_none := private.kpi_item(null, 0, 0, '%', 'not_captured', 'No job was completed in the period.');
     return jsonb_build_object('contribution_margin', v_none, 'order_profitability', v_none,
@@ -383,17 +434,18 @@ begin
   end if;
   v_cov := round(f.evidenced * 100.0 / f.jobs, 1);
   return jsonb_build_object(
-    'contribution_margin', private.p18_gate(case when coalesce(f.revenue, 0) > 0 then private.kpi_ratio(f.contribution, f.revenue, '%', null)
-      else private.kpi_item(null, f.contribution, f.revenue, '%', 'not_captured', 'No job with cost evidence and revenue in the period.') end,
-      v_cov, private.p18_min('contribution_margin')),
+    'contribution_margin', private.p18_gate(case when coalesce(f.revenue, 0) > 0 then private.kpi_ratio(round(f.contribution, 2), round(f.revenue, 2), '%', null)
+      else private.kpi_item(null, f.contribution, f.revenue, '%', 'not_captured', 'No job with actual cost evidence and revenue in the period.') end,
+      v_cov, private.p18_min('contribution_margin')) || jsonb_build_object('estimated_jobs', f.estimated),
     'order_profitability', private.p18_gate(case
-      when coalesce(f.revenue, 0) <= 0 then private.kpi_item(null, f.net, f.revenue, '%', 'not_captured', 'No job with cost evidence and revenue in the period.')
-      when f.no_overhead then private.kpi_item(null, null, f.revenue, '%', 'not_captured', 'No overhead rate per kg is set for job costing.')
-      else private.kpi_ratio(f.net, f.revenue, '%', null) end, v_cov, private.p18_min('order_profitability')),
+      when coalesce(f.revenue, 0) <= 0 then private.kpi_item(null, null, f.revenue, '%', 'not_captured', 'No job with actual cost evidence and revenue in the period.')
+      when v_overhead is null then private.kpi_item(null, null, f.revenue, '%', 'not_captured', 'No overhead rate per kg is set for job costing.')
+      else private.kpi_ratio(round(f.gross - coalesce(f.good_kg, 0) * v_overhead, 2), round(f.revenue, 2), '%', null) end,
+      v_cov, private.p18_min('order_profitability')) || jsonb_build_object('estimated_jobs', f.estimated),
     'contribution_per_kg', private.p18_gate(case when coalesce(f.good_kg, 0) > 0
-      then private.kpi_item(round(f.contribution / f.good_kg, 2), f.contribution, f.good_kg, 'INR/kg', 'measured')
-      else private.kpi_item(null, f.contribution, 0, 'INR/kg', 'not_captured', 'No evidenced good kg in the period.') end,
-      v_cov, private.p18_min('contribution_per_kg')));
+      then private.kpi_item(round(f.contribution / f.good_kg, 2), round(f.contribution, 2), f.good_kg, 'INR/kg', 'measured')
+      else private.kpi_item(null, f.contribution, 0, 'INR/kg', 'not_captured', 'No good kg with actual cost evidence in the period.') end,
+      v_cov, private.p18_min('contribution_per_kg')) || jsonb_build_object('estimated_jobs', f.estimated));
 end;
 $$;
 revoke all on function private.p18_profit(uuid, date, date) from public, anon, authenticated;

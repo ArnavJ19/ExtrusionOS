@@ -45,8 +45,31 @@ export function localUrl(url, what) {
 export const KEY_TABLES = ["companies", "app_users", "customers", "quotes", "orders", "production_jobs", "billet_batches",
   "profile_stock_batches", "dies", "dispatches", "invoices", "payments", "audit_logs_enterprise"];
 
-/** Counts, newest created_at and migration ledger size of a database, as one JSON value. */
-export function snapshot(url) {
+/**
+ * Holds a read-only repeatable-read transaction open and exports its snapshot, so the manifest counts and pg_dump read
+ * exactly the same database state. Needs a direct or session connection (not a transaction-mode pooler).
+ */
+export async function holdSnapshot(url) {
+  const child = spawn(program("psql"), ["-X", "-qAt", "--set=ON_ERROR_STOP=on", "--dbname", url], { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+  let out = "", err = "";
+  child.stdout.on("data", (d) => { out += d; });
+  child.stderr.on("data", (d) => { err += d; });
+  const closed = new Promise((resolve) => child.on("close", resolve));
+  child.stdin.write("begin isolation level repeatable read read only;\nselect 'SNAPSHOT:' || pg_export_snapshot();\n");
+  const deadline = Date.now() + 30_000;
+  while (!/SNAPSHOT:\S+/.test(out)) {
+    if (child.exitCode !== null || Date.now() > deadline) {
+      child.kill();
+      throw new Error(`Could not export a database snapshot (${err.split("\n").find(Boolean) ?? "timeout"}). Use the direct or session connection, not the transaction pooler.`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  const id = /SNAPSHOT:(\S+)/.exec(out)[1];
+  return { id, release: async () => { child.stdin.end("commit;\n"); await closed; } };
+}
+
+/** Counts, newest created_at and migration ledger size of a database, as one JSON value; inside `snapshotId` when given. */
+export function snapshot(url, snapshotId = null) {
   const parts = KEY_TABLES.map((t) => `select '${t}' t, case when to_regclass('public.${t}') is null then null else (xpath('/row/n/text()', query_to_xml('select count(*) n from public.${t}', false, true, '')))[1]::text::bigint end n,
     case when exists (select 1 from information_schema.columns where table_schema='public' and table_name='${t}' and column_name='created_at')
       then (xpath('/row/m/text()', query_to_xml('select max(created_at) m from public.${t}', false, true, '')))[1]::text end newest`);
@@ -58,7 +81,11 @@ export function snapshot(url) {
     'public_tables', (select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r','p')),
     'extensions', (select json_agg(extname order by extname) from pg_extension where extname <> 'plpgsql'),
     'server_version', current_setting('server_version'))`;
-  return JSON.parse(psql(url, query));
+  if (snapshotId && !/^[0-9A-F-]+$/i.test(snapshotId)) throw new Error("Unexpected snapshot identifier.");
+  const text = snapshotId
+    ? psql(url, `begin isolation level repeatable read read only;\nset transaction snapshot '${snapshotId}';\n${query};\ncommit;`)
+    : psql(url, query);
+  return JSON.parse(text.split("\n").filter((line) => line.startsWith("{")).pop());
 }
 
 // COPY text rows from the dump's auth.users, reduced to the columns the local platform stub has. Values stay in COPY

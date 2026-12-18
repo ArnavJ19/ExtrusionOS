@@ -112,6 +112,30 @@ test("P17 §52: drills measure RPO and RTO, need a second person, and only a con
   await refused(raw("update public.continuity_drills set outcome='failed' where id=$1", [drill.id]), /kept/);
 });
 
+test("P17 §52 review: registers search and sort on the server, and a drill can pick any backup, not only the first page", async () => {
+  for (let n = 0; n < 12; n += 1) await databaseBackup({ taken_at: ago(300 + n * 60), location_label: n === 11 ? "Office safe USB drive" : `NAS share ${n}`, size_bytes: 1_000_000 * (n + 1) });
+  await cmd("backup.record", { kind: "files", taken_at: ago(30), location_label: "Office NAS files folder", off_provider: true, encryption: "aes-256-gcm", sha256: "b".repeat(64), object_count: 0 });
+  const page1 = backupListSchema.parse(await cmd("backups", {}));
+  assert.equal(page1.rows.length, 10); assert.equal(page1.total, 13);
+  assert.equal(backupListSchema.parse(await cmd("backups", { search: "safe usb" })).total, 1, "case-insensitive search of the location");
+  assert.equal(backupListSchema.parse(await cmd("backups", { search: "50%_" })).total, 0, "LIKE wildcards are literal");
+  assert.equal(backupListSchema.parse(await cmd("backups", { sort: "largest" })).rows[0].size_bytes, 12_000_000);
+  assert.equal(backupListSchema.parse(await cmd("backups", { sort: "oldest" })).rows[0].location_label, "Office safe USB drive");
+  // The drill form asks for up to 50 of one kind: the oldest database backup and the files backup are both selectable.
+  const forDrill = backupListSchema.parse(await cmd("backups", { kind: "database", limit: 50 }));
+  assert.equal(forDrill.rows.length, 12);
+  assert.ok(forDrill.rows.some((b) => b.location_label === "Office safe USB drive"));
+  assert.equal(backupListSchema.parse(await cmd("backups", { kind: "files", limit: 50 })).rows.length, 1);
+  await refused(cmd("backups", { sort: "random" }), /sort|Invalid/);
+  assert.ok(backupListSchema.parse(await cmd("backups", { limit: 500 })).rows.length <= 50, "the database caps a page at 50");
+
+  const oldDb = forDrill.rows.find((b) => b.location_label === "Office safe USB drive");
+  await restoreDrill(oldDb.id, { notes: "Quarterly restore from the safe copy" });
+  await restoreDrill(forDrill.rows[0].id, { started_at: ago(95), finished_at: ago(15), notes: "Monthly restore" });
+  assert.equal(drillListSchema.parse(await cmd("drills", { search: "safe copy" })).total, 1);
+  assert.equal(drillListSchema.parse(await cmd("drills", { sort: "slowest" })).rows[0].notes, "Monthly restore");
+});
+
 test("P17 §52: shared-device sign-ins and offline conflicts show; the registers are owner/admin only and not reachable signed out", async () => {
   await f.seed(`insert into floor_operator_tokens(company_id,device_actor_id,operator_id,method,issued_at,expires_at)
     values($1,$2,$3,'pin',now()-interval '14 hours',now()+interval '10 minutes')`, [i.company, i.production, i.owner]);

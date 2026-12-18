@@ -174,7 +174,8 @@ begin
   signal_key := 'jobs_stale'; label := 'Scheduled jobs stuck running'; value := v; state := private.p16_level(v, null, 1);
   detail := format('%s runs started over %s h ago and not finished', v, t ->> 'job_stale_hours'); return next;
 
-  select max(started_at) into v_last from system_job_runs where company_id = p_company;
+  -- Only cron runs prove the scheduler is alive; a manual troubleshooting run must not mask an outage.
+  select max(started_at) into v_last from system_job_runs where company_id = p_company and trigger_source = 'cron';
   signal_key := 'jobs_silent'; label := 'Scheduler last ran'; value := case when v_last is null then null else round(extract(epoch from now() - v_last) / 3600, 1) end;
   state := case when v_last is null then 'unknown' when v_last < now() - make_interval(hours => (t ->> 'job_silent_hours')::int) then 'fail' else 'ok' end;
   detail := case when v_last is null then 'No scheduled run recorded' else format('%s h ago', value) end; return next;
@@ -203,7 +204,10 @@ begin
          count(*) filter (where status = 'failed' and created_at > now() - interval '24 hours')
     into v, v2 from outbound_messages where company_id = p_company;
   signal_key := 'message_backlog'; label := 'Customer messages waiting to send'; value := v;
-  state := private.p16_level(v, 1, (t ->> 'message_backlog_fail')::numeric); detail := format('%s overdue, %s failed in 24 h', v, v2); href := '/communications/business/outbox'; return next;
+  -- A message that failed for good leaves the backlog, so failures raise the state on their own.
+  state := case when 'fail' in (private.p16_level(v, 1, (t ->> 'message_backlog_fail')::numeric), private.p16_level(v2, null, 1)) then 'fail'
+    when 'warn' in (private.p16_level(v, 1, (t ->> 'message_backlog_fail')::numeric), private.p16_level(v2, null, 1)) then 'warn' else 'ok' end;
+  detail := format('%s overdue, %s failed in 24 h', v, v2); href := '/communications/business/outbox'; return next;
 
   -- Integrations and devices
   select count(*) into v from sync_logs where company_id = p_company and status = 'failed' and started_at > now() - interval '24 hours';
@@ -280,6 +284,8 @@ returns jsonb language plpgsql security definer set search_path = public, privat
 declare a jsonb; p jsonb := coalesce(p_payload, '{}'::jsonb); v_company uuid; v_actor uuid; i public.operational_incidents%rowtype;
   v_page integer := greatest(1, least(1000, coalesce(nullif(p ->> 'page', '')::integer, 1))); v_status text := nullif(p ->> 'status', '');
   v_rows jsonb; v_total integer; v_reset timestamptz; v_title text; v_note text;
+  v_search text := nullif(left(btrim(coalesce(p ->> 'search', '')), 80), ''); v_sort text := coalesce(nullif(p ->> 'sort', ''), 'newest');
+  v_like text := '%' || replace(replace(replace(coalesce(nullif(left(btrim(coalesce(p ->> 'search', '')), 80), ''), ''), '\', '\\'), '%', '\%'), '_', '\_') || '%';
 begin
   a := private.olo_actor(array['owner', 'admin']);
   v_company := (a ->> 'company')::uuid; v_actor := (a ->> 'actor')::uuid;
@@ -304,15 +310,21 @@ begin
 
   elsif p_command = 'incidents' then
     if v_status is not null and v_status not in ('open', 'mitigated', 'resolved', 'active') then raise exception 'Unknown status %', v_status using errcode = '22023'; end if;
+    if v_sort not in ('newest', 'oldest', 'severity') then raise exception 'Unknown sort %', v_sort using errcode = '22023'; end if;
     select count(*) into v_total from operational_incidents o where o.company_id = v_company
-      and (v_status is null or (v_status = 'active' and o.status <> 'resolved') or o.status = v_status);
+      and (v_status is null or (v_status = 'active' and o.status <> 'resolved') or o.status = v_status)
+      and (v_search is null or o.title ilike v_like or o.impact ilike v_like or o.resolution ilike v_like);
     select coalesce(jsonb_agg(jsonb_build_object('id', o.id, 'title', o.title, 'severity', o.severity, 'status', o.status, 'signal_key', o.signal_key,
         'impact', o.impact, 'opened_at', o.opened_at, 'opened_by', (select u.full_name from app_users u where u.id = o.opened_by),
         'mitigated_at', o.mitigated_at, 'mitigation', o.mitigation, 'resolved_at', o.resolved_at, 'resolution', o.resolution,
-        'resolved_by', (select u.full_name from app_users u where u.id = o.resolved_by)) order by o.opened_at desc), '[]'::jsonb) into v_rows
-      from (select * from operational_incidents o where o.company_id = v_company
+        'resolved_by', (select u.full_name from app_users u where u.id = o.resolved_by)) order by o.rank), '[]'::jsonb) into v_rows
+      from (select o.*, row_number() over (order by
+          case when v_sort = 'severity' then case o.severity when 'critical' then 0 when 'major' then 1 else 2 end end,
+          case when v_sort = 'oldest' then o.opened_at end asc, o.opened_at desc, o.id) rank
+        from operational_incidents o where o.company_id = v_company
         and (v_status is null or (v_status = 'active' and o.status <> 'resolved') or o.status = v_status)
-        order by o.opened_at desc limit 10 offset (v_page - 1) * 10) o;
+        and (v_search is null or o.title ilike v_like or o.impact ilike v_like or o.resolution ilike v_like)
+        order by rank limit 10 offset (v_page - 1) * 10) o;
     return jsonb_build_object('rows', v_rows, 'total', v_total, 'page', v_page, 'read_at', now());
 
   elsif p_command = 'incident.open' then
