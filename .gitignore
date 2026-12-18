@@ -19,3 +19,6 @@ test-results/
 scripts/.tmp-*
 debug.log
 .claude/worktrees/
+
+# Phase 17: encrypted backup archives are copied off-provider, never committed
+dr-backups/

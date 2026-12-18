@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { floorText, type FloorLanguage } from "@/lib/i18n/floor";
 import { CloudOff, RefreshCw } from "lucide-react";
-import { flushEntries, isPersistent, listEntries, newEntry, ownerKey, putEntry, removeEntry, type OfflineEntry, type OfflineKind, type SendOutcome } from "@/lib/offline/queue";
+import { countOtherOwners, flushEntries, isPersistent, listEntries, needsSignIn, newEntry, ownerKey, putEntry, removeEntry, type OfflineEntry, type OfflineKind, type SendOutcome } from "@/lib/offline/queue";
 
 /** Sends one entry; fromQueue is true when it is sent later from the queue, with nobody watching the screen. */
 export type OfflineTransport = { kind: OfflineKind; send: (entry: OfflineEntry, fromQueue: boolean) => Promise<SendOutcome>; resolve?: (entry: OfflineEntry, resolution: "discarded" | "redone") => Promise<void> };
@@ -32,10 +32,14 @@ export function useOfflineQueueCore(companyId: string, userId: string, transport
   const owner = ownerKey(companyId, userId);
   const kind = transport.kind;
   const [entries, setEntries] = useState<OfflineEntry[]>([]);
+  const [others, setOthers] = useState(0);
   const [online, setOnline] = useState(true);
   const flushing = useRef(false); const applied = useRef(onApplied);
   useEffect(() => { applied.current = onApplied; }, [onApplied]);
-  const refresh = useCallback(async () => setEntries((await listEntries(owner)).filter(entry => entry.kind === kind)), [owner, kind]);
+  const refresh = useCallback(async () => {
+    setEntries((await listEntries(owner)).filter(entry => entry.kind === kind));
+    setOthers(await countOtherOwners(owner));
+  }, [owner, kind]);
   const flush = useCallback(async () => {
     if (flushing.current) return; flushing.current = true;
     try { const current = io.current; const r = await flushEntries(owner, current.kind, entry => current.send(entry, true)); if (r.applied) applied.current?.(); } finally { flushing.current = false; await refresh(); }
@@ -71,16 +75,18 @@ export function useOfflineQueueCore(companyId: string, userId: string, transport
   }, [owner, refresh]);
 
   const adopt = useCallback(async (list: OfflineEntry[]) => { for (const e of list) await putEntry(e); await refresh(); void flush(); }, [flush, refresh]);
-  return { owner, entries, pending: entries.filter(e => e.state === "pending"), conflicts: entries.filter(e => e.state === "conflict"), online, submit, flush, resolve, adopt };
+  return { owner, entries, pending: entries.filter(e => e.state === "pending"), conflicts: entries.filter(e => e.state === "conflict"), others, signIn: needsSignIn(entries), online, submit, flush, resolve, adopt };
 }
 
 export function OfflineQueuePanel({ queue, what = "entries", place = "phone", lang = "en" }: { queue: OfflineQueue; what?: string; place?: string; lang?: FloorLanguage }) {
   const t = floorText(lang);
-  if (!queue.entries.length && queue.online) return null;
+  if (!queue.entries.length && queue.online && !queue.others) return null;
   return <section aria-label="Phone entries waiting" className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
     {!queue.online ? <p className="flex items-center gap-2 font-semibold"><CloudOff className="h-4 w-4" aria-hidden="true" />{t("of.offline", { what, place })}</p> : null}
     {queue.pending.length ? <div className="flex flex-wrap items-center justify-between gap-2"><p role="status" className="font-semibold">{t("of.waiting", { n: queue.pending.length, what, place }).replace(/\.$/, "")}{isPersistent() === false ? t("of.notKept") : ""}.</p>
       <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-300 bg-white px-3 font-bold" onClick={() => void queue.flush()}><RefreshCw className="h-4 w-4" aria-hidden="true" />{t("of.send")}</button></div> : null}
+    {queue.signIn ? <p role="alert" className="font-semibold">{t("of.signIn", { place })} <a className="underline" href="/login">{t("of.signInLink")}</a></p> : null}
+    {queue.others ? <p className="text-amber-900">{t("of.others", { n: queue.others, place })}</p> : null}
     {queue.conflicts.length ? <div className="space-y-2"><p className="font-semibold">{lang === "hi" ? t("of.refused", { n: queue.conflicts.length }) : `${queue.conflicts.length} queued entr${queue.conflicts.length === 1 ? "y was" : "ies were"} refused. Resolve each one:`}</p>
       <ul className="space-y-2">{queue.conflicts.map(e => <li key={e.request_id} className="rounded-xl bg-white p-3">
         <p className="font-semibold">{e.label} · {t("of.saved")} {new Date(e.queued_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>

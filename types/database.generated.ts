@@ -2517,6 +2517,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"continuity_backups": {
+                  Row: {
+                    "company_id": string,"encryption": string,"id": string,"kind": string,"location_label": string,"note": string | null,"object_count": number | null,"off_provider": boolean,"recorded_at": string,"recorded_by": string,"sha256": string | null,"size_bytes": number | null,"taken_at": string,"tool": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"encryption": string,"id"?: string,"kind": string,"location_label": string,"note"?: string | null,"object_count"?: number | null,"off_provider": boolean,"recorded_at"?: string,"recorded_by": string,"sha256"?: string | null,"size_bytes"?: number | null,"taken_at": string,"tool"?: string | null
+                  }
+                  Update: {
+                    "company_id"?: string,"encryption"?: string,"id"?: string,"kind"?: string,"location_label"?: string,"note"?: string | null,"object_count"?: number | null,"off_provider"?: boolean,"recorded_at"?: string,"recorded_by"?: string,"sha256"?: string | null,"size_bytes"?: number | null,"taken_at"?: string,"tool"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "continuity_backups_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "continuity_backups_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"continuity_drills": {
+                  Row: {
+                    "backup_id": string | null,"checks": NonNullable<Json>,"company_id": string,"failure_at": string,"finished_at": string,"id": string,"kind": string,"notes": string | null,"outcome": string,"recorded_at": string,"recorded_by": string,"recovered_data_at": string | null,"review_decision": string | null,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"rpo_minutes": number | null,"rto_minutes": number | null,"started_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "backup_id"?: string | null,"checks": NonNullable<Json>,"company_id": string,"failure_at": string,"finished_at": string,"id"?: string,"kind": string,"notes"?: string | null,"outcome": string,"recorded_at"?: string,"recorded_by": string,"recovered_data_at"?: string | null,"review_decision"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rpo_minutes"?: never,"rto_minutes"?: never,"started_at": string
+                  }
+                  Update: {
+                    "backup_id"?: string | null,"checks"?: NonNullable<Json>,"company_id"?: string,"failure_at"?: string,"finished_at"?: string,"id"?: string,"kind"?: string,"notes"?: string | null,"outcome"?: string,"recorded_at"?: string,"recorded_by"?: string,"recovered_data_at"?: string | null,"review_decision"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rpo_minutes"?: never,"rto_minutes"?: never,"started_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "continuity_drills_backup_id_fkey"
+      columns: ["backup_id"]
+isOneToOne: false
+      referencedRelation: "continuity_backups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "continuity_drills_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "continuity_drills_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "continuity_drills_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"control_events": {
                   Row: {
                     "action": string,"actor_id": string | null,"actor_name": string,"company_id": string,"entity_id": string,"facts": NonNullable<Json>,"id": string,"note": string,"recorded_at": string,"view_name": string
@@ -31192,6 +31256,9 @@ isOneToOne: false
                            },
 "consume_api_rate_limit":
 { Args: { "p_identifier": string,"p_limit": number,"p_window_seconds": number }; Returns: Json
+                           },
+"continuity_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
 "control_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json

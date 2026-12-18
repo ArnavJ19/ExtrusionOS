@@ -25,6 +25,7 @@ export default async function SystemHealthPage() {
       actions={<div className="flex flex-wrap gap-3 text-sm font-bold">
         <Link href="/settings/system-health/incidents" className="underline">Incidents</Link>
         <Link href="/settings/system-health/latency" className="underline">Database call times</Link>
+        <Link href="/settings/continuity" className="underline">Business continuity</Link>
         <Link href="/settings/about" className="underline">Release identity</Link>
         <Link href="/settings" className="underline">Settings</Link></div>} />
     {!result.success ? <p role="alert" className={alert}>{result.error}</p> : !data ? <p role="alert" className={alert}>Health could not be read. Refresh and retry.</p> : <>
