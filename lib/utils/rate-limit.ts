@@ -5,6 +5,7 @@
  */
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logEvent } from "@/lib/observability/log";
 
 type RateLimitEntry = {
   count: number;
@@ -83,7 +84,7 @@ export async function checkRateLimit(identifier: string, config: RateLimitConfig
     };
   } catch (error) {
     if (process.env.NODE_ENV !== "production") return checkLocalRateLimit(identifier, config);
-    console.error("Distributed rate limiter unavailable", error);
+    logEvent("error", "rate_limiter.unavailable", { code: (error as { code?: string } | null)?.code ?? null });
     return { allowed: false, remaining: 0, resetAt: Date.now() + 30_000, available: false };
   }
 }

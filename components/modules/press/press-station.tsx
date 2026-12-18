@@ -19,6 +19,7 @@ import { floorText, type FloorKey, type FloorLanguage, type FloorText } from "@/
 import type { StationEvidence } from "@/lib/press/asset-performance";
 import { PushEvidenceLog, StationControls } from "@/components/modules/press/station-controls";
 import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import { visibleInterval } from "@/lib/hooks/visible-interval";
 
 type Props = {
   companyId: string; userId: string; sessionId: string; today: string;
@@ -77,9 +78,9 @@ export function PressStation({ companyId, userId, sessionId, today, onExpired, o
 
   useEffect(() => {
     void load();
-    const poll = setInterval(() => { void load(); }, 15000);
+    const stopPoll = visibleInterval(() => { void load(); }, 15000);
     const tick = setInterval(() => setNow(Date.now()), 1000);
-    return () => { clearInterval(poll); clearInterval(tick); };
+    return () => { stopPoll(); clearInterval(tick); };
   }, [load]);
 
   async function tap() {

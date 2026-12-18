@@ -10,6 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { checkRateLimit } from "@/lib/utils/rate-limit";
+import { logEvent } from "@/lib/observability/log";
 
 const credentials = z.object({
   // A username (owner/admin-created logins) or an email address.
@@ -68,9 +69,9 @@ export async function signInStaffAction(input: unknown) {
       const receipt = await createAdminClient().rpc("record_staff_login_failure", {
         p_email: email ?? identifier, p_ip: ip, p_agent: request.get("user-agent")?.slice(0, 300) ?? null,
       });
-      if (receipt.error) console.error("Staff sign-in failure could not be recorded", receipt.error.code);
+      if (receipt.error) logEvent("error", "staff_signin.failure_not_recorded", { code: receipt.error.code });
     } catch {
-      console.error("Staff sign-in history is unavailable");
+      logEvent("error", "staff_signin.history_unavailable");
     }
     return { error: "Username, email or password is incorrect." };
   }

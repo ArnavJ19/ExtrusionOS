@@ -10,6 +10,7 @@ import type { FloorKey, FloorPair } from "@/lib/i18n/floor";
 import type { OfflineQueue } from "@/components/modules/offline/offline-queue";
 import { useLiveTables } from "@/lib/realtime/live";
 import { Bi, BigButton, Flash, floorCall, signal } from "./floor-kit";
+import { visibleInterval } from "@/lib/hooks/visible-interval";
 
 const ICONS: Record<Department, typeof Wrench> = { maintenance: Wrench, die_shop: Hammer, quality: ShieldCheck, material: Package };
 export type HelpCall = { id: string; call_number: string; department: Department; station: Station; machine_id: string | null; machine_name: string | null; note: string | null; status: string;
@@ -51,7 +52,7 @@ export function HelpBoard({ t, operatorToken }: { t: FloorPair; operatorToken?: 
   const [board, setBoard] = useState<Board | null>(null); const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const load = useCallback(async () => { const r = await floorCall<Board>("help_board"); if (r.success) { setBoard(r.data); setError(null); } else setError(r.error); }, []);
-  useEffect(() => { void load(); const tick = setInterval(() => setNow(Date.now()), 30000); const poll = setInterval(() => { void load(); }, 60000); return () => { clearInterval(tick); clearInterval(poll); }; }, [load]);
+  useEffect(() => { void load(); const tick = setInterval(() => setNow(Date.now()), 30000); const stopPoll = visibleInterval(() => { void load(); }, 60000); return () => { clearInterval(tick); stopPoll(); }; }, [load]);
   useLiveTables("floor-help", ["floor_help_calls"], () => { void load(); }, 800);
   if (error) return <Flash tone="fail">{error}</Flash>;
   if (!board) return <p role="status">…</p>;
