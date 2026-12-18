@@ -144,10 +144,14 @@ export const drillRecordInput = z.object({
   notes: z.string().trim().max(2000).optional(),
 }).strict();
 
+const search = z.string().trim().max(80).optional();
+export const BACKUP_SORTS = ["newest", "oldest", "largest"] as const;
+export const DRILL_SORTS = ["newest", "oldest", "slowest"] as const;
 export const continuityCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("status"), payload: z.object({ required_functions: z.array(functionName).max(300).optional() }).strict() }).strict(),
-  z.object({ command: z.literal("backups"), payload: z.object({ page, kind: z.enum(BACKUP_KINDS).optional() }).strict() }).strict(),
-  z.object({ command: z.literal("drills"), payload: z.object({ page, kind: z.enum(DRILL_KINDS).optional() }).strict() }).strict(),
+  z.object({ command: z.literal("backups"), payload: z.object({ page, kind: z.enum(BACKUP_KINDS).optional(), search, limit: z.number().int().min(1).max(50).optional(),
+    sort: z.enum(BACKUP_SORTS).optional() }).strict() }).strict(),
+  z.object({ command: z.literal("drills"), payload: z.object({ page, kind: z.enum(DRILL_KINDS).optional(), search, sort: z.enum(DRILL_SORTS).optional() }).strict() }).strict(),
   z.object({ command: z.literal("backup.record"), payload: backupRecordInput }).strict(),
   z.object({ command: z.literal("drill.record"), payload: drillRecordInput }).strict(),
   z.object({ command: z.literal("drill.review"), payload: z.object({ id: z.string().uuid(), decision: z.enum(REVIEW_DECISIONS), note: z.string().trim().min(10).max(1000) }).strict() }).strict(),

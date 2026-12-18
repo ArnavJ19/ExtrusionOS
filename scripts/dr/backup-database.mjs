@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { encryptStream, readKey, stamp } from "./archive.mjs";
-import { args, program, snapshot, start } from "./lib.mjs";
+import { args, holdSnapshot, program, snapshot, start } from "./lib.mjs";
 
 const opt = args();
 const envName = typeof opt["db-url-env"] === "string" ? opt["db-url-env"] : "SUPABASE_DB_URL";
@@ -23,13 +23,20 @@ if (!existsSync(out)) mkdirSync(out, { recursive: true });
 
 const takenAt = new Date();
 const base = `extrusionos-db-${stamp(takenAt)}`;
-const before = snapshot(url);
-const dump = start("pg_dump", ["--format=custom", "--compress=6", "--no-password", ...schemas.flatMap((s) => ["--schema", s]), "--dbname", url]);
-let receipt;
+// The manifest and the dump read one exported snapshot, so writes committed meanwhile are in neither or in both.
+const held = await holdSnapshot(url);
+let before, receipt;
+const dump = (() => {
+  try {
+    before = { ...snapshot(url, held.id), snapshot: "exported" };
+    return start("pg_dump", ["--format=custom", "--compress=6", "--no-password", `--snapshot=${held.id}`, ...schemas.flatMap((s) => ["--schema", s]), "--dbname", url]);
+  } catch (error) { held.release(); throw error; }
+})();
 try {
   receipt = await encryptStream(dump.stdout, join(out, `${base}.dump.enc`), key);
 } finally {
   const code = await dump.done;
+  await held.release();
   if (code !== 0) {
     console.error(`pg_dump (${program("pg_dump")}) failed with ${code}: ${dump.stderrText.split("\n").filter(Boolean).slice(-3).join(" | ")}`);
     process.exit(1);
