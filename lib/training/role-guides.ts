@@ -7,7 +7,7 @@ export const roleGuides = {
     title: "Owner and administrator",
     href: "/settings/go-live",
     steps: [
-      "Review the open checks in Go-live readiness. Follow each source link to its owning workflow.",
+      "Review the open gates in Go-live gates. Each gate is mandatory; follow its source link to the owning workflow and have a second person confirm each recorded result.",
       "Record the result and reference for role walkthroughs, the staging rehearsal and the restore drill.",
       "Review opening balances and the signed cutover plan with Stores and Accounts before production release."
     ],

@@ -108,3 +108,14 @@ Every domain below is `not_reaudited`. The parallel domain audit could not run (
 | Finance, procurement, costing, profitability, KPIs | §34–35, §53 | §34–35 re-audited in Phase 11 (P11-02, P11-04); §53 in Phase 18 (P18-01..05) |
 | UX consolidation, control tower, configurator, performance, observability, DR | §40–45, §49–52 | §40–44 re-audited in Phase 13 (P13-01..04); §45 in Phase 14 (P14-01..06); §49–51 in Phase 16 (P16-01..06); §52 in Phase 17 (P17-01..06) |
 | Integration and adversarial testing | §54 | Phase 19 (P19-01..04): 43 of 50 scenarios verified, 7 partial, listed in `08_TEST_AND_REGRESSION_REGISTER.md` |
+
+## Phase 20 — factory acceptance and production release
+
+| ID | Requirement | Owner | Status | Evidence | Remaining |
+| --- | --- | --- | --- | --- | --- |
+| P20-01 | §55 mandatory gates, not an average; software release and factory acceptance kept apart | `acceptance_command`, `private.p20_gates()` | `implemented_unverified` (hosted) | `20261216500000`; `tests/phase20-acceptance-sql.test.mjs`, `tests/phase20-acceptance-unit.test.mjs` | D-51 |
+| P20-02 | No fabricated sign-off: second-person review, append-only, commit-bound engineering results | `public.acceptance_evidence` | `implemented_unverified` (hosted) | same | D-50 (b) |
+| P20-03 | The 21 manufacturing, finance and factory acceptance gates | owner and departments | `awaiting_factory_acceptance` | `10_FACTORY_ACCEPTANCE_CHECKLIST.md` | factory work |
+| P20-04 | §56 definition of done assessed | release report | `verified_complete` | `15_FINAL_RELEASE_REPORT.md` §12 | — |
+| P20-05 | §57 documentation set | `docs/final-development/` | `verified_complete` | unit test checks all 17 files exist | — |
+| P20-06 | Phase 9 downtime defect | `private.p9_reliability` | `implemented_unverified` (hosted) | `20261216600000`; `tests/phase9-die-sql.test.mjs` | D-51 |

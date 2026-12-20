@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-13",
-  "branch": "feat/final-consolidation",
+  "generated": "2026-12-19",
+  "branch": "feat/phase20-release",
   "base_commit": "f8c39312",
   "statuses": ["verified_complete", "implemented_unverified", "partial", "defective", "duplicated", "superseded", "missing", "awaiting_external_config", "awaiting_factory_acceptance", "not_reaudited"],
   "requirements": [
@@ -95,6 +95,12 @@
     { "id": "P19-01", "domain": "testing", "status": "verified_complete", "evidence": ["scripts/verify-phase19-postgres.mjs"], "hosted": "n/a" },
     { "id": "P19-02", "domain": "testing", "status": "verified_complete", "evidence": ["tests/phase19-properties.test.mjs"], "hosted": "n/a" },
     { "id": "P19-03", "domain": "testing", "status": "verified_complete", "evidence": ["sql/phase19-invariants.sql", "tests/phase19-scenarios-sql.test.mjs"], "hosted": "n/a" },
-    { "id": "P19-04", "domain": "testing", "status": "partial", "evidence": ["docs/final-development/08_TEST_AND_REGRESSION_REGISTER.md"], "hosted": "n/a", "note": "43 of 50 scenarios verified; 7 partial named in the register" }
+    { "id": "P19-04", "domain": "testing", "status": "partial", "evidence": ["docs/final-development/08_TEST_AND_REGRESSION_REGISTER.md"], "hosted": "n/a", "note": "43 of 50 scenarios verified; 7 partial named in the register" },
+    { "id": "P20-01", "domain": "release", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216500000_phase20_acceptance_gates.sql", "tests/phase20-acceptance-sql.test.mjs", "tests/phase20-acceptance-unit.test.mjs"], "hosted": "not_applied" },
+    { "id": "P20-02", "domain": "release", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216500000_phase20_acceptance_gates.sql", "tests/phase20-acceptance-sql.test.mjs"], "hosted": "not_applied" },
+    { "id": "P20-03", "domain": "release", "status": "awaiting_factory_acceptance", "evidence": ["docs/final-development/10_FACTORY_ACCEPTANCE_CHECKLIST.md"], "hosted": "n/a", "note": "21 manufacturing, finance and factory gates open" },
+    { "id": "P20-04", "domain": "release", "status": "verified_complete", "evidence": ["docs/final-development/15_FINAL_RELEASE_REPORT.md"], "hosted": "n/a", "note": "development not complete; production not ready" },
+    { "id": "P20-05", "domain": "release", "status": "verified_complete", "evidence": ["docs/final-development/", "tests/phase20-acceptance-unit.test.mjs"], "hosted": "n/a" },
+    { "id": "P20-06", "domain": "maintenance", "status": "implemented_unverified", "evidence": ["supabase/migrations/20261216600000_phase20_reliability_downtime.sql", "tests/phase9-die-sql.test.mjs"], "hosted": "not_applied" }
   ]
 }

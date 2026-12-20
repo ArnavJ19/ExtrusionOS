@@ -5,41 +5,39 @@ export const GO_LIVE_READINESS_PATH = "/settings/go-live";
 const roles = {
   owner: "Owner",
   admin: "Administrator",
+  sales_manager: "Sales manager",
   sales: "Sales",
   accounts: "Accounts",
   production_manager: "Production manager",
   production: "Press operator",
   quality: "Quality",
   inventory_manager: "Stores",
+  dispatch_manager: "Dispatch manager",
   dispatch: "Dispatch",
+  factory_manager: "Factory manager",
   dealer_admin: "Dealer administrator",
   dealer_staff: "Dealer staff",
   viewer: "Viewer",
   portal_customer: "Portal customer"
 };
 
-const externalChecks = {
-  gst_sandbox: { label: "GST sandbox", description: "Record the e-invoice and e-way bill test references.", href: "/invoices/einvoice" },
-  tally_export: { label: "Tally export and import", description: "Record the reconciled test voucher or trial balance reference.", href: "/invoices/tally" },
-  weighbridge: { label: "Weighbridge trial", description: "Record the calibrated test ticket and its matched shipment or receipt.", href: "/foundry/instruments" },
-  staging: { label: "Dedicated staging environment", description: "Reference the staging deployment and the role-account setup." },
-  parallel_run: { label: "Factory parallel run", description: "Reference the signed reconciliation of stock, metal and cash." },
-  backup_restore: { label: "Backup restore drill", description: "Reference the restore receipt and the application and balance checks after recovery." }
-};
+// Pilot evidence recorded here before Phase 20. These checks are now mandatory gates on the acceptance register
+// (lib/go-live/acceptance.ts), confirmed by a second person; older rows still parse but are no longer recorded here.
+const legacyEvidenceKeys = ["gst_sandbox", "tally_export", "weighbridge", "staging", "parallel_run", "backup_restore"];
 
-type ExternalCheckKey = keyof typeof externalChecks;
 const evidenceKeys = new Set<string>([
   ...Object.keys(roles).map(role => `role:${role}`),
-  ...Object.keys(externalChecks)
+  ...legacyEvidenceKeys
 ]);
 const evidenceKey = z.string().refine(key => evidenceKeys.has(key), "Choose a valid readiness check");
+const walkthroughKey = z.string().refine(key => key.startsWith("role:") && evidenceKeys.has(key), "Choose a role walkthrough");
 const evidenceId = z.string().guid();
 const reference = z.string().trim().min(5).max(500).regex(/^[^\p{Cc}]+$/u);
 
 export const goLiveEvidenceInput = z.object({
   id: evidenceId,
   previousId: evidenceId.nullable(),
-  checkKey: evidenceKey,
+  checkKey: walkthroughKey,
   passed: z.boolean(),
   checkedOn: z.string().date(),
   reference
@@ -110,11 +108,6 @@ export function buildReadinessChecklist(snapshot: ReadinessSnapshot) {
     };
   });
 
-  function externalCheck(key: ExternalCheckKey): ReadinessCheck {
-    const entry = evidence.get(key);
-    return { key, ...externalChecks[key], ready: entry?.passed === true, manual: true, evidence: entry };
-  }
-
   const opening = snapshot.opening;
   const sections: ReadinessSection[] = [
     { title: "Access and training", checks: roleChecks },
@@ -122,9 +115,7 @@ export function buildReadinessChecklist(snapshot: ReadinessSnapshot) {
     { title: "Opening balances", checks: [{
       key: "opening", label: "Signed cutover plan", href: "/settings/data/cutover", ready: opening?.signed === true,
       description: opening ? `Cutover on ${opening.cutover_date}. ${opening.signed ? "Sign-off and accounting lock recorded." : "Sign-off and accounting lock required."}` : "Start the opening-balance plan."
-    }] },
-    { title: "Integrations", checks: [externalCheck("gst_sandbox"), externalCheck("tally_export"), externalCheck("weighbridge")] },
-    { title: "Pilot and recovery", checks: [externalCheck("staging"), externalCheck("parallel_run"), externalCheck("backup_restore")] }
+    }] }
   ];
   const checks = sections.flatMap(section => section.checks);
   const complete = checks.filter(check => check.ready).length;

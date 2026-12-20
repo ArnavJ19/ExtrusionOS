@@ -151,3 +151,19 @@ See `14_BUSINESS_POLICY_DECISIONS.md`: D-01 (merge the uncommitted fenestration 
 ## Files changed on this branch
 
 `supabase/migrations/20261213100000_aud001_chemistry_audit_evidence.sql` (new), `tests/fs-foundry-workstream.test.mjs`, `tests/autopilot-batch2-sql.test.mjs`, `components/modules/autopilot-batch7/delay.tsx`, `components/modules/autopilot-batch7/statements.tsx`, `scripts/check-first-load-budget.mjs`, `scripts/verify-fs-postgres.mjs`, `scripts/verify-fs-batch4-postgres.mjs`, `README.md`, `.github/rulesets/main-release-protection.json` (new), `docs/final-development/*` (new).
+
+## Phase 20 status (19 Dec 2026)
+
+Implemented on `feat/phase20-release`, stacked on Phase 19 (PR #33). Not applied to hosted (D-51).
+- `20261216500000`: 27 mandatory go-live gates in four tracks, the append-only `acceptance_evidence` register with second-person review and commit-bound engineering results, `public.acceptance_command`, and the three manager roles counted by go-live readiness. Pages `/settings/go-live` and `/settings/go-live/gates/[key]`.
+- `20261216600000`: Phase 9 reliability downtime fix (typed minutes default to 0).
+- §57 documents complete (`04`, `05`, `10`, `13`, `15` added). Final classification in `15_FINAL_RELEASE_REPORT.md`: development **not complete** (fenestration workstream D-01, 7 partial §54 scenarios, §50 p95 unmeasured); production **not ready**.
+
+## Exact next actions after Phase 20
+
+1. Merge PRs #29 → #33, then the Phase 20 PR, into `main`, in order.
+2. Release owner approves and applies, in order: `20261216600000`, `…100000`, `…200000`, `…300000`, `…400000`, `…500000` (`11` §5).
+3. Owner sets the Vercel production variables (D-52), starting with `CRON_SECRET` and `APP_URL`.
+4. Owner of D-01 fixes `20261213060000_fenestration_site_surveys` and P14-A2, replays the fenestration chain, and merges.
+5. Close the seven partial §54 scenarios (item 20 above); measure §50 p95 on staging with multi-year volume.
+6. Factory: work through the 21 acceptance gates on `/settings/go-live` (`10_FACTORY_ACCEPTANCE_CHECKLIST.md`).

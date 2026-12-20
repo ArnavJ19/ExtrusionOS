@@ -50,3 +50,21 @@ Record a rollback drill on `/settings/continuity/drills` ("Deployment rollback")
 | `20261216200000` Phase 16 performance | D-44 (quiet window: about 1,000 policy rewrites and 400 indexes in one transaction) |
 | `20261216300000` Phase 17 continuity | D-46 |
 | Fenestration chain (main checkout) | D-01 |
+
+## 5. Pending applies (as of 19 Dec 2026, Phase 20)
+
+Hosted ledger: 571 entries, latest Phase 14 review fix. Apply in this order. Each migration needs its own approval.
+
+| Order | Migration | Decision | Depends on |
+| --- | --- | --- | --- |
+| 1 | `20261216600000` Phase 9 downtime fix | D-51 | Phase 9 (applied) |
+| 2 | `20261216100000` Phase 15 security | D-41 | — |
+| 3 | `20261216200000` Phase 16 performance | D-44 (quiet window) | — |
+| 4 | `20261216300000` Phase 17 continuity | D-46 | — |
+| 5 | `20261216400000` Phase 18 KPIs | D-49 | — |
+| 6 | `20261216500000` Phase 20 gates | D-51 | Phases 15 (`p15_security_checks`), 16 (`operational_incidents`), 17 (`continuity_drills`) |
+| — | Fenestration chain (main checkout) | D-01 | fix `20261213060000` first |
+
+After step 6:
+1. Set the Vercel variables (D-52) and deploy `main`.
+2. On `/settings/go-live`, record the engineering results for the deployed commit and have a second owner or admin confirm them.
