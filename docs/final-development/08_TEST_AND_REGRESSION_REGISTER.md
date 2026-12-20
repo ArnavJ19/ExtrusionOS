@@ -160,3 +160,27 @@ Full gates: lint pass; typecheck pass; build pass (`/production/aps` built); uni
 **Aspects not covered in this environment.**
 - **UI behaviour.** `npm run test:browser` needs Chromium, and the CI browser job runs it. It was not run here.
 - **Rollback drills.** Rollback and recovery drills are procedures owned by the owner (runbook §5, plan §3).
+
+## Phase 20 — release gates (19–20 Dec 2026)
+
+Branch `feat/phase20-release`, merged as PR #34 (`d7859add`) on 20 Dec 2026.
+
+| Gate | Where | Result |
+| --- | --- | --- |
+| Lint, typecheck | local, 19 Dec | pass |
+| Unit | CI (PR #34) | **1,528 / 1,528** (221 files) |
+| Database (PGlite) | local 19 Dec and CI (PR #34) | **2,304 / 2,304** (220 files) |
+| Phase 20 SQL (`phase20-acceptance-sql`) | local | 6 / 6 |
+| Phase 20 unit (`phase20-acceptance-unit`) | CI | 4 / 4 (includes the §57 document check) |
+| Phase 9 downtime regression (`phase9-die-sql`) | local | 8 / 8 |
+| Native PostgreSQL 17 replay and concurrency | CI (PR #34) | pass |
+| Database contracts | local replay on PostgreSQL 18.3 (545 files) and CI | pass; types regenerated: only `acceptance_evidence` and `acceptance_command` changed; catalogue 827 → 828 tables |
+| Authority register | `npm run db:authority -- --check` | current: 2,629 functions, 1,119 triggers, 899 tables, 0 public tables without RLS |
+| Migration history | `npm run db:checksums` | 543 migrations match |
+| Production build and first-load budget | CI "Application checks" | pass (471 static pages generated) |
+| Browser | CI (PR #34) | pass |
+| Release gate, dependency audit, Vercel | CI (PR #34) | pass |
+
+CI runs: `actions/runs/50611033547` (FS quality) and `actions/runs/50611033563` (database contracts) on ArnavJ19/ExtrusionOS.
+
+**Not covered.** Nothing was applied to hosted (D-51), so the gates have not run against hosted data. The seven partial §54 scenarios are unchanged.
