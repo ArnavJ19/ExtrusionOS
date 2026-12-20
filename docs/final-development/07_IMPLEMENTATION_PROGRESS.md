@@ -215,3 +215,75 @@ Not done in this phase: discounts on orders and invoices (only quotation discoun
 `public.intelligence_settings` is closed to every role; `public.intelligence_command` is the only path. Detectors only read: acting on a recommendation happens in the linked workflow under its own checks. Migration `20261215600000`, not applied to hosted (D-32). Review fixes on PR #26: no amount (order value, balances, exposure) is returned to a role outside owner, admin and accounts, whatever the recommendation kind; a payment promise counts only cash received since the promise, as the collections workflow does, so a credit note no longer hides a broken promise. CI install was failing on the TypeScript 7 bump merged to main (peer conflict with `eslint-config-next`); this branch reverts that bump only. Tests: `tests/phase12-intelligence-sql.test.mjs` (5), `tests/phase12-intelligence-unit.test.mjs` (6).
 
 Not done in this phase: recommendations are computed on read and are not stored, so there is no acknowledgement or history of a recommendation (the exception register and proposals keep theirs); supplier delivery risk uses the age of the purchase order because no promised delivery date is recorded; the assistant's answers are not yet labelled with the age of the records they read (the recommendation pages are).
+
+## Phase 13 — UI/UX consolidation: workspaces and control tower (15 Dec 2026)
+
+§40–44 were re-audited against the app. The home page already showed My Work (assigned, unassigned and department queues), the approval inbox, AP-042 approved role navigation, the owner digest and late lines; `/command-center` and `/insights/cockpit` showed owner figures from `fs_kpi` and the FS-38 cockpit; the floor had eight stations with operator PINs and badges, English/Hindi labels, an offline queue with a sync page, QR press labels, help calls, daily checks and incident reports; `/production/workstation` records the press job, billets, stops and output. Nothing was replaced; the new pieces sit on top.
+
+| §40–44 capability | Before this phase (verified) | Now | Evidence |
+| --- | --- | --- | --- |
+| Every employee sees what needs attention, what is assigned, blocked, overdue, what evidence is missing and the next action (§40) | My Work lists queues by module; no single answer to the six questions; no "next action" | One attention read per workspace: Phase 12 recommendations of the workspace's areas, my open tasks, open exceptions of its departments and job holds, my and my department's overdue tasks, missing evidence (delivered loads without proof of delivery, completed jobs without billet input, heats without a chemistry test), decisions waiting for my role, and one next action (overdue task, then critical/high recommendation, then decisions, then my earliest task). Shown at the top of the dashboard and on each workspace | `p13_attention`, `/workspace/[key]`, `HomeWorkspace` |
+| 22 role workspaces (§41) | Role navigation (AP-042) and dashboards by role; no workspace for foundry, tool room, ageing, saw, maintenance, packaging, stores, procurement or retail work | 22 workspaces mapped onto the 15 application roles, each with its purpose, its few tools (filtered by route access) and its station; dealer and customer workspaces are the existing portals. Owner/admin assign a person the workspace of the work they do, so a production-role employee who runs the furnace lands on the furnace workspace; assignment is audited and adds no permission | `p13_workspaces`, `workspace_assignments`, `/workspace`, `/settings/workspaces` |
+| Management control tower (§42) | `/command-center` (owner/admin) and the cockpit show KPIs, lists and counts; OEE shows "not measurable" on the KPI page only | 19 metrics, each linked to its records and in an explicit state: measured, measured zero, not recorded, unavailable (the source cannot measure or failed — each source is isolated so one failure never shows as zero) or restricted (money outside owner, admin, accounts). Factory manager sees operations | `p13_control_tower`, `/insights/control-tower` |
+| Shop-floor experience (§43) | Large touch targets, QR press and badge scanning, English/Hindi, high contrast, PIN/badge operator accountability on shared devices, offline queue and sync status, help calls, daily checks, press job/billet/stop capture at the workstation | Shift handover is now one tap from every station, in English and Hindi; each operator workspace opens its station first | `components/modules/floor/floor-app.tsx`, `lib/i18n/floor-shop.ts` |
+| UI standardization (§44) | Shared page header, empty/error/loading components, review dialog; four tables could push a phone page sideways | Those four tables scroll inside their own box; a test fails any new table without an overflow container; new pages use the standard header, server-side paging and stated empty/error states | `tests/phase13-workspaces-unit.test.mjs` |
+
+`public.workspace_assignments` is closed to every role; `public.workspace_command` is the only path and derives company, person and role from the session. Migration `20261215700000`, not applied to hosted (D-34). Tests: `tests/phase13-workspaces-sql.test.mjs` (4), `tests/phase13-workspaces-unit.test.mjs` (6). Review fixes on PR #27: shipment evidence no longer clears a missing proof of delivery; decisions waiting use the approval inbox's authority predicates.
+
+Not done in this phase: OEE stays "unavailable" until press run/stop time and ideal rates are approved (FS-15); press utilisation is a point-in-time share of presses running, not time-weighted; the workspace attention read does not yet include stores-specific evidence (count sheets without a second counter) or quality-specific evidence (inspections without instrument readings); saved views and print layouts were not changed in this phase; a 375 px browser sweep of every page (AUD-007) still needs the signed-in browser layer.
+
+## Phase 14 — Systems configurator and engineering integration (15 Dec 2026)
+
+§45 was re-audited against the committed configurator and the separate fenestration workstream (D-01); see `04_CONFIGURATOR_ENGINEERING_AUDIT.md`. The committed configurator already covers:
+- templates with engineering sign-off;
+- cut, glass, beading and hardware lines;
+- cut optimization with offcut reuse;
+- profile stock reservation;
+- costing, quotation and order lines;
+- fingerprinted output release with atomic production hand-off;
+- PDFs, an SVG elevation and profile-section DXF import.
+
+The advanced engineering items are in the uncommitted fenestration workstream (D-01): engineering model, dimensioned drawings, 3D, sections, hardware placement, DXF export, CAM, installation and warranty. They are not copied here, because a copy would be a second engine for the same records.
+
+| §45 capability | Before this phase (verified) | Now | Evidence |
+| --- | --- | --- | --- |
+| Configurator output uses the same controlled profiles, materials and commercial records | Lines carried profile, hardware and glass ids, but nothing checked that they still resolved to live, approved, matching master records | One check over every live configuration, 17 findings in four areas. Engineering: unlinked, inactive, unapproved-drawing or drifted profile. Materials: uncontrolled hardware and glass. Manufacturing: no cut list, stale order lines, order without lines, in production without hand-off. Commercial: no quotation, deleted quotation, customer mismatch. | `p14_configuration_findings`, `/systems-configurator/integrity` |
+| Integration with the 16 named records | Scattered across pages | One map per configuration: each integration linked, gap, not recorded, or not in this release (owned by D-01) | `p14_integration_map`, `/systems-configurator/projects/[id]/integration` |
+| Technical audit of geometry, drawings, DXF, constraints and outputs | Not done as one audit | Optimization conservation tested over 150 deterministic runs; DXF areas, voids, arcs and units verified exactly; finding P14-A2 (per-bar kerf counted twice in the display) recorded for D-01 | `tests/phase14-configurator-unit.test.mjs`, `04` |
+| No fabricated engineering certification | n/a | Verified: no structural check or certificate is generated; structural validation is D-01 specification 10 | `04` |
+
+The read is restricted to configurator roles and returns no amount. Company and role come from the session. Migration `20261215800000` creates no table and changes nothing existing. The kg/m drift tolerance is 2 % (D-35). Tests: `tests/phase14-configurator-sql.test.mjs` (4), `tests/phase14-configurator-unit.test.mjs` (4). Review fixes on PR #28 (migration `20261215900000`, read only): a stale order link now means the output changed after the order lines were saved, and "released" now follows the hand-off gate (a ready, current, independently approved snapshot).
+
+Not done in this phase (all D-01): dimensioned 2D engineering drawings, 3D, cross-sections, hardware placement, DXF export, installation documentation, warranty and replacement records, hardware procurement and hardware/glass stock reservation.
+
+
+## Phase 15 — Security, privacy and enterprise governance (15 Dec 2026)
+
+§46–48 were re-audited across the database, the application and the repository.
+
+**§46 security verification.** The full matrix is in `06_SECURITY_AND_ACCESS_MATRIX.md`.
+- The database already had RLS on every table, a fixed search path on every security-definer function, and token checks on the three signed-out functions.
+- One gap was found and fixed: the signed-out role still held SELECT, REFERENCES and TRIGGER on most public tables and usage on sequences, and new tables got the same by default. Row-level policies returned it nothing, but the grants are now removed, now and by default (D-38).
+- Ten database checks are re-derived from the live catalogue on every call to `/settings/security/verification`, and they also run in the PG17 replay contract.
+- A static test checks the application side:
+  - every API route authorizes on the server;
+  - no client module reaches the service-role key;
+  - CSP, the same-origin check and headers apply;
+  - signatures compare in constant time.
+
+**§47 repository security.** See `05_REPOSITORY_SECURITY_REPORT.md`.
+- The repository is still public. GitHub secret scanning and push protection are on, with 0 alerts.
+- `scripts/security/scan-repository.mjs` scanned 4,905 tracked files and 252 commits on every ref and found no credential. Values are never printed.
+- 1,144 evidence files, 144 audit-output files and 7 root logs need a retention decision. Visibility, the `main` ruleset and retention are owner decisions (D-40). Nothing was changed on GitHub.
+
+**§48 auditability.** `private.p15_audit_catalog()` lists 86 consequential manufacturing, inventory, approval and financial tables. Each is now either:
+- append-only by a guard trigger, where a correction is a new record; or
+- history-traced: every insert, change and delete is written to `audit_logs_enterprise` with the previous and new values, actor, role, module and time.
+
+How the gaps were closed:
+- 47 tables that had neither gained the existing generic history trigger (`private.audit_row_change`).
+- Two write-once evidence tables without a row id became append-only.
+
+The audit trail itself refuses edits. Coverage per table, including actor, reason, event and recorded time, is at `/settings/security/audit-coverage` (D-39).
+
+**Migration and tests.** Migration `20261216100000` creates no table and changes no row. Tests: `tests/phase15-security-sql.test.mjs` (4), `tests/phase15-security-unit.test.mjs` (5).

@@ -13,6 +13,7 @@ import { parseStockSnapshot } from "@/lib/dashboard/stock-snapshot";
 import { getFeatureFlagsForCompany } from "@/lib/enterprise/features";
 import { OwnerDigest, LateLines } from "@/components/modules/autopilot-operations/operations";
 import { MANAGEMENT, COORDINATORS } from "@/lib/autopilot-batch5/operations";
+import { HomeWorkspace } from "@/components/modules/workspaces/home-workspace";
 
 export default async function DashboardPage() {
   const context = await getSessionContext();
@@ -37,6 +38,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8">
+      <HomeWorkspace />
       {MANAGEMENT.includes(context.role) ? <OwnerDigest /> : null}
       {COORDINATORS.includes(context.role) ? <LateLines compact /> : null}
       {snapshotFirst ? null : myWork}

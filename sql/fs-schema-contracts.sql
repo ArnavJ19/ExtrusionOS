@@ -411,3 +411,54 @@ begin
     raise exception 'Phase 12 contract: 18 recommendation kinds across 15 domains';
   end if;
 end $$;
+
+-- Phase 13 role workspaces, workspace assignment and the management control tower (20261215700000).
+do $$
+begin
+  if not (select relrowsecurity from pg_class where oid = 'public.workspace_assignments'::regclass)
+     or has_table_privilege('anon', 'public.workspace_assignments', 'select') or has_table_privilege('authenticated', 'public.workspace_assignments', 'select')
+     or has_table_privilege('authenticated', 'public.workspace_assignments', 'insert') then
+    raise exception 'Phase 13 contract: public.workspace_assignments is reached only through workspace_command';
+  end if;
+  if has_function_privilege('anon', 'public.workspace_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.workspace_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.workspace_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 13 contract: workspace_command is a security-definer command for signed-in staff only';
+  end if;
+  if has_function_privilege('authenticated', 'private.p13_attention(uuid,uuid,text,text)', 'execute')
+     or has_function_privilege('authenticated', 'private.p13_control_tower(uuid,text)', 'execute') then
+    raise exception 'Phase 13 contract: attention and the control tower are read only through workspace_command';
+  end if;
+  if (select count(*) from private.p13_workspaces()) <> 22 then
+    raise exception 'Phase 13 contract: 22 workspaces';
+  end if;
+end $$;
+
+-- Phase 14 configurator engineering integration read (20261215800000).
+do $$
+begin
+  if has_function_privilege('anon', 'public.configurator_integration_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.configurator_integration_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.configurator_integration_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 14 contract: configurator_integration_command is a security-definer read for signed-in staff only';
+  end if;
+  if has_function_privilege('authenticated', 'private.p14_configuration_findings(uuid,uuid)', 'execute')
+     or has_function_privilege('authenticated', 'private.p14_integration_map(uuid,uuid)', 'execute') then
+    raise exception 'Phase 14 contract: findings and the integration map are read only through configurator_integration_command';
+  end if;
+end $$;
+
+-- Phase 15 security posture and audit coverage (20261216100000).
+do $$
+declare v_failed text;
+begin
+  if has_function_privilege('anon', 'public.governance_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.governance_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.governance_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 15 contract: governance_command is a security-definer read for signed-in staff only';
+  end if;
+  select string_agg(check_key, ', ') into v_failed from private.p15_security_checks() where state = 'fail';
+  if v_failed is not null then
+    raise exception 'Phase 15 contract: database security checks fail: %', v_failed;
+  end if;
+end $$;

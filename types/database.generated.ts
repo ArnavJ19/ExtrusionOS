@@ -29423,6 +29423,38 @@ isOneToOne: false
       referencedColumns: ["company_id","id"]
     }
                   ]
+                },"workspace_assignments": {
+                  Row: {
+                    "assigned_at": string,"assigned_by": string,"company_id": string,"reason": string,"user_id": string,"workspace": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_at"?: string,"assigned_by": string,"company_id": string,"reason": string,"user_id": string,"workspace": string
+                  }
+                  Update: {
+                    "assigned_at"?: string,"assigned_by"?: string,"company_id"?: string,"reason"?: string,"user_id"?: string,"workspace"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workspace_assignments_company_id_assigned_by_fkey"
+      columns: ["company_id","assigned_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "workspace_assignments_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workspace_assignments_company_id_user_id_fkey"
+      columns: ["company_id","user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
                 },"workstation_sessions": {
                   Row: {
                     "company_id": string,"ended_at": string | null,"expires_at": string,"id": string,"machine_id": string,"opened_at": string,"operator_id": string
@@ -31108,6 +31140,9 @@ isOneToOne: false
 "configurator_engineering_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
+"configurator_integration_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
+                           },
 "configure_foundry_instrument":
 { Args: { "p_calibration": string,"p_code": string,"p_kind": string,"p_label": string,"p_machine": string }; Returns: Json
                            },
@@ -31743,6 +31778,9 @@ isOneToOne: false
 "get_unread_notification_count":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"governance_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
+                           },
 "guided_sop_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
@@ -32372,6 +32410,9 @@ isOneToOne: false
                            },
 "weigh_scrap_sale_from_lot":
 { Args: { "p_gross": number,"p_lot": string,"p_sale": string,"p_slip": string,"p_tare": number,"p_vehicle": string }; Returns: string
+                           },
+"workspace_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
 "workstation_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
