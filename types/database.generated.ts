@@ -5,7 +5,45 @@ export type Database = {
 
   "public": {
           Tables: {
-            "accounting_period_locks": {
+            "acceptance_evidence": {
+                  Row: {
+                    "checked_on": string,"company_id": string,"gate_key": string,"id": string,"note": string | null,"outcome": string,"previous_id": string | null,"recorded_at": string,"recorded_by": string,"reference": string,"release_ref": string | null,"review_decision": string | null,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_on": string,"company_id": string,"gate_key": string,"id": string,"note"?: string | null,"outcome": string,"previous_id"?: string | null,"recorded_at"?: string,"recorded_by": string,"reference": string,"release_ref"?: string | null,"review_decision"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null
+                  }
+                  Update: {
+                    "checked_on"?: string,"company_id"?: string,"gate_key"?: string,"id"?: string,"note"?: string | null,"outcome"?: string,"previous_id"?: string | null,"recorded_at"?: string,"recorded_by"?: string,"reference"?: string,"release_ref"?: string | null,"review_decision"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "acceptance_evidence_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acceptance_evidence_previous_id_fkey"
+      columns: ["previous_id"]
+isOneToOne: false
+      referencedRelation: "acceptance_evidence"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acceptance_evidence_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "acceptance_evidence_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"accounting_period_locks": {
                   Row: {
                     "company_id": string,"id": string,"locked_through": string,"previous_locked_through": string | null,"reason": string,"set_at": string,"set_by": string,"set_by_role": string
                   }
@@ -30908,6 +30946,9 @@ isOneToOne: false
                            },
 "accept_invitation_credential_atomic":
 { Args: { "expected_token_hash": string,"target_invitation_id": string,"target_user_id": string }; Returns: Json
+                           },
+"acceptance_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
 "acknowledge_profitability_alert":
 { Args: { "p_alert": string }; Returns: string

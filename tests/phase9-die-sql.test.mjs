@@ -206,6 +206,15 @@ test("P9 reliability: MTBF and MTTR with evidence flags, cost by role, and nitri
   assert.equal((await cmd("reliability", { days: 90 }, ids.production)).machines.find((x) => x.machine_id === a).maintenance_cost, null);
   await assert.rejects(cmd("reliability", {}, ids.sales), { code: "42501" });
 
+  // Phase 20 fix (20261216600000): a breakdown with start and end but no minutes typed (the column defaults to 0)
+  // counts its recorded time, not zero.
+  const c = await press("Press Untyped");
+  await f.seed(`insert into breakdown_logs(company_id,machine_type,machine_id,machine_ref_id,breakdown_date,start_time,end_time,issue_description,status,failure_category)
+    values($1,'extrusion_press',$2::text,$2::uuid,current_date-2,now()-interval '2 days'-interval '3 hours',now()-interval '2 days','Seal leak','resolved','hydraulic')`, [ids.company, c]);
+  const untyped = (await cmd("reliability", { days: 90 }, ids.owner)).machines.find((x) => x.machine_id === c);
+  assert.equal(Number(untyped.downtime_hours), 3);
+  assert.equal(Number(untyped.mtbf_hours), Math.round((90 * 24 - 3) * 10) / 10);
+
   const hollow = []; for (let n = 0; n < 5; n += 1) hollow.push(await f.die({ type: "porthole" }));
   const tons = [8, 9, 10, 11, 12];
   for (let n = 0; n < 5; n += 1) {

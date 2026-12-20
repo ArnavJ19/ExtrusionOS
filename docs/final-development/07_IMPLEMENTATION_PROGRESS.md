@@ -433,3 +433,21 @@ Four disagreements were found:
 - The 7 partial scenarios: no single quote-to-cash test, urgent insertion into a frozen schedule, an ageing hardness failure, a split-shift partial pack, a hosted backup drill and a rollback drill.
 - Browser UI tests were not run here (no Chromium); CI runs them.
 
+## Phase 20 — Factory acceptance and production release (19 Dec 2026)
+
+**Re-audit.** The go-live readiness module (`20261205090000`) averaged role walkthroughs, master data, cutover and six pilot checks into one percentage. Its role list was missing the three manager roles added on 7 Dec. One owner or administrator recorded each result and no one reviewed it.
+
+| §55 item | Result | Evidence |
+| --- | --- | --- |
+| Mandatory gates, not an average | 27 gates (engineering 6, manufacturing 7, finance 6, factory 8). One open gate blocks its verdict; there is no score. | `20261216500000` `private.p20_gates()`; `tests/phase20-acceptance-unit.test.mjs` |
+| Software release and factory acceptance kept apart | `engineering_passed`, `factory_accepted`, `release_authorised`; three verdict cards on `/settings/go-live` | `acceptance_command('status')`; `lib/go-live/acceptance.ts` `verdicts()` |
+| Measured from live records | 14 gates read records: security checks, integrity and incidents, functions the build calls, masters, die press approvals, alloy specs, cutover, pricing and payment rules, devices, drills, accounts, walkthroughs | `private.p20_gate_states()`; `tests/phase20-acceptance-sql.test.mjs` |
+| No fabricated sign-off | Recorded results need a second owner or admin; they are append-only and audited; credential-like references are refused. Engineering results are bound to the commit the server reports. | `public.acceptance_evidence`; SQL test |
+| Departmental accounts | Required roles proposed (D-50). The sales, dispatch and factory manager roles are now counted. | `private.p20_required_roles()`, `private.go_live_roles()` |
+| Pages | `/settings/go-live` (gates and setup detail), `/settings/go-live/gates/[key]` (measure, guidance, latest result and review, history 10 a page) | — |
+
+**Defect fixed in the §56 defect review.** Phase 9 reliability took `breakdown_logs.downtime_minutes` ahead of the recorded start and end. The column defaults to 0, so a breakdown whose minutes were not typed counted as no downtime, and MTBF was overstated. `20261216600000` applies the Phase 18 rule: recorded times first, then typed minutes, then open to now. A regression case was added to `tests/phase9-die-sql.test.mjs`.
+
+**§57 documents.** Added `04_WORKFLOW_AND_EVENT_REGISTER.md`, `05_SOP_ENFORCEMENT_REGISTER.md`, `10_FACTORY_ACCEPTANCE_CHECKLIST.md`, `13_EXTERNAL_CONFIGURATION_REGISTER.md` and `15_FINAL_RELEASE_REPORT.md`. Where the directive's number was already in use (04, 05, 10), the earlier document is kept beside the new one.
+
+**Open.** D-50, D-51 (apply after D-41, D-44, D-46) and D-52 (Vercel production has only the three Supabase variables).

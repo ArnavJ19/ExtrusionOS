@@ -34,7 +34,7 @@ export const RESTORE_KINDS = ["database_restore", "files_restore"] as const;
 // are missing, so a deployment ahead of its migrations (or a rollback behind them) shows before staff hit it.
 export const COMPATIBILITY_FUNCTIONS = [
   ...REQUIRED_API_FUNCTIONS,
-  "operations_health_command", "continuity_command", "physical_bundle_command", "workstation_command", "workspace_command",
+  "operations_health_command", "continuity_command", "acceptance_command", "physical_bundle_command", "workstation_command", "workspace_command",
   "get_staff_session_profile", "record_staff_login_failure",
 ] as const;
 

@@ -40,18 +40,26 @@ test("P16 §49: data polling pauses in a background tab and catches up when show
   const listeners = {};
   const previous = globalThis.document;
   globalThis.document = { visibilityState: "visible", addEventListener: (n, fn) => { listeners[n] = fn; }, removeEventListener: (n) => { delete listeners[n]; } };
+  let stop = () => {};
   try {
     let calls = 0;
-    const stop = visibleInterval(() => { calls += 1; }, 10);
-    await new Promise((r) => setTimeout(r, 35));
-    const visibleCalls = calls; assert.ok(visibleCalls >= 2, `polled ${visibleCalls} times while visible`);
-    globalThis.document.visibilityState = "hidden";
-    await new Promise((r) => setTimeout(r, 35));
-    assert.equal(calls, visibleCalls, "no refresh while hidden");
-    globalThis.document.visibilityState = "visible"; listeners.visibilitychange();
-    assert.equal(calls, visibleCalls + 1, "one catch-up refresh when shown again");
-    stop(); assert.equal(listeners.visibilitychange, undefined);
-  } finally { globalThis.document = previous; }
+    // Wait for ticks rather than a fixed time, so a loaded machine cannot miss the hidden tick. An assertion failure
+    // must still clear the interval (finally), or the open timer keeps the test process alive for ever.
+    const until = async (predicate) => { for (let i = 0; i < 500 && !predicate(); i += 1) await new Promise((r) => setTimeout(r, 10)); };
+    let ticks = 0;
+    stop = visibleInterval(() => { calls += 1; }, 10);
+    const ticker = setInterval(() => { ticks += 1; }, 10);
+    try {
+      await until(() => calls >= 2);
+      const visibleCalls = calls; assert.ok(visibleCalls >= 2, `polled ${visibleCalls} times while visible`);
+      globalThis.document.visibilityState = "hidden";
+      const hiddenFrom = ticks; await until(() => ticks >= hiddenFrom + 4);
+      assert.equal(calls, visibleCalls, "no refresh while hidden");
+      globalThis.document.visibilityState = "visible"; listeners.visibilitychange();
+      assert.equal(calls, visibleCalls + 1, "one catch-up refresh when shown again");
+    } finally { clearInterval(ticker); }
+    stop(); stop = () => {}; assert.equal(listeners.visibilitychange, undefined);
+  } finally { stop(); globalThis.document = previous; }
 
   for (const path of ["components/modules/dispatch-autopilot/labels.tsx", "components/modules/floor/floor-app.tsx", "components/modules/floor/help-call.tsx",
     "components/modules/floor/shift-jobs.tsx", "components/modules/press/floor-client.tsx", "components/modules/press/press-station.tsx",

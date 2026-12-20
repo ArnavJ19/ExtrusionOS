@@ -16,7 +16,7 @@ const snapshot = {
 test("an empty company and pending invitations leave go-live checks open", () => {
   const emptyChecklist = buildReadinessChecklist(goLiveReadinessSchema.parse(snapshot));
   assert.equal(emptyChecklist.percent, 0);
-  assert.equal(emptyChecklist.total, 25);
+  assert.equal(emptyChecklist.total, 22);
   assert.ok(emptyChecklist.sections.flatMap(section => section.checks).every(check => !check.ready));
 
   const salesWalkthrough = { id, check_key: "role:sales", passed: true, checked_on: businessDay,
@@ -40,15 +40,17 @@ test("only complete master counts, signed cutover and passed evidence contribute
   });
   const result = buildReadinessChecklist(data);
   assert.equal(result.complete, 2);
-  assert.equal(result.percent, 8);
-  assert.equal(result.sections.flatMap(section => section.checks).find(check => check.key === "gst_sandbox").ready, false);
+  assert.equal(result.percent, 9);
+  // Pilot evidence recorded before Phase 20 still parses, but those checks are now mandatory gates, not checklist items.
+  assert.equal(result.sections.flatMap(section => section.checks).some(check => check.key === "gst_sandbox"), false);
   assert.equal(goLiveReadinessSchema.safeParse({ ...snapshot, masters: { ...snapshot.masters, profiles: { complete: 3, total: 2 } } }).success, false);
 });
 
 test("evidence validates known checks, calendar dates and single-line references", () => {
-  const input = { id, previousId: null, checkKey: "backup_restore", passed: true, checkedOn: businessDay, reference: "  Restore test 8  " };
+  const input = { id, previousId: null, checkKey: "role:sales", passed: true, checkedOn: businessDay, reference: "  Restore test 8  " };
   assert.equal(goLiveEvidenceInput.parse(input).reference, "Restore test 8");
   assert.equal(goLiveEvidenceInput.safeParse({ ...input, checkKey: "role:superuser" }).success, false);
+  assert.equal(goLiveEvidenceInput.safeParse({ ...input, checkKey: "backup_restore" }).success, false);
   assert.equal(goLiveEvidenceInput.safeParse({ ...input, checkedOn: "2026-02-30" }).success, false);
   assert.equal(goLiveEvidenceInput.safeParse({ ...input, reference: "contains\ncontrols" }).success, false);
 });
