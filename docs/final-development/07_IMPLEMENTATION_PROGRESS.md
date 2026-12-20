@@ -287,3 +287,33 @@ How the gaps were closed:
 The audit trail itself refuses edits. Coverage per table, including actor, reason, event and recorded time, is at `/settings/security/audit-coverage` (D-39).
 
 **Migration and tests.** Migration `20261216100000` creates no table and changes no row. Tests: `tests/phase15-security-sql.test.mjs` (4), `tests/phase15-security-unit.test.mjs` (5).
+
+
+## Phase 16 — Performance, reliability and observability (15 Dec 2026)
+
+**§49 performance.** The hosted catalogue and statement statistics were audited; findings and measurements are in `09_PERFORMANCE_BENCHMARKS.md`. Migration `20261216200000` makes four changes:
+- **Row-level policies.** 711 of 1,002 policies called the session helpers once per row, because security-definer functions cannot be inlined. All policies now read them once per statement. The rows visible are identical, and the local benchmark drops from 2,024 ms to 9 ms on 50,000 rows.
+- **Foreign-key indexes.** Foreign keys pointing at business records now have indexes (395 on hosted). Keys to the company, staff and auth users are left unindexed by design (D-42).
+- **Polling.** Eight floor, press, workstation and label screens stopped polling the server while their tab is hidden, and catch up as soon as they are shown (`lib/hooks/visible-interval.ts`).
+- **Structural checks.** The two checks that guard this (`private.p16_performance_checks`) run in the PG17 contract, so a new policy or foreign key that regresses fails the build.
+
+**§50 objectives.** Measured where it can be measured honestly: server time on hosted, plus the local benchmark. The end-to-end p95 under multi-year volume and concurrent users is still open and needs staging. The home "needs attention" list is the measured bottleneck (mean 0.76 s on pilot data), with a remediation recorded.
+
+**§51 observability.** `/settings/system-health` is now the one actionable view for owner and admin:
+- 21 signals derived live from their source records, worst first, each linked to where it is fixed:
+  - database load, long queries and size;
+  - failed, stuck or silent scheduled jobs;
+  - overdue and failed event deliveries, and unrecorded events;
+  - notification and customer-message backlogs;
+  - integration and instrument failures;
+  - offline conflicts, hand-off discrepancies and inventory integrity;
+  - screen errors and failed server transactions;
+  - slow database calls and open incidents.
+- `/settings/system-health/latency`: server time per database call.
+- `/settings/system-health/incidents`: an incident register (record, contain, resolve with cause and fix), traced in the audit trail.
+- Server events (cron runs, delivery runs, audit, rate-limit and sign-in failures) are logged as one JSON line with deployment identity, and sensitive fields are redacted (`lib/observability/log.ts`).
+- Release identity stays on `/settings/about`.
+
+No projection is stored, so no signal can drift from its source.
+
+**Migration and tests.** Migration `20261216200000` adds one table (`operational_incidents`) and changes no row. Tests: `tests/phase16-performance-sql.test.mjs` (4) and `tests/phase16-performance-unit.test.mjs` (4); benchmark script `scripts/perf/rls-initplan-benchmark.mjs`.

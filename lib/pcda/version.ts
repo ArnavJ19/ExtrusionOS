@@ -6,6 +6,7 @@
  */
 
 import { createClient } from "@/lib/supabase/server";
+import { logEvent } from "@/lib/observability/log";
 
 export type VersionedEntityType = "die" | "profile" | "drawing" | "quote" | "order" | "technical_line_item";
 
@@ -52,7 +53,7 @@ export async function recordRevision(
 
   if (error) {
     // Non-fatal: log but don't block the operation
-    console.error("Failed to record revision:", error.message);
+    logEvent("error", "pcda_revision.write_failed", { code: error.code });
   }
 
   return { revisionNumber: nextRevision };

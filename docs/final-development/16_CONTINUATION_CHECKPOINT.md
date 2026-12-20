@@ -79,6 +79,16 @@ Implemented on `feat/phase15-security`, not applied to hosted (D-41). Migration 
 - adds the §48 audit catalogue and coverage (`/settings/security/audit-coverage`): it attaches the generic history trigger to 47 untraced consequential tables and makes 2 evidence tables append-only.
 
 §47 report: `05_REPOSITORY_SECURITY_REPORT.md`. No credential was found in the tree or the history. The repository is public (D-40).
+
+## Phase 16 status
+
+Implemented on `feat/phase16-performance`, stacked on Phase 15; not applied to hosted (D-44). Migration `20261216200000` does four things:
+- rewrites row-level policies to read the session helpers once per statement;
+- indexes foreign keys to business records;
+- adds 21 live health signals and two structural checks (`/settings/system-health`) and RPC latency (`/settings/system-health/latency`);
+- adds an incident register (`/settings/system-health/incidents`).
+
+On the application side, data polls pause in hidden tabs and server events are logged as structured JSON. The measurements are in `09_PERFORMANCE_BENCHMARKS.md`.
 ## Exact next actions, in order
 
 1. Run `npm run test:browser` (`npx playwright install chromium` once), then check AUD-007 overflow at 375 px and the AUD-008/009 single announcement in the browser.
@@ -97,7 +107,8 @@ Implemented on `feat/phase15-security`, not applied to hosted (D-41). Migration 
 14. Owner answers D-33 (who gets which workspace) and assigns them on `/settings/workspaces`; release owner answers D-34 (apply Phase 13).
 15. Owner of D-01: fix `20261213060000_fenestration_site_surveys`, replay the fenestration chain, reconcile with the 9 hosted migrations, then merge; fix P14-A2 in `profile-optimization.ts` with it.
 16. Release owner answers D-41 (apply Phase 15); owner answers D-40 (repository visibility, `main` ruleset, artifact retention).
-17. Phase 16 of the directive (performance, reliability and scale, §49–52).
+17. Release owner answers D-44 (apply Phase 16); owner answers D-43 (event-delivery cadence). Load multi-year synthetic volume on staging and measure the §50 p95 end to end; fix the home attention list (`ap_home_work`) if it stays the bottleneck.
+18. Phase 17 of the directive (disaster recovery and business continuity, §52).
 
 Native run on Windows: `docker run -d --name extrusionos-fs-replay --label codex.fs-replay=true -e POSTGRES_PASSWORD=fs_local_test -e POSTGRES_DB=fs_replay postgres:17`, then
 `FS_REPLAY_SQL_TIMEOUT_MS=600000 FS_REPLAY_DOCKER_BIN="C:/Program Files/Docker/Docker/resources/bin/docker.exe" FS_REPLAY_DOCKER_CONTAINER=extrusionos-fs-replay npm run test:postgres`. Recreate the container before each run.

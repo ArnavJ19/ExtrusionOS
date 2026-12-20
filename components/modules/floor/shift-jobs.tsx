@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { currentFloorShiftJobs, floorShiftJobsSchema, type FloorShiftJobs } from "@/lib/floor/shift-jobs";
 import { floorPair } from "@/lib/i18n/floor";
 import { Bi } from "./floor-kit";
+import { visibleInterval } from "@/lib/hooks/visible-interval";
 
 type State = {
   snapshot: FloorShiftJobs | null;
@@ -83,10 +84,10 @@ export function ShiftJobs({ companyId, userId, machineId, online, t }: {
     restore();
     void refresh();
     window.addEventListener("online", refresh);
-    const timer = setInterval(() => { void refresh(); }, 60_000);
+    const stopPoll = visibleInterval(() => { void refresh(); }, 60_000);
     return () => {
       controller.abort();
-      clearInterval(timer);
+      stopPoll();
       clearTimeout(expires);
       window.removeEventListener("online", refresh);
     };
