@@ -31931,6 +31931,9 @@ isOneToOne: false
 "issue_production_billets":
 { Args: { "p_billet_ids": (string)[],"p_job_id": string }; Returns: number
                            },
+"kpi_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
+                           },
 "lifecycle_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },

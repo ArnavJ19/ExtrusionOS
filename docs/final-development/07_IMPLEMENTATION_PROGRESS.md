@@ -353,3 +353,53 @@ No projection is stored, so no signal can drift from its source.
 - Tests: `tests/phase17-continuity-sql.test.mjs` (4) and `tests/phase17-continuity-unit.test.mjs` (8).
 - The Phase 17 schema contract is in `sql/fs-schema-contracts.sql`.
 
+## Phase 18 — KPI standardization and management reporting (15 Dec 2026)
+
+**Audit.** Three catalogues defined KPIs, and some figures had two computations:
+- `lib/insights/metrics.ts` (`METRICS`, read with `private.kpi_values` through `fs_kpi`, analytics, the control tower, the MIS pack and its PDF);
+- the KPI workspace (`KPI_CATALOGUE`, with its own SQL in `get_kpi_workspace`);
+- the control tower's metric list.
+
+Four disagreements were found:
+- `private.kpi_shipments` counted returned and damaged shipments that every definition excluded.
+- Receivables summed negative balances (overpayments).
+- The control tower's order profitability could be "measured" with no value when no overhead rate is set.
+- The workspace computed ten shared figures separately from `kpi_values`.
+
+**One dictionary.** `lib/kpi/dictionary.ts` defines 88 KPIs across 8 departments. Each one carries the twelve §53 fields: definition, formula, unit, source records, inclusion, exclusion, time basis, business owner, required evidence, missing-data behaviour, calculation version and department. Each also records its engine (where it is computed) and, where it applies, a minimum coverage.
+- `private.p18_kpi_dictionary()` mirrors it.
+- `docs/final-development/17_KPI_DICTIONARY.md` is generated from it.
+- Every `METRICS` key, workspace id and control tower metric maps to one canonical key, or is named as an operational signal. Tests enforce all three mirrors.
+
+**One computation per KPI.** Migration `20261216400000`:
+- Corrects the shipment and receivables rules (calculation version P18.1).
+- Measures OEE availability (run-segment hours ÷ planned shift hours, less holidays and shutdowns) and performance (actual kg ÷ run hours × standard rate) from the Phase 7 press run segments. Both are reported only when the segments cover at least 95 % of completed kg; below that they show "not reliable: coverage too low", never a number. OEE is reported only when all three factors are measured.
+- The KPI workspace now takes its twelve shared figures from the canonical computation.
+- The control tower reads the canonical order profitability.
+- Adds 29 department KPIs in `private.p18_kpi_values`, read through `public.kpi_command`:
+  - Sales: RFQ conversion, quotation turnaround and value, follow-up compliance, retention, lost business.
+  - Foundry: cast recovery, chemistry first pass, dross, melting energy, billet cost, unexplained metal.
+  - Production: kg per press-hour, schedule adherence, capacity utilisation, breakdown downtime.
+  - Quality: first-pass yield, rejection rate, Cpk capability, complaints, rework, NCR closure, heat traceability.
+  - Maintenance: MTBF, MTTR, PM compliance, breakdowns, cost.
+  - Inventory: count accuracy and variance, turnover, ageing, stockouts, reserved kg.
+  - Finance: receivables ageing, collection efficiency, cash-in forecast accuracy, contribution margin, order profitability, contribution per kg, metal exposure.
+  - Logistics: loading accuracy, freight per kg, dispatch turnaround, delivery discrepancies.
+- Working capital is defined but **not measurable**: finished, billet and work-in-progress stock are not valued at cost.
+- Departments follow the role. Money figures are for owner, admin and accounts only.
+
+**Pages.**
+- `/insights/kpis/dictionary`: by department and period, with value, status, coverage and version.
+- `/insights/kpis/dictionary/[key]`: all twelve fields, the figure, its numerator and denominator, and the older names it replaces.
+- `/api/reports/kpi-dictionary/export`: CSV with the same read and formatting as the screen.
+
+**Tests.**
+- `tests/phase18-kpi-sql.test.mjs` (4):
+  - dictionary access by role, and no KPI fails to compute on the fixture;
+  - OEE 25 % × 80 % × 100 % = 20 % from segments; not reliable at 88.9 % coverage; not captured for a press with no calendar;
+  - the workspace, `fs_kpi` and the dictionary agree on every shared figure;
+  - department figures from source records.
+- `tests/phase18-kpi-unit.test.mjs` (10).
+- Changed for the corrected semantics: FS-77 (OEE parts without segments are "not captured") and P13 (no control tower metric is unavailable).
+- Not fixed here: P9 reliability reads `breakdown_logs.downtime_minutes`, which defaults to 0, before the recorded start and end. The Phase 18 KPIs use start and end first.
+

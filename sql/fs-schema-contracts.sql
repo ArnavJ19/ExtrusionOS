@@ -504,3 +504,24 @@ begin
     raise exception 'Phase 17 contract: the proposed objectives are RPO 15 minutes and RTO 120 minutes (D-45)';
   end if;
 end $$;
+
+-- Phase 18 canonical KPI dictionary (20261216400000).
+do $$
+begin
+  if has_function_privilege('anon', 'public.kpi_command(text,jsonb)', 'execute')
+     or not has_function_privilege('authenticated', 'public.kpi_command(text,jsonb)', 'execute')
+     or not (select prosecdef from pg_proc where oid = 'public.kpi_command(text,jsonb)'::regprocedure) then
+    raise exception 'Phase 18 contract: kpi_command is a security-definer read for signed-in staff only';
+  end if;
+  if has_function_privilege('authenticated', 'private.p18_kpi_values(uuid,date,date,text)', 'execute')
+     or has_function_privilege('authenticated', 'private.p18_workspace_base(date,date)', 'execute') then
+    raise exception 'Phase 18 contract: the KPI computations are reachable only through their gateways';
+  end if;
+  if (select count(*) from private.p18_kpi_dictionary()) < 80
+     or exists (select key from private.p18_kpi_dictionary() group by key having count(*) > 1) then
+    raise exception 'Phase 18 contract: the KPI dictionary mirror is incomplete or has duplicate keys';
+  end if;
+  if exists (select 1 from pg_proc where pronamespace = 'private'::regnamespace and strpos(prosrc, 'round(v2 * 100 / nullif(v, 0), 1), case when coalesce(v, 0) > 0 then') > 0) then
+    raise exception 'Phase 18 contract: the control tower must read the canonical order profitability';
+  end if;
+end $$;

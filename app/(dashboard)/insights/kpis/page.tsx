@@ -10,7 +10,7 @@ export default async function KpiPage() {
   const context = await getSessionContext();
   if (context.dealerId || !(KPI_READERS as readonly string[]).includes(context.role)) redirect("/dashboard");
   return <div className="space-y-5">
-    <PageHeader title="KPI dictionary" description="Each number defined once. Tap the i beside a figure for how it is calculated." actions={<Link href="/insights" className="text-sm font-bold underline">Insights</Link>} />
+    <PageHeader title="KPI dictionary" description="Each number defined once. Tap the i beside a figure for how it is calculated." actions={<div className="flex flex-wrap gap-3 text-sm font-bold"><Link href="/insights/kpis/dictionary" className="underline">Full dictionary by department</Link><Link href="/insights" className="underline">Insights</Link></div>} />
     <KpiValues />
   </div>;
 }

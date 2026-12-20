@@ -114,8 +114,9 @@ test("P13 §42: the control tower returns 19 drillable metrics in explicit state
   assert.equal(after.value, (before.value ?? 0) + 1);
   assert.equal(after.state, "measured");
 
-  // No source fails silently: only OEE (availability and performance not captured) may be unavailable.
-  assert.deepEqual(owner.metrics.filter((m) => m.state === "unavailable").map((m) => m.key), ["oee"]);
+  // No source fails silently. Since Phase 18 OEE is measured from press run segments; without them it is missing, not unavailable.
+  assert.deepEqual(owner.metrics.filter((m) => m.state === "unavailable").map((m) => m.key), []);
+  assert.equal(byKey.oee.state, "missing");
 
   // Live press status: one press running a job, one broken down, one idle.
   const [running, broken, idle] = [f.next(), f.next(), f.next()];
