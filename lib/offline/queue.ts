@@ -61,6 +61,21 @@ export async function listEntries(owner: string): Promise<OfflineEntry[]> {
   return [...byId.values()].sort((a, b) => a.queued_at.localeCompare(b.queued_at) || a.request_id.localeCompare(b.request_id));
 }
 
+/** Phase 17 (§52, shared devices): how many entries other employees left on this device. Only the count leaves this
+ *  function; their content is never shown or sent under another sign-in. */
+export async function countOtherOwners(owner: string): Promise<number> {
+  let stored: OfflineEntry[] | undefined;
+  try { stored = await run<OfflineEntry[]>("readonly", store => store.getAll()); } catch { stored = undefined; }
+  const ids = new Set<string>();
+  for (const e of stored ?? []) if (e.owner !== owner) ids.add(e.request_id);
+  for (const e of memory.values()) if (e.owner !== owner) ids.add(e.request_id);
+  return ids.size;
+}
+
+/** Phase 17 (§52): the server answered that the sign-in is missing or expired, so the entry waits for a new sign-in. */
+export const SESSION_EXPIRED = /check your session|sign in again|not signed in|session (has )?expired|jwt expired/i;
+export const needsSignIn = (entries: Pick<OfflineEntry, "state" | "message">[]) => entries.some(e => e.state === "pending" && SESSION_EXPIRED.test(e.message ?? ""));
+
 export function newEntry(input: { owner: string; kind: OfflineKind; rpc: string; command: string; payload: Record<string, unknown>; label: string; requestId?: string; now?: Date }): OfflineEntry {
   const request_id = input.requestId ?? (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : fallbackUuid());
   return { request_id, owner: input.owner, kind: input.kind, rpc: input.rpc, command: input.command, payload: input.payload, label: input.label,

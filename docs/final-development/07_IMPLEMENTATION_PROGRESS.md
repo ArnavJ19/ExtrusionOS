@@ -317,3 +317,39 @@ The audit trail itself refuses edits. Coverage per table, including actor, reaso
 No projection is stored, so no signal can drift from its source.
 
 **Migration and tests.** Migration `20261216200000` adds one table (`operational_incidents`) and changes no row. Tests: `tests/phase16-performance-sql.test.mjs` (4) and `tests/phase16-performance-unit.test.mjs` (4); benchmark script `scripts/perf/rls-initplan-benchmark.mjs`.
+
+## Phase 17 — Disaster recovery and business continuity (15 Dec 2026)
+
+§52 was re-audited item by item. The capability register is in `lib/continuity/continuity.ts` and on `/settings/continuity`; the procedures are in `12_DISASTER_RECOVERY_RUNBOOK.md` and `11_MIGRATION_AND_DEPLOYMENT_PLAN.md`.
+
+**Kept, verified in code.** These were already in place:
+- offline capture with a durable per-employee queue;
+- retry safety by request ID;
+- conflicts the employee resolves;
+- 15-minute PIN/badge sign-ins on shared floor stations;
+- the reconciliation reads;
+- the pre-deploy ledger and schema-contract checks.
+
+**Added.**
+- **Session expiry.** Queued entries tell the employee to sign in again.
+- **Shared devices.** Entries left by another employee are counted, never shown or sent. Floor sign-ins kept alive for over 12 hours are flagged.
+- **Encrypted backups.**
+  - `scripts/dr/backup-database.mjs`: pg_dump streamed through AES-256-GCM; the manifest holds counts, newest record, migrations, extensions and checksum.
+  - `scripts/dr/backup-storage.mjs`: every storage object encrypted, with an encrypted checksum manifest and `--verify`.
+- **Restore testing.** `scripts/dr/restore-drill.mjs` restores into an empty local database only, runs 9 checks, and prints the measured RPO and RTO.
+- **Migration `20261216300000`.**
+  - `continuity_backups` (receipts; no credentials; off-provider copies must be encrypted and carry their checksum).
+  - `continuity_drills` (measured RPO/RTO, checks, second-person review). Both registers are append-only and audited.
+  - Twelve continuity signals.
+  - A runtime compatibility check of the functions the deployed build calls.
+- **Pages.** `/settings/continuity`, `/backups` and `/drills`.
+
+**Not met.** The proposed RPO 15 min / RTO 2 h (D-45) is **not demonstrated**:
+- the hosted project is on the Supabase Free plan, with no provider backups or point-in-time recovery (D-47);
+- no hosted drill has run.
+
+**Evidence.**
+- A local PostgreSQL 18.3 drill passed 9/9 checks on the full replayed chain with synthetic rows: RTO 0.5 min (runbook §8).
+- Tests: `tests/phase17-continuity-sql.test.mjs` (4) and `tests/phase17-continuity-unit.test.mjs` (8).
+- The Phase 17 schema contract is in `sql/fs-schema-contracts.sql`.
+
