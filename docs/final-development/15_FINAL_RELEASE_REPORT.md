@@ -230,4 +230,17 @@ A rollback drill has not been run (§54 scenario 50, partial).
 
 ## 13. Commands run for this report (19 Dec 2026, Windows 11, Node 22)
 
-Filled in from the runs on this branch. See `08_TEST_AND_REGRESSION_REGISTER.md` (Phase 20).
+Full table: `08_TEST_AND_REGRESSION_REGISTER.md`, Phase 20. The PR #34 head was merged to `main` as `d7859add` on 20 Dec 2026.
+
+| Command | Result |
+| --- | --- |
+| `npm run lint`, `npm run typecheck` | pass |
+| `npm run test:unit` | 1,528 / 1,528 (CI) |
+| `npm run test:database` | 2,304 / 2,304 (local and CI) |
+| `npm run test:postgres` (PostgreSQL 17) | pass (CI) |
+| `npm run build` + first-load budget | pass (CI) |
+| `npm run test:browser` | pass (CI) |
+| `npm run db:checksums` | 543 migrations match |
+| `npm run db:replay` + `sql/database-contracts.sql` + type generation | pass; generated types match the chain (local PostgreSQL 18.3 and CI) |
+| `npm run db:authority -- --check` | current |
+| `npm test` | not run as one command; it runs the unit, database and browser layers above |
