@@ -4,13 +4,14 @@ import { useEffect, useMemo, useRef, useState, useTransition, type KeyboardEvent
 import {z} from "zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Copy, Plus, ScanLine, Trash2 } from "lucide-react";
+import { ArrowLeft, Copy, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { getDispatchSourcesAction, saveDispatchAction } from "@/lib/actions/dispatches";
 import { FINANCE_HELD_MESSAGE } from "@/lib/workflow/dispatch-orchestration";
+import { LineHeader, selectNumberOnFocus } from "@/components/forms/line-entry";
 import { hasDuplicates, warnDuplicates } from "@/components/modules/order-to-cash/duplicate-warning";
 import { dispatchOrderBalanceAction } from "@/lib/actions/dispatch-order-balance";
 import { createClient } from "@/lib/supabase/browser";
@@ -48,6 +49,9 @@ type BundleRow = {
 function newBundle(): BundleRow {
   return { key: crypto.randomUUID(), bundle_number: "", source_line_id: "", number_of_pieces: "", net_length_m: "", gross_weight_kg: "", tare_weight_kg: "" };
 }
+
+// One row per tagged bundle on wide screens; the same cells stack on tablets and phones.
+const bundleGrid = "xl:grid-cols-[1.5rem_9rem_minmax(0,1fr)_5rem_6rem_6rem_5.5rem_5rem]";
 
 export function DispatchFormClient({ context, initialOrderId }: { context: SessionContext; initialOrderId?: string }) {
   return <DispatchPreparationForm key={JSON.stringify([context.companyId, context.userId, context.role, initialOrderId])} context={context} initialOrderId={initialOrderId} />;
@@ -366,21 +370,25 @@ function DispatchPreparationForm({context, initialOrderId}:{context:SessionConte
           {loadingSources ? <p className="text-sm font-semibold text-slate-500">Checking QC, finishing, packaging, reservations, and previously shipped quantities...</p> : null}
           {sourceReady&&!sources.length?<p className="text-sm text-slate-500">This order has no dispatch-ready material yet. Complete its stock or production handoffs, then refresh sources.</p>:null}
           {sourceReady&&sources.length?<BundlePaste sources={sources} existingTags={bundles.map((row) => row.bundle_number)} disabled={locked} onAdd={appendBundles} />:null}
+          <div className="rounded-2xl border border-slate-200 [&_input]:scroll-mb-80" onFocus={selectNumberOnFocus}>
+          <LineHeader className={`gap-2 rounded-t-2xl ${bundleGrid}`} columns={["#", "Scan / Bundle ID", "Exact material source", "Pieces", "Metres", "Gross kg", "Tare kg", ""]} />
           {bundles.map((bundle, index) => {
             const selectedSource = sources.find((source) => source.id === bundle.source_line_id);
             const net = measuredBundles[index] ? measureDispatchBundle(measuredBundles[index]).net_weight_kg : null;
-            return <div key={bundle.key} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"><div className="mb-4 flex items-center justify-between"><p className="flex items-center gap-2 font-black text-slate-950"><ScanLine className="h-5 w-5 text-orange" /> Bundle {index + 1}</p><div className="flex gap-1"><button type="button" className="rounded-xl p-2 text-slate-700 hover:bg-slate-100" disabled={!sourceReady} onClick={() => duplicateBundle(bundle.key)} aria-label={`Duplicate bundle ${index + 1} (tag and gross weight are cleared)`}><Copy className="h-4 w-4" /></button>{bundles.length > 1 ? <button type="button" className="rounded-xl p-2 text-red-600 hover:bg-red-50" onClick={() => setBundles((current) => current.filter((row) => row.key !== bundle.key))} aria-label={`Remove bundle ${index + 1}`}><Trash2 className="h-4 w-4" /></button> : null}</div></div><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-              <label className="block space-y-1.5"><span className="form-label">Scan / Bundle ID *</span><input className="form-input font-mono font-bold uppercase" {...nav(index, "bundle_number")} value={bundle.bundle_number} onChange={(event) => updateBundle(bundle.key, "bundle_number", event.target.value.toUpperCase())} /></label>
-              <label className="block space-y-1.5 md:col-span-2"><span className="form-label">Exact material source *</span><SearchableSelect value={bundle.source_line_id} options={sourceOptions} disabled={!sourceReady || !sources.length || locked} onChange={(value) => updateBundle(bundle.key, "source_line_id", value)} placeholder="Select production job or stock batch" recentKey={false} scanAccept={["inventory_batch", "production_job"]} /></label>
-              <label className="block space-y-1.5"><span className="form-label">Actual pieces *</span><input className="form-input" type="number" min="1" step="1" {...nav(index, "number_of_pieces")} value={bundle.number_of_pieces} onChange={(event) => updateBundle(bundle.key, "number_of_pieces", event.target.value)} /></label>
-              <label className="block space-y-1.5"><span className="form-label">Actual metres *</span><input className="form-input" type="number" min="0.001" step="0.001" {...nav(index, "net_length_m")} value={bundle.net_length_m} onChange={(event) => updateBundle(bundle.key, "net_length_m", event.target.value)} /></label>
-              <div className="rounded-xl border border-slate-200 bg-white px-3 py-2"><p className="text-[11px] font-black uppercase tracking-wider text-slate-400">Stock batch</p><p className="mt-1 text-sm font-bold text-slate-800">{selectedSource?.stockBatchLabel ?? (selectedSource ? "Production output" : "Select source")}</p></div>
-              <label className="block space-y-1.5"><span className="form-label">Gross kg *</span><input className="form-input" type="number" min="0" step="0.001" {...nav(index, "gross_weight_kg")} value={bundle.gross_weight_kg} onChange={(event) => updateBundle(bundle.key, "gross_weight_kg", event.target.value)} /></label>
-              <label className="block space-y-1.5"><span className="form-label">Tare kg *</span><input className="form-input" type="number" min="0" step="0.001" {...nav(index, "tare_weight_kg")} value={bundle.tare_weight_kg} onChange={(event) => updateBundle(bundle.key, "tare_weight_kg", event.target.value)} /></label>
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2"><p className="text-[11px] font-black uppercase tracking-wider text-emerald-700">Measured net</p><p className="mt-1 text-lg font-black text-emerald-950">{formatWeight(net)}</p></div>
-              <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 md:col-span-2"><p className="text-[11px] font-black uppercase tracking-wider text-slate-400">Remaining recorded stock</p><p className="mt-1 text-sm font-bold text-slate-800">{selectedSource ? `${formatWeight(selectedSource.availableWeightKg)} | ${selectedSource.availablePieces} pcs | ${formatFixedDecimal(selectedSource.availableLengthM, 3)} m` : "Select source"}</p></div>
-            </div></div>;
+            return <div key={bundle.key} data-bundle-line={index} className="border-b border-slate-200 p-3 last:border-b-0 xl:py-2"><div className={`grid grid-cols-2 items-end gap-2 sm:grid-cols-4 ${bundleGrid}`}>
+              <p className="col-span-2 text-sm font-bold text-slate-700 sm:col-span-4 xl:col-span-1 xl:self-center"><span className="xl:sr-only">Bundle </span>{index + 1}</p>
+              <label className="block min-w-0 space-y-1.5 xl:space-y-0 col-span-2 xl:col-span-1"><span className="form-label xl:sr-only">Scan / Bundle ID *</span><input className="form-input font-mono font-bold uppercase" {...nav(index, "bundle_number")} value={bundle.bundle_number} onChange={(event) => updateBundle(bundle.key, "bundle_number", event.target.value.toUpperCase())} /></label>
+              <label className="block min-w-0 space-y-1.5 xl:space-y-0 col-span-2 xl:col-span-1"><span className="form-label xl:sr-only">Exact material source *</span><SearchableSelect compact value={bundle.source_line_id} options={sourceOptions} disabled={!sourceReady || !sources.length || locked} onChange={(value) => updateBundle(bundle.key, "source_line_id", value)} placeholder="Select production job or stock batch" recentKey={false} scanAccept={["inventory_batch", "production_job"]} /></label>
+              <label className="block min-w-0 space-y-1.5 xl:space-y-0"><span className="form-label xl:sr-only">Actual pieces *</span><input className="form-input" type="number" min="1" step="1" {...nav(index, "number_of_pieces")} value={bundle.number_of_pieces} onChange={(event) => updateBundle(bundle.key, "number_of_pieces", event.target.value)} /></label>
+              <label className="block min-w-0 space-y-1.5 xl:space-y-0"><span className="form-label xl:sr-only">Actual metres *</span><input className="form-input" type="number" min="0.001" step="0.001" {...nav(index, "net_length_m")} value={bundle.net_length_m} onChange={(event) => updateBundle(bundle.key, "net_length_m", event.target.value)} /></label>
+              <label className="block min-w-0 space-y-1.5 xl:space-y-0"><span className="form-label xl:sr-only">Gross kg *</span><input className="form-input" type="number" min="0" step="0.001" {...nav(index, "gross_weight_kg")} value={bundle.gross_weight_kg} onChange={(event) => updateBundle(bundle.key, "gross_weight_kg", event.target.value)} /></label>
+              <label className="block min-w-0 space-y-1.5 xl:space-y-0"><span className="form-label xl:sr-only">Tare kg *</span><input className="form-input" type="number" min="0" step="0.001" {...nav(index, "tare_weight_kg")} value={bundle.tare_weight_kg} onChange={(event) => updateBundle(bundle.key, "tare_weight_kg", event.target.value)} /></label>
+              <div className="col-span-2 flex justify-end sm:col-span-4 xl:col-span-1"><button type="button" className="rounded-xl p-2 text-slate-700 hover:bg-slate-100" disabled={!sourceReady} onClick={() => duplicateBundle(bundle.key)} aria-label={`Duplicate bundle ${index + 1} (tag and gross weight are cleared)`}><Copy className="h-4 w-4" /></button>{bundles.length > 1 ? <button type="button" className="rounded-xl p-2 text-red-600 hover:bg-red-50" onClick={() => setBundles((current) => current.filter((row) => row.key !== bundle.key))} aria-label={`Remove bundle ${index + 1}`}><Trash2 className="h-4 w-4" /></button> : null}</div>
+            </div>
+            <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 xl:pl-9"><span><span>Measured net</span> <b className="text-slate-950">{formatWeight(net)}</b></span>{selectedSource ? <><span>Stock batch: {selectedSource.stockBatchLabel ?? "Production output"}</span><span>Remaining recorded stock: {formatWeight(selectedSource.availableWeightKg)} | {selectedSource.availablePieces} pcs | {formatFixedDecimal(selectedSource.availableLengthM, 3)} m</span></> : <span>Select a source to see its remaining stock.</span>}</p>
+            </div>;
           })}
+          </div>
           <div className="grid gap-3 rounded-2xl bg-slate-950 p-4 text-white sm:grid-cols-4"><Metric label="Bundles" value={String(bundles.length)} /><Metric label="Pieces" value={totals?.pieces.toLocaleString("en-IN") ?? "-"} /><Metric label="Gross" value={formatWeight(totals?.gross)} /><Metric label="Tare / Net" value={totals ? `${formatWeight(totals.tare)} / ${formatWeight(totals.net)}` : "-"} /></div>
         </CardContent>
       </Card>
@@ -435,5 +443,5 @@ function OrderBalanceSummary({ balance, load }: { balance: DispatchOrderBalance;
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <div><p className="text-[11px] font-black uppercase tracking-wider text-slate-400">{label}</p><p className="mt-1 text-lg font-black">{value}</p></div>;
+  return <div><p className="text-xs font-black uppercase tracking-wider text-slate-500">{label}</p><p className="mt-1 text-lg font-black">{value}</p></div>;
 }

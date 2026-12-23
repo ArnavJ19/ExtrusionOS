@@ -23,7 +23,7 @@ test("the actual customer code form saves one mapping through the real action an
 
 test("actual quotation alias selection requires clarification and populates current canonical profile weight without saving", async () => {
   await f.seedQuoteAliases(); await page.goto(`${f.base}/quote`);
-  await page.getByPlaceholder("Select customer", { exact: true }).click();
+  await page.getByPlaceholder("Search customer name, company, or GST...", { exact: true }).click();
   await page.getByRole("option", { name: /Mira Aluminium Window Systems/ }).click();
   const line = page.locator("[data-quote-line]").first();
   await line.getByText("Find a customer code", { exact: true }).click();
@@ -129,7 +129,7 @@ test("a recovered creation confirmation clears the promise form and retains one 
 
 test("an obsolete alias response cannot replace the result of a later customer-code search", async () => {
   await f.seedQuoteAliases(); await page.goto(`${f.base}/quote`);
-  await page.getByPlaceholder("Select customer", { exact: true }).click(); await page.getByRole("option", { name: /Mira Aluminium Window Systems/ }).click();
+  await page.getByPlaceholder("Search customer name, company, or GST...", { exact: true }).click(); await page.getByRole("option", { name: /Mira Aluminium Window Systems/ }).click();
   await page.getByText("Find a customer code", { exact: true }).click();
   const field = page.getByLabel("Exact customer profile code or alias", { exact: true });
   f.controls.delayAlias = 150; await field.fill("Customer 45"); await page.getByRole("button", { name: "Check customer code", exact: true }).click();

@@ -161,7 +161,6 @@ test("create and select merge the returned customer into the live quote without 
   await expect(dialog.getByText(/No likely match was found/)).toBeVisible();
   await dialog.getByRole("button", { name: "Create customer and select" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText("Selected: Mira Fabrication · Mira Shah")).toBeVisible();
   await expect(page.getByPlaceholder("Search customer name, company, or GST...")).toHaveValue("Mira Fabrication · Mira Shah");
   assert.deepEqual(await page.evaluate(() => window.customerActions.map((request) => request.intent)), ["check", "create"]);
   assert.deepEqual(await page.evaluate(() => window.quoteWrites), []);
@@ -176,7 +175,6 @@ test("a new customer without a company name is labelled once and preserves the d
   await dialog.getByLabel("Customer name *", { exact: true }).fill(createdCustomer.customer_name);
   await dialog.getByRole("button", { name: "Create customer and select" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText("Selected: Mira Shah", { exact: true })).toBeVisible();
   await expect(page.getByPlaceholder("Search customer name, company, or GST...")).toHaveValue("Mira Shah");
   assert.deepEqual(await snapshotDraft(), before);
   assert.deepEqual(await page.evaluate(() => window.quoteWrites), []);
@@ -231,7 +229,7 @@ test("using an active match preserves the draft and leaves inactive matches unav
   await expect(dialog.getByText(/Showing up to 10 matches/)).toBeVisible();
   await matches.nth(1).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText("Selected: Mira Fabrication · Mira Shah Works")).toBeVisible();
+  await expect(page.getByPlaceholder("Search customer name, company, or GST...")).toHaveValue("Mira Fabrication · Mira Shah Works");
   assert.deepEqual(await snapshotDraft(), before);
   assert.deepEqual(await page.evaluate(() => window.customerActions.map((request) => request.intent)), ["check", "select"]);
   assert.deepEqual(await page.evaluate(() => window.quoteWrites), []);
