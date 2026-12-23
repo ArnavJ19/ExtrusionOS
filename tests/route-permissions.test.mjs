@@ -30,7 +30,10 @@ test("internal quote and sensitive module routes fail closed by role", () => {
   }
 
   assert.equal(hasRouteAccess("/invoices", "production"), false);
-  assert.equal(hasRouteAccess("/documents", "accounts"), false);
+  assert.equal(hasRouteAccess("/documents/intelligence", "accounts"), false);
+  // The Reports & Documents Centre is for all staff; the database decides which documents each role sees.
+  assert.equal(hasRouteAccess("/documents", "accounts"), true);
+  assert.equal(hasRouteAccess("/documents", "dealer"), false);
   assert.equal(hasRouteAccess("/quality/inspection-1", "dispatch"), false);
   assert.equal(hasRouteAccess("/settings/enterprise", "admin"), true);
   assert.equal(hasRouteAccess("/settings/access", "admin"), true);

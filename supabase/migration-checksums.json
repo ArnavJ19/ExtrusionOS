@@ -543,6 +543,9 @@
   "20261216300000_phase17_business_continuity.sql": "33d9f21f01c9737905429be56349fb8841d78bbf96288b91d427fbaefe85bda0",
   "20261216400000_phase18_kpi_dictionary.sql": "050a3caedf3a00acea2e0d2fe9d4e47c921d2d93c1178e61bcf62b1571ad5d3d",
   "20261216500000_phase20_acceptance_gates.sql": "2e82178506642b9ef6ef449e0656dd493a8df1501f53c2a28faac23ac8b9d3ad",
-  "20261216600000_phase20_reliability_downtime.sql": "21967e579be4fc00bd0bbed2895ce0b53ecb08bc59e2d8c16c2e3cf81b3e10e4"
+  "20261216600000_phase20_reliability_downtime.sql": "21967e579be4fc00bd0bbed2895ce0b53ecb08bc59e2d8c16c2e3cf81b3e10e4",
+  "20261222100000_reports_documents_centre.sql": "c431bc9b72a7aa6c6b26edd06dbede6b18ffb0891733f4abb448b7195355cfda",
+  "20261222110000_reports_documents_gateway.sql": "5d3062884be8267e8158018684859b9215e768d641c533bb36f56096adf1ee43",
+  "20261222120000_reports_documents_catalogue.sql": "0acce7c29e4e620a81824c44f1d9d5c2dabaf64c4d2fdb984b9d459203e4665d"
  }
 }

@@ -44,7 +44,7 @@ const groupByHref: Record<string, string> = {
   "/inventory": "Stock", "/profiles": "Stock", "/dealer-inventory": "Stock", "/vendors": "Stock", "/barcode": "Stock", "/scan": "Stock", "/mobile": "Stock", "/discrepancies": "Stock",
   "/dispatches": "Dispatch", "/dealer-orders": "Dispatch", "/exports": "Dispatch",
   "/expenses": "Accounts", "/invoices": "Accounts", "/payments": "Accounts", "/profitability": "Accounts", "/reports": "Accounts", "/analytics": "Accounts", "/insights": "Accounts",
-  "/documents": "Records", "/compliance": "Records", "/automation": "Records", "/audit-logs": "Records",
+  "/documents": "Records", "/documents/intelligence": "Records", "/compliance": "Records", "/automation": "Records", "/audit-logs": "Records",
   "/settings": "Administration", "/settings/access": "Administration", "/settings/enterprise": "Administration", "/settings/security": "Administration", "/settings/branding": "Administration", "/settings/data": "Administration", "/settings/integrations": "Administration"
 };
 

@@ -12,10 +12,10 @@ export async function createBatch4Fixture() {
 
   /** A shipment of one packed bundle with recorded net kg, dispatched `daysAgo` days ago against the order. */
   async function shipment({ order, line = null, kg, pieces = 10, cutLength = 6, expectedOffset = null, daysAgo = 0, profile = i.profile2 }) {
-    if (expectedOffset !== null) await f.seed("update orders set expected_dispatch_date=current_date+$2::int where id=$1", [order, expectedOffset]);
+    if (expectedOffset !== null) await f.seed("update orders set expected_dispatch_date=private.ist_today()+$2::int where id=$1", [order, expectedOffset]);
     const dispatch = f.next(), item = f.next();
     await f.seed(`insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles,actual_dispatched_at)
-      values($1,$2,$3,$4,current_date-$5::int,'dispatched',$6,1,now()-make_interval(days=>$5::int))`, [dispatch, i.company, order, `DC-B4-${dispatch.slice(-4)}`, daysAgo, kg]);
+      values($1,$2,$3,$4,private.ist_today()-$5::int,'dispatched',$6,1,now()-make_interval(days=>$5::int))`, [dispatch, i.company, order, `DC-B4-${dispatch.slice(-4)}`, daysAgo, kg]);
     await f.seed(`insert into packing_list_items(id,company_id,dispatch_id,profile_id,bundle_number,number_of_pieces,gross_weight_kg,tare_weight_kg,net_length_m,cut_length,order_item_id,source_kind,source_record_id)
       values($1,$2,$3,$4,$5,$6,$7,0,$8,$9,$10,'production',$11)`, [item, i.company, dispatch, profile, `B-B4-${item.slice(-4)}`, pieces, kg, pieces * cutLength, cutLength, line, order]);
     return { dispatch, item };
@@ -26,18 +26,18 @@ export async function createBatch4Fixture() {
     const id = f.next();
     const o = await f.order({ kg });
     await f.seed(`insert into production_jobs(id,company_id,order_id,source_line_id,profile_id,die_id,status,planned_date,planned_quantity_kg,actual_quantity_kg,completed_at,job_number)
-      values($1,$2,$8,$9,$3,$4,$10,current_date,$5,$6,case when $10 = 'completed' then now() end,$7)`, [id, i.company, i.profile2, die, planned, kg, `JOB-B4-${id.slice(-4)}`, o.order, o.line, status]);
+      values($1,$2,$8,$9,$3,$4,$10,private.ist_today(),$5,$6,case when $10 = 'completed' then now() end,$7)`, [id, i.company, i.profile2, die, planned, kg, `JOB-B4-${id.slice(-4)}`, o.order, o.line, status]);
     if (input !== null) {
       await f.seed(`insert into foundry_billets(id,company_id,foundry_batch_id,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,measured_weight_kg,production_job_id,status)
         values($1,$2,$3,$4,1,7,177.8,800,'6063','T5',$5,$6,$7,'consumed')`, [f.next(), i.company, f.next(), `BL-B4-${id.slice(-4)}`, input + 5, input, id]);
     }
     if (rejected > 0) {
       await f.seed(`insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status)
-        values($1,$2,$3,$4,current_date,$5,'rejected')`, [f.next(), i.company, id, i.profile2, rejected]);
+        values($1,$2,$3,$4,private.ist_today(),$5,'rejected')`, [f.next(), i.company, id, i.profile2, rejected]);
     }
     if (scrap > 0) {
       const record = f.next();
-      await f.seed(`insert into scrap_records(id,company_id,production_job_id,profile_id,scrap_type,weight_kg,recorded_date) values($1,$2,$3,$4,'process_scrap',$5,current_date)`, [record, i.company, id, i.profile2, scrap]);
+      await f.seed(`insert into scrap_records(id,company_id,production_job_id,profile_id,scrap_type,weight_kg,recorded_date) values($1,$2,$3,$4,'process_scrap',$5,private.ist_today())`, [record, i.company, id, i.profile2, scrap]);
       await f.seed(`insert into production_scrap_lines(id,company_id,scrap_record_id,production_job_id,category,weight_kg,recoverable) values($1,$2,$3,$4,'butt_end',$5,true)`, [f.next(), i.company, record, id, scrap]);
     }
     return id;
@@ -60,7 +60,7 @@ export async function createBatch4Fixture() {
   async function pendingExpense({ total, createdBy = i.accounts2 }) {
     const id = f.next();
     await f.seed(`insert into expense_ledger(id,company_id,expense_number,vendor_id,expense_category,description,total_amount,approval_status,created_by,invoice_date,currency)
-      values($1,$2,$3,$4,'repairs','Press hydraulic seal kit',$5,'pending_approval',$6,current_date,'INR')`, [id, i.company, `EXP-B4-${id.slice(-4)}`, i.vendor, total, createdBy]);
+      values($1,$2,$3,$4,'repairs','Press hydraulic seal kit',$5,'pending_approval',$6,private.ist_today(),'INR')`, [id, i.company, `EXP-B4-${id.slice(-4)}`, i.vendor, total, createdBy]);
     return id;
   }
 
