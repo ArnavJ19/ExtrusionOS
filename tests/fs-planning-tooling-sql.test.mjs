@@ -200,7 +200,7 @@ test("FS-27 buying creates one requisition from an approved shortfall and closes
 });
 
 test("FS-68 a truck leaving early never counts as delivery, and the final confirmed split determines OTIF", async () => {
-  const dates = (await f.db.query(`select (current_date-5)::text first_promise,
+  const dates = (await f.db.query(`select (private.business_today()-5)::text first_promise,
     (private.ist_today()-10)::text range_start, private.ist_today()::text range_end,
     (private.ist_today()-3)::text delivered_on`)).rows[0];
   const j = await f.order({ kg: 450 });
