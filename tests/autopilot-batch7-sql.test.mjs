@@ -215,7 +215,7 @@ test("AP-079 a statement shows only that customer's invoices, receipts and credi
   assert.match(s.message, /Closing balance: Rs /);
   assert.ok(!/margin|cost|internal/i.test(s.message));
   // As at today, the statement closing equals the invoices' recorded balances.
-  const today = await f.one("select (private.ap7_statement($1,$2,date_trunc('month',current_date)::date,(now() at time zone 'Asia/Kolkata')::date)->>'closing_balance')::numeric c", [i.company, i.customer2]);
+  const today = await f.one("select (private.ap7_statement($1,$2,date_trunc('month',private.business_today())::date,(now() at time zone 'Asia/Kolkata')::date)->>'closing_balance')::numeric c", [i.company, i.customer2]);
   const balances = await f.one("select sum(balance_due)::numeric b from invoices where customer_id=$1 and company_id=$2 and status not in ('draft','cancelled')", [i.customer2, i.company]);
   assert.equal(Number(today.c), Number(balances.b));
   assert.equal((await f.ap("ap_statement", "prepare", { period }, i.accounts)).prepared, 0, "one statement per customer per month");

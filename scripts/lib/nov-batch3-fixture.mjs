@@ -16,10 +16,10 @@ export async function createNov3Fixture() {
   await db.query("insert into customers(id,company_id,customer_name,customer_type) values($1,$2,'Fixture customer','fabricator')", [ids.customer, ids.company]);
   await db.query("insert into aluminium_profiles(id,company_id,profile_code,profile_name,section_weight_kg_per_m,alloy,temper,drawing_approval_status) values($1,$2,'AL-NOV3','Window section',0.8,'6063','T6','approved')", [ids.profile, ids.company]);
   for (const [id, number] of [[ids.order, "SO-NOV3-01"], [ids.order2, "SO-NOV3-02"]]) {
-    await db.query("insert into orders(id,company_id,order_number,customer_id,order_date,expected_dispatch_date,priority) values($1,$2,$3,$4,current_date,current_date+5,'normal')", [id, ids.company, number, ids.customer]);
+    await db.query("insert into orders(id,company_id,order_number,customer_id,order_date,expected_dispatch_date,priority) values($1,$2,$3,$4,private.business_today(),private.business_today()+5,'normal')", [id, ids.company, number, ids.customer]);
   }
   await db.query("insert into invoices(id,company_id,customer_id,order_id,invoice_number,status,grand_total,subtotal,amount_paid,place_of_supply_state_code) values($1,$2,$3,$4,'INV-NOV3-01','generated',1000,1000,0,'07')", [ids.invoice, ids.company, ids.customer, ids.order]);
-  await db.query("insert into tasks(id,company_id,title,task_type,status,assigned_to,created_by,due_date) values($1,$2,'Review physical bundle identity','general','open',$3,$4,current_date+1)", [ids.task, ids.company, ids.production, ids.owner]);
+  await db.query("insert into tasks(id,company_id,title,task_type,status,assigned_to,created_by,due_date) values($1,$2,'Review physical bundle identity','general','open',$3,$4,private.business_today()+1)", [ids.task, ids.company, ids.production, ids.owner]);
   let sequence = 1000;
   const nextId = () => nid(sequence++);
   async function asUser(sql, parameters = [], actor = ids.owner) {

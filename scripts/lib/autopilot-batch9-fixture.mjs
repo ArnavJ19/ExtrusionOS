@@ -22,7 +22,7 @@ export function addBatch9Helpers(f) {
   async function rate({ type, basis = "per_kg", rate, customer = null, alloy = null, finishing = null }) {
     const id = f.next();
     await f.seed(`insert into costing_rates(id,company_id,rate_type,basis,customer_id,alloy,finishing_type,rate,effective_from,status,created_by,created_by_name,approved_by,approved_by_name,approved_at)
-      values($1,$2,$3,$4,$5,$6,$7,$8,current_date-1,'approved',$9,'Fixture owner',$9,'Fixture owner',now())`, [id, i.company, type, basis, customer, alloy, finishing, rate, i.owner]);
+      values($1,$2,$3,$4,$5,$6,$7,$8,private.business_today()-1,'approved',$9,'Fixture owner',$9,'Fixture owner',now())`, [id, i.company, type, basis, customer, alloy, finishing, rate, i.owner]);
     return id;
   }
   async function floor({ alloy = null, finishing = null, perKg }) {
@@ -32,7 +32,7 @@ export function addBatch9Helpers(f) {
   async function invoice({ customer = i.customer2, kg = 570, rate = 300, status = "sent" } = {}) {
     const o = await f.order({ customer, kg });
     const dispatch = f.next(), invoiceId = f.next(), packedItem = f.next();
-    await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles) values($1,$2,$3,$4,current_date,'dispatched',$5,1)",
+    await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles) values($1,$2,$3,$4,private.business_today(),'dispatched',$5,1)",
       [dispatch, i.company, o.order, `DC-9-${dispatch.slice(-4)}`, kg]);
     await f.seed(`insert into packing_list_items(id,company_id,dispatch_id,profile_id,bundle_number,number_of_pieces,gross_weight_kg,
       net_length_m,cut_length,order_item_id,source_kind,source_record_id)
@@ -40,7 +40,7 @@ export function addBatch9Helpers(f) {
     [packedItem, i.company, dispatch, i.profile2, `B-9-${packedItem.slice(-4)}`, kg, o.line, o.order]);
     const value = Math.round(kg * rate * 100) / 100, tax = Math.round(value * 18) / 100;
     await f.seed(`insert into invoices(id,company_id,customer_id,order_id,dispatch_id,invoice_number,invoice_date,due_date,status,subtotal,tax_total,grand_total,amount_paid,issued_at)
-      values($1,$2,$3,$4,$5,$6,current_date-3,current_date+27,$7,$8,$9,$10,0,now())`, [invoiceId, i.company, customer, o.order, dispatch, `OMX/26-27/9${invoiceId.slice(-3)}`, status, value, tax, value + tax]);
+      values($1,$2,$3,$4,$5,$6,private.business_today()-3,private.business_today()+27,$7,$8,$9,$10,0,now())`, [invoiceId, i.company, customer, o.order, dispatch, `OMX/26-27/9${invoiceId.slice(-3)}`, status, value, tax, value + tax]);
     await f.seed(`insert into invoice_items(company_id,invoice_id,profile_id,item_description,quantity,quantity_kg,invoice_calc_uom,unit_rate,line_total,
       gst_percent,line_kind,source_line_id,source_record_id)
       values($1,$2,$3,'Sliding track',$4,$4,'kg',$5,$6,18,'goods',$7,$8)`, [i.company, invoiceId, i.profile2, kg, rate, value, packedItem, dispatch]);
@@ -64,14 +64,14 @@ export function addBatch9Helpers(f) {
   async function scrap({ kg, type = "process_scrap", category = "butt_end", daysAgo = 2 } = {}) {
     const record = f.next();
     const scrapJob = type === "process_scrap" ? (await f.job({ status: "completed", plannedIn: -3 })).job : null;
-    await f.seed("insert into scrap_records(id,company_id,scrap_type,weight_kg,recorded_date,scrap_category,recoverable,alloy,production_job_id) values($1,$2,$3,$4,current_date-$5::int,$6,$7,'6063',$8)",
+    await f.seed("insert into scrap_records(id,company_id,scrap_type,weight_kg,recorded_date,scrap_category,recoverable,alloy,production_job_id) values($1,$2,$3,$4,private.business_today()-$5::int,$6,$7,'6063',$8)",
       [record, i.company, type, kg, daysAgo, type === "process_scrap" ? category : "unclassified", type === "process_scrap", type === "process_scrap" ? scrapJob : null]);
     let lot = null;
     if (type === "process_scrap") {
       lot = f.next();
       // Triggers stay on for the lot so its FS stock ledger account opens with the receipt; withdrawals reconcile to it.
       await withTriggers(`insert into foundry_aluminium_scrap(id,company_id,scrap_number,scrap_source,weight_kg,available_weight_kg,scrap_quality,status,received_date,alloy,scrap_category,source_scrap_record_id)
-        values($1,$2,$3,'in_house',$4,$4,'clean','available',current_date-$5::int,'6063',$6,$7)`, [lot, i.company, `SCR-9-${lot.slice(-4)}`, kg, daysAgo, category, record]);
+        values($1,$2,$3,'in_house',$4,$4,'clean','available',private.business_today()-$5::int,'6063',$6,$7)`, [lot, i.company, `SCR-9-${lot.slice(-4)}`, kg, daysAgo, category, record]);
       await f.seed("insert into production_scrap_lines(company_id,scrap_record_id,production_job_id,category,weight_kg,recoverable,alloy,foundry_scrap_id) values($1,$2,$3,$4,$5,true,'6063',$6)", [i.company, record, scrapJob, category, kg, lot]);
     }
     return { record, lot };
@@ -96,7 +96,7 @@ export function addBatch9Helpers(f) {
   async function bill({ amount = 5000, due = 10, vendor = i.vendor } = {}) {
     const id = f.next();
     await f.seed(`insert into expense_ledger(id,company_id,expense_number,expense_category,vendor_id,vendor_name_snapshot,total_amount,base_amount,balance_amount,amount_paid,payment_status,approval_status,invoice_date,due_date,invoice_number)
-      values($1,$2,$3,'raw_material',$4,'Fixture supplier',$5,$5,$5,0,'unpaid','approved',current_date,current_date+$6::int,$7)`, [id, i.company, `EXP-9-${id.slice(-4)}`, vendor, amount, due, `BILL-${id.slice(-4)}`]);
+      values($1,$2,$3,'raw_material',$4,'Fixture supplier',$5,$5,$5,0,'unpaid','approved',private.business_today(),private.business_today()+$6::int,$7)`, [id, i.company, `EXP-9-${id.slice(-4)}`, vendor, amount, due, `BILL-${id.slice(-4)}`]);
     return id;
   }
   const decide = (id, decision = "accept", actor = i.owner, extra = {}) => f.call("ap_proposals", "decide", { id, decision, ...extra }, actor);

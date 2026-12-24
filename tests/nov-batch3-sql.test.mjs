@@ -60,7 +60,7 @@ test("NOV-043: priority policy has stable ties, retains reasons and never change
 test("NOV-040: promise progress follows real net settlements, partial receipts, reversal and credits", async () => {
   const result = confirmed(await f.apply(collection(), i.accounts)); const id = result.request_id;
   assert.equal((await list("collections", i.accounts)).rows[0].details.balance_due, 1000);
-  const paymentDate = (await f.db.query("select current_date::text d")).rows[0].d;
+  const paymentDate = (await f.db.query("select private.business_today()::text d")).rows[0].d;
   const receipt = async (amount, method = "cash") => (await f.asUser("select public.post_financial_receipt_atomic($1,$2,$3) data", [{ amount, payment_date: paymentDate, payment_method: method, reference_number: null, notes: "Reviewed November fixture receipt", source_type: "manual" }, [{ invoice_id: i.invoice, amount }], f.nextId()], i.accounts))[0].data;
   const first = await receipt(200);
   let row = (await detail("collections", id, i.accounts)).row; assert.equal(row.status, "partially_fulfilled"); assert.equal(row.details.remaining_promise, 300);
@@ -236,7 +236,7 @@ test("security: all new tables deny direct writes and cross-company reads; RPC a
 });
 
 test("server pagination, literal search, state filters and stable sorting do not fetch the whole database", async () => {
-  for (let n = 0; n < 15; n++) await f.db.query("insert into orders(id,company_id,order_number,customer_id,order_date,priority) values($1,$2,$3,$4,current_date,'low')", [nid(500+n), i.company, `Batch item ${n}`, i.customer]);
+  for (let n = 0; n < 15; n++) await f.db.query("insert into orders(id,company_id,order_number,customer_id,order_date,priority) values($1,$2,$3,$4,private.business_today(),'low')", [nid(500+n), i.company, `Batch item ${n}`, i.customer]);
   const first = coordinationListSchema.parse(await list("orders", i.owner, { page: 1 }));const second = await list("orders", i.owner, { page: 2 });
   assert.equal(first.rows.length, 10); assert.equal(first.total_count, 17); assert.equal(second.rows.length, 7);
   assert.equal(new Set([...first.rows, ...second.rows].map(row => row.id)).size, 17);

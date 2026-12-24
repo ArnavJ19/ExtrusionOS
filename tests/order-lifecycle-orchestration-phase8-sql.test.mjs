@@ -26,7 +26,7 @@ test.before(async () => {
     ($1,$3,'Press A (1500 T)','extrusion_press','active',true,1500),($2,$3,'Ageing oven 1','aging_oven','active',true,null)`, [P1, OVEN, i.company]);
   await f.seed("update aluminium_profiles set billet_diameter_required_inch=7, drawing_approval_status='approved' where id=$1", [i.profile2]);
   await f.seed(`insert into foundry_batches(id,company_id,batch_number,alloy,temper,billet_length_mm,billet_diameter_mm,billet_count,batch_sequence,furnace_number,status,production_date,billet_diameter_inch,billet_weight_density_kg)
-    values($1,$2,'FB-P8','6061','T5',800,178,40,1,'F-1','issued',current_date,7,60)`, [FB, i.company]);
+    values($1,$2,'FB-P8','6061','T5',800,178,40,1,'F-1','issued',private.business_today(),7,60)`, [FB, i.company]);
   await f.seed(`insert into treatment_recipes(id,company_id,recipe_code,revision,name,process,alloys,target_temper,temp_min_c,temp_max_c,soak_min_minutes,soak_max_minutes,min_readings,status,created_by,approved_by,approved_at)
     values($1,$2,'t5_6063_p8',1,'6063 T5 artificial ageing','artificial_ageing','{6063}','T5',180,200,240,300,2,'approved',$3,$4,now())`, [RECIPE, i.company, i.productionManager, i.quality]);
   await f.seed("insert into inventory_items(id,company_id,item_code,item_name,item_category,unit) values($1,$2,'HW-01','Window handle set','hardware','piece')", [ITEM, i.company]);
@@ -47,7 +47,7 @@ async function plannedJob({ kg = 800, slot = null, status = "planned", die = i.d
   const o = order ?? await f.order({ kg });
   const job = f.next();
   await f.seed(`insert into production_jobs(id,company_id,order_id,source_line_id,profile_id,die_id,machine_id,status,planned_date,planned_quantity_kg,job_number)
-    values($1,$2,$3,$4,$5,$6,$7,$8,current_date,$9,$10)`, [job, i.company, o.order, o.line, i.profile2, die, P1, status, kg, `JOB-P8-${job.slice(-4)}`]);
+    values($1,$2,$3,$4,$5,$6,$7,$8,private.business_today(),$9,$10)`, [job, i.company, o.order, o.line, i.profile2, die, P1, status, kg, `JOB-P8-${job.slice(-4)}`]);
   let slotId = null;
   if (slot) {
     slotId = f.next();
@@ -98,7 +98,7 @@ test("register: a press breakdown opens one record with jobs and kilograms named
   const a = await plannedJob({ kg: 800 });
   const b = f.next();
   await f.seed(`insert into breakdown_logs(id,company_id,machine_id,machine_ref_id,machine_type,breakdown_date,start_time,issue_description,status)
-    values($1,$2,$3::text,$3::uuid,'extrusion_press',current_date,now()-interval '30 minutes','Main cylinder seal leaking, ram cannot hold pressure','open')`, [b, i.company, P1]);
+    values($1,$2,$3::text,$3::uuid,'extrusion_press',private.business_today(),now()-interval '30 minutes','Main cylinder seal leaking, ram cannot hold pressure','open')`, [b, i.company, P1]);
   assert.equal(await ev(), 1);
   let e = await ex("press_breakdown", b);
   assert.deepEqual([e.status, e.owner_department, e.severity, e.affected_count, Number(e.affected_kg), e.affected_unit, e.approval_status, e.cycle],
@@ -169,7 +169,7 @@ test("register: only the owning department acknowledges and records actions; nob
   // Not acknowledged within the acknowledgement time: the department supervisor.
   const b2 = f.next();
   await f.seed(`insert into breakdown_logs(id,company_id,machine_id,machine_ref_id,machine_type,breakdown_date,start_time,issue_description,status)
-    values($1,$2,$3::text,$3::uuid,'billet_heater',current_date,now()-interval '6 hours','Heater zone 2 thermocouple failed','in_progress')`, [b2, i.company, P1]);
+    values($1,$2,$3::text,$3::uuid,'billet_heater',private.business_today(),now()-interval '6 hours','Heater zone 2 thermocouple failed','in_progress')`, [b2, i.company, P1]);
   await ev(["press_breakdown"]);
   const e2 = await ex("press_breakdown", b2);
   await f.seed("update olo_exceptions set opened_at=now()-interval '5 hours' where id=$1", [e2.id]);
@@ -178,7 +178,7 @@ test("register: only the owning department acknowledges and records actions; nob
   assert.deepEqual(await roles(`olo-ex-esc:${e2.id}:1`), ["production_manager"]);
   // Machines other than the press line are not press breakdowns.
   const b3 = f.next();
-  await f.seed(`insert into breakdown_logs(id,company_id,machine_id,machine_type,breakdown_date,issue_description,status) values($1,$2,'C-1','compressor',current_date,'Compressor tripped','open')`, [b3, i.company]);
+  await f.seed(`insert into breakdown_logs(id,company_id,machine_id,machine_type,breakdown_date,issue_description,status) values($1,$2,'C-1','compressor',private.business_today(),'Compressor tripped','open')`, [b3, i.company]);
   await ev(["press_breakdown"]);
   assert.equal(await ex("press_breakdown", b3), undefined);
 });
@@ -186,7 +186,7 @@ test("register: only the owning department acknowledges and records actions; nob
 test("register: when the source stops showing an exception without a recorded resolution, it stays open and flagged until factory management closes it with a reason", async () => {
   const b = f.next();
   await f.seed(`insert into breakdown_logs(id,company_id,machine_id,machine_ref_id,machine_type,breakdown_date,start_time,issue_description,status)
-    values($1,$2,$3::text,$3::uuid,'extrusion_press',current_date,now(),'Container liner cracked','open')`, [b, i.company, P1]);
+    values($1,$2,$3::text,$3::uuid,'extrusion_press',private.business_today(),now(),'Container liner cracked','open')`, [b, i.company, P1]);
   await ev();
   const e = await ex("press_breakdown", b);
   await f.seed("delete from breakdown_logs where id=$1", [b]);
@@ -208,7 +208,7 @@ test("register: when the source stops showing an exception without a recorded re
 
 test("commercial: PO mismatch with the quotation, credit hold and a customer drawing or quantity revision each close on their own decision", async () => {
   const quote = f.next(), intake = f.next();
-  await f.seed("insert into quotes(id,company_id,quote_number,customer_id,quote_date,valid_until,status) values($1,$2,'QT-P8-01',$3,current_date,current_date+30,'customer_approved')", [quote, i.company, i.customer2]);
+  await f.seed("insert into quotes(id,company_id,quote_number,customer_id,quote_date,valid_until,status) values($1,$2,'QT-P8-01',$3,private.business_today(),private.business_today()+30,'customer_approved')", [quote, i.company, i.customer2]);
   await f.seed("insert into quote_items(company_id,quote_id,profile_id,quantity_pieces,length_per_piece_m,section_weight_kg_per_m,total_weight_kg) values($1,$2,$3,100,6,0.95,570)", [i.company, quote, i.profile2]);
   await f.seed(`insert into po_intakes(id,company_id,intake_number,customer_id,customer_po_ref,source_text,source_checksum,created_by,quote_id,status) values($1,$2,'POI-P8-01',$3,'SF/PO/2211','Pasted customer PO text','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',$4,$5,'review')`,
     [intake, i.company, i.customer2, i.sales, quote]);
@@ -316,27 +316,27 @@ test("material: incorrect billet alloy, billet QA rejection, supplier delay, pac
   // Billet purchase: QA rejection at receipt and a late supplier.
   const po = f.next(), pol = f.next(), rc = f.next(), rl = f.next(), po2 = f.next(), pol2 = f.next();
   for (const [id, line, number] of [[po, pol, "PO-P8-01"], [po2, pol2, "PO-P8-02"]]) {
-    await f.seed(`insert into purchase_orders(id,company_id,vendor_id,vendor_name_snapshot,po_number,order_date,status,idempotency_key,request_hash,created_by,updated_by) values($1,$2,$3,'Jindal Billets',$4,current_date-10,'open',$1,'h',$5,$5)`,
+    await f.seed(`insert into purchase_orders(id,company_id,vendor_id,vendor_name_snapshot,po_number,order_date,status,idempotency_key,request_hash,created_by,updated_by) values($1,$2,$3,'Jindal Billets',$4,private.business_today()-10,'open',$1,'h',$5,$5)`,
       [id, i.company, i.vendor, number, i.owner]);
     await f.seed(`insert into purchase_order_lines(id,company_id,purchase_order_id,line_number,description,specification,unit,ordered_quantity,unit_rate,gst_percent) values($1,$2,$3,1,'6063 billet 7 inch','7 x 800 mm','kg',5000,240,18)`,
       [line, i.company, id]);
   }
-  await f.seed("insert into purchase_receipts(id,company_id,purchase_order_id,receipt_date,idempotency_key,request_hash,created_by) values($1,$2,$3,current_date,$1,'h',$4)", [rc, i.company, po, i.inventory]);
+  await f.seed("insert into purchase_receipts(id,company_id,purchase_order_id,receipt_date,idempotency_key,request_hash,created_by) values($1,$2,$3,private.business_today(),$1,'h',$4)", [rc, i.company, po, i.inventory]);
   await f.seed("insert into purchase_receipt_lines(id,company_id,receipt_id,purchase_order_id,purchase_order_line_id,received_quantity,accepted_quantity,rejected_quantity,held_quantity) values($1,$2,$3,$4,$5,5000,4000,1000,0)",
     [rl, i.company, rc, po, pol]);
   await f.seed("insert into incoming_dispositions(company_id,receipt_line_id,disposition,quantity,evidence,decided_by,decided_role) values($1,$2,'reject',1000,'Surface segregation on 17 billets, Mg low on spectro',$3,'quality')", [i.company, rl, i.quality]);
-  await f.seed("insert into supplier_commitments(company_id,purchase_order_id,original_date,current_date_promised,recorded_by) values($1,$2,current_date-5,current_date-2,$3)", [i.company, po2, i.inventory]);
+  await f.seed("insert into supplier_commitments(company_id,purchase_order_id,original_date,current_date_promised,recorded_by) values($1,$2,private.business_today()-5,private.business_today()-2,$3)", [i.company, po2, i.inventory]);
   await ev();
   e = await ex("billet_qa_rejection", rl);
   assert.deepEqual([e.status, e.owner_department, Number(e.affected_kg), e.approval_status], ["open", "billet_inventory", 1000, "pending"]);
   e = await ex("external_billet_supplier_delay", po2);
   assert.deepEqual([e.status, e.owner_department, e.affected_count, e.affected_unit, Number(e.affected_kg)], ["open", "procurement", 2, "day(s) late", 5000]);
-  await f.seed("update supplier_commitments set current_date_promised=current_date+3, revision_count=1 where purchase_order_id=$1", [po2]);
+  await f.seed("update supplier_commitments set current_date_promised=private.business_today()+3, revision_count=1 where purchase_order_id=$1", [po2]);
   await ev();
   assert.equal(await state("external_billet_supplier_delay", po2), "open", "a revised promise does not close a delay");
   await f.seed("insert into incoming_dispositions(company_id,receipt_line_id,disposition,quantity,evidence,decided_by,decided_role) values($1,$2,'returned',1000,'Returned on vehicle MH04 with debit note DN-118',$3,'inventory_manager')", [i.company, rl, i.inventory]);
   const rc2 = f.next();
-  await f.seed("insert into purchase_receipts(id,company_id,purchase_order_id,receipt_date,idempotency_key,request_hash,created_by) values($1,$2,$3,current_date,$1,'h',$4)", [rc2, i.company, po2, i.inventory]);
+  await f.seed("insert into purchase_receipts(id,company_id,purchase_order_id,receipt_date,idempotency_key,request_hash,created_by) values($1,$2,$3,private.business_today(),$1,'h',$4)", [rc2, i.company, po2, i.inventory]);
   await f.seed("insert into purchase_receipt_lines(company_id,receipt_id,purchase_order_id,purchase_order_line_id,received_quantity,accepted_quantity,rejected_quantity,held_quantity) values($1,$2,$3,$4,5000,5000,0,0)",
     [i.company, rc2, po2, pol2]);
   await ev();
@@ -380,13 +380,13 @@ test("die and production: die not available, die service, custom die trial failu
   // A failing die trial blocks normal production; the corrected trial releases it and planning is told to release the die.
   await f.seed("update dies set die_status='under_trial' where id=$1", [i.die]);
   const t1 = f.next();
-  await f.db.query("insert into die_trials(id,company_id,die_id,trial_date,trial_result,remarks,dimensional_status,surface_status) values($1,$2,$3,current_date,'fail','Wall 0.3 mm thin on the tongue','out_of_spec','die_lines')", [t1, i.company, i.die]);
+  await f.db.query("insert into die_trials(id,company_id,die_id,trial_date,trial_result,remarks,dimensional_status,surface_status) values($1,$2,$3,private.business_today(),'fail','Wall 0.3 mm thin on the tongue','out_of_spec','die_lines')", [t1, i.company, i.die]);
   e = await ex("custom_die_trial_failure", i.die);
   assert.deepEqual([e.status, e.owner_department, e.affected_count, e.approval_status], ["open", "tool_room", 1, "pending"]);
   assert.deepEqual(await roles(`olo-ex:${e.id}`), ["production", "production_manager", "quality"], "die team, production and QA correct the defect");
   const gate = (await one("select private.olo_job_gates($1,$2) g", [i.company, a.job])).g.gates.find(g => g.code === "die_trial");
   assert.equal(gate.state, "failed", "the custom die trial gate blocks production");
-  await f.db.query("insert into die_trials(id,company_id,die_id,trial_date,trial_result,remarks,dimensional_status,surface_status,approved_by) values($1,$2,$3,current_date+1,'pass','Tongue corrected, wall in tolerance','within_tolerance','smooth',$4)",
+  await f.db.query("insert into die_trials(id,company_id,die_id,trial_date,trial_result,remarks,dimensional_status,surface_status,approved_by) values($1,$2,$3,private.business_today()+1,'pass','Tongue corrected, wall in tolerance','within_tolerance','smooth',$4)",
     [f.next(), i.company, i.die, i.quality]);
   assert.equal(await state("custom_die_trial_failure", i.die), "resolved", "the trial insert re-evaluates at once");
   assert.deepEqual(await roles(`olo-die-trial-ok:${(await one("select id from die_trials where die_id=$1 and trial_result='pass'", [i.die])).id}`), ["production_manager"],
@@ -396,7 +396,7 @@ test("die and production: die not available, die service, custom die trial failu
   assert.equal(await state("die_not_available", a.job), "resolved");
   // Die service booked and done.
   const sb = f.next();
-  await f.seed("insert into die_service_bookings(id,company_id,die_id,service_event,scheduled_for,booked_by,status) values($1,$2,$3,'nitriding',current_date+2,$4,'booked')", [sb, i.company, i.die, i.productionManager]);
+  await f.seed("insert into die_service_bookings(id,company_id,die_id,service_event,scheduled_for,booked_by,status) values($1,$2,$3,'nitriding',private.business_today()+2,$4,'booked')", [sb, i.company, i.die, i.productionManager]);
   await ev();
   e = await ex("die_maintenance_required", sb);
   assert.deepEqual([e.status, e.affected_count, e.approval_status], ["open", 1, "pending"]);
@@ -517,7 +517,7 @@ test("dispatch and delivery: missing e-way bill and LR, transport delay, transit
   const d = await ship(a.order, ["P8-D1", "P8-D2", "P8-D3"], "MH12AB1234", { documents: false, eway_reason: "EWB portal down at 18:40, generating on arrival" });
   const told = await roles(`olo-dispatched:${d}`);
   assert.deepEqual(told, ["accounts", "dispatch", "dispatch_manager", "sales", "sales_manager"], "material dispatched → sales, finance and logistics");
-  await f.seed("update dispatches set actual_dispatched_at=now()-interval '5 days', dispatch_date=current_date-5, transporter_name='VRL Logistics', lr_number=null, eway_bill_number=null where id=$1", [d]);
+  await f.seed("update dispatches set actual_dispatched_at=now()-interval '5 days', dispatch_date=private.business_today()-5, transporter_name='VRL Logistics', lr_number=null, eway_bill_number=null where id=$1", [d]);
   await ev();
   let e = await ex("dispatch_documentation_issue", d);
   assert.deepEqual([e.status, e.owner_department, e.affected_count, e.dispatch_id], ["open", "dispatch", 2, d]);
@@ -548,7 +548,7 @@ test("dispatch and delivery: missing e-way bill and LR, transport delay, transit
   // Overdue payment rides on the payment follow-up task.
   const inv = f.next();
   await f.seed(`insert into invoices(id,company_id,customer_id,order_id,dispatch_id,invoice_number,invoice_date,due_date,status,subtotal,tax_total,grand_total,amount_paid,place_of_supply_state_code,supplier_state_code,igst_amount)
-    values($1,$2,$3,$4,$5,'OMX/26-27/8801',current_date-40,current_date-10,'generated',50000,0,50000,0,'27','07',0)`, [inv, i.company, i.customer2, a.order, d]);
+    values($1,$2,$3,$4,$5,'OMX/26-27/8801',private.business_today()-40,private.business_today()-10,'generated',50000,0,50000,0,'27','07',0)`, [inv, i.company, i.customer2, a.order, d]);
   await q("select private.olo_evaluate_payments($1)", [i.company]);
   const pt = await one("select * from tasks where workflow_kind='payment_followup' and workflow_source_id=$1", [inv]);
   e = await ex("overdue_customer_payment", pt.id);
@@ -562,7 +562,7 @@ test("dispatch and delivery: missing e-way bill and LR, transport delay, transit
 
 test("alert matrix: quotation accepted, finance clearance, billet receipt, die received and packaging completed reach their recipients and resolve with the next step", async () => {
   const quote = f.next();
-  await f.seed("insert into quotes(id,company_id,quote_number,customer_id,quote_date,valid_until,status,payment_terms) values($1,$2,'QT-P8-02',$3,current_date,current_date+30,'sent','30% advance, balance before dispatch')",
+  await f.seed("insert into quotes(id,company_id,quote_number,customer_id,quote_date,valid_until,status,payment_terms) values($1,$2,'QT-P8-02',$3,private.business_today(),private.business_today()+30,'sent','30% advance, balance before dispatch')",
     [quote, i.company, i.customer2]);
   // The quotation's own transition and costing guards are covered by their suites; here only the status event.
   const QUOTE_GUARDS = ["enforce_quote_status_transition", "zz_require_complete_quote_costing", "quote_preparation_stage_guard"];
@@ -582,7 +582,7 @@ test("alert matrix: quotation accepted, finance clearance, billet receipt, die r
 
   // Follow-up overdue → sales and the sales supervisor; resolved when the follow-up is recorded.
   const fu = f.next();
-  await f.seed("insert into tasks(id,company_id,task_type,title,description,priority,status,assigned_to,due_date,related_entity_type,related_entity_id) values($1,$2,'quote_followup','Follow up quotation QT-P8-02 with Sharma Fabricators','Call the customer','normal','open',$3,current_date-2,'quote',$4)",
+  await f.seed("insert into tasks(id,company_id,task_type,title,description,priority,status,assigned_to,due_date,related_entity_type,related_entity_id) values($1,$2,'quote_followup','Follow up quotation QT-P8-02 with Sharma Fabricators','Call the customer','normal','open',$3,private.business_today()-2,'quote',$4)",
     [fu, i.company, i.sales, quote]);
   await q("select private.olo_run_all($1,'manual_check')", [i.company]);
   assert.deepEqual(await roles(`olo-followup-overdue:${fu}`), ["sales", "sales_manager"], "follow-up overdue → sales and supervisor record the outcome");
@@ -593,7 +593,7 @@ test("alert matrix: quotation accepted, finance clearance, billet receipt, die r
   // Billet receipt → billet team.
   const ob = f.next();
   await f.asOwnerFor(`insert into outsourced_billet_batches(id,company_id,batch_number,vendor_id,received_date,alloy,temper,billet_count,billet_diameter_inch,billet_diameter_mm,billet_length_mm,weight_kg,price_per_kg,total_price,status,created_by)
-    values($1,$2,'OB-P8-1',$3,current_date,'6063','O',10,7,178,800,600,240,144000,'received',$4)`, [ob, i.company, i.vendor, i.owner], i.owner);
+    values($1,$2,'OB-P8-1',$3,private.business_today(),'6063','O',10,7,178,800,600,240,144000,'received',$4)`, [ob, i.company, i.vendor, i.owner], i.owner);
   assert.deepEqual(await roles(`olo-billets:${ob}`), ["inventory_manager", "production_manager"], "billet receipt → billet team inspects and allocates");
 
   // Custom die received → tool room and QA.
@@ -690,7 +690,7 @@ test("reliability: a failing exception evaluation never blocks the business chan
     create function private.olo_evaluate_exceptions(p_company uuid, p_codes text[] default null) returns integer language plpgsql as $$ begin raise exception 'simulated outage'; end $$;`);
   try {
     await f.asOwnerFor(`insert into breakdown_logs(id,company_id,machine_id,machine_ref_id,machine_type,breakdown_date,start_time,issue_description,status,reported_by)
-      values($1,$2,$3::text,$3::uuid,'extrusion_press',current_date,now(),'Die stuck in container','open',$4)`, [b, i.company, P1, i.production], i.production);
+      values($1,$2,$3::text,$3::uuid,'extrusion_press',private.business_today(),now(),'Die stuck in container','open',$4)`, [b, i.company, P1, i.production], i.production);
     assert.ok(await one("select 1 x from breakdown_logs where id=$1", [b]), "the breakdown is recorded despite the failure");
   } finally {
     await f.db.exec("drop function private.olo_evaluate_exceptions(uuid, text[]); alter function private.olo_evaluate_exceptions_ok(uuid, text[]) rename to olo_evaluate_exceptions;");
@@ -734,9 +734,9 @@ test("remaining sources: task-carried advance delay, billet shortage and partial
 
   // An out-of-specification mill certificate, then a QA concession on its receipt.
   const po = f.next(), pol = f.next(), rc = f.next(), rl = f.next(), cert = f.next();
-  await f.seed(`insert into purchase_orders(id,company_id,vendor_id,vendor_name_snapshot,po_number,order_date,status,idempotency_key,request_hash,created_by,updated_by) values($1,$2,$3,'Jindal Billets','PO-P8-03',current_date,'open',$1,'h',$4,$4)`, [po, i.company, i.vendor, i.owner]);
+  await f.seed(`insert into purchase_orders(id,company_id,vendor_id,vendor_name_snapshot,po_number,order_date,status,idempotency_key,request_hash,created_by,updated_by) values($1,$2,$3,'Jindal Billets','PO-P8-03',private.business_today(),'open',$1,'h',$4,$4)`, [po, i.company, i.vendor, i.owner]);
   await f.seed(`insert into purchase_order_lines(id,company_id,purchase_order_id,line_number,description,specification,unit,ordered_quantity,unit_rate,gst_percent) values($1,$2,$3,1,'6063 billet 7 inch','7 x 800 mm','kg',3000,240,18)`, [pol, i.company, po]);
-  await f.seed("insert into purchase_receipts(id,company_id,purchase_order_id,receipt_date,idempotency_key,request_hash,created_by) values($1,$2,$3,current_date,$1,'h',$4)", [rc, i.company, po, i.inventory]);
+  await f.seed("insert into purchase_receipts(id,company_id,purchase_order_id,receipt_date,idempotency_key,request_hash,created_by) values($1,$2,$3,private.business_today(),$1,'h',$4)", [rc, i.company, po, i.inventory]);
   await f.seed("insert into purchase_receipt_lines(id,company_id,receipt_id,purchase_order_id,purchase_order_line_id,received_quantity,accepted_quantity,rejected_quantity,held_quantity) values($1,$2,$3,$4,$5,3000,0,0,3000)", [rl, i.company, rc, po, pol]);
   await f.seed(`insert into billet_certificates(id,company_id,receipt_line_id,file_name,storage_path,file_sha256,source_kind,heat_number,alloy,spec_result,status,uploaded_by,confirmed_by,confirmed_at)
     values($1,$2,$3,'mtc.pdf','certificates/h-7781/mtc.pdf',$4,'pdf_text','H-7781','6063','out_of_spec','confirmed',$5,$5,now())`, [cert, i.company, rl, "b".repeat(64), i.quality]);
