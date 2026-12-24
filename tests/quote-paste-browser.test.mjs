@@ -27,6 +27,7 @@ const mocks = {
   "@/lib/actions/repeat-quote": `export async function repeatQuoteAction(){return {success:false,error:"No repeat source in this fixture"}}`,
   "sonner": `export const toast={error(message){window.errors.push(String(message));},success(){}};`,
   "@/components/ui/profile-selector": `export function ProfileSelector({value,profiles,onChange}) {return <select aria-label="Profile" value={value} onChange={event=>onChange(event.target.value)}><option value="">Select profile</option>{profiles.map(p=><option key={p.id} value={p.id}>{p.profile_code}</option>)}</select>;}`,
+  "@/components/ui/profile-preview": `export function ProfilePreview(){return null;}`,
   "@/components/ui/searchable-select": `export function SearchableSelect({value,options,onChange,placeholder,disabled}) {return <select aria-label={placeholder} value={value} disabled={disabled} onChange={event=>onChange(event.target.value)}><option value="">{placeholder}</option>{options.map(p=><option key={p.value} value={p.value}>{p.label}</option>)}</select>;}`,
 };
 
@@ -39,7 +40,7 @@ test.before(async () => {
       window.writes=[];window.reads=[];window.errors=[];window.customerActions=[];
       const root=createRoot(document.getElementById("app"));root.render(<QuotesClient context={{companyId:"company-a",userId:"user-a",role:"owner"}} mode="form"/>);
     `},bundle:true,write:false,platform:"browser",format:"iife",jsx:"automatic",
-    plugins:[{name:"quote-fixture",setup(b){b.onResolve({filter:/^(?:next\/(?:link|navigation)|sonner|@\/lib\/supabase\/browser|@\/lib\/actions\/(?:autopilot|quotes-orders|in-task-customers|repeat-quote|costing-rates|profile-technical-options|transaction-evidence)|@\/components\/ui\/profile-selector|@\/components\/ui\/searchable-select)$/},args=>({path:args.path,namespace:"fixture"}));b.onLoad({filter:/.*/,namespace:"fixture"},args=>({contents:mocks[args.path],loader:"tsx",resolveDir:process.cwd()}));}}]
+    plugins:[{name:"quote-fixture",setup(b){b.onResolve({filter:/^(?:next\/(?:link|navigation)|sonner|@\/lib\/supabase\/browser|@\/lib\/actions\/(?:autopilot|quotes-orders|in-task-customers|repeat-quote|costing-rates|profile-technical-options|transaction-evidence)|@\/components\/ui\/profile-selector|@\/components\/ui\/profile-preview|@\/components\/ui\/searchable-select)$/},args=>({path:args.path,namespace:"fixture"}));b.onLoad({filter:/.*/,namespace:"fixture"},args=>({contents:mocks[args.path],loader:"tsx",resolveDir:process.cwd()}));}}]
   });script=bundle.outputFiles[0].text;
   const path=process.env.CHROME_PATH??["C:/Program Files/Google/Chrome/Application/chrome.exe","C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
   browser=await chromium.launch({headless:true,...(path?{executablePath:path}:{})});
@@ -101,5 +102,29 @@ test("changing cut length recalculates theoretical quantity and manual kg/m has 
   await expect(first).toContainText(/manual/i);
   await expect(first).toContainText("300.000 kg");
   await first.getByLabel("Kg/m",{exact:true}).fill("");await expect(first).toContainText("Section weight is missing");
+  assert.deepEqual(await page.evaluate(()=>window.writes),[]);
+});
+
+test("items are entered from the keyboard, one line each, and only one shows its details",async()=>{
+  const lines=page.locator("[data-quote-line]"),first=lines.first();
+  await first.getByRole("combobox",{name:"Profile",exact:true}).selectOption("profile-a");
+  await expect(first.getByLabel("Qty pcs",{exact:true})).toBeFocused();
+  await first.getByLabel("Qty pcs",{exact:true}).fill("100");await first.getByLabel("Length m",{exact:true}).fill("6");
+  await first.getByText("Costing and recovery for item 1",{exact:true}).click();
+  await first.getByLabel("Billet rate/kg",{exact:true}).fill("250");await first.getByLabel("Die charge",{exact:true}).fill("999");
+  await first.getByLabel("Length m",{exact:true}).press("Enter");
+  await expect(lines).toHaveCount(2);
+  const second=lines.nth(1);
+  await expect(second.getByLabel("Length m",{exact:true})).toHaveValue("6");
+  await expect(second.getByLabel("Billet rate/kg",{exact:true})).toHaveValue("250");
+  await expect(second.getByLabel("Conversion/kg",{exact:true})).toHaveValue("30");
+  await expect(second.getByLabel("Die charge",{exact:true})).toHaveValue("0");
+  await expect(first.getByText("Costing and recovery for item 1",{exact:true})).toBeHidden();
+  await second.getByRole("button",{name:"Details of item 2"}).click();
+  await expect(second.getByText("Costing and recovery for item 2",{exact:true})).toBeVisible();
+  await first.getByRole("button",{name:"Duplicate item 1"}).click();
+  await expect(lines).toHaveCount(3);await expect(lines.nth(1).getByLabel("Qty pcs",{exact:true})).toHaveValue("100");
+  await first.getByLabel("Qty pcs",{exact:true}).press("Enter");await expect(lines.nth(1).getByLabel("Qty pcs",{exact:true})).toBeFocused();
+  await page.getByRole("button",{name:"Remove item 2"}).click();await expect(lines).toHaveCount(2);
   assert.deepEqual(await page.evaluate(()=>window.writes),[]);
 });

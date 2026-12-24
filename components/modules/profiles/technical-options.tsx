@@ -4,13 +4,16 @@ import {profileTechnicalAction} from "@/lib/actions/profile-technical-options";
 import {soleTechnicalOption,type TechnicalOptions} from "@/lib/workflow/profile-technical-options";
 import {Button} from "@/components/ui/button";
 
-export function ProfileTechnicalChoice({profileId,value,scope,onChange}:{profileId:string;value:string;scope:string;onChange:(value:string)=>void}){
+export function ProfileTechnicalChoice({profileId,value,scope,onChange,onPending}:{profileId:string;value:string;scope:string;onChange:(value:string)=>void;onPending?:(pending:boolean)=>void}){
   const [data,setData]=useState<TechnicalOptions|null>(null),[error,setError]=useState(""),[page,setPage]=useState(1);
   const callback=useRef(onChange);useEffect(()=>{callback.current=onChange;},[onChange]);
   useEffect(()=>{let cancelled=false;setData(null);setError("");if(!profileId)return;
     profileTechnicalAction({command:"options.list",profile_id:profileId,page}).then(result=>{if(cancelled)return;if(!result.success){setError(result.error);return;}if(result.kind==="options"){setData(result.data);const sole=soleTechnicalOption(result.data);if(sole&&!value)callback.current(sole.id);}}).catch(()=>{if(!cancelled)setError("Approved specifications could not be loaded.");});
     return()=>{cancelled=true;};
   },[profileId,scope,page]);
+  // Lets a collapsed line say that an approved alloy and temper is still to be chosen.
+  const pending=useRef(onPending);useEffect(()=>{pending.current=onPending;},[onPending]);
+  useEffect(()=>{pending.current?.(Boolean(profileId&&data&&data.eligible_count>0&&!value));},[profileId,data,value]);
   if(!profileId)return null;
   const options=data?.items.filter(option=>option.current_source&&option.status==="approved")??[];
   return <div className="my-3 space-y-2 rounded-xl border border-slate-200 bg-white p-3 text-sm"><p className="font-bold">Approved technical specification</p>

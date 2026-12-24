@@ -149,7 +149,7 @@ try {
       await page.getByRole("button", { name: "Save customer code", exact: true }).click(); await expect(page.getByText("Old local section 45 → AL-101", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Deactivate code", exact: true }).click(); await expect(page.getByText("Deactivated; retained in history", { exact: false })).toBeVisible();
       await operator.seedQuoteAliases(); await page.goto(`${operator.base}/quote`);
-      await page.getByPlaceholder("Select customer", { exact: true }).click(); await page.getByRole("button", { name: /Mira Aluminium Window Systems/ }).click();
+      await page.getByPlaceholder("Search customer name, company, or GST...", { exact: true }).click(); await page.getByRole("button", { name: /Mira Aluminium Window Systems/ }).click();
       const line = page.locator("[data-quote-line]").first(); await line.getByText("Find a customer code", { exact: true }).click();
       await line.getByLabel("Exact customer profile code or alias", { exact: true }).fill("Customer 45"); await line.getByRole("button", { name: "Check customer code", exact: true }).click();
       await expect(line.getByText("This code has multiple matches.", { exact: false })).toBeVisible(); await capture(page, 22, "ambiguous-code", line);
