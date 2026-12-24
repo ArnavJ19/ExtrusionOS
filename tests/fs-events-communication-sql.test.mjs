@@ -318,7 +318,7 @@ test("escalation: an unacknowledged act-now goes to the supervisor, then the man
 });
 
 test("digest: FYI items become one daily digest notification at the person's hour, emailed by the worker", async () => {
-  await f.raw("insert into notifications(company_id,recipient_user_id,notification_type,severity,title) values($1,$2,'inv','info','Invoice A issued'),($1,$2,'inv','info','Invoice B issued')", [i.company, i.accounts]);
+  await f.raw("insert into notifications(company_id,recipient_user_id,notification_type,severity,title,created_at) values($1,$2,'inv','info','Invoice A issued',now()-interval '2 minutes'),($1,$2,'inv','info','Invoice B issued',now()-interval '1 minute')", [i.company, i.accounts]);
   await tick();
   assert.equal((await one("select count(*)::int n from notification_deliveries where user_id=$1 and channel='digest' and state='held'", [i.accounts])).n, 2);
   await f.seed("update notification_deliveries set next_attempt_at=now()-interval '1 minute' where user_id=$1 and channel='digest'", [i.accounts]);
