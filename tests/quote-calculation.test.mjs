@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateDieAmortization, calculateFinishingCost, calculateQuoteItem, calculateQuoteSummary } from "../lib/calculations/quote.ts";
+import { calculateDieAmortization, calculateFinishingCost, calculateQuoteItem, calculateQuoteSummary, getQuoteItemWarnings, PLANNING_RECOVERY_PERCENT } from "../lib/calculations/quote.ts";
 
 const baseItem = {
   quantity_pieces: 100,
@@ -65,6 +65,22 @@ test("full recovery leaves billet input equal to the billing weight", () => {
   const item = calculateQuoteItem({ ...baseItem, expected_recovery_percent: 100 });
   assert.equal(item.billet_input_kg, 500);
   assert.equal(item.raw_material_cost, 125000);
+});
+
+test("a line with no recovery entered costs metal at the planning recovery", () => {
+  const line = { ...baseItem, expected_recovery_percent: undefined };
+  const item = calculateQuoteItem(line);
+  assert.equal(PLANNING_RECOVERY_PERCENT, 75);
+  assert.equal(item.expected_recovery_percent, 75);
+  assert.equal(item.raw_material_cost, 166666.67, "500 kg at Rs 250 is Rs 333.33 per kg of profile");
+});
+
+test("a recovery above the planning recovery is warned with its cost, at or below it is not", () => {
+  const warning = (recovery) => getQuoteItemWarnings(calculateQuoteItem({ ...baseItem, expected_recovery_percent: recovery })).find((entry) => entry.code === "high_recovery");
+  assert.equal(warning(75), undefined);
+  assert.equal(warning(60), undefined);
+  assert.equal(warning(100).severity, "warning");
+  assert.equal(warning(100).message, "Recovery 100% is above the 75% used for factory planning. At 75%, metal for this line costs Rs 41,667 more before scrap credit.");
 });
 
 test("die amortization supports full, per kg, waived, and customer paid modes", () => {

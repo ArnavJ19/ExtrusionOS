@@ -21,7 +21,7 @@ import { InTaskCustomer } from "@/components/modules/customers/in-task-customer"
 import { TaskGuidance } from "@/components/forms/task-guidance";
 import { repeatQuoteAction } from "@/lib/actions/repeat-quote";
 import { PageHeader } from "@/components/layout/page-header";
-import { calculateQuoteItem, calculateQuoteSummary, getQuoteItemWarnings, type QuoteItemInput } from "@/lib/calculations/quote";
+import { calculateQuoteItem, calculateQuoteSummary, getQuoteItemWarnings, PLANNING_RECOVERY_PERCENT, type QuoteItemInput } from "@/lib/calculations/quote";
 import { FinishingAreaNote } from "@/components/modules/finishing-area-note";
 import { quoteSchema } from "@/lib/validations/schemas";
 import { LengthUnitInput } from "@/components/modules/shared/length-unit-input";
@@ -97,7 +97,7 @@ const emptyItem: FormItem = {
   length_per_piece_m: 5.8,
   section_weight_kg_per_m: 0,
   scrap_allowance_percent: 0,
-  expected_recovery_percent: 100,
+  expected_recovery_percent: PLANNING_RECOVERY_PERCENT,
   minimum_billing_weight_kg: 0,
   billet_rate_per_kg: 0,
   conversion_charge_per_kg: 0,
@@ -885,7 +885,7 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, r
                     {form.customer_id && !context.dealerId && canUseOperatorCommand(context.role, "aliases.search") ? <CustomerProfileAliasPicker key={`${context.companyId}:${context.userId}:${context.role}:${form.customer_id}:${index}`} customerId={form.customer_id} onSelect={option => selectCustomerProfileAlias(index, option)} /> : null}
                     <details className="rounded-2xl border border-slate-200 bg-white p-3"><summary className="cursor-pointer text-sm font-bold">Costing and recovery for item {index + 1}</summary><div className="mt-3 grid grid-cols-2 items-end gap-3 md:grid-cols-3">
                     <label className="block min-w-0 space-y-1.5"><span className="form-label">Additional handling/offcut allowance %</span><input className="form-input" type="number" inputMode="decimal" min="0" step="0.01" value={item.scrap_allowance_percent ?? 0} onChange={(event) => updateItem(index, "scrap_allowance_percent", Number(event.target.value))} /></label>
-                    <label className="block min-w-0 space-y-1.5"><span className="form-label">Recovery %</span><input className="form-input" type="number" inputMode="decimal" min="0" max="100" step="0.01" value={item.expected_recovery_percent ?? 100} onChange={(event) => updateItem(index, "expected_recovery_percent", Number(event.target.value))} /></label>
+                    <label className="block min-w-0 space-y-1.5"><span className="form-label">Recovery %</span><input className="form-input" type="number" inputMode="decimal" min="0" max="100" step="0.01" value={item.expected_recovery_percent ?? PLANNING_RECOVERY_PERCENT} onChange={(event) => updateItem(index, "expected_recovery_percent", Number(event.target.value))} /></label>
                     <label className="block min-w-0 space-y-1.5"><span className="form-label">Min billing kg</span><input className="form-input" type="number" inputMode="decimal" min="0" step="0.001" value={item.minimum_billing_weight_kg ?? 0} onChange={(event) => updateItem(index, "minimum_billing_weight_kg", Number(event.target.value))} /></label>
                     <label className="block min-w-0 space-y-1.5"><span className="form-label">Billet rate/kg</span><input className="form-input" type="number" inputMode="decimal" min="0" value={item.billet_rate_per_kg} onChange={(event) => updateItem(index, "billet_rate_per_kg", Number(event.target.value))} /></label>
                     <label className="block min-w-0 space-y-1.5"><span className="form-label">Conversion/kg</span><input className="form-input" type="number" inputMode="decimal" min="0" value={item.conversion_charge_per_kg} onChange={(event) => updateItem(index, "conversion_charge_per_kg", Number(event.target.value))} /></label>

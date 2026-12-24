@@ -57,8 +57,9 @@ async function job({ press = P1, hours = null, kg = 800, billets = 10, allocated
   await seed(`insert into order_items(id,company_id,order_id,profile_id,die_id,item_description,quantity_pieces,length_per_piece_m,quantity_kg,section_weight_kg_per_m)
     values($1,$2,$3,$4,$5,'Sliding track',100,6,$6,0.95)`, [line, i.company, order, i.profile2, die, kg]);
   if (requirement) {
+    // Billets are covered by weight: the output that exactly this many 60 kg billets give at 80% recovery.
     await seed(`insert into order_billet_requirements(id,company_id,order_id,profile_id,alloy,temper,billet_diameter_inch,billet_length_mm,required_weight_kg,billet_weight_kg,extrusion_efficiency_percent,billets_required,billets_allocated,billets_short,status)
-      values($1,$2,$3,$4,'6063','T5',7,800,$5,60,80,$6,$7,$8,$9)`, [req, i.company, order, i.profile2, kg, billets, allocated, billets - allocated, allocated >= billets ? "complete" : allocated > 0 ? "partial" : "pending"]);
+      values($1,$2,$3,$4,'6063','T5',7,800,$5,60,80,$6,$7,$8,$9)`, [req, i.company, order, i.profile2, billets * 60 * 0.8, billets, allocated, billets - allocated, allocated >= billets ? "complete" : allocated > 0 ? "partial" : "pending"]);
   }
   await seed(`insert into production_jobs(id,company_id,order_id,source_line_id,profile_id,die_id,machine_id,status,planned_date,planned_quantity_kg,job_number)
     values($1,$2,$3,$4,$5,$6,$7,$8,private.business_today(),$9,$10)`, [j, i.company, order, line, i.profile2, die, press, status, kg, `JOB-OLO-${j.slice(-4)}`]);
