@@ -29,7 +29,7 @@ async function asUser(actor, sql, params = []) {
 /** A closed run segment on the press for the job, today in IST, `hours` long at `rate` kg per hour. */
 async function segment(job, press, { start = "08:00", hours = 4, rate = 250 } = {}) {
   await f.seed(`insert into press_run_segments(company_id,production_job_id,machine_id,standard_kg_per_hour,starts_at,ends_at)
-    values($1,$2,$3,$4,(current_date + $5::time) at time zone 'Asia/Kolkata',(current_date + $5::time + make_interval(hours => $6::int)) at time zone 'Asia/Kolkata')`,
+    values($1,$2,$3,$4,(private.business_today() + $5::time) at time zone 'Asia/Kolkata',(private.business_today() + $5::time + make_interval(hours => $6::int)) at time zone 'Asia/Kolkata')`,
   [i.company, job, press, rate, start, hours]);
   await f.seed("update production_jobs set machine_id=$2 where id=$1", [job, press]);
 }
@@ -113,9 +113,9 @@ test("P18 §53 review: recorded stops and breakdowns are not run time, and perfo
   await segment(job, press, { start: "08:00", hours: 4, rate: 200 });
   // A one-hour die change and an overlapping half-hour breakdown inside the run: 1 h 15 min down, not double counted.
   await f.seed(`insert into press_stops(id,company_id,machine_id,production_job_id,reason,starts_at,ends_at,opened_by)
-    values($5,$1,$2,$3,'die_change',(current_date + time '09:00') at time zone 'Asia/Kolkata',(current_date + time '10:00') at time zone 'Asia/Kolkata',$4)`, [i.company, press, job, i.production, f.next()]);
+    values($5,$1,$2,$3,'die_change',(private.business_today() + time '09:00') at time zone 'Asia/Kolkata',(private.business_today() + time '10:00') at time zone 'Asia/Kolkata',$4)`, [i.company, press, job, i.production, f.next()]);
   await f.seed(`insert into breakdown_logs(company_id,machine_id,machine_ref_id,machine_type,breakdown_date,start_time,end_time,issue_description,status)
-    values($1,$3,$2,'extrusion_press',current_date,(current_date + time '09:45') at time zone 'Asia/Kolkata',(current_date + time '10:15') at time zone 'Asia/Kolkata','Puller jam','resolved')`, [i.company, press, String(press)]);
+    values($1,$3,$2,'extrusion_press',private.business_today(),(private.business_today() + time '09:45') at time zone 'Asia/Kolkata',(private.business_today() + time '10:15') at time zone 'Asia/Kolkata','Puller jam','resolved')`, [i.company, press, String(press)]);
   let k = await kpi();
   assert.equal(num(k.oee_availability.numerator), 2.75, "4 h run less 1 h 15 min of stops");
   assert.equal(num(k.oee_availability.value), 17.19, "2.75 of 16 planned hours");
@@ -125,7 +125,7 @@ test("P18 §53 review: recorded stops and breakdowns are not run time, and perfo
   // A completed job whose segment has no standard rate keeps availability measured but leaves performance unreliable.
   const unrated = await f.job({ kg: 800, input: 900 });
   await f.seed(`insert into press_run_segments(company_id,production_job_id,machine_id,starts_at,ends_at)
-    values($1,$2,$3,(current_date + time '13:00') at time zone 'Asia/Kolkata',(current_date + time '15:00') at time zone 'Asia/Kolkata')`, [i.company, unrated, press]);
+    values($1,$2,$3,(private.business_today() + time '13:00') at time zone 'Asia/Kolkata',(private.business_today() + time '15:00') at time zone 'Asia/Kolkata')`, [i.company, unrated, press]);
   await f.seed("update production_jobs set machine_id=$2 where id=$1", [unrated, press]);
   k = await kpi();
   assert.equal(k.oee_availability.status, "measured", "every completed kg has run segments");
@@ -178,7 +178,7 @@ test("P18 §53: department KPIs count from their source records", async () => {
   const before = await kpi();
   // A job planned and completed today is on schedule; a job with a rejected first decision is not first-pass.
   const ok = await f.job({ kg: 500, input: 550 });
-  await f.seed("insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status) values($1,$2,$3,$4,current_date,100,'approved')",
+  await f.seed("insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status) values($1,$2,$3,$4,private.business_today(),100,'approved')",
     [f.next(), i.company, ok, i.profile2]);
   await f.job({ kg: 400, input: 450, rejected: 40 });
   let k = await kpi();
@@ -193,7 +193,7 @@ test("P18 §53: department KPIs count from their source records", async () => {
   // A repaired breakdown: two hours down.
   const press = await f.press({ name: "Press P18 breakdown" });
   await f.seed(`insert into breakdown_logs(company_id,machine_id,machine_ref_id,machine_type,breakdown_date,start_time,end_time,issue_description,status)
-    values($1,$3,$2,'extrusion_press',current_date,(current_date + time '09:00') at time zone 'Asia/Kolkata',(current_date + time '11:00') at time zone 'Asia/Kolkata','Container liner crack','resolved')`,
+    values($1,$3,$2,'extrusion_press',private.business_today(),(private.business_today() + time '09:00') at time zone 'Asia/Kolkata',(private.business_today() + time '11:00') at time zone 'Asia/Kolkata','Container liner crack','resolved')`,
   [i.company, press, String(press)]);
   k = await kpi();
   assert.equal(num(k.breakdown_count.value) - num(before.breakdown_count.value), 1);

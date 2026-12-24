@@ -44,7 +44,7 @@ export function addBatch7Helpers(f) {
   async function redLine({ kg = 600, due = 2, estimate = 6, blocker = "planned production", order } = {}) {
     const o = order ?? await f.order({ kg, pieces: 100 });
     await f.seed(`insert into order_line_predictions(company_id,order_item_id,order_id,predicted_on,due_date,estimated_date,blocker,is_red,basis)
-      values($1,$2,$3,(now() at time zone 'Asia/Kolkata')::date,current_date+$4::int,case when $5::int is null then null else current_date+$5::int end,$6,true,'{"rule":"fixture"}')
+      values($1,$2,$3,(now() at time zone 'Asia/Kolkata')::date,private.business_today()+$4::int,case when $5::int is null then null else private.business_today()+$5::int end,$6,true,'{"rule":"fixture"}')
       on conflict (company_id,order_item_id,predicted_on) do update set estimated_date=excluded.estimated_date, blocker=excluded.blocker, is_red=true`,
       [i.company, o.line, o.order, due, estimate, blocker]);
     return o;
