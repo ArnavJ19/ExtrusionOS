@@ -121,6 +121,7 @@ All tables are named `trade_*`, with row level security on and no grant to any c
 | `20261224650000_trade_inbox.sql` | A dealer's own number and address, conversations, files of customers, the list of jobs, uncertain delivery |
 | `20261224660000_trade_sales.sql` | AI sales: rules, steps, readings, questions, papers, the yes, reminders, the emergency stop |
 | `20261224670000_trade_lengths.sql` | Minimum for one length, counts by category, "the rest is as recorded" without overwriting, the usual length for enquiries, the figures of the AI page, the maker of papers that no person made |
+| `20261224680000_trade_pieces_revisions.sql` | Codes for single pieces, quotation revisions with their own prices, debit notes to customers, the profit of Omalco and the dealer side by side |
 
 All are additive. Changes to existing objects: the view `private.fs_stock_sources` gains one source, `entity_types` gains one row, and triggers stop a dealer's site from being used as an Omalco stock branch.
 

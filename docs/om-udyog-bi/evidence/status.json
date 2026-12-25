@@ -32,8 +32,7 @@
  {
   "no": 7,
   "name": "Individual piece inventory report",
-  "status": "Implemented",
-  "why": "In part: A piece is known by its bundle and its number in it, not by a code of its own"
+  "status": "Verified"
  },
  {
   "no": 8,
@@ -688,8 +687,7 @@
  {
   "no": 138,
   "name": "Quotation revision history",
-  "status": "Implemented",
-  "why": "In part: Each issued copy of a quotation is kept and compared; new prices need a new quotation with its own number"
+  "status": "Verified"
  },
  {
   "no": 139,
@@ -933,8 +931,7 @@
  {
   "no": 186,
   "name": "Debit note to a supplier",
-  "status": "Implemented",
-  "why": "In part: Only for goods sent back to a supplier. A debit note that raises a customer's bill is not built"
+  "status": "Verified"
  },
  {
   "no": 187,
@@ -1081,8 +1078,7 @@
  {
   "no": 215,
   "name": "Individual piece QR label",
-  "status": "Implemented",
-  "why": "In part: The label shows the bundle's code and the number of the piece; a piece has no code of its own"
+  "status": "Verified"
  },
  {
   "no": 216,
@@ -1621,8 +1617,7 @@
  {
   "no": 322,
   "name": "Inter-business profitability report",
-  "status": "Implemented",
-  "why": "In part: Omalco's own cost and profit are not shown to the dealer, so the report holds the dealer's side and Omalco's bills"
+  "status": "Verified"
  },
  {
   "no": 323,

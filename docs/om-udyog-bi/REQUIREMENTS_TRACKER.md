@@ -6,9 +6,8 @@ Made by `scripts/dealer-bi-tracker.mjs` from the code and the evidence in `docs/
 
 | Status | Requirements |
 |---|---|
-| Implemented | 5 |
 | Under testing | 9 |
-| Verified | 325 |
+| Verified | 330 |
 | Blocked | 1 |
 | Total | 340 |
 
@@ -16,21 +15,16 @@ Made by `scripts/dealer-bi-tracker.mjs` from the code and the evidence in `docs/
 
 | No. | Requirement | Status | What is open |
 |---|---|---|---|
-| 7 | Individual piece inventory report | Implemented | In part: A piece is known by its bundle and its number in it, not by a code of its own |
-| 138 | Quotation revision history | Implemented | In part: Each issued copy of a quotation is kept and compared; new prices need a new quotation with its own number |
 | 181 | GST tax invoice | Under testing | The layout follows GST rule 46; the dealer's accountant has not confirmed it |
 | 182 | Retail cash memo | Under testing | The layout follows GST rules 46 and 49; the dealer's accountant has not confirmed it |
 | 183 | Delivery challan | Under testing | The layout follows GST rule 55; the dealer's accountant has not confirmed it |
 | 185 | Credit note | Under testing | The layout follows GST rule 53; the dealer's accountant has not confirmed it |
-| 186 | Debit note to a supplier | Implemented | In part: Only for goods sent back to a supplier. A debit note that raises a customer's bill is not built |
 | 200 | Purchase return note | Under testing | The layout follows GST rule 55, goods sent back; the dealer's accountant has not confirmed it |
 | 208 | Stock transfer note | Under testing | The layout follows GST rule 55, goods between two sites; the dealer's accountant has not confirmed it |
-| 215 | Individual piece QR label | Implemented | In part: The label shows the bundle's code and the number of the piece; a piece has no code of its own |
 | 232 | Receipt voucher | Under testing | The layout follows GST rule 50; the dealer's accountant has not confirmed it |
 | 248 | Advance payment acknowledgement | Under testing | The layout follows GST rule 50; the dealer's accountant has not confirmed it |
 | 249 | Customer refund voucher | Under testing | The layout follows GST rule 51; the dealer's accountant has not confirmed it |
 | 260 | E-way bill record | Blocked | The record is kept, searched and printed, and bills that need one are flagged. Making an e-way bill needs the government's portal: a GST Suvidha Provider or API login of the dealer |
-| 322 | Inter-business profitability report | Implemented | In part: Omalco's own cost and profit are not shown to the dealer, so the report holds the dealer's side and Omalco's bills |
 
 ## Inventory reports
 
@@ -42,7 +36,7 @@ Made by `scripts/dealer-bi-tracker.mjs` from the code and the evidence in `docs/
 | 4 | Stock inward report | Verified | `/ims/reports/stock-inward` | 225 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the records; Excel, CSV and PDF in two languages; rights: no cost in it; page opened in a browser |
 | 5 | Stock outward report | Verified | `/ims/reports/stock-outward` | 88 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the records; Excel, CSV and PDF in two languages; rights: no cost in it; page opened in a browser |
 | 6 | Bundle-wise inventory report | Verified | `/ims/reports/bundle-inventory` | 217 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
-| 7 | Individual piece inventory report | Implemented | `/ims/reports/piece-inventory` | 217 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: no cost in it; page opened in a browser |
+| 7 | Individual piece inventory report | Verified | `/ims/reports/piece-inventory` | 236 lines on the invented year; calculation: OU-AJ1 to AJ6; filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: no cost in it; page opened in a browser |
 | 8 | Length-wise inventory report | Verified | `/ims/reports/length-inventory` | 9 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the records; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 9 | Stock movement history report | Verified | `/ims/reports/movement-history` | 357 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: no cost in it; page opened in a browser |
 | 10 | Stock valuation report | Verified | `/ims/reports/stock-valuation` | 7 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the records; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
@@ -198,12 +192,12 @@ Made by `scripts/dealer-bi-tracker.mjs` from the code and the evidence in `docs/
 
 | No. | Requirement | Status | Page | Proof |
 |---|---|---|---|---|
-| 133 | Quotation register | Verified | `/ims/reports/quotation-register` | 8 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
+| 133 | Quotation register | Verified | `/ims/reports/quotation-register` | 9 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 134 | Proforma invoice register | Verified | `/ims/reports/proforma-register` | 1 line on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 135 | Pending quotation report | Verified | `/ims/reports/pending-quotations` | 3 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 136 | Quotation conversion report | Verified | `/ims/reports/quotation-conversion` | 2 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the records; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 137 | Expired quotation report | Verified | `/ims/reports/expired-quotations` | 1 line on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
-| 138 | Quotation revision history | Implemented | `/ims/reports/quotation-revisions` | 6 lines on the invented year; as many lines as records in the raw table (OU-Z06, Z07); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
+| 138 | Quotation revision history | Verified | `/ims/reports/quotation-revisions` | 2 lines on the invented year; as many lines as records in the raw table (OU-Z06, Z07); calculation: OU-AG1 to AG3; filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 139 | Quotation follow-up report | Verified | `/ims/reports/quotation-followups` | 1 line on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 140 | Rejected quotation report | Verified | `/ims/reports/rejected-quotations` | 1 line on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 141 | Pending proforma invoice payment report | Verified | `/ims/reports/proforma-payments` | 1 line on the invented year; every chain followed again through the documents (OU-Z04, Z05); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
@@ -234,8 +228,8 @@ Made by `scripts/dealer-bi-tracker.mjs` from the code and the evidence in `docs/
 
 | No. | Requirement | Status | Page | Proof |
 |---|---|---|---|---|
-| 159 | User activity report | Verified | `/ims/reports/user-activity` | 125 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the records; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
-| 160 | Transaction modification history | Verified | `/ims/reports/modification-history` | 1593 lines on the invented year; as many lines as records in the raw table (OU-Z06, Z07); filter exact; empty period; drill-down: the line is the record itself; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
+| 159 | User activity report | Verified | `/ims/reports/user-activity` | 127 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the records; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
+| 160 | Transaction modification history | Verified | `/ims/reports/modification-history` | 1596 lines on the invented year; as many lines as records in the raw table (OU-Z06, Z07); filter exact; empty period; drill-down: the line is the record itself; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 161 | Deleted or voided transaction report | Verified | `/ims/reports/voided-transactions` | 4 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 162 | Backdated transaction report | Verified | `/ims/reports/backdated-transactions` | 401 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the records; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 163 | Manual stock adjustment report | Verified | `/ims/reports/manual-adjustments` | 2 lines on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: no cost in it; page opened in a browser |
@@ -266,7 +260,7 @@ Made by `scripts/dealer-bi-tracker.mjs` from the code and the evidence in `docs/
 | 183 | Delivery challan | Under testing | `/ims/papers/new?form=delivery_challan` | numbered OU-DCF-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: every role may, another dealer refused |
 | 184 | Sales return note | Verified | `/ims/papers/new?form=sales_return_note` | numbered OU-SRF-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: every role may, another dealer refused |
 | 185 | Credit note | Under testing | `/ims/papers/new?form=credit_note` | numbered OU-CNF-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: refused to keeper, another dealer refused |
-| 186 | Debit note to a supplier | Implemented | `/ims/papers/new?form=debit_note` | numbered OU-DNF-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: refused to keeper, another dealer refused |
+| 186 | Debit note to a supplier | Verified | `/ims/papers/new?form=debit_note` | numbered OU-DNF-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: refused to keeper, another dealer refused; on a customer's bill, approved by another person: OU-AH1 to AH3 |
 | 187 | Order cancellation form | Verified | `/ims/papers/new?form=order_cancellation` | numbered OU-OCF-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: refused to keeper, another dealer refused |
 | 188 | Discount approval form | Verified | `/ims/papers/new?form=discount_approval` | numbered OU-DAF-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: refused to keeper, another dealer refused |
 | 189 | Special price approval form | Verified | `/ims/papers/new?form=special_price_approval` | numbered OU-SPF-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: refused to keeper, another dealer refused |
@@ -305,7 +299,7 @@ Made by `scripts/dealer-bi-tracker.mjs` from the code and the evidence in `docs/
 | 212 | Material picking slip | Verified | `/ims/papers/new?form=picking_slip` | numbered OU-PKS-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: every role may, another dealer refused |
 | 213 | Material packing slip | Verified | `/ims/papers/new?form=packing_slip` | numbered OU-PSF-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: every role may, another dealer refused |
 | 214 | Bundle identification label | Verified | `/ims/stock?view=lots` | sizes 100x50, 75x50, 50x25, a4; own QR code that opens the record; rights: refused without a role at the dealer |
-| 215 | Individual piece QR label | Implemented | `/ims/stock?view=lots` | sizes 100x50, 75x50, 50x25, a4; own QR code that opens the record; rights: refused without a role at the dealer |
+| 215 | Individual piece QR label | Verified | `/ims/stock?view=lots` | sizes 100x50, 75x50, 50x25, a4; each piece has a code and a QR of its own, which opens its bundle and says whether the piece is there; rights: refused without a role at the dealer |
 | 216 | Rack identification label | Verified | `/ims/locations` | sizes 100x50, 75x50, 50x25, a4; own QR code that opens the record; rights: refused without a role at the dealer |
 | 217 | Bundle splitting record | Verified | `/ims/papers/new?form=splitting_record` | numbered OU-BSR-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: every role may, another dealer refused |
 | 218 | Bundle consolidation record | Verified | `/ims/papers/new?form=consolidation_record` | numbered OU-BCR-2026-000001; printed in English and Hindi; copy sealed and found again; a missing or wrong record is refused; revision: 2 replaces 1, 1 stays readable; cancelled: kept, marked cancelled; rights: every role may, another dealer refused |
@@ -442,7 +436,7 @@ Made by `scripts/dealer-bi-tracker.mjs` from the code and the evidence in `docs/
 | 319 | Internal supply lead time report | Verified | `/ims/reports/internal-lead-time` | 2 lines on the invented year; every request line and the first receipt behind it (OU-Z04, Z05); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 320 | Internal supply rejection and return report | Verified | `/ims/reports/internal-rejections` | 1 line on the invented year; figures agree with the raw tables (OU-Z01); filter exact; empty period; drill-down: opens the record; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 | 321 | Consolidated inventory visibility report | Verified | `/ims/reports/consolidated-inventory` | 7 lines on the invented year; dealer bundles and Omalco batches; refused to the dealer (OU-Z04, Z05); filter exact; empty period; drill-down: opens the records; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
-| 322 | Inter-business profitability report | Implemented | `/ims/reports/inter-business-profit` | 8 lines on the invented year; calculation: OU-L16; filter exact; empty period; drill-down: opens the records; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
+| 322 | Inter-business profitability report | Verified | `/ims/reports/inter-business-profit` | 4 lines on the invented year; calculation: OU-AI1; filter exact; empty period; drill-down: opens the records; Excel, CSV and PDF in two languages; rights: refused to a storekeeper; page opened in a browser |
 
 ## Advanced business intelligence
 

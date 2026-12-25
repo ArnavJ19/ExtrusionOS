@@ -16,7 +16,7 @@
    "50x25",
    "a4"
   ],
-  "code": "own QR code that opens the record",
+  "code": "each piece has a code and a QR of its own, which opens its bundle and says whether the piece is there",
   "rights": "refused without a role at the dealer"
  },
  "216": {

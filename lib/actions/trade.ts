@@ -15,7 +15,7 @@ import { sendTradeDocument } from "@/lib/trade/send";
 export type TradeAction = { success: true; data: any } | { success: false; error: string; code?: string; hint?: string };
 const commandSchema = z.object({ command: z.string().regex(/^[a-z]{2,12}\.[a-z_]{2,20}$/), payload: z.record(z.string(), z.unknown()), requestId: z.string().guid() }).strict();
 /** Views a screen may refresh from the browser. Each is limited again by the database to the person's rights. */
-const LIVE_VIEWS = ["products", "customers", "vendors", "sections", "scan", "lot.get", "stock", "locations", "approval.status", "replenish.sources", "docs", "doc.get", "customer.ledger", "omalco.incoming", "omalco.customers", "outbox", "offline.pack", "offline.slips", "audit.rack", "recent.lines", "order.tell"] as const;
+const LIVE_VIEWS = ["products", "customers", "vendors", "sections", "scan", "lot.get", "stock", "locations", "approval.status", "replenish.sources", "docs", "doc.get", "customer.ledger", "omalco.incoming", "omalco.customers", "outbox", "offline.pack", "offline.slips", "audit.rack", "recent.lines", "order.tell", "pieces"] as const;
 const readSchema = z.object({ view: z.enum(LIVE_VIEWS), params: z.record(z.string(), z.unknown()) }).strict();
 
 /** The only write path. The request key makes a retried click harmless; prices, stock and rights are checked in the database. */

@@ -4,7 +4,7 @@ State on 2026-12-25, 03:30 IST. The open points of the earlier handover are clos
 
 ## 1. In short
 
-- All 340 requirements are built. 325 are verified, 9 wait for the dealer's accountant, 5 cover part of the requirement, 1 needs a government login. See [REQUIREMENTS_TRACKER.md](REQUIREMENTS_TRACKER.md).
+- All 340 requirements are built. 330 are verified, 9 wait for the dealer's accountant, 1 needs a government login. See [REQUIREMENTS_TRACKER.md](REQUIREMENTS_TRACKER.md).
 - The speed fault is fixed: 2.8 s for the slowest report on 8,610 documents.
 - The database files up to `20261224640000` are live. **The app is not committed, pushed or deployed.**
 
@@ -32,7 +32,7 @@ State on 2026-12-25, 03:30 IST. The open points of the earlier handover are clos
 | File | Content |
 |---|---|
 | `20261224500000_trade_books.sql` | Accounts, vouchers, closed months, bank and GST statements, targets, demand not met, complaints, landed cost, metal price, planning, statutory records, saved reports, schedules, limits; document numbers |
-| `20261224510000_trade_facts.sql` | The shared figures: 35 data sets, each field with its formula and right, and one safe query function |
+| `20261224510000_trade_facts.sql` | The shared figures: 35 data sets (37 with `680000`), each field with its formula and right, and one safe query function |
 | `20261224520000_trade_papers.sql` | 124 forms, numbering, approval, revision, cancelling, sealed copies, papers that make themselves |
 | `20261224530000_trade_intelligence.sql` | Analyses, alert rules, report schedules, reports at day and month closing |
 
@@ -52,10 +52,9 @@ Clients cannot reach any table. Everything goes through `public.trade_command` a
 
 ## 7. Known limits
 
-- A piece is known by its bundle and piece number, not by its own code (7, 215).
-- The debit note is for suppliers only (186).
-- A quotation revision is a new paper copy; new prices need a new quotation (138).
-- Omalco's own profit is not shown to dealers (322).
+- Piece codes are given only to sections, one bundle at a time. The copy on a device without a connection does not know them (7, 215).
+- A goods return is credited at the rate of the bill; the amount of a debit note is not part of it (186). Cancel the debit note first if it should go too.
+- Omalco's own cost and profit are shown to Omalco's owner and admins only, never to a dealer (322). A job whose cost is incomplete is counted, not guessed.
 - E-way bills and e-invoices are only recorded; there is no government connection (260, 292, 293).
 - Bank and GSTR-2B come from imported CSV files.
 - Payments to suppliers settle the oldest bill first. The GST inside expenses is not split.

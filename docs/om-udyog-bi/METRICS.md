@@ -78,6 +78,8 @@ Every figure of a report, dashboard, management report, file and mail is read fr
 | staff | People | audit | trade_staff, trade_sites |
 | transporters | Transporters | view | trade_transporters |
 | papers | Issued papers | finance_view,audit | trade_papers, trade_sites |
+| pieces | Pieces now | view | trade_pieces, trade_lots, trade_movements, trade_docs, trade_sites, trade_locations, trade_products, aluminium_profiles |
+| revisions | Quotation revisions | quote,finance_view | trade_docs, trade_sites, trade_customers |
 
 ## Every measure
 
@@ -564,3 +566,21 @@ Every figure of a report, dashboard, management report, file and mail is read fr
 | Measure | Label | Formula | Right |
 |---|---|---|---|
 | `transporters` | Transporters | `count(*)` |  |
+
+### Pieces now (`pieces`)
+
+| Measure | Label | Formula | Right |
+|---|---|---|---|
+| `pieces` | Pieces | `sum(f.pieces)` |  |
+| `kg` | Weight kg | `sum(f.kg)` |  |
+| `kg_piece` | kg a piece | `sum(f.kg) / nullif(sum(f.pieces), 0)` |  |
+| `bundles` | Bundles | `count(distinct f.lot_id)` |  |
+
+### Quotation revisions (`revisions`)
+
+| Measure | Label | Formula | Right |
+|---|---|---|---|
+| `documents` | Documents | `count(*)` |  |
+| `total` | Total | `sum(f.total)` |  |
+| `previous_total` | Total before | `sum(f.previous_total)` |  |
+| `difference` | Difference | `sum(f.difference)` |  |

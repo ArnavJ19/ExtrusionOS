@@ -20,7 +20,7 @@ async function business() {
 }
 
 test("OU-B01 every field of every dataset runs, alone and as a total, with and without a period", async () => {
-  await business(); const cat = await f.read("bi.catalogue", {}, boss); assert.equal(cat.length, 35); let fields = 0;
+  await business(); const cat = await f.read("bi.catalogue", {}, boss); assert.equal(cat.length, 37); let fields = 0;
   for (const d of cat) { const dims = d.fields.filter(x => x.role === "dim").map(x => x.k), mets = d.fields.filter(x => x.role === "metric").map(x => x.k); assert.ok(dims.length && (mets.length), d.dataset);
     for (let i = 0; i < dims.length; i += 20) await q({ dataset: d.dataset, dims: dims.slice(i, i + 20), metrics: mets.slice(0, 15), from: "2026-04-01", limit: 5, compare: "previous" }).catch(e => assert.fail(`${d.dataset}: ${e.message}`));
     for (let i = 0; i < mets.length; i += 20) await q({ dataset: d.dataset, metrics: mets.slice(i, i + 20) }).catch(e => assert.fail(`${d.dataset}: ${e.message}`)); fields += dims.length + mets.length; }

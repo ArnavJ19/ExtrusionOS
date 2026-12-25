@@ -25,6 +25,7 @@ const HALF = /\b(is|was|has|for|of|to|from|and|are|not|at)$/;
 const OWN = /^(Put away|[A-Z]{2,}[A-Z0-9/-]*\d (sold|received|cut|dispatched|staged|reserved|left the site|arrived short|missing on arrival|cancelled|reversed))$/;   // written by the system where a person may also write
 export function dbText(lang: TradeLang, text: string | null | undefined, typed = false): string {
   if (!text || lang !== "hi") return text ?? ""; if (typed && OWN.test(text)) typed = false;
+  if (/: (added, [\d.]+|removed)(;|$)| → /.test(text)) return text.replace(/\b(quantity|rate|discount) (?=[\d.]+ (?:% )?→)|\bper (kg|piece|metre|foot|unit)\b|: added, |: removed(?=;|$)/g, (m, a?: string, b?: string) => a ? `${{ quantity: "मात्रा", rate: "दर", discount: "छूट" }[a]} ` : b ? `प्रति ${word(b)}` : m === ": added, " ? ": जोड़ा, " : ": हटाया");
   const lead = /^(Overdue|For you): ([\s\S]+)$/.exec(text); if (lead) return HINDI_DB[`${lead[1]}: %`].replace("{1s}", () => dbText(lang, lead[2], typed));
   if (HINDI_DB[text] && !/%(?!%)/.test(text) && (!typed || text.length >= 14)) return HINDI_DB[text].replaceAll("%%", "%");
   if (!typed && text.length < 400 && text.includes(" · ")) return text.split(" · ").map(x => dbText(lang, x)).join(" · ");

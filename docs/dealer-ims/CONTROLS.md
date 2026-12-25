@@ -79,6 +79,7 @@ Every role can view stock and documents. Cost, margin and purchase rates need th
 | Requisition, purchase order, Omalco request | Procurement Manager, Director |
 | Supplier return | Inventory or Warehouse Manager, Quality Inspector, Director |
 | Cancelling an invoice | Director, Inventory, Warehouse, Sales or Finance Manager |
+| A debit note that raises a customer's bill | Director, Inventory, Warehouse, Sales or Finance Manager |
 | Moving a reservation to another order | Sales Manager, Director |
 | A message or paper written by the AI, unless the dealer lets it leave by itself | Sales Manager, the dealer's owner |
 | Reopening a closed day | Finance Manager, Director |
