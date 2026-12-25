@@ -6,7 +6,7 @@ State on 2026-12-25. This one file holds the closing documents the master prompt
 
 - The development is finished, reviewed and tested. The scope of the tests was the dealer system and its links with ExtrusionOS, not all of ExtrusionOS.
 - All 25 dealer database files, `20261224300000` to `20261224680000`, are on the hosted project since 2026-12-25. The last one, `680000`, completed the five partly built requirements: piece codes and labels (7, 215), quotation revisions with new prices (138), debit notes to customers (186), Omalco's profit beside the dealer's (322).
-- One more file, `20261224690000`, came out of the review of the pull request: a stored paper shows a reader only the money that its record would show. It passed a rehearsal on the hosted project and is **not applied there yet**.
+- One more file, `20261224690000`, came out of the review of the pull request: a stored paper shows a reader only the money that its record would show. It is on the hosted project since 2026-12-25 too, after a rehearsal there.
 - The app code is committed on the branch `release/om-udyog`, which already holds the latest `main`. It is pushed as pull request 44, **not merged and not deployed**. Until it is deployed nobody can use the new screens.
 - There is no dealer on the live system yet.
 
@@ -32,7 +32,7 @@ All files only add. No table, column or record was removed. Never edit them agai
 | `660000_trade_sales` | AI sales: rules, questions, proformas, the customer's yes, reminders, emergency stop |
 | `670000_trade_lengths` | Minimum for one length, counts by category, the usual length, more figures on the AI sales page |
 | `680000_trade_pieces_revisions` | A code for every piece, quotation revisions, debit notes to customers, both profits side by side |
-| `690000_trade_paper_money` | A packing slip and the other papers of the store no longer hand the rates, totals and payments of a bill to people who may not see them. **Not applied to the hosted project yet** |
+| `690000_trade_paper_money` | A packing slip and the other papers of the store no longer hand the rates, totals and payments of a bill to people who may not see them. |
 
 `650000` to `670000` were built by the session "Missing features build" and reviewed and tested again here before they went live.
 
@@ -100,11 +100,11 @@ The browser script itself had faults (it read pages before they had loaded, and 
 
 | Check | Result |
 |---|---|
-| Migration ledger | The 25 dealer files to `680000` are present; `690000` is not applied yet |
+| Migration ledger | All 26 dealer files to `690000` present; every migration of this branch is applied |
 | Functions, columns and indexes against the rehearsal | Identical |
 | Dealer tables | 85, all with row level security, none open to a client role |
 | Functions a signed-in person can call | 6 gateways only. The workers are open to the service role only |
-| Internal functions a client can run | 0 of 329 |
+| Internal functions a client can run | 0 of 331 |
 | Functions without a fixed search path | 0 |
 | Supabase security advisor | No error for the dealer system. Its 6 warnings are the 6 gateways, which is intended |
 | Trial dealer: onboarding, receipt, sale, reports, invoice paper, integrity, night run | Works in 1 second; rolled back, nothing left behind |

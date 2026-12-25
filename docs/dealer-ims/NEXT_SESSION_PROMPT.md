@@ -12,7 +12,7 @@ Build every missing and partly done feature listed below in the dealer inventory
 ## Limits
 
 - Do not commit, push or deploy. Do not apply a migration to the live database. Ask me when everything is ready.
-- Migrations `20261224300000` to `20261224680000` are live since 2026-12-25: never edit them. `20261224690000` is not applied yet. Check the live migration list again before any step on the hosted project.
+- Migrations `20261224300000` to `20261224690000` are live since 2026-12-25: never edit them. Check the live migration list again before any step on the hosted project.
 - Other Claude sessions may be working in this same folder on reporting and analytics. Before you start, list the running sessions and check which files changed recently. Do not edit their area while they are active: `lib/trade/bi/`, `components/modules/trade/bi/`, `app/(dashboard)/ims/{analytics,papers,books,records,planning,care}`, `app/(dashboard)/ims/reports/{builder,dictionary,runs,schedules}`, `docs/om-udyog-bi/`, migrations `500000` to `530000`. In shared files (`lib/trade/model.ts`, `text.ts`, `hindi*.ts`, `scripts/lib/trade-*.mjs`, the scan page) make small edits and read the file again just before each one.
 - The repository is public: no real stock totals, customer data, phone numbers or keys in code, tests or documents.
 
