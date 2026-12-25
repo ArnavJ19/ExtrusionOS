@@ -11,7 +11,7 @@ State on 2026-12-25, 03:30 IST. The open points of the earlier handover are clos
 ## 2. Limits that apply
 
 - No commit, push or deployment without the owner's word.
-- Files `20261224300000` to `20261224680000` are live: never edit them.
+- Files `20261224300000` to `20261224680000` are live: never edit them. `20261224690000` (money in stored papers) is not applied yet.
 - The repository is public: no real stock figures, customers, phone numbers or keys in code, tests or documents.
 
 ## 3. Status lists

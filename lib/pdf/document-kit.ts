@@ -393,7 +393,7 @@ export class PdfDocumentWriter {
     if (identity.subject) this.pdf.setSubject(clean(identity.subject));
     this.pdf.setCreator("ExtrusionOS");
     this.pdf.setProducer("ExtrusionOS document engine");
-    this.pdf.setCreationDate(identity.generatedAt ?? new Date());
+    const at = identity.generatedAt ?? new Date(); this.pdf.setCreationDate(at); this.pdf.setModificationDate(at);
     return this.pdf.save();
   }
 

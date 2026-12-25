@@ -175,7 +175,7 @@ The brief's 24 triggers, one for scheduled counts, one for Omalco's dispatches, 
 | Approve, change or refuse a message of the AI | Sales manager, the dealer's owner |
 | Change how the AI works; start it again after a stop | The dealer's owner |
 
-Rules the database holds, whoever asks: nothing is written to a contact after STOP; no free text on WhatsApp later than 24 hours after the customer's last message; no paper that is not approved or has expired; no order without the customer's own words on record; no price, approval or checklist from the AI.
+Rules the database holds, whoever asks: nothing is written to a contact after STOP; no free text on WhatsApp later than 24 hours after the customer's last message; no paper that is not approved or has expired; no order without the customer's own words on record; no price, approval or checklist from the AI. A stored paper shows its reader only the money that the record itself would show.
 
 ## Rights on the floor
 

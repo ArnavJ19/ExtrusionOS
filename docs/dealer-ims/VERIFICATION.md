@@ -10,9 +10,9 @@ Run on 25 December 2026, on local databases with synthetic data unless a line sa
 | Dealer system unit tests | All pass, including ones that fail when a screen phrase, a database sentence or an alert has no Hindi, or a printed page lacks a letter |
 | Simultaneous sessions on PostgreSQL 18.3 | 23 of 23: sales, reservations, approvals, offline sales, PINs, scans against a dispatch, rack audits, the night run, messages, phone alerts, customer messages counted once, one proforma and one order from several workers, the emergency stop against two senders, the last place in a bin, a counted difference against "the rest is as recorded", piece codes given twice, a debit note against a cancellation |
 | Screens driven as real roles on the production build | 60 of 60 workflows, in English and Hindi and at phone width, with the pictures looked at |
-| All 572 migrations on an empty PostgreSQL 18.3 | Applied |
-| Full unit layer | 1,616 of 1,616 |
-| Full database layer | 2,586 of 2,586 |
+| All 573 migrations on an empty PostgreSQL 18.3 | Applied |
+| Full unit layer | 1,617 of 1,617 |
+| Full database layer | 2,587 of 2,587 |
 | All existing browser tests of ExtrusionOS | 748 of 748 |
 | Type check, lint, production build | Pass |
 | Migration rehearsal with a real backup | 24 December 2026: pieces equal, no ledger fault. See [MIGRATION.md](MIGRATION.md) |
