@@ -1,0 +1,19 @@
+"use client";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { tr, type TradeLang } from "@/lib/trade/text";
+import { dbText } from "@/lib/trade/db-text";
+
+type Person = { id: string; name: string };
+export function PinPad({ device, people, lang }: { device: { name: string; dealer: string } | null; people: Person[]; lang: TradeLang }) {
+  const t = (s: string, v?: Record<string, string | number>) => tr(lang, s, v), [who, setWho] = useState<Person | null>(null), [pin, setPin] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), box = useRef<HTMLInputElement>(null);
+  const enter = async () => { if (!who || pin.length < 4) return; setBusy(true); setError(""); const r = await fetch("/api/pin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ user_id: who.id, pin }) }).then(async x => ({ ok: x.ok, body: await x.json().catch(() => ({})) as { error?: string } }), () => ({ ok: false, body: { error: "There is no connection. Try again when it returns." } })); if (r.ok) { window.location.replace("/ims"); return; } setBusy(false); setPin(""); setError(t(r.body.error ?? "Wrong PIN.")); box.current?.focus(); };
+  return <main lang={lang} className="flex min-h-dvh items-center justify-center bg-slate-100 p-4"><section className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6">
+    <h1 className="text-xl font-bold">{device ? device.dealer : t("Sign in with a PIN")}</h1>
+    {!device ? <p className="text-sm">{t("This computer is not a shared counter. The dealer's owner can register it in Module settings.")}</p> : !people.length ? <p className="text-sm">{t("Nobody has set a PIN yet. Sign in with your password, then open My PIN.")}</p> : !who ? <><p className="text-sm">{t("Who are you?")}</p><ul className="grid grid-cols-2 gap-2">{people.map(p => <li key={p.id}><button type="button" className="min-h-14 w-full rounded-2xl border border-slate-300 px-3 text-left font-bold hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600" onClick={() => { setWho(p); setError(""); setTimeout(() => box.current?.focus(), 0); }}>{p.name}</button></li>)}</ul></>
+      : <form className="space-y-3" autoComplete="off" onSubmit={e => { e.preventDefault(); void enter(); }}><label className="block text-sm font-semibold" htmlFor="pin">{t("PIN of {name}", { name: who.name })}</label><input id="pin" ref={box} type="password" inputMode="numeric" autoComplete="off" maxLength={6} className="min-h-14 w-full rounded-2xl border border-slate-300 px-4 text-center text-2xl tracking-[0.5em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600" value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ""))} />
+        <div className="grid grid-cols-3 gap-2" aria-hidden>{["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((k, i) => k ? <button key={k} type="button" tabIndex={-1} className="min-h-14 rounded-2xl border border-slate-200 text-xl font-bold active:bg-slate-100" onClick={() => setPin(p => k === "⌫" ? p.slice(0, -1) : (p + k).slice(0, 6))}>{k}</button> : <span key={i} />)}</div>
+        <Button type="submit" className="min-h-12 w-full" disabled={busy || pin.length < 4}>{busy ? t("Working…") : t("Sign in")}</Button><button type="button" className="min-h-11 text-sm font-bold underline" onClick={() => { setWho(null); setPin(""); setError(""); }}>{t("Someone else")}</button></form>}
+    <p aria-live="polite" role={error ? "alert" : undefined} className="text-sm font-semibold text-rose-800">{dbText(lang, error)}</p><Link className="inline-flex min-h-11 items-center text-sm font-bold underline" href="/login">{t("Sign in with a password")}</Link></section></main>;
+}

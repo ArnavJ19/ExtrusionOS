@@ -1,0 +1,20 @@
+import Link from "next/link";
+import { PageHeader } from "@/components/layout/page-header";
+import { LotList } from "@/components/modules/trade/lot-forms";
+import { Empty, Filters, Labelled, Pager, Problem, Search, SiteFilter, Table, Tabs, UUID, field, one, pageOf, panel, type Query } from "@/components/modules/trade/parts";
+import { feet, qty, words } from "@/lib/trade/model";
+import { requireTrade, tradeRead, tradeText } from "@/lib/trade/server";
+
+export const metadata = { title: "Stock" };
+const STATES = ["free", "reserved", "available", "putaway", "quarantined", "hold", "damaged", "scrap", "remnant", "in_transit"], LABEL: Record<string, string> = { free: "Free to sell", putaway: "To put away", remnant: "Remnants" };
+export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+  const t = await tradeText();
+  const q = await searchParams, ctx = await requireTrade("view"), lots = one(q, "view") === "lots", page = pageOf(q), search = one(q, "search"), site = ctx.sites.some(s => s.id === one(q, "site_id")) ? one(q, "site_id") : "", status = STATES.includes(one(q, "status")) ? one(q, "status") : "", place = UUID.test(one(q, "location_id")) ? one(q, "location_id") : "", product = UUID.test(one(q, "product_id")) ? one(q, "product_id") : "", size = lots ? 25 : 10;
+  const r = await tradeRead("stock", { group: lots ? "lot" : "product", page, size, search, ...(site ? { site_id: site } : {}), ...(lots && status ? { status } : {}), ...(lots && place ? { location_id: place } : {}), ...(lots && product ? { product_id: product } : {}) }), keep = site ? `&site_id=${site}` : "";
+  return <><PageHeader density="compact" title={lots ? t("Bundles") : t("Stock register")} description={t("Every figure is the balance of the stock ledger.")} />
+    <Tabs label={t("View")} items={[{ href: `/ims/stock?view=products${keep}`, label: t("By product"), on: !lots }, { href: `/ims/stock?view=lots${keep}`, label: t("By bundle"), on: lots }]} />
+    <section className={panel}><Filters path="/ims/stock" keep={{ view: lots ? "lots" : "products", location_id: lots ? place : "", product_id: lots ? product : "" }}><Search value={search} label={lots ? "Bundle, section, rack or batch" : "Section, name or finish"} /><SiteFilter sites={ctx.sites} value={site} />{lots ? <Labelled label="Status"><select className={field} name="status" defaultValue={status}><option value="">{t("Any")}</option>{STATES.map(s => <option key={s} value={s}>{LABEL[s] ?? t(words(s))}</option>)}</select></Labelled> : null}</Filters>
+      {place || product ? <p className="mb-3 text-sm">{t("Showing one {a}.", { a: place ? t("location") : t("product") })} <Link className="font-bold underline" href="/ims/stock?view=lots">{t("Show all bundles")}</Link></p> : null}
+      {!r.ok ? <Problem text={r.error} /> : !r.data.rows.length ? <Empty>{t("No stock matches.")}</Empty> : lots ? <LotList key={`${page}-${status}-${search}`} rows={r.data.rows} /> : <Table caption="Stock by product" id={x => x.product_id} rows={r.data.rows} cols={[{ label: "Product", cell: x => <Link className="font-bold underline" href={`/ims/stock?view=lots&product_id=${x.product_id}${keep}`}>{x.sku}<span className="block text-xs font-normal text-slate-600">{[x.name, x.finish, x.colour].filter(Boolean).join(" · ")}</span></Link> }, { label: "Bundles", num: true, cell: x => qty(x.bundles) }, { label: "Physical", num: true, cell: x => qty(x.physical, x.uom) }, { label: "Weight", num: true, cell: x => qty(x.kg, "kg") }, { label: "Reserved", num: true, cell: x => qty(x.reserved) }, { label: "Free", num: true, cell: x => <b>{qty(x.free)}</b> }, { label: "Held", num: true, cell: x => qty(x.held) }, { label: "Damaged", num: true, cell: x => qty(x.damaged) }, { label: "Incoming", num: true, cell: x => qty(Number(x.in_transit ?? 0) + Number(x.incoming ?? 0) + Number(x.incoming_omalco ?? 0)) }, { label: "Lengths free", cell: x => x.lengths?.filter(Boolean).map((l: number) => feet(l)).join(", ") || "—" }]} />}
+      {r.ok ? <Pager path="/ims/stock" query={q} page={page} size={size} total={r.data.total} /> : null}</section></>;
+}

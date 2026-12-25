@@ -47,7 +47,8 @@ export const JOBS = [
   { job_key: "stock.arrival_reservations", schedule: "hourly", label: "Propose reservations for arriving stock" },
   { job_key: "stock.make_to_stock", schedule: "nightly", label: "Suggest make-to-stock runs" },
   { job_key: "stock.reconcile", schedule: "nightly", label: "Reconcile stock and open blind counts" },
-  { job_key: "stock.reorder", schedule: "nightly", label: "Propose purchase requisitions" }
+  { job_key: "stock.reorder", schedule: "nightly", label: "Propose purchase requisitions" },
+  { job_key: "documents.worker", schedule: "hourly", label: "Generate and schedule documents" }
 ] as const satisfies ReadonlyArray<{ job_key: string; schedule: JobSchedule; label: string }>;
 export type JobKey = (typeof JOBS)[number]["job_key"];
 export const JOB_KEYS = JOBS.map(job => job.job_key) as [JobKey, ...JobKey[]];

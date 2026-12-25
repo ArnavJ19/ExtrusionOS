@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
+import { tradeContext } from "@/lib/trade/server";
 import { parseDashboardSnapshot } from "@/lib/analytics/dashboard-snapshot";
 import { DashboardTabs } from "@/components/modules/dashboard-client";
 import { getDashboardExperience } from "@/lib/auth/role-experience";
@@ -18,6 +19,8 @@ import { HomeWorkspace } from "@/components/modules/workspaces/home-workspace";
 export default async function DashboardPage() {
   const context = await getSessionContext();
   if (context.role === "dealer_admin" || context.role === "dealer_staff") {
+    // A dealer with its own inventory system starts there; the older dealer pages stay in the menu.
+    const own = await tradeContext(); if (own.ok && own.data.unit) redirect("/ims");
     redirect("/portal/dashboard");
   }
   const experience = getDashboardExperience(context.role);

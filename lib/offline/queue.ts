@@ -3,7 +3,7 @@
 // one transaction (public.ap_offline, or the bundle writer's own identity), so a retry after a lost response posts
 // nothing twice. Business refusals become conflicts for the employee to resolve; only connection failures are retried.
 
-export type OfflineKind = "ap" | "bundle";
+export type OfflineKind = "ap" | "bundle" | "trade";
 export type OfflineEntry = {
   request_id: string; owner: string; kind: OfflineKind; rpc: string; command: string; payload: Record<string, unknown>; label: string;
   queued_at: string; attempts: number; state: "pending" | "conflict"; message?: string | null;

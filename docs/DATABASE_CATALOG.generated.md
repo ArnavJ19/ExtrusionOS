@@ -4,16 +4,16 @@ Generated from the ordered PostgreSQL migration replay by `scripts/generate-db-c
 
 | Schema | Relation kind | Count | RLS enabled |
 | --- | --- | ---: | ---: |
-| private | Table | 71 | 45 |
-| private | View | 25 | 0 |
-| public | Table | 828 | 828 |
+| private | Table | 74 | 45 |
+| private | View | 66 | 0 |
+| public | Table | 934 | 934 |
 | public | View | 33 | 0 |
 
 PostgreSQL runs triggers for the same event and timing in name order. The catalog includes the event, timing, columns, conditions, and function arguments from PostgreSQL.
 
 ## dispatches
 
-39 triggers.
+43 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `b_guard_overdue_dispatch` | BEFORE INSERT OR UPDATE OF delivery_status FOR EACH ROW | `private.guard_overdue_dispatch()` | b guard overdue dispatch |
 | `b_olo_guard_dispatch_containment` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.olo_guard_dispatch_containment()` | b olo guard dispatch containment |
 | `b_olo_guard_dispatch_finance` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.olo_guard_dispatch_finance()` | b olo guard dispatch finance |
+| `b_trade_guard_open_receipt` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.trade_guard_open_receipt()` | b trade guard open receipt |
 | `capture_dispatch_party` | AFTER INSERT FOR EACH ROW | `private.capture_dispatch_party()` | capture dispatch party |
 | `check_dispatch_metal_balance` | AFTER INSERT OR UPDATE DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (new.actual_dispatched_at IS NOT NULL) | `private.capture_metal_stage_variance()` | check dispatch metal balance |
 | `fs_customer_webhook_dispatch` | AFTER INSERT OR UPDATE OF actual_dispatched_at, delivery_status FOR EACH ROW | `private.fs_customer_queue_webhooks()` | fs customer webhook dispatch |
@@ -44,6 +45,8 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `validate_dispatch_transition` | BEFORE INSERT OR UPDATE OF company_id, order_id, total_weight_kg, number_of_bundles, delivery_status, proof_of_delivery_url FOR EACH ROW | `public.validate_dispatch_transition()` | validate dispatch transition |
 | `zy_customer_requirements` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_customer_step_requirements()` | zy customer requirements |
 | `zz_ap3_dispatch_billing` | AFTER UPDATE OF delivery_status DEFERRABLE INITIALLY DEFERRED FOR EACH ROW | `private.ap3_on_dispatch_billing()` | zz ap3 dispatch billing |
+| `zz_doc_gate` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.doc_gate_event()` | zz doc gate |
+| `zz_doc_source_event` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.doc_source_event()` | zz doc source event |
 | `zz_fs_guard_scanned_gate_transition` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.fs_guard_scanned_gate_transition()` | zz fs guard scanned gate transition |
 | `zz_record_event_dispatches` | AFTER INSERT OR UPDATE OF delivery_status FOR EACH ROW | `private.record_event_from_source()` | zz record event dispatches |
 | `zzy_fs_quality_dispatch` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.fs_quality_gate_movement()` | zzy fs quality dispatch |
@@ -55,6 +58,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `zzz_olo_p8_dispatched` | AFTER UPDATE OF actual_dispatched_at, delivery_status FOR EACH ROW | `private.olo_p8_after_dispatch()` | zzz olo p8 dispatched |
 | `zzzz_olo_p8_dispatches` | AFTER UPDATE OF delivery_status, eway_bill_number, lr_number, actual_dispatched_at FOR EACH STATEMENT | `private.olo_p8_after_change()` | zzzz olo p8 dispatches |
 | `zzzz_phase3_handoff_alerts` | AFTER INSERT OR UPDATE OF actual_dispatched_at FOR EACH ROW | `private.phase3_handoff_alerts()` | zzzz phase3 handoff alerts |
+| `zzzz_trade_dispatch_left` | AFTER INSERT OR UPDATE OF delivery_status FOR EACH ROW | `private.trade_dispatch_left()` | zzzz trade dispatch left |
 | `zzzzz_fs_domain_events` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.fs_event_from_source()` | zzzzz fs domain events |
 
 ## invoices
@@ -93,7 +97,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 
 ## orders
 
-30 triggers.
+31 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -121,6 +125,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `zy_guard_direct_order_snapshots` | BEFORE INSERT OR DELETE OR UPDATE FOR EACH ROW | `private.guard_direct_order_snapshots()` | zy guard direct order snapshots |
 | `zz_ap3_condition_orders` | AFTER UPDATE OF current_stage FOR EACH ROW | `private.ap3_on_condition_event()` | zz ap3 condition orders |
 | `zz_ap3_order_confirmed` | AFTER INSERT DEFERRABLE INITIALLY DEFERRED FOR EACH ROW | `private.ap3_on_order_confirmed()` | zz ap3 order confirmed |
+| `zz_doc_source_event` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.doc_source_event()` | zz doc source event |
 | `zz_record_event_orders` | AFTER UPDATE OF current_stage FOR EACH ROW | `private.record_event_from_source()` | zz record event orders |
 | `zz_sales_order_opportunity` | AFTER INSERT OR UPDATE OF current_stage, deleted_at FOR EACH ROW | `private.sales_opportunity_event()` | zz sales order opportunity |
 | `zzz_olo_p8_order_confirmed` | AFTER INSERT DEFERRABLE INITIALLY DEFERRED FOR EACH ROW | `private.olo_p8_after_order_confirmed()` | zzz olo p8 order confirmed |
@@ -130,7 +135,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 
 ## production_jobs
 
-50 triggers.
+52 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -168,6 +173,8 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `zy_customer_requirements` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_customer_step_requirements()` | zy customer requirements |
 | `zy_fs_pin_production_drawing` | BEFORE INSERT OR UPDATE OF profile_id, status, drawing_revision, approved_drawing_revision_id FOR EACH ROW | `private.fs_pin_production_drawing()` | zy fs pin production drawing |
 | `zz_ap2_on_job_completed` | AFTER UPDATE OF status FOR EACH ROW | `private.ap2_on_job_completed()` | zz ap2 on job completed |
+| `zz_doc_gate` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.doc_gate_event()` | zz doc gate |
+| `zz_doc_source_event` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.doc_source_event()` | zz doc source event |
 | `zz_enforce_execution_window` | BEFORE UPDATE OF planned_date, shift FOR EACH ROW | `private.enforce_execution_window()` | zz enforce execution window |
 | `zz_fs_job_line` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.fs_validate_job_line()` | zz fs job line |
 | `zz_fs_job_line_projection` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.fs_sync_job_line()` | zz fs job line projection |
@@ -187,12 +194,13 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 
 ## quotes
 
-31 triggers.
+32 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
 | `a_guard_low_margin_quote_approval` | BEFORE UPDATE OF status FOR EACH ROW | `private.guard_low_margin_quote_approval()` | a guard low margin quote approval |
 | `a_guard_quote_header_cost_writes` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_quote_header_cost_writes()` | a guard quote header cost writes |
+| `a_trade_guard_onboarding` | BEFORE INSERT FOR EACH ROW | `private.trade_guard_onboarding()` | a trade guard onboarding |
 | `aa_assign_business_number` | BEFORE INSERT FOR EACH ROW | `private.assign_business_number()` | aa assign business number |
 | `aa_lock_business_number` | BEFORE UPDATE OF quote_number FOR EACH ROW | `private.assign_business_number()` | aa lock business number |
 | `assign_current_dealer_to_quote_trigger` | BEFORE INSERT OR UPDATE FOR EACH ROW | `public.assign_current_dealer_to_quote()` | assign current dealer to quote trigger |

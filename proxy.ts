@@ -19,6 +19,8 @@ const rateLimitedPaths: { prefix: string; limit: number; windowSeconds: number }
   { prefix: "/api/pdf", limit: 30, windowSeconds: 60 },
   { prefix: "/api/reports", limit: 20, windowSeconds: 60 },
   { prefix: "/api/health", limit: 30, windowSeconds: 60 },
+  // PIN sign-in on a shared dealer computer; the database also locks a PIN after five wrong tries.
+  { prefix: "/api/pin", limit: 20, windowSeconds: 60 },
   // AP-060: public order-status links (token guessing is already infeasible; this bounds scraping).
   { prefix: "/status/", limit: 30, windowSeconds: 60 },
   { prefix: "/pay/", limit: 30, windowSeconds: 60 },

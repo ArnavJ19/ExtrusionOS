@@ -36,6 +36,7 @@ export const entityTypes = [
   { type: "packaging_material", table: "packaging_materials", label: "Packaging material", url: "/packaging/materials/{id}" },
   { type: "packaging_purchase", table: "packaging_material_purchases", label: "Packaging purchase receipt", url: "/packaging/purchases/{id}" },
   { type: "stock_transfer", table: "stock_transfers", label: "Warehouse transfer", url: "/inventory/workflows/warehouse-transfers/{id}" },
+  { type: "trade_doc", table: "trade_docs", label: "Dealer document", url: "/ims/documents/{id}" },
   { type: "cycle_count", table: "cycle_counts", label: "Cycle count", url: "/inventory/workflows/cycle-counts/{id}" },
   { type: "bundle_transformation", table: "bundle_transformations", label: "Bundle transformation", url: "/inventory/workflows/bundle-transformations/{id}" },
   { type: "cutting_run", table: "cutting_actual_runs", label: "Cutting run", url: "/production/cutting/rules" },

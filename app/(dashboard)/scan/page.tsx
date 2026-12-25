@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Camera, CameraOff, KeySquare, ShieldCheck, Trash2 } from "lucide-react";
 import type { Html5QrcodeScanner } from "html5-qrcode";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ const time = () => new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolk
 // NOV-017: a scan identifies the record and leads into its permitted task. Every code is resolved on
 // the server under the signed-in company; typing the code is always available.
 export default function QRScannerPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("lookup");
   const [camera, setCamera] = useState(false);
   const [manualCode, setManualCode] = useState("");
@@ -35,6 +37,9 @@ export default function QRScannerPage() {
   async function handle(raw: string) {
     const code = raw.trim();
     if (!code || processing || nextMode) return;
+    // A code printed on a controlled form or tag opens that document. Only the token is used, never the address in the code.
+    const printed = /\/documents\/scan\/([0-9a-f-]{36})\/?$/i.exec(code);
+    if (printed) { setCamera(false); router.push(`/documents/scan/${printed[1]}`); return; }
     setProcessing(true); setMessage(null);
     try {
       const resolved = await resolveScanAction(code);

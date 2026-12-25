@@ -32,6 +32,7 @@ import { manifestPage } from "@/lib/dispatches/manifest";
 import { canLoadDispatch } from "@/lib/dispatches/loading-gate";
 import { getReservationLedgerOptions, loadDispatchReservationLedgerPage, type DispatchReservationLedgerPage } from "@/lib/inventory/reservation-ledger";
 import { redirect } from "next/navigation";
+import { DealerSupplyPanel } from "@/components/modules/dispatches/dealer-supply";
 import Link from "next/link";
 import { OrderDeliveryContext } from "@/components/modules/dispatches/order-delivery-context";
 import { RelatedWorkPanel } from "@/components/modules/home-work/related-work-panel";
@@ -93,7 +94,7 @@ export default async function DispatchDetailPage({ params, searchParams }: {
 async function DispatchPartyPanel({ dispatchId }: { dispatchId: string }) {
   const context = await getSessionContext(), client = await createClient();
   const result = await client.from("dispatches").select("order_id").eq("company_id", context.companyId).eq("id", dispatchId).maybeSingle();
-  return result.data?.order_id ? <OrderDeliveryContext orderId={result.data.order_id} dispatchId={dispatchId} /> : null;
+  return result.data?.order_id ? <>{!context.dealerId ? <DealerSupplyPanel orderId={result.data.order_id} dispatchId={dispatchId} /> : null}<OrderDeliveryContext orderId={result.data.order_id} dispatchId={dispatchId} /></> : null;
 }
 
 async function DispatchControlsPanel({ dispatchId }: { dispatchId: string }) {

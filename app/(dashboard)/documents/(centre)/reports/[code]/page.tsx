@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/layout/page-header";
+import { Badge } from "@/components/ui/badge";
+import { ActionButton, Favourite, quiet } from "@/components/modules/documents/controls";
+import { DocumentBody } from "@/components/modules/documents/document-body";
+import { GenerateForm } from "@/components/modules/documents/generate-form";
+import { ApplicableSop, InstanceTable, Problem, card, control, departmentLabel, linkButton, solidButton } from "@/components/modules/documents/parts";
+import { documentRecords } from "@/lib/actions/documents";
+import { getSessionContext } from "@/lib/auth";
+import { CLASS_LABEL } from "@/lib/documents/departments";
+import { PAPER_LABEL } from "@/lib/documents/paper";
+import { ROLE_LABEL, istToday, when } from "@/lib/documents/presentation";
+import { readDocuments } from "@/lib/documents/server";
+import type { TypeView } from "@/lib/documents/views";
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+export default async function ReportPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { code } = await params, raw = await searchParams, context = await getSessionContext(); if (!/^[A-Z]{2,3}-\d{2}$/.test(code)) notFound();
+  const today = istToday(), one = (k: string) => typeof raw[k] === "string" ? raw[k] as string : "", from = DAY.test(one("from")) ? one("from") : `${today.slice(0, 8)}01`, to = DAY.test(one("to")) ? one("to") : today;
+  const read = await readDocuments<TypeView>("type", { code }); if (!read.ok) return <><PageHeader title={code} backHref="/documents/library" backLabel="Library" /><Problem>{read.error}</Problem></>;
+  const { type, template, sources, anchor, documents, machines, people } = read.data, live = type.anchor === "period" && (type.class === "analysis" || type.class === "mgmt"), approved = Boolean(template.approved_at);
+  const report = live ? await readDocuments<TypeView>("report", { code, from, to }) : null, record = one("record"), initial = record ? (await documentRecords(type.anchor, "", record))[0] ?? null : null;
+  const admin = ["owner", "admin"].includes(context.role), specimen = type.safety && !approved;
+  const facts: [string, string][] = [["Department", departmentLabel(type.department)], ["Kind", CLASS_LABEL[type.class]], ["Paper", PAPER_LABEL[type.size] ?? type.size], ["Formats", "PDF, Excel, CSV and print"], ["Created", type.triggers.length ? `Automatically: ${type.triggers.join(", ")}` : "By a person"], ["Checks", type.route === "none" ? "None. It only shows ERP records" : type.route === "verify" ? "Verified by a second person" : "Verified, then approved by a third person"], ["May open it", type.view_roles.length >= 13 ? "All staff" : ["owner", "admin", ...type.view_roles.filter(r => r !== "owner" && r !== "admin")].map(r => ROLE_LABEL[r] ?? r).join(", ")], ["Last created", when(type.last_generated) || "Never"]];
+  return <div className="space-y-6">
+    <PageHeader density="compact" title={type.title} description={type.title_hi !== type.title ? type.title_hi : undefined} backHref="/documents/library" backLabel="Library" status={<Badge value={!type.active ? "inactive" : approved ? "approved" : "pending"} label={!type.active ? "Switched off" : approved ? `${code} rev ${template.revision}, approved` : `${code} rev ${template.revision}, not approved`} />}
+      actions={<><Favourite code={code} on={type.favourite} /><a className={linkButton} href={`/api/pdf/documents?code=${code}`} target="_blank" rel="noreferrer">{specimen ? "Print a specimen" : "Print a blank form"}</a>{admin ? <Link className={linkButton} href={`/documents/templates/${code}`}>Template</Link> : null}</>} />
+    {!approved ? <p className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{type.safety ? <><strong>This is safety-critical.</strong> A competent person must review the template before anyone can use it. Until then only a specimen can be printed. Creating this document never authorises the work itself.</> : <><strong>The template is not approved yet.</strong> You can create and fill this document. It prints as provisional, cannot be given final approval and does not count at a control gate.</>}</p> : null}
+    {live ? <section aria-labelledby="h-live" className="space-y-3"><h2 id="h-live" className="text-lg font-bold">Report</h2>
+      <form className="flex flex-wrap items-end gap-3"><label className="text-sm font-semibold">From<input type="date" name="from" defaultValue={from} max={today} className={`${control} mt-1 block font-normal`} /></label><label className="text-sm font-semibold">To<input type="date" name="to" defaultValue={to} className={`${control} mt-1 block font-normal`} /></label><button className={solidButton}>Show</button>
+        {(["pdf", "xlsx", "csv"] as const).map(f => <a key={f} className={linkButton} href={`/api/pdf/documents?code=${code}&from=${from}&to=${to}&format=${f}`} {...(f === "pdf" ? { target: "_blank", rel: "noreferrer" } : {})}>{{ pdf: "PDF", xlsx: "Excel", csv: "CSV" }[f]}</a>)}</form>
+      {report?.ok && report.data.content ? <DocumentBody spec={report.data.spec} content={report.data.content} entries={[]} /> : <Problem>{report && !report.ok ? report.error : "The report could not be read."}</Problem>}</section> : null}
+    {sources.length ? <section aria-labelledby="h-how" className="space-y-2"><h2 id="h-how" className="text-lg font-bold">How the figures are worked out</h2>{sources.map(s => <dl key={s.key} className={`${card} grid gap-x-6 gap-y-2 p-4 text-sm sm:grid-cols-[9rem_1fr]`}>{([["Section", s.title], ["One line is", s.grain], ["Comes from", s.source], ["Calculation", s.calculation], ["Missing data", s.missing], ["Left out", s.excludes]] as const).filter(([, v]) => v).map(([l, v]) => <div key={l} className="contents"><dt className="font-semibold text-neutral-700">{l}</dt><dd>{v}</dd></div>)}</dl>)}</section> : null}
+    {type.active && !specimen && (type.can_fill || type.class === "analysis") ? <section aria-labelledby="h-new" className={`${card} space-y-3 p-4`}><h2 id="h-new" className="text-lg font-bold">{live ? "Issue a numbered copy" : "Create a document"}</h2><GenerateForm type={type} anchorLabel={anchor?.label ?? null} machines={machines} people={people} today={today} monthStart={`${today.slice(0, 8)}01`} initial={initial} /></section> : null}
+    {type.active && !specimen && type.can_verify && type.route !== "none" ? <section aria-labelledby="h-out" className={`${card} space-y-2 p-4`}><h2 id="h-out" className="text-lg font-bold">Blank forms for when the system is down</h2><p className="text-sm text-neutral-700">Issue numbered blanks in advance. Whoever fills one on paper types it in later under the same number, with the original times.</p>
+      <ActionButton command="contingency" payload={{ code }} label="Issue numbered blanks" className={quiet} message="Issued. Find and print them under Generated documents." ask={[{ name: "quantity", label: "How many (1 to 50)", type: "number" }, { name: "issued_to", label: "Issued to", minLength: 2 }, { name: "reason", label: "Reason" }]} /></section> : null}
+    <section aria-labelledby="h-docs" className="space-y-2"><div className="flex flex-wrap items-baseline justify-between gap-2"><h2 id="h-docs" className="text-lg font-bold">Latest documents</h2>{documents.length ? <Link className="text-sm font-semibold underline" href={`/documents/generated?code=${code}`}>See all</Link> : null}</div>{documents.length ? <InstanceTable rows={documents} /> : <p className={`${card} p-4 text-sm text-neutral-700`}>None created yet.</p>}</section>
+    <section aria-labelledby="h-about" className="space-y-2"><h2 id="h-about" className="text-lg font-bold">About this document</h2><div className={`${card} space-y-2 p-4`}><h3 className="text-sm font-bold">Applicable SOP</h3><ApplicableSop sops={type.sops ?? []} area={type.area_label} /></div><dl className={`${card} grid gap-x-6 gap-y-2 p-4 text-sm sm:grid-cols-[9rem_1fr]`}>{facts.map(([l, v]) => <div key={l} className="contents"><dt className="font-semibold text-neutral-700">{l}</dt><dd>{v}</dd></div>)}</dl></section>
+  </div>;
+}

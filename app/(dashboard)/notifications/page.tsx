@@ -6,6 +6,7 @@ import { loadNotificationActions } from "@/lib/operations/notification-actions";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { tradeSay } from "@/lib/trade/server";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
 
 export default async function NotificationsPage({ searchParams = Promise.resolve({}) }: { searchParams?: Promise<{ page?: string }> } = {}) {
@@ -34,10 +35,12 @@ export default async function NotificationsPage({ searchParams = Promise.resolve
 
   const actions = await loadNotificationActions(supabase, context, notifications ?? [], getBusinessDateBoundaries().today);
 
+  // A dealer's own people read their system's notices in the language they chose there.
+  const say = context.dealerId ? await tradeSay() : null;
   const inbox = (notifications ?? []).map((notification) => ({
     id: notification.id,
-    title: notification.title,
-    body: notification.body,
+    title: say && notification.notification_type.startsWith("trade_") ? say(notification.title, notification.notification_type === "trade_task") : notification.title,
+    body: say && notification.body && notification.notification_type.startsWith("trade_") ? say(notification.body, true) : notification.body,
     severity: notification.severity,
     createdAt: notification.created_at,
     urgency: notification.urgency ?? null,

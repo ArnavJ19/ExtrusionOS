@@ -1,0 +1,1712 @@
+[
+ {
+  "no": 1,
+  "name": "Daily stock summary report",
+  "status": "Verified"
+ },
+ {
+  "no": 2,
+  "name": "Section-wise inventory report",
+  "status": "Verified"
+ },
+ {
+  "no": 3,
+  "name": "Opening and closing stock report",
+  "status": "Verified"
+ },
+ {
+  "no": 4,
+  "name": "Stock inward report",
+  "status": "Verified"
+ },
+ {
+  "no": 5,
+  "name": "Stock outward report",
+  "status": "Verified"
+ },
+ {
+  "no": 6,
+  "name": "Bundle-wise inventory report",
+  "status": "Verified"
+ },
+ {
+  "no": 7,
+  "name": "Individual piece inventory report",
+  "status": "Verified"
+ },
+ {
+  "no": 8,
+  "name": "Length-wise inventory report",
+  "status": "Verified"
+ },
+ {
+  "no": 9,
+  "name": "Stock movement history report",
+  "status": "Verified"
+ },
+ {
+  "no": 10,
+  "name": "Stock valuation report",
+  "status": "Verified"
+ },
+ {
+  "no": 11,
+  "name": "Physical and system stock reconciliation",
+  "status": "Verified"
+ },
+ {
+  "no": 12,
+  "name": "Inventory adjustment report",
+  "status": "Verified"
+ },
+ {
+  "no": 13,
+  "name": "Negative stock report",
+  "status": "Verified"
+ },
+ {
+  "no": 14,
+  "name": "Minimum stock level report",
+  "status": "Verified"
+ },
+ {
+  "no": 15,
+  "name": "Out-of-stock section report",
+  "status": "Verified"
+ },
+ {
+  "no": 16,
+  "name": "Excess stock report",
+  "status": "Verified"
+ },
+ {
+  "no": 17,
+  "name": "Dead stock report",
+  "status": "Verified"
+ },
+ {
+  "no": 18,
+  "name": "Slow-moving inventory report",
+  "status": "Verified"
+ },
+ {
+  "no": 19,
+  "name": "Fast-moving inventory report",
+  "status": "Verified"
+ },
+ {
+  "no": 20,
+  "name": "Inventory ageing report",
+  "status": "Verified"
+ },
+ {
+  "no": 21,
+  "name": "Reserved stock report",
+  "status": "Verified"
+ },
+ {
+  "no": 22,
+  "name": "Available-to-sell stock report",
+  "status": "Verified"
+ },
+ {
+  "no": 23,
+  "name": "Damaged material report",
+  "status": "Verified"
+ },
+ {
+  "no": 24,
+  "name": "Scrap and offcut inventory report",
+  "status": "Verified"
+ },
+ {
+  "no": 25,
+  "name": "Rack and location-wise stock report",
+  "status": "Verified"
+ },
+ {
+  "no": 26,
+  "name": "Finish and colour-wise inventory report",
+  "status": "Verified"
+ },
+ {
+  "no": 27,
+  "name": "Alloy and temper-wise inventory report",
+  "status": "Verified"
+ },
+ {
+  "no": 28,
+  "name": "Inventory turnover report",
+  "status": "Verified"
+ },
+ {
+  "no": 29,
+  "name": "Theoretical and actual weight variance report",
+  "status": "Verified"
+ },
+ {
+  "no": 30,
+  "name": "Inventory carrying cost report",
+  "status": "Verified"
+ },
+ {
+  "no": 31,
+  "name": "Daily sales summary",
+  "status": "Verified"
+ },
+ {
+  "no": 32,
+  "name": "Detailed sales transaction report",
+  "status": "Verified"
+ },
+ {
+  "no": 33,
+  "name": "Section-wise sales report",
+  "status": "Verified"
+ },
+ {
+  "no": 34,
+  "name": "Customer-wise sales report",
+  "status": "Verified"
+ },
+ {
+  "no": 35,
+  "name": "Salesperson-wise sales report",
+  "status": "Verified"
+ },
+ {
+  "no": 36,
+  "name": "Monthly sales performance report",
+  "status": "Verified"
+ },
+ {
+  "no": 37,
+  "name": "Year-to-date sales report",
+  "status": "Verified"
+ },
+ {
+  "no": 38,
+  "name": "Cash sales report",
+  "status": "Verified"
+ },
+ {
+  "no": 39,
+  "name": "Credit sales report",
+  "status": "Verified"
+ },
+ {
+  "no": 40,
+  "name": "Sales by product category",
+  "status": "Verified"
+ },
+ {
+  "no": 41,
+  "name": "Sales by finish and colour",
+  "status": "Verified"
+ },
+ {
+  "no": 42,
+  "name": "Sales return report",
+  "status": "Verified"
+ },
+ {
+  "no": 43,
+  "name": "Cancelled invoice report",
+  "status": "Verified"
+ },
+ {
+  "no": 44,
+  "name": "Discount analysis report",
+  "status": "Verified"
+ },
+ {
+  "no": 45,
+  "name": "Selling price history report",
+  "status": "Verified"
+ },
+ {
+  "no": 46,
+  "name": "Average selling price per kg report",
+  "status": "Verified"
+ },
+ {
+  "no": 47,
+  "name": "Below-margin sales report",
+  "status": "Verified"
+ },
+ {
+  "no": 48,
+  "name": "Pending sales order report",
+  "status": "Verified"
+ },
+ {
+  "no": 49,
+  "name": "Partially fulfilled order report",
+  "status": "Verified"
+ },
+ {
+  "no": 50,
+  "name": "Lost sales report",
+  "status": "Verified"
+ },
+ {
+  "no": 51,
+  "name": "Unfulfilled customer demand report",
+  "status": "Verified"
+ },
+ {
+  "no": 52,
+  "name": "Sales target and achievement report",
+  "status": "Verified"
+ },
+ {
+  "no": 53,
+  "name": "Retail and wholesale sales report",
+  "status": "Verified"
+ },
+ {
+  "no": 54,
+  "name": "Sales growth comparison report",
+  "status": "Verified"
+ },
+ {
+  "no": 55,
+  "name": "Daily purchase report",
+  "status": "Verified"
+ },
+ {
+  "no": 56,
+  "name": "Supplier-wise purchase report",
+  "status": "Verified"
+ },
+ {
+  "no": 57,
+  "name": "Section-wise purchase report",
+  "status": "Verified"
+ },
+ {
+  "no": 58,
+  "name": "Pending purchase order report",
+  "status": "Verified"
+ },
+ {
+  "no": 59,
+  "name": "Purchase order fulfilment report",
+  "status": "Verified"
+ },
+ {
+  "no": 60,
+  "name": "Purchase return report",
+  "status": "Verified"
+ },
+ {
+  "no": 61,
+  "name": "Supplier price comparison report",
+  "status": "Verified"
+ },
+ {
+  "no": 62,
+  "name": "Purchase price history report",
+  "status": "Verified"
+ },
+ {
+  "no": 63,
+  "name": "Purchase rate variance report",
+  "status": "Verified"
+ },
+ {
+  "no": 64,
+  "name": "Reorder recommendation report",
+  "status": "Verified"
+ },
+ {
+  "no": 65,
+  "name": "Material shortage report",
+  "status": "Verified"
+ },
+ {
+  "no": 66,
+  "name": "Supplier delivery performance report",
+  "status": "Verified"
+ },
+ {
+  "no": 67,
+  "name": "Supplier material rejection report",
+  "status": "Verified"
+ },
+ {
+  "no": 68,
+  "name": "Landed cost analysis report",
+  "status": "Verified"
+ },
+ {
+  "no": 69,
+  "name": "Procurement forecast report",
+  "status": "Verified"
+ },
+ {
+  "no": 70,
+  "name": "Goods received and not invoiced report",
+  "status": "Verified"
+ },
+ {
+  "no": 71,
+  "name": "Daily cash book",
+  "status": "Verified"
+ },
+ {
+  "no": 72,
+  "name": "Bank book",
+  "status": "Verified"
+ },
+ {
+  "no": 73,
+  "name": "Daily cash closing report",
+  "status": "Verified"
+ },
+ {
+  "no": 74,
+  "name": "Cash collection report",
+  "status": "Verified"
+ },
+ {
+  "no": 75,
+  "name": "Customer outstanding report",
+  "status": "Verified"
+ },
+ {
+  "no": 76,
+  "name": "Debtor ageing report",
+  "status": "Verified"
+ },
+ {
+  "no": 77,
+  "name": "Supplier outstanding report",
+  "status": "Verified"
+ },
+ {
+  "no": 78,
+  "name": "Creditor ageing report",
+  "status": "Verified"
+ },
+ {
+  "no": 79,
+  "name": "Customer ledger",
+  "status": "Verified"
+ },
+ {
+  "no": 80,
+  "name": "Supplier ledger",
+  "status": "Verified"
+ },
+ {
+  "no": 81,
+  "name": "General ledger",
+  "status": "Verified"
+ },
+ {
+  "no": 82,
+  "name": "Trial balance",
+  "status": "Verified"
+ },
+ {
+  "no": 83,
+  "name": "Profit and loss statement",
+  "status": "Verified"
+ },
+ {
+  "no": 84,
+  "name": "Balance sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 85,
+  "name": "Cash flow statement",
+  "status": "Verified"
+ },
+ {
+  "no": 86,
+  "name": "Expense summary report",
+  "status": "Verified"
+ },
+ {
+  "no": 87,
+  "name": "Expense category-wise report",
+  "status": "Verified"
+ },
+ {
+  "no": 88,
+  "name": "Bank reconciliation report",
+  "status": "Verified"
+ },
+ {
+  "no": 89,
+  "name": "Cash reconciliation report",
+  "status": "Verified"
+ },
+ {
+  "no": 90,
+  "name": "Payment mode-wise collection report",
+  "status": "Verified"
+ },
+ {
+  "no": 91,
+  "name": "Advance received report",
+  "status": "Verified"
+ },
+ {
+  "no": 92,
+  "name": "Advance paid report",
+  "status": "Verified"
+ },
+ {
+  "no": 93,
+  "name": "Unallocated payment report",
+  "status": "Verified"
+ },
+ {
+  "no": 94,
+  "name": "Credit limit utilisation report",
+  "status": "Verified"
+ },
+ {
+  "no": 95,
+  "name": "Overdue payment report",
+  "status": "Verified"
+ },
+ {
+  "no": 96,
+  "name": "Working capital report",
+  "status": "Verified"
+ },
+ {
+  "no": 97,
+  "name": "GST sales register",
+  "status": "Verified"
+ },
+ {
+  "no": 98,
+  "name": "GST purchase register",
+  "status": "Verified"
+ },
+ {
+  "no": 99,
+  "name": "Input tax credit reconciliation report",
+  "status": "Verified"
+ },
+ {
+  "no": 100,
+  "name": "GST liability summary",
+  "status": "Verified"
+ },
+ {
+  "no": 101,
+  "name": "Bad debt and write-off report",
+  "status": "Verified"
+ },
+ {
+  "no": 102,
+  "name": "Outstanding cheque report",
+  "status": "Verified"
+ },
+ {
+  "no": 103,
+  "name": "Section-wise gross profit report",
+  "status": "Verified"
+ },
+ {
+  "no": 104,
+  "name": "Customer-wise profitability report",
+  "status": "Verified"
+ },
+ {
+  "no": 105,
+  "name": "Invoice-wise profitability report",
+  "status": "Verified"
+ },
+ {
+  "no": 106,
+  "name": "Product category-wise profitability",
+  "status": "Verified"
+ },
+ {
+  "no": 107,
+  "name": "Gross profit per kg report",
+  "status": "Verified"
+ },
+ {
+  "no": 108,
+  "name": "Gross margin percentage report",
+  "status": "Verified"
+ },
+ {
+  "no": 109,
+  "name": "Purchase cost and selling price report",
+  "status": "Verified"
+ },
+ {
+  "no": 110,
+  "name": "Discount impact on profitability report",
+  "status": "Verified"
+ },
+ {
+  "no": 111,
+  "name": "Inventory holding cost analysis",
+  "status": "Verified"
+ },
+ {
+  "no": 112,
+  "name": "Break-even analysis report",
+  "status": "Verified"
+ },
+ {
+  "no": 113,
+  "name": "Gross margin return on inventory investment",
+  "status": "Verified"
+ },
+ {
+  "no": 114,
+  "name": "Price override report",
+  "status": "Verified"
+ },
+ {
+  "no": 115,
+  "name": "Loss-making transaction report",
+  "status": "Verified"
+ },
+ {
+  "no": 116,
+  "name": "Net profitability report",
+  "status": "Verified"
+ },
+ {
+  "no": 117,
+  "name": "Customer credit cost analysis",
+  "status": "Verified"
+ },
+ {
+  "no": 118,
+  "name": "Aluminium price exposure report",
+  "status": "Verified"
+ },
+ {
+  "no": 119,
+  "name": "Customer master report",
+  "status": "Verified"
+ },
+ {
+  "no": 120,
+  "name": "New customer acquisition report",
+  "status": "Verified"
+ },
+ {
+  "no": 121,
+  "name": "Active customer report",
+  "status": "Verified"
+ },
+ {
+  "no": 122,
+  "name": "Dormant customer report",
+  "status": "Verified"
+ },
+ {
+  "no": 123,
+  "name": "Repeat customer report",
+  "status": "Verified"
+ },
+ {
+  "no": 124,
+  "name": "Top customers by revenue",
+  "status": "Verified"
+ },
+ {
+  "no": 125,
+  "name": "Top customers by profit",
+  "status": "Verified"
+ },
+ {
+  "no": 126,
+  "name": "Customer purchase history",
+  "status": "Verified"
+ },
+ {
+  "no": 127,
+  "name": "Customer payment behaviour report",
+  "status": "Verified"
+ },
+ {
+  "no": 128,
+  "name": "Customer credit risk report",
+  "status": "Verified"
+ },
+ {
+  "no": 129,
+  "name": "Customer retention report",
+  "status": "Verified"
+ },
+ {
+  "no": 130,
+  "name": "Customer complaint report",
+  "status": "Verified"
+ },
+ {
+  "no": 131,
+  "name": "Customer return history",
+  "status": "Verified"
+ },
+ {
+  "no": 132,
+  "name": "Customer revenue concentration report",
+  "status": "Verified"
+ },
+ {
+  "no": 133,
+  "name": "Quotation register",
+  "status": "Verified"
+ },
+ {
+  "no": 134,
+  "name": "Proforma invoice register",
+  "status": "Verified"
+ },
+ {
+  "no": 135,
+  "name": "Pending quotation report",
+  "status": "Verified"
+ },
+ {
+  "no": 136,
+  "name": "Quotation conversion report",
+  "status": "Verified"
+ },
+ {
+  "no": 137,
+  "name": "Expired quotation report",
+  "status": "Verified"
+ },
+ {
+  "no": 138,
+  "name": "Quotation revision history",
+  "status": "Verified"
+ },
+ {
+  "no": 139,
+  "name": "Quotation follow-up report",
+  "status": "Verified"
+ },
+ {
+  "no": 140,
+  "name": "Rejected quotation report",
+  "status": "Verified"
+ },
+ {
+  "no": 141,
+  "name": "Pending proforma invoice payment report",
+  "status": "Verified"
+ },
+ {
+  "no": 142,
+  "name": "Quotation-to-invoice reconciliation",
+  "status": "Verified"
+ },
+ {
+  "no": 143,
+  "name": "Daily material receiving report",
+  "status": "Verified"
+ },
+ {
+  "no": 144,
+  "name": "Daily dispatch report",
+  "status": "Verified"
+ },
+ {
+  "no": 145,
+  "name": "Pending dispatch report",
+  "status": "Verified"
+ },
+ {
+  "no": 146,
+  "name": "Material picking report",
+  "status": "Verified"
+ },
+ {
+  "no": 147,
+  "name": "Stock transfer report",
+  "status": "Verified"
+ },
+ {
+  "no": 148,
+  "name": "Rack occupancy report",
+  "status": "Verified"
+ },
+ {
+  "no": 149,
+  "name": "Unverified material report",
+  "status": "Verified"
+ },
+ {
+  "no": 150,
+  "name": "Material weight discrepancy report",
+  "status": "Verified"
+ },
+ {
+  "no": 151,
+  "name": "QR code scan history report",
+  "status": "Verified"
+ },
+ {
+  "no": 152,
+  "name": "Bundle splitting history report",
+  "status": "Verified"
+ },
+ {
+  "no": 153,
+  "name": "Material cutting report",
+  "status": "Verified"
+ },
+ {
+  "no": 154,
+  "name": "Cutting wastage report",
+  "status": "Verified"
+ },
+ {
+  "no": 155,
+  "name": "Material handling damage report",
+  "status": "Verified"
+ },
+ {
+  "no": 156,
+  "name": "Delivery confirmation report",
+  "status": "Verified"
+ },
+ {
+  "no": 157,
+  "name": "Transportation expense report",
+  "status": "Verified"
+ },
+ {
+  "no": 158,
+  "name": "Invoice and actual dispatch reconciliation",
+  "status": "Verified"
+ },
+ {
+  "no": 159,
+  "name": "User activity report",
+  "status": "Verified"
+ },
+ {
+  "no": 160,
+  "name": "Transaction modification history",
+  "status": "Verified"
+ },
+ {
+  "no": 161,
+  "name": "Deleted or voided transaction report",
+  "status": "Verified"
+ },
+ {
+  "no": 162,
+  "name": "Backdated transaction report",
+  "status": "Verified"
+ },
+ {
+  "no": 163,
+  "name": "Manual stock adjustment report",
+  "status": "Verified"
+ },
+ {
+  "no": 164,
+  "name": "Unauthorized transaction attempt report",
+  "status": "Verified"
+ },
+ {
+  "no": 165,
+  "name": "Invoice number sequence gap report",
+  "status": "Verified"
+ },
+ {
+  "no": 166,
+  "name": "Duplicate transaction report",
+  "status": "Verified"
+ },
+ {
+  "no": 167,
+  "name": "Cash shortage and excess report",
+  "status": "Verified"
+ },
+ {
+  "no": 168,
+  "name": "Inventory shrinkage report",
+  "status": "Verified"
+ },
+ {
+  "no": 169,
+  "name": "Manual price override report",
+  "status": "Verified"
+ },
+ {
+  "no": 170,
+  "name": "Excessive discount report",
+  "status": "Verified"
+ },
+ {
+  "no": 171,
+  "name": "Unapproved credit sales report",
+  "status": "Verified"
+ },
+ {
+  "no": 172,
+  "name": "Stock verification discrepancy report",
+  "status": "Verified"
+ },
+ {
+  "no": 173,
+  "name": "Pending approval report",
+  "status": "Verified"
+ },
+ {
+  "no": 174,
+  "name": "Master data modification report",
+  "status": "Verified"
+ },
+ {
+  "no": 175,
+  "name": "Unusual transaction exception report",
+  "status": "Verified"
+ },
+ {
+  "no": 176,
+  "name": "Transaction reversal report",
+  "status": "Verified"
+ },
+ {
+  "no": 177,
+  "name": "Customer enquiry form",
+  "status": "Verified"
+ },
+ {
+  "no": 178,
+  "name": "Quotation",
+  "status": "Verified"
+ },
+ {
+  "no": 179,
+  "name": "Proforma invoice",
+  "status": "Verified"
+ },
+ {
+  "no": 180,
+  "name": "Sales order",
+  "status": "Verified"
+ },
+ {
+  "no": 181,
+  "name": "GST tax invoice",
+  "status": "Under testing",
+  "why": "The layout follows GST rule 46; the dealer's accountant has not confirmed it"
+ },
+ {
+  "no": 182,
+  "name": "Retail cash memo",
+  "status": "Under testing",
+  "why": "The layout follows GST rules 46 and 49; the dealer's accountant has not confirmed it"
+ },
+ {
+  "no": 183,
+  "name": "Delivery challan",
+  "status": "Under testing",
+  "why": "The layout follows GST rule 55; the dealer's accountant has not confirmed it"
+ },
+ {
+  "no": 184,
+  "name": "Sales return note",
+  "status": "Verified"
+ },
+ {
+  "no": 185,
+  "name": "Credit note",
+  "status": "Under testing",
+  "why": "The layout follows GST rule 53; the dealer's accountant has not confirmed it"
+ },
+ {
+  "no": 186,
+  "name": "Debit note to a supplier",
+  "status": "Verified"
+ },
+ {
+  "no": 187,
+  "name": "Order cancellation form",
+  "status": "Verified"
+ },
+ {
+  "no": 188,
+  "name": "Discount approval form",
+  "status": "Verified"
+ },
+ {
+  "no": 189,
+  "name": "Special price approval form",
+  "status": "Verified"
+ },
+ {
+  "no": 190,
+  "name": "Customer order confirmation",
+  "status": "Verified"
+ },
+ {
+  "no": 191,
+  "name": "Material reservation slip",
+  "status": "Verified"
+ },
+ {
+  "no": 192,
+  "name": "Customer material requirement sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 193,
+  "name": "Purchase requisition",
+  "status": "Verified"
+ },
+ {
+  "no": 194,
+  "name": "Request for quotation",
+  "status": "Verified"
+ },
+ {
+  "no": 195,
+  "name": "Supplier quotation comparison sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 196,
+  "name": "Purchase order",
+  "status": "Verified"
+ },
+ {
+  "no": 197,
+  "name": "Purchase order amendment",
+  "status": "Verified"
+ },
+ {
+  "no": 198,
+  "name": "Goods receipt note",
+  "status": "Verified"
+ },
+ {
+  "no": 199,
+  "name": "Material inward verification sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 200,
+  "name": "Purchase return note",
+  "status": "Under testing",
+  "why": "The layout follows GST rule 55, goods sent back; the dealer's accountant has not confirmed it"
+ },
+ {
+  "no": 201,
+  "name": "Supplier material rejection note",
+  "status": "Verified"
+ },
+ {
+  "no": 202,
+  "name": "Purchase invoice verification sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 203,
+  "name": "Material shortage claim form",
+  "status": "Verified"
+ },
+ {
+  "no": 204,
+  "name": "Supplier payment request",
+  "status": "Verified"
+ },
+ {
+  "no": 205,
+  "name": "Landed cost calculation sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 206,
+  "name": "Material inward slip",
+  "status": "Verified"
+ },
+ {
+  "no": 207,
+  "name": "Material outward slip",
+  "status": "Verified"
+ },
+ {
+  "no": 208,
+  "name": "Stock transfer note",
+  "status": "Under testing",
+  "why": "The layout follows GST rule 55, goods between two sites; the dealer's accountant has not confirmed it"
+ },
+ {
+  "no": 209,
+  "name": "Stock adjustment voucher",
+  "status": "Verified"
+ },
+ {
+  "no": 210,
+  "name": "Physical stock counting sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 211,
+  "name": "Stock reconciliation sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 212,
+  "name": "Material picking slip",
+  "status": "Verified"
+ },
+ {
+  "no": 213,
+  "name": "Material packing slip",
+  "status": "Verified"
+ },
+ {
+  "no": 214,
+  "name": "Bundle identification label",
+  "status": "Verified"
+ },
+ {
+  "no": 215,
+  "name": "Individual piece QR label",
+  "status": "Verified"
+ },
+ {
+  "no": 216,
+  "name": "Rack identification label",
+  "status": "Verified"
+ },
+ {
+  "no": 217,
+  "name": "Bundle splitting record",
+  "status": "Verified"
+ },
+ {
+  "no": 218,
+  "name": "Bundle consolidation record",
+  "status": "Verified"
+ },
+ {
+  "no": 219,
+  "name": "Material damage note",
+  "status": "Verified"
+ },
+ {
+  "no": 220,
+  "name": "Scrap generation note",
+  "status": "Verified"
+ },
+ {
+  "no": 221,
+  "name": "Scrap disposal note",
+  "status": "Verified"
+ },
+ {
+  "no": 222,
+  "name": "Material cutting request",
+  "status": "Verified"
+ },
+ {
+  "no": 223,
+  "name": "Material cutting record",
+  "status": "Verified"
+ },
+ {
+  "no": 224,
+  "name": "Offcut identification label",
+  "status": "Verified"
+ },
+ {
+  "no": 225,
+  "name": "Material weight verification sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 226,
+  "name": "Stock write-off approval form",
+  "status": "Verified"
+ },
+ {
+  "no": 227,
+  "name": "Material reservation release note",
+  "status": "Verified"
+ },
+ {
+  "no": 228,
+  "name": "Material sample issue note",
+  "status": "Verified"
+ },
+ {
+  "no": 229,
+  "name": "Opening stock declaration sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 230,
+  "name": "Warehouse location transfer slip",
+  "status": "Verified"
+ },
+ {
+  "no": 231,
+  "name": "Payment receipt",
+  "status": "Verified"
+ },
+ {
+  "no": 232,
+  "name": "Receipt voucher",
+  "status": "Under testing",
+  "why": "The layout follows GST rule 50; the dealer's accountant has not confirmed it"
+ },
+ {
+  "no": 233,
+  "name": "Payment voucher",
+  "status": "Verified"
+ },
+ {
+  "no": 234,
+  "name": "Journal voucher",
+  "status": "Verified"
+ },
+ {
+  "no": 235,
+  "name": "Contra voucher",
+  "status": "Verified"
+ },
+ {
+  "no": 236,
+  "name": "Petty cash voucher",
+  "status": "Verified"
+ },
+ {
+  "no": 237,
+  "name": "Expense reimbursement form",
+  "status": "Verified"
+ },
+ {
+  "no": 238,
+  "name": "Daily cash closing sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 239,
+  "name": "Cash denomination counting sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 240,
+  "name": "Bank deposit slip",
+  "status": "Verified"
+ },
+ {
+  "no": 241,
+  "name": "Customer balance confirmation letter",
+  "status": "Verified"
+ },
+ {
+  "no": 242,
+  "name": "Supplier balance confirmation letter",
+  "status": "Verified"
+ },
+ {
+  "no": 243,
+  "name": "Customer payment reminder statement",
+  "status": "Verified"
+ },
+ {
+  "no": 244,
+  "name": "Customer statement of account",
+  "status": "Verified"
+ },
+ {
+  "no": 245,
+  "name": "Credit limit approval form",
+  "status": "Verified"
+ },
+ {
+  "no": 246,
+  "name": "Credit limit revision form",
+  "status": "Verified"
+ },
+ {
+  "no": 247,
+  "name": "Bad debt write-off form",
+  "status": "Verified"
+ },
+ {
+  "no": 248,
+  "name": "Advance payment acknowledgement",
+  "status": "Under testing",
+  "why": "The layout follows GST rule 50; the dealer's accountant has not confirmed it"
+ },
+ {
+  "no": 249,
+  "name": "Customer refund voucher",
+  "status": "Under testing",
+  "why": "The layout follows GST rule 51; the dealer's accountant has not confirmed it"
+ },
+ {
+  "no": 250,
+  "name": "Payment allocation sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 251,
+  "name": "Cash handover sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 252,
+  "name": "Dispatch order",
+  "status": "Verified"
+ },
+ {
+  "no": 253,
+  "name": "Loading sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 254,
+  "name": "Packing list",
+  "status": "Verified"
+ },
+ {
+  "no": 255,
+  "name": "Gate pass",
+  "status": "Verified"
+ },
+ {
+  "no": 256,
+  "name": "Vehicle loading verification sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 257,
+  "name": "Transporter handover sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 258,
+  "name": "Proof of delivery",
+  "status": "Verified"
+ },
+ {
+  "no": 259,
+  "name": "Customer material collection acknowledgement",
+  "status": "Verified"
+ },
+ {
+  "no": 260,
+  "name": "E-way bill record",
+  "status": "Blocked",
+  "why": "The record is kept, searched and printed, and bills that need one are flagged. Making an e-way bill needs the government's portal: a GST Suvidha Provider or API login of the dealer"
+ },
+ {
+  "no": 261,
+  "name": "Transport damage claim form",
+  "status": "Verified"
+ },
+ {
+  "no": 262,
+  "name": "Delivery discrepancy form",
+  "status": "Verified"
+ },
+ {
+  "no": 263,
+  "name": "Freight expense voucher",
+  "status": "Verified"
+ },
+ {
+  "no": 264,
+  "name": "Customer master registration form",
+  "status": "Verified"
+ },
+ {
+  "no": 265,
+  "name": "Supplier master registration form",
+  "status": "Verified"
+ },
+ {
+  "no": 266,
+  "name": "Section master sheet",
+  "status": "Verified"
+ },
+ {
+  "no": 267,
+  "name": "Product category master",
+  "status": "Verified"
+ },
+ {
+  "no": 268,
+  "name": "Standard length master",
+  "status": "Verified"
+ },
+ {
+  "no": 269,
+  "name": "Section weight master",
+  "status": "Verified"
+ },
+ {
+  "no": 270,
+  "name": "Alloy and temper master",
+  "status": "Verified"
+ },
+ {
+  "no": 271,
+  "name": "Finish and colour master",
+  "status": "Verified"
+ },
+ {
+  "no": 272,
+  "name": "Retail price list",
+  "status": "Verified"
+ },
+ {
+  "no": 273,
+  "name": "Wholesale price list",
+  "status": "Verified"
+ },
+ {
+  "no": 274,
+  "name": "Customer-specific price list",
+  "status": "Verified"
+ },
+ {
+  "no": 275,
+  "name": "Supplier price list",
+  "status": "Verified"
+ },
+ {
+  "no": 276,
+  "name": "Warehouse master",
+  "status": "Verified"
+ },
+ {
+  "no": 277,
+  "name": "Rack and bin location master",
+  "status": "Verified"
+ },
+ {
+  "no": 278,
+  "name": "HSN and GST master",
+  "status": "Verified"
+ },
+ {
+  "no": 279,
+  "name": "Employee master",
+  "status": "Verified"
+ },
+ {
+  "no": 280,
+  "name": "Transporter master",
+  "status": "Verified"
+ },
+ {
+  "no": 281,
+  "name": "Unit of measurement conversion master",
+  "status": "Verified"
+ },
+ {
+  "no": 282,
+  "name": "Minimum and maximum stock level master",
+  "status": "Verified"
+ },
+ {
+  "no": 283,
+  "name": "Product catalogue",
+  "status": "Verified"
+ },
+ {
+  "no": 284,
+  "name": "Section technical drawing register",
+  "status": "Verified"
+ },
+ {
+  "no": 285,
+  "name": "GST registration certificate",
+  "status": "Verified"
+ },
+ {
+  "no": 286,
+  "name": "PAN and business registration documents",
+  "status": "Verified"
+ },
+ {
+  "no": 287,
+  "name": "Udyam registration certificate",
+  "status": "Verified"
+ },
+ {
+  "no": 288,
+  "name": "GST return records",
+  "status": "Verified"
+ },
+ {
+  "no": 289,
+  "name": "Income tax return records",
+  "status": "Verified"
+ },
+ {
+  "no": 290,
+  "name": "Annual financial statements",
+  "status": "Verified"
+ },
+ {
+  "no": 291,
+  "name": "Tax audit records",
+  "status": "Verified"
+ },
+ {
+  "no": 292,
+  "name": "E-invoice records",
+  "status": "Verified"
+ },
+ {
+  "no": 293,
+  "name": "E-way bill records",
+  "status": "Verified"
+ },
+ {
+  "no": 294,
+  "name": "Shop and establishment registration",
+  "status": "Verified"
+ },
+ {
+  "no": 295,
+  "name": "Trade licence",
+  "status": "Verified"
+ },
+ {
+  "no": 296,
+  "name": "Warehouse lease or ownership documents",
+  "status": "Verified"
+ },
+ {
+  "no": 297,
+  "name": "Inventory insurance documents",
+  "status": "Verified"
+ },
+ {
+  "no": 298,
+  "name": "Fire and property insurance documents",
+  "status": "Verified"
+ },
+ {
+  "no": 299,
+  "name": "Weighing scale verification certificates",
+  "status": "Verified"
+ },
+ {
+  "no": 300,
+  "name": "Supplier and customer GST registration records",
+  "status": "Verified"
+ },
+ {
+  "no": 301,
+  "name": "Daily business closing report",
+  "status": "Verified"
+ },
+ {
+  "no": 302,
+  "name": "Weekly inventory intelligence report",
+  "status": "Verified"
+ },
+ {
+  "no": 303,
+  "name": "Weekly sales and collection report",
+  "status": "Verified"
+ },
+ {
+  "no": 304,
+  "name": "Monthly business performance report",
+  "status": "Verified"
+ },
+ {
+  "no": 305,
+  "name": "Monthly inventory capital allocation report",
+  "status": "Verified"
+ },
+ {
+  "no": 306,
+  "name": "Monthly demand forecast and procurement report",
+  "status": "Verified"
+ },
+ {
+  "no": 307,
+  "name": "Management exception report",
+  "status": "Verified"
+ },
+ {
+  "no": 308,
+  "name": "Omalco-to-dealer material supply report",
+  "status": "Verified"
+ },
+ {
+  "no": 309,
+  "name": "Material replenishment request",
+  "status": "Verified"
+ },
+ {
+  "no": 310,
+  "name": "Pending extrusion production request report",
+  "status": "Verified"
+ },
+ {
+  "no": 311,
+  "name": "Inter-business material movement record",
+  "status": "Verified"
+ },
+ {
+  "no": 312,
+  "name": "Inter-business invoice reconciliation",
+  "status": "Verified"
+ },
+ {
+  "no": 313,
+  "name": "Inter-business outstanding statement",
+  "status": "Verified"
+ },
+ {
+  "no": 314,
+  "name": "Omalco production batch traceability report",
+  "status": "Verified"
+ },
+ {
+  "no": 315,
+  "name": "Omalco and external supplier cost comparison",
+  "status": "Verified"
+ },
+ {
+  "no": 316,
+  "name": "Section-wise internal procurement forecast",
+  "status": "Verified"
+ },
+ {
+  "no": 317,
+  "name": "Retail demand feedback report for Omalco",
+  "status": "Verified"
+ },
+ {
+  "no": 318,
+  "name": "New section development recommendation report",
+  "status": "Verified"
+ },
+ {
+  "no": 319,
+  "name": "Internal supply lead time report",
+  "status": "Verified"
+ },
+ {
+  "no": 320,
+  "name": "Internal supply rejection and return report",
+  "status": "Verified"
+ },
+ {
+  "no": 321,
+  "name": "Consolidated inventory visibility report",
+  "status": "Verified"
+ },
+ {
+  "no": 322,
+  "name": "Inter-business profitability report",
+  "status": "Verified"
+ },
+ {
+  "no": 323,
+  "name": "Section-wise demand heatmap",
+  "status": "Verified"
+ },
+ {
+  "no": 324,
+  "name": "Section-wise capital efficiency",
+  "status": "Verified"
+ },
+ {
+  "no": 325,
+  "name": "Length-wise demand analysis",
+  "status": "Verified"
+ },
+ {
+  "no": 326,
+  "name": "Finish-wise demand analysis",
+  "status": "Verified"
+ },
+ {
+  "no": 327,
+  "name": "Price sensitivity analysis",
+  "status": "Verified"
+ },
+ {
+  "no": 328,
+  "name": "Aluminium price and gross margin analysis",
+  "status": "Verified"
+ },
+ {
+  "no": 329,
+  "name": "Section weight accuracy analysis",
+  "status": "Verified"
+ },
+ {
+  "no": 330,
+  "name": "Bundle utilisation analysis",
+  "status": "Verified"
+ },
+ {
+  "no": 331,
+  "name": "Offcut recovery value report",
+  "status": "Verified"
+ },
+ {
+  "no": 332,
+  "name": "Section substitution opportunity report",
+  "status": "Verified"
+ },
+ {
+  "no": 333,
+  "name": "Seasonal demand analysis",
+  "status": "Verified"
+ },
+ {
+  "no": 334,
+  "name": "New section introduction performance",
+  "status": "Verified"
+ },
+ {
+  "no": 335,
+  "name": "Product discontinuation recommendation",
+  "status": "Verified"
+ },
+ {
+  "no": 336,
+  "name": "Customer product affinity report",
+  "status": "Verified"
+ },
+ {
+  "no": 337,
+  "name": "Stockout revenue loss estimation",
+  "status": "Verified"
+ },
+ {
+  "no": 338,
+  "name": "Optimal inventory investment report",
+  "status": "Verified"
+ },
+ {
+  "no": 339,
+  "name": "Inventory liquidation recommendation",
+  "status": "Verified"
+ },
+ {
+  "no": 340,
+  "name": "Section-wise cost and margin trend",
+  "status": "Verified"
+ }
+]

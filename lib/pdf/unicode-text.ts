@@ -18,6 +18,22 @@ type PdfFont = { pdf: PDFFont; chars: Set<number> };
 const JOINERS = new Set([0x200c, 0x200d]);
 const REPLACEMENT = "?";
 
+/**
+ * Two repairs to an embedded font. A string is shaped once and remembered: a table measures each cell several times before it is drawn, and shaping is nearly all of the work of a long ledger.
+ * And fontkit halves the glyph offsets of a small subset, so after a glyph of odd length (arrows and other symbols) the rest are read from the wrong byte and print blank; full-length offsets keep every glyph.
+ */
+function repaired(font: PDFFont): PDFFont {
+  type Subset = { loca: { version?: number }; _addGlyph?: (gid: number) => number };
+  type Shaper = { layout: (text: string, features?: unknown) => unknown };
+  const embedder = (font as unknown as { embedder?: { subset?: Subset; font?: Shaper } }).embedder, subset = embedder?.subset, add = subset?._addGlyph, shaper = embedder?.font;
+  if (shaper?.layout) {
+    const shape = shaper.layout.bind(shaper), known = new Map<string, unknown>();
+    shaper.layout = (text, features) => { let run = known.get(text); if (!run) { if (known.size >= 20000) known.clear(); run = shape(text, features); known.set(text, run); } return run; };
+  }
+  if (subset && add) subset._addGlyph = function (this: Subset, gid) { this.loca.version = 1; return add.call(this, gid); };
+  return font;
+}
+
 function codePoints(text: string) {
   return Array.from(text.replace(/\t/g, " ").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ""));
 }
@@ -39,7 +55,7 @@ export class PdfTextKit {
     for (const [key, file, fallback] of [["base:regular", PDF_BASE_FONT.regular, StandardFonts.Helvetica], ["base:bold", PDF_BASE_FONT.bold, StandardFonts.HelveticaBold]] as const) {
       let font: PDFFont;
       try {
-        font = await pdf.embedFont(await loadFont(file), { subset: true });
+        font = repaired(await pdf.embedFont(await loadFont(file), { subset: true }));
       } catch {
         font = await pdf.embedFont(fallback);
       }
@@ -64,7 +80,7 @@ export class PdfTextKit {
       if (this.fonts.has(`${script}:regular`)) continue;
       const files = scriptFont(script);
       for (const [weight, file] of [["regular", files.regular], ["bold", files.bold]] as const) {
-        const font = await this.pdf.embedFont(await this.loadFont(file), { subset: true });
+        const font = repaired(await this.pdf.embedFont(await this.loadFont(file), { subset: true }));
         this.fonts.set(`${script}:${weight}`, { pdf: font, chars: new Set(font.getCharacterSet()) });
       }
     }

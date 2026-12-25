@@ -8,6 +8,7 @@ import type { TemplateMessage, WhatsAppSendResult } from "./whatsapp-cloud.ts";
 import type { PushResult, PushSubscription } from "./web-push.ts";
 import { buildXlsx, XLSX_MIME } from "../exports/xlsx.ts";
 import { exportQueryFromView } from "../comms/commands.ts";
+import { dbText } from "../trade/db-text.ts";
 
 type Template = { name: string | null; language: string | null; approved: boolean; enabled?: boolean } | null;
 type Delivery = { id: string; channel: "email" | "push" | "whatsapp"; attempts: number; title: string; body: string | null; link: string | null; urgency: string; notification_id: string;
@@ -57,7 +58,7 @@ export async function runDelivery(admin: SupabaseClient, deps: DeliveryDeps, opt
         if (!d.push?.length) { await rpc("mark_delivery", { id: d.id, ok: false, error: "No registered device", permanent: true }); count(false); continue; }
         let delivered = false, gone = 0; const problems: string[] = [];
         for (const sub of d.push) {
-          const r = await deps.sendPush!(sub, { title: d.title, body: d.body, url: d.link, tag: d.notification_id }, d.urgency === "act_now" ? "high" : "normal");
+          const r = await deps.sendPush!(sub, { title: dbText(sub.lang === "hi" ? "hi" : "en", d.title), body: d.body, url: d.link, tag: d.notification_id }, d.urgency === "act_now" ? "high" : "normal");
           if (r.ok) { delivered = true; await rpc("push_ok", { endpoint: sub.endpoint }); }
           else { problems.push(r.error ?? `status ${r.status}`); if (r.gone) { gone++; await rpc("push_gone", { endpoint: sub.endpoint }); } }
         }

@@ -55,7 +55,8 @@ export const TRACKING_KIND_LABELS: Record<(typeof TRACKING_KINDS)[number], strin
 export const STATUS_TRACKING_KINDS = new Set(["in_transit", "delayed"]);
 export const TRACKING_SOURCES = ["transporter", "driver", "customer", "staff"] as const;
 export const ACKNOWLEDGEMENTS = ["signed_challan", "stamped_lr", "signed_invoice", "email", "whatsapp", "photo", "phone_call"] as const;
-export const ACKNOWLEDGEMENT_LABELS: Record<(typeof ACKNOWLEDGEMENTS)[number], string> = {
+export const ACKNOWLEDGEMENT_LABELS: Record<(typeof ACKNOWLEDGEMENTS)[number] | "dealer_system", string> = {
+  dealer_system: "Counted in the dealer's own system",
   signed_challan: "Signed delivery challan", stamped_lr: "Stamped LR copy", signed_invoice: "Signed invoice copy", email: "Email", whatsapp: "WhatsApp message",
   photo: "Photo of the unloaded material", phone_call: "Phone call"
 };
@@ -266,7 +267,7 @@ export const deliveryDetailSchema = z.object({
     recorded_by_name: str, recorded_at: z.string() }).passthrough()),
   receipts: z.array(z.object({ id: z.string(), status: z.enum(["current", "superseded"]), delivered_at: z.string(), receiving_company: z.string(), receiver_name: z.string(),
     receiver_phone: str, dispatched_bundles: z.number(), dispatched_kg: num, received_bundles: z.number(), received_kg: num, shortage_kg: num, damaged_kg: num,
-    acknowledgement: z.enum(ACKNOWLEDGEMENTS), note: str, accepted_all: z.boolean(), correction_reason: str, recorded_by_name: str, recorded_at: z.string() }).passthrough()),
+    acknowledgement: z.enum([...ACKNOWLEDGEMENTS, "dealer_system"]), note: str, accepted_all: z.boolean(), correction_reason: str, recorded_by_name: str, recorded_at: z.string() }).passthrough()),
   lines: z.array(z.object({ id: z.string(), bundle_number: z.string(), pieces: z.number(), net_kg: num,
     dispositions: z.array(z.object({ disposition: z.string(), quantity_kg: num, resolution: str, receiver_name: z.string(), recorded_at: z.string() }).passthrough()) }).passthrough()),
   complaints: z.array(z.object({ id: z.string(), complaint_number: z.string(), status: z.enum(COMPLAINT_STATUSES), category: z.string(), severity: z.string() }).passthrough()),

@@ -17,6 +17,7 @@ export const protectedPrefixes = [
   "/dashboard",
   "/dealer-inventory",
   "/dealer-orders",
+  "/dealers",
   "/die-intelligence",
   "/dies",
   "/dispatches",
@@ -35,6 +36,7 @@ export const protectedPrefixes = [
   "/machines",
   "/mobile",
   "/notifications",
+  "/ims",
   "/orders",
   "/packaging",
   "/payments",
@@ -64,6 +66,9 @@ type RoleRule = {
 };
 
 const roleRules: RoleRule[] = [
+  // A dealer's inventory system: what a login sees there follows its dealer and role, checked in the database.
+  { prefix: "/dealers", roles: ["owner", "admin"] },
+  { prefix: "/ims", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer", "dealer_admin", "dealer_staff"] },
   { prefix: "/dealer-inventory/short-lengths", roles: ["owner", "admin", "sales_manager", "sales", "inventory_manager", "factory_manager", "production_manager", "accounts", "dealer_admin", "dealer_staff"] },
   { prefix: "/payments/collections", roles: ["owner", "admin", "accounts"] },
   // Events and communication (FS-13/48/78/86/127; roles mirror lib/comms/commands.ts and public.fs_comms).
@@ -233,7 +238,8 @@ const roleRules: RoleRule[] = [
   { prefix: "/expenses", roles: ["owner", "admin", "accounts", "viewer"] },
   { prefix: "/invoices", roles: ["owner", "admin", "accounts", "viewer"] },
   { prefix: "/payments", roles: ["owner", "admin", "accounts", "viewer"] },
-  { prefix: "/documents", roles: ["owner", "admin", "sales_manager", "production_manager", "quality"] },
+  { prefix: "/documents/intelligence", roles: ["owner", "admin", "sales_manager", "production_manager", "quality"] },
+  { prefix: "/documents", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer"] },
   { prefix: "/customers/projects", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "factory_manager", "dispatch_manager", "dispatch", "accounts", "viewer"] },
   { prefix: "/customers", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "factory_manager", "dispatch_manager", "accounts", "viewer"] },
   { prefix: "/profiles", roles: ["owner", "admin", "sales_manager", "sales", "production_manager", "production", "factory_manager", "inventory_manager", "quality", "viewer"] },
@@ -267,6 +273,7 @@ const roleRules: RoleRule[] = [
 ];
 
 const dealerAllowedPrefixes = [
+  "/ims",
   "/dashboard",
   "/tasks",
   "/inventory",
