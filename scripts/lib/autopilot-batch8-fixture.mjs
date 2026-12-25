@@ -28,22 +28,22 @@ export function addBatch8Helpers(f) {
   /** An open production job on an order of its own. plannedIn: days from today, or null for not yet planned. */
   async function job({ die = i.die, profile = i.profile2, kg = 500, plannedIn = 2, machine = null, status = "planned", due = 10 } = {}) {
     const o = await f.order({ kg, pieces: 100 });
-    await f.seed("update orders set expected_dispatch_date=current_date+$2::int where id=$1", [o.order, due]);
+    await f.seed("update orders set expected_dispatch_date=private.business_today()+$2::int where id=$1", [o.order, due]);
     // The job stands for the order line, as releasing its draft line would (AP-045).
     await f.seed("update production_job_draft_lines set status='removed' where order_id=$1 and status='open'", [o.order]);
     const id = f.next();
     await f.seed(`insert into production_jobs(id,company_id,order_id,profile_id,die_id,machine_id,source_line_id,status,planned_date,planned_quantity_kg,pieces,length_per_piece_m,job_number,section_weight_kg_per_m)
-      values($1,$2,$3,$4,$5,$6,$7,$8,case when $9::int is null then null else current_date+$9::int end,$10,100,6,$11,0.95)`,
+      values($1,$2,$3,$4,$5,$6,$7,$8,case when $9::int is null then null else private.business_today()+$9::int end,$10,100,6,$11,0.95)`,
       [id, i.company, o.order, profile, die, machine, o.line, status, plannedIn, kg, `JOB-8-${id.slice(-4)}`]);
     return { ...o, job: id };
   }
   /** A received billet purchase line (1000 kg) awaiting its quality decision. */
   async function receiptLine({ kg = 1000, vendor = i.vendor } = {}) {
     const po = f.next(), pol = f.next(), receipt = f.next(), line = f.next();
-    await f.seed("insert into purchase_orders(id,company_id,vendor_id,vendor_name_snapshot,po_number,order_date,status,idempotency_key,request_hash,created_by,updated_by) values($1,$2,$3,'Fixture billet supplier',$4,current_date-5,'open',$5,'fixture',$6,$6)",
+    await f.seed("insert into purchase_orders(id,company_id,vendor_id,vendor_name_snapshot,po_number,order_date,status,idempotency_key,request_hash,created_by,updated_by) values($1,$2,$3,'Fixture billet supplier',$4,private.business_today()-5,'open',$5,'fixture',$6,$6)",
       [po, i.company, vendor, `PO-8-${po.slice(-4)}`, f.next(), i.owner]);
     await f.seed("insert into purchase_order_lines(id,company_id,purchase_order_id,line_number,description,specification,unit,ordered_quantity,unit_rate,gst_percent) values($1,$2,$3,1,'6063 billet','7 inch billet','kg',$4,245,18)", [pol, i.company, po, kg]);
-    await f.seed("insert into purchase_receipts(id,company_id,purchase_order_id,receipt_date,reference,idempotency_key,request_hash,created_by) values($1,$2,$3,current_date,'GRN-8',$4,'fixture',$5)", [receipt, i.company, po, f.next(), i.owner]);
+    await f.seed("insert into purchase_receipts(id,company_id,purchase_order_id,receipt_date,reference,idempotency_key,request_hash,created_by) values($1,$2,$3,private.business_today(),'GRN-8',$4,'fixture',$5)", [receipt, i.company, po, f.next(), i.owner]);
     await f.seed("insert into purchase_receipt_lines(id,company_id,receipt_id,purchase_order_id,purchase_order_line_id,received_quantity,accepted_quantity,rejected_quantity,held_quantity) values($1,$2,$3,$4,$5,$6,$6,0,0)",
       [line, i.company, receipt, po, pol, kg]);
     return { po, pol, receipt, line };

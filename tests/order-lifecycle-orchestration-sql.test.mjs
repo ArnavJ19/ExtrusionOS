@@ -38,7 +38,7 @@ test.before(async () => {
   await seed("update aluminium_profiles set billet_diameter_required_inch=7, drawing_approval_status='approved' where id=$1", [i.profile2]);
   await seed("update dies set die_type='solid', die_status='active' where id=$1", [i.die]);
   await seed(`insert into foundry_batches(id,company_id,batch_number,alloy,temper,billet_length_mm,billet_diameter_mm,billet_count,batch_sequence,furnace_number,status,production_date,billet_diameter_inch,billet_weight_density_kg)
-    values($1,$2,'FB-OLO','6063','T5',800,178,40,1,'F-1','issued',current_date,7,60)`, [BATCH, i.company]);
+    values($1,$2,'FB-OLO','6063','T5',800,178,40,1,'F-1','issued',private.business_today(),7,60)`, [BATCH, i.company]);
   // The billet gate allocates only heats with independently approved passing chemistry against an approved specification.
   await seed(`insert into alloy_specifications(id,company_id,alloy,revision,source_reference,limits,status,created_by,approved_by,approved_at)
     values($1,$2,'6063',90,'Synthetic lab reference','{"Si":{"min":0.2,"max":0.6}}','approved',$3,$4,now())`, [SPEC, i.company, i.owner, i.admin]);
@@ -53,15 +53,16 @@ test.afterEach(async () => { inTx = false; await f.rollback(); });
 async function job({ press = P1, hours = null, kg = 800, billets = 10, allocated = 0, status = "planned", slot = "scheduled", die = i.die, priority = "normal", due = 10, requirement = true } = {}) {
   const order = id(), line = id(), j = id(), req = id(), s = id();
   await seed(`insert into orders(id,company_id,order_number,customer_id,order_date,expected_dispatch_date,priority,current_stage,manufacturing_weight_kg,requested_weight_kg,production_quantity_kg)
-    values($1,$2,$3,$4,current_date,current_date+$5::int,$6,'order_confirmed',$7,$7,$7)`, [order, i.company, `SO-OLO-${order.slice(-4)}`, i.customer2, due, priority, kg]);
+    values($1,$2,$3,$4,private.business_today(),private.business_today()+$5::int,$6,'order_confirmed',$7,$7,$7)`, [order, i.company, `SO-OLO-${order.slice(-4)}`, i.customer2, due, priority, kg]);
   await seed(`insert into order_items(id,company_id,order_id,profile_id,die_id,item_description,quantity_pieces,length_per_piece_m,quantity_kg,section_weight_kg_per_m)
     values($1,$2,$3,$4,$5,'Sliding track',100,6,$6,0.95)`, [line, i.company, order, i.profile2, die, kg]);
   if (requirement) {
+    // Billets are covered by weight: the output that exactly this many 60 kg billets give at 80% recovery.
     await seed(`insert into order_billet_requirements(id,company_id,order_id,profile_id,alloy,temper,billet_diameter_inch,billet_length_mm,required_weight_kg,billet_weight_kg,extrusion_efficiency_percent,billets_required,billets_allocated,billets_short,status)
-      values($1,$2,$3,$4,'6063','T5',7,800,$5,60,80,$6,$7,$8,$9)`, [req, i.company, order, i.profile2, kg, billets, allocated, billets - allocated, allocated >= billets ? "complete" : allocated > 0 ? "partial" : "pending"]);
+      values($1,$2,$3,$4,'6063','T5',7,800,$5,60,80,$6,$7,$8,$9)`, [req, i.company, order, i.profile2, billets * 60 * 0.8, billets, allocated, billets - allocated, allocated >= billets ? "complete" : allocated > 0 ? "partial" : "pending"]);
   }
   await seed(`insert into production_jobs(id,company_id,order_id,source_line_id,profile_id,die_id,machine_id,status,planned_date,planned_quantity_kg,job_number)
-    values($1,$2,$3,$4,$5,$6,$7,$8,current_date,$9,$10)`, [j, i.company, order, line, i.profile2, die, press, status, kg, `JOB-OLO-${j.slice(-4)}`]);
+    values($1,$2,$3,$4,$5,$6,$7,$8,private.business_today(),$9,$10)`, [j, i.company, order, line, i.profile2, die, press, status, kg, `JOB-OLO-${j.slice(-4)}`]);
   if (hours !== null) {
     await seed(`insert into production_plan_slots(id,company_id,production_job_id,machine_id,planned_start_at,planned_end_at,status,sequence_number,created_by,capacity_kg)
       values($1,$2,$3,$4,now()+make_interval(mins=>($5::numeric*60)::int),now()+make_interval(mins=>($5::numeric*60+30)::int),$6,0,$7,$8)`, [s, i.company, j, press, hours, slot, i.owner, kg]);
@@ -188,13 +189,13 @@ test("cycles: a cancelled job withdraws its work; a job whose billets are releas
 test("billets: in-house cast billets are allocated before outsourced ones by the existing allocator", async () => {
   const a = await job({ hours: 1, billets: 1 });
   const outsourcedBatch = id();
-  await seed("insert into outsourced_billet_batches(id,company_id,batch_number,vendor_id,received_date,alloy,temper,billet_count,billet_diameter_inch,billet_diameter_mm,billet_length_mm,weight_kg,status) values($1,$2,'OB-OLO',$3,current_date,'6063','T5',1,7,178,800,60,'received')", [outsourcedBatch, i.company, i.vendor]);
+  await seed("insert into outsourced_billet_batches(id,company_id,batch_number,vendor_id,received_date,alloy,temper,billet_count,billet_diameter_inch,billet_diameter_mm,billet_length_mm,weight_kg,status) values($1,$2,'OB-OLO',$3,private.business_today(),'6063','T5',1,7,178,800,60,'received')", [outsourcedBatch, i.company, i.vendor]);
   const ext = id(), own = id();
   await seed("insert into foundry_billets(id,company_id,outsourced_batch_id,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status,source_type,created_at) values($1,$2,$3,'OB-1',1,7,178,800,'6063','T5',60,'cast','outsourced',now()-interval '2 days')", [ext, i.company, outsourcedBatch]);
   // A second heat without approved chemistry: its billet is held and must be skipped, not abort the run.
   const heldBatch = id(), held = id();
   await seed(`insert into foundry_batches(id,company_id,batch_number,alloy,temper,billet_length_mm,billet_diameter_mm,billet_count,batch_sequence,furnace_number,status,production_date,billet_diameter_inch,billet_weight_density_kg)
-    values($1,$2,'FB-OLO-HELD','6063','T5',800,178,1,2,'F-1','issued',current_date,7,60)`, [heldBatch, i.company]);
+    values($1,$2,'FB-OLO-HELD','6063','T5',800,178,1,2,'F-1','issued',private.business_today(),7,60)`, [heldBatch, i.company]);
   await seed("insert into foundry_billets(id,company_id,foundry_batch_id,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status,source_type) values($1,$2,$3,$4,1,7,178,800,'6063','T5',60,'cast','in_house')", [own, i.company, BATCH, billetCode(1)]);
   await seed("insert into foundry_billets(id,company_id,foundry_batch_id,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status,source_type) values($1,$2,$3,$4,1,7,178,800,'6063','T5',60,'cast','in_house')", [held, i.company, heldBatch, billetCode(1).replace(/-1-1$/, "-2-1")]);
   await allocate();
@@ -370,7 +371,7 @@ test("lifecycle: separate quantity states, partial QC acceptance is not completi
   for (const [status, kg] of [["approved", 700], ["rejected", 200], ["pending", 100]]) {
     await seed("insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status) values($1,$2,$3,$4,now(),$5,$6)", [id(), i.company, a.job, i.profile2, kg, status]);
   }
-  await seed("insert into invoices(id,company_id,customer_id,order_id,invoice_number,invoice_date,due_date,status,subtotal,tax_total,grand_total,amount_paid,place_of_supply_state_code,issued_at) values($1,$2,$3,$4,'INV-OLO-1',current_date,current_date+30,'generated',120000,0,120000,0,'07',now())", [id(), i.company, i.customer2, a.order]);
+  await seed("insert into invoices(id,company_id,customer_id,order_id,invoice_number,invoice_date,due_date,status,subtotal,tax_total,grand_total,amount_paid,place_of_supply_state_code,issued_at) values($1,$2,$3,$4,'INV-OLO-1',private.business_today(),private.business_today()+30,'generated',120000,0,120000,0,'07',now())", [id(), i.company, i.customer2, a.order]);
   const life = await olo("lifecycle.order", { order_id: a.order }, i.production);
   assert.deepEqual([life.quantities.ordered_kg, life.quantities.produced_kg, life.quantities.qc_accepted_kg, life.quantities.qc_pending_kg, life.quantities.qc_rejected_kg].map(Number), [1000, 1000, 700, 100, 200]);
   assert.equal(Number(life.quantities.outstanding_kg), 1000, "nothing is dispatched, so the whole order is outstanding");
@@ -388,7 +389,7 @@ test("lifecycle: separate quantity states, partial QC acceptance is not completi
 
   // 500 kg dispatched: partially fulfilled, never completed.
   const d = id();
-  await seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles,actual_dispatched_at) values($1,$2,$3,'DC-OLO-1',current_date,'dispatched',500,1,now())", [d, i.company, a.order]);
+  await seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles,actual_dispatched_at) values($1,$2,$3,'DC-OLO-1',private.business_today(),'dispatched',500,1,now())", [d, i.company, a.order]);
   await seed("insert into packing_list_items(id,company_id,dispatch_id,profile_id,bundle_number,number_of_pieces,gross_weight_kg,tare_weight_kg,net_length_m,source_kind,source_record_id) values($1,$2,$3,$4,'B-OLO-1',50,505,5,300,'production',$5)", [id(), i.company, d, i.profile2, a.order]);
   await seed("update quality_inspections set status='approved' where production_job_id=$1 and status='pending'", [a.job]);
   const part = await olo("lifecycle.order", { order_id: a.order }, i.sales);

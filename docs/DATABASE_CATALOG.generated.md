@@ -5,8 +5,8 @@ Generated from the ordered PostgreSQL migration replay by `scripts/generate-db-c
 | Schema | Relation kind | Count | RLS enabled |
 | --- | --- | ---: | ---: |
 | private | Table | 74 | 45 |
-| private | View | 64 | 0 |
-| public | Table | 933 | 933 |
+| private | View | 66 | 0 |
+| public | Table | 934 | 934 |
 | public | View | 33 | 0 |
 
 PostgreSQL runs triggers for the same event and timing in name order. The catalog includes the event, timing, columns, conditions, and function arguments from PostgreSQL.

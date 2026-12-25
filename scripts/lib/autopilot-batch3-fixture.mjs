@@ -33,7 +33,7 @@ export async function createCashFixture() {
   await db.query(inv, [i.inv2, i.company, i.customer2, "OMX/26-27/0102", istDay(-35), istDay(-5), 20000]);
   await db.query(inv, [i.inv3, i.company, i.customer2, "OMX/26-27/0103", istDay(-27), istDay(3), 5000]);
   await db.query(`insert into costing_rates(id,company_id,rate_type,basis,rate,effective_from,status,created_by,created_by_name,approved_by,approved_by_name,approved_at) values
-    ($1,$3,'billet','per_kg',245,current_date - 1,'approved',$4,'Fixture owner',$4,'Fixture owner',now()),($2,$3,'conversion','per_kg',38,current_date - 1,'approved',$4,'Fixture owner',$4,'Fixture owner',now())`,
+    ($1,$3,'billet','per_kg',245,private.business_today() - 1,'approved',$4,'Fixture owner',$4,'Fixture owner',now()),($2,$3,'conversion','per_kg',38,private.business_today() - 1,'approved',$4,'Fixture owner',$4,'Fixture owner',now())`,
     [i.rateBillet, i.rateConversion, i.company, i.owner]);
   await db.exec("set session_replication_role = origin");
   await db.query("select set_config('request.jwt.claim.sub','',false)");
@@ -65,7 +65,7 @@ export async function createCashFixture() {
   async function confirmOrder({ id, customer = i.customer2, value = 50000, lines = [], creator = i.sales, dispatchOn = istDay(10), number, quote = null }) {
     await db.query("select set_config('request.jwt.claim.sub',$1,true)", [i.owner]);
     await db.query(`insert into orders(id,company_id,order_number,customer_id,order_date,expected_dispatch_date,priority,order_value,current_stage,created_by,manufacturing_weight_kg,requested_weight_kg,quote_id)
-      values($1,$2,$3,$4,current_date,$5,'normal',$6,'order_confirmed',$7,$8,$8,$9)`, [id, i.company, number ?? `SO-B3-${id.slice(-4)}`, customer, dispatchOn, value, creator,
+      values($1,$2,$3,$4,private.business_today(),$5,'normal',$6,'order_confirmed',$7,$8,$8,$9)`, [id, i.company, number ?? `SO-B3-${id.slice(-4)}`, customer, dispatchOn, value, creator,
       lines.reduce((s, l) => s + (l.kg ?? 0), 0), quote]);
     for (const l of lines) {
       await seed(`insert into order_items(id,company_id,order_id,profile_id,die_id,item_description,quantity_pieces,length_per_piece_m,quantity_kg,manufacturing_weight_kg,section_weight_kg_per_m,gst_percent,technical_spec_snapshot)
@@ -79,7 +79,7 @@ export async function createCashFixture() {
   }
   /** A gated-out dispatch with packed lines (the dispatch workflow's own guards are bypassed; the batch 3 guard is not). */
   async function packDispatch({ id, order, lines, number }) {
-    await seed(`insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles) values($1,$2,$3,$4,current_date,'pending',$5,$6)`,
+    await seed(`insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles) values($1,$2,$3,$4,private.business_today(),'pending',$5,$6)`,
       [id, i.company, order, number ?? `DC-B3-${id.slice(-4)}`, lines.reduce((s, l) => s + l.kg, 0), lines.length]);
     for (const l of lines) {
       await seed(`insert into packing_list_items(id,company_id,dispatch_id,profile_id,bundle_number,number_of_pieces,gross_weight_kg,tare_weight_kg,net_length_m,net_rate,gst_percent,order_item_id,source_kind,source_record_id,

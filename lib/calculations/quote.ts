@@ -86,6 +86,10 @@ const money = (value: number) => roundMoney(nonNegative(value));
 const signedMoney = (value: number) => roundMoney(n(value));
 const qty = (value: number) => roundWeight(nonNegative(value));
 
+// The recovery billet planning uses (order_billet_requirements.extrusion_efficiency_percent). New quote lines start
+// from it, so a quote buys the same metal the factory will plan for.
+export const PLANNING_RECOVERY_PERCENT = 75;
+
 export const SQFT_PER_M2 = 10.76391041671;
 
 // UPGRADE_EOS feature 84: area m2 = total length m x coating perimeter mm / 1,000, then sq ft.
@@ -139,7 +143,7 @@ export function calculateQuoteItem(input: QuoteItemInput): QuoteItemCalculated {
   const length_per_piece_m = nonNegative(input.length_per_piece_m);
   const section_weight_kg_per_m = nonNegative(input.section_weight_kg_per_m);
   const scrap_allowance_percent = nonNegative(input.scrap_allowance_percent);
-  const expected_recovery_percent = input.expected_recovery_percent === undefined ? 100 : nonNegative(input.expected_recovery_percent);
+  const expected_recovery_percent = input.expected_recovery_percent === undefined ? PLANNING_RECOVERY_PERCENT : nonNegative(input.expected_recovery_percent);
   const minimum_billing_weight_kg = nonNegative(input.minimum_billing_weight_kg);
   const die_amortization_type = input.die_amortization_type ?? "full_die_charge";
   const die_amortization_quantity_kg = nonNegative(input.die_amortization_quantity_kg);
@@ -262,6 +266,11 @@ export function getQuoteItemWarnings(input: QuoteItemCalculated, options: { dieS
   const minimumBillingWeightKg = input.minimum_billing_weight_kg ?? 0;
   if (input.section_weight_kg_per_m <= 0) warnings.push({ code: "missing_section_weight", severity: "critical", message: "Missing section weight kg/m. Quote weight and pricing are unreliable." });
   if (input.billet_rate_per_kg <= 0) warnings.push({ code: "missing_billet_rate", severity: "critical", message: "Billet rate is missing. Raw material cost is zero." });
+  const recovery = input.expected_recovery_percent ?? PLANNING_RECOVERY_PERCENT;
+  if (recovery > PLANNING_RECOVERY_PERCENT && recovery <= 100) {
+    const extra = Math.round(input.raw_material_cost * (recovery / PLANNING_RECOVERY_PERCENT - 1));
+    warnings.push({ code: "high_recovery", severity: "warning", message: `Recovery ${recovery}% is above the ${PLANNING_RECOVERY_PERCENT}% used for factory planning.${extra > 0 ? ` At ${PLANNING_RECOVERY_PERCENT}%, metal for this line costs Rs ${extra.toLocaleString("en-IN")} more before scrap credit.` : ""}` });
+  }
   if (input.estimated_profit_amount < 0) warnings.push({ code: "negative_margin", severity: "critical", message: "Selling price is below estimated base cost." });
   if (input.approval_required && input.estimated_profit_amount >= 0) warnings.push({ code: "low_margin", severity: "warning", message: `Estimated profit ${input.estimated_profit_percent.toFixed(2)}% is below minimum ${input.minimum_margin_percent}%.` });
   if (options.dieStatus && ["inactive", "dead"].includes(options.dieStatus)) warnings.push({ code: "inactive_die", severity: "warning", message: `Selected die is ${options.dieStatus.replace(/_/g, " ")}. Confirm before sending.` });

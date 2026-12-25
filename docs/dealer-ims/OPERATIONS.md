@@ -29,7 +29,7 @@
 
 ## Deploy
 
-1. The files `20261224300000` to `20261224670000` are on the hosted project since 25 December 2026 and must not be edited. A change needs a new migration.
+1. The files `20261224300000` to `20261224680000` are on the hosted project since 25 December 2026 and must not be edited. A change needs a new migration.
 2. Run `node scripts/check-migration-checksums.mjs`.
 3. Deploy the application. Without the migrations, the dealer pages say that the database upgrade is missing; the rest of ExtrusionOS works as before.
 4. The owner adds the dealers and their owners' logins. At the first sign-in each dealer's owner completes the onboarding: business details, bank accounts and stores. Nothing else opens before that. People, racks and rules follow.

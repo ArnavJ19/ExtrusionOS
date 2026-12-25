@@ -5,8 +5,8 @@ State on 2026-12-25. This one file holds the closing documents the master prompt
 ## 1. Result
 
 - The development is finished, reviewed and tested. The scope of the tests was the dealer system and its links with ExtrusionOS, not all of ExtrusionOS.
-- The 15 database files `20261224390000` to `20261224670000` are on the hosted project since 2026-12-25: the first 12 since 03:15 IST, the last three (customer messages, AI sales, minimum for one length) since 10:30 IST.
-- The app code is **not committed, not pushed and not deployed**. Until it is deployed nobody can use the new screens.
+- All 25 dealer database files, `20261224300000` to `20261224680000`, are on the hosted project since 2026-12-25. The last one, `680000`, completed the five partly built requirements: piece codes and labels (7, 215), quotation revisions with new prices (138), debit notes to customers (186), Omalco's profit beside the dealer's (322).
+- The app code is committed on the branch `release/om-udyog`, which already holds the latest `main`. It is **not pushed and not deployed**. Until it is deployed nobody can use the new screens.
 - There is no dealer on the live system yet.
 
 ## 2. Database changes
@@ -30,6 +30,7 @@ All files only add. No table, column or record was removed. Never edit them agai
 | `650000_trade_inbox` | A dealer's own WhatsApp number and email address, conversations, customers' files, uncertain delivery |
 | `660000_trade_sales` | AI sales: rules, questions, proformas, the customer's yes, reminders, emergency stop |
 | `670000_trade_lengths` | Minimum for one length, counts by category, the usual length, more figures on the AI sales page |
+| `680000_trade_pieces_revisions` | A code for every piece, quotation revisions, debit notes to customers, both profits side by side |
 
 `650000` to `670000` were built by the session "Missing features build" and reviewed and tested again here before they went live.
 
@@ -79,7 +80,17 @@ Run again on the final code with `650000` to `670000`:
 | Dealer workflows in a real browser on the production build | 57 of 57 |
 | Types, lint, production build | Pass; 2 lint warnings about unused names, no errors |
 
-The full ExtrusionOS suites were left out on purpose, as asked. The 277 report pages were not opened again; the last three files change no report.
+Run on `release/om-udyog`, the dealer work with `680000` merged with `main`. This time the complete ExtrusionOS suites ran:
+
+| Check | Result |
+|---|---|
+| Unit tests | 1,616 of 1,616 |
+| Database tests, all of ExtrusionOS with the dealer system | 2,586 of 2,586 |
+| Browser tests of ExtrusionOS | 748 of 748 |
+| Simultaneous actions on PostgreSQL 18.3, all 572 migrations replayed | 23 of 23 |
+| Dealer workflows in a real browser on the production build | 60 of 60 |
+| Every report, dashboard, form and entry page in a browser | 277 pages, no problem |
+| Types, lint, production build, first-load size | Pass; 2 lint warnings, no errors |
 
 The browser script itself had faults (it read pages before they had loaded, and expected older wording). They were corrected in `scripts/verify-dealer-ims-browser.mjs`.
 
@@ -87,11 +98,11 @@ The browser script itself had faults (it read pages before they had loaded, and 
 
 | Check | Result |
 |---|---|
-| Migration ledger | All 24 dealer files present |
+| Migration ledger | All 25 dealer files present; every migration of this branch is applied |
 | Functions, columns and indexes against the rehearsal | Identical |
-| Dealer tables | 84, all with row level security, none open to a client role |
+| Dealer tables | 85, all with row level security, none open to a client role |
 | Functions a signed-in person can call | 6 gateways only. The workers are open to the service role only |
-| Internal functions a client can run | 0 of 316 |
+| Internal functions a client can run | 0 of 329 |
 | Functions without a fixed search path | 0 |
 | Supabase security advisor | No error for the dealer system. Its 6 warnings are the 6 gateways, which is intended |
 | Trial dealer: onboarding, receipt, sale, reports, invoice paper, integrity, night run | Works in 1 second; rolled back, nothing left behind |
@@ -114,7 +125,7 @@ Measured on 40 copies of the invented year: 8,610 documents, 9,676 bundles, 14,6
 
 ## 7. Known limits
 
-- 9 requirements wait for the dealer's accountant, who must confirm the GST wording. 5 cover part of the requirement. 1 (making an e-way bill) needs the dealer's login to the government portal.
+- 9 requirements wait for the dealer's accountant, who must confirm the GST wording. 1 (making an e-way bill) needs the dealer's login to the government portal.
 - E-way bills and e-invoices are recorded, not filed. Bank and GSTR-2B come from CSV files.
 - Payments to suppliers settle the oldest bill first.
 - Scheduled mails hold a link, not the file.
@@ -126,9 +137,8 @@ Measured on 40 copies of the invented year: 8,610 documents, 9,676 bundles, 14,6
 
 The database is ready. The app needs, in this order:
 
-1. A commit, and a merge with `main`, which has moved on since this branch began. The branch also carries the Reports & Documents Centre commit `05e076f8`.
-2. The project checks on the merged code. Before the commit, `tsconfig.json` and `next-env.d.ts` must point back to the normal build folder.
-3. Deployment with the settings listed in [OPERATIONS.md](../dealer-ims/OPERATIONS.md): delivery cron, email in both directions, WhatsApp, the AI key, push keys.
+1. The owner's word to push `release/om-udyog` and merge it into `main`. It also carries the Reports & Documents Centre. A push to `main` deploys the live app.
+2. Deployment with the settings listed in [OPERATIONS.md](../dealer-ims/OPERATIONS.md): delivery cron, email in both directions, WhatsApp, the AI key, push keys.
 
 Until then the live app runs as before. The hourly dealer jobs find no dealer and do nothing.
 

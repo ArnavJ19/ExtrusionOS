@@ -134,7 +134,7 @@ test("FS-75 stock corrections need a valued item and a fresh request after the a
 });
 test("AP-062 firm demand uses canonical recovery, drafts stay uncertain and free stock is subtracted once", async () => {
   await f.plannedJob({ kg: 800, days: 3 }); await f.plannedJob({ kg: 800, days: 4 }); await f.plannedJob({ kg: 400, days: 3, firm: false });
-  await f.seed("insert into private.billet_batches(company_id,batch_number,alloy,temper,diameter_mm,total_weight_kg,available_weight_kg,status,received_date) values($1,'FREE-1','6063','T5',177.8,500,500,'available',current_date)", [i.company]);
+  await f.seed("insert into private.billet_batches(company_id,batch_number,alloy,temper,diameter_mm,total_weight_kg,available_weight_kg,status,received_date) values($1,'FREE-1','6063','T5',177.8,500,500,'available',private.business_today())", [i.company]);
   const v = await plan("billet_forecast", { show: "all" });
   const group = v.rows.find(x => x.alloy === "6063");
   assert.equal(group.days.length, 7);
@@ -172,7 +172,7 @@ test("AP-062 late, undated and draft purchase supply does not cover an earlier s
   assert.equal(Number(group.days[3].shortfall_kg), 1000);
   assert.equal(Number(group.days[4].shortfall_kg), 0);
   assert.equal(Number(group.peak_shortfall_kg), 1000, "late supply must not hide the prior stockout");
-  await f.seed("update supplier_commitments set current_date_promised=current_date+2 where purchase_order_id=$1", [supply.po]);
+  await f.seed("update supplier_commitments set current_date_promised=private.business_today()+2 where purchase_order_id=$1", [supply.po]);
   group = (await plan("billet_forecast", { show: "all" })).rows[0];
   assert.equal(Number(group.days[3].shortfall_kg), 0);
 });
@@ -226,7 +226,7 @@ test("AP-062 billet counts sum the per-job input basis when billet lengths diffe
 test("AP-062 a planned cast counts as dated supply even when its planned billet rows already exist", async () => {
   await f.plannedJob({ kg: 800, days: 3 });
   const batch = f.next();
-  await f.seed("insert into foundry_batches(id,company_id,batch_number,furnace_name,furnace_number,batch_sequence,production_date,alloy,temper,billet_length_mm,billet_diameter_mm,billet_count,status) values($1,$2,'CAST-F-1','Furnace 1','F1',1,current_date+2,'6063','T5',5800,177.8,10,'planned')", [batch,i.company]);
+  await f.seed("insert into foundry_batches(id,company_id,batch_number,furnace_name,furnace_number,batch_sequence,production_date,alloy,temper,billet_length_mm,billet_diameter_mm,billet_count,status) values($1,$2,'CAST-F-1','Furnace 1','F1',1,private.business_today()+2,'6063','T5',5800,177.8,10,'planned')", [batch,i.company]);
   await f.seed("insert into foundry_billets(company_id,foundry_batch_id,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,status) values($1,$2,'CAST-F-1-1',1,7,177.8,5800,'6063','T5',100,'planned')", [i.company,batch]);
   const group = (await plan("billet_forecast", { show: "all" })).rows[0];
   const expected = Number((await f.one("select coalesce(total_billet_weight_density_kg,total_billet_weight_kg) n from foundry_batches where id=$1", [batch])).n);
@@ -249,7 +249,7 @@ test("AP-062 confirming a shortage creates a single preparation task and no stoc
 });
 test("AP-063 line-level due dates override the order date, basis is visible and snapshots stay immutable per day", async () => {
   const j = await f.plannedJob({ days: 3 });
-  await f.seed("insert into order_line_schedules(order_item_id,company_id,order_id,required_date,updated_by,updated_by_name) values($1,$2,$3,current_date+1,$4,'Fixture owner')", [j.line, i.company, j.order, i.owner]);
+  await f.seed("insert into order_line_schedules(order_item_id,company_id,order_id,required_date,updated_by,updated_by_name) values($1,$2,$3,private.business_today()+1,$4,'Fixture owner')", [j.line, i.company, j.order, i.owner]);
   const result = await plan("predict"); assert.equal(result.examined, 1);
   const rows = await plan("red_list");
   assert.equal(rows.rows.length, 1); assert.equal(rows.rows[0].due_date, istDay(1));
@@ -266,7 +266,7 @@ for (const status of ["planned", "sent_to_vendor", "in_process"]) {
     const job = await f.plannedJob({ days: 2 });
     await f.seed("update order_items set finishing_type='anodizing' where id=$1", [job.line]);
     await f.seed("delete from factory_finishing_lead_times where company_id=$1", [i.company]);
-    await f.seed("insert into finishing_jobs(id,company_id,order_id,production_job_id,finishing_type,sent_date,input_weight_kg,status) values($1,$2,$3,$4,'anodizing',case when $5='planned' then null else current_date-1 end,100,$5)", [f.next(), i.company, job.order, job.job, status]);
+    await f.seed("insert into finishing_jobs(id,company_id,order_id,production_job_id,finishing_type,sent_date,input_weight_kg,status) values($1,$2,$3,$4,'anodizing',case when $5='planned' then null else private.business_today()-1 end,100,$5)", [f.next(), i.company, job.order, job.job, status]);
     await plan("predict");
     const prediction = (await plan("red_list", { show: "all" })).rows[0];
     assert.equal(prediction.estimated_date, null);
@@ -281,7 +281,7 @@ test("AP-063 recorded finishing lead still yields a dated vendor estimate", asyn
   const job = await f.plannedJob({ days: 2 });
   await f.seed("update order_items set finishing_type='anodizing' where id=$1", [job.line]);
   await f.seed("insert into factory_finishing_lead_times(company_id,finishing_type,lead_days,updated_by) values($1,'anodizing',3,$2) on conflict(company_id,finishing_type) do update set lead_days=3", [i.company, i.owner]);
-  await f.seed("insert into finishing_jobs(id,company_id,order_id,production_job_id,finishing_type,sent_date,input_weight_kg,status) values($1,$2,$3,$4,'anodizing',current_date-1,100,'sent_to_vendor')", [f.next(), i.company, job.order, job.job]);
+  await f.seed("insert into finishing_jobs(id,company_id,order_id,production_job_id,finishing_type,sent_date,input_weight_kg,status) values($1,$2,$3,$4,'anodizing',private.business_today()-1,100,'sent_to_vendor')", [f.next(), i.company, job.order, job.job]);
   await plan("predict");
   const prediction = (await plan("red_list", { show: "all" })).rows[0];
   assert.ok(prediction.estimated_date);
@@ -291,6 +291,8 @@ test("AP-063 recorded finishing lead still yields a dated vendor estimate", asyn
 test("AP-085 blockers prevent both direct and proposal month close; second-person exceptions bind exact items", async () => {
   // The shared invoice is dated relative to today; pin it into the month under close so it stays an open item.
   await f.seed("update invoices set invoice_date='2026-10-15' where id=$1", [i.inv2]);
+  // The cash fixture dates this invoice 50 days back; pin it inside the closed month so the test does not drift with the calendar.
+  await f.seed("update invoices set invoice_date='2026-10-20' where id=$1", [i.inv1]);
   const check = await accounts("close_checklist", { month: "2026-10" });
   assert.ok(check.blocking_count > 0);
   await assert.rejects(() => f.call("ap_period", "close_month", { month: "2026-10", reason: "Normal month-end close checks" }, i.owner), /blockers/);

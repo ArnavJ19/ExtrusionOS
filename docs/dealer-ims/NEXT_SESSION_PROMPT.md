@@ -4,15 +4,15 @@ Build every missing and partly done feature listed below in the dealer inventory
 
 ## Where things are
 
-- **New system, work here:** `C:\Users\arnav\OneDrive\Desktop\ExtrusionOS\.worktrees\om-udyog`, branch `feat/om-udyog`. Everything is uncommitted; never reset, stash or discard it.
-- **Old system, read only:** `C:\Users\arnav\OneDrive\Desktop\OM UDYOG INVENTORY MANAGEMENT SYSTEM`. This local folder is the source of truth, not its GitHub copy. Paths marked "Old" below are relative to it; its migrations are in `db/migrations`.
+- **New system, work here:** `.worktrees\om-udyog`, branch `feat/om-udyog`. Everything is uncommitted; never reset, stash or discard it.
+- **Old system, read only:** `OM UDYOG INVENTORY MANAGEMENT SYSTEM`. This local folder is the source of truth, not its GitHub copy. Paths marked "Old" below are relative to it; its migrations are in `db/migrations`.
 - **Read first:** `CLAUDE.md`; in `docs/dealer-ims/` the files `PARITY_MATRIX.md` (section "Not carried over"), `ARCHITECTURE.md`, `CONTROLS.md`, `OPERATIONS.md`, `VERIFICATION.md`; and the memory `extrusionos-om-udyog-module`.
 - For each feature, open the old source before you write anything. This list summarises it; the old code decides the details.
 
 ## Limits
 
 - Do not commit, push or deploy. Do not apply a migration to the live database. Ask me when everything is ready.
-- Migrations `20261224300000` to `20261224670000` are live since 2026-12-25: never edit them. Check the live migration list again before any step on the hosted project.
+- Migrations `20261224300000` to `20261224680000` are live since 2026-12-25: never edit them. Check the live migration list again before any step on the hosted project.
 - Other Claude sessions may be working in this same folder on reporting and analytics. Before you start, list the running sessions and check which files changed recently. Do not edit their area while they are active: `lib/trade/bi/`, `components/modules/trade/bi/`, `app/(dashboard)/ims/{analytics,papers,books,records,planning,care}`, `app/(dashboard)/ims/reports/{builder,dictionary,runs,schedules}`, `docs/om-udyog-bi/`, migrations `500000` to `530000`. In shared files (`lib/trade/model.ts`, `text.ts`, `hindi*.ts`, `scripts/lib/trade-*.mjs`, the scan page) make small edits and read the file again just before each one.
 - The repository is public: no real stock totals, customer data, phone numbers or keys in code, tests or documents.
 

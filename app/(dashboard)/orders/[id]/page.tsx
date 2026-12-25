@@ -444,7 +444,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <h3 className="font-bold tracking-tight text-slate-900">Billet Requirement & Allocation</h3>
-                <p className="mt-1 text-xs font-semibold text-slate-500">Calculated at 75% extrusion efficiency and allocated by alloy/diameter priority.</p>
+                <p className="mt-1 text-xs font-semibold text-slate-500">Calculated at 75% extrusion efficiency and allocated by alloy/diameter priority. Allocation is by metal weight, so short billets raise the number required.</p>
               </div>
               <Badge value={order.billet_allocation_status ?? "not_required"} />
             </CardHeader>

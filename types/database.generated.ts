@@ -30919,6 +30919,50 @@ isOneToOne: false
       referencedColumns: ["company_id","id"]
     }
                   ]
+                },"trade_pieces": {
+                  Row: {
+                    "code": string,"company_id": string,"created_at": string,"created_by": string,"first_lot_id": string,"id": string,"length_mm": number | null,"lot_id": string,"out_at": string | null,"out_movement_id": string | null,"out_why": string | null,"piece_no": number,"product_id": string,"state": string,"token": string,"unit_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"company_id": string,"created_at"?: string,"created_by": string,"first_lot_id": string,"id"?: string,"length_mm"?: number | null,"lot_id": string,"out_at"?: string | null,"out_movement_id"?: string | null,"out_why"?: string | null,"piece_no": number,"product_id": string,"state"?: string,"token": string,"unit_id": string
+                  }
+                  Update: {
+                    "code"?: string,"company_id"?: string,"created_at"?: string,"created_by"?: string,"first_lot_id"?: string,"id"?: string,"length_mm"?: number | null,"lot_id"?: string,"out_at"?: string | null,"out_movement_id"?: string | null,"out_why"?: string | null,"piece_no"?: number,"product_id"?: string,"state"?: string,"token"?: string,"unit_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trade_pieces_company_id_first_lot_id_fkey"
+      columns: ["company_id","first_lot_id"]
+isOneToOne: false
+      referencedRelation: "trade_lots"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "trade_pieces_company_id_lot_id_fkey"
+      columns: ["company_id","lot_id"]
+isOneToOne: false
+      referencedRelation: "trade_lots"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "trade_pieces_company_id_out_movement_id_fkey"
+      columns: ["company_id","out_movement_id"]
+isOneToOne: false
+      referencedRelation: "trade_movements"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "trade_pieces_company_id_product_id_fkey"
+      columns: ["company_id","product_id"]
+isOneToOne: false
+      referencedRelation: "trade_products"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "trade_pieces_company_id_unit_id_fkey"
+      columns: ["company_id","unit_id"]
+isOneToOne: false
+      referencedRelation: "trade_units"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
                 },"trade_pins": {
                   Row: {
                     "company_id": string,"failed": number,"failed_total": number,"locked_until": string | null,"pin_hash": string,"set_at": string,"unit_id": string,"user_id": string

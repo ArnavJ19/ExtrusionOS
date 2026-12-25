@@ -6,12 +6,12 @@ State on 2026-12-25, 03:30 IST. The open points of the earlier handover are clos
 
 - All 340 requirements are built. 330 are verified, 9 wait for the dealer's accountant, 1 needs a government login. See [REQUIREMENTS_TRACKER.md](REQUIREMENTS_TRACKER.md).
 - The speed fault is fixed: 2.8 s for the slowest report on 8,610 documents.
-- The database files up to `20261224640000` are live. **The app is not committed, pushed or deployed.**
+- All 25 database files are live. The app is committed on `release/om-udyog`, merged with `main`, and **not pushed or deployed**.
 
 ## 2. Limits that apply
 
 - No commit, push or deployment without the owner's word.
-- Files `20261224300000` to `20261224640000` are live: never edit them.
+- Files `20261224300000` to `20261224680000` are live: never edit them.
 - The repository is public: no real stock figures, customers, phone numbers or keys in code, tests or documents.
 
 ## 3. Status lists
@@ -20,8 +20,8 @@ State on 2026-12-25, 03:30 IST. The open points of the earlier handover are clos
 
 ## 4. What to do next
 
-1. `650000` to `670000` (customer messages, AI sales, minimum for one length) are finished and live since 2026-12-25, 10:30 IST. Never edit them. `.worktrees/om-udyog-tested-2026-12-25.tar.gz` holds the exact code the last tests ran on. It is outside git.
-2. Commit, merge with `main`, run the project checks, deploy. See section 8 of the completion report.
+1. With the owner's word: push `release/om-udyog`, merge it into `main`, deploy. See section 8 of the completion report.
+2. Take the exercise with real people and devices in [VERIFICATION.md](../dealer-ims/VERIFICATION.md).
 3. The accountant checks the GST papers and reports.
 4. Print the picture albums again if they are wanted: five papers have a new layout since the last set.
 
@@ -65,7 +65,7 @@ Clients cannot reach any table. Everything goes through `public.trade_command` a
 - Forecasts need sales history; products with too little are left out.
 - Never tried live: email, file storage, label printers, phone camera. The Hindi needs a reader.
 
-**Outside this work, not fixed:** some other ERP pages use browser-only helpers on the server, the same defect that crashed two pages here. Look at `dies/[id]/passport`, `maintenance/work-orders/[id]`, `maintenance/reliability`, `tasks/execution/new`, `tasks/commercial/new`, `documents/(centre)` templates, reports and approvals, and `components/modules/home-work/home-work-action.tsx`.
+**Outside this work, not fixed:** some other ERP pages use browser-only helpers on the server, the same defect that crashed two pages here. Checked again on 2026-12-25: `dies/[id]/passport`, `maintenance/work-orders/[id]`, `tasks/execution/new` and `tasks/commercial/new` are affected and are on `main` already; `components/modules/home-work/home-work-action.tsx` should be looked at too. The pages under `documents/(centre)` and `maintenance/reliability` only pass style names, which works.
 
 ## 8. Practical notes
 
@@ -73,7 +73,7 @@ Clients cannot reach any table. Everything goes through `public.trade_command` a
 - Run a test: `node --experimental-strip-types --test tests/trade-bi-unit.test.mjs`. The complete acceptance file takes about 15 minutes.
 - Evidence comes from environment variables: `TRADE_EVIDENCE_REPORTS`, `TRADE_EVIDENCE_PAPERS`, `TRADE_EVIDENCE_RECORDS`.
 - Speed: `node --experimental-strip-types scripts/measure-dealer-bi.mjs 12 out.json`, with the same template variable.
-- Preview: build with `NEXT_DIST_DIR=.next-bi`, `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:5311`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=synthetic-key` and `APP_URL=http://127.0.0.1:4311`, then `scripts/dealer-bi-preview.mjs --start` with the same `NEXT_DIST_DIR`. The build rewrites `tsconfig.json` and `next-env.d.ts`; put them back. Both now point to `.next-floor`, a build folder this work did not use; look at them before any commit.
+- Preview: build with `NEXT_DIST_DIR=.next-bi`, `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:5311`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=synthetic-key` and `APP_URL=http://127.0.0.1:4311`, then `scripts/dealer-bi-preview.mjs --start` with the same `NEXT_DIST_DIR`. The build rewrites `tsconfig.json` and `next-env.d.ts`; put them back. Never commit them with a private build folder in them.
 - A new phrase on a screen or in the database without Hindi fails `tests/trade-hindi.test.mjs`.
-- `node_modules` in the worktree is a link to the main folder. Remove the link before deleting the worktree.
+- `node_modules` in `.worktrees/om-udyog` is a link to the main folder. Remove the link before deleting that worktree. `.worktrees/om-udyog-main` has its own.
 - Helper scripts and logs are in a temporary folder that Windows may clear. They only wrap the commands above.

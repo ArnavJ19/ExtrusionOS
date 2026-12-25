@@ -6,14 +6,14 @@ Run on 25 December 2026, on local databases with synthetic data unless a line sa
 
 | Check | Result |
 |---|---|
-| Dealer system database tests, on the replayed migration chain | 230 of 230, with every person signed in as a real dealer login |
-| Dealer system unit tests | 71 of 71, including ones that fail when a screen phrase, a database sentence or an alert has no Hindi, or a printed page lacks a letter |
-| Simultaneous sessions on PostgreSQL 18.3 | 21 of 21: sales, reservations, approvals, offline sales, PINs, scans against a dispatch, rack audits, the night run, messages, phone alerts, customer messages counted once, one proforma and one order from several workers, the emergency stop against two senders, the last place in a bin, a counted difference against "the rest is as recorded" |
-| Screens driven as real roles on the production build | 57 of 57 workflows, in English and Hindi and at phone width, with the pictures looked at |
-| All 570 migrations on an empty PostgreSQL 18.3 | Applied |
-| Full unit layer | 1,612 of 1,612 |
-| Full database layer | 2,560 of 2,560 |
-| All existing browser tests of ExtrusionOS | 747 of 747 |
+| Dealer system database tests, on the replayed migration chain | All 30 test files pass, with every person signed in as a real dealer login |
+| Dealer system unit tests | All pass, including ones that fail when a screen phrase, a database sentence or an alert has no Hindi, or a printed page lacks a letter |
+| Simultaneous sessions on PostgreSQL 18.3 | 23 of 23: sales, reservations, approvals, offline sales, PINs, scans against a dispatch, rack audits, the night run, messages, phone alerts, customer messages counted once, one proforma and one order from several workers, the emergency stop against two senders, the last place in a bin, a counted difference against "the rest is as recorded", piece codes given twice, a debit note against a cancellation |
+| Screens driven as real roles on the production build | 60 of 60 workflows, in English and Hindi and at phone width, with the pictures looked at |
+| All 572 migrations on an empty PostgreSQL 18.3 | Applied |
+| Full unit layer | 1,616 of 1,616 |
+| Full database layer | 2,586 of 2,586 |
+| All existing browser tests of ExtrusionOS | 748 of 748 |
 | Type check, lint, production build | Pass |
 | Migration rehearsal with a real backup | 24 December 2026: pieces equal, no ledger fault. See [MIGRATION.md](MIGRATION.md) |
 
@@ -38,7 +38,7 @@ After every step the database compares each bundle with its ledger account and i
 
 | Point | Finding |
 |---|---|
-| Tables | 84 of 84 have row level security and give no right to any client role |
+| Tables | 85 of 85 have row level security and give no right to any client role |
 | Functions | No internal `trade_*` function can be called by a client. `trade_command` and `trade_read` need an active login of Omalco or of an open dealer; anonymous visitors are refused |
 | `security definer` functions | All have a fixed `search_path` |
 | Dealer | Taken from the signed-in person. A dealer login that names another dealer is refused. Tests try stock, documents, bundles, scans, customers, suppliers, payments, files, reports and labels across two dealers in both directions |

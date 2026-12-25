@@ -36,7 +36,7 @@ async function press() {
 }
 async function breakdown(id = f.next(), machine = PRESS, company = i.company) {
   await f.raw(`insert into breakdown_logs(id,company_id,machine_id,machine_type,issue_description,status,machine_ref_id,start_time,breakdown_date)
-    values($1,$2,'P1','extrusion_press','Main cylinder seal leaking','open',$3,now(),current_date)`, [id, company, machine]);
+    values($1,$2,'P1','extrusion_press','Main cylinder seal leaking','open',$3,now(),private.business_today())`, [id, company, machine]);
   return id;
 }
 const events = (type) => rows("select * from domain_events where event_type=$1 order by occurred_at", [type]);
@@ -72,7 +72,7 @@ test("events: each business change writes one event with a delivery per subscrib
   // Dispatch gated out, invoice issued, payment received; a refund is not a payment received.
   const o = await f.order({ kg: 570 });
   const dispatch = f.next();
-  await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,vehicle_number,lr_number,transporter_name) values($1,$2,$3,'DC-EV-1',current_date,'pending',570,'MH12AB1234','LR-77','VRL')",
+  await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,vehicle_number,lr_number,transporter_name) values($1,$2,$3,'DC-EV-1',private.business_today(),'pending',570,'MH12AB1234','LR-77','VRL')",
     [dispatch, i.company, o.order]);
   await f.raw("update dispatches set transporter_name='VRL Logistics' where id=$1", [dispatch]);
   assert.equal((await events("dispatch.gated_out")).length, 0, "not yet out of the gate");
@@ -83,7 +83,7 @@ test("events: each business change writes one event with a delivery per subscrib
 
   const inv = f.next();
   await f.raw(`insert into invoices(id,company_id,customer_id,order_id,invoice_number,invoice_date,due_date,status,subtotal,grand_total,amount_paid,issued_at,place_of_supply_state_code)
-    values($1,$2,$3,$4,'OMX/EV/1',current_date,current_date+30,'sent',10000,11800,0,now(),'27')`, [inv, i.company, i.customer2, o.order]);
+    values($1,$2,$3,$4,'OMX/EV/1',private.business_today(),private.business_today()+30,'sent',10000,11800,0,now(),'27')`, [inv, i.company, i.customer2, o.order]);
   assert.equal((await events("invoice.issued")).length, 1);
   await f.raw("insert into payments(id,company_id,invoice_id,amount,payment_method,payment_type,payment_status,reference_number) values($1,$2,$3,5000,'bank_transfer','RECEIPT','PAID','UTR-1')", [f.next(), i.company, inv]);
   await f.raw("insert into payments(id,company_id,invoice_id,amount,payment_method,payment_type,payment_status) values($1,$2,$3,100,'bank_transfer','REFUND','PAID')", [f.next(), i.company, inv]);
@@ -93,8 +93,8 @@ test("events: each business change writes one event with a delivery per subscrib
 
   // Inspection failed; a passed inspection is not an event. A die back from trial is ready.
   const job = await f.job({ kg: 400 });
-  await f.raw("insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status,batch_number,inspector_name) values($1,$2,$3,$4,current_date,120,'approved','B-OK','R. Patil')", [f.next(), i.company, job, i.profile2]);
-  await f.raw("insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status,batch_number) values($1,$2,$3,$4,current_date,80,'rejected','B-77')", [f.next(), i.company, job, i.profile2]);
+  await f.raw("insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status,batch_number,inspector_name) values($1,$2,$3,$4,private.business_today(),120,'approved','B-OK','R. Patil')", [f.next(), i.company, job, i.profile2]);
+  await f.raw("insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status,batch_number) values($1,$2,$3,$4,private.business_today(),80,'rejected','B-77')", [f.next(), i.company, job, i.profile2]);
   const failed = await events("inspection.failed");
   assert.equal(failed.length, 1); assert.equal(failed[0].entity_label, "Inspection batch B-77");
   const die = await f.die({ status: "trial" });
@@ -115,9 +115,9 @@ test("events: a failure to write an event is recorded and never blocks the busin
 
 test("scan: overdue invoices and dies due for nitriding raise one event per week / due date however often it runs", async () => {
   const inv = await f.invoice({ kg: 100, rate: 300 });
-  await f.seed("update invoices set due_date=current_date-12 where id=$1", [inv.invoice]);
+  await f.seed("update invoices set due_date=private.business_today()-12 where id=$1", [inv.invoice]);
   const die = await f.die({});
-  await f.seed("insert into die_health_metrics(company_id,die_id,next_nitriding_due_date,kg_since_nitriding) values($1,$2,current_date+1,8200)", [i.company, die]);
+  await f.seed("insert into die_health_metrics(company_id,die_id,next_nitriding_due_date,kg_since_nitriding) values($1,$2,private.business_today()+1,8200)", [i.company, die]);
   await tick(); await tick();
   const overdue = await events("invoice.overdue");
   assert.equal(overdue.length, 1); assert.equal(overdue[0].payload.days_overdue, 12);
@@ -133,7 +133,7 @@ test("scan: overdue invoices and dies due for nitriding raise one event per week
 test("dispatcher: a breakdown becomes a task, act-now alerts, a re-plan task listing the work at risk, and a count; a second run changes nothing", async () => {
   await press();
   const pj = await f.plannedJob({ kg: 600 });
-  await f.seed("update orders set expected_dispatch_date=current_date+1 where id=$1", [pj.order]);
+  await f.seed("update orders set expected_dispatch_date=private.business_today()+1 where id=$1", [pj.order]);
   await f.seed("update production_jobs set job_number='PJ-RISK-1' where id=$1", [pj.job]);
   await f.seed("insert into production_plan_slots(company_id,production_job_id,machine_id,planned_start_at,planned_end_at,status) values($1,$2,$3,now(),now()+interval '2 days','scheduled')", [i.company, pj.job, PRESS]);
   const b = await breakdown();
@@ -174,7 +174,7 @@ test("dispatcher: the task subscriber skips a record that already has an open ta
   const insp = f.next();
   await f.seed("insert into tasks(company_id,title,task_type,status,related_entity_type,related_entity_id) values($1,'Already handling','general','open','quality_inspection',$2)", [i.company, insp]);
   await f.seed("insert into notifications(company_id,recipient_role,notification_type,severity,title,related_entity_id,fanned_out_at) values($1,'quality','qc_alert','critical','QC module alert',$2,now())", [i.company, insp]);
-  await f.raw("insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status) values($1,$2,$3,$4,current_date,50,'rework')", [insp, i.company, job, i.profile2]);
+  await f.raw("insert into quality_inspections(id,company_id,production_job_id,profile_id,inspection_date,quantity_checked_kg,status) values($1,$2,$3,$4,private.business_today(),50,'rework')", [insp, i.company, job, i.profile2]);
   await tick();
   const [e] = await events("inspection.failed");
   const d = Object.fromEntries((await deliveries(e.id)).map(x => [x.subscriber, x]));
@@ -318,7 +318,7 @@ test("escalation: an unacknowledged act-now goes to the supervisor, then the man
 });
 
 test("digest: FYI items become one daily digest notification at the person's hour, emailed by the worker", async () => {
-  await f.raw("insert into notifications(company_id,recipient_user_id,notification_type,severity,title) values($1,$2,'inv','info','Invoice A issued'),($1,$2,'inv','info','Invoice B issued')", [i.company, i.accounts]);
+  await f.raw("insert into notifications(company_id,recipient_user_id,notification_type,severity,title,created_at) values($1,$2,'inv','info','Invoice A issued',now()-interval '2 minutes'),($1,$2,'inv','info','Invoice B issued',now()-interval '1 minute')", [i.company, i.accounts]);
   await tick();
   assert.equal((await one("select count(*)::int n from notification_deliveries where user_id=$1 and channel='digest' and state='held'", [i.accounts])).n, 2);
   await f.seed("update notification_deliveries set next_attempt_at=now()-interval '1 minute' where user_id=$1 and channel='digest'", [i.accounts]);
@@ -390,7 +390,7 @@ test("WhatsApp: the dispatch notice carries a customer status link; claim leases
   const o = await f.order({ kg: 570 });
   await f.raw("delete from domain_events");
   const dispatch = f.next();
-  await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,vehicle_number,lr_number,transporter_name) values($1,$2,$3,'DC-WA-9',current_date,'pending',570,'MH12AB1234','LR-77','VRL')",
+  await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,vehicle_number,lr_number,transporter_name) values($1,$2,$3,'DC-WA-9',private.business_today(),'pending',570,'MH12AB1234','LR-77','VRL')",
     [dispatch, i.company, o.order]);
   await f.gateOut(dispatch);
   await tick();
@@ -629,7 +629,7 @@ test("export rows: the person's own list page with its role check, all pages up 
 test("events: job completed, expense approval, owner brief; no event writes an emit error", async () => {
   const o = await f.order({ kg: 570 });
   const job = f.next();
-  await f.seed("insert into production_jobs(id,company_id,order_id,source_line_id,profile_id,status,planned_date,planned_quantity_kg,job_number) values($1,$2,$3,$4,$5,'in_progress',current_date,570,'JOB-EV-1')", [job, i.company, o.order, o.line, i.profile2]);
+  await f.seed("insert into production_jobs(id,company_id,order_id,source_line_id,profile_id,status,planned_date,planned_quantity_kg,job_number) values($1,$2,$3,$4,$5,'in_progress',private.business_today(),570,'JOB-EV-1')", [job, i.company, o.order, o.line, i.profile2]);
   // The completion workflow and its downstream effects are covered by their own tests; here only the event matters.
   for (const { tgname } of await rows("select tgname from pg_trigger where tgrelid='public.production_jobs'::regclass and not tgisinternal and tgname <> 'zzzzz_fs_domain_events'"))
     await f.raw(`alter table production_jobs disable trigger "${tgname}"`);
@@ -638,10 +638,10 @@ test("events: job completed, expense approval, owner brief; no event writes an e
   assert.equal(done?.summary, "Job JOB-EV-1 completed: 398 kg");
   const exp = f.next();
   await f.raw(`insert into expense_ledger(id,company_id,expense_number,vendor_id,expense_category,description,total_amount,approval_status,created_by,invoice_date,currency)
-    values($1,$2,'EXP-EV-1',$3,'repairs','Hydraulic seal kit',8500,'pending_approval',$4,current_date,'INR')`, [exp, i.company, i.vendor, i.accounts2]);
+    values($1,$2,'EXP-EV-1',$3,'repairs','Hydraulic seal kit',8500,'pending_approval',$4,private.business_today(),'INR')`, [exp, i.company, i.vendor, i.accounts2]);
   const [apv] = await events("approval.requested");
   assert.equal(apv.payload.source_type, "expense"); assert.equal(apv.payload.requested_by, i.accounts2);
-  await f.raw("insert into owner_daily_digests(company_id,digest_date,metrics,message) values($1,current_date,'{}','3 orders due today; Press 2 down since 06:10')", [i.company]);
+  await f.raw("insert into owner_daily_digests(company_id,digest_date,metrics,message) values($1,private.business_today(),'{}','3 orders due today; Press 2 down since 06:10')", [i.company]);
   const [brief] = await events("brief.ready");
   assert.equal(brief.summary, "3 orders due today; Press 2 down since 06:10");
   await tick();
