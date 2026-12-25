@@ -7,14 +7,12 @@ import {
   APPROVAL_KINDS, APPROVAL_LABEL, CONDITION_METRICS, FAILURE_LABEL, FAILURE_MODES, FAILURE_OUTCOMES, METRIC_LABEL, OUTCOME_LABEL, PRIORITIES, SOURCE_KINDS,
   SOURCE_LABEL, fitnessSchema, fitnessSummary, kg, workOrderActions, type DieFitness, type DiePassport, type WorkOrder,
 } from "@/lib/dies/engineering";
+import { box, day, when } from "./engineering-display";
 import type { z } from "zod";
 import type { breachSchema, ruleListSchema } from "@/lib/dies/engineering";
 
-export const box = "min-w-0 rounded-3xl border border-slate-200 bg-white p-5";
 const field = "min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950";
 const label = "block min-w-0 text-sm font-semibold";
-export const when = (v: string | null | undefined) => v ? new Date(v).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "—";
-export const day = (v: string | null | undefined) => v ? new Date(`${v.slice(0, 10)}T00:00:00+05:30`).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" }) : "—";
 type Option = { id: string; label: string };
 
 function useCommand() {

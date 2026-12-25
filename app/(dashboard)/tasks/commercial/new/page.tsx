@@ -2,7 +2,8 @@ import { homeForHubNew } from "@/lib/navigation/home-work";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
-import { CommercialMutationForm, COMMERCIAL_ACTION_FORMS } from "@/components/modules/commercial/mutation-form";
+import { COMMERCIAL_ACTION_FORMS } from "@/components/modules/commercial/action-forms";
+import { CommercialMutationForm } from "@/components/modules/commercial/mutation-form";
 import { getSessionContext } from "@/lib/auth";
 import { canUseCommercialAction, type CommercialAction } from "@/lib/workflow/commercial";
 
