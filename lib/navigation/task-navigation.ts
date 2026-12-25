@@ -33,15 +33,15 @@ const rolePriorities: Partial<Record<UserRole, string[]>> = {
   accounts: ["/dashboard", "/invoices", "/payments", "/expenses", "/tasks"],
   quality: ["/dashboard", "/quality", "/orders", "/tasks", "/profiles"],
   viewer: ["/dashboard", "/orders", "/reports", "/tasks", "/inventory"],
-  dealer_admin: ["/dashboard", "/dealer-orders", "/dealer-inventory", "/tasks"],
-  dealer_staff: ["/dashboard", "/dealer-orders", "/dealer-inventory", "/tasks"]
+  dealer_admin: ["/ims", "/dashboard", "/tasks"],
+  dealer_staff: ["/ims", "/dashboard", "/tasks"]
 };
 
 const groupByHref: Record<string, string> = {
   "/dashboard": "Daily work", "/dashboard/kpis": "Daily work", "/command-center": "Daily work", "/tasks": "Daily work",
   "/customers": "Sales", "/crm": "Sales", "/quotes": "Sales", "/ai/quotation-assistant": "Sales", "/systems-configurator": "Sales", "/communications/whatsapp": "Sales", "/tenders": "Sales",
   "/orders": "Factory", "/production": "Factory", "/foundry": "Factory", "/packaging": "Factory", "/quality": "Factory", "/dies": "Factory", "/die-intelligence": "Factory", "/machines": "Factory", "/maintenance": "Factory", "/energy": "Factory",
-  "/inventory": "Stock", "/profiles": "Stock", "/dealer-inventory": "Stock", "/vendors": "Stock", "/barcode": "Stock", "/scan": "Stock", "/mobile": "Stock", "/discrepancies": "Stock",
+  "/inventory": "Stock", "/ims": "Stock", "/dealers": "Stock", "/profiles": "Stock", "/dealer-inventory": "Stock", "/vendors": "Stock", "/barcode": "Stock", "/scan": "Stock", "/mobile": "Stock", "/discrepancies": "Stock",
   "/dispatches": "Dispatch", "/dealer-orders": "Dispatch", "/exports": "Dispatch",
   "/expenses": "Accounts", "/invoices": "Accounts", "/payments": "Accounts", "/profitability": "Accounts", "/reports": "Accounts", "/analytics": "Accounts", "/insights": "Accounts",
   "/documents": "Records", "/documents/intelligence": "Records", "/compliance": "Records", "/automation": "Records", "/audit-logs": "Records",

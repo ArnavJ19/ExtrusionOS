@@ -1,0 +1,9 @@
+// Tells the readers of a scheduled report that it is ready. The mail holds a link, never figures: the report opens under the reader's own rights.
+type Claimed = { id: string; name: string; from: string; to: string; dealer: string; emails: string[] };
+type Send = (m: { to: string; subject: string; text: string; html: string; idempotencyKey: string }) => Promise<{ success: boolean; error?: string }>;
+const safe = (s: string) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+export async function mailReports(o: { base: string; send: Send; call: (command: string, payload: Record<string, unknown>) => Promise<any> }): Promise<{ sent: number; failed: number; errors: string[] }> {
+  const out = { sent: 0, failed: 0, errors: [] as string[] }; let list: Claimed[]; try { list = await o.call("claim", {}); } catch (e) { return { ...out, errors: [`reports: ${(e as Error).message}`] }; }
+  for (const r of list ?? []) { const link = `${o.base.replace(/\/$/, "")}/ims/reports/runs/${r.id}`, title = `${r.name} · ${r.dealer}`, period = `${r.from} to ${r.to}`; let error = r.emails.length ? "" : "None of the readers has an email address"; for (const to of r.emails) { const s = await o.send({ to, subject: title, text: `${r.name}\n${period}\n\n${link}\n\nSign in to open the report.`, html: `<p><b>${safe(r.name)}</b><br>${safe(period)}</p><p><a href="${safe(link)}">Open the report</a></p><p>Sign in to open it.</p>`, idempotencyKey: `trade-report-${r.id}-${to}` }).catch(e => ({ success: false, error: (e as Error).message })); if (!s.success) error = s.error ?? "The mail was not accepted"; }
+    if (error) out.failed++; else out.sent++; try { await o.call("mark", { id: r.id, ok: !error, error }); } catch (e) { out.errors.push(`report ${r.id}: ${(e as Error).message}`); } } return out;
+}

@@ -51,6 +51,8 @@ export type DocumentIdentity = {
   meta?: [string, string | null | undefined][];
   stamp?: { text: string; tone?: StampTone } | null;
   footerNote?: string;
+  /** The engine's own words in another language; English when left out. */
+  labels?: { generated?: (at: string) => string; page?: (n: number, of: number) => string; forName?: (name: string) => string; continued?: (title: string) => string };
   orientation?: "portrait" | "landscape";
   generatedAt?: Date;
   /** PDF metadata */
@@ -64,6 +66,10 @@ export type PdfCell = string | number | null | undefined;
 export type PdfTableRow = PdfCell[] | { cells: PdfCell[]; kind?: "body" | "group" | "total" | "subtotal" };
 export type PdfTableOptions = {
   size?: number; headerSize?: number; emptyText?: string; blank?: string;
+  /** Points; a table narrower than the page leaves room for a figure beside it. */
+  width?: number;
+  /** Colour or weight of one line of a body cell, e.g. figures that went in or out. */
+  mark?: (row: number, column: number, line: number) => { color?: Color; bold?: boolean } | undefined;
   /** Points of following content (e.g. signatures) kept on the same page as the table's last row. */
   keepWithNext?: number;
 };
@@ -340,7 +346,7 @@ export class PdfDocumentWriter {
     const top = this.height - MARGIN_TOP;
     const { identity } = this;
     const reference = [identity.title, identity.number].filter(Boolean).join(" ");
-    const rightText = `${reference} (continued)`;
+    const rightText = identity.labels?.continued?.(reference) ?? `${reference} (continued)`;
     const rightWidth = this.measure(rightText, 8);
     let nameX = this.left;
     if (this.logo) {
@@ -358,12 +364,12 @@ export class PdfDocumentWriter {
 
   private drawFooters() {
     const pages = this.pdf.getPages();
-    const generated = `Generated ${pdfDateTime(this.identity.generatedAt ?? new Date())}`;
+    const at = pdfDateTime(this.identity.generatedAt ?? new Date()), generated = this.identity.labels?.generated?.(at) ?? `Generated ${at}`;
     const note = this.identity.footerNote ?? "This is a computer-generated document.";
     let lastLineY = FOOTER_TEXT_Y;
     pages.forEach((page, index) => {
       page.drawLine({ start: { x: this.left, y: FOOTER_RULE_Y }, end: { x: this.right, y: FOOTER_RULE_Y }, thickness: 0.5, color: PDF_COLORS.rule });
-      const right = `${this.identity.number ? `${clean(this.identity.number)}   ·   ` : ""}Page ${index + 1} of ${pages.length}`;
+      const right = `${this.identity.number ? `${clean(this.identity.number)}   ·   ` : ""}${this.identity.labels?.page?.(index + 1, pages.length) ?? `Page ${index + 1} of ${pages.length}`}`;
       const rightWidth = this.measure(right, 7);
       // A long note takes a second line rather than being cut off; the timestamp is never dropped.
       const leftWidth = this.contentWidth - rightWidth - 24;
@@ -514,6 +520,7 @@ export class PdfDocumentWriter {
    */
   table(columns: PdfTableColumn[], rows: PdfTableRow[], options: PdfTableOptions = {}) {
     const size = options.size ?? 8;
+    const tableWidth = Math.min(options.width ?? this.contentWidth, this.contentWidth), to = this.left + tableWidth;
     const headerSize = options.headerSize ?? 7.3;
     const blank = options.blank ?? PDF_BLANK;
     const padX = 4;
@@ -521,7 +528,7 @@ export class PdfDocumentWriter {
     const lineHeight = Math.round(size * 1.3 * 10) / 10;
     const headerLineHeight = Math.round(headerSize * 1.25 * 10) / 10;
     const totalWeight = columns.reduce((sum, column) => sum + column.width, 0) || 1;
-    const widths = columns.map((column) => (column.width / totalWeight) * this.contentWidth);
+    const widths = columns.map((column) => (column.width / totalWeight) * tableWidth);
     const xs = widths.map((_, index) => this.left + widths.slice(0, index).reduce((sum, width) => sum + width, 0));
     // A text column that follows a figure column gets extra lead so the two never touch.
     const lead = columns.map((column, index) => ((column.align ?? "left") === "left" && index > 0 && columns[index - 1].align === "right" ? 7 : 0));
@@ -550,20 +557,20 @@ export class PdfDocumentWriter {
     };
     const drawHeader = () => {
       const top = this.y;
-      this.rect(this.left, top - headerHeight, this.contentWidth, headerHeight, { fill: PDF_COLORS.fill });
-      this.rule(top, { thickness: 0.9, color: PDF_COLORS.ink });
+      this.rect(this.left, top - headerHeight, tableWidth, headerHeight, { fill: PDF_COLORS.fill });
+      this.rule(top, { to, thickness: 0.9, color: PDF_COLORS.ink });
       headerLines.forEach((lines, index) => lines.forEach((line, lineIndex) => {
         this.text(line, cellX(index), top - padV - headerSize * 0.92 - lineIndex * headerLineHeight,
           { size: headerSizes[index], bold: true, color: PDF_COLORS.ink, align: columns[index].align ?? "left" });
       }));
       this.y = top - headerHeight;
-      this.rule(this.y, { thickness: 0.6, color: PDF_COLORS.rule });
+      this.rule(this.y, { to, thickness: 0.6, color: PDF_COLORS.rule });
     };
 
     const normalized = rows.map((row) => (Array.isArray(row) ? { cells: row, kind: "body" as const } : { cells: row.cells, kind: row.kind ?? "body" }));
     /** Lines per cell plus the font size of each wrapped cell. */
     const layout = (row: (typeof normalized)[number]) => {
-      if (row.kind === "group") return { cells: [this.wrap(cellText(row.cells[0], blank), size, this.contentWidth - padX * 2, true)], sizes: [size] };
+      if (row.kind === "group") return { cells: [this.wrap(cellText(row.cells[0], blank), size, tableWidth - padX * 2, true)], sizes: [size] };
       const bold = row.kind === "total" || row.kind === "subtotal";
       const sizes: number[] = [];
       const cells = columns.map((_, index) => {
@@ -587,7 +594,7 @@ export class PdfDocumentWriter {
     if (!normalized.length) {
       this.text(options.emptyText ?? "No records.", this.left + padX, this.y - padV - size, { size, color: PDF_COLORS.muted });
       this.y -= lineHeight + padV * 2;
-      this.rule(this.y, { thickness: 0.9, color: PDF_COLORS.ink });
+      this.rule(this.y, { to, thickness: 0.9, color: PDF_COLORS.ink });
       this.y -= 12;
       return;
     }
@@ -600,7 +607,7 @@ export class PdfDocumentWriter {
     normalized.forEach((row, rowIndex) => {
       const laid = layout(row);
       let remaining = laid.cells;
-      const bold = row.kind === "total" || row.kind === "subtotal";
+      const bold = row.kind === "total" || row.kind === "subtotal", mark = (column: number, line: number) => bold ? undefined : options.mark?.(rowIndex, column, line);
       for (;;) {
         const lines = Math.max(1, ...remaining.map((cell) => cell.length));
         const needed = lines * lineHeight + padV * 2;
@@ -621,10 +628,10 @@ export class PdfDocumentWriter {
         }
         const height = slice * lineHeight + padV * 2;
         const top = this.y;
-        if (row.kind === "group") this.rect(this.left, top - height, this.contentWidth, height, { fill: PDF_COLORS.groupFill });
+        if (row.kind === "group") this.rect(this.left, top - height, tableWidth, height, { fill: PDF_COLORS.groupFill });
         if (bold) {
-          this.rect(this.left, top - height, this.contentWidth, height, { fill: PDF_COLORS.fill });
-          this.rule(top, { thickness: 0.8, color: PDF_COLORS.ink });
+          this.rect(this.left, top - height, tableWidth, height, { fill: PDF_COLORS.fill });
+          this.rule(top, { to, thickness: 0.8, color: PDF_COLORS.ink });
         }
         if (row.kind === "group") {
           remaining[0].slice(0, slice).forEach((line, lineIndex) =>
@@ -633,18 +640,18 @@ export class PdfDocumentWriter {
           remaining.forEach((cell, index) => cell.slice(0, slice).forEach((line, lineIndex) => {
             if (!line) return;
             this.text(line, cellX(index), top - padV - size * 0.95 - lineIndex * lineHeight,
-              { size: wraps[index] ? laid.sizes[index] : fitSize(line, index, bold), bold, color: PDF_COLORS.ink, align: columns[index].align ?? "left" });
+              { size: wraps[index] ? laid.sizes[index] : fitSize(line, index, bold), bold: bold || mark(index, lineIndex)?.bold, color: mark(index, lineIndex)?.color ?? PDF_COLORS.ink, align: columns[index].align ?? "left" });
           }));
         }
         this.y = top - height;
-        this.rule(this.y, { color: bold ? PDF_COLORS.rule : PDF_COLORS.hairline });
+        this.rule(this.y, { to, color: bold ? PDF_COLORS.rule : PDF_COLORS.hairline });
         if (slice >= lines) break;
         remaining = remaining.map((cell) => cell.slice(slice));
         this.addPage();
         drawHeader();
       }
     });
-    this.rule(this.y, { thickness: 0.9, color: PDF_COLORS.ink });
+    this.rule(this.y, { to, thickness: 0.9, color: PDF_COLORS.ink });
     this.y -= 12;
   }
 
@@ -711,7 +718,7 @@ export class PdfDocumentWriter {
   private signatureLayout(labels: string[], options: { forName?: string }) {
     const gap = 24;
     const width = (this.contentWidth - gap * (labels.length - 1)) / labels.length;
-    const forLines = options.forName ? this.wrap(`For ${options.forName}`, 8.5, Math.max(width, this.contentWidth / 2), true) : [];
+    const forLines = options.forName ? this.wrap(this.identity.labels?.forName?.(options.forName) ?? `For ${options.forName}`, 8.5, Math.max(width, this.contentWidth / 2), true) : [];
     return { gap, width, forLines, height: 54 + forLines.length * 11.5 };
   }
 

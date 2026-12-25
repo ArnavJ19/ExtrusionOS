@@ -12,8 +12,9 @@ const accountOf = user => ({ id: user, aud: "authenticated", role: "authenticate
 const FOREVER = 4102444800;
 export const accessToken = user => `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: user, role: "authenticated", aud: "authenticated", aal: "aal2", session_id: user, exp: FOREVER })}.synthetic`;
 /** The cookie @supabase/ssr reads for a signed-in user. */
+const sessionOf = user => ({ access_token: accessToken(user), refresh_token: "synthetic", token_type: "bearer", expires_in: 3600, expires_at: FOREVER, user: accountOf(user) });
 export function sessionCookie(user, port) {
-  const session = { access_token: accessToken(user), refresh_token: "synthetic", token_type: "bearer", expires_in: 3600, expires_at: FOREVER, user: accountOf(user) };
+  const session = sessionOf(user);
   return { name: "sb-127-auth-token", value: `base64-${b64(session)}`, url: `http://127.0.0.1:${port}` };
 }
 const ident = name => { if (!/^[a-z_][a-z0-9_]*$/i.test(name)) throw Error(`Unexpected name ${name}`); return `"${name}"`; };
@@ -27,7 +28,8 @@ function userOf(request) {
 
 export async function startLocalSupabase({ db, port, log = () => {} }) {
   let chain = Promise.resolve();
-  const files = new Map();
+  const files = new Map(), passwords = new Map(), links = new Map();   // every synthetic login starts with the password "Synthetic-1"
+  const accountBy = async email => (await db.query("select id from public.app_users where lower(email)=lower($1) or right(id::text,4)||'@example.invalid'=lower($1) limit 1", [email])).rows[0]?.id ?? null;
   // Every synthetic user has signed in just now with a second factor, so the app's own session check runs unchanged.
   await db.exec("insert into auth.sessions(id,user_id,created_at,refreshed_at,aal) select u.id,u.id,now(),now() at time zone 'UTC','aal2' from public.app_users u where u.is_active on conflict (id) do nothing");
 
@@ -86,6 +88,19 @@ export async function startLocalSupabase({ db, port, log = () => {} }) {
     if (request.method === "OPTIONS") return json(response, 204);
     try {
       if (path === "/auth/v1/user") return user ? json(response, 200, accountOf(user)) : json(response, 401, { message: "no session" });
+      if (path === "/auth/v1/admin/users" && request.method === "POST" && !user) {   // a login the server creates, as Supabase Auth would
+        const wanted = JSON.parse(body.toString("utf8")), run = chain.then(() => db.query("with u as (insert into auth.users(id,email) values(gen_random_uuid(),$1) returning id,email) select id, email from u", [wanted.email])); chain = run.catch(() => {});
+        const { rows: [made] } = await run; await (chain = chain.then(() => db.query("insert into auth.sessions(id,user_id,created_at,refreshed_at,aal) values($1,$1,now(),now() at time zone 'UTC','aal2') on conflict (id) do nothing", [made.id])));
+        return json(response, 200, { ...accountOf(made.id), email: made.email });
+      }
+      if (path === "/auth/v1/token" || path === "/auth/v1/admin/generate_link" || path === "/auth/v1/verify") {
+        const wanted = JSON.parse(body.toString("utf8") || "{}");
+        if (path.endsWith("/verify")) { const id = links.get(wanted.token_hash); links.delete(wanted.token_hash); return id ? json(response, 200, sessionOf(id)) : json(response, 403, { code: 403, error_code: "otp_expired", msg: "Token has expired or is invalid" }); }
+        const run = chain.then(() => accountBy(wanted.email)); chain = run.catch(() => {}); const id = await run;
+        if (path.endsWith("/token")) return id && (passwords.get(id) ?? "Synthetic-1") === wanted.password ? json(response, 200, sessionOf(id)) : json(response, 400, { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" });
+        if (user || !id) return json(response, 403, { msg: "not allowed" }); const hashed_token = `link-${links.size}-${Date.now()}`; links.set(hashed_token, id); return json(response, 200, { ...accountOf(id), action_link: "", email_otp: "", hashed_token, redirect_to: "", verification_type: wanted.type });
+      }
+      if (path.startsWith("/auth/v1/admin/users/") && request.method === "PUT" && !user) { const id = path.slice(21), x = JSON.parse(body.toString("utf8")); if (x.password) passwords.set(id, x.password); return json(response, 200, accountOf(id)); }
       if (path.startsWith("/auth/")) return json(response, 200, {});
       if (path.startsWith("/rest/v1/rpc/")) {
         const args = body.length ? JSON.parse(body.toString("utf8")) : Object.fromEntries(url.searchParams);
@@ -106,6 +121,7 @@ export async function startLocalSupabase({ db, port, log = () => {} }) {
         response.writeHead(200, { "content-type": "application/octet-stream" });
         return response.end(file);
       }
+      if (rest && request.method === "GET" && files.has(rest)) { response.writeHead(200, { "content-type": "application/octet-stream" }); return response.end(files.get(rest)); }
       if (rest && request.method === "POST") {
         const cut = rest.indexOf("/");
         await as(user, () => db.query("insert into storage.objects(bucket_id,name) values($1,$2)", [rest.slice(0, cut), rest.slice(cut + 1)]));

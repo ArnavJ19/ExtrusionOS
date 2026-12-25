@@ -70,7 +70,8 @@ export function GlobalFind({ placeholder, shortcuts = [] }: { placeholder: strin
   const items = current?.items ?? [];
   const activeAction = items[active]?.action;
   function close() { setOpen(false); setQuery(""); setResult(null); setPending(false); }
-  function go(href: string) { close(); router.push(href); }
+  // A dealer record opens through a server redirect that first chooses the dealer, so the browser itself follows it.
+  function go(href: string) { close(); if (href.startsWith("/api/")) window.location.assign(href); else router.push(href); }
   function onKeyDown(event: ReactKeyboardEvent) {
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
     if (event.target === input.current && items.length && ["ArrowDown", "ArrowUp"].includes(event.key)) {

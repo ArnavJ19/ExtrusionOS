@@ -1,0 +1,14 @@
+import Link from "next/link";
+import { PageHeader } from "@/components/layout/page-header";
+import { Empty, Filters, Pager, Problem, Search, Table, Tabs, one, pageOf, panel, type Query } from "@/components/modules/trade/parts";
+import { MessageButtons } from "@/components/modules/trade/service-forms";
+import { MESSAGE_STATES, messageKind } from "@/lib/trade/message-text";
+import { when } from "@/lib/trade/model";
+import { requireTrade, tradeRead, tradeSay, tradeText } from "@/lib/trade/server";
+export const metadata = { title: "Sent messages" };
+const STATES = ["queued", "sent", "delivered", "read", "unsure", "failed", "held", "simulated", "cancelled"];
+export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+  await requireTrade("sell", "quote", "finance_view"); const q = await searchParams, t = await tradeText(), say = await tradeSay(), status = STATES.includes(one(q, "status")) ? one(q, "status") : "", page = pageOf(q), search = one(q, "search"), r = await tradeRead("outbox", { page, search, ...(status ? { status } : {}) });
+  return <><PageHeader density="compact" title={t("Sent messages")} description={t("What went to customers, and what did not arrive.")} />{!r.ok ? <Problem text={r.error} /> : <><Tabs label={t("Status")} items={[{ href: "/ims/messages", label: t("All"), on: !status }, ...STATES.map(s => ({ href: `/ims/messages?status=${s}`, label: `${t(MESSAGE_STATES[s])}${r.data.counts[s] ? ` (${r.data.counts[s]})` : ""}`, on: s === status }))]} />
+    <section className={panel}><Filters path="/ims/messages" keep={{ status }}><Search value={search} label={t("Customer, number or document")} /></Filters>{r.data.rows.length ? <Table caption={t("Sent messages")} rows={r.data.rows} cols={[{ label: t("Customer"), cell: x => <><b>{x.party ?? "—"}</b><span className="block text-xs text-slate-600">{x.phone ? `+${x.phone}` : x.email}</span></> }, { label: t("Message"), cell: x => <>{t(messageKind(x.kind))}{x.conversation_id ? <Link className="block text-xs underline" href={`/ims/inbox/${x.conversation_id}`}>{t("Conversation")}</Link> : null}</> }, { label: t("Document"), cell: x => x.doc_id ? <Link className="underline" href={`/ims/documents/${x.doc_id}`}>{x.doc_no}</Link> : "—" }, { label: t("Status"), cell: x => <><b>{t(MESSAGE_STATES[x.status])}</b>{x.error ? <span className="block text-xs">{say(x.error, true)}</span> : null}</> }, { label: t("When"), cell: x => <>{when(x.sent_at ?? x.at)}<span className="block text-xs text-slate-600">{x.by_ai ? t("AI") : x.auto ? t("Automatic") : t("Sent by a person")}</span></> }, { label: "", cell: x => <MessageButtons r={x} /> }]} /> : <Empty>{t("No message here.")}</Empty>}<Pager path="/ims/messages" query={q} page={page} size={r.data.size} total={r.data.total} /></section></>}</>;
+}

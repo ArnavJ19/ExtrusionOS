@@ -6,7 +6,7 @@
 // `node --experimental-strip-types -e "import('./lib/communications/web-push.ts').then(m=>console.log(m.generateVapidKeys()))"` prints a new pair.
 import { createCipheriv, createDecipheriv, createECDH, createPrivateKey, generateKeyPairSync, hkdfSync, randomBytes, sign } from "node:crypto";
 
-export type PushSubscription = { endpoint: string; p256dh: string; auth: string };
+export type PushSubscription = { endpoint: string; p256dh: string; auth: string; lang?: string };
 export type VapidKeys = { publicKey: string; privateKey: string; subject: string };
 export type PushResult = { ok: boolean; status: number; gone: boolean; error?: string };
 

@@ -58,8 +58,9 @@ test("NOV-003: instant find searches phones and loose codes inside the session c
   const f = createNov7ActionsFixture("../../lib/actions/instant-search.ts");
   f.state.context.role = "sales_manager";
   f.state.rpcHandler = (name, args) => {
-    assert.equal(name, "search_records");
+    assert.ok(["search_records", "trade_search"].includes(name), name);
     assert.deepEqual(Object.keys(args).sort(), ["p_limit", "p_query"]);
+    if (name === "trade_search") return { data: [], error: null };   // dealer records, limited by the database
     const data = args.p_query === "98765 43210" ? [{ type_key: "customer", record_id: n7(20), record_number: "", title: "Kaveri Windows", status: "fabricator" }]
       : args.p_query === "SO 26 100" ? [{ type_key: "order", record_id: n7(22), record_number: "SO-26-100", title: "SO-26-100", status: "packing" }] : null;
     return { data, error: data ? null : { message: "Synthetic index outage" } };

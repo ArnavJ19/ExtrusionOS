@@ -289,6 +289,8 @@ test("AP-063 recorded finishing lead still yields a dated vendor estimate", asyn
   assert.equal(prediction.basis.finishing_lead_days, 3);
 });
 test("AP-085 blockers prevent both direct and proposal month close; second-person exceptions bind exact items", async () => {
+  // The shared invoice is dated relative to today; pin it into the month under close so it stays an open item.
+  await f.seed("update invoices set invoice_date='2026-10-15' where id=$1", [i.inv2]);
   const check = await accounts("close_checklist", { month: "2026-10" });
   assert.ok(check.blocking_count > 0);
   await assert.rejects(() => f.call("ap_period", "close_month", { month: "2026-10", reason: "Normal month-end close checks" }, i.owner), /blockers/);
