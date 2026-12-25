@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { CoordinationMutationForm, ACTION_FORMS } from "./mutation-form";
+import { ACTION_FORMS } from "./action-forms";
+import { CoordinationMutationForm } from "./mutation-form";
 import { canUseCoordinationAction, type CoordinationAction, type CoordinationDetail, type CoordinationRow, type CoordinationView } from "@/lib/workflow/coordination";
 import type { SessionContext } from "@/types/app";
 import { formatDate } from "@/lib/utils/format";

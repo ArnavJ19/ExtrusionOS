@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
-import { LabourRateForm, RaiseFromBreach, RuleProposeForm, RuleRow, box } from "@/components/modules/dies/engineering";
+import { LabourRateForm, RaiseFromBreach, RuleProposeForm, RuleRow } from "@/components/modules/dies/engineering";
+import { box } from "@/components/modules/dies/engineering-display";
 import { getSessionContext } from "@/lib/auth";
 import { dieEngineeringAction } from "@/lib/actions/die-engineering";
 import {

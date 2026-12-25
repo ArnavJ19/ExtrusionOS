@@ -1,0 +1,25 @@
+// Plain data without "use client": server pages read the titles, and the client form reads the fields.
+import type { CoordinationAction } from "@/lib/workflow/coordination";
+
+type LookupKind = "employees" | "orders" | "invoices" | "profiles";
+export type Field = { key: string; label: string; type?: "text" | "note" | "date" | "instant" | "number"; lookup?: LookupKind; options?: Record<string, string>; step?: string; min?: number; max?: number; help?: string };
+export const ACTION_FORMS: Record<CoordinationAction, { title: string; fields: Field[] }> = {
+  "coordinator.propose": { title: "Propose coordinator transfer", fields: [{ key: "order_id", label: "Order", lookup: "orders" }, { key: "employee_id", label: "Proposed coordinator", lookup: "employees" }] },
+  "coordinator.accept": { title: "Accept coordinator responsibility", fields: [{ key: "order_id", label: "Order", lookup: "orders" }] },
+  "priority.set": { title: "Set operational priority", fields: [{ key: "order_id", label: "Order", lookup: "orders" }, { key: "priority", label: "Priority", options: { urgent: "Urgent", high: "High", normal: "Normal", low: "Low" } }] },
+  "collection.create": { title: "Record a payment promise", fields: [{ key: "invoice_id", label: "Issued invoice", lookup: "invoices" }, { key: "employee_id", label: "Collection owner", lookup: "employees" }, { key: "amount", label: "Promised amount (INR)", type: "number", step: "0.01", min: 0.01 }, { key: "due_date", label: "Promised date", type: "date" }, { key: "disputed_amount", label: "Disputed amount (INR)", type: "number", step: "0.01", min: 0 }] },
+  "collection.update": { title: "Update collection follow-up", fields: [{ key: "employee_id", label: "Collection owner", lookup: "employees" }, { key: "due_date", label: "Next follow-up date", type: "date" }, { key: "disputed_amount", label: "Disputed amount (INR)", type: "number", step: "0.01", min: 0 }] },
+  "collection.withdraw": { title: "Withdraw this promise", fields: [] },
+  "contract.publish": { title: "Publish receiving expectations", fields: [{ key: "team", label: "Receiving team", options: { packaging: "Packaging", quality: "Quality", dispatch: "Dispatch" } }, { key: "response_hours", label: "Response target (elapsed hours)", type: "number", step: "1", min: 1, max: 720, help: "Elapsed hours include nights and holidays. This does not change the existing acceptance checks." }, { key: "requirements", label: "Required identity, quantity, location and prerequisites", type: "note", max: 1200 }, { key: "evidence", label: "Required evidence and permitted clarification route", type: "note", max: 500 }] },
+  "coverage.propose": { title: "Propose backup coverage", fields: [{ key: "primary_id", label: "Primary employee", lookup: "employees" }, { key: "backup_id", label: "Eligible backup", lookup: "employees" }, { key: "responsibility", label: "Responsibility covered", max: 160 }, { key: "starts_at", label: "Coverage starts (IST)", type: "instant" }, { key: "ends_at", label: "Coverage ends (IST)", type: "instant" }] },
+  "coverage.acknowledge": { title: "Acknowledge backup responsibility", fields: [] },
+  "coverage.cancel": { title: "End backup coverage", fields: [] },
+  "coverage.reconcile": { title: "Reconcile coverage windows", fields: [] },
+  "session.start": { title: "Capture a daily coordination session", fields: [] },
+  "decision.create": { title: "Record an assigned decision", fields: [{ key: "order_id", label: "Affected order", lookup: "orders" }, { key: "title", label: "Agreed action", max: 160 }, { key: "employee_id", label: "Decision owner", lookup: "employees" }, { key: "due_date", label: "Due date", type: "date" }] },
+  "request.create": { title: "Ask another team", fields: [{ key: "order_id", label: "Affected order", lookup: "orders" }, { key: "employee_id", label: "Recipient", lookup: "employees" }, { key: "due_date", label: "Needed by", type: "date" }, { key: "message", label: "What is needed", type: "note", max: 300 }, { key: "criteria", label: "Completion criteria", type: "note", max: 500 }] },
+  "request.progress": { title: "Respond to this request", fields: [{ key: "stage", label: "Response", options: { acknowledged: "Acknowledge", clarification: "Ask for clarification", resolved: "Resolve with evidence", withdrawn: "Withdraw (requester only)" } }] },
+  "steward.assign": { title: "Assign section-weight stewards", fields: [{ key: "employee_id", label: "Primary steward", lookup: "employees" }, { key: "backup_id", label: "Backup steward", lookup: "employees" }] },
+  "correction.report": { title: "Report a profile weight correction", fields: [{ key: "profile_id", label: "Profile", lookup: "profiles" }, { key: "proposed_weight", label: "Proposed section weight (kg/m)", type: "number", step: "0.001", min: 0.001, max: 1000 }, { key: "evidence", label: "Source evidence and revision", type: "note", max: 500 }] },
+  "correction.review": { title: "Review profile correction", fields: [{ key: "decision", label: "Review outcome", options: { approved: "Approve current-master correction", rejected: "Reject with reason", superseded: "Supersede stale proposal" } }] }
+};

@@ -4,81 +4,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SearchableSelect, type SearchableSelectOption } from "@/components/ui/searchable-select";
 import { executionAction } from "@/lib/actions/execution";
-import { ASSIGNABLE_ROLES, CUSTODIAN_KINDS, GATE_KINDS, MESSAGE_TEMPLATES, NOTELESS_ACTIONS, ROUTE_NON_SKIPPABLE, STAGES, WIP_STAGES, canUseExecutionAction, executionLookupSchema,
-  type ExecutionAction, type ExecutionMutation } from "@/lib/workflow/execution";
+import { NOTELESS_ACTIONS, canUseExecutionAction, executionLookupSchema, type ExecutionAction, type ExecutionMutation } from "@/lib/workflow/execution";
 import { buildExecutionMutation, executionFieldVisible, executionLookupKind, type ExecutionField as Field } from "@/lib/workflow/execution-form";
 import { useExecutionAction } from "./action-center";
-
-const SKIPPABLE = Object.fromEntries(Object.entries(STAGES).filter(([key]) => !(ROUTE_NON_SKIPPABLE as readonly string[]).includes(key)));
-const OUTCOMES = { completed: "Completed: unloaded and accepted", unloading_failed: "Unloading failed", missed: "Missed: nobody received it in the slot" };
-
-export const EXECUTION_ACTION_FORMS: Record<ExecutionAction, { title: string; fields: Field[] }> = {
-  "appointment.request": { title: "Request a delivery appointment", fields: [{ key: "order_id", label: "Order", lookup: "orders" },
-    { key: "dispatch_id", label: "Dispatch (optional)", lookup: "dispatches", parentKey: "order_id", optional: true, help: "Leave blank for a whole-order appointment." },
-    { key: "requested_start", label: "Slot starts (IST)", type: "datetime" }, { key: "requested_end", label: "Slot ends (IST)", type: "datetime", help: "An overnight slot is allowed; at most 48 hours." },
-    { key: "owner_id", label: "Who secures the confirmation", lookup: "employees" },
-    { key: "site_address", label: "Delivery site address (optional)", type: "note", max: 400, optional: true, help: "Leave blank to use the customer's default address. A different address is kept with this appointment only." },
-    { key: "contact_name", label: "Receiving contact (optional)", max: 80, optional: true }, { key: "contact_phone", label: "Contact mobile (optional)", type: "phone", optional: true, help: "Shown in full only to dispatch and sales." },
-    { key: "access_restrictions", label: "Access restrictions (optional)", type: "note", max: 300, optional: true }, { key: "preparations", label: "Site preparation needed (optional)", type: "note", max: 300, optional: true }] },
-  "appointment.confirm": { title: "Record the site's confirmation", fields: [{ key: "confirmed_start", label: "Confirmed slot starts (IST)", type: "datetime" }, { key: "confirmed_end", label: "Confirmed slot ends (IST)", type: "datetime" },
-    { key: "confirmed_by_name", label: "Confirmed by (name and role at the site)", max: 80 }] },
-  "appointment.reschedule": { title: "Reschedule or change the arrangements", fields: [{ key: "requested_start", label: "New slot starts (IST)", type: "datetime" }, { key: "requested_end", label: "New slot ends (IST)", type: "datetime" },
-    { key: "site_address", label: "New site address (optional)", type: "note", max: 400, optional: true }, { key: "contact_name", label: "Receiving contact (optional)", max: 80, optional: true },
-    { key: "contact_phone", label: "Contact mobile (optional)", type: "phone", optional: true }, { key: "access_restrictions", label: "Access restrictions (optional)", type: "note", max: 300, optional: true },
-    { key: "preparations", label: "Site preparation needed (optional)", type: "note", max: 300, optional: true }] },
-  "appointment.cancel": { title: "Cancel the appointment", fields: [] },
-  "appointment.arrive": { title: "Record arrival at the site", fields: [] },
-  "appointment.outcome": { title: "Record the delivery outcome", fields: [{ key: "result", label: "Outcome", options: OUTCOMES }] },
-  "gatepass.issue": { title: "Issue a returnable gate pass", fields: [{ key: "item_kind", label: "What is leaving", options: GATE_KINDS },
-    { key: "die_id", label: "Die", lookup: "dies", when: { item_kind: ["die"] } }, { key: "item_label", label: "Item description", max: 120 },
-    { key: "serial_ref", label: "Serial or tag number (optional)", max: 60, optional: true, help: "A serial number makes the item one-of-a-kind: quantity 1, one open pass." },
-    { key: "quantity", label: "Quantity", type: "number", step: "1", min: 1 }, { key: "custodian_name", label: "Held by", max: 120 }, { key: "custodian_kind", label: "Custodian is a", options: CUSTODIAN_KINDS },
-    { key: "purpose", label: "Why it is leaving", type: "note", max: 300 }, { key: "due_date", label: "Expected back", type: "date" }, { key: "owner_id", label: "Return follow-up", lookup: "employees" }] },
-  "gatepass.depart": { title: "Record departure", fields: [] },
-  "gatepass.acknowledge": { title: "Record the custodian's acknowledgement", fields: [{ key: "acknowledged_by_name", label: "Received by", max: 80 }] },
-  "gatepass.return": { title: "Record a return", fields: [{ key: "quantity", label: "Quantity returned", type: "number", step: "1", min: 1 }, { key: "condition", label: "Condition", options: { good: "Good", damaged: "Damaged" } }] },
-  "gatepass.lose": { title: "Record a loss", fields: [{ key: "quantity", label: "Quantity lost", type: "number", step: "1", min: 1 }] },
-  "gatepass.extend": { title: "Extend the expected return", fields: [{ key: "due_date", label: "New expected return", type: "date" }] },
-  "gatepass.cancel": { title: "Cancel the gate pass", fields: [] },
-  "loadplan.stop": { title: "Set the unloading stop", fields: [{ key: "stop_seq", label: "Stop number (1 unloads first)", type: "number", step: "1", min: 1, max: 20 }, { key: "unload_note", label: "Unloading note (optional)", max: 200, optional: true }] },
-  "loadplan.confirm": { title: "Record loading", fields: [{ key: "status", label: "Result", options: { loaded: "Loaded on the vehicle", not_loaded: "Not loaded: removed from this load", unloaded_exception: "Unloading exception (was loaded)" } },
-    { key: "method", label: "How it was confirmed", options: { scan: "Label scanned", manual: "Checked by hand" } }] },
-  "loadplan.review": { title: "Review this load for departure", fields: [] },
-  "window.set": { title: "Set the protected execution window", fields: [{ key: "machine_id", label: "Press (optional; blank covers all presses)", lookup: "machines", optional: true },
-    { key: "horizon_hours", label: "Protect the next (hours)", type: "number", step: "1", min: 12, max: 168 }, { key: "enforce", label: "Mode", type: "bool", options: { no: "Advisory: record and show", yes: "Enforced: the server refuses direct changes" } }] },
-  "window.retire": { title: "Retire the window", fields: [] },
-  "window.request": { title: "Request a change inside the window", fields: [{ key: "job_id", label: "Production job", lookup: "jobs" }, { key: "new_date", label: "New planned date", type: "date" },
-    { key: "new_shift", label: "New shift (optional)", max: 20, optional: true }, { key: "customer_effect", label: "Effect on the customer", type: "note", max: 300, help: "For example: delivery moves by two days; customer informed." }] },
-  "window.approve": { title: "Approve and apply the change", fields: [] },
-  "window.reject": { title: "Reject the change", fields: [] },
-  "wip.set_limit": { title: "Set an advisory stage limit", fields: [{ key: "stage", label: "Stage", options: WIP_STAGES }, { key: "unit", label: "Measured in", options: { kg: "Kilograms", jobs: "Number of jobs" }, help: "Pick one unit; kg and jobs are never added together." },
-    { key: "limit_value", label: "Limit", type: "number", step: "0.001", min: 0.001 }, { key: "basis", label: "Why this limit", type: "note", max: 300, help: "For example: the packing bay holds about one shift of output." }] },
-  "wip.retire_limit": { title: "Retire the limit", fields: [] },
-  "wip.release": { title: "Record a release past the limit", fields: [{ key: "job_id", label: "Production job being released", lookup: "jobs" }] },
-  "rule.set": { title: "Set the assignment rule", fields: [{ key: "task_type", label: "Task type", max: 40, help: "As on the task, for example inspection or general." },
-    { key: "allowed_roles", label: "Roles that may take it", type: "multi", options: ASSIGNABLE_ROLES }, { key: "competency_id", label: "Required competency (optional)", lookup: "competencies", optional: true },
-    { key: "estimate_minutes", label: "Typical minutes (optional)", type: "number", step: "1", min: 1, optional: true, help: "Leave blank if unknown. Unknown is counted as unestimated, never as zero." }] },
-  "rule.retire": { title: "Retire the rule", fields: [] },
-  "availability.record": { title: "Record unavailability", fields: [{ key: "employee_id", label: "Employee", lookup: "employees" }, { key: "starts_on", label: "From", type: "date" }, { key: "ends_on", label: "To (inclusive)", type: "date" },
-    { key: "kind", label: "Reason", options: { leave: "Leave", training: "Training", off_shift: "Off shift", other: "Other" } }] },
-  "availability.cancel": { title: "Cancel the unavailability", fields: [] },
-  "assignment.assign": { title: "Assign the task", fields: [{ key: "assignee_id", label: "Assign to", lookup: "employees" },
-    { key: "override_reason", label: "Reason to assign despite conflicts (optional)", type: "note", max: 300, optional: true, help: "Required when the person is unavailable or already heavily committed." }] },
-  "route.define": { title: "Define a workflow route", fields: [{ key: "code", label: "Code", max: 30, help: "Lowercase letters, digits and underscores, for example stock_sale." }, { key: "name", label: "Name", max: 80 },
-    { key: "applies_when", label: "Use this route when", type: "note", max: 300 }, { key: "required_stages", label: "Required stages", type: "multi", options: STAGES, help: "Order confirmation, packing and dispatch are always required." },
-    { key: "optional_stages", label: "Optional stages", type: "multi", options: STAGES, optional: true }] },
-  "route.approve": { title: "Approve the route", fields: [] },
-  "route.retire": { title: "Retire the route", fields: [] },
-  "route.bind": { title: "Bind an order to a route", fields: [{ key: "order_id", label: "Order", lookup: "orders" }, { key: "family_id", label: "Approved route", lookup: "families" }] },
-  "route.deviate": { title: "Request a deviation from the route", fields: [{ key: "stage", label: "Stage to skip", options: SKIPPABLE }] },
-  "route.decide": { title: "Decide the deviation", fields: [{ key: "decision", label: "Decision", options: { approve: "Approve", reject: "Reject" } }] },
-  "message.prepare": { title: "Prepare a customer message", fields: [{ key: "template", label: "Message", options: Object.fromEntries(Object.entries(MESSAGE_TEMPLATES).filter(([key]) => key !== "appointment_notice")) },
-    { key: "entity_id", label: "Order or dispatch", lookupBy: { key: "template", kinds: { order_confirmation: "orders", dispatch_notice: "dispatches" } } },
-    { key: "recipient_phone", label: "Recipient mobile (optional)", type: "phone", optional: true, help: "Leave blank to use the customer's recorded number." }] },
-  "message.mark": { title: "Record how the message was used", fields: [{ key: "state", label: "What you did", options: { copied: "Copied the text", printed: "Printed it", downloaded: "Downloaded it" } }] },
-  "message.cancel": { title: "Cancel the prepared message", fields: [] },
-  "queue.update": { title: "Update tasks", fields: [] }
-};
+import { EXECUTION_ACTION_FORMS } from "./action-forms";
 
 export function ExecutionLookup({ field, kind, parent, value, disabled, inputId, onChange }: { field: Field; kind: NonNullable<Field["lookup"]>; parent?: string; value: string; disabled: boolean; inputId: string; onChange: (value: string) => void }) {
   const [options, setOptions] = useState<SearchableSelectOption[]>([]);
