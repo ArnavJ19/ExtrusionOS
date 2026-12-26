@@ -79,7 +79,8 @@ test('FS batch 2: all fifteen staff roles execute the denied-mutation and RPC ma
       const id = nid(99800 + index);
       identities.push({ id, role });
       await f.seed('insert into auth.users(id,email) values($1,$2)', [id, `${role}@fs-matrix.invalid`]);
-      await f.seed('insert into app_users(id,company_id,full_name,email,role,is_active) values($1,$2,$3,$4,$3,true)', [id, i.company, role, `${role}@fs-matrix.invalid`]);
+      // A dealer login works only with a dealership; without one every company rule refuses it (20261224700000).
+      await f.seed('insert into app_users(id,company_id,full_name,email,role,is_active,dealer_id) values($1,$2,$3,$4,$3,true,$5)', [id, i.company, role, `${role}@fs-matrix.invalid`, role.startsWith('dealer_') ? nid(99899) : null]);
     }
     identities.push({ id: i.inactive, role: 'sales', active: false }, { id: i.foreign, role: 'owner' });
     await f.db.query(`insert into feature_flags(company_id,module_name,is_enabled)

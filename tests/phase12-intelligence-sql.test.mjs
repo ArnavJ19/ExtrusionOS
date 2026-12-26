@@ -100,6 +100,7 @@ test("P12 framework: 15 domains place every existing job once, with its last run
   }
   const owner = await ic("framework", {}, i.owner);
   assert.ok(owner.domains.flatMap((d) => d.detectors).every((d) => d.restricted === false && d.count !== null));
+  await f.seed("update app_users set dealer_id=gen_random_uuid() where id=$1", [i.dealer]); // a working dealer login, refused by its role
   await refused(ic("framework", {}, i.dealer), /not permitted|role|denied/i);
   await refused(ic("governance", {}, i.production), /not permitted|role|denied/i);
   await refused(ic("settings.save", { reason: "Tighter thresholds", delay_horizon_days: 2 }, i.admin), /not permitted|role|denied/i);
