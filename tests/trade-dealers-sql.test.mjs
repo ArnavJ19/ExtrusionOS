@@ -97,7 +97,7 @@ test("OU-D10 a dealer login reading the shared tables directly finds no other de
 
 test("OU-D11 every table and view a dealer login can read directly is either shared or dealer-scoped", async () => {
   const company = (await f.one("select company_id c from trade_units limit 1")).c, open = [], boss = await f.person("reader", "dealer_admin", s.dealer);
-  const shared = /^(aluminium_profiles|company_settings|feature_flags|roles|role_navigation|system_components|factory_calendar_(exceptions|settings)|pcda_master_(alloys|compliance_types|defect_types|die_types|document_types|finish_types|machine_types|packing_modes|production_stages|profile_categories|qty_methods|quality_parameters|surface_treatments|tempers|uoms))$/;
+  const shared = /^(aluminium_profiles|feature_flags|pcda_master_(alloys|compliance_types|defect_types|die_types|document_types|finish_types|machine_types|packing_modes|production_stages|profile_categories|qty_methods|quality_parameters|surface_treatments|tempers|uoms))$/;
   const policies = await f.all("select tablename t, permissive p, qual q from pg_policies where schemaname='public' and cmd in ('SELECT','ALL') and qual is not null and roles && array['authenticated','public']::name[]");
   const tables = await f.all("select c.relname t from pg_class c where c.relnamespace='public'::regnamespace and c.relkind='r' and has_any_column_privilege('authenticated',c.oid,'select') and exists(select 1 from pg_attribute a where a.attrelid=c.oid and a.attname='company_id' and not a.attisdropped) and not exists(select 1 from pg_attribute a where a.attrelid=c.oid and a.attname='dealer_id' and not a.attisdropped) and c.relname <> 'portal_users'");
   for (const { t } of tables) {

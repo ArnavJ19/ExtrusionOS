@@ -35,6 +35,7 @@ test("P11 coverage lists all 11 authority types; rules can now be published for 
   assert.equal(cov.types.length, 11);
   assert.deepEqual(cov.types.map((t) => t.type).filter((t) => ["discount", "payment", "concession", "price_override"].includes(t)).sort(),
     ["concession", "discount", "payment", "price_override"]);
+  await f.seed("update app_users set dealer_id=gen_random_uuid() where id=$1", [i.dealer]); // a working dealer login, refused by its role
   await refused(cc("coverage", {}, i.dealer), /not permitted|role|denied/i);
   await refused(cc("metal.register", {}, i.salesManager), /not permitted|role|denied/i);
 

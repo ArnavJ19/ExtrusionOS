@@ -47,6 +47,7 @@ test("decision: released material reads clean; a final-inspection hold and a rec
   const recalled = decisionSchema.parse(await q("decision", { kind: "stock", id: m.stock }));
   assert.ok(recalled.holds.some((h) => h.code === "recall" && /recall hold/.test(h.reason)));
   await refused(q("decision", { kind: "stock", id: f.next() }), /unavailable/);
+  await f.seed("update app_users set dealer_id=gen_random_uuid() where id=$1", [ids.dealer]); // a working dealer login, refused by its role
   await refused(q("decision", { kind: "stock", id: m.stock }, ids.dealer), /permission|not permitted|role/i);
 });
 

@@ -20,7 +20,7 @@
 2. Every query inside `trade_command` and `trade_read` is limited to that dealer.
 3. Foreign keys on dealer and record together make it impossible for a document, bundle, price, payment or role to name another dealer's customer, supplier, product or site. Even the table owner cannot write such a row.
 4. A dealer login does not see Omalco's WhatsApp inbox, internal procedures, job, die and billet numbers, free finished stock, staff or branches.
-5. Omalco's own tables are closed to dealer logins as well. Older read policies checked only the company, so a dealer login could have read suppliers, production, foundry and other dealers' order history through the data API. Restrictive policies (`omalco_only_boundary` and the `dealer_*_boundary` set) close them, and test OU-D11 fails if a new table is left open.
+5. Omalco's own tables are closed to dealer logins as well. Older read policies checked only the company, so a dealer login could have read suppliers, production, foundry and other dealers' order history through the data API. Restrictive policies (`omalco_only_boundary` and the `dealer_*_boundary` set) close them, and test OU-D11 fails if a new table is left open. Since `20261224700000_dealer_login_boundary.sql` they cover every action, not only reading, and a dealer login whose dealership was removed is refused instead of being treated as Omalco staff (`tests/dealer-login-boundary-sql.test.mjs`).
 6. Omalco's owner and admins can open any dealer. Each page sends the dealer it was opened for, so two browser tabs cannot mix.
 
 Removing a dealer: with nothing recorded it is deleted completely. Otherwise it is closed: its logins stop, nothing can be entered, all records stay readable for Omalco, and it can be reopened.
@@ -123,6 +123,7 @@ All tables are named `trade_*`, with row level security on and no grant to any c
 | `20261224670000_trade_lengths.sql` | Minimum for one length, counts by category, "the rest is as recorded" without overwriting, the usual length for enquiries, the figures of the AI page, the maker of papers that no person made |
 | `20261224680000_trade_pieces_revisions.sql` | Codes for single pieces, quotation revisions with their own prices, debit notes to customers, the profit of Omalco and the dealer side by side |
 | `20261224690000_trade_paper_money.sql` | One rule for who sees the money of a document, used by the document and by every stored paper made from it |
+| `20261224700000_dealer_login_boundary.sql` | Closes Omalco's own tables and files to dealer logins for every action, and refuses a dealer login that has no dealership |
 
 All are additive. Changes to existing objects: the view `private.fs_stock_sources` gains one source, `entity_types` gains one row, and triggers stop a dealer's site from being used as an Omalco stock branch.
 

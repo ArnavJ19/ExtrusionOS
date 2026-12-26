@@ -18,7 +18,7 @@ export async function verifyFsBatch3Postgres(pg){
   sql(`begin;set local session_replication_role=replica;
     insert into companies(id,name) values('${company}','SYNTHETIC FS3 native factory'),('${foreignCompany}','SYNTHETIC FS3 isolation');
     ${identities.map(actor=>`insert into auth.users(id,email) values('${actor.id}','${actor.id}@fs3.invalid');
-      insert into app_users(id,company_id,full_name,email,role,is_active) values('${actor.id}','${actor.company}','Synthetic ${actor.role}','${actor.id}@fs3.invalid','${actor.role}',${actor.active!==false});`).join('\n')}
+      insert into app_users(id,company_id,full_name,email,role,is_active,dealer_id) values('${actor.id}','${actor.company}','Synthetic ${actor.role}','${actor.id}@fs3.invalid','${actor.role}',${actor.active!==false},${actor.role.startsWith('dealer_')?'gen_random_uuid()':'null'});`).join('\n')}
     insert into aluminium_profiles(id,company_id,profile_code,profile_name,section_weight_kg_per_m) values('${profile}','${company}','FS3-NATIVE','Synthetic native profile',1);
     insert into dies(id,company_id,die_number,profile_id,die_status) values('${die}','${company}','FS3-NATIVE-DIE','${profile}','active');commit;`);
   async function asUser(statement,parameters=[],actor=owner,role='authenticated'){

@@ -15,7 +15,7 @@ export async function verifyFsBatch2Postgres(pg){
   actors.push({id:u(30),role:'sales',company:c,active:false},{id:u(31),role:'owner',company:foreign,active:true});
   sql(`begin;set local session_replication_role=replica;
     ${actors.map(a=>`insert into auth.users(id,email) values('${a.id}','${a.id}@fs2.invalid');
-      insert into app_users(id,company_id,full_name,email,role,is_active) values('${a.id}','${a.company}','Synthetic ${a.role}','${a.id}@fs2.invalid','${a.role}',${a.active});`).join('\n')}
+      insert into app_users(id,company_id,full_name,email,role,is_active,dealer_id) values('${a.id}','${a.company}','Synthetic ${a.role}','${a.id}@fs2.invalid','${a.role}',${a.active},${a.role.startsWith('dealer_')?'gen_random_uuid()':'null'});`).join('\n')}
     insert into order_items(id,company_id,order_id,profile_id,quantity_kg,manufacturing_weight_kg) values('${u(50)}','${c}','${order}','${profile}',100,100);
     insert into production_job_lines(company_id,production_job_id,order_item_id,planned_quantity_kg) values('${c}','${job}','${u(50)}',67.037);
     commit;`);
