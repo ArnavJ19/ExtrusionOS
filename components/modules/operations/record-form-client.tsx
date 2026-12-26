@@ -568,7 +568,7 @@ function RecordFormWorkspace({ moduleKey, context, recordId, prefillOrderId, ins
     const observedStock = moduleKey === "packaging_materials" && editing && savedIdentity?.current_stock != null
       ? Number(savedIdentity.current_stock)
       : undefined;
-    const auditedSave = moduleKey === "quality" || moduleKey === "foundry_external_sources" || moduleKey === "foundry_scrap";
+    const auditedSave = moduleKey === "quality" || moduleKey === "foundry_external_sources" || moduleKey === "foundry_scrap" || moduleKey === "outsourced_billets";
     if (auditedSave) auditedSaveRequestId.current ??= crypto.randomUUID();
     const result = await saveOperationalRecordAction({ module: moduleKey, recordId, record: parsed.data, observedStock,
       ...(auditedSave ? { requestId: auditedSaveRequestId.current ?? undefined, expectedUpdatedAt: savedIdentity?.updated_at } : {}) });

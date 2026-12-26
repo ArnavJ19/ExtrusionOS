@@ -14,6 +14,7 @@ Nine migrations were applied to AlExMS on 23 December 2026, one transaction each
 | 20261224111000 (stock movement paging) | Applied and checked, 24 December 2026. |
 | 20261224112000 (three commands that always failed) | Applied and checked, 24 December 2026. |
 | 20261227100000 (dealer and document contracts) | Not applied. Descriptions only: trigger purposes and state column reasons for tables that came with `main`. It can go in at any time. |
+| 20261227110000 (outsourced billet corrections) | Not applied. It can go in at any time; the outsourced billet edit form saves only once it is in. |
 
 Order for release: deploy the app, check `/mobile/tasks`, dealer stock entry and a foundry heat status change, then apply 102000 and 106000.
 
@@ -29,6 +30,7 @@ Order for release: deploy the app, check `/mobile/tasks`, dealer stock entry and
 - Saving a profile's production routing always failed in the database.
 - Releasing small loads (under 700 kg) to production was always refused, for every role.
 - Sign-outs were never recorded in the sign-in history.
+- The outsourced billet edit form never saved: it had no validation rules, so its button did nothing, and the database had closed the table to it.
 - The energy page loaded only the latest 500 readings, so an older date showed no readings and zero cost. It now reads exactly the chosen day.
 - Customer, profile and die lists on eight forms stopped silently at 300 to 1,000 records. They are now searched on the server.
 

@@ -30,12 +30,15 @@ export async function createDieReadinessBrowserFixture({styled=false}={}){
       orders:[{id:f.order,company_id:f.company,order_number:'ORDER-R15',current_stage:'extrusion_planned',production_profile_id:f.profile,production_die_id:linked}],
       order_items_authorized:[{id:id(16),company_id:f.company,order_id:f.order,profile_id:f.profile,die_id:linked,quantity_kg:10,manufacturing_weight_kg:10,quantity_pieces:2,length_per_piece_m:5}],
       aluminium_profiles:[{id:f.profile,company_id:f.company,is_active:true,profile_code:'R15',profile_name:'Synthetic section',section_weight_kg_per_m:1}],
-      machines:[{id:f.machine,company_id:f.company,machine_name:'Fixture press',machine_type:'extrusion_press',status:'active'}],production_jobs:[],foundry_billets:[]};
+      machines:[{id:f.machine,company_id:f.company,machine_name:'Fixture press',machine_type:'extrusion_press',status:'active'}],production_jobs:[],foundry_billets:[],vendors:[{id:id(20),company_id:f.company,vendor_name:'Fixture metals',vendor_type:'aluminium_supplier',is_active:true}],
+      outsourced_billet_batches:[{id:id(21),company_id:f.company,batch_number:'OBB-1',vendor_id:id(20),received_date:'2026-12-01',alloy:'6063',temper:'T6',billet_count:4,billet_diameter_inch:6,billet_diameter_mm:152.4,
+        billet_length_mm:500,weight_kg:100,weighbridge_reference:null,unit:'kg',price_per_kg:200,base_amount:20000,tax_amount:3600,freight_amount:0,discount_amount:0,total_price:23600,invoice_number:null,
+        invoice_date:null,due_date:null,payment_status:'unpaid',payment_method:null,status:'received',notes:null,purchase_receipt_line_id:null,updated_at:'2026-12-01T10:00:00.123456+00:00'}]};
     window.__die={tables,queries:[],writes:[],navigation:[]};
     const context={companyId:f.company,role:'owner',userId:id(10),dealerId:null},mode=params.get('mode')||'record';
     const queueOrders=['under_correction','approved','active',null,'under_trial'].map((status,n)=>({id:id(200+n),order_number:'QUEUE-'+(status||'unknown'),production_profile_id:f.profile,
       production_die:{die_number:'D-'+(status||'UNKNOWN'),die_status:status,profile_id:f.profile},billet_allocation_status:'pending'}));
-    createRoot(document.getElementById('app')).render(<>{mode==='queue'?<ProductionReadinessQueue orders={queueOrders} todayJobs={[]}/>:mode==='legacy'?<ProductionClient context={context}/>:<RecordFormClient moduleKey={mode==='order-edit'?'orders':'production'} recordId={mode==='order-edit'?f.order:undefined} context={context}/>}<Toaster/></>);
+    createRoot(document.getElementById('app')).render(<>{mode==='queue'?<ProductionReadinessQueue orders={queueOrders} todayJobs={[]}/>:mode==='legacy'?<ProductionClient context={context}/>:<RecordFormClient moduleKey={mode==='order-edit'?'orders':mode==='billet'?'outsourced_billets':'production'} recordId={mode==='order-edit'?f.order:mode==='billet'?id(21):undefined} context={context}/>}<Toaster/></>);
   `},bundle:true,write:false,format:"iife",platform:"browser",jsx:"automatic",define:{"process.env.NODE_ENV":"\"production\""},plugins:[{name:"controlled-die-surface",setup(plugin){
     for(const [filter,path] of [[/^@\/lib\/supabase\/browser$/,"client"],[/^@\/lib\/actions\//,"actions"],[/^next\/navigation$/,"navigation"],[/^next\/link$/,"link"]])plugin.onResolve({filter},()=>({path,namespace:"fixture"}));
     plugin.onLoad({filter:/.*/,namespace:"fixture"},args=>({loader:"js",resolveDir:process.cwd(),contents:args.path==="client"?`
@@ -49,7 +52,7 @@ export async function createDieReadinessBrowserFixture({styled=false}={}){
           return {data:single?rows[0]||null:rows,error:null,count:rows.length}}
         return q}}}`:args.path==="actions"?`
       export const getApprovedAlloySpecificationAction=async()=>({success:true,specification:null});
-      export const saveOperationalRecordAction=async()=>{throw Error('Operational record writes are outside this fixture')};
+      export const saveOperationalRecordAction=async input=>{if(input.module!=='outsourced_billets')throw Error('Operational record writes are outside this fixture');window.__die.writes.push(input);return {success:true,data:{id:input.recordId}}};
       export const improvementAction=async()=>({success:false,unavailable:true,error:'Improvement reads are outside this fixture'});export const executionAction=async()=>({success:false,unavailable:true,error:'Execution reads are outside this fixture'});export const orderProgressAction=async()=>({success:false,error:'Progress is outside this fixture'});export const inTaskVendorAction=async()=>({kind:'error',error:'Vendor creation is outside this fixture'});export const inTaskCustomerAction=async()=>({kind:'error',error:'Customer creation is outside this fixture'});
       const blocked=async input=>{window.__die.writes.push(input);throw new Error('Browser fixture does not execute production writes')};
       export const saveProductionJobAction=input=>new Promise((resolve,reject)=>window.__die.writes.push({input,resolve,reject}));
@@ -70,7 +73,7 @@ export async function createDieReadinessBrowserFixture({styled=false}={}){
     return {page,errors,base,
       field:name=>page.getByText(name,{exact:true}).locator("..").locator("input"),
       async open(params=""){errors.length=0;await page.goto(`${base}/?${params}`);await page.waitForFunction(()=>window.__die);
-        if(!params.includes("mode=queue"))await page.getByRole("button",{name:params.includes("mode=legacy")?"Plan New Job":params.includes("mode=order-edit")?"Update record":"Save record",exact:true}).waitFor();},
+        if(!params.includes("mode=queue"))await page.getByRole("button",{name:params.includes("mode=legacy")?"Plan New Job":/mode=(order-edit|billet)/.test(params)?"Update record":"Save record",exact:true}).waitFor();},
       async selectOrder(){const input=page.getByText("Order *",{exact:true}).locator("..").locator("input");await input.click();
         await page.getByRole("option",{name:"ORDER-R15",exact:true}).click();await page.waitForFunction(()=>window.__die.queries.some(query=>query.table==='order_items_authorized'));},
       async close(){await browser.close();server.closeAllConnections();await new Promise(done=>server.close(done));}
