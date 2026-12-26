@@ -58,6 +58,24 @@ test("each press is checked against billets of its own size", async () => {
   await assert.rejects(() => suggest(other.job, small), /Compatible billet stock is insufficient/);
 });
 
+test("jobs of one order on both presses each use up billets of their own press's size", async () => {
+  await approveRecipe(f, big);
+  await approveRecipe(f, small);
+  await f.billets({ kg: 900, diameterMm: 127 });
+  await f.billets({ kg: 900, diameterMm: 152.4 });
+  const first = await f.job({ kg: 400, plannedIn: 1, due: 4 }), second = await f.job({ kg: 400, plannedIn: 1, due: 4 });
+  await f.seed("update production_jobs set order_id=$2, source_line_id=null where id=$1", [second.job, first.order]);
+  await slot(first.job, small, "06:00", "10:00");
+  await slot(second.job, big, "10:00", "14:00");
+  const left = diameter => one("select private.fs_press_uncommitted_billet($1,'6063',$2,null)::float kg", [ids.company, diameter]);
+  assert.deepEqual([(await left(5)).kg, (await left(6)).kg], [400, 400]);
+  // Another 400 kg needs 500 kg of billet, which neither size has left.
+  const other = await f.job({ kg: 400, plannedIn: 1, due: 5 });
+  for (const press of [small, big]) await assert.rejects(() => suggest(other.job, press), /Compatible billet stock is insufficient/);
+  const demand = (await f.db.query("select d.diameter::float from production_jobs j join private.fs4_mrp_demand($1) d on d.reference=j.job_number where j.id=any($2) order by 1", [ids.company, [first.job, second.job]])).rows;
+  assert.deepEqual(demand.map(d => d.diameter), [5, 6]);
+});
+
 test("a die made for another billet size is refused with the reason", async () => {
   await f.seed("update dies set billet_diameter_required_inch=6 where id=$1", [ids.die]);
   const work = await f.job({ kg: 400, plannedIn: 1, due: 4 });

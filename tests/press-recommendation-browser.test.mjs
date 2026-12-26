@@ -91,4 +91,15 @@ for (const width of [1280, 390]) {
     await expect(view.page.getByRole("heading", { name: "Revision 1 awaiting approval" })).toBeVisible();
     await view.finish("recipe");
   });
+
+  test(`calculated settings for more cavities than the die has are refused at ${width}px`, async () => {
+    const { small } = await setup(async f => { const presses = await seed(f); await f.seed("update aluminium_profiles set section_weight_kg_per_m=0.2 where id=$1", [ids.profile2]); return presses; });
+    const view = await open("recipes", width, { title: "Process recipes", manage: true, lists: { profiles: [{ id: ids.profile2, label: "OM-2045" }], presses: [{ id: small, label: "750 T Press" }] } });
+    await view.page.getByLabel("Profile", { exact: true }).selectOption(ids.profile2);
+    await view.page.getByLabel("Press", { exact: true }).selectOption(small);
+    await view.page.getByRole("button", { name: "Use calculated settings" }).click();
+    await expect(view.page.locator("[role=status],[role=alert]")).toContainText("the die record shows 1");
+    await expect(view.page.getByLabel("Ram speed (mm/s)")).toHaveValue("");
+    await view.finish("recipe-cavities");
+  });
 }

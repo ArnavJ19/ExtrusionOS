@@ -64,6 +64,26 @@ test("entered press limits replace the typical figures", () => {
   assert.ok(recommendPress(solid, presses).options[0].assumed.includes("container bore"));
 });
 
+test("a press the profile does not list is never recommended, by name or by code", () => {
+  const coded = presses.map((p, i) => ({ ...p, machine_code: `MACH-${i + 1}` }));
+  for (const list of [["1450 T Press"], ["MACH-1"]]) {
+    const result = recommendPress({ ...solid, compatible_presses: list }, coded);
+    assert.equal(result.recommended, "big");
+    assert.match(by(result, "small").blockers[0], /does not list it as a compatible press/);
+  }
+  assert.equal(recommendPress({ ...solid, compatible_presses: ["Old press"] }, coded).recommended, null);
+  for (const open of [[], null]) assert.equal(recommendPress({ ...solid, compatible_presses: open }, coded).recommended, "small");
+  assert.deepEqual(toPressProfile({ compatible_presses: ["1450 T Press"] }).compatible_presses, ["1450 T Press"]);
+});
+
+test("each option says how many cavities it assumes and how many the die record shows", () => {
+  const light = { ...solid, kg_per_m: 0.2 };
+  const assumed = by(recommendPress(light, presses), "small");
+  assert.ok(assumed.suitable && assumed.cavities > assumed.recorded_cavities && assumed.recorded_cavities === 1);
+  const recorded = by(recommendPress({ ...light, cavities: 3 }, presses), "small");
+  assert.deepEqual([recorded.cavities, recorded.recorded_cavities], [3, 3]);
+});
+
 test("no guess is made from missing or doubtful data", () => {
   assert.deepEqual(recommendPress({ ...solid, kg_per_m: null, ccd_mm: 0 }, presses).missing, ["section weight", "overall size (circumscribing circle)"]);
   assert.equal(recommendPress({ ...solid, alloy: "7075" }, presses).ok, false);

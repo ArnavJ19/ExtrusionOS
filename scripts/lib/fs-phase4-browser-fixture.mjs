@@ -10,7 +10,7 @@ import { toPressProfile } from "../../lib/production/press-recommendation.ts";
 import { createNov7ActionsFixture } from "./nov-batch7-actions-fixture.mjs";
 
 export const pressSpec = m => ({
-  machine_id: m.id, machine_name: m.machine_name, capacity_ton: m.press_capacity_ton === null ? null : Number(m.press_capacity_ton),
+  machine_id: m.id, machine_name: m.machine_name, machine_code: m.machine_code, capacity_ton: m.press_capacity_ton === null ? null : Number(m.press_capacity_ton),
   billet_diameter_mm: m.billet_diameter_inch === null ? null : Number(m.billet_diameter_inch) * 25.4
 });
 

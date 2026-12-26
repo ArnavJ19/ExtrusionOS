@@ -13,7 +13,7 @@
 import { ALUMINIUM_DENSITY_KG_M3 } from "./billet-length.ts";
 
 export type PressSpec = {
-  machine_id: string; machine_name: string; capacity_ton: number | null; billet_diameter_mm: number | null;
+  machine_id: string; machine_name: string; machine_code?: string | null; capacity_ton: number | null; billet_diameter_mm: number | null;
   container_diameter_mm?: number | null; min_billet_mm?: number | null; max_billet_mm?: number | null; butt_mm?: number | null;
   runout_m?: number | null; front_crop_m?: number | null; back_crop_m?: number | null; step_mm?: number | null; die_change_minutes?: number | null;
 };
@@ -21,10 +21,11 @@ export type PressProfile = {
   kg_per_m: number | null; ccd_mm: number | null; wall_mm: number | null; perimeter_mm?: number | null; section: string | null;
   complexity?: string | null; alloy: string | null; cavities?: number | null; cut_length_m?: number | null;
   exit_speed_range?: string | null; billet_temperature_range?: string | null; needs_check?: boolean;
+  compatible_presses?: string[] | null; // names or codes; empty means any press
 };
 export type PressOption = {
   machine_id: string; machine_name: string; suitable: boolean; blockers: string[]; cautions: string[];
-  billet_diameter_mm: number; billet_length_mm: number; cavities: number; extrusion_ratio: number;
+  billet_diameter_mm: number; billet_length_mm: number; cavities: number; recorded_cavities: number; extrusion_ratio: number;
   exit_speed_m_min: number; ram_speed_mm_s: number; ram_speed_range: string; ram_limited_by: "surface" | "temperature" | "force" | "press";
   flow_stress_mpa: number; shape_factor: number; pressure_mpa: number; force_ton: number; load_percent: number;
   billet_temperature_c: number; container_temperature_c: number; die_temperature_c: number; exit_temperature_c: number;
@@ -116,6 +117,10 @@ function evaluate(profile: PressProfile, press: PressSpec, kg: number | null): P
   const blockers: string[] = [], cautions: string[] = [];
   let difficulty = 0;
   const caution = (text: string, weight: number) => { cautions.push(text); difficulty += weight; };
+
+  // The schedule refuses a press the profile does not list, so it is never recommended.
+  const allowed = profile.compatible_presses ?? [];
+  if (allowed.length && !allowed.includes(press.machine_name) && !(press.machine_code && allowed.includes(press.machine_code))) blockers.push("The profile does not list it as a compatible press.");
 
   // Cavities: the die record when it says more than one, otherwise the fewest that keep the ratio workable.
   const needed = Math.max(1, Math.ceil(boreArea / area / MAX_RATIO));
@@ -210,7 +215,7 @@ function evaluate(profile: PressProfile, press: PressSpec, kg: number | null): P
   const ramOf = (exit: number) => round(Math.min(A.max_ram_mm_s, exit * 1000 / 60 / ratio), 1);
   return {
     machine_id: press.machine_id, machine_name: press.machine_name, suitable: !blockers.length, blockers, cautions,
-    billet_diameter_mm: billetD, billet_length_mm: round(best.length, 1), cavities, extrusion_ratio: round(ratio, 1),
+    billet_diameter_mm: billetD, billet_length_mm: round(best.length, 1), cavities, recorded_cavities: recorded, extrusion_ratio: round(ratio, 1),
     exit_speed_m_min: round(best.exit, 1), ram_speed_mm_s: round(best.ram, 2), ram_speed_range: `${ramOf(speed.low)}-${ramOf(best.limited === "surface" ? Math.min(speed.high, best.exit * 1.25) : best.exit)} mm/s`, ram_limited_by: best.limited,
     flow_stress_mpa: round(best.sigma, 1), shape_factor: round(kx, 2), pressure_mpa: round(best.pressure, 0),
     force_ton: round(best.load * press.capacity_ton!, 0), load_percent: round(best.load * 100, 0),

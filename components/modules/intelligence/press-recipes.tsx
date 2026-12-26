@@ -108,6 +108,7 @@ function PairCard({ profile, machine, canManage }: { profile: string; machine: s
       const option = recommendation.options.find(o => o.machine_id === machine);
       if (!option) { setMessage({ tone: "error", text: "Enter this press's capacity and billet diameter in Machines first." }); return; }
       if (!option.suitable) { setMessage({ tone: "error", text: `${option.machine_name} does not suit this profile: ${option.blockers[0]}` }); return; }
+      if (option.cavities !== option.recorded_cavities) { setMessage({ tone: "error", text: `These settings need a die with ${option.cavities} cavities, but the die record shows ${option.recorded_cavities}. Correct the number of cavities on the die, or add the right die, then calculate again.` }); return; }
       setCopy(false);
       setCalculated({ option, settings: {
         billet_temperature_c: option.billet_temperature_c, container_temperature_c: option.container_temperature_c, die_temperature_c: option.die_temperature_c,
