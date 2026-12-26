@@ -13403,14 +13403,14 @@ isOneToOne: false
                   ]
                 },"machines": {
                   Row: {
-                    "branch_id": string | null,"company_id": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"location": string | null,"machine_code": string | null,"machine_name": string,"machine_type": string,"maintenance_connected": boolean,"manufacturer": string | null,"notes": string | null,"plant_id": string | null,"press_capacity_ton": number | null,"purchase_date": string | null,"status": string,"updated_at": string
+                    "billet_diameter_inch": number | null,"branch_id": string | null,"company_id": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"location": string | null,"machine_code": string | null,"machine_name": string,"machine_type": string,"maintenance_connected": boolean,"manufacturer": string | null,"notes": string | null,"plant_id": string | null,"press_capacity_ton": number | null,"purchase_date": string | null,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "branch_id"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"location"?: string | null,"machine_code"?: string | null,"machine_name": string,"machine_type": string,"maintenance_connected"?: boolean,"manufacturer"?: string | null,"notes"?: string | null,"plant_id"?: string | null,"press_capacity_ton"?: number | null,"purchase_date"?: string | null,"status"?: string,"updated_at"?: string
+                    "billet_diameter_inch"?: number | null,"branch_id"?: string | null,"company_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"location"?: string | null,"machine_code"?: string | null,"machine_name": string,"machine_type": string,"maintenance_connected"?: boolean,"manufacturer"?: string | null,"notes"?: string | null,"plant_id"?: string | null,"press_capacity_ton"?: number | null,"purchase_date"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "branch_id"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"location"?: string | null,"machine_code"?: string | null,"machine_name"?: string,"machine_type"?: string,"maintenance_connected"?: boolean,"manufacturer"?: string | null,"notes"?: string | null,"plant_id"?: string | null,"press_capacity_ton"?: number | null,"purchase_date"?: string | null,"status"?: string,"updated_at"?: string
+                    "billet_diameter_inch"?: number | null,"branch_id"?: string | null,"company_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"location"?: string | null,"machine_code"?: string | null,"machine_name"?: string,"machine_type"?: string,"maintenance_connected"?: boolean,"manufacturer"?: string | null,"notes"?: string | null,"plant_id"?: string | null,"press_capacity_ton"?: number | null,"purchase_date"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

@@ -11,6 +11,8 @@ import { intelligenceAction } from "@/lib/actions/intelligence";
 import { formatWeight } from "@/lib/utils/format";
 import { formatBusinessDateTime } from "@/lib/utils/business-date";
 import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import type { PressRecommendation } from "@/lib/calculations/press-selection";
+import { PressRecommendationPanel } from "@/components/modules/production-planning/press-recommendation";
 
 type Press = {
   id: string;
@@ -62,8 +64,9 @@ export function jobsWithoutActiveSlot<T extends { id: string }>(jobs: T[], activ
   return jobs.filter((job) => !active.has(job.id));
 }
 
-export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canUpdate, canSuggest = false }: {
+export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canUpdate, canSuggest = false, recommendations = {} }: {
   presses: Press[]; jobs: Job[]; slots: Slot[]; activeSlotJobIds: string[]; canUpdate: boolean; canSuggest?: boolean;
+  recommendations?: Record<string, PressRecommendation>;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -73,9 +76,16 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
   );
   const unslottedJobs = useMemo(() => jobsWithoutActiveSlot(jobs, activeJobIds), [jobs, activeJobIds]);
   const schedulableJobs = useMemo(() => unslottedJobs.filter((job) => ["planned", "ready", "on_hold"].includes(job.status)), [unslottedJobs]);
+  const recommendationFor = (jobId: string) => Object.hasOwn(recommendations, jobId) ? recommendations[jobId] : undefined;
+  // The press already chosen on the job, otherwise the recommended one. The planner can change either.
+  function startingPress(job: Job | undefined) {
+    if (!job) return undefined;
+    const advice = recommendationFor(job.id);
+    return [job.machine_id, advice?.ok ? advice.recommended : null].find((id) => id && presses.some((press) => press.id === id)) ?? undefined;
+  }
   const [endRepairs, setEndRepairs] = useState<Record<string, string>>({});
   const [selectedJobId, setSelectedJobId] = useState(schedulableJobs[0]?.id ?? "");
-  const [selectedPressId, setSelectedPressId] = useState(presses[0]?.id ?? "");
+  const [selectedPressId, setSelectedPressId] = useState(() => startingPress(schedulableJobs[0]) ?? presses[0]?.id ?? "");
   const [plannedStart, setPlannedStart] = useState(() => pressTime(new Date().toISOString()));
   const [plannedEnd, setPlannedEnd] = useState("");
   const [shift, setShift] = useState("");
@@ -112,9 +122,8 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
   function selectJob(jobId: string) {
     setSelectedJobId(jobId);
     setSuggestedKg(undefined);
-    // Start from the press already chosen on the job, when it is one of the available presses.
-    const preferred = jobsById.get(jobId)?.machine_id;
-    if (preferred && presses.some((press) => press.id === preferred)) setSelectedPressId(preferred);
+    const start = startingPress(jobsById.get(jobId));
+    if (start) setSelectedPressId(start);
   }
 
   function beginMove(slot: Slot, machineId = slot.machine_id) {
@@ -231,6 +240,8 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
     });
   }
 
+  const advice = recommendationFor(selectedJobId);
+
   return (
     <div className="space-y-5">
       <section id="assign-press-slot" className="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm" hidden={!editing && !schedulableJobs.length}>
@@ -253,7 +264,7 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
           <label className="block space-y-1.5 lg:col-span-2">
             <span className="form-label">Extrusion press</span>
             <select className="form-input" value={selectedPressId} onChange={(event) => { setSelectedPressId(event.target.value); setNotice(null); }} disabled={!canUpdate || isPending}>
-              {presses.map((press) => <option key={press.id} value={press.id}>{press.machine_name} · {press.status}</option>)}
+              {presses.map((press) => <option key={press.id} value={press.id}>{press.machine_name} · {press.status}{advice?.ok && advice.recommended === press.id ? " · recommended" : ""}</option>)}
             </select>
           </label>
           <label className="block space-y-1.5">
@@ -280,6 +291,9 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
             {editing && <Button type="button" variant="secondary" onClick={clearMove} disabled={isPending}>Cancel move</Button>}
           </div>
         </div>
+        {advice && <div className="mt-5 border-t border-slate-200 pt-5">
+          <PressRecommendationPanel result={advice} chosen={selectedPressId} onChoose={canUpdate && !isPending ? (id) => { setSelectedPressId(id); setNotice(null); } : undefined} />
+        </div>}
       </section>
       {notice && <p role={notice.error ? "alert" : "status"} className={`rounded-xl border bg-white p-3 text-sm font-bold ${notice.error ? "text-rose-700" : "text-emerald-800"}`}>{notice.text}</p>}
 

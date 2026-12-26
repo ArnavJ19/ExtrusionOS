@@ -9,6 +9,8 @@ import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { getFeatureFlagsForCompany, isFeatureEnabled } from "@/lib/enterprise/features";
 import { createClient } from "@/lib/supabase/server";
+import { recommendPress } from "@/lib/calculations/press-selection";
+import { PRESS_PROFILE_COLUMNS, loadPressSpecs, toPressProfile } from "@/lib/production/press-recommendation";
 import { PRESS_PLANNING_MANAGERS } from "@/lib/intelligence/press-planning";
 
 export default async function ProductionSchedulePage() {
@@ -22,7 +24,7 @@ export default async function ProductionSchedulePage() {
   const windowStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toISOString();
   const windowEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14).toISOString();
 
-  const [pressesResult, jobsResult, slotsResult, activeSlotsResult] = await Promise.all([
+  const [pressesResult, jobsResult, slotsResult, activeSlotsResult, pressSpecs] = await Promise.all([
     supabase
       .from("machines")
       .select("id, machine_name, machine_type, status, press_capacity_ton")
@@ -33,7 +35,7 @@ export default async function ProductionSchedulePage() {
       .order("machine_name", { ascending: true }),
     supabase
       .from("production_jobs")
-      .select("id, job_number, status, planned_date, planned_quantity_kg, shift, machine_id, order:orders(order_number, priority, customers(company_name, customer_name)), profile:aluminium_profiles(profile_code, profile_name), die:dies(die_number)")
+      .select(`id, job_number, status, planned_date, planned_quantity_kg, shift, machine_id, length_per_piece_m, order:orders(order_number, priority, customers(company_name, customer_name)), profile:aluminium_profiles(profile_code, profile_name, ${PRESS_PROFILE_COLUMNS}), die:dies(die_number, number_of_cavities)`)
       .eq("company_id", context.companyId)
       .in("status", ["planned", "ready", "in_progress", "on_hold"])
       .order("planned_date", { ascending: true, nullsFirst: true })
@@ -51,7 +53,8 @@ export default async function ProductionSchedulePage() {
       .from("production_plan_slots")
       .select("production_job_id")
       .eq("company_id", context.companyId)
-      .in("status", ["scheduled", "released"])
+      .in("status", ["scheduled", "released"]),
+    context.dealerId ? null : loadPressSpecs(supabase, context.companyId)
   ]);
 
   if (pressesResult.error) throw pressesResult.error;
@@ -63,6 +66,10 @@ export default async function ProductionSchedulePage() {
   const jobs = (jobsResult.data ?? []) as any[];
   const slots = (slotsResult.data ?? []) as any[];
   const activeSlotJobIds = [...new Set((activeSlotsResult.data ?? []).map(row => String(row.production_job_id)))];
+  // Only presses that can take work now are compared.
+  const available = (pressSpecs ?? []).filter(spec => presses.some(press => press.id === spec.machine_id));
+  const recommendations = Object.fromEntries(!available.length ? [] : jobs.filter(job => job.profile)
+    .map(job => [job.id, recommendPress(toPressProfile(job.profile, job.die, job.length_per_piece_m), available, Number(job.planned_quantity_kg) || null)]));
   const canPlan = !context.dealerId && (PRESS_PLANNING_MANAGERS as readonly string[]).includes(context.role);
 
   return (
@@ -85,7 +92,7 @@ export default async function ProductionSchedulePage() {
       ) : !jobs.length ? (
         <EmptyState title="No production jobs ready to schedule" description="Create production jobs from open orders, then return here to assign press slots." />
       ) : (
-        <PressScheduleGrid presses={presses} jobs={jobs} slots={slots} activeSlotJobIds={activeSlotJobIds} canUpdate={can(context.role, "update", "production")} canSuggest={canPlan} />
+        <PressScheduleGrid presses={presses} jobs={jobs} slots={slots} activeSlotJobIds={activeSlotJobIds} canUpdate={can(context.role, "update", "production")} canSuggest={canPlan} recommendations={recommendations} />
       )}
       {!context.dealerId ? <DieConflictsPanel /> : null}
     </div>
