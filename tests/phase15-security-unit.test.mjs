@@ -39,6 +39,8 @@ const REVIEWED_ROUTES = {
   "app/api/floor/shift-jobs/route.ts": /rpc\("get_floor_shift_jobs"\)[\s\S]*42501/,
   // Incoming email of the dealers: the mail provider's secret, compared in constant time, before the body is read.
   "app/api/email/inbound/route.ts": /same\(request\.headers\.get\("x-email-webhook-secret"\), process\.env\.INBOUND_EMAIL_SECRET\)\) return[\s\S]*request\.text\(\)/,
+  // Outgoing email webhook: this server's own secret, compared in constant time, before the body is read. Never a session.
+  "app/api/email/send/route.ts": /if \(!webhookSecret \|\| !suppliedSecret \|\| !sameSecret\(suppliedSecret, webhookSecret\)\) \{\s+return[\s\S]*status: 401[\s\S]*request\.json\(\)/,
   "app/api/foundry/instruments/route.ts": /Bearer \(\[a-f0-9\]\{64\}\)/,
   "app/api/health/live/route.ts": /./,
   "app/api/health/route.ts": /HEALTH_CHECK_TOKEN/,

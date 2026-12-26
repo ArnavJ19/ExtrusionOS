@@ -91,15 +91,13 @@ test("editing an order keeps its stage and refuses changes to what was agreed", 
     given({ ...owner, rows: orderRows() }); refused(await m.quotes.saveOrderAction({ ...order, editing_id: id(3), ...change }), /fixed after order creation/);
   }
 });
-test("only a quote the customer approved becomes an order", async () => {
+test("the order form only edits, and only beside a quote the customer approved", async () => {
+  assert.equal(m.quotes.convertQuoteToOrderAction, undefined, "the first conversion action is gone; orders come from the dealer-aware command");
+  given({ ...owner, rows: orderRows("customer_approved") }); refused(await m.quotes.saveOrderAction(order), /Create new orders from the approved quotation/);
   for (const status of ["draft", "sent", "approved_for_sending", "customer_rejected"]) {
-    given({ ...owner, rows: orderRows(status) }); refused(await m.quotes.convertQuoteToOrderAction(id(2)), /Only customer-approved/);
-    given({ ...owner, rows: orderRows(status) }); refused(await m.quotes.saveOrderAction(order), /Only customer-approved/);
+    given({ ...owner, rows: orderRows(status) }); refused(await m.quotes.saveOrderAction({ ...order, editing_id: id(3) }), /Only customer-approved/);
   }
-  given({ ...owner, rows: { ...orderRows("customer_approved"), quote_items_authorized: [{ id: id(4), drawing_approval_status: "pending", section_number: "S1" }] } }); refused(await m.quotes.convertQuoteToOrderAction(id(2)), /Drawing approval is pending/);
-  given({ ...owner, rows: { ...orderRows("customer_approved"), quote_items_authorized: [{ id: id(4), drawing_approval_status: "approved" }] }, rpc: { convert_quote_to_order_atomic: id(5) } });
-  assert.equal((await m.quotes.convertQuoteToOrderAction(id(2))).orderId, id(5));
-  given({ ...owner, rows: { ...orderRows("converted_to_order"), orders: [{ id: id(6) }] } }); assert.equal((await m.quotes.convertQuoteToOrderAction(id(2))).orderId, id(6), "a second press returns the first order"); assert.equal(rpcs().length, 0);
+  given({ ...owner, rows: { ...orderRows(), orders_authorized: [] } }); refused(await m.quotes.saveOrderAction({ ...order, editing_id: id(3) }), /Order not found/);
 });
 test("a quote status cannot be set to converted by hand", async () => { given(owner); refused(await m.quotes.updateQuoteStatusAction(id(2), "converted_to_order"), /Invalid quote status/); });
 

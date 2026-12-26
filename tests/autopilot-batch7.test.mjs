@@ -103,6 +103,7 @@ test("AP-025 a fast EO-prefixed burst ending in Enter is a scan; typing by hand 
   assert.equal(isLabelPrefix("EO2:"), true); assert.equal(isLabelPrefix("EX"), false);
   let st = emptyWedge(); for (const ch of "EO2:die") st = feedWedge(st, ch, 0).state;
   assert.equal(feedWedge(st, "Shift", 1).state, st, "modifier keys do not break the burst");
+  assert.equal(feedWedge(st, undefined, 1).state, st, "browser autofill sends keydown events without a key");
   assert.deepEqual(scanTypesForField("die_id"), ["die"]); assert.deepEqual(scanTypesForField("production_die_id"), ["die"]);
   assert.deepEqual(scanTypesForField("profile_stock_batch_id"), ["inventory_batch", "dispatch_package"]);
   assert.equal(scanTypesForField("customer_id"), undefined);
