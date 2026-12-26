@@ -18,15 +18,14 @@ test("quote commercial edits cannot directly fabricate workflow acceptance", () 
 });
 
 test("only a customer-approved quote can create a linked order", () => {
-  assert.match(actions, /quote\.status !== "customer_approved"/);
-  assert.match(actions, /Only customer-approved quotes can be converted to orders/);
-  assert.match(actions, /allowedLinkedQuoteStatuses = editingId \? \["customer_approved", "converted_to_order"\] : \["customer_approved"\]/);
+  assert.match(actions, /if \(!editingId\) return \{ success: false, error: "Create new orders from the approved quotation/);
+  assert.match(actions, /!\["customer_approved", "converted_to_order"\]\.includes\(selectedQuoteResult\.data\.status\)/);
   assert.match(ordersClient, /\.eq\("status", "customer_approved"\)/);
   assert.doesNotMatch(ordersClient, /"approved_for_sending", "customer_approved"/);
 });
 
 test("order form saves preserve server-owned stage", () => {
-  assert.match(actions, /current_stage: editingId \? currentOrder\?\.current_stage \?\? "order_confirmed" : "order_confirmed"/);
+  assert.match(actions, /current_stage: currentOrder\.current_stage \?\? "order_confirmed"/);
   assert.doesNotMatch(ordersClient, /<span className="form-label">Stage<\/span><select/);
   assert.match(ordersClient, /Production and dispatch events advance this stage/);
   assert.doesNotMatch(ordersClient, /updateOrderStageAction/);

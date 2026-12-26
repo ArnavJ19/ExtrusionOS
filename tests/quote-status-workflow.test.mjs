@@ -51,5 +51,5 @@ test("accepted factory quotes enter the reviewed conversion workflow", () => {
   assert.doesNotMatch(quoteDetailPage, /async function convertAcceptedQuote/);
   assert.match(quoteDetailPage, /href=\{`\/orders\/new\?quoteId=\$\{quote\.id\}`\}/);
   assert.match(quoteDetailPage, /Review &amp; Create Order/);
-  assert.match(quoteActions, /rpc\("convert_quote_to_order_atomic"/);
+  assert.doesNotMatch(quoteActions, /convert_quote_to_order_atomic|convertQuoteToOrderAction/);
 });

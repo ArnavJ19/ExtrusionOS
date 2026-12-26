@@ -14,7 +14,7 @@ const dealerRoute = read("app/api/dealer-orders/from-quote-order/route.ts");
 const dieActions = read("lib/actions/die-actions.ts");
 
 test("multi-table business saves use atomic database functions", () => {
-  assert.match(quoteOrders, /rpc\("convert_quote_to_order_atomic"/);
+  assert.doesNotMatch(quoteOrders, /convert_quote_to_order_atomic/);
   assert.match(quoteOrders, /rpc\("save_order_atomic"/);
   assert.match(dispatches, /rpc\("save_ready_dispatch_atomic"/);
   assert.match(invoices, /const invoiceWriter = parsed.data.source_fingerprint \? "save_reviewed_invoice_atomic" : "save_invoice_atomic"/);
