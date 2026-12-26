@@ -99,7 +99,7 @@
   "rpc_write_boundaries": [
     {"sql":"select public.manage_staff_account_security(null,'invalid','')","allowed":["owner","admin"],"invalid_input":"choose an account security action"},
     {"sql":"select public.set_company_privacy_retention(1,false,'')","allowed":["owner"],"invalid_input":"choose a retention window"},
-    {"sql":"select public.create_manual_task(null,'{}')","allowed":["owner","admin"],"invalid_input":"invalid task request"},
+    {"sql":"select public.create_manual_task(null,'{}')","allowed":["owner","admin","dealer_admin","dealer_staff"],"invalid_input":"invalid task request"},
     {"sql":"select public.set_manual_task_status(null,'completed')","allowed":["owner","admin","sales_manager","factory_manager","dealer_admin","dealer_staff"],"invalid_input":"invalid task"},
     {"sql":"select public.publish_manual_notification(null,'{}')","allowed":["owner","admin"],"invalid_input":"invalid notification request"},
     {"sql":"select public.record_invite_notification(null)","allowed":["owner","dealer_admin"],"invalid_input":"invalid invitation notification"},
