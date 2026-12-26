@@ -1090,3 +1090,29 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 4 | after | insert | `zzz_olo_p6_bundles` | `private.olo_after_shipment_change` | migrations/20261125100000_order_lifecycle_orchestration_phase6.sql |
 | 1 | after | update | `zz_doc_source_event` | `private.doc_source_event` | dynamic SQL or baseline |
 | 2 | after | update of dispatch_id | `zzz_olo_p6_bundles` | `private.olo_after_shipment_change` | migrations/20261125100000_order_lifecycle_orchestration_phase6.sql |
+
+## public.production_plan_slots (10)
+
+| Order | Timing | Event | Trigger | Function | Current definition |
+| --- | --- | --- | --- | --- | --- |
+| 1 | before | insert | `aa_phase5_frozen_schedule` | `private.aps_frozen_guard` | migrations/20261213900000_phase5_aps.sql |
+| 2 | before | insert | `enforce_factory_slot_capacity` | `private.enforce_factory_slot_capacity` | migrations/20261029120000_factory_capacity_and_loads.sql |
+| 3 | before | insert | `enforce_production_schedule_integrity` | `private.enforce_production_schedule_integrity` | migrations/20260723010000_production_schedule_integrity.sql |
+| 4 | before | insert | `fs_press_slot_constraints` | `private.fs_press_slot_guard` | migrations/20261201200100_fs_finite_press_planning.sql |
+| 5 | before | insert | `validate_production_plan_slot_tenant` | `public.validate_production_plan_slot_tenant` | migrations/20260722000000_production_plan_slots.sql |
+| 6 | before | insert | `validate_production_slot_release_resources` | `private.validate_production_slot_release_resources` | migrations/20261008020000_factory_workflow_integrity.sql |
+| 1 | before | update | `aa_phase5_frozen_schedule` | `private.aps_frozen_guard` | migrations/20261213900000_phase5_aps.sql |
+| 2 | before | update of company_id, machine_id, planned_start_at, planned_end_at, shift, capacity_kg, status | `enforce_factory_slot_capacity` | `private.enforce_factory_slot_capacity` | migrations/20261029120000_factory_capacity_and_loads.sql |
+| 3 | before | update of company_id, production_job_id, machine_id, planned_start_at, planned_end_at, status | `enforce_production_schedule_integrity` | `private.enforce_production_schedule_integrity` | migrations/20260723010000_production_schedule_integrity.sql |
+| 4 | before | update of status, machine_id, production_job_id, planned_start_at, planned_end_at, shift, capacity_kg | `fs_press_slot_constraints` | `private.fs_press_slot_guard` | migrations/20261201200100_fs_finite_press_planning.sql |
+| 5 | before | update | `set_production_plan_slots_updated_at` | `public.set_updated_at` | migrations/20260722000000_production_plan_slots.sql |
+| 6 | before | update of company_id, production_job_id, machine_id, locked_by, created_by | `validate_production_plan_slot_tenant` | `public.validate_production_plan_slot_tenant` | migrations/20260722000000_production_plan_slots.sql |
+| 7 | before | update of status | `validate_production_slot_release_resources` | `private.validate_production_slot_release_resources` | migrations/20261008020000_factory_workflow_integrity.sql |
+| 1 | before | delete | `aa_phase5_frozen_schedule` | `private.aps_frozen_guard` | migrations/20261213900000_phase5_aps.sql |
+| 1 | after | insert | `press_slot_sync_billets` | `private.press_slot_sync_billets` | migrations/20261226100000_press_billet_size.sql |
+| 2 | after | insert | `zzz_olo_queue_slots` | `private.olo_after_change` | migrations/20261120100000_order_lifecycle_orchestration.sql |
+| 3 | after | insert | `zzzz_olo_p8_slots` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
+| 1 | after | update of status, machine_id | `press_slot_sync_billets` | `private.press_slot_sync_billets` | migrations/20261226100000_press_billet_size.sql |
+| 2 | after | update | `zzz_olo_queue_slots` | `private.olo_after_change` | migrations/20261120100000_order_lifecycle_orchestration.sql |
+| 3 | after | update | `zzzz_olo_p8_slots` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
+| 1 | after | delete | `zzz_olo_queue_slots` | `private.olo_after_change` | migrations/20261120100000_order_lifecycle_orchestration.sql |

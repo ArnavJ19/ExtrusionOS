@@ -433,6 +433,7 @@ export const machineSchema = z.object({
   machine_name: z.string().trim().min(1, "Machine name is required"),
   machine_type: z.enum(["extrusion_press", "aging_oven", "powder_coating_line", "anodizing_line", "cutting_machine", "packing_station", "other"]),
   press_capacity_ton: z.coerce.number().nonnegative().optional().nullable(),
+  billet_diameter_inch: z.preprocess(value => value === "" ? null : value, z.coerce.number().min(2, "Billet diameter must be 2 to 20 inches").max(20, "Billet diameter must be 2 to 20 inches").nullable().optional()),
   status: z.enum(["active", "maintenance", "breakdown", "idle"]).default("active"),
   manufacturer: optionalText,
   purchase_date: optionalText,

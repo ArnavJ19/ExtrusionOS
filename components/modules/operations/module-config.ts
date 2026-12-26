@@ -439,6 +439,8 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
       { id: "machine_code", header: "Machine ID", path: "machine_code", sortable: true },
       { id: "machine_name", header: "Name", path: "machine_name", sortable: true },
       { id: "machine_type", header: "Type", path: "machine_type", type: "badge", sortable: true },
+      { id: "press_capacity_ton", header: "Press Tons", path: "press_capacity_ton", type: "number" },
+      { id: "billet_diameter_inch", header: "Billet (inch)", path: "billet_diameter_inch", type: "number" },
       { id: "manufacturer", header: "Manufacturer", path: "manufacturer" },
       { id: "status", header: "Status", path: "status", type: "badge", sortable: true },
       { id: "created_at", header: "Date Added", path: "created_at", type: "date", sortable: true }
@@ -454,6 +456,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
       { name: "status", label: "Status", type: "select", options: options(["active", "maintenance", "breakdown", "idle"]), required: true },
       { name: "manufacturer", label: "Manufacturer", type: "text" },
       { name: "press_capacity_ton", label: "Press Capacity (Ton)", type: "number" },
+      { name: "billet_diameter_inch", label: "Press Billet Diameter (inch)", type: "number" },
       { name: "purchase_date", label: "Purchase Date", type: "date" },
       { name: "maintenance_connected", label: "Maintenance Connected", type: "checkbox" }
     ]
