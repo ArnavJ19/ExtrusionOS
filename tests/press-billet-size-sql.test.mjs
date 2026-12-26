@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createPhase4Fixture, istDay } from "../scripts/lib/fs-phase4-fixture.mjs";
+import { loadPressSpecs } from "../lib/production/press-recommendation.ts";
 import { approveRecipe, ids, istAt } from "../scripts/lib/fs-planning-fixture.mjs";
 
 // The 1450 t press takes a 6 inch billet and the 750 t press a 5 inch one. The billet size follows the press.
@@ -77,4 +78,17 @@ test("a press with no size recorded behaves as before", async () => {
   const spec = await one("select * from private.fs_press_billet_spec($1,$2,$3,null,$4)", [ids.company, ids.profile2, ids.die, big]);
   assert.equal(Number(spec.diameter), 6);
   await assert.rejects(() => f.raw("update machines set billet_diameter_inch=60 where id=$1", [big]), /billet_diameter_inch_check/);
+});
+
+test("the recommendation reads every press with its size, and its recorded limits once they are entered", async () => {
+  // The two reads run against the real database, so a fault in the database function shows here.
+  const query = { select: () => query, eq: () => query, order: async () => ({ data: (await f.db.query("select id, machine_name, press_capacity_ton, billet_diameter_inch from machines where machine_type='extrusion_press' and is_active order by machine_name")).rows, error: null }) };
+  const db = { from: () => query, rpc: async (name, args) => ({ data: await f.ap(name, args.p_command, args.p_payload, ids.productionManager), error: null }) };
+  const before = await loadPressSpecs(db, ids.company);
+  const spec = (list, id) => list.find(s => s.machine_id === id);
+  assert.deepEqual([spec(before, big).billet_diameter_mm, spec(before, small).billet_diameter_mm], [152.4, 127]);
+  assert.equal(spec(before, big).container_diameter_mm, null);
+  await f.ap("ap_billet_length", "save_press", { machine_id: big, min_billet_mm: 300, max_billet_mm: 700, container_diameter_mm: 160, butt_mm: 25, runout_m: 32 }, ids.productionManager);
+  const after = await loadPressSpecs(db, ids.company);
+  assert.deepEqual([spec(after, big).container_diameter_mm, spec(after, big).runout_m, spec(after, small).container_diameter_mm], [160, 32, null]);
 });
