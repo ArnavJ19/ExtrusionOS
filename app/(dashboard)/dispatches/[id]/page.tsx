@@ -1,3 +1,4 @@
+import { RecordMedia } from "@/components/modules/floor/media-capture";
 import { RecordFollow } from "@/components/modules/notifications/record-follow";
 import { DocumentWeighingPanel } from "@/components/modules/dispatches/document-weighing";
 import { CustomerConfirmationPanel } from "@/components/modules/dispatches/customer-confirmation-panel";
@@ -87,6 +88,7 @@ export default async function DispatchDetailPage({ params, searchParams }: {
     {!context.dealerId ? <DispatchCustomerReceipt companyId={context.companyId} dispatchId={id} role={context.role} /> : null}
     {!context.dealerId && (FREIGHT_ROLES as readonly string[]).includes(context.role) ? <FreightPanel kind="dispatch" id={id} today={getBusinessDateBoundaries().today} /> : null}
     {!context.dealerId ? <RelatedWorkPanel kind="dispatch" id={id} role={context.role} /> : null}
+      {!context.dealerId ? <RecordMedia parentKind="dispatch" parentId={id} /> : null}
     {!context.dealerId ? <RecordHistory entityType="dispatch" entityId={id} /> : null}
   </div>;
 }

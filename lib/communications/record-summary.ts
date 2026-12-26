@@ -1,6 +1,7 @@
 // AP-089: WhatsApp-ready summaries. The database returns the facts for one record (private.ap4_summary), already cut
 // to the customer-safe or internal set for the caller's role; this module only formats them. Neither version contains
 // cost, margin, supplier or freight rates.
+import { formatMoney } from "../utils/format.ts";
 
 export const SUMMARY_KINDS = ["order", "dispatch", "invoice", "job", "quote"] as const;
 export type SummaryKind = (typeof SUMMARY_KINDS)[number];
@@ -8,7 +9,7 @@ export type SummaryAudience = "customer" | "internal";
 export type SummaryFacts = { kind: SummaryKind; audience: SummaryAudience; facts: Record<string, any>; phone?: string | null };
 
 const kg = (value: unknown) => (value === null || value === undefined || value === "" ? null : `${Number(value).toLocaleString("en-IN", { maximumFractionDigits: 1 })} kg`);
-const inr = (value: unknown) => (value === null || value === undefined || value === "" ? null : `₹${Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const inr = (value: unknown) => (value === null || value === undefined || value === "" ? null : formatMoney(value));
 const day = (value: unknown) => (typeof value === "string" && value
   ? new Date(value.length === 10 ? `${value}T00:00:00+05:30` : value).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }) : null);
 const line = (label: string, value: string | number | null | undefined) => (value === null || value === undefined || value === "" ? null : `${label}: ${value}`);

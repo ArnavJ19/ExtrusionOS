@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordPicker } from "@/components/ui/record-picker";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -11,7 +12,7 @@ import type { ErpControlKey } from "@/lib/workflow/erp-control-roles";
 export type ErpControlField = {
   name: string;
   label: string;
-  type?: "text" | "number" | "textarea" | "date" | "select" | "checklist";
+  type?: "text" | "number" | "textarea" | "date" | "select" | "checklist" | "profile";
   options?: { value: string; label: string }[];
   required?: boolean;
   step?: string;
@@ -78,6 +79,10 @@ function ActionForm({ action }: { action: ErpControlAction }) {
                 ))}
               </fieldset>
             );
+          }
+          if (field.type === "profile") {
+            return <div key={field.name} className="block space-y-1.5"><span className="form-label">{label}</span>
+              <RecordPicker kind="profile" label={field.label} value={String(value ?? "")} onChange={(next) => setValues({ ...values, [field.name]: next })} /></div>;
           }
           if (field.type === "select") {
             return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { sharePercent } from "@/lib/calculations/share";
 import React, { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -8,7 +9,6 @@ import { CardContent, CollapsibleCard, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { StatCard, DonutChart, ProgressItem, TaskCard } from "@/components/modules/dashboard-primitives";
 import { formatCurrency, formatDate, formatWeight } from "@/lib/utils/format";
-import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 
 type OrderRow = { id: string; order_number: string; order_value: number; order_date: string; expected_dispatch_date?: string; current_stage: string; priority: string; manufacturing_weight_kg?: number; dealer_fulfilled_weight_kg?: number; customers?: { customer_name?: string; company_name?: string } };
@@ -63,14 +63,14 @@ export function OrdersDashboard({
   const priorityTotal = priorityBreakdown.reduce((sum, p) => sum + p.count, 0);
 
   // Order Value Distribution
-  const valueTotal = valueBandCounts.reduce((sum, count) => sum + count, 0) || 1;
+  const valueTotal = valueBandCounts.reduce((sum, count) => sum + count, 0);
   const valueDistribution = [
     { label: "< ₹1L", color: "bg-slate-400" },
     { label: "₹1L - ₹5L", color: "bg-blue-400" },
     { label: "₹5L - ₹15L", color: "bg-indigo-400" },
     { label: "₹15L - ₹50L", color: "bg-purple-400" },
     { label: "₹50L+", color: "bg-emerald-500" },
-  ].map((band, index) => ({ ...band, count: valueBandCounts[index], pct: roundHalfUp(valueBandCounts[index] * 100 / valueTotal) }));
+  ].map((band, index) => ({ ...band, count: valueBandCounts[index], pct: sharePercent(valueBandCounts[index], valueTotal) ?? 0 }));
 
   return (
     <div className="space-y-6 mb-8">
@@ -144,7 +144,7 @@ export function OrdersDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-[10px] font-medium text-slate-400">({sharePercent(item.count, total) ?? 0}%)</span>
                     </div>
                   </div>
                 ))}

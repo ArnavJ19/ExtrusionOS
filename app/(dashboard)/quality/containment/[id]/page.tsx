@@ -1,3 +1,5 @@
+import { RecordNextAction } from "@/components/modules/shared/record-next-action";
+import { RecordMedia } from "@/components/modules/floor/media-capture";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -11,6 +13,7 @@ import { getFloorLanguage } from "@/lib/i18n/floor-server";
 import { formatWeight } from "@/lib/utils/format";
 import { canReadOrchestration } from "@/lib/workflow/orchestration";
 import { CONTAINMENT_STATUS, LOT_STATUS, containmentDetailSchema } from "@/lib/workflow/nonconforming";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const at = (value: string) => new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
@@ -36,6 +39,7 @@ export default async function ContainmentDetailPage({ params }: { params: Promis
           stage: t(c.stage === "final" ? "olo.qc.stage.final" : "olo.qc.stage.first"), ncr: c.ncr_number, at: at(c.opened_at) })}
         actions={<div className="flex flex-wrap items-center gap-2"><LiveRefresh name="containment" tables={["quality_containments", "olo_events", "quality_reversals"]} /><FloorLanguageToggle lang={lang} />
           {c.order_id ? <Link href={`/orders/${c.order_id}/lifecycle`} className="rounded-xl border bg-white px-4 py-3 text-sm font-bold">{t("olo.qc.orderLifecycle")}</Link> : null}</div>} />
+      <RecordNextAction context={context} record={{ kind: "containment", id, status: c.status }} />
       <section className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-950">
         <p className="font-bold">{t("olo.qc.defect", { defect: c.defect })}</p>
         <p>{c.inspection_mode === "full_inspection" ? t("olo.qc.fullHelp") : t("olo.qc.samplingHelp", { ref: c.sampling_reference, n: c.required_samples })}</p>
@@ -57,6 +61,8 @@ export default async function ContainmentDetailPage({ params }: { params: Promis
         </section>
         <section className="space-y-3"><h2 className="text-lg font-bold">{t("olo.qc.recordRelease")}</h2><ContainmentActions c={c} lang={lang} /><PriorApprovalReviews c={c} lang={lang} /></section>
       </div>
+      <RecordMedia parentKind="containment" parentId={id} />
+      <RecordHistory type="quality_containment" id={id} />
     </div>
   );
 }

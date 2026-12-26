@@ -79,7 +79,7 @@ export async function saveQuoteAction(input: SaveQuoteInput): Promise<ActionResu
     const [profilesResult, diesResult, currentQuoteResult] = await Promise.all([
       supabase.from("aluminium_profiles").select(profileSelect).eq("company_id", context.companyId).in("id", profileIds),
       dieIds.length ? supabase.from("dies").select("id, profile_id").eq("company_id", context.companyId).in("id", dieIds) : Promise.resolve({ data: [], error: null }),
-      editingId ? supabase.from("quotes_authorized").select("*").eq("company_id", context.companyId).eq("id", editingId).maybeSingle() : Promise.resolve({ data: null, error: null })
+      editingId ? supabase.from("quotes_authorized").select("id, company_id, quote_number, customer_id, quote_date, valid_until, status, subtotal, total_before_gst, gst_percent, gst_amount, grand_total, terms_and_conditions, delivery_timeline, payment_terms, notes, revision_number, low_margin_approval_required, approved_by, approved_at, total_margin_amount, estimated_profit_amount, estimated_profit_percent, approval_notes, sent_at, customer_decision_at, created_at, updated_at, created_by, deleted_at, dealer_id").eq("company_id", context.companyId).eq("id", editingId).maybeSingle() : Promise.resolve({ data: null, error: null })
     ]);
     if (profilesResult.error) throw profilesResult.error;
     if (diesResult.error) throw diesResult.error;
@@ -101,7 +101,7 @@ export async function saveQuoteAction(input: SaveQuoteInput): Promise<ActionResu
     const currentToken = currentQuote ? quoteEditToken(currentQuote) : null;
     if (editingId && editToken?.success && !sameQuoteEditToken(editToken.data, currentToken)) {
       return { success: false, error: "Another employee changed this quotation. Your entries have been retained. Review the latest version before saving.",
-        ...(currentToken ? { conflict: { token: currentToken, status: currentQuote.status, paymentTerms: currentQuote.payment_terms ?? "", deliveryTimeline: currentQuote.delivery_timeline ?? "", notes: currentQuote.notes ?? "", grandTotal: Number(currentQuote.grand_total) } } : {}) };
+        ...(currentToken && currentQuote ? { conflict: { token: currentToken, status: currentQuote.status, paymentTerms: currentQuote.payment_terms ?? "", deliveryTimeline: currentQuote.delivery_timeline ?? "", notes: currentQuote.notes ?? "", grandTotal: Number(currentQuote.grand_total) } } : {}) };
     }
     if (currentQuote?.status === "converted_to_order") {
       return { success: false, error: "Converted quotes cannot be revised. Update the linked order instead." };
@@ -247,7 +247,7 @@ export async function convertQuoteToOrderAction(quoteId: string): Promise<Action
     const supabase = await createClient();
     const quoteResult = await supabase
       .from("quotes_authorized")
-      .select("*")
+      .select("id, company_id, quote_number, customer_id, quote_date, valid_until, status, subtotal, total_before_gst, gst_percent, gst_amount, grand_total, terms_and_conditions, delivery_timeline, payment_terms, notes, revision_number, low_margin_approval_required, approved_by, approved_at, total_margin_amount, estimated_profit_amount, estimated_profit_percent, approval_notes, sent_at, customer_decision_at, created_at, updated_at, created_by, deleted_at, dealer_id")
       .eq("id", quoteId)
       .eq("company_id", context.companyId)
       .maybeSingle();
@@ -263,7 +263,7 @@ export async function convertQuoteToOrderAction(quoteId: string): Promise<Action
     }
     if (quote.status !== "customer_approved") return { success: false, error: "Only customer-approved quotes can be converted to orders." };
 
-    const quoteItems = await supabase.from("quote_items_authorized").select("*").eq("quote_id", quote.id).eq("company_id", context.companyId).order("created_at");
+    const quoteItems = await supabase.from("quote_items_authorized").select("id, company_id, quote_id, profile_id, die_id, item_description, quantity_pieces, length_per_piece_m, total_meters, section_weight_kg_per_m, total_weight_kg, finishing_type, finishing_charge_type, costing_complete, created_at, updated_at, source_record_id, source_line_id, section_number, section_code, section_name, component_description, drawing_document_id, drawing_revision, drawing_approval_status, alloy_standard_id, alloy_id, temper_id, cl_uom, cl_per_uom, cl_meter, order_uom, order_quantity, quantity_kg, min_weight, max_weight, weight_tolerance, quantity_calculation_method, invoice_calc_uom, standard_length, cut_length, bundle_quantity, scrap_allowance_percent, expected_recovery_percent, effective_weight_kg, minimum_billing_weight_kg, billing_weight_kg, die_amortization_type, die_amortization_quantity_kg, packing_in_conversion, include_packing_in_basic, input_billet_weight, output_good_weight, theoretical_weight, actual_weight, revision_number, billet_rate_per_kg, conversion_charge_per_kg, finishing_charge, die_amortization_amount, packing_charge, transport_charge, other_charges, sales_price_override, line_subtotal, line_total_before_gst, price_per_kg, price_per_meter, material_price, value_added_service_price, basic_price, freight_charge, die_cost, die_service_charge, gst_percent, discount, margin_percent, net_rate, final_line_value, raw_material_cost, conversion_cost, finishing_cost, die_charge, margin_amount, minimum_margin_percent, approval_required, estimated_profit_amount, estimated_profit_percent, internal_cost, supplier_rate, internal_note, length_input_text").eq("quote_id", quote.id).eq("company_id", context.companyId).order("created_at");
     if (quoteItems.error) throw quoteItems.error;
     if (!(quoteItems.data ?? []).length) return { success: false, error: "Quote has no line items to convert." };
     const unapprovedLine = (quoteItems.data ?? []).find(hasUnapprovedDrawing);
@@ -300,7 +300,7 @@ export async function saveOrderAction(input: SaveOrderInput): Promise<ActionResu
     const supabase = await createClient();
     const [customerResult, currentOrderResult] = await Promise.all([
       supabase.from("customers").select("id").eq("company_id", context.companyId).eq("id", parsed.data.customer_id).maybeSingle(),
-      editingId ? supabase.from("orders_authorized").select("*").eq("company_id", context.companyId).eq("id", editingId).maybeSingle() : Promise.resolve({ data: null, error: null })
+      editingId ? supabase.from("orders_authorized").select("id, company_id, order_number, quote_id, customer_id, order_date, expected_dispatch_date, priority, current_stage, order_value, notes, created_at, updated_at, created_by, deleted_at, dealer_id, requested_weight_kg, dealer_fulfilled_weight_kg, manufacturing_weight_kg, fulfillment_notes, production_profile_id, production_die_id, production_quantity_kg, production_notes, production_pieces, billet_diameter_required_inch, billets_required, billets_allocated, billets_short, billet_allocation_status, branch_id, plant_id, order_origin, customer_name, company_name, quote_number, quote_revision_number, production_profile_code, production_profile_name, production_die_number").eq("company_id", context.companyId).eq("id", editingId).maybeSingle() : Promise.resolve({ data: null, error: null })
     ]);
     if (customerResult.error) throw customerResult.error;
     if (currentOrderResult.error) throw currentOrderResult.error;

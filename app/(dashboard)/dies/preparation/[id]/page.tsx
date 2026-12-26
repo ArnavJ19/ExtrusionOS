@@ -9,6 +9,7 @@ import { diePreparationAction } from "@/lib/actions/orchestration";
 import { floorText, isFloorKey, type FloorKey } from "@/lib/i18n/floor";
 import { getFloorLanguage } from "@/lib/i18n/floor-server";
 import { DIE_CHECKS, PREP_STATUS_LABELS, canReadOrchestration, isOrchestrationManager, prepDetailSchema } from "@/lib/workflow/orchestration";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const at = (value: string | null) => (value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "—");
 
@@ -61,6 +62,7 @@ export default async function DiePreparationDetailPage({ params }: { params: Pro
         <h2 className="text-lg font-bold">{t("olo.dp.history")}</h2>
         <ol className="mt-2 space-y-2 border-l border-slate-200 pl-4">{p.events.map((e, n) => <li key={n} className="text-sm"><p className="font-semibold">{e.action.replace(/_/g, " ")} → {prepLabel(e.to_status)}</p><p className="text-xs text-slate-500">{at(e.occurred_at)} · {e.actor_name ?? t("olo.dp.system")}{e.note ? ` · ${e.note}` : ""}</p></li>)}</ol>
       </section>
+      <RecordHistory type="die_preparation" id={id} />
     </div>
   );
 }

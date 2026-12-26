@@ -363,7 +363,7 @@ test("AP-084 the morning queue prepares one reminder per customer; commitments s
   assert.equal(coverage.summary.covered_by_reminder, 1);
   await f.asUser("select public.post_financial_receipt_atomic($1,$2,$3)", [{ amount: 1000, payment_date: istDay(0), payment_method: "cash" }, [{ invoice_id: i.inv1, amount: 1000 }], nid(3801)], i.accounts);
   await f.seed("insert into payment_reminders(company_id,customer_id,reminder_date,invoices,total_due,worst_days,message,status) values($1,$2,$3,$4,1000,5,'Dear customer, please pay the invoice listed.','prepared')",
-    [i.company, i.customer2, istDay(-1), JSON.stringify([{ invoice_id: i.inv3 }])]);
+    [i.company, i.customer2, istDay(-1), JSON.stringify([{ invoice_id: i.inv3, invoice_number: "INV-3", due_date: istDay(-6), balance: 1000, days: 5 }])]);
   await f.asUser("select public.post_financial_receipt_atomic($1,$2,$3)", [{ amount: 5000, payment_date: istDay(0), payment_method: "cash" }, [{ invoice_id: i.inv3, amount: 5000 }], nid(3802)], i.accounts);
   assert.equal((await f.one("select status from payment_reminders where reminder_date=$1", [istDay(-1)])).status, "superseded", "a prepared reminder for invoices since paid is withdrawn");
 });

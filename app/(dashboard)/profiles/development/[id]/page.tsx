@@ -6,6 +6,7 @@ import { EditingPresence } from "@/components/modules/intelligence/live";
 import { getSessionContext } from "@/lib/auth";
 import { DEVELOPMENT_EDITORS, DEVELOPMENT_ROLES, DEVELOPMENT_TECHNICAL } from "@/lib/intelligence/commands";
 import { loadOptions } from "@/lib/intelligence/options";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 // FS-54: one development with its stage facts, trials and history.
 export default async function DevelopmentDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -19,5 +20,6 @@ export default async function DevelopmentDetailPage({ params }: { params: Promis
     <EditingPresence recordKey={`development:${id}`} me={{ id: context.userId, name: context.fullName ?? "Employee" }} />
     <DevelopmentDetail id={id} companyId={context.companyId} canEdit={(DEVELOPMENT_EDITORS as readonly string[]).includes(context.role)}
       canRecordEvidence={(DEVELOPMENT_TECHNICAL as readonly string[]).includes(context.role)} lists={lists} />
+    <RecordHistory type="development_project" id={id} />
   </div>;
 }

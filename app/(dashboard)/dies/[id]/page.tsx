@@ -1,3 +1,4 @@
+import { RecordMedia } from "@/components/modules/floor/media-capture";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { RecordHistory } from "@/components/modules/fs-batch4/record-history";
 import { RecordHistory as AccessRecordHistory } from "@/components/modules/shared/record-history";
@@ -49,13 +50,15 @@ export default async function DieDetailPage({ params, searchParams }: { params: 
   if (!can(context.role, "read", "dies")) redirect("/dashboard");
 
   const supabase = await createClient();
-  const { data: die, error } = await supabase
+  const { data, error } = await supabase
     .from("dies")
-    .select("*, aluminium_profiles!dies_profile_id_fkey(profile_code, profile_name, section_weight_kg_per_m, application_category), customers(customer_name, company_name, phone, gst_number)")
+    .select("id, company_id, die_number, profile_id, customer_id, ownership_type, die_status, rack_location, total_production_kg, total_runs, last_used_date, die_manufacturer, die_cost, purchase_date, correction_history, drawing_url, notes, created_at, updated_at, die_code, die_type, number_of_cavities, application_category, end_use_industry, press_compatibility, priority_level, die_diameter_mm, die_thickness_mm, die_stack_height_mm, backer_diameter_mm, bolster_diameter_mm, bearing_length_mm, entry_angle_degrees, relief_angle_degrees, tongue_ratio, extrusion_ratio, ccd_mm, output_per_stroke_kg, drawing_revision, drawing_approval_status, die_steel_grade, manufacturing_date, receipt_date, heat_treatment_status, hardness_before_nitriding, hardness_after_nitriding, hrc_value, hv_value, dimensional_inspection_status, average_recovery_percent, performance_grade, die_blocked_reason, die_retirement_reason, storage_bin, approved_at, aluminium_profiles!dies_profile_id_fkey(profile_code, profile_name, section_weight_kg_per_m, application_category), customers(customer_name, company_name, phone, gst_number)")
     .eq("id", id)
     .eq("company_id", context.companyId)
     .single();
 
+  // Each related record is a single row, which the generated query type describes as a list.
+  const die = data as Record<string, any> | null;
   if (error || !die) {
     return (
       <div className="space-y-4">
@@ -67,10 +70,10 @@ export default async function DieDetailPage({ params, searchParams }: { params: 
 
   // Load related data
   const [trialsResult, correctionsResult, nitridingsResult, documentsResult, productionCount] = await Promise.all([
-    supabase.from("die_trials").select("*").eq("company_id", context.companyId).eq("die_id", id).order("trial_date", { ascending: false }).limit(50),
-    supabase.from("die_corrections").select("*").eq("company_id", context.companyId).eq("die_id", id).order("correction_date", { ascending: false }).limit(50),
-    supabase.from("die_nitriding_history").select("*").eq("company_id", context.companyId).eq("die_id", id).order("nitriding_date", { ascending: false }).limit(50),
-    supabase.from("technical_documents").select("*").eq("company_id", context.companyId).eq("linked_entity_type", "die").eq("linked_entity_id", id).order("created_at", { ascending: false }).limit(50),
+    supabase.from("die_trials").select("id, company_id, die_id, trial_date, trial_result, output_quality, dimensional_status, surface_status, correction_required, remarks, created_at, trial_press, trial_billet_alloy, container_temperature_c, exit_temperature_c, quench_method, surface_finish_result, trial_recovery_percent").eq("company_id", context.companyId).eq("die_id", id).order("trial_date", { ascending: false }).limit(50),
+    supabase.from("die_corrections").select("id, company_id, die_id, correction_date, correction_reason, correction_vendor, cost, result_status, notes, created_at, correction_type, vendor_id").eq("company_id", context.companyId).eq("die_id", id).order("correction_date", { ascending: false }).limit(50),
+    supabase.from("die_nitriding_history").select("id, company_id, die_id, nitriding_cycle_number, nitriding_vendor, nitriding_date, nitriding_process_type, nitriding_temperature_c, nitriding_duration_hours, case_depth_mm, white_layer_thickness_mm, surface_hardness, core_hardness, pre_nitriding_cleaning_done, post_nitriding_inspection_done, tons_since_last_nitriding, runs_since_last_nitriding, next_nitriding_due_date, status, notes, created_at, updated_at, vendor_id").eq("company_id", context.companyId).eq("die_id", id).order("nitriding_date", { ascending: false }).limit(50),
+    supabase.from("technical_documents").select("id, company_id, document_type, linked_entity_type, linked_entity_id, version_number, file_name, file_url, mime_type, uploaded_by, approval_status, approved_at, notes, created_at, updated_at, storage_bucket, storage_path").eq("company_id", context.companyId).eq("linked_entity_type", "die").eq("linked_entity_id", id).order("created_at", { ascending: false }).limit(50),
     supabase.from("production_jobs").select("id", { count: "exact", head: true }).eq("company_id", context.companyId).eq("die_id", id),
   ]);
   // AP-043: die health from the former Die Intelligence page.
@@ -266,6 +269,7 @@ export default async function DieDetailPage({ params, searchParams }: { params: 
       {!context.dealerId && (SPC_READERS as readonly string[]).includes(context.role) ? <SpcDiePanel dieId={id} /> : null}
       {!context.dealerId && ["owner", "admin", "factory_manager", "production_manager", "production", "quality", "sales_manager"].includes(context.role) ? <DieWeightPanel dieId={id} today={getBusinessDateBoundaries().today} /> : null}
       {!context.dealerId ? <RelatedWorkPanel kind="die" id={id} role={context.role} /> : null}
+      {!context.dealerId ? <RecordMedia parentKind="die" parentId={id} /> : null}
       {!context.dealerId ? <RecordHistory entityType="die" entityId={id} /> : null}
     </div>
   );

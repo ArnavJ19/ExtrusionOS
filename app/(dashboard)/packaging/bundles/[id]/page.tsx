@@ -10,6 +10,7 @@ import { floorText, isFloorKey, type FloorKey } from "@/lib/i18n/floor";
 import { getFloorLanguage } from "@/lib/i18n/floor-server";
 import { formatWeight } from "@/lib/utils/format";
 import { bundleLookupSchema } from "@/lib/workflow/packaging-flow";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const at = (value: string | null | undefined) => (value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
 const words = (s: string | null | undefined) => (s ? s.replace(/_/g, " ") : "—");
@@ -85,6 +86,7 @@ export default async function BundleTracePage({ params }: { params: Promise<{ id
           {d.invoices.length === 0 ? <p>{t("pkf.t.noInvoice")}</p> : <ul className="space-y-1">{d.invoices.map(x => <li key={x.id}><Link className="underline" href={`/invoices/${x.id}`}>{x.invoice_number ?? "draft"}</Link> · {words(x.status)} · {x.invoice_date ?? "—"}</li>)}</ul>}
         </Section>
       </div>
+      <RecordHistory type="profile_stock_batches" id={id} />
     </div>
   );
 }

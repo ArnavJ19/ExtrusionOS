@@ -3,6 +3,8 @@
 // FS-60 safety office screens: the overview (what needs attention now, grouped by status), the incident database
 // (searched, filtered, sorted and paged by the database), the incident record (investigation, corrective actions as
 // tasks, closure), permits to work (request, issue, sign on, sign off), checklist history and the PPE register.
+import { useAddressFilters } from "@/lib/hooks/use-address-filters";
+import { RegisterTools } from "@/components/data/register-tools";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -94,23 +96,25 @@ function PermitCard({ p }: { p: Permit }) {
 }
 
 // ------------------------------------------------------------------------------------------------ incident database
-export function IncidentDatabase({ initialStatus = "" }: { initialStatus?: string }) {
+export function IncidentDatabase() {
+  const filters = useAddressFilters({ status: "", kind: "", search: "", sort: "newest" });
+  const { page, setPage, set } = filters, { kind, search, sort } = filters.values;
+  const status = filters.values.status === "open" || filters.values.status in STATUS_LABEL ? filters.values.status : "";
   const router = useRouter();
-  const [page, setPage] = useState(1); const [status, setStatus] = useState(initialStatus); const [kind, setKind] = useState(""); const [search, setSearch] = useState(""); const [sort, setSort] = useState<"newest" | "oldest" | "severity">("newest");
   const list = useRead<{ rows: Incident[]; total_count: number }>("incidents", { page, sort, ...(status ? { status } : {}), ...(kind ? { kind } : {}), ...(search ? { search } : {}) });
   return <div className="space-y-3">
     <div className="grid gap-2 sm:grid-cols-4">
-      <input aria-label="Search incidents" placeholder="Search number, area or description" className="form-input min-h-11" value={search} maxLength={80} onChange={e => { setSearch(e.target.value); setPage(1); }} />
-      <select aria-label="Status" className="form-input min-h-11" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">All statuses</option><option value="open">Not closed</option>{Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-      <select aria-label="Type" className="form-input min-h-11" value={kind} onChange={e => { setKind(e.target.value); setPage(1); }}><option value="">All types</option>{INCIDENT_KINDS.map(k => <option key={k} value={k}>{KIND(k)}</option>)}</select>
-      <select aria-label="Sort" className="form-input min-h-11" value={sort} onChange={e => { setSort(e.target.value as typeof sort); setPage(1); }}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="severity">Most serious first</option></select>
+      <input aria-label="Search incidents" placeholder="Search number, area or description" className="form-input min-h-11" value={search} maxLength={80} onChange={e => { set("search", e.target.value); }} />
+      <select aria-label="Status" className="form-input min-h-11" value={status} onChange={e => { set("status", e.target.value); }}><option value="">All statuses</option><option value="open">Not closed</option>{Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <select aria-label="Type" className="form-input min-h-11" value={kind} onChange={e => { set("kind", e.target.value); }}><option value="">All types</option>{INCIDENT_KINDS.map(k => <option key={k} value={k}>{KIND(k)}</option>)}</select>
+      <select aria-label="Sort" className="form-input min-h-11" value={sort} onChange={e => { set("sort", e.target.value); }}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="severity">Most serious first</option></select>
     </div>
     {list.error ? <Flash tone="fail">{list.error}</Flash> : null}
     {list.loading && !list.data ? <p role="status">Loading…</p> : list.data && !list.data.rows.length ? <p className="rounded-2xl border bg-white p-4">No incidents match.</p> : null}
-    {list.data?.rows.length ? <div className="overflow-x-auto rounded-2xl border bg-white"><table className="industrial-table min-w-[900px]"><thead><tr><th>Number</th><th>When</th><th>Type</th><th>Severity</th><th>Where</th><th>What happened</th><th>Reported by</th><th>Status</th></tr></thead>
+    {list.data?.rows.length ? <RegisterTools><div className="overflow-x-auto rounded-2xl border bg-white"><table className="industrial-table min-w-[900px]"><thead><tr><th>Number</th><th>When</th><th>Type</th><th>Severity</th><th>Where</th><th>What happened</th><th>Reported by</th><th>Status</th></tr></thead>
       <tbody>{list.data.rows.map(s => <tr key={s.id} className="cursor-pointer hover:bg-slate-50" onClick={() => router.push(`/safety/${s.id}`)}>
         <td className="font-bold"><Link href={`/safety/${s.id}`}>{s.incident_number}</Link></td><td>{indianDateTime(s.occurred_at)}</td><td>{KIND(s.kind)}</td><td><Sev s={s.severity} /></td><td>{s.area}</td>
-        <td className="max-w-xs truncate">{s.description}</td><td>{s.operator}</td><td>{STATUS_LABEL[s.status]}</td></tr>)}</tbody></table></div> : null}
+        <td className="max-w-xs truncate">{s.description}</td><td>{s.operator}</td><td>{STATUS_LABEL[s.status]}</td></tr>)}</tbody></table></div></RegisterTools> : null}
     {list.data ? <Pager page={page} total={list.data.total_count} onPage={setPage} /> : null}
   </div>;
 }
@@ -295,16 +299,17 @@ export function PermitDetail({ id, companyId }: { id: string; companyId: string 
 // ------------------------------------------------------------------------------------------------ checklist history
 type RunRow = { id: string; run_date: string; title: string; machine_name: string | null; failed_count: number; done_by: string; done_at: string; task_id: string | null };
 export function ChecklistHistory() {
-  const [page, setPage] = useState(1); const [failed, setFailed] = useState(false); const [search, setSearch] = useState("");
+  const filters = useAddressFilters({ search: "", failed: "" });
+  const { page, setPage, set } = filters, { search } = filters.values, failed = filters.values.failed === "yes";
   const list = useRead<{ rows: RunRow[]; total_count: number }>("checklist_runs", { page, failed_only: failed, ...(search ? { search } : {}) });
   return <div className="space-y-3">
-    <div className="flex flex-wrap gap-2"><input aria-label="Search checks" placeholder="Search check or press" className="form-input min-h-11 max-w-xs" value={search} maxLength={80} onChange={e => { setSearch(e.target.value); setPage(1); }} />
-      <label className="flex min-h-11 items-center gap-2 rounded-xl border px-3 font-bold"><input type="checkbox" checked={failed} onChange={e => { setFailed(e.target.checked); setPage(1); }} />Only with points not OK</label></div>
+    <div className="flex flex-wrap gap-2"><input aria-label="Search checks" placeholder="Search check or press" className="form-input min-h-11 max-w-xs" value={search} maxLength={80} onChange={e => { set("search", e.target.value); }} />
+      <label className="flex min-h-11 items-center gap-2 rounded-xl border px-3 font-bold"><input type="checkbox" checked={failed} onChange={e => { set("failed", e.target.checked ? "yes" : ""); }} />Only with points not OK</label></div>
     {list.error ? <Flash tone="fail">{list.error}</Flash> : null}
     {list.loading && !list.data ? <p role="status">Loading…</p> : list.data && !list.data.rows.length ? <p className="rounded-2xl border bg-white p-4">No checks recorded yet.</p> : null}
-    {list.data?.rows.length ? <div className="overflow-x-auto rounded-2xl border bg-white"><table className="industrial-table min-w-[720px]"><thead><tr><th>Date</th><th>Check</th><th>Press</th><th>Done by</th><th>Not OK</th><th>Task</th></tr></thead>
+    {list.data?.rows.length ? <RegisterTools><div className="overflow-x-auto rounded-2xl border bg-white"><table className="industrial-table min-w-[720px]"><thead><tr><th>Date</th><th>Check</th><th>Press</th><th>Done by</th><th>Not OK</th><th>Task</th></tr></thead>
       <tbody>{list.data.rows.map(x => <tr key={x.id}><td>{indianDate(x.run_date)}</td><td>{x.title}</td><td>{x.machine_name ?? "—"}</td><td>{x.done_by} · {indianDateTime(x.done_at).slice(11)}</td>
-        <td className={x.failed_count ? "font-black text-rose-700" : ""}>{x.failed_count || "—"}</td><td>{x.task_id ? <Link className="underline" href="/tasks">Open task</Link> : "—"}</td></tr>)}</tbody></table></div> : null}
+        <td className={x.failed_count ? "font-black text-rose-700" : ""}>{x.failed_count || "—"}</td><td>{x.task_id ? <Link className="underline" href="/tasks">Open task</Link> : "—"}</td></tr>)}</tbody></table></div></RegisterTools> : null}
     {list.data ? <Pager page={page} total={list.data.total_count} onPage={setPage} /> : null}
   </div>;
 }

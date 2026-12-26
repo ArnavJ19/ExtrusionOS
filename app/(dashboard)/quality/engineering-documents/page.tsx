@@ -7,7 +7,6 @@ import { getSessionContext } from "@/lib/auth";
 import { qualityReleaseAction } from "@/lib/actions/quality-release";
 import { DOCUMENT_KINDS, DOCUMENT_LABEL, documentPageSchema } from "@/lib/quality/release";
 import { qualityInput, qualityLink } from "@/lib/quality/workstream";
-import { createClient } from "@/lib/supabase/server";
 
 const READERS = ["owner", "admin", "quality", "factory_manager", "production_manager", "sales_manager"];
 const PREPARERS = ["owner", "admin", "quality", "factory_manager", "production_manager"];
@@ -21,12 +20,7 @@ export default async function EngineeringDocumentsPage({ searchParams }: { searc
   const kind = z.enum(DOCUMENT_KINDS).safeParse(sp.kind).data;
   const status = z.enum(["draft", "approved", "superseded"]).safeParse(sp.status).data;
   const page = Math.max(1, Math.min(1000, Number.parseInt(sp.page ?? "1", 10) || 1));
-  const db = await createClient();
-  const [list, profiles, customers] = await Promise.all([
-    qualityReleaseAction({ command: "document.list", ...(kind ? { kind } : {}), ...(status ? { status } : {}), page }),
-    PREPARERS.includes(context.role) ? db.from("aluminium_profiles").select("id,profile_code,profile_name").eq("company_id", context.companyId).order("profile_code").limit(500) : null,
-    PREPARERS.includes(context.role) ? db.from("customers").select("id,company_name,customer_name").eq("company_id", context.companyId).eq("is_active", true).order("customer_name").limit(500) : null,
-  ]);
+  const list = await qualityReleaseAction({ command: "document.list", ...(kind ? { kind } : {}), ...(status ? { status } : {}), page });
   const data = list.success ? documentPageSchema.safeParse(list.data).data : undefined;
   const pages = data ? Math.max(1, Math.ceil(data.total / 10)) : 1;
   const href = (p: number) => `/quality/engineering-documents?${new URLSearchParams({ ...(kind ? { kind } : {}), ...(status ? { status } : {}), page: String(p) })}`;
@@ -58,7 +52,6 @@ export default async function EngineeringDocumentsPage({ searchParams }: { searc
     {pages > 1 ? <nav className="flex gap-3 text-sm" aria-label="Document pages">
       {page > 1 ? <Link className={qualityLink} href={href(page - 1)}>Previous</Link> : null}<span>Page {page} of {pages}</span>
       {page < pages ? <Link className={qualityLink} href={href(page + 1)}>Next</Link> : null}</nav> : null}
-    {PREPARERS.includes(context.role) ? <DocumentPrepareForm profiles={(profiles?.data ?? []).map((p) => ({ id: p.id, label: `${p.profile_code} ${p.profile_name ?? ""}`.trim() }))}
-      customers={(customers?.data ?? []).map((c) => ({ id: c.id, name: c.company_name || c.customer_name }))} /> : null}
+    {PREPARERS.includes(context.role) ? <DocumentPrepareForm /> : null}
   </div>;
 }

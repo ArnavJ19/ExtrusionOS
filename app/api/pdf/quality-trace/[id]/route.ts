@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { documentVerificationLink } from "@/lib/pdf/verification";
 import { NextResponse } from "next/server";
 import { degrees, PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { z } from "zod";
@@ -61,12 +62,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       ["Shade", [data.color_code, data.shade_name].filter(Boolean).join(" / ")], ["Material sent", formatWeight(data.sent_kg)],
       ["Returned good", formatWeight(data.good_kg)], ["Returned rejected", formatWeight(data.rejected_kg)],
       ["Outstanding", formatWeight(data.outstanding_kg)], ["Return due", data.due_on ? formatDate(data.due_on) : "Return window pending"]], { columns: 2 });
+    doc.verifyPrintedReference(documentVerificationLink(["job-work-challan", context.companyId, id.data, 1]));
     return pdf(await doc.finish(), `job-work-${id.data}.pdf`);
   }
   const { report, error } = await fetchDispatchQualityReport(db,id.data);
   if (error) return new NextResponse(null, { status: error.code === "42501" ? 403 : 503 });
   if (!report.success) return new NextResponse(null, { status: 404 });
-  const bytes = await buildDispatchQualityPdf(report.data,issuer,kind.data === "certificate");
+  const bytes = await buildDispatchQualityPdf(report.data,issuer,kind.data === "certificate",
+    kind.data === "certificate" ? documentVerificationLink(["test-certificate", context.companyId, id.data, 1]) : null);
   if (!bytes) {
     return new NextResponse("A certificate requires cleared recall holds, linked passing chemistry and approved inspection readings against a registered specification for every bundle.",
       { status: 409, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" } });

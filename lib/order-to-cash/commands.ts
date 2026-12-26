@@ -1,6 +1,7 @@
 // Autopilot batch 3 (order-to-cash): command schemas for public.ap_credit, ap_jobdrafts, ap_billing, ap_cash, ap_quotes and
 // ap_dupes, plus labels shared by the screens. The database re-checks every command and takes the company and the actor from
 // the session; these schemas only refuse malformed input early.
+import { formatMoney } from "../utils/format.ts";
 import { z } from "zod";
 
 const uuid = z.string().guid();
@@ -131,7 +132,7 @@ export function inr(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
   const number = Number(value);
   if (!Number.isFinite(number)) return "—";
-  return `₹${number.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return formatMoney(number);
 }
 export const fmtDay = (value: unknown) => (typeof value === "string" && value
   ? new Date(value.length === 10 ? `${value}T00:00:00+05:30` : value).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }) : "—");

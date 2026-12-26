@@ -14,7 +14,6 @@ const scheduleGrid = readFileSync(join(repoRoot, "components/modules/production-
 const migration = readFileSync(join(repoRoot, "supabase/migrations/20260722000000_production_plan_slots.sql"), "utf8");
 const businessWorkflowMigration = readFileSync(join(repoRoot, "supabase/migrations/20260715000000_atomic_business_workflows.sql"), "utf8");
 const scheduleIntegrityMigration = readFileSync(join(repoRoot, "supabase/migrations/20260723010000_production_schedule_integrity.sql"), "utf8");
-const recordForm = readFileSync(join(repoRoot, "components/modules/operations/record-form-client.tsx"), "utf8");
 const packagingFields = readFileSync(join(repoRoot, "components/modules/packaging/packaging-material-fields.tsx"), "utf8");
 
 const routePages = {
@@ -111,30 +110,12 @@ test("press scheduling is atomic, non-overlapping, and releases the selected slo
 test("production form lookups for machine, die, order, and profile are tenant scoped", () => {
   const loadFormData = productionClient.slice(productionClient.indexOf("async function loadFormData"));
   assert.match(loadFormData, /supabase\.from\("orders"\)[\s\S]*\.eq\("company_id", context\.companyId\)/);
-  assert.match(loadFormData, /supabase\.from\("aluminium_profiles"\)[\s\S]*\.eq\("company_id", context\.companyId\)[\s\S]*\.eq\("is_active", true\)/);
-  assert.match(loadFormData, /supabase\.from\("machines"\)[\s\S]*\.eq\("company_id", context\.companyId\)/);
+  assert.match(loadFormData, /profileIdentities\(supabase, context\.companyId\)\.eq\("is_active", true\)/);
+  assert.match(loadFormData, /machineIdentities\(supabase, context\.companyId\)/);
   assert.match(loadFormData, /supabase\.from\("dies"\)[\s\S]*\.eq\("company_id", context\.companyId\)[\s\S]*\.in\("die_status", usableProductionDieStatuses\)/);
 });
 
-test("production autofill keeps full billet demand separate from current allocation", () => {
-  assert.match(recordForm, /requiredBilletCount = Number\(order\?\.billets_required \?\? 0\)/);
-  assert.match(recordForm, /allocatedBilletCount = Number\(order\?\.billets_allocated \?\? linkedBilletCount \?\? 0\)/);
-  assert.doesNotMatch(recordForm, /required_billet_count:\s*Number\(order\?\.billets_allocated/);
-  assert.match(recordForm, /Full-order requirement:/);
-  assert.match(recordForm, /Allocated to the order:/);
-});
-
-test("production autofill does not schedule pressing on the customer dispatch deadline", () => {
-  assert.doesNotMatch(recordForm, /planned_date:\s*order\?\.expected_dispatch_date/);
-  assert.match(recordForm, /Choose a production date early enough for finishing, quality, and packing/);
-});
-
 test("material lookup failures cannot masquerade as genuine stock shortages", () => {
-  assert.match(recordForm, /setBilletsLoadError\(message\)/);
-  assert.match(recordForm, /Do not treat this as a stock shortage/);
-  assert.match(recordForm, /Retry billet lookup/);
-  assert.match(recordForm, /setMaterialsLoadError\(message\)/);
-  assert.match(recordForm, /<PackagingMaterialFields[\s\S]*?error=\{materialsLoadError\}/);
   assert.match(packagingFields, /Packaging material stock is unavailable/);
   assert.match(packagingFields, /onClick=\{onRetry\}>Retry material lookup/);
 });

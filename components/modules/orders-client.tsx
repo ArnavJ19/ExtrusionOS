@@ -1,5 +1,6 @@
 "use client";
 
+import { customerIdentities } from "@/lib/data/record-reads";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,7 @@ export function OrdersClient({ context }: { context: SessionContext }) {
   async function loadAll() {
     setLoading(true);
     const [customerResult, quoteResult, orderResult] = await Promise.all([
-      supabase.from("customers").select("id, customer_name, company_name").eq("company_id", context.companyId).order("customer_name"),
+      customerIdentities(supabase, context.companyId).order("customer_name"),
       supabase.from("quotes_authorized").select("id, quote_number, customer_id, grand_total, status").eq("company_id", context.companyId).eq("status", "customer_approved").order("quote_date", { ascending: false }),
       supabase.from("orders_authorized").select("id, order_number, customer_id, customer_name, company_name, quote_id, order_date, expected_dispatch_date, priority, current_stage, order_value, notes")
         .eq("company_id", context.companyId).order("created_at", { ascending: false })

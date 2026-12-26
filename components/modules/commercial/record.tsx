@@ -8,9 +8,9 @@ import { COMMERCIAL_ACTION_FORMS } from "./action-forms";
 import { CommercialMutationForm } from "./mutation-form";
 import { canUseCommercialAction, commercialStatusLabel, transferCsv, type CommercialAction, type CommercialDetail, type CommercialView } from "@/lib/workflow/commercial";
 import type { SessionContext } from "@/types/app";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, formatMoney } from "@/lib/utils/format";
 
-const MONEY = (value: unknown) => (value === null || value === undefined || value === "" ? "Not recorded" : `INR ${Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const MONEY = (value: unknown) => formatMoney(value, { currency: "INR", blank: "Not recorded" });
 function readable(value: unknown) {
   if (value === null || value === undefined || value === "") return "Not recorded";
   if (typeof value === "boolean") return value ? "Yes" : "No";

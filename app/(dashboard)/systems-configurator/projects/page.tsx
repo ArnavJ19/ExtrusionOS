@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/utils/format";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
@@ -51,7 +52,7 @@ export default async function SystemProjectsPage({ searchParams }: { searchParam
                     <td className="px-5 py-4 font-semibold text-slate-700">{item.width_mm} x {item.height_mm} mm<p className="mt-1 text-xs text-slate-500">Qty {item.quantity}</p></td>
                     <td className="px-5 py-4 font-semibold text-slate-700">{item.customers?.company_name || item.customers?.customer_name || (item.customer_id ? "Customer unavailable" : "Walk-in")}</td>
                     <td className="px-5 py-4"><Badge value={item.status ?? "draft"} /></td>
-                    {canSeeValue ? <td className="px-5 py-4 text-right font-black text-slate-950">{item.grand_total == null ? "Unavailable" : `Rs. ${Number(item.grand_total).toLocaleString("en-IN")}`}</td> : null}
+                    {canSeeValue ? <td className="px-5 py-4 text-right font-black text-slate-950">{item.grand_total == null ? "Unavailable" : formatMoney(item.grand_total)}</td> : null}
                   </tr>
                 ))}
                 {!error && !(configurations ?? []).length ? <tr><td colSpan={canSeeValue ? 6 : 5} className="px-5 py-10 text-center text-sm font-semibold text-slate-500">No configurations match this page or filter.</td></tr> : null}

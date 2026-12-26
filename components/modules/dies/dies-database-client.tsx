@@ -1,5 +1,7 @@
 "use client";
 
+import { RegisterTools } from "@/components/data/register-tools";
+import { useAddressFilters } from "@/lib/hooks/use-address-filters";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -27,13 +29,12 @@ export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: {
   const supabase = useMemo(() => createClient(), []);
   const searchParams = useSearchParams();
   const [rows, setRows] = useState<DieListRow[]>([]);
-  const [search, setSearch] = useState("");
+  const { values, page, set, setPage } = useAddressFilters({ q: "", status: "", ownership: "", sort: "created_at", dir: "desc" });
+  const { ownership, sort: sortColumn } = values, sortDirection: SortDirection = values.dir === "asc" ? "asc" : "desc";
+  const status = (dieStatuses as readonly string[]).includes(values.status) ? values.status : initialStatus && !searchParams.has("status") ? initialStatus : "";
+  const search = values.q;
+  const setSearch = (value: string) => set("q", value), setStatus = (value: string) => set("status", value), setOwnership = (value: string) => set("ownership", value);
   const debouncedSearch = useDebounce(search, 350);
-  const [status, setStatus] = useState(initialStatus);
-  const [ownership, setOwnership] = useState("");
-  const [page, setPage] = useState(1);
-  const [sortColumn, setSortColumn] = useState("created_at");
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const [totalCount, setTotalCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -94,8 +95,6 @@ export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: {
     }).finally(() => setLoading(false));
   }, [page, debouncedSearch, status, ownership, sortColumn, sortDirection, profileId, customerId]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch, status, ownership, profileId, customerId]);
-
   const columns: DataTableColumn<DieListRow>[] = [
     { id: "die_number", header: "Die Number", mobile: "identity", sortable: true, sticky: true, accessor: (die) => <span className="font-black text-slate-950">{die.die_number}</span> },
     { id: "profile", header: "Profile", mobile: "primary", accessor: (die) => profileLabel(die) },
@@ -130,6 +129,7 @@ export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: {
         )}
       />
       {(profileId || customerId) ? <div className="mx-4 mb-3 rounded-2xl border border-orange/20 bg-orange/5 px-4 py-3 text-sm font-bold text-slate-700">Filtered by connected profile/customer. Clear filters to view all dies.</div> : null}
+      <RegisterTools>
       <DataTable
         rows={rows}
         columns={columns}
@@ -138,7 +138,7 @@ export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: {
         getRowHref={(die) => `/dies/${die.id}`}
         sortColumn={sortColumn}
         sortDirection={sortDirection}
-        onSort={(column, direction) => { setSortColumn(column); setSortDirection(direction); }}
+        onSort={(column, direction) => { set("sort", column); set("dir", direction); }}
         isLoading={loading}
         error={error}
         onRetry={() => void loadRows()}
@@ -146,7 +146,8 @@ export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: {
         emptyDescription="No die records match this search or filter. Clear filters or add a new die."
         emptyAction={canCreate ? <Link href="/dies/new" className="inline-flex items-center justify-center rounded-xl bg-orange px-4 py-2.5 text-sm font-bold text-white">Add Die</Link> : null}
       />
-      <DataTablePagination page={page} pageSize={pageSize} totalCount={totalCount} isLoading={loading} onPrevious={() => setPage((current) => Math.max(1, current - 1))} onNext={() => setPage((current) => current + 1)} />
+      </RegisterTools>
+      <DataTablePagination page={page} pageSize={pageSize} totalCount={totalCount} isLoading={loading} onPrevious={() => setPage(Math.max(1, page - 1))} onNext={() => setPage(page + 1)} />
     </DataPageLayout>
   );
 }

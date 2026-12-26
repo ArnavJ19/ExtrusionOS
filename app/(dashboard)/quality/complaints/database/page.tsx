@@ -1,3 +1,4 @@
+import { RegisterTools } from "@/components/data/register-tools";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -56,7 +57,7 @@ export default async function ComplaintDatabasePage({ searchParams }: { searchPa
         sort={sort} direction={direction} clearHref="?view=all" sorts={COMPLAINT_SORTS.map(s => ({ value: s, label: SORT_LABELS[s] }))} />
       {!list ? <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{!result.success ? result.error : "The complaints could not be read."}</p>
         : list.rows.length === 0 ? <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm">No complaint matches.</p> : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <RegisterTools><div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-slate-50"><tr>
               <SortHeader t={t} label="Complaint" field="complaint_number" sort={sort} direction={direction} href={(s, d) => href({ sort: s, dir: d })} />
@@ -78,7 +79,7 @@ export default async function ComplaintDatabasePage({ searchParams }: { searchPa
                 <td className="px-3 py-2">{day(c.logged_at)}</td>
               </tr>))}</tbody>
           </table>
-        </div>
+        </div></RegisterTools>
       )}
       {list && list.total > list.page_size ? <nav className="flex justify-between text-sm font-semibold" aria-label="Pages">
         {page > 1 ? <Link href={href({ page: page - 1 })}>Previous</Link> : <span />}<span>Page {page} of {Math.ceil(list.total / list.page_size)}</span>

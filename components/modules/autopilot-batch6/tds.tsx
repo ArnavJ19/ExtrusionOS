@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordPicker } from "@/components/ui/record-picker";
 import { useState } from "react";
 import Link from "next/link";
 import { importTdsStatementAction } from "@/lib/actions/autopilot-batch6";
@@ -13,13 +14,13 @@ type Likely = { invoice_id: string; invoice_number: string; invoice_date: string
 type Register = { customer_id: string; customer: string | null; tan: string | null; fy: string; quarter: number; recorded: number; statement: number; difference: number; state: string; unmatched_recorded: number; unmatched_statement: number };
 const STATE: Record<string, string> = { matched: "Matched", not_in_statement: "Not in statement yet", short_in_statement: "Statement shows less", not_recorded: "Statement shows TDS not recorded" };
 
-export function TdsClient({ today, customers }: { today: string; customers: { id: string; name: string }[] }) {
+export function TdsClient({ today }: { today: string }) {
   const [rev, setRev] = useState(0); const [customer, setCustomer] = useState<string>("");
   const settings = useApRead<Settings>("ap_tds", "settings", {}, [rev]);
   return <div className="space-y-5">
     <LikelyTds rev={rev} onPick={id => setCustomer(id)} />
     <Section title="Record TDS deducted by a customer" description="Settles the invoice through the normal receipt writer and keeps a TDS register by customer and quarter.">
-      <div className="max-w-md"><Field label="Customer"><select className={inputClass} value={customer} onChange={e => setCustomer(e.target.value)}><option value="">Choose a customer</option>{customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field></div>
+      <div className="max-w-md"><span className="text-sm font-semibold">Customer</span><RecordPicker kind="customer" label="Customer" value={customer} onChange={setCustomer} /></div>
       {customer && settings.data ? <RecordTds key={customer} customerId={customer} today={today} settings={settings.data} onSaved={() => setRev(v => v + 1)} /> : null}
       {customer ? <CustomerTan key={`tan:${customer}`} customerId={customer} /> : null}
     </Section>

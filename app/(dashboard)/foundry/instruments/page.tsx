@@ -1,3 +1,4 @@
+import { machineIdentities } from "@/lib/data/record-reads";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { InstrumentRegister } from "@/components/modules/foundry/foundry-registers";
@@ -18,7 +19,7 @@ export default async function InstrumentsPage({ searchParams }: { searchParams: 
   const [devices, readings, machines, health] = await Promise.all([
     db.rpc("list_foundry_instruments", { p_page: number }),
     events.order("measured_at", { ascending: false }).range((number - 1) * 10, number * 10 - 1),
-    db.from("machines").select("id,machine_name").eq("company_id", context.companyId).eq("is_active", true).order("machine_name").limit(50),
+    machineIdentities(db, context.companyId).eq("is_active", true).order("machine_name").limit(50),
     mesAction({ command: "devices.list" })
   ]);
   const deviceHealth = health.success ? deviceListSchema.safeParse(health.data).data : undefined;

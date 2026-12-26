@@ -13,7 +13,7 @@ export default async function SystemCuttingListPage({ params }: { params: Promis
   const { id } = await params;
   const context = await getSystemsConfiguratorContext("read");
   const supabase = await createClient();
-  const { data: cuts } = await supabase.from("system_profile_cuts").select("*").eq("company_id", context.companyId).eq("configuration_id", id).order("profile_code", { ascending: true }).order("sort_order", { ascending: true });
+  const { data: cuts } = await supabase.from("system_profile_cuts").select("id, company_id, configuration_id, component_role, profile_code, profile_name, cut_length_mm, quantity, total_length_m, section_weight_kg_per_m, total_weight_kg, angle_left, angle_right, remarks, sort_order").eq("company_id", context.companyId).eq("configuration_id", id).order("profile_code", { ascending: true }).order("sort_order", { ascending: true });
   const rows = cuts ?? [];
   const totalLength = rows.reduce((sum, cut: any) => sum + Number(cut.total_length_m ?? 0), 0);
   const totalWeight = rows.reduce((sum, cut: any) => sum + Number(cut.total_weight_kg ?? 0), 0);

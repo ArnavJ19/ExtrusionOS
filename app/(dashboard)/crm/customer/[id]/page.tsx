@@ -8,6 +8,7 @@ import { hasRouteAccess } from "@/lib/auth/route-permissions";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils/format";
 import { labelize } from "@/types/app";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 export default async function CustomerActivityPage({ params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
@@ -28,5 +29,6 @@ export default async function CustomerActivityPage({ params }: { params: Promise
       <li key={row.id} className="space-y-1 p-4"><p className="font-bold">{labelize(row.activity_type)}</p><p className="text-sm text-slate-700">{formatDate(row.activity_date)}{row.next_followup_date ? ` · Follow-up due ${formatDate(row.next_followup_date)}` : ""}</p>
         {row.notes ? <p className="whitespace-pre-wrap break-words text-sm">{row.notes}</p> : null}</li>)}</ul>
       : <EmptyState title="No sales activity recorded" description="Customer calls, inquiries, and follow-ups appear here when recorded in CRM." />}
+    <RecordHistory type="customer" id={id.data} />
   </div>;
 }

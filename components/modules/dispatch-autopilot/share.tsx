@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Copy, Link2, MessageCircle } from "lucide-react";
 import { autopilotAction } from "@/lib/actions/autopilot";
 import { formatRecordSummary, type SummaryFacts, type SummaryKind } from "@/lib/communications/record-summary";
+import { customerDocumentLinkAction } from "@/lib/actions/document-link";
 import { recordHref } from "@/lib/workflow/subscriptions";
 import { fmtDay, fmtWhen, whatsappLink } from "@/lib/order-to-cash/commands";
 import { Message, Pill, Section, apWrite, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
@@ -25,7 +26,9 @@ export function CopySummaryButton({ kind, id, canInternal }: { kind: SummaryKind
     if (!result.success) { setMessage({ tone: "error", text: result.error }); return; }
     const facts = result.data as SummaryFacts;
     const summary = formatRecordSummary(facts);
-    const textWithLink = next === "internal" ? `${summary}\n${new URL(recordHref(kind === "job" ? "production_job" : kind, id), window.location.origin).href}` : summary;
+    // An issued quotation, invoice or dispatch carries a link the customer can check without signing in.
+    const check = next === "customer" && (kind === "quote" || kind === "invoice" || kind === "dispatch") ? await customerDocumentLinkAction({ kind, id }).catch(() => null) : null;
+    const textWithLink = next === "internal" ? `${summary}\n${new URL(recordHref(kind === "job" ? "production_job" : kind, id), window.location.origin).href}` : check ? `${summary}\nCheck this document: ${check}` : summary;
     setText(textWithLink); setPhone(facts.phone ?? null);
     try { await navigator.clipboard.writeText(textWithLink); setMessage({ tone: "ok", text: "Copied. Paste it into WhatsApp." }); }
     catch { setMessage({ tone: "ok", text: "Select the text below and copy it." }); }

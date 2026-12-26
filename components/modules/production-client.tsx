@@ -1,5 +1,6 @@
 "use client";
 
+import { machineIdentities, profileIdentities } from "@/lib/data/record-reads";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/browser";
@@ -76,8 +77,8 @@ export function ProductionClient({ context }: { context: SessionContext }) {
   async function loadFormData() {
     const [orderRes, profileRes, machineRes, dieRes] = await Promise.all([
       supabase.from("orders").select("id, order_number").eq("company_id", context.companyId).not("current_stage", "in", '("closed","cancelled","delivered")').order("order_date", { ascending: false }),
-      supabase.from("aluminium_profiles").select("id, profile_code, profile_name").eq("company_id", context.companyId).eq("is_active", true).order("profile_code"),
-      supabase.from("machines").select("id, machine_name").eq("company_id", context.companyId).order("machine_name"),
+      profileIdentities(supabase, context.companyId).eq("is_active", true).order("profile_code"),
+      machineIdentities(supabase, context.companyId).order("machine_name"),
       supabase.from("dies").select("id, die_number, profile_id").eq("company_id", context.companyId).in("die_status", usableProductionDieStatuses).order("die_number")
     ]);
     setOrders(orderRes.data ?? []);

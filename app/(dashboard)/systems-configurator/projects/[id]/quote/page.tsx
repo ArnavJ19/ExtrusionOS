@@ -16,11 +16,13 @@ export default async function SystemQuotePage({ params }: { params: Promise<{ id
   const { id } = await params;
   const context = await getSystemsConfiguratorContext("read");
   const supabase = await createClient();
-  const [{ data: configuration }, { data: summary }, { data: profileCuts }] = await Promise.all([
-    supabase.from("system_configurations_authorized").select("*, system_series(series_code, series_name), glass_items:glass_items_authorized(glass_code, glass_name), finish_options:finish_options_authorized(finish_code, finish_name), customers(customer_name, company_name)").eq("id", id).eq("company_id", context.companyId).single(),
-    supabase.from("system_material_summary_authorized").select("*").eq("company_id", context.companyId).eq("configuration_id", id).order("material_type", { ascending: true }),
+  const [{ data }, { data: summary }, { data: profileCuts }] = await Promise.all([
+    supabase.from("system_configurations_authorized").select("id, company_id, customer_id, series_id, width_mm, height_mm, no_of_panels, finish_type, glass_type, created_at, created_by, configuration_number, project_name, quote_id, order_id, system_type, template_id, design_reference, location_label, quantity, measurement_type, view_direction, panel_layout_json, options_json, finish_id, glass_id, status, subtotal, gst_percent, gst_amount, grand_total, margin_percent, internal_cost, selling_price, notes, updated_at, system_series(series_code, series_name), glass_items:glass_items_authorized(glass_code, glass_name), finish_options:finish_options_authorized(finish_code, finish_name), customers(customer_name, company_name)").eq("id", id).eq("company_id", context.companyId).single(),
+    supabase.from("system_material_summary_authorized").select("id, company_id, configuration_id, material_type, item_id, item_code, item_name, quantity, unit, total_weight_kg, total_length_m, total_area_sqft, total_area_sqm, rate, amount, created_at").eq("company_id", context.companyId).eq("configuration_id", id).order("material_type", { ascending: true }),
     supabase.from("system_profile_cuts").select("profile_id, total_length_m, total_weight_kg").eq("company_id", context.companyId).eq("configuration_id", id)
   ]);
+  // Each related record is a single row, which the generated query type describes as a list.
+  const configuration = data as Record<string, any> | null;
   const rows = summary ?? [];
   const canSeeInternal = ["owner", "admin", "accounts"].includes(context.role);
   const quoteAction = generateSystemQuote.bind(null, id);

@@ -9,6 +9,7 @@ import { exceptionRegisterAction } from "@/lib/actions/orchestration";
 import { formatWeight } from "@/lib/utils/format";
 import { departmentLabel } from "@/lib/workflow/orchestration";
 import { EVENT_LABELS, SEVERITY_STYLE, affectedText, exceptionDetailSchema } from "@/lib/workflow/exception-register";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const at = (value: string | null | undefined) => (value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "—");
 
@@ -76,6 +77,7 @@ export default async function ExceptionDetailPage({ params }: { params: Promise<
           <p className="text-xs text-slate-500">{at(ev.created_at)} · {ev.actor_name}</p></li>)}</ol>
         {e.history.length ? <p className="mt-3 text-sm">Earlier occurrences: {e.history.map((h, n) => <span key={h.id}>{n ? ", " : ""}<Link className="underline" href={`/orders/exceptions/${h.id}`}>{h.exception_number}</Link> ({h.status})</span>)}</p> : null}
       </section>
+      <RecordHistory type="order_exception" id={id} />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { machineIdentities } from "@/lib/data/record-reads";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -26,7 +27,7 @@ export default async function DiePassportPage({ params }: { params: Promise<{ id
   const db = await createClient();
   const [result, machines, trials, jobs] = await Promise.all([
     dieEngineeringAction({ command: "passport", die_id: id }),
-    db.from("machines").select("id,machine_name").eq("company_id", context.companyId).eq("is_active", true).order("machine_name").limit(100),
+    machineIdentities(db, context.companyId).eq("is_active", true).order("machine_name").limit(100),
     recorder ? db.from("die_trials").select("id,trial_date,trial_result").eq("company_id", context.companyId).eq("die_id", id).order("trial_date", { ascending: false }).limit(50) : null,
     recorder ? db.from("production_jobs").select("id,job_number,planned_date").eq("company_id", context.companyId).eq("die_id", id).order("planned_date", { ascending: false }).limit(50) : null,
   ]);

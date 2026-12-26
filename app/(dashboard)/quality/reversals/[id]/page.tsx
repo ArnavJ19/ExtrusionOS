@@ -9,6 +9,7 @@ import { getFloorLanguage } from "@/lib/i18n/floor-server";
 import { formatWeight } from "@/lib/utils/format";
 import { canReadOrchestration } from "@/lib/workflow/orchestration";
 import { reversalSchema } from "@/lib/workflow/quality-reversal";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const at = (value: string | null) => (value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "—");
 
@@ -47,6 +48,7 @@ export default async function QualityReversalDetailPage({ params }: { params: Pr
         {r.containment_id ? <p className="mt-2">{t(r.revocation_closed ? "olo.rev.containmentClosed" : "olo.rev.containmentOpen", { number: r.containment_number })} <Link className="font-semibold underline" href={`/quality/containment/${r.containment_id}`}>{t("olo.rev.openContainment")}</Link></p> : null}
         {r.reversed_as === "rejected" ? <p className="mt-2"><Link className="font-semibold underline" href="/foundry/remelt">{t("olo.rev.remelt")}</Link></p> : null}
       </section>
+      <RecordHistory type="quality_reversal" id={id} />
     </div>
   );
 }

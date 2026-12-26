@@ -115,7 +115,7 @@ export async function checkReportReadiness(
   const supabase = supabaseClient ?? await import("@/lib/supabase/server").then((mod) => mod.createClient());
 
   if (templateKey === "quote_line") {
-    const { data, error } = await supabase.from("quote_items_authorized").select("*").eq("id", recordId).eq("company_id", companyId).single();
+    const { data, error } = await supabase.from("quote_items_authorized").select("id, company_id, quote_id, profile_id, die_id, quantity_pieces, section_weight_kg_per_m, section_code, order_quantity, price_per_kg, net_rate").eq("id", recordId).eq("company_id", companyId).single();
     if (error || !data) return { ready: false, missingFields: ["Quote line"] };
     const lineReadiness = checkPcdaLineReadiness(data, "quote");
     if (!lineReadiness.ready) return lineReadiness;
@@ -126,7 +126,7 @@ export async function checkReportReadiness(
   }
 
   if (templateKey === "order_line") {
-    const { data, error } = await supabase.from("order_items_authorized").select("*").eq("id", recordId).eq("company_id", companyId).single();
+    const { data, error } = await supabase.from("order_items_authorized").select("id, company_id, order_id, profile_id, die_id, quantity_pieces, section_code, order_quantity, section_weight_kg_per_m, net_rate").eq("id", recordId).eq("company_id", companyId).single();
     if (error || !data) return { ready: false, missingFields: ["Order line"] };
     const lineReadiness = checkPcdaLineReadiness(data, "order");
     if (!lineReadiness.ready) return lineReadiness;
@@ -137,25 +137,25 @@ export async function checkReportReadiness(
   }
 
   if (templateKey === "profile_technical") {
-    const { data, error } = await supabase.from("aluminium_profiles").select("*").eq("id", recordId).eq("company_id", companyId).single();
+    const { data, error } = await supabase.from("aluminium_profiles").select("id, company_id, profile_code, profile_name, section_weight_kg_per_m, section_code").eq("id", recordId).eq("company_id", companyId).single();
     if (error || !data) return { ready: false, missingFields: ["Profile"] };
     return checkProfileTechnicalReadiness(data);
   }
 
   if (templateKey === "die_technical") {
-    const { data, error } = await supabase.from("dies").select("*").eq("id", recordId).eq("company_id", companyId).single();
+    const { data, error } = await supabase.from("dies").select("id, company_id, die_number, profile_id, die_status").eq("id", recordId).eq("company_id", companyId).single();
     if (error || !data) return { ready: false, missingFields: ["Die"] };
     return checkDieTechnicalReadiness(data);
   }
 
   if (templateKey === "production_batch") {
-    const { data, error } = await supabase.from("production_jobs_authorized").select("*").eq("id", recordId).eq("company_id", companyId).single();
+    const { data, error } = await supabase.from("production_jobs_authorized").select("id, company_id, order_id, die_id, profile_id, job_number, planned_quantity_kg, actual_quantity_kg, status, section_code, order_quantity, section_weight_kg_per_m, net_rate").eq("id", recordId).eq("company_id", companyId).single();
     if (error || !data) return { ready: false, missingFields: ["Production job"] };
     return checkProductionBatchReadiness(data);
   }
 
   if (templateKey === "dispatch") {
-    const { data, error } = await supabase.from("dispatches").select("*").eq("id", recordId).eq("company_id", companyId).single();
+    const { data, error } = await supabase.from("dispatches").select("id, company_id, order_id, dispatch_number, dispatch_date, delivery_status").eq("id", recordId).eq("company_id", companyId).single();
     if (error || !data) return { ready: false, missingFields: ["Dispatch"] };
     return checkFieldsPresent(data, [
       { field: "dispatch_number", label: "Dispatch number" },
@@ -165,7 +165,7 @@ export async function checkReportReadiness(
   }
 
   if (templateKey === "die_trial") {
-    const { data, error } = await supabase.from("die_trials").select("*").eq("id", recordId).eq("company_id", companyId).single();
+    const { data, error } = await supabase.from("die_trials").select("id, company_id, die_id, trial_date, trial_result").eq("id", recordId).eq("company_id", companyId).single();
     if (error || !data) return { ready: false, missingFields: ["Die trial"] };
     return checkFieldsPresent(data, [
       { field: "die_id", label: "Linked die" },
@@ -175,7 +175,7 @@ export async function checkReportReadiness(
   }
 
   if (templateKey === "quality_inspection") {
-    const { data, error } = await supabase.from("quality_inspections").select("*").eq("id", recordId).eq("company_id", companyId).single();
+    const { data, error } = await supabase.from("quality_inspections").select("id, company_id, profile_id, inspection_date, status, die_id").eq("id", recordId).eq("company_id", companyId).single();
     if (error || !data) return { ready: false, missingFields: ["Quality inspection"] };
     return checkFieldsPresent(data, [
       { field: "profile_id", label: "Linked profile" },
@@ -185,7 +185,7 @@ export async function checkReportReadiness(
   }
 
   if (templateKey === "packing") {
-    const { data, error } = await supabase.from("packing_list_items_authorized").select("*").eq("id", recordId).eq("company_id", companyId).single();
+    const { data, error } = await supabase.from("packing_list_items_authorized").select("id, company_id, dispatch_id, profile_id, bundle_number, section_code, order_quantity, net_rate").eq("id", recordId).eq("company_id", companyId).single();
     if (error || !data) return { ready: false, missingFields: ["Packing list item"] };
     return checkFieldsPresent(data, [
       { field: "dispatch_id", label: "Linked dispatch" },
@@ -195,7 +195,7 @@ export async function checkReportReadiness(
   }
 
   if (templateKey === "export") {
-    const { data, error } = await supabase.from("export_orders").select("*").eq("id", recordId).eq("company_id", companyId).single();
+    const { data, error } = await supabase.from("export_orders").select("id, company_id, order_id, export_customer_name, destination_country, incoterm, status, quote_id").eq("id", recordId).eq("company_id", companyId).single();
     if (error || !data) return { ready: false, missingFields: ["Export order"] };
     return checkFieldsPresent(data, [
       { field: "export_customer_name", label: "Export customer" },
@@ -206,7 +206,7 @@ export async function checkReportReadiness(
   }
 
   if (templateKey === "compliance") {
-    const standardResult = await supabase.from("compliance_standards").select("*").eq("id", recordId).eq("company_id", companyId).maybeSingle();
+    const standardResult = await supabase.from("compliance_standards").select("id, company_id, standard_code, standard_name, product_category").eq("id", recordId).eq("company_id", companyId).maybeSingle();
     if (standardResult.data) {
       return checkFieldsPresent(standardResult.data, [
         { field: "standard_code", label: "Standard code" },
@@ -215,7 +215,7 @@ export async function checkReportReadiness(
       ]);
     }
 
-    const auditResult = await supabase.from("compliance_audit_records").select("*").eq("id", recordId).eq("company_id", companyId).maybeSingle();
+    const auditResult = await supabase.from("compliance_audit_records").select("id, company_id, audit_name, audit_date, status").eq("id", recordId).eq("company_id", companyId).maybeSingle();
     if (auditResult.data) {
       return checkFieldsPresent(auditResult.data, [
         { field: "audit_name", label: "Audit name" },
@@ -224,7 +224,7 @@ export async function checkReportReadiness(
       ]);
     }
 
-    const calibrationResult = await supabase.from("calibration_records").select("*").eq("id", recordId).eq("company_id", companyId).maybeSingle();
+    const calibrationResult = await supabase.from("calibration_records").select("id, company_id, equipment_name, calibration_date, next_due_date, status").eq("id", recordId).eq("company_id", companyId).maybeSingle();
     if (calibrationResult.data) {
       return checkFieldsPresent(calibrationResult.data, [
         { field: "equipment_name", label: "Equipment name" },
@@ -238,7 +238,7 @@ export async function checkReportReadiness(
   }
 
   if (templateKey === "profitability") {
-    const { data, error } = await supabase.from("order_cost_breakdown").select("*").eq("id", recordId).eq("company_id", companyId).single();
+    const { data, error } = await supabase.from("order_cost_breakdown").select("id, company_id, order_id, customer_name, profile_name, product_category, month_key, revenue").eq("id", recordId).eq("company_id", companyId).single();
     if (error || !data) return { ready: false, missingFields: ["Profitability record"] };
     return checkFieldsPresent(data, [
       { field: "customer_name", label: "Customer" },

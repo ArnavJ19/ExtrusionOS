@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { currentFloorShiftJobs } from "../lib/floor/shift-jobs.ts";
+import { currentFloorShiftJobs, currentFloorStationWork, floorStationWorkSchema, stationWorkHref } from "../lib/floor/shift-jobs.ts";
+import { FLOOR_MESSAGES } from "../lib/i18n/floor.ts";
 import { STATIONS } from "../lib/floor/shop-floor.ts";
 import { stationGuideCheck, stationGuides } from "../lib/training/station-guides.ts";
 
@@ -34,4 +35,24 @@ test("every floor station has both languages on its quick guide", () => {
     }
   }
   assert.match(stationGuideCheck.hi, /\p{Script=Devanagari}/u);
+});
+
+test("a station's saved work list is for that station, employee and shift only", () => {
+  const work = { company_id: company, user_id: operator, station: "packing", fetched_at: snapshot.fetched_at, shift: snapshot.shift, total: 1,
+    items: [{ kind: "packing", id: other, number: "PK-1", detail: "SO-1", place: "", status: "scheduled" }] };
+  const now = Date.parse("2026-12-06T00:29:59Z");
+  assert.deepEqual(currentFloorStationWork(work, "packing", company, operator, now), work);
+  assert.equal(currentFloorStationWork(work, "gate", company, operator, now), null);
+  assert.equal(currentFloorStationWork(work, "packing", company, other, now), null);
+  assert.equal(currentFloorStationWork(work, "packing", company, operator, now + 1000), null);
+});
+
+test("every kind and status a station can show has a link and both languages", () => {
+  const item = floorStationWorkSchema.shape.items.element.shape;
+  for (const kind of item.kind.options) {
+    assert.match(stationWorkHref({ kind, id: other }), /^\//);
+    for (const language of ["en", "hi"]) assert.ok(FLOOR_MESSAGES[language][`sf.work.${kind}`], `${language} ${kind}`);
+  }
+  for (const status of item.status.options) for (const language of ["en", "hi"]) assert.ok(FLOOR_MESSAGES[language][`sf.workStatus.${status}`], `${language} ${status}`);
+  assert.deepEqual([...floorStationWorkSchema.shape.station.options, "press"].sort(), [...STATIONS].sort());
 });

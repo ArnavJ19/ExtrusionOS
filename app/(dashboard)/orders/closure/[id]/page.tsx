@@ -7,6 +7,7 @@ import { hasRouteAccess } from "@/lib/auth/route-permissions";
 import { orderClosureAction } from "@/lib/actions/orchestration";
 import { closureDetailSchema, type ReadinessItem } from "@/lib/workflow/delivery-closure";
 import { overallLabel } from "@/lib/workflow/orchestration";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const at = (value: string | null | undefined) => (value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "—");
 const text = (v: string | null | undefined) => (v ? v.replace(/_/g, " ") : "—");
@@ -75,6 +76,7 @@ export default async function OrderClosurePage({ params }: { params: Promise<{ i
           <p className="text-xs text-slate-500">{at(h.closed_at)} · {h.closed_by_name ?? "—"}{h.superseded_at ? ` · superseded by the final closure ${at(h.superseded_at)}` : ""}{h.reopened_at ? ` · reopened ${at(h.reopened_at)}: ${h.reopen_note}` : ""}</p></li>)}</ol>
           : <p className="mt-1 text-sm">Not closed yet.</p>}
       </section>
+      <RecordHistory type="order" id={id} />
     </div>
   );
 }

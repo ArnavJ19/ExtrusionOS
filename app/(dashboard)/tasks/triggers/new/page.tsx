@@ -1,3 +1,4 @@
+import { assignableStaff } from "@/lib/data/record-reads";
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -11,7 +12,7 @@ export default async function NewTaskTriggerPage() {
   const context = await getSessionContext();
   if (context.dealerId || !canManageTriggerRules(context.role)) redirect("/tasks/triggers");
   const supabase = await createClient();
-  const { data } = await supabase.from("app_users").select("id, full_name, role").eq("company_id", context.companyId).eq("is_active", true).is("dealer_id", null).order("full_name").limit(1000);
+  const { data } = await assignableStaff(supabase, context.companyId).order("full_name").limit(1000);
   const employees = (data ?? []).map((user: { id: string; full_name: string | null; role: string }) => ({ value: user.id, label: user.full_name || "Employee", role: user.role }));
   return (
     <div className="space-y-5">

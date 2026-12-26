@@ -1,5 +1,6 @@
 "use client";
 
+import { barPercent } from "@/lib/calculations/share";
 import React, { useMemo, useState } from "react";
 import { Maximize2, X, Calendar, BarChart3 } from "lucide-react";
 import { formatCompactCurrency, formatCurrency } from "@/lib/utils/format";
@@ -154,7 +155,7 @@ export function TogglableBarChart({ data, title, subtitle, valueType, color = "#
                   fill={isHovered ? hoverColor : color}
                   className="transition-all duration-200 cursor-pointer ease-out"
                   onMouseEnter={() => {
-                    setTooltipPos({ x: ((x + barWidth / 2) / width) * 100, y: (y / height) * 100 });
+                    setTooltipPos({ x: barPercent(x + barWidth / 2, width), y: barPercent(y, height) });
                     setHoveredIndex(index);
                   }}
                   onMouseLeave={() => setHoveredIndex(null)}

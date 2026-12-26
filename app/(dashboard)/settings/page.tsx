@@ -25,8 +25,8 @@ export default async function SettingsPage() {
   const context = await getSessionContext();
   const supabase = await createClient();
   const [companyResult, settingsResult, controlsResult, lockResult] = await Promise.all([
-    supabase.from("companies").select("*").eq("id", context.companyId).single(),
-    supabase.from("company_settings_authorized").select("*").eq("company_id", context.companyId).maybeSingle(),
+    supabase.from("companies").select("id, name, legal_name, logo_url, gst_number, phone, email, website, billing_address, city, state, pincode, gst_state_code").eq("id", context.companyId).single(),
+    supabase.from("company_settings_authorized").select("id, company_id, default_gst_percent, default_margin_percent, default_conversion_charge_per_kg, default_packing_charge, default_transport_charge, default_quote_validity_days, default_quote_terms, bank_details, signature_url, quote_prefix, order_prefix, dispatch_prefix, invoice_prefix, minimum_margin_percent, require_approval_below_margin, default_payment_terms, default_delivery_terms, default_bank_details, default_terms_and_conditions, enable_customer_portal, enable_inventory, enable_quality, enable_payments").eq("company_id", context.companyId).maybeSingle(),
     supabase.from("company_settings").select("delivery_completion_tolerance_percent, metal_receipt_max_kg, metal_receipt_weighbridge_threshold_kg").eq("company_id", context.companyId).maybeSingle(),
     supabase.rpc("get_books_locked_through")
   ]);

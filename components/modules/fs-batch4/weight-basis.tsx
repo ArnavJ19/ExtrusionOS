@@ -2,6 +2,7 @@
 
 // FS-65: the weight-basis policy screen (owner decides; others read) and the dispatch panel that shows theoretical and
 // actual weight side by side for every packed bundle.
+import { RecordPicker } from "@/components/ui/record-picker";
 import { useState } from "react";
 import { WEIGHT_BASES, type WeightBasis } from "@/lib/fs-batch4/commands";
 import { WEIGHT_STATE_LABELS, type WeightState } from "@/lib/calculations/weight-basis";
@@ -15,7 +16,7 @@ type Policy = {
 const kg = (v: number | null | undefined) => v === null || v === undefined ? "—" : `${Number(v).toLocaleString("en-IN", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} kg`;
 const basisLabel = (b: string | null | undefined) => b ? (WEIGHT_BASES as Record<string, string>)[b] ?? b : "Not decided";
 
-export function WeightBasisSettings({ customers }: { customers: { id: string; name: string }[] }) {
+export function WeightBasisSettings() {
   const { data, error, loading, reload } = useB4Read<Policy>("fs_weight_basis", "policy", {});
   const [message, setMessage] = useState<Note>(null);
   const [busy, setBusy] = useState(false);
@@ -75,10 +76,8 @@ export function WeightBasisSettings({ customers }: { customers: { id: string; na
         {data.customers.map(c => <li key={c.customer_id} className="py-2"><span className="font-bold">{c.customer}</span>: {basisLabel(c.invoice_basis)} <span className="text-neutral-500">— {c.reason} ({c.decided_by}, {when(c.decided_at)})</span></li>)}
       </ul>}
       {data.can_decide ? <div className="grid gap-3 sm:grid-cols-3">
-        <label className="text-sm font-semibold">Customer
-          <select className={inputClass} value={customerId} onChange={e => setCustomerId(e.target.value)}>
-            <option value="">Choose…</option>{customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select></label>
+        <div className="text-sm font-semibold">Customer
+          <RecordPicker kind="customer" label="Customer" value={customerId} onChange={setCustomerId} /></div>
         <label className="text-sm font-semibold">Basis
           <select className={inputClass} value={customerBasis} onChange={e => setCustomerBasis(e.target.value)}>
             <option value="">Company default</option>{Object.entries(WEIGHT_BASES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

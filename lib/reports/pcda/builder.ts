@@ -159,6 +159,9 @@ type BuildContext = {
 // Charges, Calculated Summary, Options, Bottom Summary Line
 // ---------------------------------------------------------------------------
 
+// The technical fields a quotation or order line report prints.
+const LINE_FIELDS = "id, company_id, profile_id, quantity_pieces, section_weight_kg_per_m, section_number, section_code, section_name, customer_component_code, component_description, drawing_revision, drawing_approval_status, alloy_standard_id, alloy_id, temper_id, order_uom, order_quantity, quantity_kg, min_weight, max_weight, weight_tolerance, quantity_calculation_method, packing_mode_id, invoice_calc_uom, standard_length, cut_length, bundle_quantity, packing_instruction, customer_packing_requirement, packing_in_conversion, include_packing_in_basic, theoretical_weight, actual_weight, revision_number, packing_charge, other_charges, material_price, value_added_service_price, basic_price, freight_charge, alloy_surcharge_per_kg, re_cutting_charge_per_kg, testing_service_charge_per_kg, die_cost, die_service_charge, gst_percent, discount, net_rate, final_line_value";
+
 async function buildPcdaLineReportModel(
   templateKey: ReportTemplateKey,
   recordId: string,
@@ -167,14 +170,16 @@ async function buildPcdaLineReportModel(
   ctx: BuildContext
 ): Promise<ReportModel> {
   const isQuote = templateKey === "quote_line";
-  const table = isQuote ? "quote_items" : "order_items";
-  const parentTable = isQuote ? "quotes" : "orders";
+  // Staff read lines and their parents through the views that hide cost from roles without access to it.
+  const table = isQuote ? "quote_items_authorized" : "order_items_authorized";
+  const parentTable = isQuote ? "quotes_authorized" : "orders_authorized";
   const moduleName = isQuote ? "Quotations" : "Orders";
 
   // Fetch the line item record
+  const lineFields: string = isQuote ? `${LINE_FIELDS}, quote_id` : `${LINE_FIELDS}, order_id, margin`;
   const { data: line, error: lineError } = await supabase
     .from(table)
-    .select("*")
+    .select<string, Record<string, any>>(lineFields)
     .eq("id", recordId)
     .eq("company_id", companyId)
     .single();
@@ -189,7 +194,7 @@ async function buildPcdaLineReportModel(
   }
   const { data: parent, error: parentError } = await supabase
     .from(parentTable)
-    .select("*")
+    .select<string, Record<string, any>>(isQuote ? "id, quote_number, status, revision_number" : "id, order_number, current_stage")
     .eq("id", parentId)
     .eq("company_id", companyId)
     .single();
@@ -358,7 +363,7 @@ async function buildProfileReportModel(
 ): Promise<ReportModel> {
   const { data: profile } = await supabase
     .from("aluminium_profiles")
-    .select("*")
+    .select<string, Record<string, any>>("id, company_id, profile_code, profile_name, application_category, section_weight_kg_per_m, alloy, temper, standard_length_m, notes, created_at, updated_at, section_number, approval_status, approved_by, drawing_revision, drawing_approval_status, profile_classification, weight_tolerance_percent, bundle_quantity, recovery_target_percent, recommended_press, billet_alloy, quench_method, section_code, section_name, alloy_standard_id, alloy_id, temper_id, min_weight, max_weight, weight_tolerance, standard_length")
     .eq("id", recordId)
     .eq("company_id", companyId)
     .single();
@@ -449,7 +454,7 @@ async function buildDieReportModel(
 ): Promise<ReportModel> {
   const { data: die } = await supabase
     .from("dies")
-    .select("*")
+    .select<string, Record<string, any>>("id, company_id, die_number, profile_id, customer_id, die_status, total_production_kg, total_runs, die_manufacturer, die_cost, notes, created_at, updated_at, die_code, die_type, number_of_cavities, application_category, die_diameter_mm, die_thickness_mm, bearing_length_mm, extrusion_ratio, drawing_revision, drawing_approval_status, die_steel_grade, average_recovery_percent, approved_by")
     .eq("id", recordId)
     .eq("company_id", companyId)
     .single();
@@ -532,7 +537,7 @@ async function buildProductionBatchReportModel(
 ): Promise<ReportModel> {
   const { data: job, error: jobError } = await supabase
     .from("production_jobs_authorized")
-    .select("*")
+    .select<string, Record<string, any>>("id, company_id, order_id, machine_id, die_id, profile_id, job_number, actual_quantity_kg, status, remarks, created_at, updated_at, section_number, section_code, section_name, customer_component_code, component_description, drawing_revision, drawing_approval_status, alloy_standard_id, alloy_id, temper_id, order_uom, order_quantity, quantity_kg, section_weight_kg_per_m, min_weight, max_weight, weight_tolerance, quantity_calculation_method, packing_mode_id, invoice_calc_uom, standard_length, cut_length, bundle_quantity, pieces_per_m_per_kg_per_bundle, packing_instruction, customer_packing_requirement, packing_in_conversion, include_packing_in_basic, rejected_weight, packing_weight, freight_weight, theoretical_weight, actual_weight, revision_number, material_price, value_added_service_price, basic_price, freight_charge, alloy_surcharge_per_kg, re_cutting_charge_per_kg, testing_service_charge_per_kg, die_cost, die_service_charge, gst_percent, discount, net_rate, final_line_value, margin")
     .eq("id", recordId)
     .eq("company_id", companyId)
     .single();
@@ -625,7 +630,7 @@ async function buildDieTrialReportModel(
 ): Promise<ReportModel> {
   const { data: trial } = await supabase
     .from("die_trials")
-    .select("*")
+    .select<string, Record<string, any>>("id, company_id, die_id, trial_date, trial_result, output_quality, dimensional_status, surface_status, correction_required, remarks, created_at, trial_press, trial_billet_alloy, trial_billet_diameter_mm, trial_billet_length_mm, trial_billet_temperature_c, container_temperature_c, ram_speed_mm_per_sec, pressure_tons, exit_temperature_c, puller_speed, quench_method, straightness_result, surface_finish_result, trial_output_weight_kg, trial_recovery_percent, trial_rejection_percent, approved_by, trial_report_document_id")
     .eq("id", recordId)
     .eq("company_id", companyId)
     .single();
@@ -714,7 +719,7 @@ async function buildQualityInspectionReportModel(
 ): Promise<ReportModel> {
   const { data: inspection } = await supabase
     .from("quality_inspections")
-    .select("*")
+    .select<string, Record<string, any>>("id, company_id, production_job_id, profile_id, inspection_date, batch_number, quantity_checked_kg, dimensional_variance, hardness_webster, surface_finish_ok, weight_per_meter_actual, status, inspector_name, notes, created_at, updated_at, die_id")
     .eq("id", recordId)
     .eq("company_id", companyId)
     .single();
@@ -804,7 +809,7 @@ async function buildPackingReportModel(
 ): Promise<ReportModel> {
   const { data: pack } = await supabase
     .from("packing_list_items_authorized")
-    .select("*")
+    .select<string, Record<string, any>>("id, company_id, dispatch_id, profile_id, bundle_number, number_of_pieces, gross_weight_kg, tare_weight_kg, net_weight_kg, notes, created_at, section_number, section_code, section_name, customer_component_code, component_description, drawing_revision, drawing_approval_status, alloy_standard_id, alloy_id, temper_id, order_uom, order_quantity, quantity_kg, min_weight, max_weight, weight_tolerance, quantity_calculation_method, packing_mode_id, invoice_calc_uom, standard_length, cut_length, bundle_quantity, packing_instruction, customer_packing_requirement, packing_in_conversion, include_packing_in_basic, rejected_weight, packing_weight, freight_weight, theoretical_weight, actual_weight, revision_number, material_price, value_added_service_price, basic_price, freight_charge, alloy_surcharge_per_kg, re_cutting_charge_per_kg, testing_service_charge_per_kg, die_cost, die_service_charge, gst_percent, discount, net_rate, final_line_value, margin")
     .eq("id", recordId)
     .eq("company_id", companyId)
     .single();
@@ -885,7 +890,7 @@ async function buildDispatchReportModel(
 ): Promise<ReportModel> {
   const { data: dispatch } = await supabase
     .from("dispatches")
-    .select("*")
+    .select<string, Record<string, any>>("id, company_id, order_id, dispatch_number, dispatch_date, total_weight_kg, transporter_name, vehicle_number, eway_bill_number, lr_number, delivery_status, remarks, created_at, updated_at")
     .eq("id", recordId)
     .eq("company_id", companyId)
     .single();
@@ -974,7 +979,7 @@ async function buildExportReportModel(
 ): Promise<ReportModel> {
   const { data: exportOrder } = await supabase
     .from("export_orders")
-    .select("*")
+    .select<string, Record<string, any>>("id, company_id, order_id, export_customer_name, destination_country, incoterm, port_of_loading, port_of_discharge, shipment_mode, container_number, seal_number, shipping_bill_number, commercial_invoice_number, total_value, currency, payment_status, status, estimated_ship_date, actual_ship_date, notes, created_at, updated_at, quote_id")
     .eq("id", recordId)
     .eq("company_id", companyId)
     .single();
@@ -982,7 +987,7 @@ async function buildExportReportModel(
   const { data: documents } = exportOrder
     ? await supabase
         .from("export_documents")
-        .select("*")
+        .select<string, Record<string, any>>("id, company_id, export_order_id, document_type, status, created_at")
         .eq("export_order_id", recordId)
         .eq("company_id", companyId)
         .order("created_at", { ascending: false })
@@ -1076,7 +1081,7 @@ async function buildComplianceReportModel(
 ): Promise<ReportModel> {
   const standardResult = await supabase
     .from("compliance_standards")
-    .select("*")
+    .select<string, Record<string, any>>("id, company_id, standard_code, standard_name, product_category, description, is_applicable, created_at")
     .eq("id", recordId)
     .eq("company_id", companyId)
     .maybeSingle();
@@ -1085,7 +1090,7 @@ async function buildComplianceReportModel(
     ? { data: null }
     : await supabase
         .from("compliance_audit_records")
-        .select("*")
+        .select<string, Record<string, any>>("id, company_id, audit_name, audit_type, audit_date, auditor_name, status, findings, corrective_actions, document_pack_url, created_at")
         .eq("id", recordId)
         .eq("company_id", companyId)
         .maybeSingle();
@@ -1094,7 +1099,7 @@ async function buildComplianceReportModel(
     ? { data: null }
     : await supabase
         .from("calibration_records")
-        .select("*")
+        .select<string, Record<string, any>>("id, company_id, equipment_name, equipment_id_code, calibration_date, next_due_date, certificate_url, calibrated_by, status, created_at")
         .eq("id", recordId)
         .eq("company_id", companyId)
         .maybeSingle();
@@ -1181,7 +1186,7 @@ async function buildProfitabilityReportModel(
 ): Promise<ReportModel> {
   const { data: breakdown } = await supabase
     .from("order_cost_breakdown")
-    .select("*")
+    .select<string, Record<string, any>>("id, company_id, order_id, customer_name, profile_name, die_code, product_category, branch, month_key, revenue, total_weight_kg, rate_per_kg, material_cost, conversion_cost, finishing_cost, packing_cost, transport_cost, scrap_cost, energy_cost, die_cost_allocated, overhead_cost, other_cost, total_cost, gross_margin, payment_days, payment_status, notes, created_at, updated_at")
     .eq("id", recordId)
     .eq("company_id", companyId)
     .single();

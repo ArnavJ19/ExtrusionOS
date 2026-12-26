@@ -1,3 +1,4 @@
+import { averageSharePercent } from "@/lib/calculations/share";
 import { AlertTriangle, CheckCircle2, Clock, FileText, Gauge, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -5,7 +6,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils/format";
-import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -129,12 +129,11 @@ function CalibrationRecordList({ records }: { records: CalibrationRecord[] }) {
 }
 
 function readinessScore(standards: any[], calibrations: any[], audits: any[]) {
-  const parts = [
-    standards.length ? standards.filter((item) => item.is_applicable).length / standards.length : 0,
-    calibrations.length ? calibrations.filter((item) => item.status === "valid").length / calibrations.length : 0,
-    audits.length ? audits.filter((item) => ["completed", "closed"].includes(item.status)).length / audits.length : 0
-  ];
-  return roundHalfUp((parts.reduce((sum, part) => sum + part, 0) / parts.length) * 100);
+  return averageSharePercent([
+    { part: standards.filter((item) => item.is_applicable).length, whole: standards.length },
+    { part: calibrations.filter((item) => item.status === "valid").length, whole: calibrations.length },
+    { part: audits.filter((item) => ["completed", "closed"].includes(item.status)).length, whole: audits.length }
+  ]) ?? 0;
 }
 
 function SectionTitle({ title }: { title: string }) {

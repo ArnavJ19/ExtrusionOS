@@ -541,6 +541,33 @@ export const aluminiumScrapSchema = z.object({
   notes: optionalText
 });
 
+/** A correction to an outsourced billet batch. Its number and payment status are kept by the system. */
+export const outsourcedBilletBatchSchema = z.object({
+  vendor_id: z.string().guid().optional().nullable().or(z.literal("")),
+  received_date: z.string().trim().min(1, "Received date is required"),
+  alloy: z.string().trim().min(1, "Alloy is required"),
+  temper: z.string().trim().min(1, "Temper is required"),
+  billet_count: z.coerce.number().int("Billet count must be a whole number").positive("Billet count must be more than zero").max(100000, "Billet count is too large"),
+  billet_diameter_inch: z.coerce.number().positive("Diameter in inches is required"),
+  billet_diameter_mm: z.coerce.number().positive("Diameter in mm is required"),
+  billet_length_mm: z.coerce.number().positive("Billet length is required"),
+  weight_kg: z.coerce.number().positive("Total weight is required"),
+  weighbridge_reference: optionalText,
+  unit: z.string().trim().min(1).default("kg"),
+  price_per_kg: z.coerce.number().nonnegative("Price cannot be negative").default(0),
+  base_amount: z.coerce.number().nonnegative("Base amount cannot be negative").default(0),
+  tax_amount: z.coerce.number().nonnegative("Tax cannot be negative").default(0),
+  freight_amount: z.coerce.number().nonnegative("Freight cannot be negative").default(0),
+  discount_amount: z.coerce.number().nonnegative("Discount cannot be negative").default(0),
+  total_price: z.coerce.number().nonnegative("Total cannot be negative").default(0),
+  invoice_number: optionalText,
+  invoice_date: optionalText,
+  due_date: optionalText,
+  payment_method: optionalText,
+  status: z.enum(["received", "consumed", "cancelled"]).default("received"),
+  notes: optionalText
+});
+
 export const packagingMaterialSchema = z.object({
   material_code: optionalText,
   material_name: z.string().trim().min(1, "Material name is required"),

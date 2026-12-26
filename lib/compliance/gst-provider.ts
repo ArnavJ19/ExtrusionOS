@@ -5,12 +5,12 @@ export type GstProviderMode = "sandbox" | "production";
 export const ewayOperations = ["generate_eway", "update_part_b", "extend_eway", "cancel_eway"] as const;
 export type GstOperation = "generate_irn" | typeof ewayOperations[number];
 
-export function gstProviderConfiguration(companyId: string) {
-  const mode = process.env.GST_PROVIDER_MODE;
-  const token = process.env.GST_PROVIDER_TOKEN?.trim();
-  if ((mode !== "sandbox" && mode !== "production") || !token || process.env.GST_PROVIDER_COMPANY_ID?.trim() !== companyId) return null;
+export function gstProviderConfiguration(companyId: string, env: Record<string, string | undefined> = process.env) {
+  const mode = env.GST_PROVIDER_MODE;
+  const token = env.GST_PROVIDER_TOKEN?.trim();
+  if ((mode !== "sandbox" && mode !== "production") || !token || env.GST_PROVIDER_COMPANY_ID?.trim() !== companyId) return null;
   try {
-    const url = new URL(mode === "sandbox" ? process.env.GST_PROVIDER_SANDBOX_URL ?? "" : process.env.GST_PROVIDER_PRODUCTION_URL ?? "");
+    const url = new URL(mode === "sandbox" ? env.GST_PROVIDER_SANDBOX_URL ?? "" : env.GST_PROVIDER_PRODUCTION_URL ?? "");
     if (url.protocol !== "https:" || url.username || url.password || url.hash) return null;
     return { mode, url, token } as const;
   } catch { return null; }

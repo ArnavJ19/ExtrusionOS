@@ -51,6 +51,8 @@ export async function createDispatchBrowserFixture() {
     "next/link": "import React from 'react';export default function Link({href,children,onClick,prefetch,...props}){return <a href={href} onClick={event=>{event.preventDefault();onClick?.(event);window.navigations.push(href)}} {...props}>{children}</a>}",
     "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++},push:href=>window.navigations.push(href),replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';",
     "@/lib/actions/autopilot": "export async function autopilotAction(rpc,command,payload={}){window.calls.push({rpc,command});const response=await fetch('/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({rpc,command,payload,actor:window.config.userId})});return response.json()}",
+    // The real action signs the link on the server; tests/fs-document-verification.test.mjs covers it.
+    "@/lib/actions/document-link": "export async function customerDocumentLinkAction(){return null}",
     "@/lib/actions/dispatch-autopilot": `export const completeLoadingAction=${post("/complete-loading")};export const exportEwayAction=${post("/export-eway")};export const exportTallyAction=${post("/export-tally")};`
   };
   const entry = `

@@ -1,4 +1,5 @@
 "use client";
+import { RecordPicker } from "@/components/ui/record-picker";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -60,7 +61,7 @@ export function DescendantsView({ data }: { data: z.infer<typeof descendantsSche
   </section>;
 }
 
-export function RestrictionOpenForm({ customers, subject }: { customers: { id: string; name: string }[]; subject?: { kind: string; id: string } }) {
+export function RestrictionOpenForm({ subject }: { subject?: { kind: string; id: string } }) {
   const { busy, message, run } = useCommand();
   const [kind, setKind] = useState<(typeof RESTRICTION_KINDS)[number]>("material_identity");
   const subjects = RESTRICTION_SUBJECTS.filter((s) => restrictionFits(kind, s));
@@ -78,8 +79,7 @@ export function RestrictionOpenForm({ customers, subject }: { customers: { id: s
         {subjects.map((s) => <option key={s} value={s}>{kindLabel(s)}</option>)}</select></label>
       <label className="text-sm sm:col-span-2"><span className="form-label">Record ID</span><input name="subject_id" className={field} defaultValue={subject?.id ?? ""} required
         placeholder="Copy the ID from the trace page or the drawing revision" /></label>
-      {kind === "customer" ? <label className="text-sm sm:col-span-2"><span className="form-label">Customer</span><select name="customer_id" className={field} required>
-        <option value="">Choose a customer</option>{customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label> : null}
+      {kind === "customer" ? <div className="text-sm sm:col-span-2"><span className="form-label">Customer</span><RecordPicker kind="customer" label="Customer" name="customer_id" required /></div> : null}
       <label className="text-sm sm:col-span-2"><span className="form-label">Reason</span><textarea name="reason" className={field} minLength={8} maxLength={1000} required /></label>
     </div>
     <Button type="submit" disabled={busy}>{busy ? "Opening…" : "Open restriction"}</Button>
@@ -90,8 +90,8 @@ export function RestrictionOpenForm({ customers, subject }: { customers: { id: s
 type RestrictionRow = z.infer<typeof restrictionPageSchema>["rows"][number];
 type ConcessionRow = z.infer<typeof concessionListSchema>[number];
 
-export function RestrictionRowView({ row, concessions, customers, actorId, canManage, canRequest, canApprove }: {
-  row: RestrictionRow; concessions: ConcessionRow[]; customers: { id: string; name: string }[]; actorId: string;
+export function RestrictionRowView({ row, concessions, actorId, canManage, canRequest, canApprove }: {
+  row: RestrictionRow; concessions: ConcessionRow[]; actorId: string;
   canManage: boolean; canRequest: boolean; canApprove: boolean;
 }) {
   const { busy, message, run } = useCommand();
@@ -117,8 +117,7 @@ export function RestrictionRowView({ row, concessions, customers, actorId, canMa
         run({ command: "concession.request", restriction_id: row.id, customer_id: v("customer_id"), reason: v("reason"), valid_until: v("valid_until") },
           "Concession requested. A different person must approve it.");
       }}>
-        <select name="customer_id" aria-label="Customer" className={field} required><option value="">Customer</option>
-          {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <RecordPicker kind="customer" label="Customer" name="customer_id" required />
         <input name="valid_until" aria-label="Valid until" type="date" className={field} required />
         <input name="reason" aria-label="Reason" className={field} placeholder="Customer's written acceptance" minLength={8} required />
         <Button type="submit" disabled={busy}>Request</Button>
@@ -133,7 +132,7 @@ export function RestrictionRowView({ row, concessions, customers, actorId, canMa
 }
 
 type DocumentRow = z.infer<typeof documentPageSchema>["rows"][number];
-export function DocumentPrepareForm({ profiles, customers }: { profiles: { id: string; label: string }[]; customers: { id: string; name: string }[] }) {
+export function DocumentPrepareForm() {
   const { busy, message, run } = useCommand();
   return <form className={`${box} space-y-3`} action={(form) => {
     const v = (k: string) => String(form.get(k) ?? "").trim();
@@ -147,10 +146,8 @@ export function DocumentPrepareForm({ profiles, customers }: { profiles: { id: s
       <label className="text-sm"><span className="form-label">Document number</span><input name="document_number" className={field} required placeholder="CP-OM-0142" /></label>
       <label className="text-sm"><span className="form-label">Revision</span><input name="revision" className={field} required placeholder="B" /></label>
       <label className="text-sm sm:col-span-3"><span className="form-label">Title</span><input name="title" className={field} required minLength={5} /></label>
-      <label className="text-sm"><span className="form-label">Profile (optional)</span><select name="profile_id" className={field}><option value="">None</option>
-        {profiles.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
-      <label className="text-sm"><span className="form-label">Customer (optional)</span><select name="customer_id" className={field}><option value="">None</option>
-        {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+      <div className="text-sm"><span className="form-label">Profile (optional)</span><RecordPicker kind="profile" label="Profile (optional)" name="profile_id" none="None" /></div>
+      <div className="text-sm"><span className="form-label">Customer (optional)</span><RecordPicker kind="customer" label="Customer (optional)" name="customer_id" none="None" /></div>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="customer_required" /> Required by this customer</label>
       <label className="text-sm sm:col-span-3"><span className="form-label">Where the controlled copy is held</span><input name="reference" className={field} required minLength={5}
         placeholder="Document control register, shelf, or file location" /></label>

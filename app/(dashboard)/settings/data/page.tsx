@@ -10,7 +10,7 @@ export default async function DataCenterPage() {
 
   const supabase = await createClient();
   const [retentionResult, exportJobsResult, logsResult, customersResult, profilesResult, diesResult, quotesResult, ordersResult, invoicesResult, documentsResult] = await Promise.all([
-    supabase.from("data_retention_settings").select("*").eq("company_id", context.companyId).maybeSingle(),
+    supabase.from("data_retention_settings").select("id, company_id, soft_delete_retention_days, export_retention_days, audit_log_retention_days, auto_purge_enabled, created_at").eq("company_id", context.companyId).maybeSingle(),
     supabase.from("data_exchange_jobs").select("id, module_name, status, created_at, completed_at, error_message").eq("company_id", context.companyId).eq("job_type", "export").order("created_at", { ascending: false }).limit(30),
     supabase.from("audit_logs").select("id, action, entity_type, metadata_json, created_at").eq("company_id", context.companyId).in("action", ["export_company_data", "export_module_csv", "export_document_index", "restore_record", "update_retention"]).order("created_at", { ascending: false }).limit(50),
     supabase.from("customers").select("id, customer_name, company_name, deleted_at").eq("company_id", context.companyId).not("deleted_at", "is", null).order("deleted_at", { ascending: false }).limit(30),

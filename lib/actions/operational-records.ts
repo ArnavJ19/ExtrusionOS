@@ -106,12 +106,15 @@ export async function saveOperationalRecordAction(input: unknown) {
       }
       return { success: true as const, data: { id } };
     }
-    if (module === "foundry_external_sources" || module === "foundry_scrap") {
+    if (module === "outsourced_billets" && !recordId) {
+      return { success: false as const, error: "Record purchased billets through their incoming receipt." };
+    }
+    if (module === "foundry_external_sources" || module === "foundry_scrap" || module === "outsourced_billets") {
       if (!requestId || (recordId && !expectedUpdatedAt)) {
         return { success: false as const, error: "Reopen the receipt to review its current version before saving." };
       }
       const result = await db.rpc("save_foundry_record", {
-        p_kind: module === "foundry_scrap" ? "scrap" : "external_source", p_request: requestId,
+        p_kind: module === "foundry_scrap" ? "scrap" : module === "outsourced_billets" ? "outsourced_billet" : "external_source", p_request: requestId,
         p_id: recordId ?? null, p_expected_updated_at: recordId ? expectedUpdatedAt : null, p_record: values
       });
       if (result.error) throw result.error;

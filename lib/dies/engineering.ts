@@ -1,3 +1,4 @@
+import { formatMoney } from "../utils/format.ts";
 import { z } from "zod";
 
 /** Phase 9 §27–28: die engineering passport, fitness, failures, maintenance work orders, condition rules and reliability. */
@@ -222,4 +223,4 @@ export function thresholdProposal(row: Reliability["intervals"][number], limitat
 
 export const kg = (value: number | null | undefined) => value === null || value === undefined ? "—" : `${Math.round(value).toLocaleString("en-IN")} kg`;
 export const inr = (value: number | null | undefined) => value === null || value === undefined ? "—"
-  : `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 0 })}`;
+  : formatMoney(value, { decimals: "auto" });

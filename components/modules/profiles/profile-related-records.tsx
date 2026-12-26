@@ -1,3 +1,4 @@
+import { customerIdentities } from "@/lib/data/record-reads";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -32,8 +33,7 @@ export async function ProfileRelatedRecords({ profileId, profileCode, search = {
   const orders = orderIds.length ? await db.from("orders_authorized").select("id, order_number, customer_id")
     .eq("company_id", company).in("id", orderIds).is("deleted_at", null) : null;
   const customerIds = [...new Set((orders?.data ?? []).flatMap(row => row.customer_id ? [row.customer_id] : []))];
-  const customers = customerIds.length ? await db.from("customers").select("id, customer_name, company_name")
-    .eq("company_id", company).in("id", customerIds) : null;
+  const customers = customerIds.length ? await customerIdentities(db, company).in("id", customerIds) : null;
   const visibleCustomers = new Map((customers?.data ?? []).map(row => [row.id, row.company_name || row.customer_name]));
   const visibleOrders = new Map((orders?.data ?? []).map(row => [row.id, row]));
 

@@ -19,6 +19,8 @@ test("finance workstream keeps receipts, cash, Tally and close connected on desk
     await f.merchant();
     await f.promise();
     await f.promise({ invoice: i.inv1, disputed: 2500 });
+    // The October close below needs October activity. The fixture dates inv1 50 days back, which leaves October from 21 December.
+    await f.seed("update invoices set invoice_date='2026-10-20' where id=$1", [i.inv1]);
     const po = await f.scrapOrder();
     await f.purchase("receipt.record", f.receiptInput(po), i.inventory);
     const { bill, source } = await f.draftBill(po);

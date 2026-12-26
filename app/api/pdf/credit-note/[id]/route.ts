@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readStoredJson } from "@/lib/database/json-contracts";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
@@ -29,8 +30,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!invoice.data.supplier_snapshot || !invoice.data.customer_snapshot) {
     return NextResponse.json({ error: "This legacy invoice predates party snapshots; its credit note cannot be reproduced from current master data." }, { status: 409 });
   }
+  // The credited lines are printed only when the stored copy is whole; a damaged copy must not print as zero.
+  let lines;
+  try { lines = readStoredJson("credit_notes.item_snapshot", note.data.item_snapshot); }
+  catch { return NextResponse.json({ error: "The credited lines of this note are incomplete. Ask accounts to review it before printing." }, { status: 409 }); }
   const bytes = await buildVoucherPdf({
-    ...creditNoteVoucher({ note: note.data, invoice: invoice.data, dispatchNumber: dispatch.data?.dispatch_number ?? null }),
+    ...creditNoteVoucher({ note: { ...note.data, item_snapshot: lines }, invoice: invoice.data, dispatchNumber: dispatch.data?.dispatch_number ?? null }),
     logo: await companyLogo(supabase, context.companyId),
     verificationUrl: note.data.status === "issued" ? documentVerificationLink(["credit-note", context.companyId, parsed.data, 1]) : null,
   });

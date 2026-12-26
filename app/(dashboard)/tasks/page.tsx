@@ -20,7 +20,7 @@ export default async function TasksPage() {
   const context = await getSessionContext();
   if (!can(context.role, "read", "tasks")) redirect("/dashboard");
   const supabase = await createClient();
-  const taskQuery = supabase.from("tasks").select("*, dealers(dealer_name)").eq("company_id", context.companyId).order("due_date", { ascending: true }).order("created_at", { ascending: false }).limit(250);
+  const taskQuery = supabase.from("tasks").select("id, company_id, title, description, priority, status, assigned_to, due_date, created_by, completed_at, created_at, updated_at, dealership_id, handoff_team, handoff_quantity_kg, handoff_source_type, handoff_source_id, dealers(dealer_name)").eq("company_id", context.companyId).order("due_date", { ascending: true }).order("created_at", { ascending: false }).limit(250);
   const userQuery = supabase.from("app_users").select("id, full_name, email, role, dealer_id").eq("company_id", context.companyId).eq("is_active", true).order("full_name").limit(1000);
   const dealerQuery = supabase.from("dealers").select("id, dealer_name, dealer_code").eq("company_id", context.companyId).order("dealer_name").limit(500);
   const visibility = taskListVisibility(context);

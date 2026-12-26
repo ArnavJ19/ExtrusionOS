@@ -13,7 +13,10 @@ export default defineConfig([
       "fs/no-client-table-writes": "error",
       "no-restricted-syntax": ["error",
         { selector: "CallExpression[callee.object.name='Math'][callee.property.name='round']", message: "Use the shared decimal rounding library." },
-        { selector: "CallExpression[callee.property.name='toFixed']", message: "Use the shared numeric formatter or decimal rounding library." }
+        { selector: "CallExpression[callee.property.name='toFixed']", message: "Use the shared numeric formatter or decimal rounding library." },
+        { selector: "Property[key.name='style'][value.value='currency']", message: "Format money with formatMoney or formatCurrency from lib/utils/format (FS-133)." },
+        { selector: "TemplateLiteral:has(> TemplateElement[value.raw=/(₹|INR|Rs\\.) ?$/]):has(> CallExpression[callee.property.name='toLocaleString'])", message: "Format money with formatMoney or formatCurrency from lib/utils/format (FS-133)." },
+        { selector: "BinaryExpression[operator='*'][right.value=100] > BinaryExpression.left[operator='/']", message: "Work out a percentage with lib/calculations/share or lib/calculations/costing (FS-133)." }
       ]
     }
   },

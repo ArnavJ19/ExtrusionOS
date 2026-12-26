@@ -1,12 +1,12 @@
 "use client";
 
+import { barPercent, sharePercent } from "@/lib/calculations/share";
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { Boxes, AlertTriangle, PackageX, Layers, BarChart3, ShieldAlert } from "lucide-react";
 import { CardContent, CollapsibleCard, CardHeader } from "@/components/ui/card";
 import { StatCard, DonutChart, TaskCard } from "@/components/modules/dashboard-primitives";
 import { NumberTicker } from "@/components/ui/number-ticker";
-import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 
 type InventoryRow = { id: string; item_code: string; item_name: string; item_category: string; current_stock: number; reorder_level: number; unit: string };
@@ -55,7 +55,7 @@ export function InventoryDashboard({
     });
 
     return Object.entries(riskMap).map(([category, stats]) => {
-      const pct = roundHalfUp((stats.low / stats.total) * 100);
+      const pct = sharePercent(stats.low, stats.total) ?? 0;
       return {
         category,
         total: stats.total,
@@ -101,7 +101,7 @@ export function InventoryDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-[10px] font-medium text-slate-400">({sharePercent(item.count, total) ?? 0}%)</span>
                     </div>
                   </div>
                 ))}
@@ -134,7 +134,7 @@ export function InventoryDashboard({
                     <span className="text-slate-900 font-bold"><NumberTicker value={item.count} duration={600} /></span>
                   </div>
                   <div className="relative h-2.5 overflow-hidden rounded-full bg-slate-100">
-                    <div className="absolute inset-y-0 left-0 rounded-full transition-all duration-1000 ease-out" style={{ width: `${Math.max((item.count / Math.max(healthTotal, 1)) * 100, item.count > 0 ? 2 : 0)}%`, backgroundColor: item.color }} />
+                    <div className="absolute inset-y-0 left-0 rounded-full transition-all duration-1000 ease-out" style={{ width: `${barPercent(item.count, Math.max(healthTotal, 1), item.count > 0 ? 2 : 0)}%`, backgroundColor: item.color }} />
                   </div>
                 </div>
               ))}
@@ -189,7 +189,7 @@ export function InventoryDashboard({
           <CardContent>
             <div className="space-y-3">
               {lowStockItems.length ? lowStockItems.map((item) => {
-                const stockPct = Math.min(100, Math.max(8, (Number(item.current_stock ?? 0) / Math.max(Number(item.reorder_level ?? 1), 1)) * 100));
+                const stockPct = barPercent(item.current_stock ?? 0, Math.max(Number(item.reorder_level ?? 1), 1), 8);
                 const isZero = Number(item.current_stock ?? 0) <= 0;
                 return (
                   <Link key={item.id} href={`/inventory/${item.id}`} className="block rounded-2xl border border-neutral-100 p-4 transition hover:border-neutral-200 hover:bg-neutral-50">

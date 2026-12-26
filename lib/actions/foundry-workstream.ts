@@ -83,11 +83,17 @@ export async function changeFoundryHeatStatus(heat: string, status: "cast" | "re
     || !hasFoundryRole(context.role, HEAT_OPERATORS) || !can(context.role, "update", "foundry")) {
     return { ok: false as const, error: "Your role cannot advance this heat." };
   }
-  const { data, error } = await (await createClient()).from("foundry_batches").update({ status })
+  const db = await createClient();
+  const { data, error } = await db.from("foundry_batches").select("id,updated_at")
     .eq("company_id", context.companyId).eq("id", heat)
-    .in("status", status === "cast" ? ["melting"] : ["cast", "homogenizing"]).select("id").maybeSingle();
-  if (error || !data) return { ok: false as const, error: error?.message ?? "The heat has already moved to a different stage." };
-  return { ok: true as const, data };
+    .in("status", status === "cast" ? ["melting"] : ["cast", "homogenizing"]).maybeSingle();
+  if (error || !data?.updated_at) return { ok: false as const, error: error?.message ?? "The heat has already moved to a different stage." };
+  const saved = await db.rpc("save_foundry_record", {
+    p_kind: "heat", p_request: crypto.randomUUID(), p_id: data.id,
+    p_expected_updated_at: data.updated_at, p_record: { status },
+  });
+  if (saved.error || !saved.data) return { ok: false as const, error: saved.error?.message ?? "Could not advance the heat." };
+  return { ok: true as const, data: { id: saved.data } };
 }
 
 export async function findFoundryChargeLots(query: string) {

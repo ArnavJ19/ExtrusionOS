@@ -1,5 +1,6 @@
 "use client";
 
+import { barPercent } from "@/lib/calculations/share";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
@@ -201,7 +202,7 @@ export function KpiWorkspace(props: Props) {
         </CardContent></Card>
       </div>
       <Card><CardContent><div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-bold">Current order flow</h2><p className="mt-1 text-xs text-neutral-500">Active orders by current stage. Counts show workload, not elapsed waiting time.</p></div><Link href="/orders" className="text-xs font-semibold text-teal-800 underline">Open orders</Link></div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{data.stages.map(stage => <div key={stage.stage} className="min-w-0 rounded-xl border border-neutral-200 p-3"><div className="flex items-start justify-between gap-2"><p className="break-words text-xs font-semibold capitalize text-neutral-600">{stage.stage.replaceAll("_", " ")}</p><strong className="text-sm">{stage.count}</strong></div><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-neutral-100"><div className="h-full rounded-full bg-teal-700" style={{ width: `${stage.count / Math.max(1, ...data.stages.map(item => item.count)) * 100}%` }} /></div></div>)}</div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{data.stages.map(stage => <div key={stage.stage} className="min-w-0 rounded-xl border border-neutral-200 p-3"><div className="flex items-start justify-between gap-2"><p className="break-words text-xs font-semibold capitalize text-neutral-600">{stage.stage.replaceAll("_", " ")}</p><strong className="text-sm">{stage.count}</strong></div><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-neutral-100"><div className="h-full rounded-full bg-teal-700" style={{ width: `${barPercent(stage.count, Math.max(1, ...data.stages.map(item => item.count)))}%` }} /></div></div>)}</div>
         {!data.stages.length ? <p className="mt-3 text-sm text-neutral-500">No active orders in the current source.</p> : null}
       </CardContent></Card>
     </> : null}

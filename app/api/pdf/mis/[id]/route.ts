@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readStoredJson } from "@/lib/database/json-contracts";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -19,6 +20,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (read.error) return NextResponse.json({ error: read.error.message?.startsWith("AP: ") ? read.error.message.slice(4) : "The MIS pack is unavailable." }, { status: read.error.code === "42501" ? 403 : 404 });
   const p = read.data as { data: MisPackData; version: number; generated_at: string; generated_by: string | null; source: string; month: string };
   try {
+    readStoredJson("mis_packs.data", p.data);
     const bytes = await buildMisPackPdf({ pack: p.data, version: p.version, generatedAt: p.generated_at, generatedBy: p.generated_by, source: p.source, logo: await companyLogo(supabase, context.companyId) });
     const name = `mis-pack-${String(p.data.month)}${p.version > 1 ? `-v${p.version}` : ""}.pdf`;
     return new NextResponse(Buffer.from(bytes), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${name}"`, "Cache-Control": "private, no-store" } });

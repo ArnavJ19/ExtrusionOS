@@ -1,3 +1,4 @@
+import { documentVerificationLink } from "@/lib/pdf/verification";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
@@ -43,7 +44,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         if (error || company.error) return NextResponse.json({ error: "Could not check the shipment certificate." }, { status: 503 });
         if (report.success && company.data) {
           const certificate = await buildDispatchQualityPdf(report.data,{ name:company.data.legal_name || company.data.name,
-            lines:[company.data.billing_address,company.data.gst_number] },true);
+            lines:[company.data.billing_address,company.data.gst_number] },true,
+            documentVerificationLink(["test-certificate", context.companyId, id.data, 1]));
           if (certificate) parts.push(certificate);
         }
       }

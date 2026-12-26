@@ -1,16 +1,15 @@
 "use server";
 
-import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
-import { buildEinvoice, parseIrnResponse, validateEinvoiceSource, type EinvoiceSource } from "@/lib/compliance/e-invoice";
+import type { EinvoiceSource } from "@/lib/compliance/e-invoice";
 import { buildEwayBill, validateEwaySource, type EwaySource } from "@/lib/compliance/eway-bill";
 import { ewayOperations, gstProviderConfiguration, submitGstDocument } from "@/lib/compliance/gst-provider";
+import { einvoiceProblems, irnRecorded, submitEinvoice } from "@/lib/compliance/gst-submission";
 import { EWAY_ROLES } from "@/lib/dispatch-autopilot/commands";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { checkGstin } from "@/lib/validations/gstin";
 
 const uuid = z.string().guid();
 const command = z.object({
@@ -43,30 +42,13 @@ export async function runGstProviderAction(input: GstProviderInput) {
       const read = await db.rpc("ap_einvoice", { p_command: "sources", p_payload: { invoice_ids: [id] } });
       const source = (read.data?.invoices as EinvoiceSource[] | undefined)?.[0];
       if (read.error || !source || source.invoice_id !== id) return { ok: false, message: "Select an issued invoice eligible for IRP submission." };
-      const issues = validateEinvoiceSource(source).map(issue => issue.message);
-      if (!checkGstin(String(source.supplier?.gst_number ?? "")).valid || !checkGstin(String(source.customer?.gst_number ?? "")).valid) {
-        issues.push("Both saved GSTINs must pass their check digit verification.");
-      }
-      const interstate = source.supplier_state_code !== source.place_of_supply_state_code;
-      const cgst = Number(source.cgst_amount) || 0;
-      const sgst = (Number(source.sgst_amount) || 0) + (Number(source.utgst_amount) || 0);
-      const igst = Number(source.igst_amount) || 0;
-      if ((interstate ? cgst !== 0 || sgst !== 0 : igst !== 0 || Math.abs(cgst - sgst) > 0.02)
-        || Math.abs(cgst + sgst + igst - Number(source.tax_total)) > 0.02) {
-        issues.push("The stored GST split does not match the place of supply and invoice tax total.");
-      }
+      const issues = einvoiceProblems(source);
       if (issues.length) return { ok: false, message: issues.join(" ") };
-      const response = await submitGstDocument(config, context.companyId, operation, id, source.invoice_number, buildEinvoice(source));
-      const body = JSON.stringify(response.irn);
-      const receipt = parseIrnResponse(body);
-      if (receipt.rows.length !== 1 || receipt.problems.length || receipt.rows[0].doc_no !== source.invoice_number) {
-        return { ok: false, message: "The IRP acknowledgement and signed QR could not be matched to this invoice." };
-      }
+      const receipt = await submitEinvoice(config, context.companyId, source);
+      if (!receipt) return { ok: false, message: "The IRP acknowledgement and signed QR could not be matched to this invoice." };
       if (config.mode === "sandbox") return { ok: true, message: `Sandbox IRN received for ${source.invoice_number}.` };
-      const saved = await db.rpc("ap_einvoice", { p_command: "import_irn", p_payload: {
-        file_sha256: createHash("sha256").update(body).digest("hex"), rows: receipt.rows,
-      } });
-      if (saved.error || !saved.data?.results?.some((row: { state: string }) => ["recorded", "already_recorded"].includes(row.state))) {
+      const saved = await db.rpc("ap_einvoice", { p_command: "import_irn", p_payload: receipt });
+      if (saved.error || !irnRecorded(saved.data)) {
         return { ok: false, message: "The provider acknowledged the invoice, but the IRN was not recorded. Retry the same request after checking the invoice." };
       }
       revalidatePath("/invoices/einvoice");

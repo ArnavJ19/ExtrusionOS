@@ -1,5 +1,6 @@
 "use client";
 
+import { customerIdentities } from "@/lib/data/record-reads";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -47,7 +48,7 @@ export function DieFormClient({ context, dieId }: { context: SessionContext; die
     setError(null);
     const [profileResult, customerResult, dieResult] = await Promise.all([
       supabase.from("aluminium_profiles").select("id, profile_code, profile_name, billet_diameter_required_inch").eq("company_id", context.companyId).order("profile_code"),
-      supabase.from("customers").select("id, customer_name, company_name").eq("company_id", context.companyId).order("customer_name"),
+      customerIdentities(supabase, context.companyId).order("customer_name"),
       dieId ? supabase.from("dies").select(Object.keys(emptyDieForm).join(", ")).eq("id", dieId).eq("company_id", context.companyId).single() : Promise.resolve({ data: null, error: null })
     ]);
 

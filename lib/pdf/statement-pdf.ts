@@ -14,6 +14,8 @@ export type StatementDocument = {
   opening_balance: number; invoiced: number; received: number; credited: number; closing_balance: number; on_account: number;
   lines: StatementLine[]; open_invoices: StatementOpenInvoice[];
   logo?: Uint8Array | null;
+  /** Opens the public check of this statement. */
+  verificationHref?: string | null;
 };
 
 const KIND: Record<StatementLine["kind"], string> = { invoice: "Invoice", receipt: "Receipt", refund: "Refund", credit_note: "Credit note" };
@@ -59,6 +61,7 @@ export async function buildStatementPdf(doc: StatementDocument, loadFont: PdfFon
   }
   writer.space(8);
   writer.paragraph("Please check this statement and tell us of any difference within 15 days. Receipts after the period end are not shown.", { size: 8 });
+  writer.verifyPrintedReference(doc.verificationHref);
   return writer.finish();
 }
 

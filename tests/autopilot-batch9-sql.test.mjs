@@ -180,7 +180,7 @@ test("AP-076 the weekly snapshot is kept once per week and compared with actual 
   assert.equal((await f.ap("ap_cash_forecast", "snapshot_now", {}, i.accounts)).snapshots, 0, "one snapshot per week");
   await f.seed("update cash_forecast_snapshots set week_start=week_start-14 where company_id=$1", [i.company]);
   const snap = await f.one("select week_start from cash_forecast_snapshots where company_id=$1", [i.company]);
-  await f.seed("insert into payments(company_id,invoice_id,payment_date,amount,payment_method,payment_status) values($1,$2,$3,4000,'bank_transfer','COMPLETED')", [i.company, i.inv1, snap.week_start]);
+  await f.seed("insert into payments(company_id,invoice_id,payment_date,amount,payment_method,payment_status) values($1,$2,$3,4000,'bank_transfer','PAID')", [i.company, i.inv1, snap.week_start]);
   const acc = await f.ap("ap_cash_forecast", "accuracy", {}, i.owner);
   assert.equal(acc.total_count, 1);
   assert.equal(num(acc.rows[0].actual_in), 4000);

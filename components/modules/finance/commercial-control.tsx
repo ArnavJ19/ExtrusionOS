@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/lib/utils/format";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,7 @@ function useCommand() {
 }
 
 type Candidate = { id: string; expense_number: string | null; supplier: string | null; description: string | null; balance: number; due_date: string | null };
-const money = (v: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(v);
+const money = (v: number) => formatMoney(v);
 
 /** Accounts raises a release; owner or admin may instead release at once as an emergency, which someone else reviews later. */
 export function RequestPaymentRelease({ candidates, canEmergency }: { candidates: Candidate[]; canEmergency: boolean }) {

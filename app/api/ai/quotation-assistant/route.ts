@@ -1,3 +1,4 @@
+import { customerIdentities } from "@/lib/data/record-reads";
 import { createHash, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSessionContext } from "@/lib/auth";
@@ -57,7 +58,7 @@ export async function POST(request: Request) {
 
     const quoteCustomerIds = [...new Set((quotesResult.data ?? []).map((quote: any) => quote.customer_id).filter(Boolean))];
     const quoteCustomersResult = quoteCustomerIds.length
-      ? await supabase.from("customers").select("id, customer_name, company_name").eq("company_id", context.companyId).in("id", quoteCustomerIds)
+      ? await customerIdentities(supabase, context.companyId).in("id", quoteCustomerIds)
       : { data: [], error: null };
     if (quoteCustomersResult.error) throw quoteCustomersResult.error;
     const quoteCustomers = new Map((quoteCustomersResult.data ?? []).map((customer: any) => [customer.id, customer]));

@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/utils/format";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { MetalCountControls } from "@/components/modules/foundry/foundry-registers";
@@ -13,7 +14,7 @@ type ScrapRow = { alloy: string; category: string; opening_kg: number; generated
   sold_kg: number; processor_kg: number; adjustment_kg: number; closing_kg: number; stock_change_inr: number | null };
 const sourcePaths: Partial<Record<View, string>> = { melting: "/foundry", extrusion: "/production", finishing: "/production/finishing", dispatch: "/dispatches" };
 const reportDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d));
-const money = (value: number | null | undefined) => value == null ? "Pending" : value.toLocaleString("en-IN", { style: "currency", currency: "INR" });
+const money = (value: number | null | undefined) => formatMoney(value, { blank: "Pending" });
 const th = "whitespace-nowrap px-3 py-2";
 
 export default async function FoundryReconciliationPage({ searchParams }: { searchParams: Promise<{ tab?: string; date?: string; period?: string; page?: string }> }) {

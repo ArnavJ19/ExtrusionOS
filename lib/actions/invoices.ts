@@ -62,7 +62,7 @@ async function loadInvoiceSourceLines(supabase: any,companyId: string,dispatchId
   const identities = new Set<string>();
   let expected: number | null = null;
   for(let start=0;;start+=200) {
-    const result = await supabase.from("packing_list_items_authorized").select("*",{count:"exact"})
+    const result = await supabase.from("packing_list_items_authorized").select("id, company_id, dispatch_id, profile_id, bundle_number, gross_weight_kg, net_weight_kg, notes, source_record_id, source_line_id, component_description, order_quantity, quantity_kg, theoretical_weight, actual_weight, gst_percent, net_rate, final_line_value, margin, internal_cost, supplier_rate, internal_note",{count:"exact"})
       .eq("company_id",companyId).eq("dispatch_id",dispatchId).order("id",{ascending:true}).range(start,start+199);
     if(result.error) throw result.error;
     if(!Array.isArray(result.data) || !Number.isSafeInteger(result.count) || result.count < 0 || result.count > 100000

@@ -1,5 +1,6 @@
 "use client";
 
+import { sharePercent } from "@/lib/calculations/share";
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { Factory, CalendarDays, Weight, CheckCircle2, Cog, Layers, BarChart3 } from "lucide-react";
@@ -63,12 +64,10 @@ export function ProductionDashboard({
       totalWeight += weight;
     });
 
-    const safeTotalWeight = totalWeight || 1;
-
     return Object.entries(shareMap).map(([name, weight]) => ({
       name,
       weight,
-      pct: roundHalfUp((weight / safeTotalWeight) * 100),
+      pct: sharePercent(weight, totalWeight) ?? 0,
     })).sort((a, b) => b.weight - a.weight);
   }, [allJobs]);
 
@@ -150,7 +149,7 @@ export function ProductionDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-[10px] font-medium text-slate-400">({sharePercent(item.count, total) ?? 0}%)</span>
                     </div>
                   </div>
                 ))}
