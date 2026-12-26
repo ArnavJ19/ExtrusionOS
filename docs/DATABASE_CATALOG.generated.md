@@ -31,7 +31,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `b_guard_overdue_dispatch` | BEFORE INSERT OR UPDATE OF delivery_status FOR EACH ROW | `private.guard_overdue_dispatch()` | guard: Refuses a shipment for a customer with overdue invoices beyond policy |
 | `b_olo_guard_dispatch_containment` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.olo_guard_dispatch_containment()` | guard: Refuses material held in containment |
 | `b_olo_guard_dispatch_finance` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.olo_guard_dispatch_finance()` | guard: Requires the finance release |
-| `b_trade_guard_open_receipt` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.trade_guard_open_receipt()` | b trade guard open receipt |
+| `b_trade_guard_open_receipt` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.trade_guard_open_receipt()` | Refuses delivered while a problem the dealer reported is unanswered |
 | `capture_dispatch_party` | AFTER INSERT FOR EACH ROW | `private.capture_dispatch_party()` | snapshot: Keeps the consignee and address as they were when the shipment was made |
 | `check_dispatch_metal_balance` | AFTER INSERT OR UPDATE DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (new.actual_dispatched_at IS NOT NULL) | `private.capture_metal_stage_variance()` | follow-up: Flags metal that does not balance between stages |
 | `fs_customer_webhook_dispatch` | AFTER INSERT OR UPDATE OF actual_dispatched_at, delivery_status FOR EACH ROW | `private.fs_customer_queue_webhooks()` | follow-up: Queues events the customer has subscribed to |
@@ -45,8 +45,8 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `validate_dispatch_transition` | BEFORE INSERT OR UPDATE OF company_id, order_id, total_weight_kg, number_of_bundles, delivery_status, proof_of_delivery_url FOR EACH ROW | `public.validate_dispatch_transition()` | guard: Allows only the listed delivery status changes |
 | `zy_customer_requirements` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_customer_step_requirements()` | guard: Requires the customer's documents for this step |
 | `zz_ap3_dispatch_billing` | AFTER UPDATE OF delivery_status DEFERRABLE INITIALLY DEFERRED FOR EACH ROW | `private.ap3_on_dispatch_billing()` | follow-up: Prepares the invoice draft once a shipment leaves |
-| `zz_doc_gate` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.doc_gate_event()` | zz doc gate |
-| `zz_doc_source_event` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.doc_source_event()` | zz doc source event |
+| `zz_doc_gate` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.doc_gate_event()` | Stops the dispatch while a document required at this step is still open |
+| `zz_doc_source_event` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.doc_source_event()` | Prepares the documents whose rules start from this dispatch |
 | `zz_fs24_gst_queue` | AFTER UPDATE OF delivery_status DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (new.delivery_status = 'dispatched'::text AND old.delivery_status IS DISTINCT FROM 'dispatched'::text) | `private.fs_gst_on_issue()` | follow-up: Queues the e-way bill when the vehicle is released |
 | `zz_fs_guard_scanned_gate_transition` | BEFORE UPDATE OF delivery_status FOR EACH ROW | `private.fs_guard_scanned_gate_transition()` | guard: Requires the scanned load before the gate step |
 | `zz_record_event_dispatches` | AFTER INSERT OR UPDATE OF delivery_status FOR EACH ROW | `private.record_event_from_source()` | history: Adds the change to the record's activity feed |
@@ -59,7 +59,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `zzz_olo_p8_dispatched` | AFTER UPDATE OF actual_dispatched_at, delivery_status FOR EACH ROW | `private.olo_p8_after_dispatch()` | follow-up: Opens delivery tracking work |
 | `zzzz_olo_p8_dispatches` | AFTER UPDATE OF delivery_status, eway_bill_number, lr_number, actual_dispatched_at FOR EACH STATEMENT | `private.olo_p8_after_change()` | follow-up: Re-evaluates order exceptions |
 | `zzzz_phase3_handoff_alerts` | AFTER INSERT OR UPDATE OF actual_dispatched_at FOR EACH ROW | `private.phase3_handoff_alerts()` | follow-up: Tells the next department what it is waiting for |
-| `zzzz_trade_dispatch_left` | AFTER INSERT OR UPDATE OF delivery_status FOR EACH ROW | `private.trade_dispatch_left()` | zzzz trade dispatch left |
+| `zzzz_trade_dispatch_left` | AFTER INSERT OR UPDATE OF delivery_status FOR EACH ROW | `private.trade_dispatch_left()` | Tells the dealer that its goods have left the factory |
 | `zzzzz_fs_domain_events` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.fs_event_from_source()` | history: Publishes the business event for this change |
 
 ## invoices
@@ -124,7 +124,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `zy_guard_direct_order_snapshots` | BEFORE INSERT OR DELETE OR UPDATE FOR EACH ROW | `private.guard_direct_order_snapshots()` | guard: Freezes the terms of an order made without a quotation |
 | `zz_ap3_condition_orders` | AFTER UPDATE OF current_stage FOR EACH ROW | `private.ap3_on_condition_event()` | follow-up: Clears reminders and holds that no longer apply |
 | `zz_ap3_order_confirmed` | AFTER INSERT DEFERRABLE INITIALLY DEFERRED FOR EACH ROW | `private.ap3_on_order_confirmed()` | follow-up: Starts order confirmation work |
-| `zz_doc_source_event` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.doc_source_event()` | zz doc source event |
+| `zz_doc_source_event` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.doc_source_event()` | Prepares the documents whose rules start from this order |
 | `zz_record_event_orders` | AFTER UPDATE OF current_stage FOR EACH ROW | `private.record_event_from_source()` | history: Adds the change to the record's activity feed |
 | `zz_sales_order_opportunity` | AFTER INSERT OR UPDATE OF current_stage, deleted_at FOR EACH ROW | `private.sales_opportunity_event()` | follow-up: Moves the sales opportunity on |
 | `zzz_olo_p8_order_confirmed` | AFTER INSERT DEFERRABLE INITIALLY DEFERRED FOR EACH ROW | `private.olo_p8_after_order_confirmed()` | follow-up: Opens the order's first workflow tasks |
@@ -172,8 +172,8 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `zy_customer_requirements` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_customer_step_requirements()` | guard: Requires the customer's documents for this step |
 | `zy_fs_pin_production_drawing` | BEFORE INSERT OR UPDATE OF profile_id, status, drawing_revision, approved_drawing_revision_id FOR EACH ROW | `private.fs_pin_production_drawing()` | derive: Pins the approved drawing revision |
 | `zz_ap2_on_job_completed` | AFTER UPDATE OF status FOR EACH ROW | `private.ap2_on_job_completed()` | follow-up: Prepares die service and scrap work after completion |
-| `zz_doc_gate` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.doc_gate_event()` | zz doc gate |
-| `zz_doc_source_event` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.doc_source_event()` | zz doc source event |
+| `zz_doc_gate` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.doc_gate_event()` | Stops the production job while a document required at this step is still open |
+| `zz_doc_source_event` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.doc_source_event()` | Prepares the documents whose rules start from this production job |
 | `zz_enforce_execution_window` | BEFORE UPDATE OF planned_date, shift FOR EACH ROW | `private.enforce_execution_window()` | guard: Protects the frozen part of the schedule |
 | `zz_fs_job_line` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.fs_validate_job_line()` | guard: Requires an order line of the same order |
 | `zz_fs_job_line_projection` | AFTER INSERT OR UPDATE FOR EACH ROW | `private.fs_sync_job_line()` | projection: Keeps the job's order line in step |
@@ -199,7 +199,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | --- | --- | --- | --- |
 | `a_guard_low_margin_quote_approval` | BEFORE UPDATE OF status FOR EACH ROW | `private.guard_low_margin_quote_approval()` | guard: Requires approval for a low margin |
 | `a_guard_quote_header_cost_writes` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.guard_quote_header_cost_writes()` | guard: Refuses typed cost and margin totals |
-| `a_trade_guard_onboarding` | BEFORE INSERT FOR EACH ROW | `private.trade_guard_onboarding()` | a trade guard onboarding |
+| `a_trade_guard_onboarding` | BEFORE INSERT FOR EACH ROW | `private.trade_guard_onboarding()` | Refuses a dealer's quotation until its business details are complete |
 | `aa_assign_business_number` | BEFORE INSERT FOR EACH ROW | `private.assign_business_number()` | derive: Gives the record its number and then keeps it fixed |
 | `aa_lock_business_number` | BEFORE UPDATE OF quote_number FOR EACH ROW | `private.assign_business_number()` | derive: Gives the record its number and then keeps it fixed |
 | `assign_current_dealer_to_quote_trigger` | BEFORE INSERT OR UPDATE FOR EACH ROW | `public.assign_current_dealer_to_quote()` | derive: Sets the dealership from the sign-in |

@@ -123,6 +123,24 @@
       "read": [],
       "write": [],
       "delete": []
+    },
+    "document-scans": {
+      "read": [],
+      "write": [],
+      "delete": [],
+      "reason": "Opened only for a file in the folder of a document the person may see or fill (private.doc_scan_access); any other path is closed to everyone."
+    },
+    "trade-evidence": {
+      "read": [],
+      "write": [],
+      "delete": [],
+      "reason": "Read and written by the server only, after the dealer system has checked the person."
+    },
+    "trade-inbox": {
+      "read": [],
+      "write": [],
+      "delete": [],
+      "reason": "Read and written by the server only, after the dealer system has checked the person."
     }
   }
 }
