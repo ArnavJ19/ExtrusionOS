@@ -1,5 +1,6 @@
 "use server";
 
+import { customerIdentities } from "@/lib/data/record-reads";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
@@ -17,8 +18,7 @@ export async function searchDirectOrderOptionsAction(kind: "customer" | "profile
     const supabase = await createClient();
     const term = search.trim().replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_");
     if (kind === "customer") {
-      const result = await supabase.from("customers").select("id, customer_name, company_name")
-        .eq("company_id", context.companyId).is("deleted_at", null).ilike("customer_name", `%${term}%`)
+      const result = await customerIdentities(supabase, context.companyId).is("deleted_at", null).ilike("customer_name", `%${term}%`)
         .order("customer_name").order("id").range(0, 24);
       if (result.error) throw result.error;
       return { success: true, customers: result.data ?? [] };

@@ -1,3 +1,4 @@
+import { formatMoney } from "../utils/format.ts";
 export type SystemQuoteSummaryInput = {
   configurationNumber?: string | null;
   projectName?: string | null;
@@ -14,7 +15,7 @@ export type SystemQuoteSummaryInput = {
 };
 
 function money(value: number) {
-  return `Rs. ${Number(value ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+  return formatMoney(value ?? 0, { currency: "Rs.", decimals: 0 });
 }
 
 function labelize(value: string) {

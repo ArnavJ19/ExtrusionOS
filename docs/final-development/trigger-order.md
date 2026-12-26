@@ -92,7 +92,7 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 1 | after | delete | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
 | 2 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 
-## public.dispatches (39)
+## public.dispatches (40)
 
 | Order | Timing | Event | Trigger | Function | Current definition |
 | --- | --- | --- | --- | --- | --- |
@@ -141,15 +141,16 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 6 | after | update of delivery_status | `record_dispatch_status_change` | `public.record_dispatch_status_change` | migrations/20260718021000_dispatch_readiness_and_delivery.sql |
 | 7 | after | update of order_id, total_weight_kg, delivery_status | `validate_dispatch_readiness` | `public.validate_dispatch_readiness` | migrations/20260718021000_dispatch_readiness_and_delivery.sql |
 | 8 | after | update of delivery_status | `zz_ap3_dispatch_billing` | `private.ap3_on_dispatch_billing` | migrations/20261111100000_autopilot_batch_3.sql |
-| 9 | after | update of delivery_status | `zz_record_event_dispatches` | `private.record_event_from_source` | migrations/20261022370000_record_subscriptions.sql |
-| 10 | after | update of delivery_status | `zzz_olo_b3_dispatches` | `private.olo_after_dispatch_finance_change` | migrations/20261122100000_order_lifecycle_orchestration_batch3.sql |
-| 11 | after | update of delivery_status | `zzz_olo_dispatch_delivery` | `private.olo_after_quality_change` | migrations/20261120200000_order_lifecycle_orchestration_batch2.sql |
-| 12 | after | update of delivery_status, actual_dispatched_at | `zzz_olo_p6_dispatches` | `private.olo_after_shipment_change` | migrations/20261125100000_order_lifecycle_orchestration_phase6.sql |
-| 13 | after | update of delivery_status | `zzz_olo_p7_dispatches` | `private.olo_after_closure_change` | migrations/20261126100000_order_lifecycle_orchestration_phase7.sql |
-| 14 | after | update of actual_dispatched_at, delivery_status | `zzz_olo_p8_dispatched` | `private.olo_p8_after_dispatch` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
-| 15 | after | update of delivery_status, eway_bill_number, lr_number, actual_dispatched_at | `zzzz_olo_p8_dispatches` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
-| 16 | after | update of actual_dispatched_at | `zzzz_phase3_handoff_alerts` | `private.phase3_handoff_alerts` | migrations/20261213700000_phase3_department_handoffs.sql |
-| 17 | after | update | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
+| 9 | after | update of delivery_status | `zz_fs24_gst_queue` | `private.fs_gst_on_issue` | migrations/20261224108000_fs_gst_submission_and_authority.sql |
+| 10 | after | update of delivery_status | `zz_record_event_dispatches` | `private.record_event_from_source` | migrations/20261022370000_record_subscriptions.sql |
+| 11 | after | update of delivery_status | `zzz_olo_b3_dispatches` | `private.olo_after_dispatch_finance_change` | migrations/20261122100000_order_lifecycle_orchestration_batch3.sql |
+| 12 | after | update of delivery_status | `zzz_olo_dispatch_delivery` | `private.olo_after_quality_change` | migrations/20261120200000_order_lifecycle_orchestration_batch2.sql |
+| 13 | after | update of delivery_status, actual_dispatched_at | `zzz_olo_p6_dispatches` | `private.olo_after_shipment_change` | migrations/20261125100000_order_lifecycle_orchestration_phase6.sql |
+| 14 | after | update of delivery_status | `zzz_olo_p7_dispatches` | `private.olo_after_closure_change` | migrations/20261126100000_order_lifecycle_orchestration_phase7.sql |
+| 15 | after | update of actual_dispatched_at, delivery_status | `zzz_olo_p8_dispatched` | `private.olo_p8_after_dispatch` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
+| 16 | after | update of delivery_status, eway_bill_number, lr_number, actual_dispatched_at | `zzzz_olo_p8_dispatches` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
+| 17 | after | update of actual_dispatched_at | `zzzz_phase3_handoff_alerts` | `private.phase3_handoff_alerts` | migrations/20261213700000_phase3_department_handoffs.sql |
+| 18 | after | update | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
 | 1 | after | delete | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
 | 2 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 | 3 | after | delete | `p8_trace_customer` | `private.fs_trace_sync_edges` | migrations/20261215100000_phase8_quality_release.sql |
@@ -229,7 +230,7 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 3 | after | delete | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
 | 4 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 
-## public.quotes (31)
+## public.quotes (30)
 
 | Order | Timing | Event | Trigger | Function | Current definition |
 | --- | --- | --- | --- | --- | --- |
@@ -265,7 +266,7 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 3 | after | insert | `zz_sales_quote_opportunity` | `private.sales_opportunity_event` | migrations/20261201100000_fs_sales_demand.sql |
 | 4 | after | insert | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
 | 1 | after | update | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
-| 2 | after | update of deleted_at | `audit_quotes_soft_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
+| 2 | after | update of deleted_at | `audit_quotes_delete` | `public.log_sensitive_delete_action` | migrations/20261224105000_fs_core_trigger_consolidation.sql |
 | 3 | after | update | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 | 4 | after | update of status, valid_until | `zz_ap3_condition_quotes` | `private.ap3_on_condition_event` | migrations/20261111100000_autopilot_batch_3.sql |
 | 5 | after | update of status, valid_until | `zz_ap5_quote_followups` | `private.ap5_on_quote_status` | migrations/20261112200000_autopilot_batch_5.sql |
@@ -275,10 +276,10 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 9 | after | update of status | `zzz_olo_p8_quote_accepted` | `private.olo_p8_after_quote` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
 | 10 | after | update | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
 | 1 | after | delete | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
-| 2 | after | delete | `audit_quotes_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
+| 2 | after | delete | `audit_quotes_delete` | `public.log_sensitive_delete_action` | migrations/20261224105000_fs_core_trigger_consolidation.sql |
 | 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 
-## public.orders (30)
+## public.orders (29)
 
 | Order | Timing | Event | Trigger | Function | Current definition |
 | --- | --- | --- | --- | --- | --- |
@@ -315,7 +316,7 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 9 | after | insert | `zzz_olo_p8_order_confirmed` | `private.olo_p8_after_order_confirmed` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
 | 10 | after | insert | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
 | 1 | after | update | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
-| 2 | after | update of deleted_at | `audit_orders_soft_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
+| 2 | after | update of deleted_at | `audit_orders_delete` | `public.log_sensitive_delete_action` | migrations/20261224105000_fs_core_trigger_consolidation.sql |
 | 3 | after | update of current_stage | `credit_dealer_stock_on_order_cancel_trigger` | `public.credit_dealer_stock_on_order_cancel` | migrations/20261015060000_order_cancellation_stock_integrity.sql |
 | 4 | after | update of expected_dispatch_date | `fs4_order_date_promise` | `private.fs4_on_order_date` | migrations/20261118100000_fs_phase4_promises_otif.sql |
 | 5 | after | update | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
@@ -328,32 +329,30 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 12 | after | update of current_stage | `zzzz_olo_p8_orders` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
 | 13 | after | update | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
 | 1 | after | delete | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
-| 2 | after | delete | `audit_orders_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
+| 2 | after | delete | `audit_orders_delete` | `public.log_sensitive_delete_action` | migrations/20261224105000_fs_core_trigger_consolidation.sql |
 | 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 
-## public.invoices (27)
+## public.invoices (26)
 
 | Order | Timing | Event | Trigger | Function | Current definition |
 | --- | --- | --- | --- | --- | --- |
 | 1 | before | insert | `a_enforce_period_lock` | `private.enforce_accounting_period_lock` | migrations/20261021190000_accounting_period_lock.sql |
 | 2 | before | insert | `aa_assign_business_number` | `private.assign_business_number` | dynamic SQL or baseline |
 | 3 | before | insert | `enforce_one_active_dispatch_invoice` | `private.enforce_one_active_dispatch_invoice` | migrations/20260718052000_invoice_packing_line_parity.sql |
-| 4 | before | insert | `enforce_single_active_dispatch_invoice` | `private.enforce_single_active_dispatch_invoice` | migrations/20261020020000_receivables_integrity.sql |
-| 5 | before | insert | `seal_issued_invoice_snapshot` | `private.seal_issued_invoice_snapshot` | migrations/20261029130000_financial_workflow_review.sql |
-| 6 | before | insert | `validate_invoice_dispatch_billable` | `public.validate_invoice_dispatch_billable` | migrations/20261019000000_retained_dispatch_invoices.sql |
-| 7 | before | insert | `zzy_ap3_invoice_supply` | `private.ap3_invoice_supply` | migrations/20261111100000_autopilot_batch_3.sql |
-| 8 | before | insert | `zzz_canonicalize_invoice_supply` | `private.canonicalize_invoice_supply` | migrations/20260929000000_business_logic_fixes.sql |
-| 9 | before | insert | `zzzz_snapshot_invoice_parties` | `private.snapshot_invoice_parties` | migrations/20260930000000_astra_audit_fixes.sql |
-| 10 | before | insert | `zzzzz_apply_accepted_invoice_party` | `private.apply_accepted_invoice_party` | migrations/20261028170000_accepted_order_source_snapshots.sql |
+| 4 | before | insert | `seal_issued_invoice_snapshot` | `private.seal_issued_invoice_snapshot` | migrations/20261029130000_financial_workflow_review.sql |
+| 5 | before | insert | `validate_invoice_dispatch_billable` | `public.validate_invoice_dispatch_billable` | migrations/20261019000000_retained_dispatch_invoices.sql |
+| 6 | before | insert | `zzy_ap3_invoice_supply` | `private.ap3_invoice_supply` | migrations/20261111100000_autopilot_batch_3.sql |
+| 7 | before | insert | `zzz_canonicalize_invoice_supply` | `private.canonicalize_invoice_supply` | migrations/20260929000000_business_logic_fixes.sql |
+| 8 | before | insert | `zzzz_snapshot_invoice_parties` | `private.snapshot_invoice_parties` | migrations/20260930000000_astra_audit_fixes.sql |
+| 9 | before | insert | `zzzzz_apply_accepted_invoice_party` | `private.apply_accepted_invoice_party` | migrations/20261028170000_accepted_order_source_snapshots.sql |
 | 1 | before | update | `a_enforce_period_lock` | `private.enforce_accounting_period_lock` | migrations/20261021190000_accounting_period_lock.sql |
 | 2 | before | update of invoice_number | `aa_lock_business_number` | `private.assign_business_number` | dynamic SQL or baseline |
 | 3 | before | update | `enforce_one_active_dispatch_invoice` | `private.enforce_one_active_dispatch_invoice` | migrations/20260718052000_invoice_packing_line_parity.sql |
-| 4 | before | update of dispatch_id, status, company_id | `enforce_single_active_dispatch_invoice` | `private.enforce_single_active_dispatch_invoice` | migrations/20261020020000_receivables_integrity.sql |
-| 5 | before | update | `seal_issued_invoice_snapshot` | `private.seal_issued_invoice_snapshot` | migrations/20261029130000_financial_workflow_review.sql |
-| 6 | before | update of company_id, order_id, dispatch_id, status | `validate_invoice_dispatch_billable` | `public.validate_invoice_dispatch_billable` | migrations/20261019000000_retained_dispatch_invoices.sql |
-| 7 | before | update of place_of_supply_state_code | `zzy_ap3_invoice_supply` | `private.ap3_invoice_supply` | migrations/20261111100000_autopilot_batch_3.sql |
-| 8 | before | update | `zzz_canonicalize_invoice_supply` | `private.canonicalize_invoice_supply` | migrations/20260929000000_business_logic_fixes.sql |
-| 9 | before | update | `zzzz_snapshot_invoice_parties` | `private.snapshot_invoice_parties` | migrations/20260930000000_astra_audit_fixes.sql |
+| 4 | before | update | `seal_issued_invoice_snapshot` | `private.seal_issued_invoice_snapshot` | migrations/20261029130000_financial_workflow_review.sql |
+| 5 | before | update of company_id, order_id, dispatch_id, status | `validate_invoice_dispatch_billable` | `public.validate_invoice_dispatch_billable` | migrations/20261019000000_retained_dispatch_invoices.sql |
+| 6 | before | update of place_of_supply_state_code | `zzy_ap3_invoice_supply` | `private.ap3_invoice_supply` | migrations/20261111100000_autopilot_batch_3.sql |
+| 7 | before | update | `zzz_canonicalize_invoice_supply` | `private.canonicalize_invoice_supply` | migrations/20260929000000_business_logic_fixes.sql |
+| 8 | before | update | `zzzz_snapshot_invoice_parties` | `private.snapshot_invoice_parties` | migrations/20260930000000_astra_audit_fixes.sql |
 | 1 | before | delete | `a_enforce_period_lock` | `private.enforce_accounting_period_lock` | migrations/20261021190000_accounting_period_lock.sql |
 | 2 | before | delete | `ap_guard_series_number_delete` | `private.ap_guard_series_number_delete` | migrations/20261109100000_autopilot_batch_1.sql |
 | 3 | before | delete | `fs_preserve_business_history` | `private.fs_refuse_business_delete` | dynamic SQL or baseline |
@@ -363,25 +362,27 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 4 | after | insert | `zz_ap3_invoice_for_draft` | `private.ap3_on_invoice_for_draft` | migrations/20261111100000_autopilot_batch_3.sql |
 | 5 | after | insert | `zz_ap3_record_supply` | `private.ap3_record_supply` | migrations/20261111100000_autopilot_batch_3.sql |
 | 6 | after | insert | `zz_ap_flag_backdated` | `private.ap_flag_backdated` | dynamic SQL or baseline |
-| 7 | after | insert | `zzz_olo_p6_invoices` | `private.olo_after_shipment_change` | migrations/20261125100000_order_lifecycle_orchestration_phase6.sql |
-| 8 | after | insert | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
+| 7 | after | insert | `zz_fs24_gst_queue` | `private.fs_gst_on_issue` | migrations/20261224108000_fs_gst_submission_and_authority.sql |
+| 8 | after | insert | `zzz_olo_p6_invoices` | `private.olo_after_shipment_change` | migrations/20261125100000_order_lifecycle_orchestration_phase6.sql |
+| 9 | after | insert | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
 | 1 | after | update | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
-| 2 | after | update of deleted_at | `audit_invoices_soft_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
+| 2 | after | update of deleted_at | `audit_invoices_delete` | `public.log_sensitive_delete_action` | migrations/20261224105000_fs_core_trigger_consolidation.sql |
 | 3 | after | update of status, invoice_number | `fs_customer_webhook_invoice` | `private.fs_customer_queue_webhooks` | migrations/20261128112000_fs_customer_api_and_webhooks.sql |
 | 4 | after | update | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 | 5 | after | update of status, balance_due, amount_paid | `zz_ap3_condition_invoices` | `private.ap3_on_condition_event` | migrations/20261111100000_autopilot_batch_3.sql |
 | 6 | after | update of status, deleted_at | `zz_ap3_invoice_for_draft` | `private.ap3_on_invoice_for_draft` | migrations/20261111100000_autopilot_batch_3.sql |
 | 7 | after | update of place_of_supply_state_code | `zz_ap3_record_supply` | `private.ap3_record_supply` | migrations/20261111100000_autopilot_batch_3.sql |
-| 8 | after | update of status, amount_paid | `zz_record_event_invoices` | `private.record_event_from_source` | migrations/20261022370000_record_subscriptions.sql |
-| 9 | after | update of status, dispatch_id, deleted_at | `zzz_olo_p6_invoices` | `private.olo_after_shipment_change` | migrations/20261125100000_order_lifecycle_orchestration_phase6.sql |
-| 10 | after | update of status, amount_paid, credited_amount, deleted_at | `zzz_olo_p7_invoices` | `private.olo_after_closure_change` | migrations/20261126100000_order_lifecycle_orchestration_phase7.sql |
-| 11 | after | update of status, amount_paid, credited_amount | `zzzz_olo_p8_invoices` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
-| 12 | after | update | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
+| 8 | after | update of status, issued_at | `zz_fs24_gst_queue` | `private.fs_gst_on_issue` | migrations/20261224108000_fs_gst_submission_and_authority.sql |
+| 9 | after | update of status, amount_paid | `zz_record_event_invoices` | `private.record_event_from_source` | migrations/20261022370000_record_subscriptions.sql |
+| 10 | after | update of status, dispatch_id, deleted_at | `zzz_olo_p6_invoices` | `private.olo_after_shipment_change` | migrations/20261125100000_order_lifecycle_orchestration_phase6.sql |
+| 11 | after | update of status, amount_paid, credited_amount, deleted_at | `zzz_olo_p7_invoices` | `private.olo_after_closure_change` | migrations/20261126100000_order_lifecycle_orchestration_phase7.sql |
+| 12 | after | update of status, amount_paid, credited_amount | `zzzz_olo_p8_invoices` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
+| 13 | after | update | `zzzzz_fs_domain_events` | `private.fs_event_from_source` | dynamic SQL or baseline |
 | 1 | after | delete | `audit_10_core_history` | `private.fs_record_core_history` | migrations/20261201090500_fs_core_trigger_catalog.sql |
-| 2 | after | delete | `audit_invoices_delete` | `public.log_sensitive_delete_action` | dynamic SQL or baseline |
+| 2 | after | delete | `audit_invoices_delete` | `public.log_sensitive_delete_action` | migrations/20261224105000_fs_core_trigger_consolidation.sql |
 | 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 
-## public.packing_list_items (24)
+## public.packing_list_items (25)
 
 | Order | Timing | Event | Trigger | Function | Current definition |
 | --- | --- | --- | --- | --- | --- |
@@ -421,20 +422,23 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 3 | before | delete | `lock_invoiced_packing_list` | `private.lock_invoiced_packing_list` | migrations/20260718052000_invoice_packing_line_parity.sql |
 | 1 | after | insert | `audit_packing_list_items` | `public.record_enterprise_audit` | dynamic SQL or baseline |
 | 2 | after | insert | `consume_prepared_physical_bundle` | `private.consume_prepared_physical_bundle` | migrations/20261029020000_prepared_physical_bundles.sql |
-| 3 | after | insert | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
-| 4 | after | insert | `fs_trace_packed` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
-| 5 | after | insert | `validate_packing_dispatch_readiness` | `public.validate_packing_dispatch_readiness` | migrations/20260718021000_dispatch_readiness_and_delivery.sql |
-| 6 | after | insert | `zzz_olo_b3_packing` | `private.olo_after_dispatch_finance_change` | migrations/20261122100000_order_lifecycle_orchestration_batch3.sql |
-| 7 | after | insert | `zzz_olo_p5_guard_unaged` | `private.olo_guard_unaged_packing` | migrations/20261124100000_order_lifecycle_orchestration_phase5.sql |
+| 3 | after | insert | `fs79_audit_history` | `private.audit_row_change` | dynamic SQL or baseline |
+| 4 | after | insert | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
+| 5 | after | insert | `fs_trace_packed` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
+| 6 | after | insert | `validate_packing_dispatch_readiness` | `public.validate_packing_dispatch_readiness` | migrations/20260718021000_dispatch_readiness_and_delivery.sql |
+| 7 | after | insert | `zzz_olo_b3_packing` | `private.olo_after_dispatch_finance_change` | migrations/20261122100000_order_lifecycle_orchestration_batch3.sql |
+| 8 | after | insert | `zzz_olo_p5_guard_unaged` | `private.olo_guard_unaged_packing` | migrations/20261124100000_order_lifecycle_orchestration_phase5.sql |
 | 1 | after | update | `audit_packing_list_items` | `public.record_enterprise_audit` | dynamic SQL or baseline |
-| 2 | after | update | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
-| 3 | after | update | `fs_trace_packed` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
-| 4 | after | update | `validate_packing_dispatch_readiness` | `public.validate_packing_dispatch_readiness` | migrations/20260718021000_dispatch_readiness_and_delivery.sql |
+| 2 | after | update | `fs79_audit_history` | `private.audit_row_change` | dynamic SQL or baseline |
+| 3 | after | update | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
+| 4 | after | update | `fs_trace_packed` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
+| 5 | after | update | `validate_packing_dispatch_readiness` | `public.validate_packing_dispatch_readiness` | migrations/20260718021000_dispatch_readiness_and_delivery.sql |
 | 1 | after | delete | `audit_packing_list_items` | `public.record_enterprise_audit` | dynamic SQL or baseline |
-| 2 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
-| 3 | after | delete | `fs_trace_packed` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
-| 4 | after | delete | `validate_packing_dispatch_readiness` | `public.validate_packing_dispatch_readiness` | migrations/20260718021000_dispatch_readiness_and_delivery.sql |
-| 5 | after | delete | `zzz_olo_b3_packing` | `private.olo_after_dispatch_finance_change` | migrations/20261122100000_order_lifecycle_orchestration_batch3.sql |
+| 2 | after | delete | `fs79_audit_history` | `private.audit_row_change` | dynamic SQL or baseline |
+| 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
+| 4 | after | delete | `fs_trace_packed` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
+| 5 | after | delete | `validate_packing_dispatch_readiness` | `public.validate_packing_dispatch_readiness` | migrations/20260718021000_dispatch_readiness_and_delivery.sql |
+| 6 | after | delete | `zzz_olo_b3_packing` | `private.olo_after_dispatch_finance_change` | migrations/20261122100000_order_lifecycle_orchestration_batch3.sql |
 
 ## public.tasks (24)
 
@@ -1041,3 +1045,27 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 1 | after | delete | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
 | 2 | after | delete | `log_expense_payment_audit` | `public.log_expense_payment_audit` | migrations/20260531000000_expenses_module.sql |
 | 3 | after | delete | `sync_expense_payment_totals` | `public.sync_expense_payment_totals` | migrations/20260531000000_expenses_module.sql |
+
+## public.order_items (10)
+
+| Order | Timing | Event | Trigger | Function | Current definition |
+| --- | --- | --- | --- | --- | --- |
+| 1 | before | insert | `z_guard_order_item_workflow_writes` | `private.guard_order_item_workflow_writes` | migrations/20261008010000_access_projection_integrity.sql |
+| 2 | before | insert | `zy_guard_direct_order_line_snapshots` | `private.guard_direct_order_snapshots` | migrations/20261015040000_direct_priced_orders.sql |
+| 3 | before | insert | `zz_fs75_carried_discount` | `private.fs_guard_carried_discount` | migrations/20261224108000_fs_gst_submission_and_authority.sql |
+| 4 | before | insert | `zzzzzz_check_order_technical_snapshot` | `private.fs_check_commercial_snapshot` | migrations/20261201090200_fs_workflow_payload_contracts.sql |
+| 1 | before | update | `z_guard_order_item_workflow_writes` | `private.guard_order_item_workflow_writes` | migrations/20261008010000_access_projection_integrity.sql |
+| 2 | before | update | `zy_guard_direct_order_line_snapshots` | `private.guard_direct_order_snapshots` | migrations/20261015040000_direct_priced_orders.sql |
+| 3 | before | update | `zz_fs75_carried_discount` | `private.fs_guard_carried_discount` | migrations/20261224108000_fs_gst_submission_and_authority.sql |
+| 4 | before | update | `zzzz_guard_configuration_cut_snapshot` | `private.guard_configuration_cut_snapshot` | migrations/20261008030000_configuration_quote_integrity.sql |
+| 5 | before | update | `zzzzz_fs_guard_order_line_against_commitments` | `private.fs_guard_order_line_against_commitments` | migrations/20261118124700_fs_batch5_production_source_integrity.sql |
+| 6 | before | update | `zzzzz_fs_guard_shared_order_line` | `private.fs_guard_shared_order_line` | migrations/20261123120000_fs_production_line_output.sql |
+| 7 | before | update of technical_spec_snapshot | `zzzzzz_check_order_technical_snapshot` | `private.fs_check_commercial_snapshot` | migrations/20261201090200_fs_workflow_payload_contracts.sql |
+| 1 | before | delete | `z_guard_order_item_workflow_writes` | `private.guard_order_item_workflow_writes` | migrations/20261008010000_access_projection_integrity.sql |
+| 2 | before | delete | `zy_guard_direct_order_line_snapshots` | `private.guard_direct_order_snapshots` | migrations/20261015040000_direct_priced_orders.sql |
+| 3 | before | delete | `zzzz_guard_configuration_cut_snapshot` | `private.guard_configuration_cut_snapshot` | migrations/20261008030000_configuration_quote_integrity.sql |
+| 1 | after | insert | `fs4_order_item_first_promise` | `private.fs4_on_order_item_insert` | migrations/20261118100000_fs_phase4_promises_otif.sql |
+| 2 | after | insert | `refresh_direct_order_value` | `private.refresh_direct_order_value` | migrations/20260929000000_business_logic_fixes.sql |
+| 1 | after | update | `refresh_direct_order_value` | `private.refresh_direct_order_value` | migrations/20260929000000_business_logic_fixes.sql |
+| 1 | after | delete | `fs4_order_item_promise_cleanup` | `private.fs4_on_order_item_delete` | migrations/20261118100000_fs_phase4_promises_otif.sql |
+| 2 | after | delete | `refresh_direct_order_value` | `private.refresh_direct_order_value` | migrations/20260929000000_business_logic_fixes.sql |

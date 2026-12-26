@@ -1,5 +1,6 @@
 "use client";
 
+import { customerIdentities } from "@/lib/data/record-reads";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -67,7 +68,7 @@ export function QuoteOrderFormClient({ context }: { context: SessionContext }) {
       const quoteIds = (quotesResult.data ?? []).map((quote: any) => quote.id);
       const [linesResult, customersResult] = await Promise.all([
         quoteIds.length ? supabase.from("quote_items_authorized").select("id, quote_id, profile_id, finishing_type, billing_weight_kg, total_weight_kg").eq("company_id", context.companyId).in("quote_id", quoteIds).order("created_at", { ascending: true }) : { data: [], error: null },
-        quoteIds.length ? supabase.from("customers").select("id, customer_name, company_name").eq("company_id", context.companyId).in("id", [...new Set((quotesResult.data ?? []).map((quote: any) => quote.customer_id).filter(Boolean))]) : { data: [], error: null },
+        quoteIds.length ? customerIdentities(supabase, context.companyId).in("id", [...new Set((quotesResult.data ?? []).map((quote: any) => quote.customer_id).filter(Boolean))]) : { data: [], error: null },
       ]);
       if (linesResult.error) throw linesResult.error;
       if (customersResult.error) throw customersResult.error;

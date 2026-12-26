@@ -45,14 +45,22 @@ test("packaging history attributes stock and receipt changes and protects financ
   try {
     await f.start();
     const material = f.next(), receipt = f.next();
+    // Packaging changes go through commands that run as the database owner with the person's identity (FS-89).
+    const command = async (sql, params, actor) => {
+      await f.db.query("select set_config('request.jwt.claim.sub',$1,false)", [actor]);
+      await f.db.exec("savepoint packaging_command");
+      try { return (await f.db.query(sql, params)).rows; }
+      catch (error) { await f.db.exec("rollback to savepoint packaging_command"); throw error; }
+      finally { await f.db.query("select set_config('request.jwt.claim.sub','',false)"); }
+    };
     const history = async (type, id, actor) =>
       (await f.asUser("select public.get_record_history($1,$2,1) receipt", [type, id], actor))[0].receipt.rows;
     const changesIn = (rows, field) => rows.flatMap(row => row.changes.filter(change => change.field === field));
 
-    await f.asUser(`insert into public.packaging_materials
+    await command(`insert into public.packaging_materials
       (id,company_id,material_code,material_name,material_type,consumption_rate,location,reorder_level)
       values($1,$2,'PKG-HISTORY','Packing film','stretch_film',1,'Rack A',10)`, [material, i.company], i.dispatchUser);
-    await f.asUser(`update public.packaging_materials set location='Rack B', consumption_rate=1.25, reorder_level=12
+    await command(`update public.packaging_materials set location='Rack B', consumption_rate=1.25, reorder_level=12
       where id=$1`, [material], i.dispatchUser);
     const materialRows = await history("packaging_material", material, i.dispatchUser);
     const materialUpdate = materialRows.find(row => row.action_type === "update_packaging_materials");
@@ -63,14 +71,14 @@ test("packaging history attributes stock and receipt changes and protects financ
       { field: "location", old_value: "Rack A", new_value: "Rack B" },
       { field: "reorder_level", old_value: 10, new_value: 12 },
     ]);
-    await f.asUser("update public.packaging_materials set location=location where id=$1", [material], i.dispatchUser);
+    await command("update public.packaging_materials set location=location where id=$1", [material], i.dispatchUser);
     assert.deepEqual(await history("packaging_materials", material, i.dispatchUser), materialRows);
 
-    await f.asUser(`insert into public.packaging_material_purchases
+    await command(`insert into public.packaging_material_purchases
       (id,company_id,purchase_number,material_id,vendor_id,quantity,rate,base_amount,tax_amount,freight_amount,discount_amount,total_amount,invoice_number,notes)
       values($1,$2,'PKP-HISTORY',$3,$4,4,25,100,18,5,2,121,'SUP-ORIGINAL','Internal receipt note')`,
     [receipt, i.company, material, i.vendor], i.owner);
-    const correctReceipt = () => f.asUser(`update public.packaging_material_purchases
+    const correctReceipt = () => command(`update public.packaging_material_purchases
       set invoice_number='SUP-CORRECTED', rate=30, base_amount=120, tax_amount=21.6, freight_amount=6, discount_amount=1, total_amount=146.6
       where id=$1`, [receipt], i.owner);
     const receiptAtPosting = await history("packaging_purchase", receipt, i.owner);

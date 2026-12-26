@@ -1,3 +1,4 @@
+import { RecordMedia } from "@/components/modules/floor/media-capture";
 import { RecordFollow } from "@/components/modules/notifications/record-follow";
 import { canFollow } from "@/lib/workflow/subscriptions";
 import { WorkRequirementsPanel } from "@/components/modules/orders/work-requirements-panel";
@@ -80,6 +81,7 @@ export default async function QualityInspectionDetailPage({ params }: { params: 
     </section> : null}
     {!context.dealerId && !stockInspection ? <WorkRequirementsPanel companyId={context.companyId} role={context.role} stage="quality" source={{ type: "quality_inspection", id }} /> : null}
     {evaluation?.success ? <InspectionResultsPanel inspectionId={id} initial={evaluation.data} canRecord={canEditPlans(context.role)} contextScope={`${context.companyId}:${context.userId}:${context.role}`} referenceHref={evaluation.data.state !== "no_plan" && canReadPlans(context.role) ? `/quality/plans/${evaluation.data.plan_id}` : undefined} /> : inspection && !context.dealerId ? <QueryErrorNotice messages={["The applicable inspection reference could not be loaded. Refresh before recording observations or assuming no plan applies."]} /> : null}
+    {inspection && !context.dealerId ? <RecordMedia parentKind="quality_inspection" parentId={id} canAdd={!terminal || inspection.status !== "approved"} /> : null}
     {!context.dealerId && canFollow(context.role, "quality_inspection") ? <RecordFollow entityType="quality_inspection" entityId={id} /> : null}
     <ErpControlPanel title="Rejected material" actions={controls} />
   </div>;

@@ -1,5 +1,6 @@
 "use client";
 
+import { barPercent } from "@/lib/calculations/share";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -216,7 +217,7 @@ export function VehicleLoads({ initialSnapshot, initialError, canConfigure }: {
           <label className="block min-w-0 space-y-1"><span className="form-label">Vehicle</span><select className="form-input min-w-0 max-w-full" value={vehicleId} onChange={event => { setVehicleId(event.target.value); requestRef.current = null; }} disabled={pending || !mayEdit}><option value="">Choose a vehicle</option>{snapshot.vehicles.map(vehicle => <option key={vehicle.id} value={vehicle.id}>{vehicle.registration_number} · {vehicle.vehicle_label} · {formatWeight(vehicle.capacity_kg)}</option>)}</select></label>
           <label className="block space-y-1"><span className="form-label">Planned load date</span><input className="form-input" type="date" value={loadDate} min={businessDate()} onChange={event => { setLoadDate(event.target.value); requestRef.current = null; }} disabled={pending || !mayEdit} /></label>
           <div className="rounded-2xl bg-slate-950 p-4 text-white"><p className="text-xs font-bold uppercase tracking-wide text-slate-300">Planned weight</p><p className="mt-1 text-3xl font-black">{formatWeight(selectedWeight)}</p><p className="mt-1 text-xs text-slate-300">{selectedBundles.length} measured bundle{selectedBundles.length === 1 ? "" : "s"} · vehicle capacity {currentVehicle ? formatWeight(currentVehicle.capacity_kg) : "not configured"}</p>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-700"><div className={`h-full ${overCapacity ? "bg-rose-400" : "bg-emerald-400"}`} style={{ width: `${currentVehicle ? Math.min(selectedWeight / currentVehicle.capacity_kg * 100, 100) : 0}%` }} /></div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-700"><div className={`h-full ${overCapacity ? "bg-rose-400" : "bg-emerald-400"}`} style={{ width: `${barPercent(selectedWeight, currentVehicle?.capacity_kg)}%` }} /></div>
           </div>
           {overCapacity ? <p role="alert" className="rounded-xl bg-rose-50 p-3 text-xs font-bold text-rose-800">The selected bundles exceed the configured vehicle capacity.</p> : null}
           {currentLoad ? <div className="rounded-2xl border border-slate-200 p-3 text-xs text-slate-600"><p><strong>Load {currentLoad.id.slice(0, 8)}</strong> · version {currentLoad.version} · {currentLoad.status}</p><p className="mt-1">{currentLoad.item_count} active bundles · {formatWeight(currentLoad.total_weight_kg)} persisted</p></div> : null}

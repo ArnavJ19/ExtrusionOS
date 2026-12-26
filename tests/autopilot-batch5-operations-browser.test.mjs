@@ -73,6 +73,8 @@ for (const width of [375,1280]) {
     await v.done("missing-finishing-lead");
   });
   test(`AP-085 close is blocked, then an exception can be requested at ${width}px`, async () => {
+    // The cash fixture dates this invoice 50 days back; keep it inside the October close regardless of today's date.
+    await setup(f => f.seed("update invoices set invoice_date='2026-10-20' where id=$1", [i.inv1]));
     const v = await open(width,"close-checklist",i.owner); await expect(v.page.getByText(/blocking item\(s\)/)).toBeVisible();
     await v.page.getByLabel("Reason or approval note").fill("Tally export is pending a reviewed reconciliation");
     await expect(v.page.getByRole("button",{name:"Close checked month"})).toBeDisabled();

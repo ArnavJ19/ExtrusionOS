@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAuthorizedCronRequest } from "@/lib/jobs/cron-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deliverAll } from "@/lib/communications/delivery-server";
+import { submitQueuedGstDocuments } from "@/lib/compliance/gst-submission";
 import { logEvent } from "@/lib/observability/log";
 
 // FS-127: the delivery worker. The database decides what goes to whom (public.fs_comms_worker 'tick' every two
@@ -17,10 +18,13 @@ export async function GET(request: Request) {
   }
   const started = Date.now();
   try {
-    const summary = await deliverAll(createAdminClient());
+    const admin = createAdminClient();
+    const summary = await deliverAll(admin);
+    // FS-24: e-invoices and e-way bills queued when a document was issued or a vehicle released.
+    const gst = await submitQueuedGstDocuments(admin).catch(() => ({ accepted: 0, waiting: 0, attention: 0, errors: 1 }));
     logEvent(summary.errors.length ? "warn" : "info", "delivery.finished", { sent: summary.sent, failed: summary.failed, skipped: summary.skipped, errors: summary.errors.length, ms: Date.now() - started });
-    return NextResponse.json({ sent: summary.sent, failed: summary.failed, skipped: summary.skipped, channels: summary.channels, errors: summary.errors.length },
-      { status: summary.errors.length ? 207 : 200 });
+    return NextResponse.json({ sent: summary.sent, failed: summary.failed, skipped: summary.skipped, channels: summary.channels, errors: summary.errors.length, gst },
+      { status: summary.errors.length || gst?.errors ? 207 : 200 });
   } catch {
     logEvent("error", "delivery.not_configured", { ms: Date.now() - started });
     return NextResponse.json({ error: "The delivery worker is not configured on this deployment" }, { status: 500 });

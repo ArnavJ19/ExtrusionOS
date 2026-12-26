@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/utils/format";
 import Link from "next/link";
 import { Download, FileSpreadsheet, PackageCheck } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
@@ -65,7 +66,7 @@ export default async function SystemReportsPage() {
         <Metric label="Calculated" value={String(calculatedCount)} />
         <Metric label="Production Ready" value={String(productionReadyCount)} />
         <Metric label="Quoted" value={String(quotedCount)} />
-        <Metric label="Total Selling Value" value={`Rs. ${totalValue.toLocaleString("en-IN")}`} highlight />
+        <Metric label="Total Selling Value" value={formatMoney(totalValue)} highlight />
       </div>
 
       <Card className="overflow-hidden border-slate-200 shadow-sm">
@@ -89,7 +90,7 @@ export default async function SystemReportsPage() {
                       <td className="px-4 py-4"><Badge value={configuration.status ?? "draft"} /><p className="mt-2 text-xs font-black text-slate-600">{workflow.label}</p></td>
                       <td className="px-4 py-4"><p className={outputStatus.productionReady ? "font-black text-emerald-700" : "font-black text-amber-700"}>{outputStatus.productionReady ? "Production ready" : "Pending outputs"}</p><p className="mt-1 text-xs font-semibold text-slate-500">{outputStatus.productionReady ? outputStatus.completedOutputs.join(", ") : outputStatus.missingOutputs.join(", ")}</p></td>
                       <td className="px-4 py-4"><p className={progress.status === "completed" ? "font-black text-emerald-700" : progress.jobCount ? "font-black text-orange" : "font-black text-slate-500"}>{progress.jobCount ? `${formatFixedDecimal(progress.progressPercent, 1)}%` : "Not handed off"}</p><p className="mt-1 text-xs font-semibold text-slate-500">{progress.jobCount ? `${progress.completedJobs}/${progress.jobCount} jobs · ${formatFixedDecimal(progress.actualKg, 3)}/${formatFixedDecimal(progress.plannedKg, 3)} kg` : "No linked production jobs"}</p></td>
-                      <td className="px-4 py-4 text-right font-black tabular-nums text-slate-950">Rs. {Number(configuration.grand_total ?? 0).toLocaleString("en-IN")}</td>
+                      <td className="px-4 py-4 text-right font-black tabular-nums text-slate-950">{formatMoney(configuration.grand_total ?? 0)}</td>
                       <td className="px-4 py-4"><div className="flex flex-wrap gap-2"><ReportLink href={`/api/pdf/systems-configurator/${configuration.id}/customer_quote`} label="Customer" disabled={!quoteReadiness.ready} /><ReportLink href={`/api/pdf/systems-configurator/${configuration.id}/production_sheet`} label="Production" /><ReportLink href={`/api/pdf/systems-configurator/${configuration.id}/cutting_list`} label="Cutting" disabled={(profileCount.get(configuration.id) ?? 0) === 0} /><ReportLink href={`/api/pdf/systems-configurator/${configuration.id}/glass_list`} label="Glass" disabled={(glassCount.get(configuration.id) ?? 0) === 0} /><ReportLink href={`/api/pdf/systems-configurator/${configuration.id}/hardware_bom`} label="BOM" disabled={(hardwareCount.get(configuration.id) ?? 0) === 0} /><ReportLink href={`/api/pdf/systems-configurator/${configuration.id}/optimization_report`} label="Optimization" disabled={!outputStatus.optimizationReady} />{canSeeInternal ? <ReportLink href={`/api/pdf/systems-configurator/${configuration.id}/internal_costing`} label="Internal" /> : null}</div></td>
                     </tr>
                   );

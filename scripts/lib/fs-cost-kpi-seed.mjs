@@ -22,8 +22,8 @@ export async function seedCosting(f, { press: pressId = null } = {}) {
   const a = await f.order({ kg: 900 });
   await f.seed("update orders set quote_id=$2, order_number=$3 where id=$1", [a.order, quote, "SO-FS12-A"]);
   await f.seed("update order_items set quote_item_id=$2 where id=$1", [a.line, qitem]);
-  await f.seed(`insert into order_quote_snapshots(order_id,company_id,quote_id,revision_number,quote_snapshot,line_snapshots) values($1,$2,$3,1,'{}',$4)`, [a.order, i.company, quote,
-    JSON.stringify([{ id: qitem, total_weight_kg: 1000, raw_material_cost: 240000, conversion_cost: 40000, finishing_cost: 0, die_amortization_amount: 2000, packing_charge: 500,
+  await f.seed(`insert into order_quote_snapshots(order_id,company_id,quote_id,revision_number,quote_snapshot,line_snapshots) values($1,$2,$3,1,(select to_jsonb(q) from quotes q where q.id=$3),$4)`, [a.order, i.company, quote,
+    JSON.stringify([{ id: qitem, quote_id: quote, total_weight_kg: 1000, raw_material_cost: 240000, conversion_cost: 40000, finishing_cost: 0, die_amortization_amount: 2000, packing_charge: 500,
       transport_charge: 4000, other_charges: 0, line_total_before_gst: 320000, expected_recovery_percent: 92, scrap_allowance_percent: 6 }])]);
   const b = await f.order({ kg: 300 });
   await f.seed("update orders set order_number=$2 where id=$1", [b.order, "SO-FS12-B"]);

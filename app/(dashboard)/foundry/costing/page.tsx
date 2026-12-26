@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/utils/format";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -7,7 +8,7 @@ import { foundryIntelAction } from "@/lib/actions/foundry-intel";
 import { costListSchema } from "@/lib/workflow/foundry-intel";
 
 const COST_ROLES = ["owner", "admin", "accounts"];
-const inr = (v: number | null) => v === null ? "—" : `₹${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+const inr = (v: number | null) => formatMoney(v, { decimals: "auto" });
 
 export default async function HeatCostingPage() {
   const context = await getSessionContext();

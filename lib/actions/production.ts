@@ -67,7 +67,7 @@ function revalidateProductionPaths(jobId?: string) {
 async function loadProductionSourceLine(supabase: any, companyId: string, orderId: string, profileId: string, sourceLineId?: string | null) {
   const orderItems = await supabase
     .from("order_items_authorized")
-    .select("*")
+    .select("id, company_id, order_id, profile_id, die_id, item_description, quantity_pieces, length_per_piece_m, total_meters, created_at, updated_at, source_record_id, source_line_id, section_number, section_code, section_name, component_description, drawing_document_id, drawing_revision, drawing_approval_status, alloy_standard_id, alloy_id, temper_id, cl_uom, cl_per_uom, cl_meter, order_uom, order_quantity, quantity_kg, section_weight_kg_per_m, min_weight, max_weight, weight_tolerance, quantity_calculation_method, invoice_calc_uom, standard_length, cut_length, bundle_quantity, packing_in_conversion, include_packing_in_basic, theoretical_weight, actual_weight, revision_number, hsn_code, quote_item_id, finishing_type, dealer_fulfilled_weight_kg, manufacturing_weight_kg, material_price, value_added_service_price, other_charges, basic_price, packing_charge, freight_charge, die_cost, die_service_charge, gst_percent, discount, net_rate, final_line_value, margin, internal_cost, supplier_rate, internal_note")
     .eq("company_id", companyId)
     .eq("order_id", orderId)
     .eq("profile_id", profileId)
@@ -149,7 +149,7 @@ export async function saveProductionJobAction(input: SaveProductionJobInput): Pr
       supabase.from("aluminium_profiles").select("id, is_active, section_weight_kg_per_m").eq("company_id", context.companyId).eq("id", parsed.data.profile_id).maybeSingle(),
       supabase.from("dies").select("id, profile_id, die_status").eq("company_id", context.companyId).eq("id", parsed.data.die_id).maybeSingle(),
       validateMachineForPlanning(supabase, context.companyId, parsed.data.machine_id),
-      editingId ? supabase.from("production_jobs_authorized").select("*").eq("company_id", context.companyId).eq("id", editingId).maybeSingle() : Promise.resolve({ data: null, error: null })
+      editingId ? supabase.from("production_jobs_authorized").select("id, company_id, order_id, machine_id, die_id, profile_id, job_number, planned_date, shift, planned_quantity_kg, actual_quantity_kg, actual_meters, status, operator_name, remarks, created_at, updated_at, branch_id, plant_id, created_by, pieces, extrusion_efficiency_percent, required_billet_count, length_per_piece_m, actual_pieces, finishing_type, source_record_id, source_line_id, section_number, section_code, section_name, component_description, drawing_document_id, drawing_revision, drawing_approval_status, alloy_standard_id, alloy_id, temper_id, cl_uom, cl_per_uom, cl_meter, order_uom, order_quantity, quantity_kg, section_weight_kg_per_m, min_weight, max_weight, weight_tolerance, quantity_calculation_method, invoice_calc_uom, standard_length, cut_length, bundle_quantity, pieces_per_m_per_kg_per_bundle, packing_in_conversion, include_packing_in_basic, theoretical_weight, actual_weight, revision_number, material_price, value_added_service_price, basic_price, freight_charge, die_cost, die_service_charge, gst_percent, discount, net_rate, final_line_value, margin, internal_cost, supplier_rate, internal_note").eq("company_id", context.companyId).eq("id", editingId).maybeSingle() : Promise.resolve({ data: null, error: null })
     ]);
     if (orderResult.error) throw orderResult.error;
     if (profileResult.error) throw profileResult.error;

@@ -1,10 +1,11 @@
+import { barPercent } from "@/lib/calculations/share";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { getAnalyticsEvidenceState, parseAdvancedAnalyticsSnapshot } from "@/lib/analytics/advanced-dashboard";
 import { createClient } from "@/lib/supabase/server";
-import { formatCompactCurrency, formatCurrency, formatDate, formatPercent } from "@/lib/utils/format";
+import { formatCompactCurrency, formatCurrency, formatDate, formatPercent, formatMoney } from "@/lib/utils/format";
 import { labelize } from "@/types/app";
 import { KpiInfo } from "@/components/modules/insights/kpi-info";
 import { METRICS } from "@/lib/insights/metrics";
@@ -21,8 +22,7 @@ function pctClass(value: number, goodAbove = 80) {
 }
 
 function barWidth(value: number, max: number) {
-  if (max <= 0) return "0%";
-  return `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
+  return `${barPercent(value, max)}%`;
 }
 
 export default async function AnalyticsPage() {
@@ -238,7 +238,7 @@ export default async function AnalyticsPage() {
               <p className="mt-2 text-2xl font-black text-slate-900">{formatCompactCurrency(snapshot.kpis.expenseRunRateMtd)}</p>
               <p className="mt-1 text-xs text-slate-500">Approved spend only. Paid ratio: {formatPercent(snapshot.kpis.expensePaidRateMtd)}</p>
               {snapshot.kpis.expenseCommitments !== undefined ? <p className="mt-1 text-xs text-slate-500">Pending approval: {formatCompactCurrency(snapshot.kpis.expenseCommitments)}</p> : null}
-              {snapshot.expenseByCurrency?.filter((row) => row.currency !== "INR").map((row) => <p key={row.currency} className="mt-1 text-xs font-semibold text-amber-700">{row.currency} {row.bookedMtd.toLocaleString("en-IN")} booked separately ({row.count} bills)</p>)}
+              {snapshot.expenseByCurrency?.filter((row) => row.currency !== "INR").map((row) => <p key={row.currency} className="mt-1 text-xs font-semibold text-amber-700">{formatMoney(row.bookedMtd, { currency: row.currency })} booked separately ({row.count} bills)</p>)}
             </> : <p className="mt-2 text-sm font-semibold text-slate-500">Expense and customer-level receivable detail is available to finance roles.</p>}
           </CardContent>
         </Card>

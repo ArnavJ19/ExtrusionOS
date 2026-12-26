@@ -1,5 +1,6 @@
 "use client";
 
+import { customerIdentities } from "@/lib/data/record-reads";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { addBusinessDays } from "@/lib/utils/business-date";
@@ -242,7 +243,7 @@ function QuoteWorkspace({ context, mode = "full", initialEditId, repeatFromId, r
     const quoteRows = quoteResult.data ?? [];
     const quoteCustomerIds = Array.from(new Set(quoteRows.map((quote: any) => quote.customer_id).filter(Boolean)));
     const quoteCustomersResult = quoteCustomerIds.length
-      ? await supabase.from("customers").select("id, customer_name, company_name").eq("company_id", context.companyId).in("id", quoteCustomerIds)
+      ? await customerIdentities(supabase, context.companyId).in("id", quoteCustomerIds)
       : { data: [], error: null };
     if (quoteCustomersResult.error) toast.error(getErrorMessage(quoteCustomersResult.error));
     const quoteCustomers = new Map((quoteCustomersResult.data ?? []).map((customer: any) => [customer.id, customer]));

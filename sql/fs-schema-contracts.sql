@@ -183,7 +183,8 @@ end $$;
 
 -- Phase 4 SOP engine contracts (20261213800000).
 do $$
-declare v text := (select prosrc from pg_proc where oid = 'public.guided_sop_command(text,jsonb)'::regprocedure);
+-- FS-102 moved each command into its own private function, so the rule is read across all of them.
+declare v text := (select string_agg(prosrc, E'\n') from pg_proc where proname = 'guided_sop_command' or proname like 'guided\_sop\_command\_\_%');
 begin
   if (select count(*) from private.sop_areas()) <> 36 then
     raise exception 'Phase 4 contract: the department coverage register must list the 36 §13.1 areas';
@@ -524,4 +525,61 @@ begin
   if exists (select 1 from pg_proc where pronamespace = 'private'::regnamespace and strpos(prosrc, 'round(v2 * 100 / nullif(v, 0), 1), case when coalesce(v, 0) > 0 then') > 0) then
     raise exception 'Phase 18 contract: the control tower must read the canonical order profitability';
   end if;
+end $$;
+
+-- FS-89: a session writes a table directly only where the allowlist names the server action that does so.
+do $$ declare v text; begin
+  select string_agg(c.relname || ' ' || op, ', ' order by c.relname, op) into v
+  from pg_class c cross join unnest(array['INSERT','UPDATE','DELETE']) op
+  where c.relnamespace = 'public'::regnamespace and c.relkind in ('r','p','v')
+    and (has_table_privilege('authenticated', c.oid, op) or (op <> 'DELETE' and has_any_column_privilege('authenticated', c.oid, op)))
+    and not exists (select 1 from private.fs_direct_write_allowlist a where (a.table_name, a.operation) = (c.relname, op));
+  if v is not null then raise exception 'FS-89 contract: direct writes without a listed server action: %', v; end if;
+end $$;
+
+-- FS-43: every business table has row security, and nobody outside a session reads or writes one.
+do $$ declare v text; begin
+  select string_agg(relname, ', ' order by relname) into v from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r','p') and not relrowsecurity;
+  if v is not null then raise exception 'FS-43 contract: tables without row security: %', v; end if;
+  select string_agg(relname, ', ' order by relname) into v from pg_class c where relnamespace = 'public'::regnamespace and relkind in ('r','p','v')
+    and (has_table_privilege('anon', oid, 'select') or has_table_privilege('anon', oid, 'insert') or has_table_privilege('anon', oid, 'update') or has_table_privilege('anon', oid, 'delete'));
+  if v is not null then raise exception 'FS-43 contract: tables open without a sign-in: %', v; end if;
+end $$;
+
+-- FS-101: a new trigger on a core table states what it is for.
+do $$ declare v text; begin
+  select string_agg(c.relname || '.' || t.tgname, ', ') into v from pg_trigger t join pg_class c on c.oid = t.tgrelid
+  where not t.tgisinternal and c.relnamespace = 'public'::regnamespace and c.relname in ('dispatches','invoices','orders','production_jobs','quotes')
+    and coalesce(obj_description(t.oid, 'pg_trigger'), '') !~ '\S';
+  if v is not null then raise exception 'FS-101 contract: comment on trigger is missing for %', v; end if;
+end $$;
+
+-- FS-102: large commands stay split. The five listed functions are single reads or not built from separate commands.
+do $$ declare v text; begin
+  select string_agg(p.proname || ' ' || length(replace(p.prosrc, E'\r', '')), ', ') into v from pg_proc p
+  where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace) and length(replace(p.prosrc, E'\r', '')) > 20000
+    and p.proname not in ('collaboration_workflow_command','die_engineering_command','get_operation_database_page','p12_signals','p18_kpi_values');
+  if v is not null then raise exception 'FS-102 contract: split these functions into one per command: %', v; end if;
+end $$;
+
+-- FS-103: one permissive policy per table and action, and no index that repeats another.
+do $$ declare v text; begin
+  select string_agg(tablename || ' ' || a, ', ') into v from (
+    select tablename, a from pg_policies p, unnest(case when cmd = 'ALL' then array['SELECT','INSERT','UPDATE','DELETE'] else array[cmd] end) a
+    where schemaname = 'public' and permissive = 'PERMISSIVE' group by 1, 2 having count(*) > 1) x;
+  if v is not null then raise exception 'FS-103 contract: overlapping policies on %', v; end if;
+  select string_agg(r, ', ') into v from (select indrelid::regclass::text r from pg_index join pg_class c on c.oid = indrelid where c.relnamespace in ('public'::regnamespace, 'private'::regnamespace)
+    group by indrelid, indkey::text, indclass::text, coalesce(pg_get_expr(indpred, indrelid), ''), coalesce(pg_get_expr(indexprs, indrelid), ''), indoption::text having count(*) > 1) x;
+  if v is not null then raise exception 'FS-103 contract: repeated indexes on %', v; end if;
+end $$;
+
+-- FS-104: a text state column has a list of values, or a stated reason for being free text.
+do $$ declare v text; begin
+  select string_agg(c.table_name || '.' || c.column_name, ', ') into v from information_schema.columns c
+  join pg_class k on k.relname = c.table_name and k.relnamespace = 'public'::regnamespace and k.relkind = 'r'
+  where c.table_schema = 'public' and c.data_type = 'text' and c.column_name ~ '(^|_)(status|stage|state)$'
+    and not exists (select 1 from pg_constraint x join pg_attribute a on a.attrelid = x.conrelid and a.attnum = any(x.conkey)
+      where x.conrelid = k.oid and x.contype in ('c','f') and a.attname = c.column_name)
+    and not exists (select 1 from private.fs_state_columns s where (s.table_name, s.column_name) = (c.table_name, c.column_name) and s.free_text_reason is not null);
+  if v is not null then raise exception 'FS-104 contract: state columns without a list: %', v; end if;
 end $$;

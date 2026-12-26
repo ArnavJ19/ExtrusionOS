@@ -1,3 +1,4 @@
+import { formatMoney } from "../utils/format.ts";
 import { z } from "zod";
 
 /** Phase 11 §32–36: authority coverage, payment releases, metal exposure register, profitability by dimension. */
@@ -86,7 +87,7 @@ export const profitPageSchema = z.object({ dimension: z.string(), from: z.string
   overhead_per_kg: nn, basis: z.string() });
 
 export const inr = (value: number | null | undefined) => value === null || value === undefined ? "—"
-  : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
+  : formatMoney(value, { decimals: 0 });
 export const kg = (value: number | null | undefined) => value === null || value === undefined ? "—"
   : `${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 }).format(value)} kg`;
 export const percent = (part: number | null, whole: number | null) => part === null || whole === null || whole === 0 ? "—" : `${((part / whole) * 100).toFixed(1)} %`;

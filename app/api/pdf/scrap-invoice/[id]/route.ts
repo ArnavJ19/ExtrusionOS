@@ -1,3 +1,4 @@
+import { documentVerificationLink } from "@/lib/pdf/verification";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
@@ -18,7 +19,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (sale.error || !sale.data) return NextResponse.json({ error: "Scrap sale not found" }, { status: 404 });
     const data = sale.data as ScrapInvoice & { status: string };
     if (!data.invoice_number) return NextResponse.json({ error: "This sale is not invoiced yet" }, { status: 409 });
-    const bytes = await buildScrapInvoicePdf({ ...data, logo: await companyLogo(supabase, context.companyId) });
+    const bytes = await buildScrapInvoicePdf({ ...data, verificationHref: documentVerificationLink(["scrap-invoice", context.companyId, parsed.data, 1]), logo: await companyLogo(supabase, context.companyId) });
     return new NextResponse(Buffer.from(bytes), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${data.invoice_number.replaceAll("/", "-")}.pdf"`, "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "The scrap invoice could not be generated." }, { status: 500 });

@@ -9,6 +9,7 @@ import { canEditPlans, canReadPlans, limitText, planDetailSchema } from "@/lib/w
 import { QualityCard, QualityField } from "@/components/modules/quality/workstream-panels";
 import { QualityMutationForm } from "@/components/modules/quality/workstream-form";
 import { qualityDeciders, qualityInput, qualityLink, traceHref } from "@/lib/quality/workstream";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -69,6 +70,7 @@ export default async function InspectionPlanPage({ params }: { params: Promise<{
           {plan.status === "approved" && canEditPlans(context.role) ? <p className="mt-3 text-xs text-slate-500">To change an approved plan, create a new draft for the same profile from New plan; it replaces this version once approved.</p> : null}
         </section>
       )}
+      <RecordHistory type="inspection_plan" id={id} />
     </div>
   );
 }

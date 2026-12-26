@@ -7,6 +7,7 @@ import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils/format";
 import { blueprintLoadSchema, canManageBlueprints, describeKind } from "@/lib/workflow/task-blueprints";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -34,6 +35,7 @@ export default async function BlueprintPage({ params, searchParams }: { params: 
         <ul className="mt-2 divide-y divide-slate-100 text-sm">{revisions.map((r) => <li key={r.revision} className="flex flex-wrap justify-between gap-2 py-2"><span className="min-w-0 break-words"><span className="font-bold">rev {r.revision}</span> · {r.note}</span><span className="text-xs text-slate-500">{r.saved_by_name} · {formatDate(r.saved_at)}</span></li>)}</ul>
         {totalPages > 1 ? <nav className="mt-3 flex justify-between text-sm font-semibold">{page > 1 ? <Link href={`?page=${page - 1}`} className="underline">Newer</Link> : <span />}<span>Page {page} of {totalPages}</span>{page < totalPages ? <Link href={`?page=${page + 1}`} className="underline">Older</Link> : <span />}</nav> : null}
       </section>
+      <RecordHistory type="task_blueprint" id={id} />
     </div>
   );
 }

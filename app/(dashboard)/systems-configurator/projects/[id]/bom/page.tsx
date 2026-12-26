@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/utils/format";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Download, PackageCheck } from "lucide-react";
@@ -23,10 +24,10 @@ export default async function SystemBomPage({ params }: { params: Promise<{ id: 
   const supabase = await createClient();
   const [configurationResult, materialResult, profileResult, glassResult, hardwareResult] = await Promise.all([
     supabase.from("system_configurations_authorized").select("configuration_number, design_reference, project_name, grand_total, status, order_id").eq("company_id", context.companyId).eq("id", id).single(),
-    supabase.from("system_material_summary_authorized").select("*").eq("company_id", context.companyId).eq("configuration_id", id).order("material_type", { ascending: true }),
-    supabase.from("system_profile_cuts").select("*").eq("company_id", context.companyId).eq("configuration_id", id).order("profile_code", { ascending: true }).order("sort_order", { ascending: true }),
-    supabase.from("system_glass_cuts_authorized").select("*").eq("company_id", context.companyId).eq("configuration_id", id).order("panel_index", { ascending: true }),
-    supabase.from("system_hardware_bom_authorized").select("*").eq("company_id", context.companyId).eq("configuration_id", id).order("hardware_category", { ascending: true })
+    supabase.from("system_material_summary_authorized").select("id, company_id, configuration_id, material_type, item_id, item_code, item_name, quantity, unit, total_weight_kg, total_length_m, total_area_sqft, total_area_sqm, rate, amount, created_at").eq("company_id", context.companyId).eq("configuration_id", id).order("material_type", { ascending: true }),
+    supabase.from("system_profile_cuts").select("id, company_id, configuration_id, profile_id, component_role, profile_code, profile_name, cut_length_mm, quantity, total_length_m, section_weight_kg_per_m, total_weight_kg, angle_left, angle_right, deduction_mm, addition_mm, stock_length_mm, wastage_percent, remarks, sort_order, created_at").eq("company_id", context.companyId).eq("configuration_id", id).order("profile_code", { ascending: true }).order("sort_order", { ascending: true }),
+    supabase.from("system_glass_cuts_authorized").select("id, company_id, configuration_id, glass_id, panel_index, glass_label, width_mm, height_mm, quantity, area_sqft, area_sqm, glass_type, thickness_mm, rate, amount, deduction_width_mm, deduction_height_mm, remarks, created_at").eq("company_id", context.companyId).eq("configuration_id", id).order("panel_index", { ascending: true }),
+    supabase.from("system_hardware_bom_authorized").select("id, company_id, configuration_id, hardware_item_id, item_code, item_name, hardware_category, quantity, unit, rate, amount, remarks, created_at").eq("company_id", context.companyId).eq("configuration_id", id).order("hardware_category", { ascending: true })
   ]);
   const configuration = configurationResult.data;
   const materialRows = materialResult.data ?? [];
@@ -80,7 +81,7 @@ export default async function SystemBomPage({ params }: { params: Promise<{ id: 
         </CardContent>
       </Card>
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6"><Metric label="Material Lines" value={String(materialRows.length)} /><Metric label="Profile Weight" value={`${formatFixedDecimal(profileWeight, 3)} kg`} /><Metric label="Profile Length" value={`${formatFixedDecimal(profileLength, 3)} m`} /><Metric label="Glass Area" value={`${formatFixedDecimal(glassArea, 3)} sqft`} />{canSeeCost ? <><Metric label="Hardware" value={`Rs. ${hardwareAmount.toLocaleString("en-IN")}`} /><Metric label="BOM Amount" value={`Rs. ${materialAmount.toLocaleString("en-IN")}`} highlight /></> : null}</div>
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6"><Metric label="Material Lines" value={String(materialRows.length)} /><Metric label="Profile Weight" value={`${formatFixedDecimal(profileWeight, 3)} kg`} /><Metric label="Profile Length" value={`${formatFixedDecimal(profileLength, 3)} m`} /><Metric label="Glass Area" value={`${formatFixedDecimal(glassArea, 3)} sqft`} />{canSeeCost ? <><Metric label="Hardware" value={formatMoney(hardwareAmount)} /><Metric label="BOM Amount" value={formatMoney(materialAmount)} highlight /></> : null}</div>
 
       <Card className={reservationReady ? "border-emerald-200 bg-emerald-50 shadow-sm" : "border-amber-200 bg-amber-50 shadow-sm"}>
         <CardHeader><h2 className="section-title">Inventory Reservation</h2></CardHeader>

@@ -1,6 +1,7 @@
 // FS-74: the monthly MIS pack as sections of rows, built from the stored, immutable pack (public.mis_packs.data, made by
 // private.fs74_pack_data from private.kpi_values). The screen and the PDF both print these rows, so they cannot differ.
 // No figure is computed from raw records here: only ratios of stored figures, through lib/calculations/costing.
+import { formatMoney } from "../utils/format.ts";
 import { BUDGET_MEASURES, changePercent, direction, known, marginPercent, ratioPercent, tonnes, type BudgetMeasure } from "../calculations/costing.ts";
 
 export type KpiItem = { value?: number | string | null; status?: string; note?: string | null; numerator?: number | string | null; denominator?: number | string | null };
@@ -122,8 +123,8 @@ export function misValue(value: number | null | undefined, unit: MisUnit, fallba
     case "t": return `${n(3)} t`;
     case "kg": return `${n(1)} kg`;
     case "%": return `${n(2)}%`;
-    case "INR": return `INR ${value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
-    case "INR/t": return `INR ${value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}/t`;
+    case "INR": return formatMoney(value, { currency: "INR", decimals: 0 });
+    case "INR/t": return `${formatMoney(value, { currency: "INR", decimals: 0 })}/t`;
     case "INR/kg": return `INR ${n(2)}/kg`;
     case "days": return `${n(1)} days`;
     default: return value.toLocaleString("en-IN");

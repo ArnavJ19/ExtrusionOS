@@ -10,7 +10,7 @@ export function rateCardRows(card: RateCard): PdfTableRow[] {
     l.finish_extra ? `${pdfMoney(l.finish_extra.rate)} ${l.finish_extra.basis === "per_sqft" ? "per sq ft" : "per metre"}` : "—"]);
 }
 
-export async function buildRateCardPdf(card: RateCard & { logo?: Uint8Array | null }, loadFont: PdfFontLoader = nodeFontLoader) {
+export async function buildRateCardPdf(card: RateCard & { logo?: Uint8Array | null; verificationHref?: string | null }, loadFont: PdfFontLoader = nodeFontLoader) {
   const writer = await PdfDocumentWriter.create({
     title: "RATE CARD", number: card.card_number, logo: card.logo ?? null,
     issuer: { name: card.company.name || "Company", lines: [card.company.city, card.company.gst_number ? `GSTIN: ${card.company.gst_number}` : null, [card.company.phone, card.company.email].filter(Boolean).join(" · ") || null] },
@@ -23,5 +23,7 @@ export async function buildRateCardPdf(card: RateCard & { logo?: Uint8Array | nu
     rateCardRows(card), { emptyText: "No rates on this card." });
   writer.space(6);
   writer.paragraph("Rates are per kg of aluminium profile, ex-works, based on today's metal rate. GST is extra. The quotation and invoice carry the final price for the profiles, lengths and quantities ordered.", { size: 8 });
+  writer.space(4);
+  writer.verifyPrintedReference(card.verificationHref);
   return writer.finish();
 }

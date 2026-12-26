@@ -12,7 +12,7 @@ export default async function EditSystemProjectPage({ params }: { params: Promis
   const supabase = await createClient();
   const { data: configuration, error } = await supabase
     .from("system_configurations_authorized")
-    .select("*")
+    .select("id, company_id, customer_id, series_id, width_mm, height_mm, no_of_panels, finish_type, glass_type, created_at, created_by, configuration_number, project_name, quote_id, order_id, system_type, template_id, design_reference, location_label, quantity, measurement_type, view_direction, panel_layout_json, options_json, finish_id, glass_id, status, subtotal, gst_percent, gst_amount, grand_total, margin_percent, internal_cost, selling_price, notes, updated_at")
     .eq("id", id)
     .eq("company_id", context.companyId)
     .single();

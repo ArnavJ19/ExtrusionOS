@@ -11,7 +11,7 @@ export async function createNovBrowserFixture() {
   const noPanel = "export const RecordPreview=()=>null;export const StageWaiting=()=>null;export const TableColumnPreferences=()=>null;export const LocationGuidance=()=>null;export const RecordDiscussion=()=>null;export const RecordNextAction=()=>null;";
   const aliases = {
     "next/link": "import React from 'react';export default function Link({href,children,...props}){return <a href={href} {...props}>{children}</a>}",
-    "next/navigation": "const router={push:href=>window.navigations.push(href),back:()=>window.navigations.push('back'),refresh:()=>{}};export const useRouter=()=>router;export const useSearchParams=()=>new URLSearchParams(location.search);",
+    "next/navigation": "const router={push:href=>window.navigations.push(href),back:()=>window.navigations.push('back'),refresh:()=>{}};export const useRouter=()=>router;export const usePathname=()=>location.pathname;export const useSearchParams=()=>new URLSearchParams(location.search);",
     "sonner": "const record=message=>{window.messages.push(message);document.getElementById('messages').textContent=message};export const toast={error:record,success:record,warning:record};",
     "@/lib/supabase/browser": "export const createClient=()=>window.fixtureClient;",
     "@/components/modules/operations/record-preview": noPanel,

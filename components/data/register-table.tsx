@@ -1,5 +1,6 @@
 "use client";
 
+import { RegisterViews } from "./register-tools";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DataTable, type DataTableColumn, type DataTableProps } from "./data-table";
@@ -7,9 +8,11 @@ import { downloadTableCsv } from "./download-table-csv";
 
 export type RegisterColumn<T> = DataTableColumn<T> & { exportValue: (row: T) => unknown };
 
-export function RegisterTable<T>({ columns, filename, ...table }: Omit<DataTableProps<T>, "columns" | "mobileColumns"> & {
+export function RegisterTable<T>({ columns, filename, views = false, ...table }: Omit<DataTableProps<T>, "columns" | "mobileColumns"> & {
   columns: RegisterColumn<T>[];
   filename: string;
+  /** Offer saved views; the register keeps its filters in the address. */
+  views?: boolean;
 }) {
   const [hidden, setHidden] = useState<string[]>([]);
   const visible = columns.filter(column => !hidden.includes(column.id));
@@ -34,6 +37,7 @@ export function RegisterTable<T>({ columns, filename, ...table }: Omit<DataTable
         </fieldset>
       </details>
       <Button type="button" variant="secondary" onClick={exportPage} disabled={!table.rows.length}>Export this page as CSV</Button>
+      {views ? <RegisterViews /> : null}
     </div>
     <DataTable {...table} columns={visible} />
   </div>;

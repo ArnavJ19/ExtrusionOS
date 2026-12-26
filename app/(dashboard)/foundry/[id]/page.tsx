@@ -1,3 +1,5 @@
+import { machineIdentities } from "@/lib/data/record-reads";
+import { RecordNextAction } from "@/components/modules/shared/record-next-action";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -39,7 +41,7 @@ export default async function FoundryBatchDetailPage({ params, searchParams }: {
     supabase.from("foundry_chemistry_tests").select("id,result,sample_stage,capture_source,specification_id,spectrometer_reference,concession_reason,approved_by,tested_by,tested_at,element_results").eq("company_id", company).eq("foundry_batch_id", id).order("tested_at", { ascending: false }).order("id", { ascending: false }).limit(20),
     byHeat("foundry_homogenising_runs", "id,status,recipe_id,machine_id,loaded_kg,started_at,ended_at,loaded_by,review_note,evidence_reference").order("started_at", { ascending: false }).limit(10),
     supabase.from("treatment_recipes").select("id,name,revision,status").eq("company_id", company).eq("process", "homogenising").order("revision", { ascending: false }).limit(30),
-    supabase.from("machines").select("id,machine_name").eq("company_id", company).eq("machine_type", "aging_oven").eq("is_active", true).order("machine_name").limit(30),
+    machineIdentities(supabase, company).eq("machine_type", "aging_oven").eq("is_active", true).order("machine_name").limit(30),
     byHeat("foundry_treatment_log", "id,treatment,value,unit,reference").order("recorded_at", { ascending: false }).limit(20),
     byHeat("metal_cast_loss_reviews", "documented_loss_kg,reason").order("reviewed_at", { ascending: false }).order("id", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("foundry_instrument_events").select("id,kind,instrument_code,packet_id,readings")
@@ -65,6 +67,7 @@ export default async function FoundryBatchDetailPage({ params, searchParams }: {
       {!context.dealerId ? <Link href={`/production/metal-trace?kind=heat&q=${id}`}>Trace bundles and invoices from this heat</Link> : null}
       {!context.dealerId && heatRecallRoles.includes(context.role) ? <Link href={`/foundry/${id}/recall`}>Open heat recall and NCR</Link> : null}
     </div>
+    <RecordNextAction context={context} record={{ kind: "heat", id, status: heat.status }} />
     {heat.notes ? <p className="text-sm text-slate-600">{heat.notes}</p> : null}
     {recycled?.data ? <section aria-label="Recycled content" className="rounded-2xl border bg-white p-4">
       <h2 className="font-bold">Recycled content of charged metal</h2>

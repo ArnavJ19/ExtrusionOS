@@ -10,6 +10,7 @@ import { getFloorLanguage } from "@/lib/i18n/floor-server";
 import { formatWeight } from "@/lib/utils/format";
 import { canReadOrchestration } from "@/lib/workflow/orchestration";
 import { clearanceDetailSchema, clearanceStateText, formatInr, termsScopeText, termsText } from "@/lib/workflow/dispatch-orchestration";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 // Roles that may record a dispatch leaving the gate (as in the dispatch delivery workflow).
 const DISPATCH_SENDERS = ["owner", "admin", "factory_manager", "inventory_manager", "dispatch_manager", "dispatch"];
@@ -61,6 +62,7 @@ export default async function DispatchClearanceDetailPage({ params }: { params: 
           {r.can_revoke ? <RevokeReleaseButton releaseId={r.id} lang={lang} /> : null}
         </li>)}</ul>}
       </section>
+      <RecordHistory type="dispatch" id={id} />
     </div>
   );
 }

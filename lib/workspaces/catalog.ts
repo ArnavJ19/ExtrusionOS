@@ -2,6 +2,7 @@
 // navigation infrastructure. A workspace adds no permission: every destination is still filtered by role, route access
 // and feature flag, and every figure is read by the database under the reader's own role. The database mirror is
 // private.p13_workspaces() (tests/phase13-workspaces.test.mjs keeps the two equal).
+import { formatMoney } from "../utils/format.ts";
 import { z } from "zod";
 
 export const WORKSPACE_KEYS = ["owner", "management", "factory_manager", "production_planner", "sales_manager", "sales_executive", "accounts", "procurement",
@@ -170,7 +171,7 @@ export function formatMetric(m: Pick<ControlTowerMetric, "state" | "value" | "un
   if (m.state === "unavailable") return "Unavailable";
   if (m.state === "restricted") return "Finance roles only";
   const v = m.value ?? 0;
-  if (m.unit === "INR") return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(v);
+  if (m.unit === "INR") return formatMoney(v, { decimals: 0 });
   if (m.unit === "%") return `${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 }).format(v)} %`;
   if (m.unit === "kg") return `${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(v)} kg`;
   return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 }).format(v) + (m.unit === "count" ? "" : ` ${m.unit}`);

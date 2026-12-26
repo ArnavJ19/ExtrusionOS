@@ -3,6 +3,7 @@
 // FS-75: the delegation-of-authority matrix. Transaction type x amount band x approving roles, a second approver from an
 // amount, leave delegations with dates, and the month's approvals under the matrix. The database enforces it in the
 // approval workflows listed as enforced; the others are recorded for when their workflow is connected.
+import { formatMoney } from "@/lib/utils/format";
 import { useState } from "react";
 import { AUTHORITY_TYPES, ENFORCED_AUTHORITY_TYPES, approverRolesFor, type AuthorityType } from "@/lib/workflow/approval-authority";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
@@ -12,7 +13,7 @@ type Rule = { id: string; transaction_type: AuthorityType; min_amount: number; m
 type Overview = { rules: Rule[]; delegations: { id: string; from: string; to: string; types: string[] | null; starts_on: string; ends_on: string; reason: string; active: boolean }[]; people: { id: string; name: string; role: string }[]; can_edit_rules: boolean };
 type Report = { month: string; approvals: { at: string; type: string; reference: string | null; amount: number; step: number; completes: boolean; approver: string; role: string; delegated: boolean; requester: string | null }[]; delegated_count: number };
 
-const inr = (v: number | null | undefined) => v === null || v === undefined ? "no limit" : `₹${Number(v).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+const inr = (v: number | null | undefined) => formatMoney(v, { decimals: "auto", blank: "no limit" });
 const roleText = (roles: string[] | null | undefined) => (roles ?? []).map(r => r.replaceAll("_", " ")).join(", ");
 const num = (v: string) => v.trim() === "" ? null : Number(v);
 const businessToday = () => getBusinessDateBoundaries().today;

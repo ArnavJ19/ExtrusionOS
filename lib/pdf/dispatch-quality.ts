@@ -15,7 +15,7 @@ export async function fetchDispatchQualityReport(db: Client, id: string) {
   return { report:dispatchReport.safeParse(result.data),error:result.error };
 }
 
-export async function buildDispatchQualityPdf(data: Report, issuer: DocumentIdentity["issuer"], certificate: boolean) {
+export async function buildDispatchQualityPdf(data: Report, issuer: DocumentIdentity["issuer"], certificate: boolean, verificationHref: string | null = null) {
   if (certificate && !certificateReady(data)) return null;
   const traced = data.bundles.filter(row => row.evidence.complete).length;
   const doc = await PdfDocumentWriter.create({
@@ -50,5 +50,6 @@ export async function buildDispatchQualityPdf(data: Report, issuer: DocumentIden
     }
     doc.table(columns, readings, { emptyText: "No verified quality or heat readings are linked to this bundle." });
   }
+  doc.verifyPrintedReference(verificationHref);
   return doc.finish();
 }

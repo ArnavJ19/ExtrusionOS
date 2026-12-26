@@ -1,3 +1,4 @@
+import { assignableStaff } from "@/lib/data/record-reads";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -37,7 +38,7 @@ export default async function CompetenciesPage({ searchParams }: { searchParams:
   const holders = holdersResult && !holdersResult.error ? holdersSchema.safeParse(holdersResult.data).data ?? null : null;
   const manager = canManageCompetencies(context.role);
   const [employeesResult, proceduresResult] = await Promise.all([
-    supabase.from("app_users").select("id, full_name, role").eq("company_id", context.companyId).eq("is_active", true).is("dealer_id", null).order("full_name").limit(1000),
+    assignableStaff(supabase, context.companyId).order("full_name").limit(1000),
     manager ? supabase.from("operating_procedures").select("id, title, revision").eq("company_id", context.companyId).eq("is_active", true).order("title").limit(500) : Promise.resolve({ data: [], error: null })
   ]);
   const employees = (employeesResult.data ?? []).map((u) => ({ value: u.id, label: `${u.full_name || "Employee"} · ${u.role.replace(/_/g, " ")}` }));

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/utils/format";
 import { History } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,7 @@ function fieldLabel(value: string) {
 const currencies = new Set(["amount", "grand_total", "total_amount", "balance_amount", "discount_amount",
   "unit_cost", "cost_per_kg", "landed_cost_per_kg", "unit_rate", "quoted_rate", "rate_per_kg", "unit_price", "credit_limit",
   "rate", "base_amount", "tax_amount", "freight_amount"]);
-const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+const inr = { format: (value: number) => formatMoney(value) };
 
 function valueLabel(value: string | number | boolean | null, field: string): string {
   if (value === null || value === "") return "Blank";

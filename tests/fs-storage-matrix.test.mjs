@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCashFixture,cIds as i,nid } from '../scripts/lib/autopilot-batch3-fixture.mjs';
 import { fsPermissionMatrix } from '../scripts/lib/fs-permission-matrix.mjs';
-import { verifyFsStorageMatrix } from '../scripts/lib/fs-storage-matrix.mjs';
+import { fsStorageMatrix, verifyFsStorageMatrix } from '../scripts/lib/fs-storage-matrix.mjs';
 
 test('FS-43 actual-role Storage RLS checks every declared read/write/delete and cross-folder outcome',{timeout:300000},async()=>{
   const f=await createCashFixture();
@@ -22,6 +22,9 @@ test('FS-43 actual-role Storage RLS checks every declared read/write/delete and 
     let serial=99450;
     const result=await verifyFsStorageMatrix({company:i.company,foreignCompany:i.foreignCompany,identities,nextId:()=>nid(serial++),
       sql:async statement=>(await f.db.exec(statement)).at(-1)?.rows[0]?.checks});
-    assert.equal(result.checks,17*3*6);assert.equal(result.buckets,3);
+    assert.equal(result.checks,17*result.buckets*6);
+    const declared=new Set(Object.entries(fsStorageMatrix.buckets).map(([entry,rules])=>rules.bucket??entry));
+    const buckets=(await f.raw('select id from storage.buckets order by id')).rows.map(row=>row.id);
+    assert.deepEqual(buckets.filter(bucket=>!declared.has(bucket)),[],'every storage bucket needs its roles declared in the matrix');
   }finally{await f.rollback();await f.close();}
 });

@@ -1,4 +1,5 @@
 "use client";
+import { RecordPicker } from "@/components/ui/record-picker";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -165,7 +166,7 @@ export function CloseFailure({ id, canSeeCost }: { id: string; canSeeCost: boole
 }
 
 /** §28 raise a work order from any source; the database checks that the source belongs to the asset. */
-export function WorkOrderCreateForm({ machines, dies, initial }: { machines: Option[]; dies: Option[]; initial?: Record<string, string> }) {
+export function WorkOrderCreateForm({ machines, initial }: { machines: Option[]; initial?: Record<string, string> }) {
   const router = useRouter();
   const [v, setV] = useState<Record<string, string>>({ asset_kind: "machine", source_kind: "manual", priority: "normal", ...initial });
   const set = (k: string) => (value: string) => setV((s) => ({ ...s, [k]: value }));
@@ -175,7 +176,7 @@ export function WorkOrderCreateForm({ machines, dies, initial }: { machines: Opt
       <label className={label}>Asset<select className={field} value={v.asset_kind} onChange={(e) => set("asset_kind")(e.target.value)}>
         <option value="machine">Machine</option><option value="die">Die</option></select></label>
       {v.asset_kind === "machine" ? <label className={label}>Machine<Select name="machine" value={v.machine_id ?? ""} onChange={set("machine_id")} options={machines} empty="Choose" /></label>
-        : <label className={label}>Die<Select name="die" value={v.die_id ?? ""} onChange={set("die_id")} options={dies} empty="Choose" /></label>}
+        : <div className={label}>Die<RecordPicker kind="die" label="Die" value={v.die_id ?? ""} onChange={set("die_id")} /></div>}
       <label className={label}>Source<select className={field} value={v.source_kind} onChange={(e) => set("source_kind")(e.target.value)}>
         {SOURCE_KINDS.map((s) => <option key={s} value={s}>{SOURCE_LABEL[s]}</option>)}</select></label>
       {v.source_kind !== "manual" ? <label className={label}>Source record ID<input className={field} value={v.source_id ?? ""} onChange={(e) => set("source_id")(e.target.value)}

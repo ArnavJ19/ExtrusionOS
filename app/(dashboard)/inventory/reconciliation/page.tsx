@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/layout/page-header";
+import { StockClosing } from "@/components/modules/fs-pending/stock-closing";
 
 const quantity = z.union([z.number().finite(), z.string().regex(/^-?\d+(\.\d+)?$/)]);
 const reconciliationSchema = z.object({ total: z.number().int().nonnegative(), unresolved: z.number().int().nonnegative(), page: z.number().int().positive(), scope: z.string(),
@@ -23,6 +24,7 @@ export default async function PackagingReconciliationPage({ searchParams }: { se
   return <div className="space-y-5"><PageHeader title="Packaging reconciliation" description="Find differences between packing materials and central inventory before recording issues or returns." />
     <Link className="font-bold underline" href="/inventory/reconciliation/ledger">Review stock movement evidence</Link>
     <Link className="ml-4 font-bold underline" href="/inventory/billet-reconciliation">Reconcile billet lot identities</Link>
+    <StockClosing />
     <form className="flex flex-wrap items-end gap-3"><label className="space-y-1"><span className="form-label">Material code or name</span><input className="form-input" name="q" defaultValue={q} maxLength={100} /></label><button className="rounded-xl border px-4 py-3 font-bold">Search</button></form>
     {result.error || !parsed.success ? <p role="alert" className="rounded-xl border border-red-200 p-4 text-red-800">Reconciliation is unavailable. Check the migration and connection, then retry. No balances have been assumed.</p> : <>
       <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">{parsed.data.scope} Reconcile differences with source documents and a reviewed physical count. No balance is corrected by this screen.</p>

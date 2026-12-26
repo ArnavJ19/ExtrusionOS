@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { SpecialistMutationForm, SPECIALIST_ACTION_FORMS } from "./mutation-form";
 import { canUseSpecialistAction, specialistStatusLabel, type SpecialistAction, type SpecialistDetail, type SpecialistView } from "@/lib/workflow/specialist";
 import type { SessionContext } from "@/types/app";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, formatMoney } from "@/lib/utils/format";
 
-const MONEY = (value: unknown) => (value === null || value === undefined || value === "" ? "Not recorded" : `INR ${Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const MONEY = (value: unknown) => formatMoney(value, { currency: "INR", blank: "Not recorded" });
 const KG = (value: unknown) => (value === null || value === undefined || value === "" ? "Not recorded" : `${Number(value).toLocaleString("en-IN", { maximumFractionDigits: 3 })} kg`);
 function readable(value: unknown) {
   if (value === null || value === undefined || value === "") return "Not recorded";
@@ -206,9 +206,10 @@ export function SpecialistRecord({ view, detail, context }: { view: SpecialistVi
       add({ action: "toll.receive", label: "Receive metal", fixed: { customer_id: row.id } }); add({ action: "toll.move", label: "Record a movement", fixed: { customer_id: row.id } }); add({ action: "toll.statement", label: "Prepare a statement", fixed: { customer_id: row.id } });
       add({ action: "toll.define", label: "Define or revise the agreement", fixed: { customer_id: row.id } });
       body = <><Section title="Account"><Facts entries={[["Received and accepted", KG(totals.received_accepted_kg)], ["Awaiting inspection", KG(totals.received_pending_kg)], ["Rejected", KG(totals.received_rejected_kg)], ["Usable now", KG(totals.usable_kg)],
-        ["Issued to jobs", KG(totals.issued_kg)], ["Good output", KG(totals.output_kg)], ["Process scrap", KG(totals.scrap_kg)], ["Explained loss", KG(totals.explained_loss_kg)], ["In process", KG(totals.in_process_kg)], ["Unexplained (completed jobs)", KG(totals.unexplained_kg)],
+        ["Issued to jobs", KG(totals.issued_kg)], ["Good output", KG(totals.output_kg)], ["Process scrap", KG(totals.scrap_kg)], ["Explained loss", KG(totals.explained_loss_kg)], ["In process", KG(totals.in_process_kg)], ["Lent to other jobs", KG(totals.lent_kg)], ["Unexplained (completed jobs)", KG(totals.unexplained_kg)],
         ["Metal returned", KG(totals.returned_metal_kg)], ["Scrap returned", KG(totals.returned_scrap_kg)], ["Scrap held", KG(totals.scrap_on_hand_kg)]]} />
-        <Notes tone="slate" items={["Customer-owned metal is its own account and is never company billet stock. It is used only for this customer's jobs; differences stay open until settled."]} /></Section>
+        <Notes tone="slate" items={["Customer-owned metal is its own account and is never company billet stock. It is used only for this customer's jobs unless a borrowing is approved; differences stay open until settled."]} />
+          <Link href="/inventory/customer-metal/borrows" className="inline-flex min-h-11 items-center text-sm font-bold underline">Borrowed customer metal</Link></Section>
         <Section title="Receipts"><Table columns={["Receipt", "Challan", "Heat", "Received", "Quality", "Issued", "Returned", "Usable", ""]} rows={receipts.map(r => [String(r.receipt_number), String(r.challan_ref), readable(r.heat_ref), KG(r.received_kg), String(r.quality_status), KG(r.issued_kg), KG(r.returned_kg), KG(r.usable_kg),
           r.quality_status === "pending" ? inline({ action: "toll.inspect", label: `Inspect ${r.receipt_number}`, fixed: { receipt_id: r.receipt_id } }, "Inspect") : ""])} /></Section>
         <Section title="Jobs using this metal"><Table columns={["Job", "Order", "Status", "Issued", "Output", "Scrap", "Explained loss", "Allowance", "In process", "Unexplained"]} rows={jobs.map(j => [String(j.job_number), String(j.order_number), String(j.job_status), KG(j.issued_kg), KG(j.output_kg), KG(j.scrap_kg),

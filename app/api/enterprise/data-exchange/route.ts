@@ -84,10 +84,10 @@ export async function POST(request: Request) {
       status: "running",
       started_by: context.userId,
       started_at: new Date().toISOString()
-    }).select().single();
+    }).select("id, company_id, job_type, module_name, status, result_json, error_message, started_by, started_at, completed_at, created_at").single();
     let job = jobResult.data;
     if (stableId.data && jobResult.error?.code === "23505") {
-      const existing = await supabase.from("data_exchange_jobs").select().eq("id", stableId.data)
+      const existing = await supabase.from("data_exchange_jobs").select("id, company_id, job_type, module_name, status, result_json, error_message, started_by, started_at, completed_at, created_at").eq("id", stableId.data)
         .eq("company_id", context.companyId).eq("started_by", context.userId)
         .eq("module_name", parsed.data.module_name).eq("job_type", "import").maybeSingle();
       job = existing.data;
@@ -220,7 +220,7 @@ async function completeJob(supabase: Awaited<ReturnType<typeof createClient>>, j
     status: "completed",
     result_json: result,
     completed_at: new Date().toISOString()
-  }).eq("id", jobId).eq("company_id", companyId).select().single();
+  }).eq("id", jobId).eq("company_id", companyId).select("id, company_id, job_type, module_name, status, result_json, error_message, started_by, started_at, completed_at, created_at").single();
   return data;
 }
 
@@ -229,12 +229,12 @@ async function failJob(supabase: Awaited<ReturnType<typeof createClient>>, jobId
     status: "failed",
     error_message: errorMessage,
     completed_at: new Date().toISOString()
-  }).eq("id", jobId).eq("company_id", companyId).eq("status", "running").select().maybeSingle();
+  }).eq("id", jobId).eq("company_id", companyId).eq("status", "running").select("id, company_id, job_type, module_name, status, result_json, error_message, started_by, started_at, completed_at, created_at").maybeSingle();
   return data ?? await readJob(supabase, jobId, companyId);
 }
 
 async function readJob(supabase: Awaited<ReturnType<typeof createClient>>, jobId: string, companyId: string) {
-  const { data } = await supabase.from("data_exchange_jobs").select().eq("id", jobId).eq("company_id", companyId).maybeSingle();
+  const { data } = await supabase.from("data_exchange_jobs").select("id, company_id, job_type, module_name, status, result_json, error_message, started_by, started_at, completed_at, created_at").eq("id", jobId).eq("company_id", companyId).maybeSingle();
   return data;
 }
 

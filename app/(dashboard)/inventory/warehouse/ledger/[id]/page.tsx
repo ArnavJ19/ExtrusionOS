@@ -15,19 +15,20 @@ const rows = z.array(z.object({
 }));
 const history = z.object({
   account: z.object({ label: z.string(), source_quantity: z.number(), ledger_quantity: z.number(), unit: z.string(), state: z.string() }),
-  moves: rows, total: z.number(), opening_evidence: z.object({ counted_quantity: z.number(), evidence: z.string(), reviewed_at: z.string() }).nullable(),
+  rows, next: z.string().nullable(), opening_evidence: z.object({ counted_quantity: z.number(), evidence: z.string(), reviewed_at: z.string() }).nullable(),
 });
 
 export default async function StockAccountPage({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{ after?: string }>;
 }) {
   const [context, route, query] = await Promise.all([getSessionContext(), params, searchParams]);
   if (context.dealerId || !stockReaders.includes(context.role)) redirect("/inventory");
   const id = z.string().guid().safeParse(route.id);
   if (!id.success) notFound();
-  const page = Math.max(1, Math.min(100000, Number.parseInt(query.page ?? "1", 10) || 1));
+  // The link carries the last row shown. A damaged one opens the newest movements.
+  const after = typeof query.after === "string" && /^[A-Za-z0-9+/=]{20,300}$/.test(query.after) ? query.after : undefined;
   const client = await createClient();
-  const result = await client.rpc("get_stock_account_history", { p_account: id.data, p_page: page });
+  const result = await client.rpc("get_stock_moves_page", { p_kind: "account", p_id: id.data, p_after: after });
   if (!result.error && !result.data) notFound();
   const parsed = history.safeParse(result.data);
   return <div className="space-y-4">
@@ -40,14 +41,14 @@ export default async function StockAccountPage({ params, searchParams }: {
         {parsed.data.opening_evidence ? <p className="sm:col-span-3"><b>Opening count evidence</b> · {parsed.data.opening_evidence.evidence} · {formatDate(parsed.data.opening_evidence.reviewed_at)}</p> : null}
       </section>
       <section className="rounded-2xl border bg-white p-5"><h2 className="mb-3 text-lg font-bold">Posted movements</h2>
-        {parsed.data.moves.length ? <ul className="divide-y">{parsed.data.moves.map(move => <li key={move.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_1fr_2fr]">
+        {parsed.data.rows.length ? <ul className="divide-y">{parsed.data.rows.map(move => <li key={move.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_1fr_2fr]">
           <div><b className="capitalize">{label(move.movement_type)}</b><p className="text-xs text-slate-600">{formatDate(move.occurred_on)}</p></div>
           <div><b>{move.quantity > 0 ? "+" : ""}{stockQuantity(move.quantity, move.unit)}</b><p className="text-xs text-slate-600">{move.pieces ? `${move.pieces} pcs · ` : ""}{move.owner_type} · {move.location_label ?? label(move.custody)}</p></div>
           <div><p>{move.actor ?? "Source process"}</p><p className="break-all text-xs text-slate-600">{move.source_type ? label(move.source_type) : "Recorded inventory"}{move.source_id ? ` · ${move.source_id}` : ""}</p>{move.note ? <p>{move.note}</p> : null}</div>
         </li>)}</ul> : <p className="text-sm text-slate-600">No movements have posted since this account’s opening.</p>}
       </section>
-      <nav aria-label="Movement history" className="flex gap-4 text-sm font-semibold">{page > 1 ? <Link href={`?page=${page - 1}`}>Previous page</Link> : null}
-        {page * 10 < parsed.data.total ? <Link href={`?page=${page + 1}`}>Next page</Link> : null}</nav>
+      <nav aria-label="Movement history" className="flex gap-4 text-sm font-semibold">{after ? <Link href="?">Newest movements</Link> : null}
+        {parsed.data.next ? <Link href={`?after=${encodeURIComponent(parsed.data.next)}`}>Older movements</Link> : null}</nav>
     </>}
   </div>;
 }

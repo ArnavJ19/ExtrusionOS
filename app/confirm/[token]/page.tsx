@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/utils/format";
 import type { Metadata } from "next";
 import { confirmCustomerAction, requestCustomerCodeAction } from "@/lib/actions/customer-confirmation";
 import { CustomerConfirmationForm } from "@/components/modules/dispatches/customer-confirmation-form";
@@ -7,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Customer confirmation", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
-const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+const money = { format: (value: number) => formatMoney(value) };
 
 export default async function CustomerConfirmationPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

@@ -1,3 +1,4 @@
+import { formatMoney } from "../utils/format.ts";
 import { z } from "zod";
 export const invoiceCommunicationSchema=z.object({invoice_id:z.string().guid(),invoice_number:z.string(),invoice_date:z.string(),customer_name:z.string(),
   recipient_phone:z.string().nullable(),supplier_name:z.string().nullable(),grand_total:z.number().finite().nonnegative(),
@@ -10,7 +11,8 @@ export function communicationPhone(value:string|null){
   if(digits.length===10&&/^[6-9]/.test(digits))return `91${digits}`;
   return value.trim().startsWith("+")&&/^[1-9]\d{10,14}$/.test(digits)?digits:null;
 }
-export function invoiceMessage(value:InvoiceCommunication){
-  const invoice=invoiceCommunicationSchema.parse(value),amount=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(invoice.grand_total);
-  return `Hello ${invoice.customer_name},\nInvoice ${invoice.invoice_number}, dated ${invoice.invoice_date}, has been issued for ${amount}.\nPlease refer to the approved invoice document for item and tax details.\n${invoice.supplier_name??"Accounts team"}`;
+/** `verificationHref` is the signed public check of the issued invoice: it shows the number and date, never the amount. */
+export function invoiceMessage(value:InvoiceCommunication,verificationHref?:string|null){
+  const invoice=invoiceCommunicationSchema.parse(value),amount=formatMoney(invoice.grand_total);
+  return `Hello ${invoice.customer_name},\nInvoice ${invoice.invoice_number}, dated ${invoice.invoice_date}, has been issued for ${amount}.\nPlease refer to the approved invoice document for item and tax details.\n${verificationHref?`Check this invoice: ${verificationHref}\n`:""}${invoice.supplier_name??"Accounts team"}`;
 }

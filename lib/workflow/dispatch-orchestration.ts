@@ -1,6 +1,7 @@
 // Orchestration batch 3 (migration 20261122100000): dispatch finance clearance by payment terms and the customer
 // dispatch update. The database decides clearance and records every message; this module validates requests and
 // response shapes, names states, and composes the customer message from the safe dispatch facts (never prices).
+import { formatMoney } from "../utils/format.ts";
 import { z } from "zod";
 import type { FloorText } from "../i18n/floor.ts";
 
@@ -168,4 +169,4 @@ export function termsScopeText(t: FloorText, scope: string): string {
   return ["company", "customer", "order", "default"].includes(scope) ? t(`olo.fc.scope.${scope as "company" | "customer" | "order" | "default"}`) : TERMS_SCOPE_LABELS[scope] ?? scope;
 }
 
-export const formatInr = (value: number | null | undefined) => (value === null || value === undefined ? "—" : `₹${value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+export const formatInr = (value: number | null | undefined) => formatMoney(value);

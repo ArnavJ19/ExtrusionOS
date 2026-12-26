@@ -30,7 +30,7 @@ export async function createShopFloorBrowserFixture() {
   }
   const aliases = {
     "next/link": "import React from 'react';export default function Link({href,children,onClick,prefetch,...props}){return <a href={href} onClick={event=>{event.preventDefault();onClick?.(event);window.navigations.push(href);window.follow?.(href)}} {...props}>{children}</a>}",
-    "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++;window.remount?.()},push:href=>{window.navigations.push(href);window.follow?.(href)},replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';",
+    "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++;window.remount?.()},push:href=>{window.navigations.push(href);window.follow?.(href)},replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';export const useSearchParams=()=>new URLSearchParams(location.search);",
     "@/lib/actions/autopilot": "export const autopilotAction=async(rpc,command,payload={})=>{window.calls.push({rpc,command});if(window.offline)throw new Error('offline');const r=await fetch('/call',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fn:'autopilot',args:[rpc,command,payload],actor:window.config.userId})});return r.json()};",
     "@/lib/actions/intelligence": "export const intelligenceAction=async(rpc,command,payload={})=>{const r=await fetch('/call',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fn:'intelligence',args:[rpc,command,payload],actor:window.config.userId})});return r.json()};",
     "@/lib/supabase/browser": `export function createClient(){return {

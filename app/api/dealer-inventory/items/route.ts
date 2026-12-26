@@ -4,11 +4,12 @@ import { getSessionContext } from "@/lib/auth";
 import { logEnterpriseAuditEvent } from "@/lib/enterprise/audit";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
-import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 
 
 const schema = z.object({
+  // Made once per form, so pressing Save twice adds the bundle once.
+  request_id: z.string().guid(),
   profile_id: z.string().guid("Select a profile"),
   finish: z.string().trim().min(1, "Finish is required"),
   // Per-piece length; the database stores the batch total metres (pieces x length).
@@ -49,24 +50,13 @@ export async function POST(request: Request) {
       }
     }
 
-    const { data: batch, error } = await supabase
-      .from("profile_stock_batches")
-      .insert({
-        company_id: context.companyId,
-        dealer_id: context.dealerId,
-        profile_id: parsed.data.profile_id,
-        finish: parsed.data.finish,
-        piece_length_m: parsed.data.piece_length_m,
-        length_m: roundHalfUp(totalMeters, 3),
-        quantity_pieces: parsed.data.quantity_pieces,
-        total_weight_kg: parsed.data.total_weight_kg,
-        bundle_number: parsed.data.bundle_number || null,
-        location: parsed.data.location || null,
-        notes: parsed.data.notes || null,
-        status: "available"
-      })
-      .select("id")
-      .single();
+    const saved = await supabase.rpc("record_dealer_stock", { p_request_id: parsed.data.request_id, p_payload: {
+      profile_id: parsed.data.profile_id, finish: parsed.data.finish, piece_length_m: parsed.data.piece_length_m,
+      quantity_pieces: parsed.data.quantity_pieces, total_weight_kg: parsed.data.total_weight_kg,
+      bundle_number: parsed.data.bundle_number || null, location: parsed.data.location || null, notes: parsed.data.notes || null
+    } });
+    const { error } = saved;
+    const batch = saved.data ? { id: saved.data } : null;
     if (error || !batch) return NextResponse.json({ error: getErrorMessage(error, "Could not add dealer inventory") }, { status: 500 });
 
     await logEnterpriseAuditEvent(supabase, {

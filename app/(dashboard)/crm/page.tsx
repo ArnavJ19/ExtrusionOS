@@ -1,5 +1,7 @@
 "use client";
 
+import { customerIdentities } from "@/lib/data/record-reads";
+import { sharePercent } from "@/lib/calculations/share";
 import Link from "next/link";
 import { entityLink } from "@/lib/entities/registry";
 
@@ -17,7 +19,6 @@ import { formatCompactCurrency, formatDate } from "@/lib/utils/format";
 import { AtRiskCustomers } from "@/components/modules/autopilot-batch8/customer-health";
 import { salesDemandAction } from "@/lib/actions/sales-demand";
 import { SearchableSelect } from "@/components/ui/searchable-select";
-import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 type Lead = {
   id: string;
@@ -174,8 +175,7 @@ export default function CrmPage() {
     let current = true;
     const timer = setTimeout(async () => {
       const term = customerSearch.trim().replace(/[%_]/g, "");
-      const { data } = await supabase.from("customers").select("id, customer_name, company_name")
-        .eq("company_id", companyId).eq("is_active", true).is("deleted_at", null)
+      const { data } = await customerIdentities(supabase, companyId).eq("is_active", true).is("deleted_at", null)
         .ilike("customer_name", `%${term}%`).order("customer_name").limit(15);
       if (current) setCustomers((data ?? []).map((customer) => ({ value: customer.id, label: customer.company_name || customer.customer_name })));
     }, 250);
@@ -186,7 +186,7 @@ export default function CrmPage() {
     if (!followupCutoffTime) return [];
     return activities.filter((item) => item.next_followup_date && new Date(item.next_followup_date).getTime() <= followupCutoffTime);
   }, [activities, followupCutoffTime]);
-  const quoteConversionRate = metrics.decided ? `${roundHalfUp(metrics.won * 100 / metrics.decided)}%` : "-";
+  const quoteConversionRate = metrics.decided ? `${sharePercent(metrics.won, metrics.decided)}%` : "-";
 
   async function createOpportunity(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

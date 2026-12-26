@@ -1,5 +1,6 @@
 "use client";
 
+import { barPercent } from "@/lib/calculations/share";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Boxes, Check, ChevronDown, Factory, FileText, Truck, Users, Wrench } from "lucide-react";
@@ -10,7 +11,6 @@ import { formatDate } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 import type { DashboardView } from "@/lib/auth/role-experience";
 import { formatBilletStockWeight, formatStockWeight, type StockSnapshot } from "@/lib/dashboard/stock-snapshot";
-import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 
 export function DashboardTabs({
@@ -233,7 +233,7 @@ export function DashboardTabs({
                       <Boxes className="h-4 w-4 text-neutral-400" />
                     </div>
                     <div className="mt-4 h-2 rounded-full bg-neutral-100">
-                      <div className="h-full max-w-full rounded-full bg-[#f43f5e]" style={{ width: `${Math.min(100, Math.max(8, (Number(item.current_stock ?? 0) / Math.max(Number(item.reorder_level ?? 1), 1)) * 100))}%` }} />
+                      <div className="h-full max-w-full rounded-full bg-[#f43f5e]" style={{ width: `${barPercent(item.current_stock ?? 0, Math.max(Number(item.reorder_level ?? 1), 1), 8)}%` }} />
                     </div>
                     <p className="mt-2 text-xs font-semibold text-neutral-500">{Number(item.current_stock ?? 0).toLocaleString("en-IN")} {item.unit} / reorder {Number(item.reorder_level ?? 0).toLocaleString("en-IN")}</p>
                   </div>
@@ -309,7 +309,7 @@ function StockBreakdown({ title, rows, total, formatWeight = formatStockWeight }
               <span>{formatWeight(row.kg)}</span>
             </div>
             <div className="mt-1 h-1.5 rounded-full bg-neutral-100">
-              <div className="h-1.5 rounded-full bg-neutral-950" style={{ width: `${total > 0 ? Math.max(2, roundHalfUp((row.kg / total) * 100)) : 0}%` }} />
+              <div className="h-1.5 rounded-full bg-neutral-950" style={{ width: `${total > 0 ? barPercent(row.kg, total, 2) : 0}%` }} />
             </div>
           </div>
         )) : <p className="text-xs text-neutral-500">No stock recorded.</p>}
@@ -372,7 +372,7 @@ function DonutChart({ total, segments }: { total: number; segments: number[] }) 
   const colors = ["#8b5cf6", "#eab308", "#60a5fa", "#111111"];
   const gradient = segments.reduce<{ cursor: number; stops: string[] }>((acc, value, index) => {
     const start = acc.cursor;
-    const end = start + (value / safeTotal) * 100;
+    const end = start + barPercent(value, safeTotal);
     return { cursor: end, stops: [...acc.stops, `${colors[index % colors.length]} ${start}% ${end}%`] };
   }, { cursor: 0, stops: [] }).stops.join(", ");
 
@@ -391,7 +391,7 @@ function ProgressItem({ icon: Icon, label, value, total, color }: { icon: any; l
     <div className="grid grid-cols-[32px_1fr_auto] items-center gap-3">
       <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-50 text-neutral-500 ring-1 ring-neutral-100"><Icon className="h-4 w-4" /></span>
       <div>
-        <div className="h-2 rounded-full bg-neutral-100"><div className={cn("h-full rounded-full", color)} style={{ width: `${Math.min(100, roundHalfUp((value / Math.max(total, 1)) * 100))}%` }} /></div>
+        <div className="h-2 rounded-full bg-neutral-100"><div className={cn("h-full rounded-full", color)} style={{ width: `${barPercent(value, Math.max(total, 1))}%` }} /></div>
         <p className="mt-1 text-xs font-medium text-neutral-500">{label}</p>
       </div>
       <p className="text-sm font-bold text-neutral-950"><NumberTicker value={value} duration={600} /></p>

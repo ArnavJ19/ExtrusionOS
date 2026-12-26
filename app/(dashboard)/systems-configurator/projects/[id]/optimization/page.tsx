@@ -14,7 +14,7 @@ export default async function ProfileOptimizationPage({ params }: { params: Prom
   const supabase = await createClient();
   const { data: run } = await supabase
     .from("profile_optimization_runs")
-    .select("*")
+    .select("id, company_id, configuration_id, run_number, optimized_output_json, total_stock_bars, total_waste_mm, waste_percent")
     .eq("company_id", context.companyId)
     .eq("configuration_id", id)
     .order("run_number", { ascending: false })

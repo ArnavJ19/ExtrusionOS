@@ -158,7 +158,10 @@ test("FS-125 die health is keyed to the die and written from usage, rejections, 
 
 // ---------------------------------------------------------------- FS-79
 test("FS-79 a record's history shows who changed which field from what, hides cost from roles that may not see it, and respects page access", async () => {
-  await f.asUser("update customers set payment_terms='45 days' where id=$1", [i.customer2], i.salesManager);
+  // Customers change through a command that runs as the database owner with the person's identity.
+  await f.db.query("select set_config('request.jwt.claim.sub',$1,false)", [i.salesManager]);
+  await f.db.query("update customers set payment_terms='45 days' where id=$1", [i.customer2]);
+  await f.db.query("select set_config('request.jwt.claim.sub','',false)");
   const h = await f.ap("fs_history", "record", { entity_type: "customer", entity_id: i.customer2 }, i.accounts);
   const change = h.rows.find(r => r.kind === "changed" && r.changes.some(c => c.field === "payment_terms"));
   assert.ok(change, "the change is listed");

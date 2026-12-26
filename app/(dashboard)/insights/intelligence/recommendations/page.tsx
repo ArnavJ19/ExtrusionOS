@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/utils/format";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -8,7 +9,7 @@ import { DEPARTMENT_LABEL, INTELLIGENCE_DOMAINS, INTELLIGENCE_READERS, SEVERITIE
 const box = "min-w-0 rounded-3xl border border-slate-200 bg-white p-5";
 const alert = "rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900";
 const tone: Record<string, string> = { critical: "bg-rose-100 text-rose-900", high: "bg-amber-100 text-amber-900", medium: "bg-sky-100 text-sky-900", low: "bg-slate-100 text-slate-700" };
-const inr = (v: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(v);
+const inr = (v: number) => formatMoney(v, { decimals: 0 });
 const when = (v: string) => new Date(v).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 const words = (v: string) => v.replace(/_/g, " ");
 

@@ -1,3 +1,4 @@
+import { assignableStaff } from "@/lib/data/record-reads";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -24,7 +25,7 @@ export default async function DelegationsPage({ searchParams }: { searchParams: 
   await supabase.rpc("task_delegation_command", { p_command: "delegation.sync", p_payload: {} });
   const [listResult, usersResult] = await Promise.all([
     supabase.rpc("task_delegation_command", { p_command: "delegation.list", p_payload: { page, status } }),
-    canDelegate(context.role) ? supabase.from("app_users").select("id, full_name, role").eq("company_id", context.companyId).eq("is_active", true).is("dealer_id", null).order("full_name").limit(1000) : Promise.resolve({ data: [], error: null })
+    canDelegate(context.role) ? assignableStaff(supabase, context.companyId).order("full_name").limit(1000) : Promise.resolve({ data: [], error: null })
   ]);
   const unavailable = Boolean(listResult.error && ["PGRST202", "42883", "42P01"].includes(listResult.error.code ?? ""));
   const parsed = listResult.error ? null : delegationListSchema.safeParse(listResult.data);
