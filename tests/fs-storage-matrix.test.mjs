@@ -16,7 +16,8 @@ test('FS-43 actual-role Storage RLS checks every declared read/write/delete and 
     for(const [index,role] of fsPermissionMatrix.roles.entries()){
       const id=nid(99400+index);identities.push({id,role,company:i.company});
       await f.seed('insert into auth.users(id,email) values($1,$2)',[id,`${role}@fs3-storage.invalid`]);
-      await f.seed('insert into app_users(id,company_id,full_name,email,role,is_active) values($1,$2,$3,$4,$3,true)',[id,i.company,role,`${role}@fs3-storage.invalid`]);
+      // A dealer login works only with a dealership; without one every company rule refuses it (20261224700000).
+      await f.seed('insert into app_users(id,company_id,full_name,email,role,is_active,dealer_id) values($1,$2,$3,$4,$3,true,$5)',[id,i.company,role,`${role}@fs3-storage.invalid`,role.startsWith('dealer_')?nid(99899):null]);
     }
     identities.push({id:i.inactive,role:'sales',company:i.company,active:false},{id:i.foreign,role:'owner',company:i.foreignCompany});
     let serial=99450;
