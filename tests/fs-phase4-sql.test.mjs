@@ -54,7 +54,7 @@ test("FS-68 OTIF is measured against the first promise, which later changes neve
   assert.deepEqual(s.by.cause.map(g => [g.key, g.due]), [["die", 1]], "the explicit delay cause wins over the change annotation");
 
   // History is append-only; reads are role-scoped; another company sees nothing.
-  await assert.rejects(() => f.raw("update order_line_first_promises set first_promised_date=current_date where order_item_id=$1", [b.line]), /cannot be changed/);
+  await assert.rejects(() => f.raw("update order_line_first_promises set first_promised_date=private.business_today() where order_item_id=$1", [b.line]), /cannot be changed/);
   await assert.rejects(() => f.raw("delete from order_promise_changes where order_item_id=$1", [b.line]), /cannot be deleted/);
   await assert.rejects(() => f.ap("fs_otif", "summary", window, i.production), denied);
   await assert.rejects(() => f.ap("fs_otif", "set_cause", { order_item_id: b.line, cause: "die" }, i.accounts), denied);
@@ -64,7 +64,7 @@ test("FS-68 OTIF is measured against the first promise, which later changes neve
 test("FS-68 a line's own date change is captured from its audited schedule event with the reason and the person", async () => {
   const o = await f.order({ kg: 400 }); await f.promise(o.order, 5);
   await f.raw(`insert into order_line_schedule_events(company_id,order_id,order_item_id,request_id,previous_required_date,new_required_date,reason,changed_by,changed_by_name)
-    values($1,$2,$3,gen_random_uuid(),null,current_date+9,'Customer asked for later delivery',$4,'Fixture sales')`, [i.company, o.order, o.line, i.sales]);
+    values($1,$2,$3,gen_random_uuid(),null,private.business_today()+9,'Customer asked for later delivery',$4,'Fixture sales')`, [i.company, o.order, o.line, i.sales]);
   const h = await f.ap("fs_otif", "history", { order_item_id: o.line }, i.owner);
   assert.equal(h.first.first_promised_date, istDay(5));
   assert.deepEqual(h.changes.map(c => [c.previous_date, c.new_date, c.source, c.reason]), [[istDay(5), istDay(9), "line_schedule", "Customer asked for later delivery"]]);
@@ -74,7 +74,7 @@ test("FS-68 a line's own date change is captured from its audited schedule event
 test("FS-73 thirteen weeks: an open collection promise dates the promised part, payments since the promise reduce it, and weeks below the minimum are flagged", async () => {
   const inv = await f.invoice({ kg: 570, rate: 300 }); // 171,000 + 18% = 201,780 due in 27 days
   await f.seed(`insert into collection_promises(id,company_id,invoice_id,employee_id,original_due_date,due_date,amount,baseline_paid,baseline_cash,baseline_credited)
-    values(gen_random_uuid(),$1,$2,$3,current_date+10,current_date+10,50000,0,0,0)`, [i.company, inv.invoice, i.accounts]);
+    values(gen_random_uuid(),$1,$2,$3,private.business_today()+10,private.business_today()+10,50000,0,0,0)`, [i.company, inv.invoice, i.accounts]);
   let v = await f.ap("ap_cash_forecast", "forecast", { weeks: 13 }, i.accounts);
   assert.equal(v.weeks.length, 13);
   let items = v.weeks.flatMap(w => w.items).filter(x => x.ref_id === inv.invoice);
@@ -141,7 +141,7 @@ test("FS-71 win rates are measured from decided quotes (at least ten), a set pro
   for (let k = 0; k < 4; k++) await f.quote({ status: "customer_rejected" });
   await f.quote({ status: "sent", kg: 2000, value: 400000 });
   const counted = (await f.db.query(`select count(*) filter (where status in ('customer_approved','converted_to_order'))::int won, count(*)::int decided from quotes
-    where company_id=$1 and deleted_at is null and sent_at is not null and quote_date >= current_date-365 and status in ('customer_approved','converted_to_order','customer_rejected','expired')`, [i.company])).rows[0];
+    where company_id=$1 and deleted_at is null and sent_at is not null and quote_date >= private.business_today()-365 and status in ('customer_approved','converted_to_order','customer_rejected','expired')`, [i.company])).rows[0];
   let v = await f.ap("fs_order_book", "overview", {}, i.salesManager);
   assert.ok(counted.decided >= 10);
   assert.equal(num(v.pipeline.win_rates.sent.percent), Math.round(counted.won * 1000 / counted.decided) / 10);
@@ -168,7 +168,7 @@ test("FS-71 win rates are measured from decided quotes (at least ten), a set pro
 
   // Concentration: an independent sum over the same invoices.
   const top = (await f.db.query(`with c as (select customer_id, sum(subtotal) v from invoices where company_id=$1 and deleted_at is null and opening_cutover_id is null
-    and status in ('generated','sent','partially_paid','paid','overdue') and invoice_date > current_date-365 group by customer_id)
+    and status in ('generated','sent','partially_paid','paid','overdue') and invoice_date > private.business_today()-365 group by customer_id)
     select round(coalesce((select sum(v) from (select v from c order by v desc limit 5) t),0)*100/nullif(sum(v),0),1) s from c`, [i.company])).rows[0].s;
   assert.equal(num(v.concentration.top5_share_percent), num(top));
 
@@ -271,7 +271,7 @@ test("FS-26 the promise date waits for an away die; a breakdown lists scheduled 
   await f.seed("update production_jobs set machine_id=$2 where company_id=$1 and profile_id=$3 and machine_id is null", [i.company, press, i.profile2]);
   const plain = await f.ap("fs_promise", "estimate", { profile_id: i.profile2, quantity_kg: 500 }, i.sales);
   assert.ok(plain.earliest_dispatch, JSON.stringify(plain.constraints));
-  await f.seed(`insert into die_availability_windows(company_id,die_id,reason,starts_on,expected_return,status,set_by) values($1,$2,'nitriding',current_date,current_date+40,'open',$3)`, [i.company, i.die, i.productionManager]);
+  await f.seed(`insert into die_availability_windows(company_id,die_id,reason,starts_on,expected_return,status,set_by) values($1,$2,'nitriding',private.business_today(),private.business_today()+40,'open',$3)`, [i.company, i.die, i.productionManager]);
   const away = await f.ap("fs_promise", "estimate", { profile_id: i.profile2, quantity_kg: 500 }, i.sales);
   assert.equal(away.die_ready, istDay(40));
   assert.ok(away.earliest_dispatch > istDay(40), "dispatch after the die returns");
@@ -279,9 +279,9 @@ test("FS-26 the promise date waits for an away die; a breakdown lists scheduled 
 
   const job = await f.job({ machine: press, kg: 400, plannedIn: 1, due: 2 });
   await f.seed(`insert into production_plan_slots(company_id,production_job_id,machine_id,planned_start_at,planned_end_at,sequence_number,status,created_by)
-    values($1,$2,$3,(current_date+1+time '08:00') at time zone 'Asia/Kolkata',(current_date+1+time '12:00') at time zone 'Asia/Kolkata',1,'scheduled',$4)`, [i.company, job.job, press, i.productionManager]);
+    values($1,$2,$3,(private.business_today()+1+time '08:00') at time zone 'Asia/Kolkata',(private.business_today()+1+time '12:00') at time zone 'Asia/Kolkata',1,'scheduled',$4)`, [i.company, job.job, press, i.productionManager]);
   await f.seed(`insert into breakdown_logs(company_id,machine_id,machine_ref_id,machine_type,breakdown_date,start_time,issue_description,status)
-    values($1,$3,$2,'extrusion_press',current_date-2,now()-interval '2 days','Main ram seal leak','open')`, [i.company, press, String(press)]);
+    values($1,$3,$2,'extrusion_press',private.business_today()-2,now()-interval '2 days','Main ram seal leak','open')`, [i.company, press, String(press)]);
   const r = await f.ap("fs_promise", "reflow", {}, i.productionManager);
   const w = r.breakdowns.flatMap(b => b.work).find(x => x.job_id === job.job);
   assert.equal(num(w.slack_days), 1, "promise in 2 days, planned end tomorrow");
@@ -353,7 +353,7 @@ test("FS-38 the cockpit's yesterday figures are the stored digest and its live f
 test("FS-36 the wall shows each press with a stoppage in red, and the Realtime block publishes only the live-screen tables", async () => {
   const press = await f.press({ name: "Press Wall" });
   await f.seed(`insert into breakdown_logs(company_id,machine_id,machine_ref_id,machine_type,breakdown_date,start_time,issue_description,status)
-    values($1,$3,$2,'extrusion_press',current_date,now()-interval '1 hour','Puller fault','in_progress')`, [i.company, press, String(press)]);
+    values($1,$3,$2,'extrusion_press',private.business_today(),now()-interval '1 hour','Puller fault','in_progress')`, [i.company, press, String(press)]);
   const w = await f.ap("fs_wall", "board", {}, i.production);
   assert.equal(w.presses.find(p => p.machine_id === press).stoppage.issue, "Puller fault");
   await assert.rejects(() => f.ap("fs_wall", "board", {}, i.dealer), denied);
@@ -379,7 +379,7 @@ test("FS-16 the correction loop runs defect -> correction -> trial -> decision, 
   await assert.rejects(() => f.ap("fs_die_life", "report_defect", { die_id: die, reason: "other", note: "Second report" }, i.quality), /already has an open correction/);
   const id = r.correction_id;
   await assert.rejects(() => f.ap("fs_die_life", "record_action", { correction_id: id, note: "Polished bearing" }, i.production), denied);
-  const trial = async result => (await f.seed("insert into die_trials(company_id,die_id,trial_date,trial_result) values($1,$2,current_date,$3) returning id", [i.company, die, result]))[0].id;
+  const trial = async result => (await f.seed("insert into die_trials(company_id,die_id,trial_date,trial_result) values($1,$2,private.business_today(),$3) returning id", [i.company, die, result]))[0].id;
   const early = await trial("pass");
   await assert.rejects(() => f.ap("fs_die_life", "record_trial", { correction_id: id, trial_id: early }, i.quality), /what was corrected before the trial/);
   await f.ap("fs_die_life", "record_action", { correction_id: id, note: "Polished bearing 0.2 mm", vendor: "In-house die shop", cost: 1500 }, i.productionManager);
@@ -445,9 +445,9 @@ test("FS-26 the auto-arrange leaves out a broken-down press and holds a job whos
   const job = await f.job({ machine: p1, kg: 400, plannedIn: 1, due: 5 });
   await f.seed("update production_jobs set status='ready' where id=$1", [job.job]);
   await f.seed(`insert into production_plan_slots(company_id,production_job_id,machine_id,planned_start_at,planned_end_at,sequence_number,status,shift,capacity_kg)
-    values($1,$2,$3,(current_date+1+time '07:00') at time zone 'Asia/Kolkata',(current_date+1+time '09:00') at time zone 'Asia/Kolkata',1,'scheduled','A',400)`, [i.company, job.job, p1]);
+    values($1,$2,$3,(private.business_today()+1+time '07:00') at time zone 'Asia/Kolkata',(private.business_today()+1+time '09:00') at time zone 'Asia/Kolkata',1,'scheduled','A',400)`, [i.company, job.job, p1]);
   const b = (await f.seed(`insert into breakdown_logs(company_id,machine_id,machine_ref_id,machine_type,breakdown_date,start_time,issue_description,status)
-    values($1,$3,$2,'extrusion_press',current_date,now()-interval '1 hour','Container liner cracked','open') returning id`, [i.company, p1, String(p1)]))[0].id;
+    values($1,$3,$2,'extrusion_press',private.business_today(),now()-interval '1 hour','Container liner cracked','open') returning id`, [i.company, p1, String(p1)]))[0].id;
   const pv = await f.ap("fs_promise", "reflow_preview", { breakdown_id: b }, i.productionManager);
   assert.ok(pv.slots.some(s => s.job_id === job.job && s.status === "scheduled"));
   await assert.rejects(() => f.ap("fs_promise", "reflow_preview", { breakdown_id: b }, i.sales), denied);
@@ -462,7 +462,7 @@ test("FS-26 the auto-arrange leaves out a broken-down press and holds a job whos
   assert.equal((await f.db.query("select count(*)::int n from press_plan_draft_lines where draft_id=$1 and machine_id=$2", [draft.draft_id, p1])).rows[0].n, 0, "nothing on the stopped press");
 
   // A die that is away over the plan date cannot be drafted; the reason names the return date.
-  await f.seed(`insert into die_availability_windows(company_id,die_id,reason,starts_on,expected_return,status,set_by) values($1,$2,'nitriding',current_date,current_date+9,'open',$3)`, [i.company, i.die, i.productionManager]);
+  await f.seed(`insert into die_availability_windows(company_id,die_id,reason,starts_on,expected_return,status,set_by) values($1,$2,'nitriding',private.business_today(),private.business_today()+9,'open',$3)`, [i.company, i.die, i.productionManager]);
   const prepared = await f.ap("ap_press_plan", "prepare", { date: istDay(2) }, i.productionManager);
   const draftId = prepared.id ?? prepared.draft_id ?? prepared.draft?.id;
   const held = (await f.db.query("select reasons from press_plan_unscheduled where draft_id=$1 and production_job_id=$2", [draftId, job.job])).rows[0];
@@ -492,13 +492,13 @@ test("FS-26 a die that fails or goes away lists the scheduled work it puts at ri
   const p = await f.press({ name: "Press DF-1" });
   const job = await f.job({ machine: p, kg: 300, plannedIn: 1, due: 3 });
   await f.seed(`insert into production_plan_slots(company_id,production_job_id,machine_id,planned_start_at,planned_end_at,sequence_number,status,shift,capacity_kg)
-    values($1,$2,$3,(current_date+1+time '07:00') at time zone 'Asia/Kolkata',(current_date+1+time '09:00') at time zone 'Asia/Kolkata',1,'scheduled','A',300)`, [i.company, job.job, p]);
+    values($1,$2,$3,(private.business_today()+1+time '07:00') at time zone 'Asia/Kolkata',(private.business_today()+1+time '09:00') at time zone 'Asia/Kolkata',1,'scheduled','A',300)`, [i.company, job.job, p]);
   assert.ok(!(await f.ap("fs_promise", "reflow", {}, i.sales)).dies.some(d => d.die_id === i.die), "an active die is not listed");
   await f.seed("update dies set die_status='under_correction' where id=$1", [i.die]);
   let die = (await f.ap("fs_promise", "reflow", {}, i.sales)).dies.find(d => d.die_id === i.die);
   assert.equal(die.work.find(w => w.job_id === job.job).at_risk, true, "no return date");
   await f.seed("update dies set die_status='active' where id=$1", [i.die]);
-  await f.seed(`insert into die_availability_windows(company_id,die_id,reason,starts_on,expected_return,status,set_by) values($1,$2,'nitriding',current_date,current_date+1,'open',$3)`, [i.company, i.die, i.productionManager]);
+  await f.seed(`insert into die_availability_windows(company_id,die_id,reason,starts_on,expected_return,status,set_by) values($1,$2,'nitriding',private.business_today(),private.business_today()+1,'open',$3)`, [i.company, i.die, i.productionManager]);
   die = (await f.ap("fs_promise", "reflow", {}, i.sales)).dies.find(d => d.die_id === i.die);
   assert.equal(die.work.find(w => w.job_id === job.job).at_risk, false, "back on the slot's day");
 });

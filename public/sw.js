@@ -19,7 +19,26 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("message", event => {
   if (event.data && event.data.type === "clear-pages") event.waitUntil(caches.delete(PAGES));
+  // A dealer counter asks for its pages by name; they are kept with their scripts until sign-out.
+  if (event.data && event.data.type === "keep-pages" && Array.isArray(event.data.urls)) event.waitUntil(keepPages(event.data.urls).then(kept => event.ports[0] && event.ports[0].postMessage({ kept })));
 });
+
+const DEALER_PAGES = /^\/ims(\/(floor|counter|scan|picking|offline|documents\/[0-9a-f-]{36}))$/;
+async function keepPages(urls) {
+  const pages = await caches.open(PAGES), files = await caches.open(STATIC);
+  let kept = 0;
+  for (const path of urls.filter(u => typeof u === "string" && DEALER_PAGES.test(u)).slice(0, 40)) {
+    try {
+      const response = await fetch(path, { credentials: "same-origin", headers: { accept: "text/html" } });
+      if (!response.ok || response.redirected || response.type !== "basic") { await pages.delete(path); continue; }
+      const html = await response.clone().text();
+      await pages.put(path, response); kept++;
+      const wanted = [...new Set(html.match(/\/_next\/static\/[^"'\\\s<>)]+/g) || [])];
+      await Promise.all(wanted.map(async file => { if (!(await files.match(file))) { const r = await fetch(file).catch(() => null); if (r && r.ok) await files.put(file, r); } }));
+    } catch { /* the page kept earlier stays */ }
+  }
+  return kept;
+}
 
 self.addEventListener("fetch", event => {
   const request = event.request;
@@ -40,6 +59,7 @@ self.addEventListener("fetch", event => {
   }
 
   if (request.mode === "navigate") {
+    const dealer = url.pathname === "/ims" || url.pathname.startsWith("/ims/");
     const keep = url.pathname !== "/floor/adoption" && FLOOR_PAGES.some(rule => rule.test(url.pathname));
     event.respondWith((async () => {
       try {
@@ -48,7 +68,9 @@ self.addEventListener("fetch", event => {
         if (keep && response.ok && !response.redirected && response.type === "basic") (await caches.open(PAGES)).put(url.pathname, response.clone());
         return response;
       } catch {
-        const kept = keep ? await (await caches.open(PAGES)).match(url.pathname) : undefined;
+        const pages = keep || dealer ? await caches.open(PAGES) : null;
+        const kept = pages ? await pages.match(url.pathname) : undefined;
+        if (!kept && dealer && await pages.match("/ims/offline")) return Response.redirect("/ims/offline", 302);
         return kept || (await caches.match(OFFLINE_URL)) || new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
       }
     })());

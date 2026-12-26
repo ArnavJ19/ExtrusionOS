@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { searchRecordLink } from "@/lib/entities/search-record-link";
-import { cleanFindQuery, findNextAction, type FindResponse, type FindResult } from "@/lib/workflow/instant-search";
+import { hasRouteAccess } from "@/lib/auth/route-permissions";
+import { tradeFindResults } from "@/lib/trade/search";
+import { cleanFindQuery, findNextAction, rankFindResults, type FindResponse, type FindResult } from "@/lib/workflow/instant-search";
 import type { SessionContext } from "@/types/app";
 
 const resultSchema = z.object({
@@ -17,7 +19,7 @@ export async function searchIndexedRecords(context: SessionContext, input: strin
   if (input.length > 80 || query.length < 2) return { query, items: [], unavailable: [] };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("search_records", { p_query: input, p_limit: limit });
+  const [{ data, error }, dealers] = await Promise.all([supabase.rpc("search_records", { p_query: input, p_limit: limit }), hasRouteAccess("/ims", context.role) ? supabase.rpc("trade_search", { p_query: input, p_limit: Math.min(limit, 24) }) : null]);
   const parsed = z.array(resultSchema).safeParse(data);
   if (error || !parsed.success) return { query, items: [], unavailable: [], error: "Search is unavailable. Retry the lookup." };
 
@@ -36,5 +38,6 @@ export async function searchIndexedRecords(context: SessionContext, input: strin
       action: findNextAction(link.table, row.record_id, row.status, context.role),
     });
   }
-  return { query, items, unavailable: [] };
+  const found = tradeFindResults(dealers?.data ?? [], Boolean(context.dealerId));
+  return { query, items: found.length ? rankFindResults([...items, ...found], query).slice(0, Math.max(limit, 24)) : items, unavailable: dealers?.error ? ["dealer records"] : [] };
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PLANNING_RECOVERY_PERCENT } from "../calculations/quote";
 import { gstNumber, gstRegistration, indianPhone, optionalEmail, optionalPincode, optionalText, requireGstChoice } from "./common";
 
 const hasControlCharacters = (value: string) => /[\u0000-\u001f\u007f]/.test(value);
@@ -221,7 +222,7 @@ export const quoteItemSchema = z.object({
   length_input_text: z.string().trim().max(40, "Keep the length text within 40 characters").refine((value) => !hasControlCharacters(value), "Remove control characters").optional().nullable().transform((value) => value || null),
   section_weight_kg_per_m: z.coerce.number().positive().max(1000, "Section weight looks too high"),
   scrap_allowance_percent: z.coerce.number().nonnegative().max(100, "Scrap allowance looks too high").default(0),
-  expected_recovery_percent: z.coerce.number().positive("Recovery must be above zero").max(100, "Recovery percent cannot exceed 100").default(100),
+  expected_recovery_percent: z.coerce.number().positive("Recovery must be above zero").max(100, "Recovery percent cannot exceed 100").default(PLANNING_RECOVERY_PERCENT),
   minimum_billing_weight_kg: z.coerce.number().nonnegative().max(10000000, "Minimum billing weight looks too high").default(0),
   billet_rate_per_kg: z.coerce.number().nonnegative().max(1000000, "Billet rate looks too high"),
   conversion_charge_per_kg: z.coerce.number().nonnegative().max(1000000, "Conversion charge looks too high"),
@@ -432,6 +433,7 @@ export const machineSchema = z.object({
   machine_name: z.string().trim().min(1, "Machine name is required"),
   machine_type: z.enum(["extrusion_press", "aging_oven", "powder_coating_line", "anodizing_line", "cutting_machine", "packing_station", "other"]),
   press_capacity_ton: z.coerce.number().nonnegative().optional().nullable(),
+  billet_diameter_inch: z.preprocess(value => value === "" ? null : value, z.coerce.number().min(2, "Billet diameter must be 2 to 20 inches").max(20, "Billet diameter must be 2 to 20 inches").nullable().optional()),
   status: z.enum(["active", "maintenance", "breakdown", "idle"]).default("active"),
   manufacturer: optionalText,
   purchase_date: optionalText,

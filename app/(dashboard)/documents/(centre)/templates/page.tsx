@@ -1,0 +1,21 @@
+import Link from "next/link";
+import { PageHeader } from "@/components/layout/page-header";
+import { ActionButton } from "@/components/modules/documents/controls";
+import { Choice, Filters, Head, Pages, Problem, card, departmentLabel, departmentOptions } from "@/components/modules/documents/parts";
+import { Badge } from "@/components/ui/badge";
+import { getSessionContext } from "@/lib/auth";
+import { readListParams } from "@/lib/documents/commands";
+import { when } from "@/lib/documents/presentation";
+import { readDocuments } from "@/lib/documents/server";
+import type { Paged, TemplateRow } from "@/lib/documents/views";
+
+const PATH = "/documents/templates", STATES: [string, string][] = [["draft", "Draft"], ["review", "Waiting for approval"], ["approved", "Approved"], ["retired", "Retired"]];
+export default async function TemplatesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = readListParams(await searchParams), context = await getSessionContext(), read = await readDocuments<Paged<TemplateRow> & { waiting: Record<string, number> }>("templates", { ...params, limit: 10 }), admin = ["owner", "admin"].includes(context.role);
+  const waiting: Record<string, number> = read.ok ? read.data.waiting : {}, total = Object.values(waiting).reduce((sum, n) => sum + n, 0), here = params.department ? waiting[params.department] ?? 0 : 0;
+  return <div className="space-y-4"><PageHeader density="compact" title="Document templates" description="The layout behind each document. A template has to be approved before its documents are final." />
+    {total ? <p className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"><strong>{total} templates are waiting for approval</strong>, besides the safety-critical ones. Safety-critical templates also need the name and qualification of the competent person who checked them, one at a time.</p> : null}
+    <Filters path={PATH} params={params} placeholder="Code or title"><Choice name="department" label="Department" value={params.department} options={departmentOptions} /><Choice name="state" label="Status" value={params.state} options={STATES} /><Choice name="safety" label="Kind" value={params.safety} options={[["true", "Safety-critical only"], ["false", "Not safety-critical"]]} /></Filters>
+    {context.role === "owner" && params.department && here ? <div className={`${card} p-4 text-sm`}><p className="mb-2">Approve the {here} waiting templates of {departmentLabel(params.department)} together, except safety-critical ones. Look through the previews first.</p><ActionButton command="template_bulk_approve" payload={{ department: params.department }} label={`Approve ${departmentLabel(params.department)} templates`} message="Approved." ask={[{ name: "note", label: "How were they reviewed?" }]} /></div> : null}
+    {!read.ok ? <Problem>{read.error}</Problem> : <div className={`${card} overflow-hidden`}><div className="overflow-x-auto"><table className="w-full min-w-[42rem] text-sm"><thead className="border-b border-neutral-200 bg-neutral-50"><tr><Head>Code</Head><Head>Title</Head><Head>Revision</Head><Head>Status</Head><Head>Approved</Head></tr></thead><tbody className="divide-y divide-neutral-100">{read.data.items.map(t => <tr key={t.id} className="relative hover:bg-neutral-50"><td className="whitespace-nowrap px-3 py-2.5 font-semibold"><Link className="after:absolute after:inset-0 hover:underline" href={admin ? `/documents/templates/${t.code}` : `/documents/reports/${t.code}`}>{t.code}</Link></td><td className="px-3 py-2.5">{t.title}<span className="block text-xs text-neutral-600">{departmentLabel(t.department)}{t.safety ? <strong className="text-red-700">, safety-critical</strong> : ""}</span></td><td className="px-3 py-2.5 tabular-nums">{t.revision}</td><td className="px-3 py-2.5"><Badge value={t.state === "approved" ? "approved" : t.state === "review" ? "pending" : t.state} label={STATES.find(([k]) => k === t.state)?.[1] ?? t.state} /></td><td className="px-3 py-2.5">{when(t.approved_at)}</td></tr>)}</tbody></table></div>{!read.data.items.length ? <p className="p-6 text-sm text-neutral-700">No templates match.</p> : null}<Pages path={PATH} params={params} total={read.data.total} /></div>}</div>;
+}

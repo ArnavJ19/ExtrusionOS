@@ -23,6 +23,8 @@ if (sql("select count(*) from pg_class where relnamespace='public'::regnamespace
 // cluster can already have them. Keep existing roles and recreate schema only.
 sql(platform.replace(/create role [a-z_]+(?: [a-z]+)*;/g, statement =>
   `do $role$ begin ${statement} exception when duplicate_object then null; end $role$;`));
+// Supabase finds extensions through the search path of the database. Set it for the sessions that follow.
+sql(`alter database fs_replay set search_path = "$user", public, extensions;`);
 sql("create schema supabase_migrations; create table supabase_migrations.schema_migrations(version text primary key,name text not null);");
 const supabase = new URL("../supabase/", import.meta.url);
 for (const file of baselineFiles) sql(readFileSync(new URL(file, supabase), "utf8"));

@@ -37,7 +37,7 @@ export function addBatch10Helpers(f0) {
   /** A powder-coating job waiting on the in-house line, on an order promised `due` days from today. */
   async function coatingJob({ shade = "RAL 9010", kg = 400, due = 5, status = "planned", vendor = null, priority = "normal" } = {}) {
     const o = await f.order({ kg: kg ?? 300 });
-    await f.seed("update orders set expected_dispatch_date=current_date+$2::int, priority=$3 where id=$1", [o.order, due, priority]);
+    await f.seed("update orders set expected_dispatch_date=private.business_today()+$2::int, priority=$3 where id=$1", [o.order, due, priority]);
     const id = f.next();
     await f.seed("insert into finishing_jobs(id,company_id,order_id,finishing_type,color_code,input_weight_kg,status,vendor_id) values($1,$2,$3,'powder_coating',$4,$5,$6,$7)", [id, i.company, o.order, shade, kg ?? 0, status, vendor]);
     return { ...o, finishing: id };

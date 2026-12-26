@@ -3,7 +3,8 @@
 import Link from "next/link";
 import type { ReactElement, ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
-import { ImprovementMutationForm, IMPROVEMENT_ACTION_FORMS } from "./mutation-form";
+import { IMPROVEMENT_ACTION_FORMS } from "./action-forms";
+import { ImprovementMutationForm } from "./mutation-form";
 import { SuggestionScreenshot } from "./suggestion-screenshot";
 import { DENOMINATORS, OCCURRENCE_TYPES, PROBLEM_CATEGORIES, SERVICE_EVENTS, SUGGESTION_CATEGORIES, THRESHOLD_BASES, canUseImprovementAction, improvementStatusLabel,
   type ImprovementAction, type ImprovementDetail, type ImprovementView } from "@/lib/workflow/improvement";

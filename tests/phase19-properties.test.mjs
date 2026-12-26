@@ -15,6 +15,8 @@ import { sellingPriceFromMargin, marginToMarkup } from "../lib/calculations/quot
 const RUNS = { numRuns: 400 };
 const paiseToText = (p) => `${Math.trunc(p / 100)}.${String(p % 100).padStart(2, "0")}`;
 const grams = (kg) => Math.round(kg * 1000);
+// Rounded to two decimals: at most half a unit away, plus what a floating-point number of that size cannot hold.
+const isRounded = (value, exact) => Math.abs(value - exact) <= 0.005 + 1e-9 + Math.abs(exact) * 4 * Number.EPSILON;
 
 test("P19 §54 money: a receipt is split into invoice allocations and on-account money with no paisa lost or created", () => {
   fc.assert(fc.property(fc.integer({ min: 1, max: 10_000_000_00 }), fc.array(fc.integer({ min: 0, max: 5_000_000_00 }), { maxLength: 8 }), (received, parts) => {
@@ -127,10 +129,10 @@ test("P19 §54 costing: margin, margin % and per-kg figures agree with each othe
     const revenue = revPaise / 100, cost = costPaise / 100, kgs = kgGrams / 1000;
     assert.equal(Math.round(margin(revenue, cost) * 100), revPaise - costPaise);
     const pct = marginPercent(revenue, cost);
-    assert.ok(Math.abs(pct - (revPaise - costPaise) * 100 / revPaise) <= 0.005 + 1e-9);
+    assert.ok(isRounded(pct, (revPaise - costPaise) * 100 / revPaise));
     const rate = perKg(revenue, kgs);
-    assert.ok(Math.abs(rate - revenue / kgs) <= 0.005 + 1e-9);
-  }), RUNS);
+    assert.ok(isRounded(rate, revenue / kgs));
+  }), { ...RUNS, examples: [[73165503, 0, 16]] });
   for (const missing of [null, undefined, "", "n/a"]) {
     assert.equal(margin(missing, 10), null); assert.equal(marginPercent(100, missing), null); assert.equal(perKg(100, missing), null);
   }

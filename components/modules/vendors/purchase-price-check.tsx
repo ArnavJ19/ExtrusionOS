@@ -44,9 +44,9 @@ export function PriceCheck({ description, unit, vendorId, rate, reason, onReason
     }, 400);
     return () => { live = false; clearTimeout(timer); };
   }, [description, unit, vendorId, rate]);
-  if (error) return <p className="text-xs text-slate-500 sm:col-span-6">{error}</p>;
+  if (error) return <p className="text-xs text-slate-500 col-span-full">{error}</p>;
   if (!data) return null;
-  return <div className={`space-y-2 rounded-xl border p-3 sm:col-span-6 ${data.flagged ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-white"}`}>
+  return <div className={`space-y-2 rounded-xl border p-3 col-span-full ${data.flagged ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-white"}`}>
     <HistoryLine h={data} />
     {data.variance_percent !== null ? <p className={`text-xs font-semibold ${data.flagged ? "text-amber-900" : "text-slate-700"}`}>This rate is {pctText(data.variance_percent)} against the last price {inr(data.reference_rate)} (threshold {data.threshold_percent}%).</p> : null}
     {data.flagged ? <label className="block text-xs font-semibold text-amber-900">Why is this price higher? (needed before the PO is issued)

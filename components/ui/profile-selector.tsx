@@ -10,6 +10,7 @@ export function ProfileSelector({
   onChange,
   onSearchChange,
   searching,
+  compact = false,
 }: {
   value: string;
   profiles: ProfilePreviewData[];
@@ -17,6 +18,8 @@ export function ProfileSelector({
   onChange: (profileId: string) => void;
   onSearchChange: (query: string) => void;
   searching: boolean;
+  /** In a line row: only the search field. The caller shows ProfilePreview with the line's details. */
+  compact?: boolean;
 }) {
   const selected = profiles.find((profile) => profile.id === value) ?? null;
   return (
@@ -32,9 +35,10 @@ export function ProfileSelector({
         onChange={onChange}
         onSearchChange={onSearchChange}
         searching={searching}
+        compact={compact}
         emptyText="No matching profile. Refine the search or keep typing to find a company profile."
       />
-      <ProfilePreview key={JSON.stringify([companyId, selected?.id, selected?.drawing_revision, selected?.drawing_approval_status, selected?.cross_section_image_url])} profile={selected} companyId={companyId} />
+      {compact ? null : <ProfilePreview key={JSON.stringify([companyId, selected?.id, selected?.drawing_revision, selected?.drawing_approval_status, selected?.cross_section_image_url])} profile={selected} companyId={companyId} />}
     </>
   );
 }

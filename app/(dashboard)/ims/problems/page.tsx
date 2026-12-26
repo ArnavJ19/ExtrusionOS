@@ -1,0 +1,14 @@
+import Link from "next/link";
+import { PageHeader } from "@/components/layout/page-header";
+import { Empty, Filters, Labelled, Pager, Problem, Search, SiteFilter, Status, Table, Tabs, UUID, field, mainBtn, one, pageOf, panel, type Query } from "@/components/modules/trade/parts";
+import { PROBLEM_KINDS, problemLabel } from "@/lib/trade/floor";
+import { qty, when } from "@/lib/trade/model";
+import { requireTrade, tradeRead, tradeText } from "@/lib/trade/server";
+export const metadata = { title: "Problems from the floor" };
+export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+  const t = await tradeText(), ctx = await requireTrade("view"), q = await searchParams, page = pageOf(q), search = one(q, "search"), site = UUID.test(one(q, "site_id")) ? one(q, "site_id") : "", kind = PROBLEM_KINDS.some(x => x[0] === one(q, "kind")) ? one(q, "kind") : "", view = ["resolved", "all"].includes(one(q, "view")) ? one(q, "view") : "";
+  const r = await tradeRead("problems", { page, search, status: view === "all" ? "" : view || "waiting", ...(site ? { site_id: site } : {}), ...(kind ? { kind } : {}) });
+  return <><PageHeader density="compact" title={t("Problems from the floor")} description={t("What people at the site found wrong. A report never changes stock.")} actions={<Link className={mainBtn} href="/ims/problems/new">{t("Report a problem")}</Link>} /><Tabs label={t("Status")} items={[["", "Needs work"], ["resolved", "Closed"], ["all", "All"]].map(([k, l]) => ({ href: `/ims/problems${k ? `?view=${k}` : ""}`, label: t(l), on: k === view }))} />
+    <section className={panel}><Filters path="/ims/problems" keep={{ view }}><Search value={search} label="Report, bundle, text or person" /><SiteFilter sites={ctx.sites} value={site} /><Labelled label="Kind"><select className={field} name="kind" defaultValue={kind}><option value="">{t("All")}</option>{PROBLEM_KINDS.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select></Labelled></Filters>
+      {!r.ok ? <Problem text={r.error} /> : <>{r.data.rows.length ? <Table caption="Problems from the floor" rows={r.data.rows} cols={[{ label: "Report", cell: x => <Link className="font-bold underline" href={`/ims/problems/${x.id}`}>{x.problem_no}</Link> }, { label: "Kind", cell: x => t(problemLabel(x.kind)) }, { label: "About", cell: x => <>{x.lot_code ?? x.doc_no ?? t("The site")}<span className="block text-xs text-slate-600">{x.site}</span></> }, { label: "Text", cell: x => x.note ?? "—" }, { label: "Photos", num: true, cell: x => qty(x.photos) }, { label: "By", cell: x => <>{x.by}<span className="block text-xs text-slate-600">{when(x.at)}</span></> }, { label: "Status", cell: x => <Status value={x.status} /> }]} /> : <Empty>{t("No report here.")}</Empty>}<Pager path="/ims/problems" query={q} page={page} size={10} total={r.data.total} /></>}</section></>;
+}

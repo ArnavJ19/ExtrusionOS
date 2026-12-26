@@ -37,9 +37,13 @@ const REVIEWED_ROUTES = {
   "app/api/customer/v1/[...resource]/route.ts": /Bearer/,
   "app/api/exports/database/route.ts": /auth\.getUser\(\)/,
   "app/api/floor/shift-jobs/route.ts": /rpc\("get_floor_shift_jobs"\)[\s\S]*42501/,
+  // Incoming email of the dealers: the mail provider's secret, compared in constant time, before the body is read.
+  "app/api/email/inbound/route.ts": /same\(request\.headers\.get\("x-email-webhook-secret"\), process\.env\.INBOUND_EMAIL_SECRET\)\) return[\s\S]*request\.text\(\)/,
   "app/api/foundry/instruments/route.ts": /Bearer \(\[a-f0-9\]\{64\}\)/,
   "app/api/health/live/route.ts": /./,
   "app/api/health/route.ts": /HEALTH_CHECK_TOKEN/,
+  // PIN sign-in: the registered device's random key, checked with the PIN by a service-only database function.
+  "app/api/pin/route.ts": /deviceKey\(\)[\s\S]*trade_pin_worker[\s\S]*token_hash: hashKey\(key\)/,
   "app/api/portal/orders/[id]/summary/route.ts": /auth\.getUser\(\)/,
   "app/api/service-files/route.ts": /serviceRpc/,
   "app/api/whatsapp/webhook/route.ts": /verifySignature\(raw, request\.headers\.get\("x-hub-signature-256"\), process\.env\.WHATSAPP_APP_SECRET\)/,

@@ -13,6 +13,9 @@ test("finance workstream keeps receipts, cash, Tally and close connected on desk
   let browser;
   try {
     const { f } = fixture;
+    // The October close below needs October activity. inv1 is dated 50 days back, which leaves
+    // October from 21 December; pin it inside the month (as in AP-085).
+    await f.seed("update invoices set invoice_date='2026-10-20' where id=$1", [i.inv1]);
     await f.merchant();
     await f.promise();
     await f.promise({ invoice: i.inv1, disputed: 2500 });

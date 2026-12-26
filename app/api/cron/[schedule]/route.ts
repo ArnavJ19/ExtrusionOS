@@ -34,10 +34,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ sche
       ? await synchronizeBankFeed(admin).catch(() => ({ state: "failed" }))
       : null;
     const webhooks = schedule.data === "nightly" ? null : await deliverCustomerWebhooks(admin).catch(() => ({ errors: 1, state: "unavailable" }));
-    const partial = runs.some(run => run.state === "failed") || bankFeed?.state === "failed" || (webhooks?.errors ?? 0) > 0;
+    // Dealers: expired holds, late transfers, follow-ups and alert escalation. A database without the module has nothing to sweep.
+    const trade = schedule.data === "nightly" ? null : await admin.rpc("trade_sweep_run").then(r => r.error ? { state: ["PGRST202", "42883"].includes(r.error.code) ? "not_installed" : "failed" } : { state: "done" }, () => ({ state: "failed" }));
+    const partial = trade?.state === "failed" || runs.some(run => run.state === "failed") || bankFeed?.state === "failed" || (webhooks?.errors ?? 0) > 0;
     logEvent(partial ? "warn" : "info", "cron.finished", { schedule: schedule.data, jobs: runs.length, failed: runs.filter(run => run.state === "failed").length,
       webhook_errors: webhooks?.errors ?? 0, bank_feed: bankFeed?.state ?? null, ms: Date.now() - started });
-    return NextResponse.json({ schedule: schedule.data, runs, webhooks, ...(briefs ? { briefs } : {}), ...(bankFeed ? { bankFeed } : {}) },
+    return NextResponse.json({ schedule: schedule.data, runs, webhooks, ...(briefs ? { briefs } : {}), ...(bankFeed ? { bankFeed } : {}), ...(trade ? { trade } : {}) },
       { status: partial ? 207 : 200 });
   } catch {
     logEvent("error", "cron.not_configured", { schedule: schedule.data, ms: Date.now() - started });

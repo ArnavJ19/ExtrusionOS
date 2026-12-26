@@ -36,6 +36,10 @@ const nextConfig: NextConfig = {
     "/api/pdf/**/*": ["./public/fonts/pdf/**/*", "./public/brand/**/*"],
     "/api/service-files": ["./public/fonts/pdf/**/*"],
     "/api/customer/**/*": ["./public/fonts/pdf/**/*"],
+    // Dealer papers, reports and labels; approved papers also leave from a dealer page's action and from the delivery job.
+    "/api/ims/**/*": ["./public/fonts/pdf/**/*", "./public/brand/**/*"],
+    "/api/cron/**/*": ["./public/fonts/pdf/**/*", "./public/brand/**/*"],
+    "/ims/**/*": ["./public/fonts/pdf/**/*", "./public/brand/**/*"],
     "/dies/[id]": ["./public/fonts/pdf/**/*", "./public/brand/**/*"],
     "/profiles/[id]": ["./public/fonts/pdf/**/*", "./public/brand/**/*"],
     "/orders/[id]": ["./public/fonts/pdf/**/*", "./public/brand/**/*"],

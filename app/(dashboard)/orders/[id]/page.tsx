@@ -39,6 +39,7 @@ import { OrderProgressPanel } from "@/components/modules/orders/order-progress-p
 import { OrderProgressStrip } from "@/components/modules/execution/progress-strip";
 import { canReadExecution, canUseExecutionAction } from "@/lib/workflow/execution";
 import { buildDispatchProgress, buildOrderProgress } from "@/lib/orders/order-progress";
+import { DealerSupplyPanel } from "@/components/modules/dispatches/dealer-supply";
 import { loadDispatchPackingTotals } from "@/lib/dispatches/packing-history";
 import { OrderLineSchedulePanel } from "@/components/modules/orders/order-line-schedule";
 import { loadOrderLineSchedule } from "@/lib/workflow/order-line-schedule-loader";
@@ -254,6 +255,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
         {canUseExecutionAction(context.role, "message.prepare") ? <Link href={`/tasks/execution/new?action=message.prepare&template=order_confirmation&entity_id=${order.id}`} className="inline-flex min-h-11 items-center rounded-xl border bg-white px-4 py-2 text-sm font-bold">Prepare order confirmation</Link> : null}
         {canUseExecutionAction(context.role, "route.bind") ? <Link href={`/tasks/execution/new?action=route.bind&order_id=${order.id}`} className="inline-flex min-h-11 items-center rounded-xl border bg-white px-4 py-2 text-sm font-bold">Bind a workflow route</Link> : null}
       </nav> : null}
+      {!context.dealerId ? <DealerSupplyPanel orderId={id} /> : null}
       {showProgress ? <OrderProgressPanel progress={orderProgress} dispatch={dispatchProgress} jobsUnavailable={jobsUnavailable} canOpenJobs={can(context.role, "read", "production")} /> : null}
       {!context.dealerId && !context.role.startsWith("dealer") ? <PartialOrderProgress key={`${context.companyId}:${context.userId}:${id}`} orderId={id}/> : null}
       {lineSchedule ? <OrderLineSchedulePanel orderId={order.id} initial={lineSchedule.data} unavailableMessage={lineSchedule.message} canWrite={canSetLineSchedule(context.role)} /> : null}
@@ -442,7 +444,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <h3 className="font-bold tracking-tight text-slate-900">Billet Requirement & Allocation</h3>
-                <p className="mt-1 text-xs font-semibold text-slate-500">Calculated at 75% extrusion efficiency and allocated by alloy/diameter priority.</p>
+                <p className="mt-1 text-xs font-semibold text-slate-500">Calculated at 75% extrusion efficiency and allocated by alloy/diameter priority. Allocation is by metal weight, so short billets raise the number required.</p>
               </div>
               <Badge value={order.billet_allocation_status ?? "not_required"} />
             </CardHeader>

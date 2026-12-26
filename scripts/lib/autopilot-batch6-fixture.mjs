@@ -17,7 +17,7 @@ export async function seedPackedGoodsLine(f, invoiceId, { description = "Sliding
   let dispatch = inv.dispatch_id;
   if (!dispatch) {
     dispatch = randomUUID();
-    await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles) values($1,$2,$3,$4,current_date-20,'delivered',114,1)",
+    await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles) values($1,$2,$3,$4,private.business_today()-20,'delivered',114,1)",
       [dispatch, i.company, inv.order_id ?? (await f.order({ kg: 114, pieces: 20 })).order, `DC-${inv.invoice_number.slice(-8)}`]);
     await f.seed("update invoices set dispatch_id=$2 where id=$1", [invoiceId, dispatch]);
   }
@@ -56,7 +56,7 @@ export function addBatch6Helpers(f) {
   async function draftQuote({ rate = 230, status = "draft", customer = i.customer2 } = {}) {
     const q = f.next(), item = f.next();
     await f.seed(`insert into quotes(id,company_id,quote_number,customer_id,quote_date,valid_until,status,gst_percent,revision_number,created_by)
-      values($1,$2,$3,$4,current_date,current_date+15,$5,18,1,$6)`, [q, i.company, `Q-R-${q.slice(-4)}`, customer, status, i.sales]);
+      values($1,$2,$3,$4,private.business_today(),private.business_today()+15,$5,18,1,$6)`, [q, i.company, `Q-R-${q.slice(-4)}`, customer, status, i.sales]);
     await f.seed(`insert into quote_items(id,company_id,quote_id,profile_id,quantity_pieces,length_per_piece_m,section_weight_kg_per_m,billet_rate_per_kg,conversion_charge_per_kg,
         finishing_type,finishing_charge_type,finishing_charge,die_charge,packing_charge,transport_charge,other_charges,margin_percent,expected_recovery_percent,scrap_allowance_percent,gst_percent,revision_number)
       values($1,$2,$3,$4,100,6,0.95,$5,38,'mill_finish','per_kg',0,0,0,0,0,10,100,0,18,1)`, [item, i.company, q, i.profile2, rate]);
@@ -68,7 +68,7 @@ export function addBatch6Helpers(f) {
     const { quote } = await draftQuote({ rate: boundRate, status: "draft" });
     await f.seed("update quotes set status='sent', sent_at=now() where id=$1", [quote]);
     await f.seed(`insert into quote_rate_bindings(company_id,quote_id,revision_number,rate_type,basis,finishing_type,rate_id,rate,customer_specific,effective_from)
-      values($1,$2,1,'billet','per_kg',null,$3,$4,false,current_date-10)`, [i.company, quote, i.rateBillet, boundRate]);
+      values($1,$2,1,'billet','per_kg',null,$3,$4,false,private.business_today()-10)`, [i.company, quote, i.rateBillet, boundRate]);
     return quote;
   }
   /** A stores item 100 days old with production issues (kg) on the given days ago. */
@@ -76,7 +76,7 @@ export function addBatch6Helpers(f) {
     const id = await f.item(stock);
     await f.seed("update inventory_items set created_at=now()-make_interval(days=>$2::int) where id=$1", [id, ageDays]);
     for (const [daysAgo, qty] of issues) {
-      await f.seed("insert into inventory_movements(company_id,inventory_item_id,movement_type,quantity,unit,movement_date,created_by) values($1,$2,'production_issue',$3,'kg',current_date-$4::int,$5)",
+      await f.seed("insert into inventory_movements(company_id,inventory_item_id,movement_type,quantity,unit,movement_date,created_by) values($1,$2,'production_issue',$3,'kg',private.business_today()-$4::int,$5)",
         [i.company, id, qty, daysAgo, i.inventory]);
     }
     return id;
@@ -85,7 +85,7 @@ export function addBatch6Helpers(f) {
   async function rejectedReceipt({ received = 100, rejected = 20 } = {}) {
     const { po, line } = await f.incomingPo({ kg: received });
     const receipt = f.next(), rline = f.next();
-    await f.seed("insert into purchase_receipts(id,company_id,purchase_order_id,receipt_date,reference,idempotency_key,request_hash,created_by) values($1,$2,$3,current_date,'GRN-F',$4,'fixture',$5)",
+    await f.seed("insert into purchase_receipts(id,company_id,purchase_order_id,receipt_date,reference,idempotency_key,request_hash,created_by) values($1,$2,$3,private.business_today(),'GRN-F',$4,'fixture',$5)",
       [receipt, i.company, po, f.next(), i.inventory]);
     await f.seed("insert into purchase_receipt_lines(id,company_id,receipt_id,purchase_order_id,purchase_order_line_id,received_quantity,accepted_quantity,rejected_quantity,held_quantity) values($1,$2,$3,$4,$5,$6,$7,$8,0)",
       [rline, i.company, receipt, po, line, received, received - rejected, rejected]);
@@ -126,7 +126,7 @@ export async function createFloorFixture() {
   async function plannedJob({ die = i.die, kg = 300, due = 3, billetsShort = 0, number } = {}) {
     const order = next(), job = next(), line = next();
     await seed(`insert into orders(id,company_id,order_number,customer_id,order_date,expected_dispatch_date,priority,current_stage,billets_short,manufacturing_weight_kg,production_quantity_kg)
-      values($1,$2,$3,$4,current_date,current_date+$5::int,'normal','order_confirmed',$6,$7,$7)`, [order, i.company, `SO-P-${order.slice(-4)}`, i.customer2, due, billetsShort, kg]);
+      values($1,$2,$3,$4,private.business_today(),private.business_today()+$5::int,'normal','order_confirmed',$6,$7,$7)`, [order, i.company, `SO-P-${order.slice(-4)}`, i.customer2, due, billetsShort, kg]);
     await seed("insert into order_items(id,company_id,order_id,profile_id,die_id,item_description,quantity_pieces,length_per_piece_m,quantity_kg,section_weight_kg_per_m) values($1,$2,$3,$4,$5,'Track',50,6,$6,0.95)",
       [line, i.company, order, i.profile2, die, kg]);
     await seed(`insert into production_jobs(id,company_id,job_number,die_id,profile_id,status,planned_quantity_kg,pieces,length_per_piece_m,section_weight_kg_per_m,order_id,source_line_id)

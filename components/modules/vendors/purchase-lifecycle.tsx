@@ -18,6 +18,7 @@ import {
   type SupplierDocumentProposal
 } from "@/lib/workflow/purchase-lifecycle";
 import { OrderPriceChecks, PriceCheck } from "@/components/modules/vendors/purchase-price-check";
+import { focusLineSoon, LineActions, LineHeader, lineEntryKeyDown, selectNumberOnFocus } from "@/components/forms/line-entry";
 import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 
 
@@ -60,6 +61,12 @@ type PendingMutation =
   | { kind: "command"; input: PurchaseLifecycleInput; afterSuccess?: (result: PurchaseLifecycleResult) => Promise<void> | void }
   | { kind: "extract"; input: { fileName: string; text: string } };
 type ExtractedDocument = Extract<Awaited<ReturnType<typeof extractSupplierDocumentAction>>, { success: true }>['data'];
+
+// One row per line on wide screens; the same cells stack on tablets and phones.
+const orderGrid = "xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5.5rem_7rem_7rem_5rem_4.75rem]";
+const billGrid = "xl:grid-cols-[minmax(0,1fr)_7rem_5.5rem_7rem_8rem_7rem_4.75rem]";
+const cellText = "xl:sr-only";
+const lineList = "rounded-2xl border border-slate-200 [&_:is(input,select)]:scroll-mb-40";
 
 function kolkataToday() {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -491,6 +498,18 @@ export function PurchaseLifecycle({
     if (review) await continueReview(review);
   }
 
+  // A new line continues with the unit and GST rate of the line above it.
+  function addOrderLine() {
+    if (orderLines.length >= 100) return;
+    setOrderLines((old) => [...old, { description: "", specification: "", unit: old.at(-1)?.unit ?? "kg", quantity: "", rate: "", gst: old.at(-1)?.gst ?? "18" }]);
+    focusLineSoon('[data-line-list="order"]', orderLines.length);
+  }
+  function addBillLine() {
+    if (billLines.length >= 100) return;
+    setBillLines((old) => [...old, emptyLine()]);
+    focusLineSoon('[data-line-list="bill"]', billLines.length);
+  }
+
   async function rematchBill(id: string) {
     if (!currentBill || currentBill.id !== id || billDirty) return;
     const completed = async (result: PurchaseLifecycleResult) => {
@@ -546,7 +565,7 @@ export function PurchaseLifecycle({
       <p className="text-xs font-bold uppercase tracking-[0.24em] text-amber-300">Vendor operations / purchasing</p>
       <h1 className="mt-3 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Purchase orders with a receiving trail</h1>
       <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">Record what was ordered, what physically arrived, and what passed acceptance. A supplier bill only reaches expenses after its reviewed source and accepted quantities match.</p>
-      <p className="mt-3 text-xs text-slate-400">Accepted receipt quantities support matching only. This workflow does not post stock or payment entries.</p>
+      <p className="mt-3 text-xs text-slate-300">Accepted receipt quantities support matching only. This workflow does not post stock or payment entries.</p>
     </header>
 
     {notice ? <p role="status" aria-live="polite" className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">{notice}</p> : null}
@@ -557,14 +576,14 @@ export function PurchaseLifecycle({
     </section> : null}
 
     <fieldset disabled={busy || !!uncertainRequest} className="contents">
-    <nav aria-label="Purchasing workspace" className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3">
+    <nav aria-label="Purchasing workspace" className="mb-8 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3">
       <button type="button" onClick={() => setWorkspace("overview")} aria-current={workspace === "overview" ? "page" : undefined} className={`rounded-xl px-4 py-2 text-sm font-bold ${workspace === "overview" ? "bg-slate-950 text-white" : "text-slate-700 hover:bg-slate-100"}`}>Overview</button>
       {canManage ? <button type="button" onClick={() => setWorkspace("new-order")} aria-current={workspace === "new-order" ? "page" : undefined} className={`rounded-xl px-4 py-2 text-sm font-bold ${workspace === "new-order" ? "bg-slate-950 text-white" : "text-slate-700 hover:bg-slate-100"}`}>New purchase order</button> : null}
       {canManage ? <button type="button" onClick={() => setWorkspace("bill-review")} aria-current={workspace === "bill-review" ? "page" : undefined} className={`rounded-xl px-4 py-2 text-sm font-bold ${workspace === "bill-review" ? "bg-slate-950 text-white" : "text-slate-700 hover:bg-slate-100"}`}>Review supplier bill</button> : null}
       {!uncertainRequest ? <Link href="/vendors/purchasing/database" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700">Full purchasing database</Link> : null}
     </nav>
 
-    {workspace === "new-order" && canManage ? <section className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.65fr)]">
+    {workspace === "new-order" && canManage ? <section className="grid gap-6">
       <form onSubmit={createOrder} className="space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-700">New purchase</p><h2 className="mt-1 text-2xl font-extrabold text-slate-950">Draft a purchase order</h2></div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -572,20 +591,25 @@ export function PurchaseLifecycle({
           <label className="text-sm font-semibold text-slate-700">Order date<input required type="date" value={orderDate} onChange={(event) => setOrderDate(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5" /></label>
         </div>
         <div className="space-y-3">
-          {orderLines.map((line, index) => <fieldset key={index} className="grid gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-6">
-            <legend className="px-1 text-sm font-bold text-slate-800">Line {index + 1}</legend>
-            <label className="text-xs font-semibold text-slate-600 sm:col-span-3">Material / service<input required value={line.description} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, description: event.target.value } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label>
-            <label className="text-xs font-semibold text-slate-600 sm:col-span-3">Specification<input required value={line.specification} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, specification: event.target.value } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label>
-            <label className="text-xs font-semibold text-slate-600">Unit<select value={line.unit} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, unit: event.target.value as PurchaseUnit } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">{["kg", "m", "piece", "set", "box", "lot"].map((unit) => <option key={unit}>{unit}</option>)}</select></label>
-            <label className="text-xs font-semibold text-slate-600">Ordered qty<input required min="0.001" step="0.001" type="number" value={line.quantity} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, quantity: event.target.value } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label>
-            <label className="text-xs font-semibold text-slate-600">Rate INR / unit<input required min="0" step="0.01" type="number" value={line.rate} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, rate: event.target.value } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label>
-            <label className="text-xs font-semibold text-slate-600">GST %<input required min="0" max="100" step="0.01" type="number" value={line.gst} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, gst: event.target.value } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></label>
-            <div className="flex items-end"><button type="button" disabled={orderLines.length === 1} onClick={() => setOrderLines((old) => old.filter((_, rowIndex) => rowIndex !== index))} className="rounded-lg px-3 py-2 text-xs font-bold text-slate-500 underline disabled:opacity-40">Remove line</button></div>
+          <div data-line-list="order" className={lineList} onFocus={selectNumberOnFocus} onKeyDown={(event) => lineEntryKeyDown(event, addOrderLine)}>
+          <LineHeader className={`gap-2 rounded-t-2xl ${orderGrid}`} columns={["Material / service", "Specification", "Unit", "Ordered qty", "Rate INR / unit", "GST %", ""]} />
+          {orderLines.map((line, index) => <fieldset key={index} data-line={index} className={`grid grid-cols-2 items-end gap-2 border-b border-slate-200 p-3 last:border-b-0 sm:grid-cols-6 xl:py-2 ${orderGrid}`}>
+            <legend className="col-span-2 float-left text-sm font-bold text-slate-800 sm:col-span-6 xl:sr-only">Line {index + 1}</legend>
+            <label data-line-field="description" className="text-xs font-semibold text-slate-600 col-span-2 sm:col-span-3 xl:col-span-1"><span className={cellText}>Material / service</span><input required value={line.description} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, description: event.target.value } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 px-3 py-2 text-sm" /></label>
+            <label data-line-field="specification" className="text-xs font-semibold text-slate-600 col-span-2 sm:col-span-3 xl:col-span-1"><span className={cellText}>Specification</span><input required value={line.specification} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, specification: event.target.value } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 px-3 py-2 text-sm" /></label>
+            <label className="text-xs font-semibold text-slate-600"><span className={cellText}>Unit</span><select value={line.unit} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, unit: event.target.value as PurchaseUnit } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 bg-white px-3 py-2 text-sm">{["kg", "m", "piece", "set", "box", "lot"].map((unit) => <option key={unit}>{unit}</option>)}</select></label>
+            <label data-line-field="quantity" className="text-xs font-semibold text-slate-600"><span className={cellText}>Ordered qty</span><input required min="0.001" step="0.001" type="number" value={line.quantity} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, quantity: event.target.value } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 px-3 py-2 text-sm" /></label>
+            <label data-line-field="rate" className="text-xs font-semibold text-slate-600"><span className={cellText}>Rate INR / unit</span><input required min="0" step="0.01" type="number" value={line.rate} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, rate: event.target.value } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 px-3 py-2 text-sm" /></label>
+            <label data-line-field="gst" className="text-xs font-semibold text-slate-600"><span className={cellText}>GST %</span><input required min="0" max="100" step="0.01" type="number" value={line.gst} onChange={(event) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, gst: event.target.value } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 px-3 py-2 text-sm" /></label>
+            <LineActions label={`line ${index + 1}`}
+              onDuplicate={orderLines.length >= 100 ? undefined : () => { setOrderLines((old) => [...old.slice(0, index + 1), { ...old[index], price_flagged: undefined, price_reason: undefined }, ...old.slice(index + 1)]); focusLineSoon('[data-line-list="order"]', index + 1); }}
+              onRemove={orderLines.length === 1 ? undefined : () => setOrderLines((old) => old.filter((_, rowIndex) => rowIndex !== index))} />
             <PriceCheck description={line.description} unit={line.unit} vendorId={orderVendor} rate={line.rate} reason={line.price_reason ?? ""}
               onReason={(value) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, price_reason: value } : row))}
               onFlag={(flagged) => setOrderLines((old) => old.map((row, rowIndex) => rowIndex === index && Boolean(row.price_flagged) !== flagged ? { ...row, price_flagged: flagged } : row))} />
           </fieldset>)}
-          <button type="button" disabled={orderLines.length >= 100} onClick={() => setOrderLines((old) => [...old, { description: "", specification: "", unit: "kg", quantity: "", rate: "", gst: "18" }])} className="text-sm font-bold text-slate-700 underline">Add another PO line</button>
+          </div>
+          <button type="button" disabled={orderLines.length >= 100} onClick={addOrderLine} className="text-sm font-bold text-slate-700 underline">Add another PO line</button>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-semibold text-slate-700">Expected total freight (INR)<input min="0" step="0.01" type="number" value={expectedFreight} onChange={(event) => setExpectedFreight(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5" /></label>
@@ -614,8 +638,8 @@ export function PurchaseLifecycle({
           </div>
           {canReceive && order.status === "open" ? <button type="button" onClick={() => openReceipt(order.id, line.id, line.unit)} className="mt-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700">Record this receipt</button> : null}
         </div>)}</div>
-        <button type="button" onClick={() => openOrder(order.id)} className="mt-4 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700">Open full PO</button>
-        {canManage && order.status === "draft" ? <button type="button" onClick={() => issueOrder(order.id)} disabled={busy} className="mt-4 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white">Issue PO for receiving</button> : null}
+        <div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={() => openOrder(order.id)} className="min-h-11 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700">Open full PO</button>
+        {canManage && order.status === "draft" ? <button type="button" onClick={() => issueOrder(order.id)} disabled={busy} className="min-h-11 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white">Issue PO for receiving</button> : null}</div>
       </article>)}</div>}
     </section> : null}
 
@@ -655,8 +679,8 @@ export function PurchaseLifecycle({
       <p className="mt-3 text-xs text-slate-600">Accepted + rejected + held must exactly equal actual received. Rejected and held quantities are never treated as accepted.</p>
     </form> : null}
 
-    {workspace === "bill-review" ? <section className="grid gap-6 xl:grid-cols-[minmax(18rem,0.7fr)_minmax(0,1.3fr)]">
-      {sourceText && source?.id === (initialSelection?.kind === "document" ? initialSelection.id : null) ? <details className="rounded-xl border bg-white p-4 xl:col-span-2">
+    {workspace === "bill-review" ? <section className="grid gap-6">
+      {sourceText && source?.id === (initialSelection?.kind === "document" ? initialSelection.id : null) ? <details className="rounded-xl border bg-white p-4">
         <summary className="cursor-pointer font-semibold">Read the assisted transcription</summary>
         <pre className="mt-3 whitespace-pre-wrap break-words text-sm">{sourceText}</pre>
       </details> : null}
@@ -665,7 +689,7 @@ export function PurchaseLifecycle({
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-700">Supplier document</p><h2 className="mt-1 text-xl font-extrabold text-slate-950">Extract text for review</h2>
         <p className="mt-3 text-sm leading-6 text-slate-600">Upload a real text or CSV invoice. Extraction proposes values only. Missing and conflicting fields are flagged, and every bill field still requires review against the source.</p>
         <label className="mt-5 block text-sm font-bold text-slate-700">Invoice text or CSV<input type="file" accept=".txt,.csv,text/plain,text/csv" onChange={extractDocument} className="mt-2 block w-full rounded-xl border border-slate-300 bg-white p-2 text-sm" /></label>
-        {source ? <div className="mt-4 rounded-2xl bg-slate-50 p-4"><p className="font-bold text-slate-900">{source.source_name}</p><p className="mt-1 break-all font-mono text-[11px] text-slate-500">SHA-256 {source.source_hash}</p>
+        {source ? <div className="mt-4 rounded-2xl bg-slate-50 p-4"><p className="font-bold text-slate-900">{source.source_name}</p><p className="mt-1 break-all font-mono text-xs text-slate-500">SHA-256 {source.source_hash}</p>
           <p className="mt-3 text-xs font-bold text-amber-900">Review flags: {source.uncertain_fields.length ? source.uncertain_fields.join(", ") : "None"}</p>
           <p className="mt-2 text-xs text-slate-600">These fields are suggestions until a person reviews and confirms the exact uploaded source version.</p></div> : null}
       </div>
@@ -684,20 +708,23 @@ export function PurchaseLifecycle({
             <label className="text-sm font-semibold text-slate-700">Due date<input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5" /></label>
           </div>
           <div className="space-y-3">
+            <div data-line-list="bill" className={lineList} onFocus={selectNumberOnFocus} onKeyDown={(event) => lineEntryKeyDown(event, addBillLine)}>
+            <LineHeader className={`gap-2 rounded-t-2xl ${billGrid}`} columns={["Matched PO line", "Billed quantity", "Unit", "Billed rate", "Base amount", "Line tax", ""]} />
             {billLines.map((line, index) => {
               const activeOrder = availableOrders.find((order) => order.id === purchaseOrderId);
-              return <fieldset key={index} className="grid gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-3">
-                <legend className="px-1 text-sm font-bold text-slate-800">Billed line {index + 1}</legend>
-                <label className="text-xs font-semibold text-slate-600 sm:col-span-3">Matched PO line<select required value={line.purchase_order_line_id} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, purchase_order_line_id: event.target.value } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2"><option value="">Choose a line</option>{activeOrder?.lines?.map((poLine) => <option key={poLine.id} value={poLine.id}>{poLine.description} / {poLine.specification} / {poLine.unit}</option>)}</select></label>
-                <label className="text-xs font-semibold text-slate-600">Billed quantity<input required type="number" min="0.001" step="0.001" value={line.quantity} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, quantity: event.target.value } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" /></label>
-                <label className="text-xs font-semibold text-slate-600">Unit<select required value={line.unit} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, unit: event.target.value } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2"><option value="">Choose unit</option>{["kg", "m", "piece", "set", "box", "lot"].map((unit) => <option key={unit}>{unit}</option>)}</select></label>
-                <label className="text-xs font-semibold text-slate-600">Billed rate<input required type="number" min="0" step="0.01" value={line.rate} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, rate: event.target.value } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" /></label>
-                <label className="text-xs font-semibold text-slate-600">Base amount<input required type="number" min="0" step="0.01" value={line.base_amount} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, base_amount: event.target.value } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" /></label>
-                <label className="text-xs font-semibold text-slate-600">Line tax<input required type="number" min="0" step="0.01" value={line.tax_amount} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, tax_amount: event.target.value } : row))} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" /></label>
-                <button type="button" disabled={billLines.length <= 1} onClick={() => setBillLines((old) => old.filter((_, rowIndex) => rowIndex !== index))} className="justify-self-start rounded-lg px-2 py-2 text-xs font-bold text-slate-500 underline disabled:opacity-40">Remove line</button>
+              return <fieldset key={index} data-line={index} className={`grid grid-cols-2 items-end gap-2 border-b border-slate-200 p-3 last:border-b-0 sm:grid-cols-5 xl:py-2 ${billGrid}`}>
+                <legend className="col-span-2 float-left text-sm font-bold text-slate-800 sm:col-span-5 xl:sr-only">Billed line {index + 1}</legend>
+                <label className="text-xs font-semibold text-slate-600 col-span-2 sm:col-span-5 xl:col-span-1"><span className={cellText}>Matched PO line</span><select required value={line.purchase_order_line_id} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, purchase_order_line_id: event.target.value } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 bg-white px-3 py-2"><option value="">Choose a line</option>{activeOrder?.lines?.map((poLine) => <option key={poLine.id} value={poLine.id}>{poLine.description} / {poLine.specification} / {poLine.unit}</option>)}</select></label>
+                <label data-line-field="quantity" className="text-xs font-semibold text-slate-600"><span className={cellText}>Billed quantity</span><input required type="number" min="0.001" step="0.001" value={line.quantity} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, quantity: event.target.value } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 bg-white px-3 py-2" /></label>
+                <label className="text-xs font-semibold text-slate-600"><span className={cellText}>Unit</span><select required value={line.unit} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, unit: event.target.value } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 bg-white px-3 py-2"><option value="">Choose unit</option>{["kg", "m", "piece", "set", "box", "lot"].map((unit) => <option key={unit}>{unit}</option>)}</select></label>
+                <label data-line-field="rate" className="text-xs font-semibold text-slate-600"><span className={cellText}>Billed rate</span><input required type="number" min="0" step="0.01" value={line.rate} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, rate: event.target.value } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 bg-white px-3 py-2" /></label>
+                <label data-line-field="base_amount" className="text-xs font-semibold text-slate-600"><span className={cellText}>Base amount</span><input required type="number" min="0" step="0.01" value={line.base_amount} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, base_amount: event.target.value } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 bg-white px-3 py-2" /></label>
+                <label data-line-field="tax_amount" className="text-xs font-semibold text-slate-600"><span className={cellText}>Line tax</span><input required type="number" min="0" step="0.01" value={line.tax_amount} onChange={(event) => setBillLines((old) => old.map((row, rowIndex) => rowIndex === index ? { ...row, tax_amount: event.target.value } : row))} className="mt-1 block w-full rounded-lg xl:mt-0 border border-slate-300 bg-white px-3 py-2" /></label>
+                <LineActions label={`billed line ${index + 1}`} onRemove={billLines.length <= 1 ? undefined : () => setBillLines((old) => old.filter((_, rowIndex) => rowIndex !== index))} />
               </fieldset>;
             })}
-            <button type="button" disabled={billLines.length >= 100} onClick={() => setBillLines((old) => [...old, emptyLine()])} className="text-sm font-bold text-slate-700 underline">Add another invoice line</button>
+            </div>
+            <button type="button" disabled={billLines.length >= 100} onClick={addBillLine} className="text-sm font-bold text-slate-700 underline">Add another invoice line</button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <label className="text-sm font-semibold text-slate-700">Tax total<input required type="number" min="0" step="0.01" value={billTax} onChange={(event) => setBillTax(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2" /></label>

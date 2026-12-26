@@ -58,10 +58,18 @@ test("the server routes derive authority on the server and keep the service key 
   const create = read("app/api/access/logins/route.ts");
   assert.match(create, /\["owner", "admin"\]\.includes\(context\.role\)/);
   assert.match(create, /rpc\("create_staff_login"/);
-  assert.match(create, /rpc\("activate_staff_login"/);
-  assert.match(create, /email_confirm: true/);
-  assert.match(create, /async function abandon[\s\S]*deleteUser/);
+  assert.match(create, /finishStaffLogin\(input, email, invitationId, tokenHash\)/);
   assert.doesNotMatch(create, /company_id/);
+  // The second half is shared with the dealer login route and can only run on the server.
+  const finish = read("lib/auth/staff-login-server.ts");
+  assert.match(finish, /^import "server-only";/);
+  assert.match(finish, /rpc\("activate_staff_login"/);
+  assert.match(finish, /email_confirm: true/);
+  assert.match(finish, /async function abandon[\s\S]*deleteUser/);
+  const dealer = read("app/api/ims/logins/route.ts");
+  assert.match(dealer, /if \(!hq && session\.role !== "dealer_admin"\) return no/);
+  assert.match(dealer, /if \(input\.kind !== "dealer_staff"\) return no/);
+  assert.match(dealer, /rpc\("trade_staff_login", \{ p_payload: base \}\)/, "a dealer's request carries no dealer and no role");
   const reset = read("app/api/access/logins/[id]/password/route.ts");
   assert.match(reset, /rpc\("authorize_staff_password_reset"[\s\S]*updateUserById/);
   const forms = read("components/modules/settings/staff-login-forms.tsx");

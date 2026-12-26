@@ -295,8 +295,8 @@ test("AP-010 each bundle records whether its weight came from the scale or was t
 test("AP-034 released stock proposes reservations to waiting lines by priority then promise date; one acceptance reserves through the stock allocation; a mismatched finish or held stock is not proposed", async () => {
   const late = await f.order({ kg: 285, pieces: 50, length: 6 });
   const urgent = await f.order({ kg: 114, pieces: 20, length: 6 });
-  await f.seed("update orders set priority='urgent', expected_dispatch_date=current_date+20 where id=$1", [urgent.order]);
-  await f.seed("update orders set expected_dispatch_date=current_date+5 where id=$1", [late.order]);
+  await f.seed("update orders set priority='urgent', expected_dispatch_date=private.business_today()+20 where id=$1", [urgent.order]);
+  await f.seed("update orders set expected_dispatch_date=private.business_today()+5 where id=$1", [late.order]);
   const held = await f.stock({ pieces: 50, qc: "on_hold" });
   assert.equal((await f.openProposals("stock.reservation")).length, 0, "held stock is not offered");
   await f.raw("update profile_stock_batches set qc_status='released', qc_released_at=now() where id=$1", [held]);

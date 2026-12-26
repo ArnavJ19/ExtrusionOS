@@ -13,7 +13,7 @@ import { calculateSystemCosting } from "../lib/systems-configurator/costing-engi
 import { glassDeductions } from "../lib/systems-configurator/glass-deductions.ts";
 
 const base = { quantity_pieces: 10, length_per_piece_m: 5, section_weight_kg_per_m: 2, billet_rate_per_kg: 200,
-  conversion_charge_per_kg: 10, finishing_charge_type: "per_kg", finishing_charge: 5, die_charge: 30,
+  conversion_charge_per_kg: 10, expected_recovery_percent: 100, finishing_charge_type: "per_kg", finishing_charge: 5, die_charge: 30,
   packing_charge: 40, transport_charge: 50, other_charges: 60, margin_percent: 20, minimum_margin_percent: 20 };
 
 test("BL-01 real profile perimeter drives finishing; missing perimeter is explicitly uncosted", () => {

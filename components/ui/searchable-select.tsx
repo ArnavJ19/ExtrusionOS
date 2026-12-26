@@ -37,9 +37,11 @@ type SearchableSelectProps = {
   /** AP-025: label types (for example dispatch_package, inventory_batch, die, billet_batch) a USB scanner may fill this
    * field with. An option matches the scanned record by its value or by the ids in its optional `scanIds`. */
   scanAccept?: readonly string[];
+  /** For line rows: the selection is not repeated under the field, and the list may be wider than its column. */
+  compact?: boolean;
 };
 
-export function SearchableSelect({ value, options, onChange, placeholder = "Select", disabled, className, emptyText = "No matching options", onSearchChange, searching = false, ariaLabel, inputId, ariaDescribedBy, invalid, required, error, onRetry, recentKey, scanAccept }: SearchableSelectProps) {
+export function SearchableSelect({ value, options, onChange, placeholder = "Select", disabled, className, emptyText = "No matching options", onSearchChange, searching = false, ariaLabel, inputId, ariaDescribedBy, invalid, required, error, onRetry, recentKey, scanAccept, compact = false }: SearchableSelectProps) {
   const id = useId();
   const listId = `${id}-options`;
   const selected = options.find((option) => option.value === value) ?? null;
@@ -144,7 +146,7 @@ export function SearchableSelect({ value, options, onChange, placeholder = "Sele
       if (!event.currentTarget.contains(event.relatedTarget)) closeSoon();
     }}>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
         <input
           ref={inputRef}
           id={inputId ?? id}
@@ -192,22 +194,22 @@ export function SearchableSelect({ value, options, onChange, placeholder = "Sele
         />
         <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
           {value && !disabled ? (
-            <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-700" onMouseDown={(event) => event.preventDefault()} onClick={() => { onChange(""); setQuery(""); setQuerySelection(""); setOpen(false); }} aria-label="Clear selection">
+            <button type="button" tabIndex={compact ? -1 : undefined} className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-700" onMouseDown={(event) => event.preventDefault()} onClick={() => { onChange(""); setQuery(""); setQuerySelection(""); setOpen(false); }} aria-label="Clear selection">
               <X className="h-4 w-4" />
             </button>
           ) : null}
-          <ChevronDown className="h-4 w-4 text-neutral-400" />
+          <ChevronDown className="h-4 w-4 text-neutral-500" />
         </div>
       </div>
       {scanNote ? <p role={scanNote.tone === "error" ? "alert" : "status"} className={cn("mt-1 text-xs font-semibold", scanNote.tone === "error" ? "text-red-800" : "text-emerald-800")}>{scanNote.text}</p> : null}
-      {value ? <p id={`${id}-selection`} className="mt-1 text-xs font-medium text-neutral-600 [overflow-wrap:anywhere]">{selected ? [selected.label, selected.description, selected.disabledReason].filter(Boolean).join(" | ") : "Selected record details unavailable. Search again or clear this selection."}</p> : null}
+      {value ? <p id={`${id}-selection`} className={compact ? "sr-only" : "mt-1 text-xs font-medium text-neutral-600 [overflow-wrap:anywhere]"}>{selected ? [selected.label, selected.description, selected.disabledReason].filter(Boolean).join(" | ") : searching ? "Loading the selected record..." : "Selected record details unavailable. Search again or clear this selection."}</p> : null}
       {open && !disabled ? (
-        <div className="absolute z-30 mt-2 max-h-64 w-full overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-1 shadow-xl">
+        <div className={cn("absolute z-30 mt-2 max-h-64 w-full overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-1 shadow-xl", compact && "sm:min-w-[24rem]")}>
           {error ? <div role="alert" className="px-3 py-3 text-sm text-red-800">Lookup unavailable. Your selection is retained.{onRetry ? <button type="button" className="mt-2 block min-h-10 rounded-lg border border-red-200 px-3 font-semibold" onClick={onRetry}>Retry lookup</button> : null}</div> : null}
           <div id={listId} role="listbox" aria-label={`${ariaLabel ?? placeholder} options`} aria-busy={searching || undefined}>
           {error ? null : searching ? <div role="status" className="px-3 py-4 text-sm font-semibold text-neutral-500">Searching...</div> : filteredOptions.length ? filteredOptions.map((option, index) => (
             <div key={option.value} role="none">
-              {recentCount && (index === 0 || index === recentCount) ? <div role="presentation" className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400">{index === 0 ? "Recently used" : "All"}</div> : null}
+              {recentCount && (index === 0 || index === recentCount) ? <div role="presentation" className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-neutral-500">{index === 0 ? "Recently used" : "All"}</div> : null}
               <div
                 id={`${listId}-${index}`}
                 role="option"

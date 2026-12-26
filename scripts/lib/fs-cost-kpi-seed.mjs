@@ -56,7 +56,7 @@ export async function seedCosting(f, { press: pressId = null } = {}) {
   await f.seed("insert into packaging_material_movements(company_id,packaging_job_id,material_id,movement_type,quantity) values($1,$2,$3,'issue',15),($1,$2,$3,'restore',3)", [i.company, pack, material]);
   // Freight on A's dispatch (billed INR 5,000 over a chosen INR 5,400) and another cost booked to the job (INR 1,180 incl. INR 180 GST).
   const dispatch = f.next();
-  await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles,actual_dispatched_at) values($1,$2,$3,'DC-FS12-A',current_date,'dispatched',900,3,now())",
+  await f.seed("insert into dispatches(id,company_id,order_id,dispatch_number,dispatch_date,delivery_status,total_weight_kg,number_of_bundles,actual_dispatched_at) values($1,$2,$3,'DC-FS12-A',private.business_today(),'dispatched',900,3,now())",
     [dispatch, i.company, a.order]);
   await f.seed(`insert into freight_decisions(company_id,target_kind,target_id,status,decision,weight_kg,proposed_amount,chosen_amount,billed_amount,billed_source,billed_at,decided_by) values($1,'dispatch',$2,'current','accepted',900,5400,5400,5000,'entered',now(),$3)`,
     [i.company, dispatch, i.owner]);
@@ -65,16 +65,16 @@ export async function seedCosting(f, { press: pressId = null } = {}) {
   // Revenue: INR 3,00,000 invoiced on A's order, INR 10,000 credited.
   const invoice = f.next();
   await f.seed(`insert into invoices(id,company_id,customer_id,order_id,dispatch_id,invoice_number,invoice_date,due_date,status,subtotal,tax_total,grand_total,amount_paid,issued_at)
-    values($1,$2,$3,$4,$5,'OMX/26-27/FS12',current_date,current_date+30,'sent',300000,54000,354000,0,now())`, [invoice, i.company, i.customer2, a.order, dispatch]);
+    values($1,$2,$3,$4,$5,'OMX/26-27/FS12',private.business_today(),private.business_today()+30,'sent',300000,54000,354000,0,now())`, [invoice, i.company, i.customer2, a.order, dispatch]);
   await f.seed(`insert into credit_notes(company_id,invoice_id,dispatch_id,credit_note_number,credit_date,reason,subtotal,tax_total,grand_total,status,idempotency_key)
-    values($1,$2,$3,'CN-FS12-1',current_date,'Short length',10000,1800,11800,'issued',gen_random_uuid())`, [i.company, invoice, dispatch]);
+    values($1,$2,$3,'CN-FS12-1',private.business_today(),'Short length',10000,1800,11800,'issued',gen_random_uuid())`, [i.company, invoice, dispatch]);
   await f.seed("update invoices set credited_amount=11800 where id=$1", [invoice]);
   // Energy for the day, named by the press code as the energy screen stores it.
   const reading = f.next();
   await f.seed("insert into energy_readings(id,company_id,machine_id,reading_date,energy_type,consumption,unit,rate_per_unit,total_cost,production_kg,cost_per_kg) values($1,$2,'P2',$3,'electricity',500,'kWh',8,4000,1000,4)",
     [reading, i.company, day]);
   // Press-hour rate from a week ago and a recoverable-scrap credit rate.
-  await f.seed("insert into job_cost_rates(company_id,kind,machine_id,rate,effective_from,created_by) values($1,'press_hour',$2,4000,current_date-7,$3),($1,'scrap_credit_kg',null,150,current_date-7,$3)",
+  await f.seed("insert into job_cost_rates(company_id,kind,machine_id,rate,effective_from,created_by) values($1,'press_hour',$2,4000,private.business_today()-7,$3),($1,'scrap_credit_kg',null,150,private.business_today()-7,$3)",
     [i.company, press, i.owner]);
   return { day, press, dieA, dieB, quote, qitem, orderA: a.order, orderB: b.order, jobA, jobB, lot, dispatch, invoice, reading, material };
 }
@@ -85,7 +85,7 @@ export async function seedRuns(f, { profile, count = 10, startDaysAgo = 30 }) {
   for (let n = 0; n < count; n++) {
     const id = f.next();
     await f.seed(`insert into production_jobs(id,company_id,order_id,profile_id,status,planned_date,planned_quantity_kg,actual_quantity_kg,completed_at,job_number)
-      values($1,$2,$7,$3,'completed',current_date-$4::int,900,$5,now()-make_interval(days=>$4::int),$6)`, [id, i.company, profile, startDaysAgo - n, 850 + n * 2, `JOB-RUN-${id.slice(-4)}`, i.order]);
+      values($1,$2,$7,$3,'completed',private.business_today()-$4::int,900,$5,now()-make_interval(days=>$4::int),$6)`, [id, i.company, profile, startDaysAgo - n, 850 + n * 2, `JOB-RUN-${id.slice(-4)}`, i.order]);
     await f.seed(`insert into foundry_billets(id,company_id,foundry_batch_id,billet_code,billet_number,billet_diameter_inch,billet_diameter_mm,billet_length_mm,alloy,temper,weight_kg,measured_weight_kg,production_job_id,status)
       values($1,$2,$3,$4,1,7,177.8,800,'6063','T5',1000,1000,$5,'consumed')`, [f.next(), i.company, f.next(), `BL-RUN-${id.slice(-4)}`, id]);
     jobs.push(id);

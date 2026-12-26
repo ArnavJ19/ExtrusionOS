@@ -1,4 +1,5 @@
 import { isInternalStaffEmail } from "../auth/staff-logins.ts";
+import { neverLeft } from "./whatsapp-cloud.ts";
 
 export type EmailPayload = {
   to: string;
@@ -7,11 +8,18 @@ export type EmailPayload = {
   html?: string;
   /** Base64 file contents (FS-78 scheduled Excel reports); passed to Resend or the webhook as-is. */
   attachments?: { filename: string; content: string }[];
+  /** Shown to the receiver in place of EMAIL_FROM's own name; the sending address stays EMAIL_FROM. */
+  from_name?: string;
+  reply_to?: string;
+  headers?: Record<string, string>;
+  /** The provider sends a message with the same key only once. */
+  idempotency_key?: string;
 };
 
 export type EmailResult =
   | { success: true; provider: "webhook" | "resend"; id?: string | null }
-  | { success: false; error: string };
+  /** `uncertain`: the connection broke while it was sent; it may have left. */
+  | { success: false; error: string; uncertain?: boolean };
 
 export async function sendEmail(payload: EmailPayload): Promise<EmailResult> {
   // Username-only staff logins have an internal sign-in address that receives no mail.
@@ -34,7 +42,7 @@ export async function sendEmail(payload: EmailPayload): Promise<EmailResult> {
       if (!response.ok) return { success: false, error: result.error ?? `Email webhook returned ${response.status}` };
       return { success: true, provider: "webhook", id: result.id ?? null };
     } catch (error) {
-      return { success: false, error: getEmailError(error, "Email webhook request failed") };
+      return { success: false, error: getEmailError(error, "Email webhook request failed"), ...(neverLeft(error) ? {} : { uncertain: true }) };
     }
   }
 
@@ -48,21 +56,23 @@ export async function sendEmailWithResend(payload: EmailPayload): Promise<EmailR
   if (!resendApiKey) return { success: false, error: "RESEND_API_KEY is not configured" };
   if (!from) return { success: false, error: "EMAIL_FROM is not configured" };
 
+  const { from_name, idempotency_key, ...rest } = payload, address = from.match(/<([^<>]+)>/)?.[1] ?? from, shown = from_name?.replace(/["\\<>\r\n]/g, " ").trim();
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         authorization: `Bearer ${resendApiKey}`,
-        "content-type": "application/json"
+        "content-type": "application/json",
+        ...(idempotency_key ? { "idempotency-key": idempotency_key } : {})
       },
-      body: JSON.stringify({ from, ...payload })
+      body: JSON.stringify({ from: shown ? `"${shown}" <${address}>` : from, ...rest })
     });
 
     const result = await response.json().catch(() => ({}));
     if (!response.ok) return { success: false, error: result.message ?? `Resend returned ${response.status}` };
     return { success: true, provider: "resend", id: result.id ?? null };
   } catch (error) {
-    return { success: false, error: getEmailError(error, "Resend request failed") };
+    return { success: false, error: getEmailError(error, "Resend request failed"), ...(neverLeft(error) ? {} : { uncertain: true }) };
   }
 }
 

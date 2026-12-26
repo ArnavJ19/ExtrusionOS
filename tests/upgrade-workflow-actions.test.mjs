@@ -11,7 +11,8 @@ test("instant find is bounded, scoped and excludes financial or private response
   const result = await f.instantFindAction("ORD-100");
   assert.equal(result.items.length, 1); assert.equal(result.items[0].id, ids.order);
   assert.equal(JSON.stringify(result).includes("999999"), false); assert.equal("order_value" in result.items[0], false);
-  assert.deepEqual(f.state.calls, [{ rpc: "search_records", args: { p_query: "ORD-100", p_limit: 24 } }]);
+  // Two bounded lookups, each limited by the database: Omalco's index, and the dealer records this role may open.
+  assert.deepEqual(f.state.calls, [{ rpc: "search_records", args: { p_query: "ORD-100", p_limit: 24 } }, { rpc: "trade_search", args: { p_query: "ORD-100", p_limit: 24 } }]);
 });
 test("quick actions point to an exact permitted source, with repricing restricted", async () => {
   const order = await f.instantFindAction("ORD-100"); assert.match(order.items[0].action.href, new RegExp(`order_id=${ids.order}`));

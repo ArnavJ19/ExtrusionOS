@@ -1,0 +1,6 @@
+{
+ "on": "2026-12-25",
+ "pages": 277,
+ "faults": 0,
+ "by": "scripts/verify-dealer-bi-browser.mjs, production build"
+}

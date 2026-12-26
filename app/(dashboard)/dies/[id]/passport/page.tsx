@@ -4,8 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { PageHeader } from "@/components/layout/page-header";
 import {
-  ApprovalForm, CloseFailure, FailureForm, FitnessCheck, FitnessView, ObservationForm, PassportSummary, RevokeApproval, box, day, when,
+  ApprovalForm, CloseFailure, FailureForm, FitnessCheck, FitnessView, ObservationForm, PassportSummary, RevokeApproval,
 } from "@/components/modules/dies/engineering";
+import { box, day, when } from "@/components/modules/dies/engineering-display";
 import { getSessionContext } from "@/lib/auth";
 import { dieEngineeringAction } from "@/lib/actions/die-engineering";
 import {

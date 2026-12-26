@@ -1,0 +1,41 @@
+// Plain data without "use client": server pages read the titles, and the client form reads the fields.
+import { DENOMINATORS, DIE_TYPES, OCCURRENCE_TYPES, PROBLEM_CATEGORIES, SERVICE_EVENTS, SUGGESTION_CATEGORIES, SUGGESTION_RESPONSES, THRESHOLD_BASES, type ImprovementAction } from "@/lib/workflow/improvement";
+import type { ImprovementField as Field } from "@/lib/workflow/improvement-form";
+
+export const IMPROVEMENT_ACTION_FORMS: Record<ImprovementAction, { title: string; fields: Field[] }> = {
+  "problem.open": { title: "Open a recurring problem", fields: [{ key: "title", label: "Problem", max: 120 }, { key: "category", label: "Category", options: PROBLEM_CATEGORIES },
+    { key: "description", label: "What keeps happening", type: "note", max: 1000 }, { key: "owner_id", label: "Improvement owner", lookup: "employees" },
+    { key: "containment", label: "Immediate containment (optional)", type: "note", max: 500, optional: true, help: "What protects customers now, for example 100% inspection. This is not the fix." }] },
+  "problem.link": { title: "Link an occurrence", fields: [{ key: "source_type", label: "Kind of occurrence", options: OCCURRENCE_TYPES },
+    { key: "source_id", label: "Occurrence", lookup: "incidents", filterKey: "source_type", help: "Each occurrence belongs to one problem. Only adverse records are listed." }] },
+  "problem.unlink": { title: "Remove a wrongly linked occurrence", fields: [] },
+  "problem.investigate": { title: "Record the cause", fields: [{ key: "cause", label: "Cause", type: "note", max: 800 },
+    { key: "cause_basis", label: "Basis", options: { observation: "Observation (not yet established)", established: "Established by investigation" } },
+    { key: "cause_evidence", label: "Investigation evidence", type: "note", max: 500, optional: true, help: "Required when the cause is established: tests, photos, trial runs." }] },
+  "problem.plan": { title: "Plan the improvement and its trial", fields: [{ key: "proposed_action", label: "Proposed change", type: "note", max: 800 }, { key: "trial_scope", label: "Trial scope", max: 300, help: "Where and for how long, for example Press A for one week." },
+    { key: "review_date", label: "Effectiveness review date", type: "date" }, { key: "denominator", label: "Measure recurrence per", options: DENOMINATORS },
+    { key: "procedure_improvement_id", label: "Linked procedure change (optional)", lookup: "procedure_improvements", optional: true }] },
+  "problem.trial": { title: "Start the trial now", fields: [] },
+  "problem.cancel_trial": { title: "Cancel the trial", fields: [] },
+  "problem.review": { title: "Record the effectiveness review", fields: [{ key: "decision", label: "Decision", options: { effective: "Effective: close the problem", not_effective: "Not effective: investigate again" } },
+    { key: "evidence", label: "Evidence for the decision", type: "note", max: 500 }] },
+  "problem.reopen": { title: "Reopen the problem", fields: [] },
+  "problem.reassign": { title: "Change the improvement owner", fields: [{ key: "owner_id", label: "New owner", lookup: "employees" }] },
+  "suggestion.submit": { title: "Suggest an improvement", fields: [{ key: "category", label: "What kind of friction", options: SUGGESTION_CATEGORIES },
+    { key: "description", label: "What happened and what would help", type: "note", max: 1000, help: "Describe the step, not a person. Do not paste customer or salary details." },
+    { key: "evidence", label: "Supporting reference (optional)", max: 500, optional: true, help: "For example a photo number or record number. Draft form values are never attached." }] },
+  "suggestion.respond": { title: "Respond to the suggestion", fields: [{ key: "status", label: "Move to", options: SUGGESTION_RESPONSES },
+    { key: "response", label: "Response to the contributor", type: "note", max: 800 }, { key: "decline_reason", label: "Why it is declined", type: "note", max: 500, when: { status: ["declined"] } },
+    { key: "internal_note", label: "Internal note (process owners only, optional)", type: "note", max: 800, optional: true }] },
+  "suggestion.clarify": { title: "Add the requested clarification", fields: [{ key: "clarification", label: "Clarification", type: "note", max: 800 }] },
+  "suggestion.merge": { title: "Merge with a similar suggestion", fields: [{ key: "into_id", label: "Keep following under", lookup: "suggestions" }] },
+  "suggestion.link": { title: "Link to improvement work", fields: [{ key: "problem_id", label: "Recurring problem (optional)", lookup: "problems", optional: true },
+    { key: "procedure_improvement_id", label: "Procedure change (optional)", lookup: "procedure_improvements", optional: true }] },
+  "suggestion.reassign": { title: "Route to another process owner", fields: [{ key: "owner_id", label: "Process owner", lookup: "managers" }] },
+  "route.set": { title: "Route a kind of suggestion", fields: [{ key: "category", label: "Kind of suggestion", options: SUGGESTION_CATEGORIES }, { key: "owner_id", label: "Process owner", lookup: "managers" }] },
+  "threshold.propose": { title: "Propose a die service threshold", fields: [{ key: "die_type", label: "Die type (optional; blank applies to all dies)", options: DIE_TYPES, optional: true },
+    { key: "basis", label: "Count", options: THRESHOLD_BASES }, { key: "service_event", label: "Restart the count after", options: SERVICE_EVENTS },
+    { key: "warn_at", label: "Warn at", type: "number", step: "0.001", min: 1, help: "Kg allow three decimals; runs and days are whole numbers." }, { key: "rationale", label: "Technical rationale", type: "note", max: 500 }] },
+  "threshold.approve": { title: "Approve the threshold", fields: [] },
+  "threshold.retire": { title: "Retire the threshold", fields: [] }
+};

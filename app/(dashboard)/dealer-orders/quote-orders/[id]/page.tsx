@@ -29,7 +29,7 @@ export default async function DealerQuoteOrderDetailPage({ params }: { params: P
 
   const [historyResult, dispatchResult, fulfillmentResult] = await Promise.all([
     supabase.from("order_stage_history").select("id, stage, changed_at, remarks").eq("company_id", context.companyId).eq("order_id", id).order("changed_at", { ascending: false }),
-    supabase.from("dispatches").select("id, dispatch_number, dispatch_date, delivery_status, total_weight_kg").eq("company_id", context.companyId).eq("order_id", id).order("dispatch_date", { ascending: false }),
+    supabase.rpc("dealer_order_dispatches", { p_order: id }),
     supabase.from("order_dealer_stock_fulfillments_authorized").select("id, quote_item_id, profile_id, finishing_type, unit_rate, fulfilled_weight_kg, fulfilled_length_m, created_at").eq("company_id", context.companyId).eq("order_id", id).order("created_at", { ascending: false }),
   ]);
   const fulfillments = fulfillmentResult.data ?? [];
