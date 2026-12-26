@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { RECIPE_NUMBERS, type RecipeSettings } from "@/lib/intelligence/press-planning";
 import type { Option } from "@/lib/intelligence/options";
+import { profilePressRecommendationAction } from "@/lib/actions/press-recommendation";
+import type { PressOption } from "@/lib/calculations/press-selection";
 import { Empty, Failure, Loading, Message, Section, buttonClass, fsWrite, inputClass, secondaryClass, useFsRead, type Note } from "./shared";
 
 type Run = {
@@ -57,7 +59,7 @@ function readSettings(form: FormData): RecipeSettings {
 }
 
 function RecipeForm({ options, seed, ageingId, standard, suggestion, onSave, actual }: {
-  options: Option[]; seed?: RecipeSettings; ageingId?: string | null; standard?: Revision | null; suggestion?: Run | null;
+  options: Option[]; seed?: Partial<RecipeSettings>; ageingId?: string | null; standard?: Pick<Revision, "standard_kg_per_hour" | "standard_recovery_percent" | "die_change_minutes" | "note"> | null; suggestion?: Run | null;
   onSave: (data: FormData) => Promise<void>; actual?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
@@ -82,7 +84,7 @@ function RecipeForm({ options, seed, ageingId, standard, suggestion, onSave, act
       <label className="text-xs font-bold">Standard kg/hour<input name="rate" type="number" className={inputClass} required min="0.01" max="100000" step="0.01" defaultValue={suggestion?.kg_per_hour ?? standard?.standard_kg_per_hour} /></label>
       <label className="text-xs font-bold">Standard recovery (%)<input name="recovery" type="number" className={inputClass} required min="0.01" max="100" step="0.01" defaultValue={suggestion?.recovery_percent ?? standard?.standard_recovery_percent} /></label>
       <label className="text-xs font-bold">Die change (minutes)<input name="change" type="number" className={inputClass} required min="0" max="480" step="1" defaultValue={standard?.die_change_minutes} /></label>
-      <label className="text-xs font-bold">Source or revision note<input name="note" className={inputClass} required minLength={5} maxLength={300} /></label>
+      <label className="text-xs font-bold">Source or revision note<input name="note" className={inputClass} required minLength={5} maxLength={300} defaultValue={standard?.note} /></label>
     </div>}
     <button className={buttonClass} disabled={busy} type="submit">{busy ? "Saving…" : actual ? "Record actual settings" : "Save recipe draft"}</button>
   </form>;
@@ -94,6 +96,27 @@ function PairCard({ profile, machine, canManage }: { profile: string; machine: s
   const [message, setMessage] = useState<Note>(null);
   const [copy, setCopy] = useState(false);
   const [approving, setApproving] = useState(false);
+  const [calculated, setCalculated] = useState<{ option: PressOption; settings: Partial<RecipeSettings> } | null>(null);
+  const [calculating, setCalculating] = useState(false);
+  async function calculate() {
+    setCalculating(true); setMessage(null);
+    try {
+      const result = await profilePressRecommendationAction(profile);
+      if (!result.success) { setMessage({ tone: "error", text: result.error }); return; }
+      const { recommendation, quench } = result.data;
+      if (!recommendation.ok) { setMessage({ tone: "error", text: recommendation.message }); return; }
+      const option = recommendation.options.find(o => o.machine_id === machine);
+      if (!option) { setMessage({ tone: "error", text: "Enter this press's capacity and billet diameter in Machines first." }); return; }
+      if (!option.suitable) { setMessage({ tone: "error", text: `${option.machine_name} does not suit this profile: ${option.blockers[0]}` }); return; }
+      setCopy(false);
+      setCalculated({ option, settings: {
+        billet_temperature_c: option.billet_temperature_c, container_temperature_c: option.container_temperature_c, die_temperature_c: option.die_temperature_c,
+        billet_length_mm: option.billet_length_mm, ram_speed_mm_s: option.ram_speed_mm_s, exit_temperature_c: option.exit_temperature_c,
+        quench_type: quench ?? undefined, cut_plan: `${option.cut_length_m} m lengths, ${option.pieces_per_push} per push`
+      } });
+    } catch { setMessage({ tone: "error", text: "Could not calculate the settings. Try again." }); }
+    finally { setCalculating(false); }
+  }
   if (read.error) return <Failure text={read.error} />;
   if (!read.data) return <Loading what="recipe card" />;
   const { standard, draft, suggested, last_run, best_speed, best_recovery, history, ageing_options: ageing } = read.data;
@@ -116,17 +139,22 @@ function PairCard({ profile, machine, canManage }: { profile: string; machine: s
         setApproving(true);
         try {
           const saved = await fsWrite(rpc, "recipe.approve", { id: draft.id }, setMessage, "Recipe revision approved.");
-          if (saved) { setCopy(false); await read.reload(); }
+          if (saved) { setCopy(false); setCalculated(null); await read.reload(); }
         } finally { setApproving(false); }
       }}>Approve recipe</button>}
     </Section> : canManage && <Section title={standard ? "Draft a new revision" : "Draft the first standard"}>
       {suggested && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm">
         <p className="font-bold">Revision suggested from {suggested.job_number}</p>
         <p>{suggested.recovery_percent}% recovery and {suggested.kg_per_hour} kg/hour. The proposal uses measured runs against the current standard.</p>
-        <button type="button" className={secondaryClass} onClick={() => setCopy(!copy)}>{copy ? "Use the current standard" : "Copy measured settings"}</button>
+        <button type="button" className={secondaryClass} onClick={() => { setCalculated(null); setCopy(!copy); }}>{copy ? "Use the current standard" : "Copy measured settings"}</button>
       </div>}
-      <RecipeForm key={seedRun?.job_id ?? standard?.id ?? "new"} options={ageing} seed={seedRun?.actuals ?? standard?.settings} ageingId={seedRun?.ageing_recipe_id ?? standard?.ageing_recipe_id}
-        standard={standard} suggestion={seedRun} onSave={async form => {
+      <div className="space-y-2">
+        <button type="button" className={secondaryClass} disabled={calculating} onClick={calculated ? () => setCalculated(null) : calculate}>{calculating ? "Calculating…" : calculated ? "Clear calculated settings" : "Use calculated settings"}</button>
+        {calculated && <p className="text-sm">Starting values for {calculated.option.machine_name}: about {calculated.option.force_ton} t ({calculated.option.load_percent}% of the press). Enter the puller force and stretch, then confirm the rest on a die trial.</p>}
+      </div>
+      <RecipeForm key={calculated ? "calculated" : seedRun?.job_id ?? standard?.id ?? "new"} options={ageing} seed={calculated?.settings ?? seedRun?.actuals ?? standard?.settings} ageingId={seedRun?.ageing_recipe_id ?? standard?.ageing_recipe_id}
+        standard={calculated ? { standard_kg_per_hour: calculated.option.kg_per_hour, standard_recovery_percent: calculated.option.recovery_percent, die_change_minutes: calculated.option.die_change_minutes,
+          note: "Calculated starting settings. Confirm on a die trial." } : standard && { ...standard, note: "" }} suggestion={seedRun} onSave={async form => {
           const saved = await fsWrite(rpc, "recipe.draft", {
             ...key, settings: readSettings(form), ageing_recipe_id: String(form.get("ageing_recipe_id")) || undefined,
             standard_kg_per_hour: Number(form.get("rate")), standard_recovery_percent: Number(form.get("recovery")),

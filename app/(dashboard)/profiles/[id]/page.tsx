@@ -22,6 +22,10 @@ import { DrawingGeometryPanel } from "@/components/modules/autopilot-batch9/draw
 import { ProfileEquivalentsPanel } from "@/components/modules/autopilot-batch10/equivalents";
 import { EQUIVALENT_ROLES } from "@/lib/autopilot-batch10/commands";
 import { GEOMETRY_READERS, GEOMETRY_UPLOADERS } from "@/lib/autopilot-batch9/commands";
+import { PressRecommendationPanel } from "@/components/modules/production-planning/press-recommendation";
+import { recommendPress } from "@/lib/calculations/press-selection";
+import { PRESS_PLANNING_ROLES } from "@/lib/intelligence/press-planning";
+import { loadPressSpecs, toPressProfile } from "@/lib/production/press-recommendation";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { ProfileRelatedRecords } from "@/components/modules/profiles/profile-related-records";
 import type { DetailSearch } from "@/components/modules/shared/detail-record-pages";
@@ -96,6 +100,11 @@ export default async function ProfileDetailPage({ params, searchParams }: { para
 
   const primaryDie = profile.primary_die as any;
   const backupDie = profile.backup_die as any;
+  const seesPresses = !context.dealerId && (PRESS_PLANNING_ROLES as readonly string[]).includes(context.role);
+  const [pressSpecs, dieCavities] = seesPresses ? await Promise.all([
+    loadPressSpecs(supabase, context.companyId),
+    profile.primary_die_id ? supabase.from("dies").select("number_of_cavities").eq("company_id", context.companyId).eq("id", profile.primary_die_id).maybeSingle() : null
+  ]) : [null, null];
   const canEditProfileConfiguration = can(context.role, "update", "profiles");
 
   return (
@@ -161,6 +170,8 @@ export default async function ProfileDetailPage({ params, searchParams }: { para
               <DetailItem label="Elongation %" value={profile.elongation_percent} />
             </CardContent>
           </Card>
+
+          {pressSpecs?.length ? <Card><CardContent className="pt-6"><PressRecommendationPanel result={recommendPress(toPressProfile(profile, dieCavities?.data), pressSpecs)} /></CardContent></Card> : null}
 
           {/* Production Parameters */}
           <Card>

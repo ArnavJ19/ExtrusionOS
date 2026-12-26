@@ -5,7 +5,14 @@ import postcss from "postcss";
 import tailwindcss from "tailwindcss";
 import loadConfig from "tailwindcss/loadConfig.js";
 import { createPhase4Fixture, ids } from "./fs-phase4-fixture.mjs";
+import { recommendPress } from "../../lib/calculations/press-selection.ts";
+import { toPressProfile } from "../../lib/production/press-recommendation.ts";
 import { createNov7ActionsFixture } from "./nov-batch7-actions-fixture.mjs";
+
+export const pressSpec = m => ({
+  machine_id: m.id, machine_name: m.machine_name, capacity_ton: m.press_capacity_ton === null ? null : Number(m.press_capacity_ton),
+  billet_diameter_mm: m.billet_diameter_inch === null ? null : Number(m.billet_diameter_inch) * 25.4
+});
 
 // Mounts the FABLE_SUGGESTIONS Phase 4 screens. The real gateway actions (lib/actions/intelligence.ts and, for the
 // thirteen-week cash forecast, lib/actions/autopilot.ts) run against the replayed local SQL as the chosen employee.
@@ -59,6 +66,10 @@ export async function createPhase4BrowserFixture({ planning = false } = {}) {
   if (planning) {
     aliases["@/lib/actions/production"] = ["assignProductionJobToPressAction", "saveProductionScheduleSlotAction", "releaseProductionJobToPressAction"]
       .map(name => `export const ${name}=${post("production", name)};`).join("");
+  }
+  if (planning) {
+    // The calculation itself is real; only the two reads behind it are replaced by the local database.
+    aliases["@/lib/actions/press-recommendation"] = "export const profilePressRecommendationAction=async id=>(await fetch('/press-advice?id='+id)).json();";
   }
   const entry = `
     import React from 'react';import {createRoot} from 'react-dom/client';
@@ -128,6 +139,13 @@ export async function createPhase4BrowserFixture({ planning = false } = {}) {
         const { module, name, args, actor } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
         const target = modules[module];
         json(response, 200, await serialized(async () => { await as(target, actor); return target.actions[name](...args); }));
+      } else if (path === "/press-advice") {
+        const id = new URL(request.url, "http://127.0.0.1").searchParams.get("id");
+        json(response, 200, await serialized(async () => {
+          const row = (await f.db.query("select * from aluminium_profiles where id=$1", [id])).rows[0];
+          const presses = (await f.db.query("select * from machines where machine_type='extrusion_press' and is_active order by machine_name")).rows;
+          return { success: true, data: { recommendation: recommendPress(toPressProfile(row), presses.map(pressSpec)), quench: row.quench_method, cut_length_m: null } };
+        }));
       } else if (path === "/bundle.js") { response.setHeader("content-type", "text/javascript"); response.end(bundle.outputFiles[0].text); }
       else if (path === "/style.css") { response.setHeader("content-type", "text/css"); response.end(fontCss + css.css); }
       else if (fontContents.has(path)) {
