@@ -553,7 +553,7 @@
     "20261224103000_fs_json_snapshot_contracts.sql": "6a0d07e6a0c3d6e765b65f0e3ba5ecd879eff78d065c6d675277e05bc6327c99",
     "20261224104000_fs_command_handlers.sql": "cea8713e0910915155566b2b5cb856fd7f498fe4a4aec6fc93bf5ee34ff98c5c",
     "20261224105000_fs_core_trigger_consolidation.sql": "115e680bf8b6b5aea9afe3e4505389f03ec6255c3905b247cca54a07cf8d1f19",
-    "20261224106000_fs_direct_write_boundary.sql": "1fb2dcd3c0c9451b0e856912704c3b7eddf5043f5ef82f0fe52199e6420c0d62",
+    "20261224106000_fs_direct_write_boundary.sql": "de0853c259958f78dd64eeb0e83469b055b2a7c8c931a3d406009e74fe30ca6a",
     "20261224107000_fs_stock_authority_and_borrowing.sql": "1c80c7ae204b0bbd546072dc782bf6b99200811305079df27e40b1856c485586",
     "20261224108000_fs_gst_submission_and_authority.sql": "f6f500a7b8b836452c3ecb11ce882e87f6855d97bcddb86dd1e422e888600614",
     "20261224109000_fs_storage_role_boundary.sql": "6056d6e1c32192d3f8e7ec42e09c516656ac4e08aadcbffe830b2b49a0353988",

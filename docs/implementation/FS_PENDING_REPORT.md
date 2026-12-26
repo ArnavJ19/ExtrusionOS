@@ -10,7 +10,7 @@ Nine migrations were applied to AlExMS on 23 December 2026, one transaction each
 | --- | --- |
 | 20261224100000, 101000, 103000, 104000, 105000, 107000, 108000, 109000, 110000 | Applied. Do not edit these files; change them with a new migration. |
 | 20261224102000 (staff links, vendor links) | Held until this branch is deployed. It adds staff links that make an old query on the mobile tasks page ambiguous. |
-| 20261224106000 (direct write boundary) | Held until this branch is deployed. The deployed dealer stock and foundry heat status screens still write directly. |
+| 20261224106000 (direct write boundary) | Held until this branch is deployed. The deployed dealer stock and foundry heat status screens still write directly. Corrected on 26 December 2026, before it was applied anywhere: it had also closed the general record form's own writes (customers, vendors, stock items, machines, packaging). |
 | 20261224111000 (stock movement paging) | Applied and checked, 24 December 2026. |
 | 20261224112000 (three commands that always failed) | Applied and checked, 24 December 2026. |
 | 20261227100000 (dealer and document contracts) | Not applied. Descriptions only: trigger purposes and state column reasons for tables that came with `main`. It can go in at any time. |

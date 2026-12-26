@@ -194,6 +194,26 @@ test("pending database items", { timeout: 300_000 }, async t => {
       }
     });
 
+    await t.test("FS-89 the general record form still adds and changes the records it saves itself", async () => {
+      // lib/actions/operational-records.ts writes these tables with the signed-in session; row security limits the company.
+      const records = { customers: ["customer_name", "contact_person"], vendors: ["vendor_name, vendor_type", "contact_person"], inventory_items: ["item_code, item_name, item_category, unit", "location"],
+        machines: ["machine_name, machine_type", "location"], packaging_materials: ["material_name, material_type, unit, calculation_method, consumption_rate", "material_name"] };
+      const values = { customers: ["Form customer"], vendors: ["Form vendor", "other"], inventory_items: ["FORM-1", "Form item", "packing_material", "kg"],
+        machines: ["Form press", "extrusion_press"], packaging_materials: ["Form film", "stretch_film", "m", "per_profile_meter", 2] };
+      for (const [table, [fields, changed]] of Object.entries(records)) {
+        const add = company => rows(`insert into ${table}(company_id, ${fields}) values ($1, ${values[table].map((_, n) => `$${n + 2}`).join(", ")}) returning id`, [company, ...values[table]]);
+        await as(people.owner[0]);
+        const [{ id: record }] = await add(A);
+        assert.equal((await rows(`update ${table} set ${changed} = 'Changed' where id = $1 returning id`, [record])).length, 1, table);
+        await refused(add(B), "42501");
+        await as(people.outside[0]);
+        assert.equal((await rows(`update ${table} set ${changed} = 'Other' where id = $1 returning id`, [record])).length, 0, table);
+      }
+      await as(people.owner[0]);
+      const { ok } = await one("select has_table_privilege('packaging_material_purchases', 'insert') and has_table_privilege('packaging_material_purchases', 'update') ok");
+      assert.equal(ok, true);
+    });
+
     await t.test("FS-89 dealer stock entry works through its command, once, for its own dealership", async () => {
       const entry = { profile_id: profile, finish: "mill_finish", piece_length_m: 5.8, quantity_pieces: 10, total_weight_kg: 72.5, bundle_number: "B-1", location: "Shop", notes: null };
       const save = (request, payload = entry) => one("select record_dealer_stock($1, $2) r", [request, payload]).then(row => row.r);
