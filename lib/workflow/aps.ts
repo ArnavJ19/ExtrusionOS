@@ -23,7 +23,7 @@ export const forecastRowSchema = z.object({
 export const forecastSchema = z.object({
   rows: z.array(forecastRowSchema), frozen_horizon_hours: z.number().nullable(), frozen_until: z.string().nullable(),
   frozen_slots: z.array(z.object({ id: uuid, job_number: z.string().nullable(), machine_id: uuid, machine_name: z.string().nullable(), planned_start_at: z.string(),
-    planned_end_at: z.string().nullable(), capacity_kg: num.nullable(), pending_request: z.boolean() })).default([]),
+    planned_end_at: z.string().nullable(), capacity_kg: num.nullable(), pending_request: z.boolean(), held_released: z.boolean().optional() })).default([]),
   can_set_policy: z.boolean(), can_decide: z.boolean()
 });
 export type Forecast = z.infer<typeof forecastSchema>;

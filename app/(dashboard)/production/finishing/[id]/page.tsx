@@ -15,6 +15,7 @@ import {finishingRejectControls} from '@/lib/workflow/erp-control-panels';
 import {custodyReaders,qualityLink,traceHref,tracePath,traceReaders} from '@/lib/quality/workstream';
 import {FinishingShadeEvidence,loadFinishingShadeEvidence} from '@/components/modules/quality/finishing-shade-evidence';
 import {FinishingCustody} from '@/components/modules/production/finishing-custody';
+import { canReadControl } from '@/lib/workflow/operations-control';
 import {LotReleaseEvidence} from '@/components/modules/quality/lot-release-evidence';
 import {FinishingReceiptMeasurements} from '@/components/modules/production/finishing-receipt-measurements';
 import {RecordHistory} from '@/components/modules/shared/record-history';
@@ -55,7 +56,7 @@ export default async function FinishingReceiptPage({params}:{params:Promise<{id:
         {[['Input',formatWeight(row.input_weight_kg)],['Accepted',row.output_weight_kg===null?'Not recorded':formatWeight(row.output_weight_kg)],['Recorded rejected',row.rejection_weight_kg===null?'Not recorded':formatWeight(row.rejection_weight_kg)],['Remaining rejected',formatWeight(row.remaining_rejected_kg)],['Vendor',row.vendor_name??'In-house / not assigned'],['Sent',formatDate(row.sent_date)],['Received',formatDate(row.received_date)],['Remarks',row.remarks??'No remarks']].map(([label,value])=><div key={label} className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p><p className="mt-1 break-words text-sm font-semibold text-slate-950">{value}</p></div>)}
       </CardContent></Card>
       {!context.dealerId ? <RecordHistory type="finishing_jobs" id={id} /> : null}
-      {custody?<FinishingCustody result={custody}/>:null}
+      {custody?<FinishingCustody result={custody} mayReview={canReadControl(context.role, "custody")}/>:null}
       {lot?.production_allocation_id ? <section className="space-y-2 rounded-xl border bg-white p-4 text-sm">
         <h2 className="font-bold">Measured order line allocation</h2>
         {row.order_id ? <Link className="underline" href={`/orders/${row.order_id}`}>{line?.section_number || line?.item_description || 'Open order line'}</Link> : null}

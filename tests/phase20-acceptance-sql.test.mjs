@@ -61,6 +61,31 @@ test("P20 §55: every gate is mandatory and none passes on an empty factory or b
   await refused(cmd("status", { required_functions: ["drop table x"] }), /Invalid function name/);
 });
 
+test("pilot pricing gate holds until independent approval bands cover all quote amounts and both quote classes", async () => {
+  const read = async () => gate(await status(), "fin_pricing_policies");
+  const rule = (transaction_type, min_amount, max_amount) => f.ap("fs_authority", "save_rule", {
+    transaction_type, min_amount, max_amount, approver_roles: ["owner", "admin"],
+    second_approver_from: null, second_approver_roles: null, reason: "Synthetic approval band for pilot verification",
+  }, i.owner);
+  assert.equal((await read()).measured, "fail");
+  await f.seed("insert into pricing_rules(company_id,code,version,name,charge_type,unit_basis,amount,effective_from,status,created_by,approved_by,approved_at) " +
+    "values($1,'pilot_price',1,'Synthetic pricing fixture','minimum_charge','kg',25,current_date-1,'approved',$2,$3,now())",
+  [i.company, i.owner, i.admin]);
+  assert.match((await read()).measured_detail, /low_margin_quote, quote/);
+  await rule("low_margin_quote", 0, null);
+  await rule("quote", 0, 5000);
+  await rule("quote", 6000, null);
+  const missing = await read();
+  assert.equal(missing.measured, "fail", "the gap 5,000–6,000 still permits fallback approval");
+  assert.match(missing.measured_detail, /Publish complete authority bands for quote/);
+  const bridge = await rule("quote", 5000, 6000);
+  const covered = await read();
+  assert.equal(covered.measured, "ok");
+  assert.notEqual(covered.state, "passed", "policy coverage does not replace reviewed acceptance evidence");
+  await f.ap("fs_authority", "retire_rule", { id: bridge.id, reason: "Testing retirement reopens the gap" }, i.owner);
+  assert.equal((await read()).measured, "fail");
+});
+
 test("P20 §55: results are validated, idempotent, guarded against stale writes and kept unchanged", async () => {
   await refused(record(1, "fac_backup_drill"), /measured from the live records/);
   await refused(record(1, "mfg_genealogy", { outcome: "not_applicable" }), /cannot be marked not applicable/);

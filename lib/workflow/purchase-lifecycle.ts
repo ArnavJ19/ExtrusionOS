@@ -170,7 +170,11 @@ export type SupplierDocumentProposal = z.infer<typeof supplierDocumentProposalSc
 
 const matchLineSchema = z.object({
   description: z.string(), unit: z.string(), quantity: z.number(), accepted_received: z.number(), previously_billed: z.number(),
-  rate: z.number(), po_rate: z.number(), base_amount: z.number(), tax_amount: z.number()
+  rate: z.number(), po_rate: z.number(), base_amount: z.number(), tax_amount: z.number(),
+  certified_receipt_basis: z.array(z.object({
+    receipt_line_id: z.string().guid(), gate_accepted_kg: z.number(), matched_kg: z.number(),
+    releases: z.array(z.object({ release_id: z.string().guid(), decision_id: z.string().guid(), lot_id: z.string().guid(), quantity_kg: z.number() }).strict())
+  }).strict()).optional()
 }).strict();
 export const purchaseMatchSnapshotSchema = z.object({
   matched: z.boolean(), exceptions: z.array(z.string()), lines: z.array(matchLineSchema),

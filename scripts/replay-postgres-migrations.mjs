@@ -12,6 +12,7 @@ import { verifyFsBatch8Postgres } from "./verify-fs-batch8-postgres.mjs";
 import { verifyFsBatch9Postgres } from "./verify-fs-batch9-postgres.mjs";
 import { verifyFsBatch10Postgres } from "./verify-fs-batch10-postgres.mjs";
 import { verifyPhase19Postgres } from "./verify-phase19-postgres.mjs";
+import { verifyCorePilotPeriodPostgres } from "./verify-core-pilot-period-postgres.mjs";
 
 // Only a fresh, local database named fs_replay is accepted. Never targets hosted Supabase.
 const pg = localFsPostgres();
@@ -49,3 +50,4 @@ if (!process.argv.includes("--batch-10-only")) {
 }
 await verifyFsBatch10Postgres(pg);
 await verifyPhase19Postgres(pg);
+await verifyCorePilotPeriodPostgres(pg);

@@ -380,8 +380,8 @@ export function booksLockControls(context: SessionContext, lockedThrough: string
   if (!canRunErpControl(context.role, "books_lock")) return [];
   return [{
     key: "books_lock", title: "Close the books",
-    description: `Currently closed through ${lockedThrough ?? "— (no lock)"}. Invoices, receipts, credit notes and expenses dated on or before the lock date cannot be added, deleted or re-dated. Only the owner can reopen.`,
-    submitLabel: "Set lock date", fixed: {},
+    description: `Currently closed through ${lockedThrough ?? "— (no lock)"}. Use Month close to request an independently approved correction window for a closed month. This control moves the lock forward.`,
+    submitLabel: "Advance lock date", fixed: {},
     fields: [{ name: "locked_through", label: "Books closed through", type: "date", required: true }, reasonField("Reason (e.g. GSTR-1 filed)")]
   }];
 }

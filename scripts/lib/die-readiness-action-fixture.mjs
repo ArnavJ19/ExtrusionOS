@@ -42,6 +42,8 @@ export function createDieReadinessActionFixture(){
     state.calls.push({name,args});return {data:dieFixtureId(9),error:null};}};
   const require=createRequire(import.meta.url);require("tsx/cjs");const Module=require("node:module"),original=Module._load;
   Module._load=function(request,parent,isMain){
+    // Next.js supplies this marker module at build time; server modules import it for bundle safety.
+    if(request==="server-only")return {};
     if(request==="next/link")return function Link({children,...props}){return React.createElement("a",props,children);};
     if(request==="next/navigation")return {redirect:path=>{throw new Error(`fixture-redirect:${path}`);}};
     if(request==="next/cache")return {revalidatePath:path=>state.paths.push(path)};

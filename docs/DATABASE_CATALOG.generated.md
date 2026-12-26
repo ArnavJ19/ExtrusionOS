@@ -4,7 +4,7 @@ Generated from the ordered PostgreSQL migration replay by `scripts/generate-db-c
 
 | Schema | Relation kind | Count | RLS enabled |
 | --- | --- | ---: | ---: |
-| private | Table | 74 | 45 |
+| private | Table | 75 | 46 |
 | private | View | 66 | 0 |
 | public | Table | 934 | 934 |
 | public | View | 33 | 0 |
@@ -63,7 +63,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 
 ## invoices
 
-27 triggers.
+28 triggers.
 
 | Trigger | Timing and event | Function | Purpose |
 | --- | --- | --- | --- |
@@ -79,6 +79,7 @@ PostgreSQL runs triggers for the same event and timing in name order. The catalo
 | `fs_customer_webhook_invoice` | AFTER INSERT OR UPDATE OF status, invoice_number FOR EACH ROW | `private.fs_customer_queue_webhooks()` | fs customer webhook invoice |
 | `fs_preserve_business_history` | BEFORE DELETE FOR EACH ROW | `private.fs_refuse_business_delete()` | fs preserve business history |
 | `fs_sync_search_index` | AFTER INSERT OR DELETE OR UPDATE FOR EACH ROW | `private.fs_sync_search_index()` | fs sync search index |
+| `lock_exact_quote_invoice_removal` | BEFORE UPDATE OF status, deleted_at FOR EACH ROW | `private.lock_exact_quote_invoice_removal()` | lock exact quote invoice removal |
 | `seal_issued_invoice_snapshot` | BEFORE INSERT OR UPDATE FOR EACH ROW | `private.seal_issued_invoice_snapshot()` | seal issued invoice snapshot |
 | `validate_invoice_dispatch_billable` | BEFORE INSERT OR UPDATE OF company_id, order_id, dispatch_id, status FOR EACH ROW | `public.validate_invoice_dispatch_billable()` | validate invoice dispatch billable |
 | `zz_ap3_condition_invoices` | AFTER UPDATE OF status, balance_due, amount_paid FOR EACH ROW | `private.ap3_on_condition_event()` | zz ap3 condition invoices |

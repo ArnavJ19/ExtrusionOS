@@ -25003,14 +25003,14 @@ isOneToOne: false
                   ]
                 },"schedule_change_requests": {
                   Row: {
-                    "before_state": NonNullable<Json>,"company_id": string,"decided_at": string | null,"decided_by": string | null,"decided_by_name": string | null,"decision_note": string | null,"id": string,"kind": string,"proposed": NonNullable<Json>,"reason": string,"requested_at": string,"requested_by": string,"requested_by_name": string,"slot_id": string,"status": string
+                    "before_state": NonNullable<Json>,"company_id": string,"decided_at": string | null,"decided_by": string | null,"decided_by_name": string | null,"decision_note": string | null,"id": string,"kind": string,"proposed": NonNullable<Json>,"reason": string,"released_move_applied_at": string | null,"requested_at": string,"requested_by": string,"requested_by_name": string,"slot_id": string,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "before_state": NonNullable<Json>,"company_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decided_by_name"?: string | null,"decision_note"?: string | null,"id"?: string,"kind": string,"proposed": NonNullable<Json>,"reason": string,"requested_at"?: string,"requested_by": string,"requested_by_name": string,"slot_id": string,"status"?: string
+                    "before_state": NonNullable<Json>,"company_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decided_by_name"?: string | null,"decision_note"?: string | null,"id"?: string,"kind": string,"proposed": NonNullable<Json>,"reason": string,"released_move_applied_at"?: string | null,"requested_at"?: string,"requested_by": string,"requested_by_name": string,"slot_id": string,"status"?: string
                   }
                   Update: {
-                    "before_state"?: NonNullable<Json>,"company_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decided_by_name"?: string | null,"decision_note"?: string | null,"id"?: string,"kind"?: string,"proposed"?: NonNullable<Json>,"reason"?: string,"requested_at"?: string,"requested_by"?: string,"requested_by_name"?: string,"slot_id"?: string,"status"?: string
+                    "before_state"?: NonNullable<Json>,"company_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decided_by_name"?: string | null,"decision_note"?: string | null,"id"?: string,"kind"?: string,"proposed"?: NonNullable<Json>,"reason"?: string,"released_move_applied_at"?: string | null,"requested_at"?: string,"requested_by"?: string,"requested_by_name"?: string,"slot_id"?: string,"status"?: string
                   }
                   Relationships: [
                     {
