@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { answerRecordPicker, recordPickerStub } from "./record-picker-boundary.mjs";
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
@@ -49,7 +50,8 @@ export async function createFsBrowserFixture({ maintenance = false, attachments 
     ...(profitability ? profitabilityNames : []),...(communications ? communicationNames : []),...(catalog ? catalogNames : [])];
   const proxy=names=>names.map(name=>`export async function ${name}(...args){const input=args.length===1?args[0]:args;const result=await fetch('/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:${JSON.stringify(name)},input,actor:window.actor})});return result.json();}`).join('\n');
   const aliases={
-    'next/navigation': `export const useRouter=()=>({push:href=>window.navigations.push(href),refresh:()=>{window.refreshes++}});`,
+    'next/navigation': `export const useRouter=()=>({push:href=>window.navigations.push(href),refresh:()=>{window.refreshes++}});export const usePathname=()=>location.pathname;export const useSearchParams=()=>new URLSearchParams(location.search);`,
+    '@/lib/actions/record-picker':recordPickerStub('window.actor'),
     'next/link': `import React from 'react';export default function Link({children,href,...props}){return <a href={href} {...props}>{children}</a>}`,
     'sonner': `export const toast={success:message=>{document.getElementById('message').textContent=message},error:message=>{document.getElementById('message').textContent=message},warning:message=>{document.getElementById('message').textContent=message}};`,
     '@/lib/actions/fs-foundation':proxy(foundationNames),
@@ -94,6 +96,7 @@ export async function createFsBrowserFixture({ maintenance = false, attachments 
             select() { return this; }, order() { return this; }, limit(value) { query.set('limit',value); return this; },
             eq(field,value) { query.set(field,value); return this; },
             single() { query.set('single','true'); return this; },
+            maybeSingle() { return this.single(); },
             then(resolve,reject) { return fetch(path+'?'+query).then(response=>response.json()).then(resolve,reject); }
           };
           return builder;
@@ -244,16 +247,21 @@ export async function createFsBrowserFixture({ maintenance = false, attachments 
         const data=await serialized(()=>f.asUser('select * from public.profitability_alerts order by created_at desc limit 300',[],url.searchParams.get('actor')));
         return json(response,200,{data,error:null});
       }
+      if(url.pathname==='/record-picker'){
+        const chunks=[]; for await(const chunk of request) chunks.push(chunk);
+        const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        return json(response,200,await serialized(()=>answerRecordPicker(f,body)));
+      }
       if(energy && url.pathname==='/energy-data'){
         const actor=url.searchParams.get('actor'), table=url.searchParams.get('table');
         const company=url.searchParams.get('company_id');
         const queries={
           app_users:'select company_id from public.app_users where id=$1',
-          energy_readings:'select to_jsonb(r) data from public.energy_readings r where company_id=$1 order by reading_date desc limit 500',
+          energy_readings:'select to_jsonb(r) data from public.energy_readings r where company_id=$1 and ($2::date is null or reading_date=$2::date) order by reading_date desc, created_at desc limit 500',
           energy_sources:'select * from public.energy_sources where company_id=$1 order by source_name',
         };
         if(!Object.hasOwn(queries,table)) return json(response,400,{data:null,error:{message:'Unsupported energy fixture table'}});
-        const rows=await serialized(()=>f.asUser(queries[table],[table==='app_users'?actor:company],actor));
+        const rows=await serialized(()=>f.asUser(queries[table],table==='energy_readings'?[company,url.searchParams.get('reading_date')]:[table==='app_users'?actor:company],actor));
         const data=table==='energy_readings'?rows.map(row=>row.data):rows;
         return json(response,200,{data:url.searchParams.has('single')?data[0]??null:data,error:null});
       }

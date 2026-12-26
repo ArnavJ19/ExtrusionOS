@@ -1,6 +1,6 @@
 # Fable Suggestions: the 37 items with coding left
 
-Branch `feat/fable-pending`, 24 December 2026. Not committed when this was written.
+Branch `feat/fable-pending`, 24 December 2026; brought up to date with `main` on 26 December 2026.
 
 ## Hosted database
 
@@ -13,6 +13,7 @@ Nine migrations were applied to AlExMS on 23 December 2026, one transaction each
 | 20261224106000 (direct write boundary) | Held until this branch is deployed. The deployed dealer stock and foundry heat status screens still write directly. |
 | 20261224111000 (stock movement paging) | Applied and checked, 24 December 2026. |
 | 20261224112000 (three commands that always failed) | Applied and checked, 24 December 2026. |
+| 20261227100000 (dealer and document contracts) | Not applied. Descriptions only: trigger purposes and state column reasons for tables that came with `main`. It can go in at any time. |
 
 Order for release: deploy the app, check `/mobile/tasks`, dealer stock entry and a foundry heat status change, then apply 102000 and 106000.
 
