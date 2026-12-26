@@ -54,10 +54,12 @@ export default async function DispatchesPage() {
 
   return (
     <div className="space-y-2">
-      {/* FS-36: refresh this screen when its records change. */}
-      <div className="flex justify-end"><LiveRefresh name="dispatches" tables={["dispatches", "orders"]} /></div>
-      <OperationalWorkLinks area="dispatches" role={context.role} dealer={!!context.dealerId}/>
       <ModuleOverviewClient moduleKey="dispatches" context={context} canCreate={can(context.role, "create", "dispatches")} canUpdate={can(context.role, "update", "dispatches")} hideMetricsAndCharts={true}>
+        {/* FS-36: refresh this screen when its records change. */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <OperationalWorkLinks area="dispatches" role={context.role} dealer={!!context.dealerId}/>
+          <LiveRefresh name="dispatches" tables={["dispatches", "orders"]} />
+        </div>
         <DispatchesDashboard
           totalDispatches={rows.length}
           inTransitCount={inTransit.length}

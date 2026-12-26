@@ -121,7 +121,7 @@ export default async function AnalyticsPage() {
         <Card className="xl:col-span-2">
           <CardHeader>
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Trend Grid</p>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">Trend Grid</p>
               <h2 className="mt-1 text-lg font-black tracking-tight text-slate-950">6-Month Multi-Metric Trend</h2>
             </div>
           </CardHeader>
@@ -171,7 +171,7 @@ export default async function AnalyticsPage() {
         <Card>
           <CardHeader>
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Risk Radar</p>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">Risk Radar</p>
               <h2 className="mt-1 text-lg font-black tracking-tight text-slate-950">Priority Alerts</h2>
             </div>
           </CardHeader>
@@ -255,7 +255,7 @@ export default async function AnalyticsPage() {
         <Card>
           <CardHeader>
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Commercial Focus</p>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">Commercial Focus</p>
               <h2 className="mt-1 text-lg font-black tracking-tight text-slate-950">Top Customers by Booked Value</h2>
             </div>
           </CardHeader>
@@ -277,7 +277,7 @@ export default async function AnalyticsPage() {
         <Card>
           <CardHeader>
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Operational Flow</p>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">Operational Flow</p>
               <h2 className="mt-1 text-lg font-black tracking-tight text-slate-950">Stage Bottleneck Map</h2>
             </div>
           </CardHeader>
@@ -303,7 +303,7 @@ export default async function AnalyticsPage() {
         <Card>
           <CardHeader>
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Receivables Control</p>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">Receivables Control</p>
               <h2 className="mt-1 text-lg font-black tracking-tight text-slate-950">Overdue Invoice Queue</h2>
             </div>
           </CardHeader>
@@ -338,7 +338,7 @@ export default async function AnalyticsPage() {
         {financeDetail && snapshot.customerCreditList ? <Card>
           <CardHeader>
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Customer Credit Follow-up</p>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">Customer Credit Follow-up</p>
               <h2 className="mt-1 text-lg font-black tracking-tight text-slate-950">Refunds and Credits Due: {formatCurrency(snapshot.kpis.customerCreditDue ?? 0)}</h2>
             </div>
           </CardHeader>
@@ -357,7 +357,7 @@ export default async function AnalyticsPage() {
         <Card>
           <CardHeader>
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Inventory Risk</p>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">Inventory Risk</p>
               <h2 className="mt-1 text-lg font-black tracking-tight text-slate-950">Low-Stock and Reorder Pressure</h2>
             </div>
           </CardHeader>

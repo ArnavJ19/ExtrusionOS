@@ -39,7 +39,7 @@ function DetailItem({ label, value }: { label: string; value: React.ReactNode })
   return (
     <div>
       <p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500">{label}</p>
-      <div className="mt-1 text-sm font-bold text-slate-950">{value || <span className="text-slate-400">Not Captured</span>}</div>
+      <div className="mt-1 text-sm font-bold text-slate-950">{value || <span className="text-slate-500">Not Captured</span>}</div>
     </div>
   );
 }
@@ -109,8 +109,6 @@ export default async function ProfileDetailPage({ params, searchParams }: { para
 
   return (
     <div className="space-y-6">
-      {!context.dealerId ? <AccessRecordHistory type="aluminium_profiles" id={id} anchor="audit-history" title="Detailed audit history" /> : null}
-      <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/profiles/${id}`} label={profile.profile_code} moduleKey="profiles" recordId={id} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <Link href="/profiles" className="mb-3 inline-flex items-center gap-2 text-sm font-black text-slate-500 transition hover:text-orange"><ArrowLeft className="h-4 w-4" /> Back to Profiles</Link>
@@ -122,11 +120,13 @@ export default async function ProfileDetailPage({ params, searchParams }: { para
           <p className="mt-2 text-sm font-medium text-slate-500">Complete technical identity for this section/profile.</p>
         </div>
         {can(context.role, "update", "profiles") && (
-          <Link href={`/profiles/${id}/edit`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange/20 transition hover:bg-orange/90"><Pencil className="h-4 w-4" /> Edit Profile</Link>
+          <Link href={`/profiles/${id}/edit`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-neutral-800"><Pencil className="h-4 w-4" /> Edit Profile</Link>
         )}
       </div>
 
       <RecordNextAction context={context} record={{ kind: "profile", id, status: profile.approval_status ?? "draft" }} />
+      <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/profiles/${id}`} label={profile.profile_code} moduleKey="profiles" recordId={id} />
+      {!context.dealerId ? <AccessRecordHistory type="aluminium_profiles" id={id} anchor="audit-history" title="Detailed audit history" /> : null}
       {/* Metrics */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <div className="metric-card"><p className="relative z-[1] text-xs font-black uppercase tracking-[0.14em] text-slate-500">Weight kg/m</p><p className="relative z-[1] mt-3 text-2xl font-black text-slate-950">{profile.section_weight_kg_per_m ? `${profile.section_weight_kg_per_m}` : "Not Captured"}</p></div>
@@ -239,7 +239,7 @@ export default async function ProfileDetailPage({ params, searchParams }: { para
             <CardContent className="space-y-3">
               <DetailItem label="Drawing revision" value={profile.drawing_revision} />
               <DetailItem label="Drawing status" value={profile.drawing_approval_status ? <Badge value={profile.drawing_approval_status} /> : null} />
-              {profile.drawing_url ? <a href={profile.drawing_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-black text-orange hover:bg-orange/5">Open Drawing</a> : <p className="text-sm font-medium text-slate-400">No drawing uploaded</p>}
+              {profile.drawing_url ? <a href={profile.drawing_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-black text-orange hover:bg-orange/5">Open Drawing</a> : <p className="text-sm font-medium text-slate-500">No drawing uploaded</p>}
             </CardContent>
           </Card>
 

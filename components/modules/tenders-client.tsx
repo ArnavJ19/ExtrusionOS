@@ -127,7 +127,7 @@ export function TendersClient({ initialTenders, canCreate }: { initialTenders: T
       <PageHeader
         title="Tender Management"
         description="Track government, PSU, infrastructure, and export tenders using real tender records."
-        actions={canCreate ? <Button onClick={() => setShowForm(true)}><Plus className="h-4 w-4" /> Add Tender</Button> : null}
+        actions={<><Link className="inline-flex min-h-11 items-center rounded-xl border border-neutral-300 bg-white px-4 text-sm font-semibold hover:bg-neutral-50" href="/tenders/links">Search and link tenders</Link>{canCreate ? <Button onClick={() => setShowForm(true)}><Plus className="h-4 w-4" /> Add Tender</Button> : null}</>}
       />
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
@@ -141,8 +141,8 @@ export function TendersClient({ initialTenders, canCreate }: { initialTenders: T
       <Card>
         <CardContent className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input className="form-input pl-9" placeholder="Search tender number, title, authority, owner..." value={query} onChange={(event) => setQuery(event.target.value)} />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <input aria-label="Search tenders" className="form-input pl-9" placeholder="Search tender number, title, authority, owner..." value={query} onChange={(event) => setQuery(event.target.value)} />
           </div>
           <div className="flex flex-wrap gap-2">
             {["all", ...statuses].map((status) => (
@@ -164,7 +164,7 @@ export function TendersClient({ initialTenders, canCreate }: { initialTenders: T
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0 flex-1">
                       <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold text-slate-500">{tender.tender_number}</span>
+                        <span className="font-mono text-xs font-bold text-slate-500">{tender.tender_number}</span>
                         <BadgeText className="bg-slate-100 text-slate-700">{labelize(tender.sector)}</BadgeText>
                         <BadgeText className={statusClass[tender.status] ?? statusClass.identified}>{labelize(tender.status)}</BadgeText>
                       </div>
@@ -173,7 +173,7 @@ export function TendersClient({ initialTenders, canCreate }: { initialTenders: T
                     </div>
                     <div className="shrink-0 text-left lg:text-right">
                       <p className="text-lg font-black text-slate-950">{formatCurrency(tender.estimated_value)}</p>
-                      <p className={`text-xs font-bold ${daysLeft < 0 ? "text-slate-400" : daysLeft <= 3 ? "text-red-600" : daysLeft <= 7 ? "text-amber-600" : "text-slate-500"}`}>
+                      <p className={`text-xs font-bold ${daysLeft < 0 ? "text-slate-500" : daysLeft <= 3 ? "text-red-600" : daysLeft <= 7 ? "text-amber-600" : "text-slate-500"}`}>
                         {daysLeft < 0 ? "Deadline passed" : daysLeft === 0 ? "Due today" : `${daysLeft} days left`}
                       </p>
                     </div>
@@ -232,7 +232,7 @@ function Metric({ icon: Icon, label, value }: { icon: typeof Clock; label: strin
   return (
     <Card>
       <CardContent className="p-4">
-        <div className="mb-1 flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange/10"><Icon className="h-4 w-4 text-orange" /></div><p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p></div>
+        <div className="mb-1 flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange/10"><Icon className="h-4 w-4 text-orange" /></div><p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p></div>
         <p className="mt-2 text-xl font-black text-slate-950">{value}</p>
       </CardContent>
     </Card>
@@ -240,7 +240,7 @@ function Metric({ icon: Icon, label, value }: { icon: typeof Clock; label: strin
 }
 
 function BadgeText({ className, children }: { className: string; children: React.ReactNode }) {
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${className}`}>{children}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${className}`}>{children}</span>;
 }
 
 function Field({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
@@ -284,9 +284,9 @@ function TenderDetail({ tender, onClose }: { tender: Tender; onClose: () => void
 }
 
 function DetailMetric({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-xl bg-slate-50 p-3 text-center"><p className="text-[11px] font-bold uppercase text-slate-500">{label}</p><p className="mt-1 text-sm font-black text-slate-950">{value}</p></div>;
+  return <div className="rounded-xl bg-slate-50 p-3 text-center"><p className="text-xs font-bold uppercase text-slate-500">{label}</p><p className="mt-1 text-sm font-black text-slate-950">{value}</p></div>;
 }
 
 function Info({ label, value }: { label: string; value: string }) {
-  return <div><p className="mb-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">{label}</p><p className="font-semibold text-slate-800">{value}</p></div>;
+  return <div><p className="mb-0.5 text-xs font-bold uppercase tracking-wide text-slate-500">{label}</p><p className="font-semibold text-slate-800">{value}</p></div>;
 }

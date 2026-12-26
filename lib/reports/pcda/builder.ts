@@ -213,7 +213,7 @@ async function buildPcdaLineReportModel(
     recordNumber: d(recordNumber),
     references: d(references),
     revisionNumber: d(revisionNumber),
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     approvalStatus: d(approvalStatus),
   };
@@ -373,7 +373,7 @@ async function buildProfileReportModel(
     recordNumber: d(profile?.profile_code),
     references: d(profile?.profile_name),
     revisionNumber: d(profile?.revision_number),
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     approvalStatus: d(profile?.approval_status ?? profile?.drawing_approval_status),
   };
@@ -464,7 +464,7 @@ async function buildDieReportModel(
     recordNumber: d(die?.die_number),
     references: d(die?.die_code),
     revisionNumber: d(die?.revision_number),
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     approvalStatus: d(die?.die_status),
   };
@@ -549,7 +549,7 @@ async function buildProductionBatchReportModel(
     recordNumber: d(job?.job_number),
     references: d(job?.order_number ?? job?.order_id),
     revisionNumber: d(job?.revision_number),
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     approvalStatus: d(job?.status ?? job?.job_status),
   };
@@ -640,7 +640,7 @@ async function buildDieTrialReportModel(
     recordNumber: d(trial?.id),
     references: d(trial?.die_id),
     revisionNumber: d(trial?.revision_number),
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     approvalStatus: d(trial?.trial_result),
   };
@@ -729,7 +729,7 @@ async function buildQualityInspectionReportModel(
     recordNumber: d(inspection?.batch_number ?? inspection?.id),
     references: d(inspection?.production_job_id ?? inspection?.profile_id),
     revisionNumber: d(inspection?.revision_number),
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     approvalStatus: d(inspection?.status),
   };
@@ -819,7 +819,7 @@ async function buildPackingReportModel(
     recordNumber: d(pack?.bundle_number),
     references: d(pack?.dispatch_id),
     revisionNumber: d(pack?.revision_number),
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     approvalStatus: d(pack?.status),
   };
@@ -900,7 +900,7 @@ async function buildDispatchReportModel(
     recordNumber: d(dispatch?.dispatch_number),
     references: d(dispatch?.order_number ?? dispatch?.order_id),
     revisionNumber: d(dispatch?.revision_number),
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     approvalStatus: d(dispatch?.status ?? dispatch?.delivery_status),
   };
@@ -1002,7 +1002,7 @@ async function buildExportReportModel(
     recordNumber: d(exportOrder?.commercial_invoice_number ?? exportOrder?.shipping_bill_number ?? exportOrder?.id),
     references: d(exportOrder?.order_id),
     revisionNumber: d(exportOrder?.revision_number),
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     approvalStatus: d(exportOrder?.status),
   };
@@ -1110,7 +1110,7 @@ async function buildComplianceReportModel(
     recordNumber: d(record?.standard_code ?? record?.equipment_id_code ?? record?.audit_name ?? record?.id),
     references: d(record?.standard_name ?? record?.equipment_name ?? record?.audit_type),
     revisionNumber: d(record?.revision_number),
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     approvalStatus: d(record?.status ?? record?.is_applicable),
   };
@@ -1196,7 +1196,7 @@ async function buildProfitabilityReportModel(
     recordNumber: d(breakdown?.order_id ?? breakdown?.id),
     references: d(breakdown?.customer_name),
     revisionNumber: d(breakdown?.revision_number),
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     // Cost records carry no approval workflow; payment state is reported in its own field (RPT-10).
     approvalStatus: "Not applicable",
@@ -1276,7 +1276,7 @@ async function buildGenericReportModel(
     recordNumber: NOT_CAPTURED_LABEL,
     references: NOT_CAPTURED_LABEL,
     revisionNumber: NOT_CAPTURED_LABEL,
-    generatedDate: new Date().toLocaleDateString("en-IN"),
+    generatedDate: new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
     generatedBy,
     approvalStatus: NOT_CAPTURED_LABEL,
   };

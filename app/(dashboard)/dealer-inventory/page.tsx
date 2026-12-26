@@ -8,6 +8,7 @@ import { can } from "@/lib/auth/permissions";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
+import { formatBusinessDateTime } from "@/lib/utils/business-date";
 
 export default async function DealerInventoryPage() {
   const context = await getSessionContext();
@@ -28,7 +29,7 @@ export default async function DealerInventoryPage() {
 
   return (
     <div>
-      <PageHeader title="Dealer Inventory" description="Factory owner view of dealer stock, in-transit material, pending receipt confirmations, and discrepancy alerts. Dealer users only see their own dealership via RLS."
+      <PageHeader title="Dealer Inventory" description="Factory owner view of dealer stock, in-transit material, pending receipt confirmations, and discrepancy alerts. Dealer users see only their own dealership."
         actions={<Link className="inline-flex min-h-10 items-center rounded-xl border px-3 text-sm font-bold" href="/dealer-inventory/short-lengths">Short-length price list</Link>} />
       <QueryErrorNotice messages={errors} />
       <div className="grid gap-4 md:grid-cols-3">
@@ -37,16 +38,16 @@ export default async function DealerInventoryPage() {
         <Metric label="Open discrepancies" value={String(discrepancies.data?.filter((row) => row.status !== "resolved").length ?? 0)} />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <Table title="Incoming Shipments" columns={["Shipment", "Dealer", "Status", "Dispatched"]} rows={shipments.data ?? []} render={(row) => [row.shipment_number, row.dealers?.dealer_name ?? "Dealer", <Badge key="status" value={row.status} />, row.dispatched_at ?? "Pending"]} />
+        <Table title="Incoming Shipments" columns={["Shipment", "Dealer", "Status", "Dispatched"]} rows={shipments.data ?? []} render={(row) => [row.shipment_number, row.dealers?.dealer_name ?? "Dealer", <Badge key="status" value={row.status} />, row.dispatched_at ? formatBusinessDateTime(row.dispatched_at) : "Pending"]} />
         <Table title="Discrepancy Alerts" columns={["Dealer", "Expected", "Reported", "Status"]} rows={discrepancies.data ?? []} render={(row) => [row.dealers?.dealer_name ?? "Dealer", `${row.expected_quantity}`, `${row.reported_quantity} (${row.difference_quantity})`, <Badge key="status" value={row.status} />]} />
       </div>
-      <div className="mt-6"><Table title="Inventory Ledger" columns={["Item", "State", "Quantity", "Created"]} rows={transactions.data ?? []} render={(row) => [row.inventory_items?.item_name ?? row.inventory_items?.item_code ?? "Item", <Badge key="state" value={row.inventory_state} />, `${row.quantity} ${row.unit}`, row.created_at]} /></div>
+      <div className="mt-6"><Table title="Inventory Ledger" columns={["Item", "State", "Quantity", "Created"]} rows={transactions.data ?? []} render={(row) => [row.inventory_items?.item_name ?? row.inventory_items?.item_code ?? "Item", <Badge key="state" value={row.inventory_state} />, `${row.quantity} ${row.unit}`, formatBusinessDateTime(row.created_at)]} /></div>
     </div>
   );
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <Card><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-neutral-400">{label}</p><p className="mt-2 text-2xl font-black text-neutral-950">{value}</p></CardContent></Card>;
+  return <Card className="stat-tile"><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-neutral-500">{label}</p><p className="mt-2 text-2xl font-black text-neutral-950">{value}</p></CardContent></Card>;
 }
 
 function Table({ title, columns, rows, render }: { title: string; columns: string[]; rows: Record<string, any>[]; render: (row: Record<string, any>) => React.ReactNode[] }) {

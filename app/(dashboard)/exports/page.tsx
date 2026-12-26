@@ -101,10 +101,10 @@ export default async function ExportsPage({ searchParams }: { searchParams: Prom
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-lg font-black text-slate-900">{order.currency} {Number(order.total_value ?? 0).toLocaleString("en-IN")}</p>
-                    <p className="text-[10px] text-slate-500">Ship: {order.estimated_ship_date ?? "Not scheduled"}</p>
+                    <p className="text-xs text-slate-500">Ship: {order.estimated_ship_date ?? "Not scheduled"}</p>
                   </div>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-4 text-[10px] text-slate-500">
+                <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
                   {order.container_number ? <span>Container: {order.container_number}</span> : null}
                   {order.commercial_invoice_number ? <span>Invoice: {order.commercial_invoice_number}</span> : null}
                   <span>Docs: {docsReady}/{docs.length} verified</span>
@@ -120,9 +120,9 @@ export default async function ExportsPage({ searchParams }: { searchParams: Prom
 }
 
 function Metric({ label, value, icon: Icon }: { label: string; value: string; icon: typeof Globe }) {
-  return <Card><CardContent className="p-4"><div className="mb-1 flex items-center gap-2"><div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50"><Icon className="h-3.5 w-3.5 text-blue-600" /></div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p></div><p className="mt-1 text-xl font-black text-slate-900">{value}</p></CardContent></Card>;
+  return <Card><CardContent className="p-4"><div className="mb-1 flex items-center gap-2"><div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50"><Icon className="h-3.5 w-3.5 text-blue-600" /></div><p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p></div><p className="mt-1 text-xl font-black text-slate-900">{value}</p></CardContent></Card>;
 }
 
 function Badge({ value, className = "bg-slate-100 text-slate-700" }: { value: string; className?: string }) {
-  return <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${className}`}>{String(value ?? "-").replace(/_/g, " ")}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-bold capitalize ${className}`}>{String(value ?? "-").replace(/_/g, " ")}</span>;
 }

@@ -83,9 +83,9 @@ export function OrdersDashboard({
       </div>
 
       {/* Main Charts Row */}
-      <div className="grid gap-6 xl:grid-cols-3">
-        {showOrderValues ? <div className="xl:col-span-2">
-          <button type="button" className="mb-3 rounded-xl border bg-white px-4 py-2 text-sm font-semibold"
+      <div className={`grid gap-6 ${showOrderValues && !showTrend ? "" : "xl:grid-cols-3"}`}>
+        {showOrderValues ? <div className={showTrend ? "xl:col-span-2" : undefined}>
+          <button type="button" className={`${showTrend ? "mb-3 " : ""}min-h-11 rounded-xl border bg-white px-4 py-2 text-sm font-semibold`}
             aria-expanded={showTrend} aria-controls="order-revenue-trend" onClick={() => setShowTrend(!showTrend)}>
             {showTrend ? "Hide revenue trend" : "Show revenue trend"}
           </button>
@@ -144,7 +144,7 @@ export function OrdersDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-xs font-medium text-slate-500">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
                     </div>
                   </div>
                 ))}
@@ -203,7 +203,7 @@ export function OrdersDashboard({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-neutral-950 group-hover:underline">{order.order_number}</p>
                     <p className="mt-1 truncate text-xs font-medium text-neutral-500">{order.customers?.company_name || order.customers?.customer_name || "Customer"} · Dispatch {formatDate(order.expected_dispatch_date)}</p>
-                    <p className="mt-1 text-[10px] font-bold text-neutral-400">Factory {formatWeight(order.manufacturing_weight_kg ?? 0)} · Dealer fulfilled {formatWeight(order.dealer_fulfilled_weight_kg ?? 0)}</p>
+                    <p className="mt-1 text-xs font-bold text-neutral-500">Factory {formatWeight(order.manufacturing_weight_kg ?? 0)} · Dealer fulfilled {formatWeight(order.dealer_fulfilled_weight_kg ?? 0)}</p>
                   </div>
                   <div className="shrink-0 text-right">
                     <Badge value={order.current_stage} />

@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { dataCenterAction } from "@/lib/actions/fs-foundation";
 import { formatDate } from "@/lib/utils/format";
 import { moduleExportTables as moduleTables } from "@/lib/data-export/core-export";
+import { labelize } from "@/types/app";
 
 type DeletedRecord = { table: string; id: string; label: string; deleted_at: string | null };
 type ExportJob = { id: string; module_name: string; status: string; created_at: string; completed_at: string | null; error_message: string | null };
@@ -103,7 +104,7 @@ export function DataCenterClient({ retention, exportJobs, activityLogs, deletedR
         <Card>
           <CardHeader><h2 className="section-title">Module-wise CSV Export</h2></CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
-            {Object.keys(moduleTables).map((moduleName) => <button key={moduleName} onClick={() => exportModuleCsv(moduleName)} className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-orange/60"><p className="font-black text-slate-950">{moduleName.replace(/_/g, " ")}</p><p className="mt-1 text-xs font-bold text-slate-500">{deletedByTable[moduleTables[moduleName]] ? `${deletedByTable[moduleTables[moduleName]]} deleted` : "No deleted"}</p></button>)}
+            {Object.keys(moduleTables).map((moduleName) => <button key={moduleName} onClick={() => exportModuleCsv(moduleName)} className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-orange/60"><p className="font-black text-slate-950">{labelize(moduleName)}</p><p className="mt-1 text-xs font-bold text-slate-500">{deletedByTable[moduleTables[moduleName]] ? `${deletedByTable[moduleTables[moduleName]]} deleted` : "None deleted"}</p></button>)}
             <button onClick={exportDocumentIndex} className="rounded-2xl border border-orange/20 bg-orange/5 p-4 text-left shadow-sm transition hover:border-orange"><p className="font-black text-slate-950">Download document index</p><p className="mt-1 text-xs font-bold text-slate-500">File name, URL, entity mapping</p></button>
           </CardContent>
         </Card>
@@ -142,7 +143,7 @@ export function DataCenterClient({ retention, exportJobs, activityLogs, deletedR
               <div key={log.id} className="rounded-2xl border border-slate-200 bg-white p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-black text-slate-950">{log.action.replace(/_/g, " ")}</p><Badge value={log.entity_type} /></div>
                 <p className="mt-1 text-xs font-bold text-slate-500">{formatDate(log.created_at)}</p>
-                <p className="mt-2 text-xs font-medium text-slate-600">{Object.keys(log.metadata_json || {}).length ? JSON.stringify(log.metadata_json) : "No metadata"}</p>
+                <p className="mt-2 break-words text-xs font-medium text-slate-600">{Object.keys(log.metadata_json || {}).length ? Object.entries(log.metadata_json).map(([key, value]) => `${key.replace(/_/g, " ")}: ${typeof value === "boolean" ? (value ? "yes" : "no") : typeof value === "object" ? JSON.stringify(value) : value}`).join(" · ") : "No details recorded"}</p>
               </div>
             )) : <div className="empty-mini">No activity log entries yet.</div>}
           </CardContent>

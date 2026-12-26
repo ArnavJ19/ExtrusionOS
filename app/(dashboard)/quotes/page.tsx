@@ -69,10 +69,10 @@ export default async function QuotesPage() {
         {!context.dealerId ? <OrderToCashLinks area="quotes" role={context.role} /> : null}
         {!context.dealerId && ["owner", "admin", "sales_manager", "sales"].includes(context.role) ? <QuoteValidityQueue /> : null}
         {!context.dealerId && canReadRates(context.role) ? (
-          <div className="flex flex-wrap justify-end gap-2">
-            {["owner", "admin", "sales_manager"].includes(context.role) ? <Link href="/quotes/outcomes" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">Quotation outcomes</Link> : null}
-            {["owner", "admin"].includes(context.role) ? <Link href="/quotes/counter-sales" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">Counter sales</Link> : null}
-            <Link href="/quotes/rates" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">Costing rates</Link>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            {["owner", "admin", "sales_manager"].includes(context.role) ? <Link href="/quotes/outcomes" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold">Quotation outcomes</Link> : null}
+            {["owner", "admin"].includes(context.role) ? <Link href="/quotes/counter-sales" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold">Counter sales</Link> : null}
+            <Link href="/quotes/rates" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold">Costing rates</Link>
           </div>
         ) : null}
         <QuotesDashboard

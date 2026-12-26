@@ -110,7 +110,7 @@ export function ProfileQualityPlanClient({ context, profileId, canEdit }: { cont
                 <input disabled={!canEdit} className="form-input text-xs" placeholder="Reject criteria" value={item.rejection_criteria} onChange={(e) => updateItem(index, "rejection_criteria", e.target.value)} />
                 <input disabled={!canEdit} className="form-input text-xs" placeholder="Freq" value={item.inspection_frequency} onChange={(e) => updateItem(index, "inspection_frequency", e.target.value)} />
                 <input disabled={!canEdit} type="checkbox" checked={item.is_mandatory} onChange={(e) => updateItem(index, "is_mandatory", e.target.checked)} className="h-4 w-4 mx-auto" />
-                {canEdit && <button type="button" onClick={() => removeItem(index)} className="text-slate-400 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>}
+                {canEdit && <button type="button" onClick={() => removeItem(index)} className="text-slate-500 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>}
               </div>
             ))}
           </div>

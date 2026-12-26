@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { orchestrationAction } from "@/lib/actions/orchestration";
 import { DEPARTMENTS, ESCALATION_STAGES, departmentLabel, type OrchestrationSettings } from "@/lib/workflow/orchestration";
 
-const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
+const input = "mt-1 field-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 const ROLES = ["owner", "admin", "factory_manager", "production_manager", "production", "inventory_manager", "quality", "sales_manager", "sales", "accounts", "dispatch_manager", "dispatch", "viewer"];
 
 function useRun() {

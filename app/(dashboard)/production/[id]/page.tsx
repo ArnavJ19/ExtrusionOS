@@ -1,3 +1,6 @@
+import { PageHeader } from "@/components/layout/page-header";
+import { Badge } from "@/components/ui/badge";
+import { formatWeight } from "@/lib/utils/format";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { RecordHistory } from "@/components/modules/fs-batch4/record-history";
 import { RecordFollow } from "@/components/modules/notifications/record-follow";
@@ -168,6 +171,9 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
   }
   return (
     <div id="production-readiness" className="space-y-6">
+      <PageHeader title={`Job ${job.job_number}`} backHref="/production" backLabel="Back to Production" status={<Badge value={String(job.status)} />}
+        description={[job.planned_quantity_kg == null ? null : `Planned ${formatWeight(job.planned_quantity_kg)}`, job.pieces == null ? null : `${job.pieces} pieces`].filter(Boolean).join(" · ") || undefined}
+        actions={<a href="#job-details" className="inline-flex min-h-11 items-center rounded-xl border border-neutral-200 bg-white px-4 text-sm font-bold">Job details</a>} />
       {!context.dealerId && (PRESS_PLANNING_ROLES as readonly string[]).includes(context.role) &&
         <div id="process-recipe"><JobRecipePanel jobId={id} canRecord={(OVEN_OPERATORS as readonly string[]).includes(context.role)} /></div>}
       {/* AP-096: a paper job card with a QR, for a press without a tablet. AP-065: a die that is away is flagged on the job. */}
@@ -203,7 +209,7 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
         <ErpControlPanel title="Production controls" description="Billet issue, input evidence, surplus to stock and scrap corrections." actions={visibleControls} />
       </div>
       <ProductionExceptions key={`${context.companyId}:${context.userId}:${context.role}:${id}`} context={context} jobId={id} />
-      <RecordDetailClient moduleKey="production" context={context} recordId={id} canEdit={canUpdate} />
+      <div id="job-details" className="scroll-mt-28"><RecordDetailClient moduleKey="production" context={context} recordId={id} canEdit={canUpdate} heading={false} /></div>
       {!context.dealerId && <div className="flex flex-wrap gap-4 text-sm">
         {sharedJobReaders.includes(context.role) && <Link href={`/production/${id}/lines`} className={qualityLink}>Production order lines</Link>}
         {sharedJobReaders.includes(context.role) && <Link href={`/production/${id}/record`} className={qualityLink}>Execution record</Link>}

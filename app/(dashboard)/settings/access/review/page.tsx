@@ -1,3 +1,4 @@
+import { labelize } from "@/types/app";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -27,11 +28,11 @@ export default async function StaffAccessReviewPage({searchParams}:{searchParams
         {parsed.data.latest?` Last signed ${formatDate(parsed.data.latest.reviewed_at)} for the quarter beginning ${formatDate(parsed.data.latest.quarter_start)}.`:" No signed review is recorded."}
         {currentSignature?" The current snapshot is signed.":" The current snapshot needs a signature."}</p>
       <div className="overflow-x-auto rounded-2xl border bg-white"><table className="industrial-table"><thead><tr><th>Staff</th><th>Role</th><th>Access</th><th>Scope</th></tr></thead><tbody>
-        {parsed.data.users.map(u=><tr key={u.id}><td>{u.name||u.id}<p className="text-xs">{u.email}</p></td><td>{u.role}</td><td>{u.is_active?"Active":"Inactive"}</td><td className="break-all">{u.dealer_id?`Dealer ${u.dealer_id}`:"Factory"}</td></tr>)}
+        {parsed.data.users.map(u=><tr key={u.id}><td>{u.name||u.id}<p className="text-xs">{u.email}</p></td><td>{labelize(u.role)}</td><td>{u.is_active?"Active":"Inactive"}</td><td className="break-all">{u.dealer_id?`Dealer ${u.dealer_id}`:"Factory"}</td></tr>)}
         {!parsed.data.users.length?<tr><td colSpan={4}>No staff on this page.</td></tr>:null}
       </tbody></table></div>
       <div className="space-y-2 rounded-2xl border bg-white p-4"><h2 className="font-bold">Pending invitations on this page</h2>
-        {parsed.data.invitations.map(inv=><p key={inv.id} className="break-all text-sm">{inv.full_name}, {inv.email}. Role {inv.role_key}. {inv.redeemable?"Expires":"Expired"} {formatDate(inv.expires_at)}. <Link href="/settings/access" className="underline">Manage invitation</Link></p>)}
+        {parsed.data.invitations.map(inv=><p key={inv.id} className="break-all text-sm">{inv.full_name}, {inv.email}. Role {labelize(inv.role_key)}. {inv.redeemable?"Expires":"Expired"} {formatDate(inv.expires_at)}. <Link href="/settings/access" className="underline">Manage invitation</Link></p>)}
         {!parsed.data.invitations.length?<p className="text-sm">No pending invitations on this page.</p>:null}
       </div>
       <nav className="flex gap-4" aria-label="Access review pages"><span>Page {page}</span>{page>1?<Link href={`?page=${page-1}`}>Previous</Link>:null}{page*10<Math.max(parsed.data.user_count,parsed.data.invitation_count)?<Link href={`?page=${page+1}`}>Next</Link>:null}</nav>

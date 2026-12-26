@@ -128,22 +128,22 @@ export function EventsDatabase({ initialType }: { initialType?: string }) {
   const sortBy = (column: typeof sort) => { if (sort === column) setDirection(direction === "asc" ? "desc" : "asc"); else { setSort(column); setDirection(column === "occurred_at" ? "desc" : "asc"); } setPage(1); };
   const arrow = (column: typeof sort) => sort === column ? (direction === "asc" ? " ↑" : " ↓") : "";
   return <div className="space-y-4">
-    <form className="grid gap-2 sm:grid-cols-4" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); setPage(1); }}>
-      <label className="text-sm font-bold sm:col-span-2">Search<input className={input} value={search} maxLength={80} onChange={e => setSearch(e.target.value)} placeholder="Order, press, invoice, die…" /></label>
+    <form className="grid items-end gap-2 sm:grid-cols-[2fr_1fr_1fr_auto]" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); setPage(1); }}>
+      <label className="text-sm font-bold">Search<input className={input} value={search} maxLength={80} onChange={e => setSearch(e.target.value)} placeholder="Order, press, invoice, die…" /></label>
       <label className="text-sm font-bold">Event type<select className={input} value={type} onChange={e => { setType(e.target.value); setPage(1); }}><option value="">All types</option>{Object.entries(EVENT_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <label className="text-sm font-bold">A delivery that is<select className={input} value={state} onChange={e => { setState(e.target.value); setPage(1); }}><option value="">Any state</option><option value="pending">Waiting</option><option value="failed">Failed</option><option value="skipped">Skipped</option><option value="done">Done</option></select></label>
-      <button type="submit" className={`${btnDark} sm:col-span-4 sm:justify-self-start`}>Search</button>
+      <button type="submit" className={btnDark}>Search</button>
     </form>
     {r.error ? <Notice tone="fail">{r.error}</Notice> : null}
     {r.loading && !r.data ? <Loading /> : null}
     {r.data ? <>
       <div className="overflow-x-auto rounded-3xl border bg-white"><table className="w-full min-w-[720px] text-sm"><thead><tr className="text-left text-xs uppercase text-slate-500">
-        <th className="p-3"><button type="button" onClick={() => sortBy("occurred_at")}>When{arrow("occurred_at")}</button></th>
-        <th><button type="button" onClick={() => sortBy("event_type")}>Event{arrow("event_type")}</button></th>
-        <th><button type="button" onClick={() => sortBy("entity_label")}>Record{arrow("entity_label")}</button></th><th>Subscribers</th></tr></thead>
+        <th className="p-3"><button className="inline-flex min-h-6 items-center gap-1 font-semibold hover:underline" type="button" onClick={() => sortBy("occurred_at")}>When{arrow("occurred_at")}</button></th>
+        <th><button className="inline-flex min-h-6 items-center gap-1 font-semibold hover:underline" type="button" onClick={() => sortBy("event_type")}>Event{arrow("event_type")}</button></th>
+        <th><button className="inline-flex min-h-6 items-center gap-1 font-semibold hover:underline" type="button" onClick={() => sortBy("entity_label")}>Record{arrow("entity_label")}</button></th><th>Subscribers</th></tr></thead>
         <tbody>{r.data.rows.map(e => <tr key={e.id} className="cursor-pointer border-t hover:bg-slate-50" onClick={() => router.push(`/events/${e.id}`)}>
           <td className="p-3 whitespace-nowrap">{indianDateTime(e.at)}</td><td>{EVENT_TYPES[e.event_type]}</td>
-          <td className="py-2"><Link href={`/events/${e.id}`} className="font-bold underline">{e.label}</Link><p className="text-xs text-slate-600">{e.summary}</p></td><td><SubscriberStates states={e.states} /></td></tr>)}</tbody></table>
+          <td className="min-w-72 py-2 pr-3"><Link href={`/events/${e.id}`} className="font-bold underline">{e.label}</Link><p className="line-clamp-3 text-xs text-slate-600">{e.summary}</p></td><td><SubscriberStates states={e.states} /></td></tr>)}</tbody></table>
         {!r.data.rows.length ? <div className="p-4"><Empty>No events match these filters.</Empty></div> : null}</div>
       <Pager page={page} total={r.data.count} onPage={setPage} />
     </> : null}

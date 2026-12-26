@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { z } from "zod";
 import { QualityCard, QualityField } from "@/components/modules/quality/workstream-panels";
 import { QualityMutationForm } from "@/components/modules/quality/workstream-form";
@@ -24,7 +23,7 @@ export function FinishingShadeEvidence({ job, role, evidence }: { job: string; r
         <h3 className="font-semibold">{panel.code} · {panel.name}</h3>
         <p>{panel.specification} · {panel.assessment_conditions}</p>
         <p className="text-slate-600">Sample location {panel.sample_location}</p>
-        {panel.has_photo && <Link className={qualityLink} href={`/api/quality/shade-photo/${panel.id}`}>Open approved shade photo</Link>}
+        {panel.has_photo && <a className={qualityLink} href={`/api/quality/shade-photo/${panel.id}`}>Open approved shade photo</a>}
         {qualityDeciders.includes(role) && evidence.photos.length > 0 && (
           <QualityMutationForm operation="shade.photo" label="Attach approved photo" ids={{ id: panel.id, finishing: job }}>
             <QualityField label="Approved document photo"><select name="photo" className={qualityInput} required>

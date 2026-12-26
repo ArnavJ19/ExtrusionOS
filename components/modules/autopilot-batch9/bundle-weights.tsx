@@ -18,7 +18,7 @@ export function BundleWeightsClient() {
   return <div className="space-y-5">
     <Section title="Scale and typed weights" description="Share of bundle weights read from the packing scale, and bundles outside the approved tolerance.">
       <select aria-label="Period" className={`${inputClass} w-auto`} value={days} onChange={e => setDays(Number(e.target.value))}>{[7, 30, 90].map(d => <option key={d} value={d}>Last {d} days</option>)}</select>
-      {share.loading && !s ? <Loading what="the share" /> : share.error ? <Failure text={share.error} /> : s ? <dl className="grid gap-2 sm:grid-cols-5">
+      {share.loading && !s ? <Loading what="the share" /> : share.error ? <Failure text={share.error} /> : s ? <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {[["Bundles", s.total], ["From scale", s.scale], ["Typed", s.manual], ["Out of tolerance", s.flagged], ["Not judged", s.unjudged]].map(([l, v]) => <div key={String(l)} className="rounded-xl bg-neutral-50 p-3"><dt className="text-xs font-bold uppercase text-neutral-500">{l}</dt><dd className="text-2xl font-black tabular-nums">{v}</dd></div>)}
       </dl> : null}
       {s && s.total ? <p className="text-sm">{s.scale_share_percent ?? 0}% of bundles were weighed on the scale. “Not judged” bundles have no approved tolerance or no section weight on the profile.</p> : null}

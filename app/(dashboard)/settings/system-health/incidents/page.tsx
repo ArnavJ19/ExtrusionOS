@@ -13,7 +13,7 @@ const SORT_LABEL: Record<Sort, string> = { newest: "Newest first", oldest: "Olde
 const alert = "rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900";
 const FILTERS: Array<[Status, string]> = [["active", "Open and contained"], ["resolved", "Resolved"]];
 const SEVERITY = { critical: "bg-rose-600 text-white", major: "bg-amber-500 text-white", minor: "bg-slate-200 text-slate-800" } as const;
-const when = (value: string | null) => value ? new Date(value).toLocaleString("en-IN") : "";
+const when = (value: string | null) => value ? new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : "";
 
 // Phase 16 (§51): operational incidents: what went wrong, who recorded it, how it was contained and resolved.
 export default async function IncidentsPage({ searchParams }: { searchParams: Promise<{ page?: string; status?: string; signal?: string; new?: string; q?: string; sort?: string }> }) {

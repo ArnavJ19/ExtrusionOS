@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import palette from "tailwindcss/colors";
 
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
@@ -10,7 +11,8 @@ const config: Config = {
       colors: {
         charcoal: "#111111",
         aluminium: "#F3F3F4",
-        orange: "#8B5CF6",
+        // Brand accent, plus the stock shades: a bare string here removes orange-50…900, which warning panels use.
+        orange: { ...palette.orange, DEFAULT: "#7C3AED" },
         graphite: "#2F3137"
       },
       boxShadow: {

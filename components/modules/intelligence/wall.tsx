@@ -38,14 +38,14 @@ export function WallClient() {
         return <article key={p.machine_id} className={`min-w-0 rounded-3xl border-2 p-5 ${p.stoppage ? "border-rose-600 bg-rose-50" : calls.length ? "border-amber-500 bg-amber-50" : "border-neutral-200 bg-white"}`}>
           <h2 className="text-3xl font-black">{p.press}</h2>
           {calls.map(c => <p key={c.id} className="mt-2 rounded-xl bg-amber-500 px-3 py-1 text-xl font-black text-slate-950">{DEPT[c.department] ?? c.department} called · {minutesSince(c.raised_at)} min{c.status === "acknowledged" ? " · on the way" : ""}</p>)}
-          {p.stoppage ? <p className="mt-2 text-2xl font-black text-rose-700">STOPPED since {new Date(p.stoppage.since).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}{p.stoppage.issue ? ` — ${p.stoppage.issue}` : ""}</p> : null}
+          {p.stoppage ? <p className="mt-2 text-2xl font-black text-rose-700">STOPPED since {new Date(p.stoppage.since).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}{p.stoppage.issue ? ` — ${p.stoppage.issue}` : ""}</p> : null}
           <p className="mt-2 text-xl">{p.job ? <><b>{p.job.job_number ?? "Job"}</b> · {p.job.profile_code ?? "—"} · die {p.job.die_number ?? "—"}</> : <span className="text-neutral-500">No job running</span>}</p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <div><p className="text-sm font-bold uppercase text-neutral-500">Now kg/h</p><p className={`text-4xl font-black tabular-nums ${behind ? "text-rose-700" : ""}`}>{p.output_kg_per_hour ?? "—"}</p></div>
             <div><p className="text-sm font-bold uppercase text-neutral-500">Target kg/h</p><p className="text-4xl font-black tabular-nums">{p.target_kg_per_hour ?? "—"}</p></div>
           </div>
           <p className="mt-2 text-base text-neutral-700">{p.shift ? `Shift ${p.shift}: ${kgText(p.output_kg)} of ${p.target_kg === null ? "no plan" : kgText(p.target_kg)} · ${p.pushes ?? 0} pushes` : "No shift running"}</p>
-          <p className="mt-1 text-base">Next die: <b>{p.next?.die_number ?? "—"}</b>{p.next ? ` (${p.next.job_number ?? "job"} at ${new Date(p.next.starts_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })})` : ""}</p>
+          <p className="mt-1 text-base">Next die: <b>{p.next?.die_number ?? "—"}</b>{p.next ? ` (${p.next.job_number ?? "job"} at ${new Date(p.next.starts_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })})` : ""}</p>
         </article>; })}
     </div> : <p className="text-lg">No active extrusion press is recorded.</p> : null}
   </div>;

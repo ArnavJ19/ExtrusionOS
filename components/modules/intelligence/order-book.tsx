@@ -83,7 +83,7 @@ function Settings({ current, onSaved }: { current: Book["settings"]; onSaved: ()
   const [message, setMessage] = useState<Note>(null); const [unsent, setUnsent] = useState(""); const [sent, setSent] = useState(""); const [drop, setDrop] = useState(""); const [reason, setReason] = useState("");
   return <Section id="settings" title="Probabilities and threshold" description="Leave a probability blank to use the measured win rate. A set value is recorded with your name and reason.">
     <Message value={message} />
-    {current ? <p className="text-sm">Last set by {current.updated_by} on {new Date(current.updated_at).toLocaleDateString("en-IN")} (“{current.reason}”).</p> : null}
+    {current ? <p className="text-sm">Last set by {current.updated_by} on {new Date(current.updated_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })} (“{current.reason}”).</p> : null}
     <div className="flex flex-wrap items-end gap-2">
       <label className="text-xs font-bold">Unsent %<input className={`${inputClass} w-24`} inputMode="decimal" value={unsent} onChange={e => setUnsent(e.target.value)} /></label>
       <label className="text-xs font-bold">Sent %<input className={`${inputClass} w-24`} inputMode="decimal" value={sent} onChange={e => setSent(e.target.value)} /></label>

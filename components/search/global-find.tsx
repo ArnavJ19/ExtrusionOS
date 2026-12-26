@@ -97,7 +97,7 @@ export function GlobalFind({ placeholder, shortcuts = [] }: { placeholder: strin
     <button ref={trigger} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" aria-label="Find a record"
       className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-3 rounded-2xl border border-neutral-200 bg-white px-3 text-sm font-medium text-neutral-600 shadow-sm transition hover:border-neutral-300 hover:text-neutral-800 md:max-w-xl md:flex-1 md:justify-start md:px-4">
       <Search className="h-4 w-4 shrink-0" aria-hidden="true" /><span aria-hidden="true" className="hidden truncate md:inline">{placeholder}</span>
-      <span aria-hidden="true" className="ml-auto hidden rounded-md border border-neutral-200 px-1.5 text-[11px] font-semibold text-neutral-400 lg:inline">/</span>
+      <span aria-hidden="true" className="ml-auto hidden rounded-md border border-neutral-200 px-1.5 text-xs font-semibold text-neutral-500 lg:inline">/</span>
     </button>
     {open && typeof document !== "undefined" ? createPortal(<div className="fixed inset-0 z-[110] flex items-start justify-center bg-neutral-950/40 p-3 pt-[8vh] sm:p-6 sm:pt-[12vh]" onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
       <div ref={dialog} role="dialog" aria-modal="true" aria-label="Find a record" onKeyDown={onKeyDown} className="flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl">

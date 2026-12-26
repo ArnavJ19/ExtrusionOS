@@ -36,7 +36,7 @@ function Pager({ page, total, onPage }: { page: number; total: number; onPage: (
 }
 function Tile({ label, value, tone = "plain", hint }: { label: string; value: ReactNode; tone?: "plain" | "good" | "warn" | "bad"; hint?: string }) {
   const cls = { plain: "border-slate-200 bg-white", good: "border-emerald-300 bg-emerald-50", warn: "border-amber-300 bg-amber-50", bad: "border-rose-300 bg-rose-50" }[tone];
-  return <div className={`rounded-3xl border-2 p-4 ${cls}`}><p className="text-xs font-black uppercase tracking-wider text-slate-600">{label}</p><p className="mt-1 text-3xl font-black tabular-nums">{value}</p>{hint ? <p className="mt-1 text-xs text-slate-600">{hint}</p> : null}</div>;
+  return <div className={`stat-tile rounded-3xl border-2 p-4 ${cls}`}><p className="text-xs font-black uppercase tracking-wider text-slate-600">{label}</p><p className="mt-1 text-3xl font-black tabular-nums">{value}</p>{hint ? <p className="mt-1 text-xs text-slate-600">{hint}</p> : null}</div>;
 }
 const Sev = ({ s }: { s: string }) => <span className={`rounded-full px-2 py-0.5 text-xs font-black uppercase ${SEV_CLS[s] ?? ""}`}>{s}</span>;
 
@@ -109,7 +109,7 @@ export function IncidentDatabase({ initialStatus = "" }: { initialStatus?: strin
     {list.loading && !list.data ? <p role="status">Loading…</p> : list.data && !list.data.rows.length ? <p className="rounded-2xl border bg-white p-4">No incidents match.</p> : null}
     {list.data?.rows.length ? <div className="overflow-x-auto rounded-2xl border bg-white"><table className="industrial-table min-w-[900px]"><thead><tr><th>Number</th><th>When</th><th>Type</th><th>Severity</th><th>Where</th><th>What happened</th><th>Reported by</th><th>Status</th></tr></thead>
       <tbody>{list.data.rows.map(s => <tr key={s.id} className="cursor-pointer hover:bg-slate-50" onClick={() => router.push(`/safety/${s.id}`)}>
-        <td className="font-bold"><Link href={`/safety/${s.id}`}>{s.incident_number}</Link></td><td>{indianDateTime(s.occurred_at)}</td><td>{KIND(s.kind)}</td><td><Sev s={s.severity} /></td><td>{s.area}</td>
+        <td className="whitespace-nowrap font-bold"><Link href={`/safety/${s.id}`}>{s.incident_number}</Link></td><td className="whitespace-nowrap">{indianDateTime(s.occurred_at)}</td><td>{KIND(s.kind)}</td><td><Sev s={s.severity} /></td><td>{s.area}</td>
         <td className="max-w-xs truncate">{s.description}</td><td>{s.operator}</td><td>{STATUS_LABEL[s.status]}</td></tr>)}</tbody></table></div> : null}
     {list.data ? <Pager page={page} total={list.data.total_count} onPage={setPage} /> : null}
   </div>;
@@ -330,14 +330,14 @@ export function PpeRegister() {
   async function back(id: string, condition: string) { const r = await floorCall("ppe_return", { id, condition }); if (!r.success) setError(r.error); else void list.reload(); }
   return <div className="space-y-4">
     {list.data?.can_issue ? <section className="space-y-3 rounded-3xl border bg-white p-5"><h2 className="font-black">Issue PPE</h2>
-      <div className="grid gap-2 sm:grid-cols-3">
-        <select aria-label="Employee" className="form-input min-h-11" value={form.employee_user_id} onChange={e => setForm(f => ({ ...f, employee_user_id: e.target.value }))}><option value="">Contract worker (type name)</option>{(people.data?.rows ?? []).map(p => <option key={p.user_id} value={p.user_id}>{p.name}</option>)}</select>
-        {!form.employee_user_id ? <input aria-label="Worker name" placeholder="Worker name" className="form-input min-h-11" value={form.employee_name} maxLength={80} onChange={e => setForm(f => ({ ...f, employee_name: e.target.value }))} /> : <span />}
-        <select aria-label="Item" className="form-input min-h-11" value={form.item} onChange={e => setForm(f => ({ ...f, item: e.target.value }))}>{Object.entries(PPE_ITEMS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        {form.item === "other" ? <input aria-label="Item detail" placeholder="Which item" className="form-input min-h-11" value={form.item_detail} maxLength={80} onChange={e => setForm(f => ({ ...f, item_detail: e.target.value }))} /> : null}
-        <input aria-label="Size" placeholder="Size" className="form-input min-h-11" value={form.size} maxLength={12} onChange={e => setForm(f => ({ ...f, size: e.target.value }))} />
-        <input aria-label="Quantity" inputMode="numeric" className="form-input min-h-11" value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: e.target.value.replace(/\D/g, "").slice(0, 2) }))} />
-        <input aria-label="Replace after days" inputMode="numeric" placeholder="Replace after (days)" className="form-input min-h-11" value={form.replace_after_days} onChange={e => setForm(f => ({ ...f, replace_after_days: e.target.value.replace(/\D/g, "").slice(0, 3) }))} />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className="text-sm font-semibold">Employee<select aria-label="Employee" className="form-input mt-1 min-h-11" value={form.employee_user_id} onChange={e => setForm(f => ({ ...f, employee_user_id: e.target.value }))}><option value="">Contract worker (type name)</option>{(people.data?.rows ?? []).map(p => <option key={p.user_id} value={p.user_id}>{p.name}</option>)}</select></label>
+        {!form.employee_user_id ? <label className="text-sm font-semibold">Worker name<input aria-label="Worker name" placeholder="Worker name" className="form-input mt-1 min-h-11" value={form.employee_name} maxLength={80} onChange={e => setForm(f => ({ ...f, employee_name: e.target.value }))} /></label> : null}
+        <label className="text-sm font-semibold">Item<select aria-label="Item" className="form-input mt-1 min-h-11" value={form.item} onChange={e => setForm(f => ({ ...f, item: e.target.value }))}>{Object.entries(PPE_ITEMS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        {form.item === "other" ? <label className="text-sm font-semibold">Item detail<input aria-label="Item detail" placeholder="Which item" className="form-input mt-1 min-h-11" value={form.item_detail} maxLength={80} onChange={e => setForm(f => ({ ...f, item_detail: e.target.value }))} /></label> : null}
+        <label className="text-sm font-semibold">Size<input aria-label="Size" placeholder="Size" className="form-input mt-1 min-h-11" value={form.size} maxLength={12} onChange={e => setForm(f => ({ ...f, size: e.target.value }))} /></label>
+        <label className="text-sm font-semibold">Quantity<input aria-label="Quantity" inputMode="numeric" className="form-input mt-1 min-h-11" value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: e.target.value.replace(/\D/g, "").slice(0, 2) }))} /></label>
+        <label className="text-sm font-semibold">Replace after days<input aria-label="Replace after days" inputMode="numeric" placeholder="Replace after (days)" className="form-input mt-1 min-h-11" value={form.replace_after_days} onChange={e => setForm(f => ({ ...f, replace_after_days: e.target.value.replace(/\D/g, "").slice(0, 3) }))} /></label>
       </div>
       <button type="button" disabled={busy || (!form.employee_user_id && form.employee_name.trim().length < 2)} onClick={() => void issue()} className="min-h-11 rounded-xl bg-slate-950 px-4 font-bold text-white disabled:opacity-40">Record issue</button></section> : null}
     <div className="flex flex-wrap gap-2"><input aria-label="Search employee" placeholder="Search employee" className="form-input min-h-11 max-w-xs" value={search} maxLength={80} onChange={e => { setSearch(e.target.value); setPage(1); }} />

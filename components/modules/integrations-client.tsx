@@ -105,7 +105,7 @@ export function IntegrationsClient({ integrations, syncLogs }: Props) {
         <Card>
           <CardHeader><h2 className="section-title">Secure Configuration</h2></CardHeader>
           <CardContent className="space-y-3 text-sm font-medium leading-6 text-slate-700">
-            <p className="rounded-2xl border border-slate-200 bg-white p-4">`config_json` stores non-secret mapping settings only: voucher type, ledger mapping, branch code, template name, sheet name, or import field map.</p>
+            <p className="rounded-2xl border border-slate-200 bg-white p-4">Settings hold non-secret mapping details only: voucher type, ledger mapping, branch code, template name, sheet name, or import field map.</p>
             <p className="rounded-2xl border border-orange/20 bg-orange/5 p-4">API tokens, OAuth client secrets, SMTP passwords, and webhook signing secrets must live in server environment variables or a managed secret store. The database keeps only `secret_reference`.</p>
             <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">Sync and import/export buttons are hidden until a configured provider exposes a reviewed server action.</p>
           </CardContent>
@@ -161,7 +161,7 @@ function IntegrationCard({ integration }: { integration: Integration }) {
 }
 
 function Info({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">{label}</p><p className="mt-1 break-words text-xs font-black text-slate-900">{value}</p></div>;
+  return <div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500">{label}</p><p className="mt-1 break-words text-xs font-black text-slate-900">{value}</p></div>;
 }
 
 function InterfaceBlock({ title, methods }: { title: string; methods: string[] }) {

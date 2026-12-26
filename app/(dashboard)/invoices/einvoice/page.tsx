@@ -9,7 +9,7 @@ import { gstProviderConfiguration } from "@/lib/compliance/gst-provider";
 import { runGstProviderAction } from "@/lib/actions/gst-provider";
 import { Section } from "@/components/modules/order-to-cash/ui";
 
-const inputClass = "mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm";
+const inputClass = "mt-1 block field-full rounded-xl border border-slate-300 px-3 py-2 text-sm";
 const secondaryClass = "min-h-10 rounded-xl border border-slate-300 px-3 text-sm font-bold";
 
 export default async function EinvoicePage() {

@@ -304,11 +304,12 @@ export default function EnergyPage() {
         <div className="flex gap-2">
           <input
             type="date"
+            aria-label="Reading date"
             value={filterDate}
             onChange={(event) => setFilterDate(event.target.value)}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            className="form-input w-44"
           />
-          <Button onClick={() => { setErrorMessage(""); setShowForm(true); }} disabled={saving} className="gap-2 bg-orange text-white hover:bg-orange/90">
+          <Button onClick={() => { setErrorMessage(""); setShowForm(true); }} disabled={saving} className="gap-2 bg-neutral-950 text-white hover:bg-neutral-800">
             <Plus className="h-4 w-4" />
             Log Reading
           </Button>
@@ -318,7 +319,7 @@ export default function EnergyPage() {
       {errorMessage && !showForm ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{errorMessage}</div> : null}
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Metric label="Total Cost" value={`INR ${totals.cost.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`} icon={Zap} />
+        <Metric label="Total Cost" value={`₹${totals.cost.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`} icon={Zap} />
         <Metric label="Production" value={`${totals.production.toLocaleString("en-IN")} kg`} icon={TrendingUp} />
         <Metric label="Cost / kg" value={totals.costPerKg == null ? "Not captured" : formatCurrency(totals.costPerKg)} icon={BarChart3} />
         <Metric label="Readings" value={filtered.length.toString()} icon={Flame} />
@@ -337,7 +338,7 @@ export default function EnergyPage() {
                       <Icon className="h-4 w-4 text-slate-700" />
                       <span className="text-xs font-bold capitalize text-slate-800">{energyType.replace(/_/g, " ")}</span>
                     </div>
-                    <span className="text-xs font-black text-slate-900">INR {value.cost.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
+                    <span className="text-xs font-black text-slate-900">₹{value.cost.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
                   </div>
                 );
               })}
@@ -351,6 +352,7 @@ export default function EnergyPage() {
             <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Energy Source Master</p>
             <form onSubmit={addEnergySource} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
               <input
+                aria-label="New source name"
                 value={newSourceName}
                 onChange={(event) => setNewSourceName(event.target.value)}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
@@ -359,6 +361,7 @@ export default function EnergyPage() {
               />
               <div className="grid grid-cols-3 gap-2">
                 <select
+                  aria-label="New source energy type"
                   value={newSourceType}
                   onChange={(event) => {
                     const type = event.target.value as EnergyType;
@@ -378,6 +381,7 @@ export default function EnergyPage() {
                 </select>
                 <input
                   type="number"
+                  aria-label="Rate per unit in rupees"
                   min="0"
                   step="0.01"
                   value={newSourceRate}
@@ -396,10 +400,10 @@ export default function EnergyPage() {
               {sources.map((source) => (
                 <div key={source.id} className="rounded-xl border border-slate-200 bg-white p-3">
                   <p className="text-xs font-black text-slate-900">{source.source_name}</p>
-                  <p className="text-[10px] font-semibold capitalize text-slate-500">{source.energy_type.replace(/_/g, " ")}</p>
+                  <p className="text-xs font-semibold capitalize text-slate-500">{source.energy_type.replace(/_/g, " ")}</p>
                   <div className="mt-2 flex items-center gap-2">
                     <EnergyRateField label={"Default rate for " + source.source_name} value={source.default_rate_per_unit} disabled={saving} onSave={rate => updateSourceRate(source, rate)} />
-                    <span className="text-[10px] font-semibold text-slate-500">per {source.unit}</span>
+                    <span className="text-xs font-semibold text-slate-500">per {source.unit}</span>
                   </div>
                 </div>
               ))}
@@ -448,10 +452,10 @@ export default function EnergyPage() {
                         <p className="text-xs font-bold text-slate-900">{entityLink("machine", row.machine_id)
                           ? <Link className="underline" href={`${entityLink("machine", row.machine_id)!.href}/energy`}>Open machine readings</Link>
                           : row.machine_id || "-"}</p>
-                        <p className="text-[10px] font-semibold text-slate-500">{row.source_name || "Unspecified source"}</p>
+                        <p className="text-xs font-semibold text-slate-500">{row.source_name || "Unspecified source"}</p>
                       </td>
                       <td className="px-5 py-3">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold capitalize text-slate-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold capitalize text-slate-700">
                           <Icon className="h-3 w-3" />
                           {row.energy_type.replace(/_/g, " ")}
                         </span>
@@ -466,7 +470,7 @@ export default function EnergyPage() {
                         <EnergyRateField label={"Reading rate for " + (row.machine_id || row.source_name || row.id)} value={row.rate_per_unit} disabled={saving} onSave={rate => handleRateChange(row, rate)} />{" "}
                         / {row.unit}
                       </td>
-                      <td className="px-5 py-3 text-xs font-black text-slate-900">INR {row.total_cost.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>
+                      <td className="px-5 py-3 text-xs font-black text-slate-900">₹{row.total_cost.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>
                       <td className="px-5 py-3 text-xs text-slate-700">{row.production_kg.toLocaleString("en-IN")} kg</td>
                       <td className="px-5 py-3 text-xs font-black text-slate-900">{row.cost_per_kg == null ? "Not captured" : formatCurrency(row.cost_per_kg)}</td>
                     </tr>
@@ -474,7 +478,7 @@ export default function EnergyPage() {
                 })}
                 {!filtered.length && !loading ? (
                   <tr>
-                    <td colSpan={8} className="px-5 py-8 text-center text-sm text-slate-400">
+                    <td colSpan={8} className="px-5 py-8 text-center text-sm text-slate-500">
                       No readings for selected date and type.
                     </td>
                   </tr>
@@ -663,7 +667,7 @@ function Metric({ label, value, icon: Icon }: { label: string; value: string; ic
       <CardContent className="p-4">
         <div className="mb-1 flex items-center gap-2">
           <Icon className="h-4 w-4 text-slate-700" />
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
         </div>
         <p className="text-2xl font-black text-slate-900">{value}</p>
       </CardContent>

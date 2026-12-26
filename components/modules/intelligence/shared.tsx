@@ -41,9 +41,9 @@ export function numberOrUndefined(value: string): number | undefined {
 }
 
 export function Stat({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "bad" | "good" }) {
-  return <div className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-3">
+  return <div className="stat-tile min-w-0 rounded-2xl border border-neutral-200 bg-white p-3">
     <p className="text-xs font-bold uppercase text-neutral-500">{label}</p>
-    <p className={`mt-1 text-xl font-black tabular-nums ${tone === "bad" ? "text-rose-700" : tone === "good" ? "text-emerald-700" : ""}`}>{value}</p>
+    <p className={`mt-1 text-xl font-black tabular-nums [overflow-wrap:anywhere] ${tone === "bad" ? "text-rose-700" : tone === "good" ? "text-emerald-700" : ""}`}>{value}</p>
     {hint ? <p className="mt-0.5 text-xs text-neutral-600">{hint}</p> : null}
   </div>;
 }

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, Factory, LifeBuoy, QrCode, ShieldCheck, Truck, ListChecks } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getMobileDestinationKeys, type MobileDestinationKey } from "@/lib/auth/role-experience";
@@ -60,11 +59,11 @@ export default async function MobileHomePage() {
         <Link href="/floor/help" className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-3xl border-2 border-amber-500 bg-amber-50 p-3 text-center text-sm font-black text-slate-950"><LifeBuoy className="h-6 w-6" />{t("sf.board")}</Link>
         <Link href="/safety/new" className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-3xl border-2 border-rose-500 bg-rose-50 p-3 text-center text-sm font-black text-slate-950"><AlertTriangle className="h-6 w-6" />{t("sf.safety")}</Link>
       </div>
-      <Card><CardContent className="p-5"><div className="flex items-center justify-between gap-3"><div><p className="font-black text-slate-950">{t("mb.shortcuts")}</p><p className="mt-1 text-sm font-medium text-slate-500">{t("mb.shortcutsHelp")}</p></div><Badge value="RLS" /></div></CardContent></Card>
+      <Card><CardContent className="p-5"><div className="flex items-center justify-between gap-3"><div><p className="font-black text-slate-950">{t("mb.shortcuts")}</p><p className="mt-1 text-sm font-medium text-slate-500">{t("mb.shortcutsHelp")}</p></div></div></CardContent></Card>
     </div>
   );
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-3xl border border-slate-200 bg-white p-5"><p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500">{label}</p><p className="mt-2 text-3xl font-black text-slate-950">{value}</p></div>;
+  return <div className="stat-tile rounded-3xl border border-slate-200 bg-white p-5"><p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500">{label}</p><p className="mt-2 text-3xl font-black text-slate-950">{value}</p></div>;
 }

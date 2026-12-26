@@ -1,5 +1,6 @@
 "use client";
 
+import { ShowMore } from "@/components/ui/show-more";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { offerUndo } from "@/components/ui/undo-toast";
@@ -43,6 +44,11 @@ export function TasksDashboardClient({ context, tasks, users, dealers, totals }:
         {context.dealerId ? <Metric label="Open Dealer Tasks" value={totals.dealerOpen} /> : null}
       </div>
 
+      <Card>
+        <CardHeader><h2 className="section-title">Task Board</h2></CardHeader>
+        <CardContent><div className="overflow-x-auto"><table className="industrial-table min-w-[1000px]"><thead><tr>{["Task", "Assignee", "Dealer", "Due", "Priority", "Status", "Action"].map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody><ShowMore as="tr" noun="tasks" initial={10}>{tasks.map((task) => <tr key={task.id}><td className="font-black text-slate-950">{task.title}<p className="mt-0.5 line-clamp-2 max-w-md text-xs font-medium text-slate-500" title={task.description ?? undefined}>{task.description ?? ""}</p></td><td>{task.assignee?.full_name || task.assignee?.email || "Unassigned"}</td><td>{task.dealers?.dealer_name ?? "Factory"}</td><td>{task.due_date ?? "-"}</td><td><Badge value={task.priority} /></td><td><Badge value={task.status} /></td><td><select aria-label={`Status of ${task.title}`} className="form-input min-w-36" value={task.status} onChange={(event) => updateStatus(task.id, event.target.value)}><option value="open">Open</option><option value="in_progress">In Progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></td></tr>)}</ShowMore>{!tasks.length ? <tr><td colSpan={7} className="px-4 py-12 text-center font-semibold text-slate-500">No tasks found.</td></tr> : null}</tbody></table></div></CardContent>
+      </Card>
+
       <div className="grid gap-6 xl:grid-cols-[1fr_1.4fr]">
         <Card>
           <CardHeader><h2 className="section-title">Create Task</h2></CardHeader>
@@ -55,19 +61,14 @@ export function TasksDashboardClient({ context, tasks, users, dealers, totals }:
           <CardHeader><h2 className="section-title">Task Analytics</h2></CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 p-4"><p className="font-black text-slate-950">Priority Mix</p><div className="mt-3 space-y-2">{totals.priorities.map((row) => <div key={row.priority} className="flex justify-between text-sm font-semibold"><span>{labelize(row.priority)}</span><span>{row.count ?? "Unavailable"}</span></div>)}</div></div>
-            <div className="rounded-2xl border border-slate-200 p-4"><p className="font-black text-slate-950">Completion on Visible Tasks</p><div className="mt-3 space-y-2">{peopleStats.map((row) => <div key={row.user.id} className="flex justify-between gap-3 text-sm font-semibold"><span className="truncate">{row.user.full_name || row.user.email}</span><span>{row.completed}/{row.assigned}</span></div>)}{!peopleStats.length ? <p className="text-sm font-semibold text-slate-600">No assigned tasks on this board.</p> : null}</div></div>
+            <div className="rounded-2xl border border-slate-200 p-4"><p className="font-black text-slate-950">Completion on Visible Tasks</p><div className="mt-3 space-y-2"><ShowMore as="div" noun="people" initial={8}>{peopleStats.map((row) => <div key={row.user.id} className="flex justify-between gap-3 text-sm font-semibold"><span className="truncate">{row.user.full_name || row.user.email}</span><span>{row.completed}/{row.assigned}</span></div>)}</ShowMore>{!peopleStats.length ? <p className="text-sm font-semibold text-slate-600">No assigned tasks on this board.</p> : null}</div></div>
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader><h2 className="section-title">Task Board</h2></CardHeader>
-        <CardContent><div className="overflow-x-auto"><table className="industrial-table min-w-[1000px]"><thead><tr>{["Task", "Assignee", "Dealer", "Due", "Priority", "Status", "Action"].map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{tasks.map((task) => <tr key={task.id}><td className="font-black text-slate-950">{task.title}<p className="text-xs font-semibold text-slate-500">{task.description ?? ""}</p></td><td>{task.assignee?.full_name || task.assignee?.email || "Unassigned"}</td><td>{task.dealers?.dealer_name ?? "Factory"}</td><td>{task.due_date ?? "-"}</td><td><Badge value={task.priority} /></td><td><Badge value={task.status} /></td><td><select className="form-input min-w-36" value={task.status} onChange={(event) => updateStatus(task.id, event.target.value)}><option value="open">Open</option><option value="in_progress">In Progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></td></tr>)}{!tasks.length ? <tr><td colSpan={7} className="px-4 py-12 text-center font-semibold text-slate-500">No tasks found.</td></tr> : null}</tbody></table></div></CardContent>
-      </Card>
     </div>
   );
 }
 
 function Metric({ label, value }: { label: string; value: number | null }) {
-  return <Card><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-600">{label}</p><p className="mt-2 text-2xl font-black text-slate-950">{value ?? "Unavailable"}</p></CardContent></Card>;
+  return <Card className="stat-tile"><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-600">{label}</p><p className="mt-2 text-2xl font-black text-slate-950">{value ?? "Unavailable"}</p></CardContent></Card>;
 }

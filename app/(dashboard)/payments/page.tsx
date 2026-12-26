@@ -8,5 +8,5 @@ import { OrderToCashLinks } from "@/components/modules/home-work/module-workflow
 export default async function PaymentsPage() {
   const context = await getSessionContext();
   if (!can(context.role, "read", "financials")) redirect("/dashboard");
-  return <><OperationalWorkLinks area="payments" role={context.role} dealer={!!context.dealerId}/>{!context.dealerId ? <OrderToCashLinks area="payments" role={context.role} /> : null}<ModuleOverviewClient moduleKey="payments" context={context} canCreate={can(context.role, "create", "financials")} /></>;
+  return <><ModuleOverviewClient moduleKey="payments" context={context} canCreate={can(context.role, "create", "financials")}><OperationalWorkLinks area="payments" role={context.role} dealer={!!context.dealerId}/>{!context.dealerId ? <OrderToCashLinks area="payments" role={context.role} /> : null}</ModuleOverviewClient></>;
 }

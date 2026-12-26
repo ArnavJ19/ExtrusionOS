@@ -30,10 +30,10 @@ export default async function ControlTowerPage() {
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{data.metrics.filter((m) => m.area === area).map((m) => <li key={m.key} className="min-w-0">
           <Link href={m.href} className="block h-full rounded-2xl border border-slate-200 bg-white p-4 hover:border-orange/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
             <p className="text-sm font-semibold text-slate-600">{m.label}</p>
-            <p className={`mt-1 text-2xl font-black tabular-nums ${m.state === "unavailable" || m.state === "missing" ? "text-slate-400" : ""}`}>{formatMetric(m)}</p>
+            <p className={`mt-1 text-2xl font-black tabular-nums ${m.state === "unavailable" || m.state === "missing" ? "text-slate-500" : ""}`}>{formatMetric(m)}</p>
             <p className="mt-1"><span className={`rounded-full px-2 text-xs font-bold ${STATE_TONE[m.state]}`}>{metricStateLabel(m.state)}</span></p>
             {m.detail ? <p className="mt-2 text-xs text-slate-600 [overflow-wrap:anywhere]">{m.detail}</p> : null}
-            <p className="mt-1 text-[11px] text-slate-400 [overflow-wrap:anywhere]">{m.basis}</p>
+            {/[a-z]+\.[a-z]+_|_[a-z]+\b/.test(m.basis) ? null : <p className="mt-1 text-xs text-slate-500 [overflow-wrap:anywhere]">{m.basis}</p>}
           </Link></li>)}</ul>
       </section>)}
     </>}

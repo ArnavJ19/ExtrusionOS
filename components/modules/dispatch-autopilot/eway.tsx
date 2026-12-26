@@ -25,7 +25,7 @@ function DistanceInput({ row, onSaved }: { row: Row; onSaved: () => void }) {
   const [value, setValue] = useState(row.distance_km === null ? "" : String(row.distance_km));
   const [message, setMessage] = useState<Note>(null);
   return <span className="inline-flex flex-wrap items-center gap-1"><input aria-label={`Distance for ${row.dispatch_number}`} inputMode="numeric" className="h-9 w-20 rounded-lg border border-neutral-300 px-2 text-sm" value={value} onChange={e => setValue(e.target.value.replace(/\D/g, ""))} />km
-    {value !== "" && (!row.distance_saved || String(row.distance_km) !== value) ? <button type="button" className="underline" onClick={async () => { if (await apWrite("ap_eway", "save_inputs", { dispatch_id: row.dispatch_id, distance_km: Number(value) }, setMessage)) onSaved(); }}>{row.distance_saved ? "Save" : "Confirm"}</button> : null}
+    {value !== "" && (!row.distance_saved || String(row.distance_km) !== value) ? <button type="button" className="min-h-9 rounded-lg border border-neutral-300 bg-white px-3 text-sm font-semibold" onClick={async () => { if (await apWrite("ap_eway", "save_inputs", { dispatch_id: row.dispatch_id, distance_km: Number(value) }, setMessage)) onSaved(); }}>{row.distance_saved ? "Save" : "Confirm"}</button> : null}
     <Message value={message} /></span>;
 }
 
@@ -58,7 +58,7 @@ export function EwayClient({ provider }: { provider?: GstProviderControl } = {})
         <select aria-label="Show" className={`${inputClass} w-40`} value={show} onChange={e => { setShow(e.target.value as typeof show); setPage(1); }}><option value="missing">Without EWB</option><option value="all">All loaded</option></select></span>}>
       {queue.loading && !queue.data ? <Loading what="dispatches" /> : queue.error ? <Failure text={queue.error} /> : !queue.data?.rows.length ? <Empty>No loaded dispatch is waiting for an e-way bill.</Empty> :
         <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-sm"><thead><tr className="text-left text-neutral-500"><th className="py-1" /><th>Dispatch</th><th>Customer</th><th>Invoice</th><th>Value</th><th>Vehicle</th><th>Distance</th><th>E-way bill</th></tr></thead>
-          <tbody>{queue.data.rows.map(r => <tr key={r.dispatch_id} className="border-t border-neutral-100 align-top">
+          <tbody>{queue.data.rows.map(r => <tr key={r.dispatch_id} className="border-t border-neutral-100 [&>td]:py-2 [&>td]:pr-3 [&>td]:align-middle">
             <td className="py-2"><input type="checkbox" aria-label={`Select ${r.dispatch_number}`} disabled={Boolean(r.eway_bill_number)} checked={selected.has(r.dispatch_id)} onChange={e => setSelected(s => { const n = new Set(s); if (e.target.checked) n.add(r.dispatch_id); else n.delete(r.dispatch_id); return n; })} /></td>
             <td><Link className="font-bold underline" href={`/dispatches/${r.dispatch_id}`}>{r.dispatch_number}</Link><span className="block text-xs text-neutral-500">{fmtDay(r.dispatch_date)}{r.gate_out ? " · left the gate" : ""}</span></td>
             <td>{r.customer}<span className="block text-xs text-neutral-500">{r.order_number}</span></td>
@@ -84,7 +84,7 @@ export function EwayClient({ provider }: { provider?: GstProviderControl } = {})
     <Section title="Exports">
       {exports.loading && !exports.data ? <Loading what="exports" /> : exports.error ? <Failure text={exports.error} /> : !exports.data?.rows.length ? <Empty>No export yet.</Empty> :
         <ul className="space-y-1 text-sm">{exports.data.rows.map(e => <li key={e.id}>{fmtWhen(e.generated_at)} by {e.generated_by} · {e.bill_count} bill(s), {e.recorded} with EWB · {e.schema_version}
-          <span className="block text-xs text-neutral-500">{e.docs.map(d => `${d.doc_no}${d.ewb ? ` → ${d.ewb}` : ` (${d.status})`}`).join(" · ")}</span></li>)}</ul>}
+          <span className="block text-xs text-neutral-500">{(e.docs ?? []).map(d => `${d.doc_no}${d.ewb ? ` → ${d.ewb}` : ` (${d.status})`}`).join(" · ")}</span></li>)}</ul>}
       {exports.data ? <Pager page={ePage} total={exports.data.total_count} onPage={setEPage} /> : null}
     </Section>
   </div>;

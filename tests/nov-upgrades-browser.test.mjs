@@ -246,8 +246,9 @@ test("NOV-084/093: record context keeps a missing source quantity explicit rathe
   await open("screen=detail&module=production");
   const identity = page.getByRole("region", { name: "Current record", exact: true });
   await expect(identity).toContainText("JOB-1");
-  await expect(identity).toContainText("Not captured");
-  await expect(identity).not.toContainText("0.000 kg");
+  const quantities = page.locator(".metric-card");
+  await expect(quantities.filter({ hasText: "Not captured" }).first()).toBeVisible();
+  await expect(quantities.filter({ hasText: "0.000 kg" })).toHaveCount(0);
 });
 
 test("NOV-088: the separate die database keeps status, profile and retrieval location in its compact phone card", async () => {

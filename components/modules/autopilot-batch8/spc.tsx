@@ -28,7 +28,7 @@ export function SpcChart({ chart }: { chart: SpcChartData }) {
   const { min, max } = spcScale(values, limits);
   const y = (v: number) => T + (H - T - B) * (1 - (v - min) / (max - min));
   const x = (i: number) => L + (values.length <= 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (values.length - 1));
-  const line = (v: number | null, cls: string, label: string) => v === null ? null : <g key={label}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className={cls} /><text x={L - 4} y={y(v) + 3} textAnchor="end" className="fill-neutral-500 text-[9px]">{n(v)}</text></g>;
+  const line = (v: number | null, cls: string, label: string) => v === null ? null : <g key={label}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className={cls} /><text x={L - 4} y={y(v) + 3} textAnchor="end" className="fill-neutral-500 text-xs">{n(v)}</text></g>;
   return <figure className="min-w-0">
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${chart.characteristic} control chart for ${chart.subgroup_label}: ${chart.count} readings`} className="h-auto w-full">
       <rect x={L} y={T} width={W - L - R} height={H - T - B} className="fill-neutral-50" />

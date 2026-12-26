@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatDate } from "@/lib/utils/format";
 import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { CommandForm } from "@/components/modules/orchestration/delivery-closure-forms";
@@ -50,7 +51,7 @@ export default async function OrderClosurePage({ params }: { params: Promise<{ i
   return (
     <div className="space-y-5">
       <PageHeader title={`${d.order.order_number} · ${st.overall ? overallLabel(st.overall) : text(st.operational)}`} backHref="/orders/closure" backLabel="Back to order closure"
-        description={`${d.order.customer ?? "Customer"} · ordered ${d.order.order_date} · stage ${text(d.order.stage)}`}
+        description={`${d.order.customer ?? "Customer"} · ordered ${formatDate(d.order.order_date)} · stage ${text(d.order.stage)}`}
         actions={<div className="flex flex-wrap gap-2"><Link href={`/orders/${id}/lifecycle`} className="rounded-xl border bg-white px-4 py-3 text-sm font-bold">Order lifecycle</Link>
           {d.can_close_operational || d.can_close_final_directly ? <Link href={`/tasks/lifecycle/closure/${id}`} className="rounded-xl bg-charcoal px-4 py-3 text-sm font-bold text-white">Closure review</Link> : null}</div>} />
       <section className="grid gap-3 sm:grid-cols-3">

@@ -1,6 +1,7 @@
 import { canSuperviseCriteria } from "@/lib/workflow/completion-criteria";
 import { canUseTriggers } from "@/lib/workflow/task-triggers";
 import { PageHeader } from "@/components/layout/page-header";
+import { CollapsibleActions } from "@/components/data/collapsible-actions";
 import { TasksDashboardClient } from "@/components/modules/tasks-dashboard-client";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
@@ -11,7 +12,6 @@ import { canUseOperatorCommand } from "@/lib/operations/operator-workflows";
 import { canReadHandoffs } from "@/lib/workflow/department-handoffs";
 import { canBulkTasks } from "@/lib/workflow/bulk-queue";
 import { canUseApprovalInbox } from "@/lib/workflow/approval-inbox";
-import { OperationalWorkLinks } from "@/components/modules/shared/operational-work-links";
 import { taskListVisibility } from "@/lib/operations/task-list-scope";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
@@ -66,11 +66,10 @@ export default async function TasksPage() {
   return <div className="space-y-6">
     <PageHeader title="Tasks" description="Daily assignments, team handoffs, and follow-ups."
       actions={<Link href="/tasks/database" className="inline-flex min-h-11 items-center rounded-xl border bg-white px-4 text-sm font-bold">Task database</Link>} />
-    <OperationalWorkLinks area="tasks" role={context.role} dealer={!!context.dealerId} />
     {!context.dealerId && canUseOperatorCommand(context.role, "commitments.queue") ? <Link href="/tasks/commitments" className="inline-flex rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold">Open customer commitment queue</Link> : null}
-    {!context.dealerId ? <nav aria-label="Operating procedures" className="flex flex-wrap gap-3 text-sm font-semibold">
+    {!context.dealerId ? <nav aria-label="Operating procedures" className="flex flex-wrap gap-2 text-sm font-semibold"><CollapsibleActions label="Task tools">
       {links.filter(link => link.enabled !== false).map(link => <Link key={link.href} href={link.href} className="rounded-xl border border-slate-200 bg-white px-4 py-3">{link.label}</Link>)}
-    </nav> : null}
+    </CollapsibleActions></nav> : null}
     {usersResult.error || dealersResult.error ? <QueryErrorNotice messages={["Some task assignment choices are unavailable. Refresh to retry."]} /> : null}
     <TasksDashboardClient context={context} tasks={tasks} users={usersResult.data ?? []} dealers={dealersResult.data ?? []} totals={totals} />
   </div>;

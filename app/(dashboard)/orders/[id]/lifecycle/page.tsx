@@ -94,7 +94,7 @@ export default async function OrderLifecycleDetailPage({ params }: { params: Pro
       <section className="rounded-2xl border border-slate-200 bg-white p-4">
         <h2 className="text-lg font-bold">{t("olo.lc.ledger")}</h2>
         <p className="text-sm text-slate-600">{t("olo.lc.ledgerHelp")}</p>
-        <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">{ledger.map(([key, kg, source]) => <div key={key} className="rounded-xl bg-slate-50 p-3"><dt className="text-xs font-semibold text-slate-600">{t(key)}</dt><dd className="text-lg font-bold">{formatWeight(kg)}</dd><dd className="text-[11px] text-slate-500">{t(source)}</dd></div>)}</dl>
+        <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">{ledger.map(([key, kg, source]) => <div key={key} className="rounded-xl bg-slate-50 p-3"><dt className="text-xs font-semibold text-slate-600">{t(key)}</dt><dd className="text-lg font-bold">{formatWeight(kg)}</dd><dd className="text-xs text-slate-500">{t(source)}</dd></div>)}</dl>
       </section>
 
       {exceptions.success ? (

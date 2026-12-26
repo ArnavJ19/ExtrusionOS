@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { FileUp, Eye, MessageSquare, X, Download } from "lucide-react";
 import { technicalDrawingRegistrationAction } from "@/lib/actions/technical-drawings";
 import { createClient } from "@/lib/supabase/browser";
+import { loadPeople, recordReference } from "@/lib/ui/record-reference";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { uploadTenantFile } from "@/lib/utils/files";
 import { technicalDrawingUploadRules } from "@/lib/validations/uploads";
@@ -66,7 +67,8 @@ export default function DocumentIntelligencePage() {
         supabase.from("technical_queries").select("id, tq_number, related_drawing_id, query_text, response_text, status, priority, created_at").order("created_at", { ascending: false }).limit(100),
       ]);
       if (drawingsResult.error) setErrorMessage(drawingsResult.error.message);
-      setDrawings((drawingsResult.data ?? []).map((row: any) => ({ ...row, uploaded_by: row.uploaded_by ?? "User", related_entity_id: row.related_entity_id ?? "" })));
+      const people = await loadPeople(supabase, (drawingsResult.data ?? []).map((row: any) => row.uploaded_by));
+      setDrawings((drawingsResult.data ?? []).map((row: any) => ({ ...row, uploaded_by: people[row.uploaded_by] ?? "Employee", related_entity_id: row.related_entity_id ?? "" })));
       setTqs((tqsResult.data ?? []).map((row: any) => ({ ...row, drawing_number: row.related_drawing_id ?? "-", assigned_to: "-", raised_by: "-" })));
     };
     load();
@@ -149,12 +151,8 @@ export default function DocumentIntelligencePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-start">
-        <PageHeader title="Document Intelligence" description="Manage technical drawings, revisions, approvals, and technical queries." />
-        <Button onClick={() => setIsUploading(true)} className="bg-orange hover:bg-orange/90 text-white gap-2">
-          <FileUp className="w-4 h-4" /> Upload Drawing
-        </Button>
-      </div>
+      <PageHeader title="Document Intelligence" description="Manage technical drawings, revisions, approvals, and technical queries."
+        actions={<Button onClick={() => setIsUploading(true)}><FileUp className="h-4 w-4" aria-hidden="true" /> Upload Drawing</Button>} />
       {errorMessage ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{errorMessage}</div> : null}
 
       {/* Stats */}
@@ -204,7 +202,7 @@ export default function DocumentIntelligencePage() {
               <div>
                 <label htmlFor="drawing-file" className="text-xs font-bold text-slate-700 block mb-1">File</label>
                 <input id="drawing-file" type="file" onChange={e => setNewFile(e.target.files?.[0] ?? null)} className="w-full rounded-lg border border-slate-200 text-sm p-2 bg-white" accept={technicalDrawingUploadRules.allowedExtensions.map((extension) => "." + extension).join(",")} aria-describedby="drawing-file-help" disabled={saving} />
-                <p id="drawing-file-help" className="mt-1 text-[10px] font-semibold text-slate-500">PDF and images can be previewed here. Download CAD files to open them. Maximum file size 25 MB.</p>
+                <p id="drawing-file-help" className="mt-1 text-xs font-semibold text-slate-500">PDF and images can be previewed here. Download CAD files to open them. Maximum file size 25 MB.</p>
               </div>
               <div className="md:col-span-2 flex gap-3 justify-end">
                 <Button type="button" variant="secondary" disabled={saving} onClick={() => setIsUploading(false)}>Cancel</Button>
@@ -245,11 +243,11 @@ export default function DocumentIntelligencePage() {
                 <tbody className="divide-y divide-slate-100">
                   {drawings.map(d => (
                     <tr key={d.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-6 py-4 font-bold text-slate-900 font-mono text-xs">{d.drawing_number}</td>
+                      <td className="px-6 py-4 whitespace-nowrap font-bold text-slate-900 font-mono text-xs">{d.drawing_number}</td>
                       <td className="px-6 py-4 font-medium text-slate-800 max-w-[200px] truncate">{d.title}</td>
                       <td className="px-6 py-4">
                         <span className="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full capitalize font-medium">{d.related_entity_type}</span>
-                        <span className="ml-1.5 font-bold text-slate-900 text-xs">{d.related_entity_id}</span>
+                        <span className="ml-1.5 font-bold text-slate-900 text-xs">{d.related_entity_id ? recordReference(d.related_entity_id) : ""}</span>
                       </td>
                       <td className="px-6 py-4"><span className="bg-slate-200 text-slate-700 text-xs font-bold px-2 py-0.5 rounded-full">R{d.revision_number}</span></td>
                       <td className="px-6 py-4">
@@ -259,7 +257,7 @@ export default function DocumentIntelligencePage() {
                       </td>
                       <td className="px-6 py-4 text-slate-500 text-xs">
                         <p className="font-medium">{d.uploaded_by}</p>
-                        <p>{new Date(d.created_at).toLocaleDateString()}</p>
+                        <p>{new Date(d.created_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })}</p>
                       </td>
                       <td className="px-6 py-4 text-right">
                         <Button variant="ghost" className="text-xs" onClick={() => setSelectedDrawing(d)}>
@@ -330,13 +328,13 @@ export default function DocumentIntelligencePage() {
                   ["Title", selectedDrawing.title],
                   ["Linked Entity", `${selectedDrawing.related_entity_type} → ${selectedDrawing.related_entity_id}`],
                   ["Uploaded By", selectedDrawing.uploaded_by],
-                  ["Date", new Date(selectedDrawing.created_at).toLocaleDateString()],
+                  ["Date", new Date(selectedDrawing.created_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })],
                   ["Status", selectedDrawing.approval_status.replace(/_/g, " ")],
                   ["Notes", selectedDrawing.notes || "—"],
                   ["File", selectedDrawing.file_name || "No file attached"],
                 ].map(([label, val]) => (
                   <div key={label as string} className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-0.5">{label}</p>
+                    <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-0.5">{label}</p>
                     <p className="text-sm text-slate-900 font-bold capitalize">{val}</p>
                   </div>
                 ))}
@@ -359,7 +357,7 @@ export default function DocumentIntelligencePage() {
                     <div key={tq.id} className="bg-slate-50 p-3 rounded-xl border border-slate-100 mb-2">
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-bold text-xs text-slate-900">{tq.tq_number}</span>
-                        <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full capitalize ${TQ_STATUS_BADGE[tq.status]}`}>{tq.status}</span>
+                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full capitalize ${TQ_STATUS_BADGE[tq.status]}`}>{tq.status}</span>
                       </div>
                       <p className="text-xs text-slate-700">{tq.query_text}</p>
                       {tq.response_text && <p className="text-xs text-green-700 mt-1">↳ {tq.response_text}</p>}

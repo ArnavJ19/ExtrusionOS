@@ -57,7 +57,7 @@ function Queue({ work, today, personal = false, embedded = false }: { work: Work
             const dateLabel = workDateLabel(item, today);
             return (
               <li key={item.id} className="p-4 sm:p-5">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold capitalize text-neutral-700">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold capitalize text-neutral-700">
                   <span className="rounded-md bg-neutral-100 px-2 py-1">{item.status.replaceAll("_", " ")}</span>
                   {item.priority && ["urgent", "high"].includes(item.priority) ? <span className="rounded-md bg-amber-50 px-2 py-1 text-amber-900">{item.priority} priority</span> : null}
                 </div>

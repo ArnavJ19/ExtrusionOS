@@ -11,7 +11,7 @@ type Kind = (typeof BACKUP_KINDS)[number];
 type Sort = (typeof BACKUP_SORTS)[number];
 const SORT_LABEL: Record<Sort, string> = { newest: "Newest first", oldest: "Oldest first", largest: "Largest first" };
 const alert = "rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900";
-const when = (value: string) => new Date(value).toLocaleString("en-IN");
+const when = (value: string) => new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 const size = (bytes: number | null) => bytes === null ? null : bytes >= 1e9 ? `${formatFixedDecimal(bytes / 1e9, 2)} GB` : `${formatFixedDecimal(bytes / 1e6, 1)} MB`;
 
 // Phase 17 (§52): receipts of every database and private-file backup, newest first. Receipts are never edited.

@@ -39,5 +39,5 @@ export default defineConfig([
         { selector: "CallExpression[callee.property.name='toFixed']", message: "Format with lib/utils/format or lib/reports/mis-pack (FS-133)." }]
     }
   },
-  globalIgnores([".next/**", ".next-*/**", "next-build/**", "node_modules/**", "coverage/**", ".claude/worktrees/**", ".worktrees/**", "types/database.generated.ts", "audit-output/**"])
+  globalIgnores([".next/**", ".next-*/**", "next-build/**", "node_modules/**", "coverage/**", "test-results/**", ".claude/worktrees/**", ".worktrees/**", "types/database.generated.ts", "audit-output/**"])
 ]);

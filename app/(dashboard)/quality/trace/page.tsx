@@ -109,7 +109,7 @@ export default async function QualityTracePage({ searchParams }: { searchParams:
       <QualityCard title={`${revision.number} / ${revision.revision}`}>
         <p className="mb-3 text-sm">{statusLabel(revision.state)}{revision.effective_at && ` · Effective ${formatDate(revision.effective_at)}`}
           {revision.approver && ` · Approved by ${revision.approver}`}</p>
-        {revision.storage_path && <Link className={qualityLink} href={`/api/pdf/quality-trace/${id.data}?kind=drawing`}>Open retained drawing PDF</Link>}
+        {revision.storage_path && <a className={qualityLink} href={`/api/pdf/quality-trace/${id.data}?kind=drawing`}>Open retained drawing PDF</a>}
       </QualityCard>
       <div className="grid gap-4 lg:grid-cols-2">
         <QualityCard title="Open orders affected"><ul className="space-y-2 text-sm">{revision.orders.map(row =>

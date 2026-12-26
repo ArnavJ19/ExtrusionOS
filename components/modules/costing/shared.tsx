@@ -59,7 +59,7 @@ export function PeriodPicker({ from, to, today, setFrom, setTo }: { from: string
 export function Tile({ label, value, sub, href, tone }: { label: string; value: ReactNode; sub?: ReactNode; href?: string; tone?: "bad" | "good" | "warn" }) {
   const toneClass = tone === "bad" ? "border-rose-200 bg-rose-50" : tone === "warn" ? "border-amber-200 bg-amber-50" : tone === "good" ? "border-emerald-200 bg-emerald-50" : "border-neutral-200 bg-white";
   const body = <><p className="text-xs font-bold uppercase text-neutral-500">{label}</p><p className="mt-1 text-xl font-black tabular-nums">{value}</p>{sub ? <p className="mt-1 text-xs text-neutral-600">{sub}</p> : null}</>;
-  return href ? <Link href={href} className={`block min-w-0 rounded-xl border p-3 hover:border-orange/60 ${toneClass}`}>{body}</Link> : <div className={`min-w-0 rounded-xl border p-3 ${toneClass}`}>{body}</div>;
+  return href ? <Link href={href} className={`stat-tile block min-w-0 rounded-xl border p-3 hover:border-orange/60 ${toneClass}`}>{body}</Link> : <div className={`stat-tile min-w-0 rounded-xl border p-3 ${toneClass}`}>{body}</div>;
 }
 
 /** The strip of costing screens. */

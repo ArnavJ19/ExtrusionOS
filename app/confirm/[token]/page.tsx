@@ -38,7 +38,7 @@ export default async function CustomerConfirmationPage({ params }: { params: Pro
       {record.valid_until ? <p className="text-sm">Valid until {record.valid_until}</p> : null}
       <ul className="divide-y">
         {record.lines.map((line, index) => <li key={index} className="flex flex-wrap justify-between gap-x-3 py-2 text-sm">
-          <span><strong>{line.description}</strong> {[line.finish, line.pieces === null ? null : `${line.pieces} pcs`, line.kg === null ? null : `${line.kg} kg`, line.length_m === null ? null : `${line.length_m} m`].filter(Boolean).join(" · ")}</span>
+          <span><strong>{line.description}</strong> {[line.finish?.replace(/_/g, " "), line.pieces === null ? null : `${line.pieces} pcs`, line.kg === null ? null : `${line.kg} kg`, line.length_m === null ? null : `${line.length_m} m`].filter(Boolean).join(" · ")}</span>
           {line.taxable !== null ? <span>{money.format(line.taxable)}</span> : null}
         </li>)}
       </ul>
@@ -46,7 +46,7 @@ export default async function CustomerConfirmationPage({ params }: { params: Pro
       {[["Payment", record.payment_terms], ["Delivery", record.delivery_terms], ["Terms", record.terms]].map(([label, value]) => value
         ? <p className="whitespace-pre-line text-sm" key={label}><strong>{label}</strong> {value}</p> : null)}
     </section> : <section className="space-y-2 rounded-2xl border bg-white p-4 text-sm">
-      <h2 className="font-bold">Order {record.order}</h2><p>{record.vehicle ? `${record.vehicle} · ` : ""}{record.bundles} bundles · {record.kg} kg of aluminium</p>
+      <h2 className="font-bold">Order {record.order}</h2><p>{record.vehicle ? `${record.vehicle} · ` : ""}{record.bundles} {record.bundles === 1 ? "bundle" : "bundles"} · {record.kg} kg of aluminium</p>
       <p>For a short or damaged delivery, contact the sender to record the exception.</p>
     </section>}
     {view?.state === "confirmed" ? <p role="status" className="rounded-xl bg-emerald-50 p-4 font-semibold text-emerald-900">Your confirmation was recorded.</p>

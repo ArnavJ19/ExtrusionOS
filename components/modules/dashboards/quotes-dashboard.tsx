@@ -145,7 +145,7 @@ export function QuotesDashboard({
                 <div key={item.stage} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-semibold">
                     <span className="text-slate-600">{item.stage}</span>
-                    <span className="text-slate-900 font-bold">{item.count} <span className="text-slate-400 font-medium">({item.pct}%)</span></span>
+                    <span className="text-slate-900 font-bold">{item.count} <span className="text-slate-500 font-medium">({item.pct}%)</span></span>
                   </div>
                   <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100">
                     <div className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 ${item.color}`} style={{ width: `${item.pct}%` }} />
@@ -181,7 +181,7 @@ export function QuotesDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-xs font-medium text-slate-500">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
                     </div>
                   </div>
                 ))}

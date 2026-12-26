@@ -40,7 +40,7 @@ export default async function ContinuityPage() {
           : "Not demonstrated. No confirmed restore drill has measured them, so they are not claimed as met."}</p>
       </section>
       <p role="status" className={`rounded-2xl border p-4 text-sm font-semibold ${attention.length ? "border-amber-300 bg-amber-50 text-amber-950" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
-        {attention.length ? `${attention.length} of ${signals.length} continuity checks need attention.` : `All ${signals.length} continuity checks are within their limits.`} Read {new Date(data.read_at).toLocaleString("en-IN")}.</p>
+        {attention.length ? `${attention.length} of ${signals.length} continuity checks need attention.` : `All ${signals.length} continuity checks are within their limits.`} Read {new Date(data.read_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}.</p>
       {data.compatibility.missing.length ? <p role="alert" className="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm font-semibold text-rose-900">
         This deployment calls {data.compatibility.missing.length} database function(s) the database does not have: {data.compatibility.missing.join(", ")}. Apply the pending migrations or roll the application back.</p> : null}
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{signals.map((s) => <li key={s.key} className={`rounded-2xl border p-4 ${STATE_STYLE[s.state]}`}>

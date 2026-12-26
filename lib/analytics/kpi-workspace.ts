@@ -119,7 +119,7 @@ export function metricChange(definition: KpiDefinition, metric: KpiMetric) {
 export function formatKpiValue(value: number | null, unit: KpiDefinition["unit"]): string {
   if (value === null) return "Not captured";
   const number = new Intl.NumberFormat("en-IN", { maximumFractionDigits: unit === "count" ? 0 : 2 }).format(value);
-  return unit === "INR" ? `INR ${number}` : unit === "count" ? number : `${number}${unit === "%" ? "%" : ` ${unit}`}`;
+  return unit === "INR" ? `\u20B9${number}` : unit === "count" ? number : `${number}${unit === "%" ? "%" : ` ${unit}`}`;
 }
 
 export function kpiCsv(snapshot: KpiSnapshot, widgets: readonly KpiId[], name: string): string {

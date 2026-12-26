@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { continuityAction } from "@/lib/actions/continuity";
 import { BACKUP_KIND_LABEL, BACKUP_KINDS, DRILL_KIND_LABEL, DRILL_KINDS, DRILL_OUTCOMES, RESTORE_KINDS } from "@/lib/continuity/continuity";
 
-const field = "min-h-11 w-full rounded-xl border px-3";
+const field = "min-h-11 field-full rounded-xl border px-3";
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 /** A datetime-local value is the device's local time; send it as an absolute instant. */
 const instant = (value: string) => value ? new Date(value).toISOString() : "";

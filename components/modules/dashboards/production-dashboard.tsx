@@ -120,7 +120,7 @@ export function ProductionDashboard({
                   color="bg-teal-600"
                 />
               ))}
-              {!machineShare.length && <div className="text-xs text-neutral-400 text-center py-4">No machine workload data.</div>}
+              {!machineShare.length && <div className="text-xs text-neutral-500 text-center py-4">No machine workload data.</div>}
             </div>
           </CardContent>
         </CollapsibleCard>
@@ -150,7 +150,7 @@ export function ProductionDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-xs font-medium text-slate-500">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
                     </div>
                   </div>
                 ))}

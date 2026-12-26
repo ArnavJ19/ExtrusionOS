@@ -52,7 +52,7 @@ export function NumberPad({ value, onChange, max = 6, masked = false, label }: {
   const press = (d: string) => { if (value.length < max) onChange(value + d); };
   return <div className="space-y-3">
     <p aria-label={label} aria-live="polite" className="flex min-h-16 items-center justify-center rounded-2xl border-2 border-slate-300 bg-white text-4xl font-black tracking-[0.4em] tabular-nums text-slate-950">
-      {value ? (masked ? "•".repeat(value.length) : value) : <span className="text-base font-semibold tracking-normal text-slate-400">{label}</span>}
+      {value ? (masked ? "•".repeat(value.length) : value) : <span className="text-base font-semibold tracking-normal text-slate-500">{label}</span>}
     </p>
     <div className="grid grid-cols-3 gap-3">
       {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(d => <button key={d} type="button" onClick={() => press(d)} className="floor-btn min-h-16 rounded-2xl border-2 border-slate-300 bg-white text-3xl font-black text-slate-950 active:bg-slate-100">{d}</button>)}

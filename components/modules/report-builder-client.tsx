@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BarChart3, CalendarRange, Database, Eye, Filter, Save, Shield } from "lucide-react";
+import { labelize } from "@/types/app";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -269,7 +270,7 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
     const text = String(value);
     if (/^\d{4}-\d{2}-\d{2}/.test(text)) {
       const date = new Date(text);
-      if (!Number.isNaN(date.getTime())) return date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      if (!Number.isNaN(date.getTime())) return date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
     }
     return text;
   }
@@ -363,7 +364,7 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Advanced Report Builder" description="Build custom operational reports without bypassing tenant RLS. Configure source, fields, filters, grouping, visibility, and export templates." actions={<Button onClick={saveReport} disabled={saving}><Save className="h-4 w-4" /> {saving ? "Saving..." : "Save report"}</Button>} />
+      <PageHeader title="Advanced Report Builder" description="Choose the records, columns, filters and grouping, then save the report or export it." actions={<Button onClick={saveReport} disabled={saving}><Save className="h-4 w-4" /> {saving ? "Saving..." : "Save report"}</Button>} />
 
       <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
         <Card>
@@ -371,13 +372,13 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
           <CardContent className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
               <label className="block space-y-1.5"><span className="form-label inline-flex items-center gap-2"><BarChart3 className="h-4 w-4 text-orange" /> Report name</span><input className="form-input" value={reportName} onChange={(event) => setReportName(event.target.value)} /></label>
-              <label className="block space-y-1.5"><span className="form-label inline-flex items-center gap-2"><Database className="h-4 w-4 text-orange" /> Data source</span><select className="form-input" value={source} onChange={(event) => { setSource(event.target.value); setSelectedFields([]); setFilters([]); setGrouping(""); }}>{dataSources.map((item) => <option key={item} value={item}>{item.replace(/_/g, " ")}</option>)}</select></label>
+              <label className="block space-y-1.5"><span className="form-label inline-flex items-center gap-2"><Database className="h-4 w-4 text-orange" /> Data source</span><select className="form-input" value={source} onChange={(event) => { setSource(event.target.value); setSelectedFields([]); setFilters([]); setGrouping(""); }}>{dataSources.map((item) => <option key={item} value={item}>{labelize(item)}</option>)}</select></label>
             </div>
 
             <div>
               <p className="form-label">Select fields</p>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                {sourceFields.map((field) => <button key={field} type="button" onClick={() => toggleField(field)} className={`rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selectedFields.includes(field) ? "border-orange bg-orange/10 text-orange" : "border-slate-200 bg-white text-slate-700 hover:border-orange/60"}`}>{field}</button>)}
+                {sourceFields.map((field) => <button key={field} type="button" onClick={() => toggleField(field)} className={`rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selectedFields.includes(field) ? "border-orange bg-orange/10 text-orange" : "border-slate-200 bg-white text-slate-700 hover:border-orange/60"}`}>{labelize(field)}</button>)}
               </div>
             </div>
 
@@ -386,9 +387,9 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
               <div className="space-y-2">
                 {filters.map((item, index) => (
                   <div key={`filter-${index}`} className="grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[1fr_140px_1fr_auto]">
-                    <select className="form-input" value={item.field} onChange={(event) => updateFilter(index, "field", event.target.value)}>{queryFields.map((field) => <option key={field} value={field}>{field}</option>)}</select>
-                    <select className="form-input" value={item.operator} onChange={(event) => updateFilter(index, "operator", event.target.value)}>{filterOperatorsFor(item.field).map((operator) => <option key={operator} value={operator}>{operator}</option>)}</select>
-                    <input className="form-input" value={item.value} onChange={(event) => updateFilter(index, "value", event.target.value)} placeholder={item.operator === "between" ? "start|end" : "value"} />
+                    <select aria-label={`Filter ${index + 1} column`} className="form-input" value={item.field} onChange={(event) => updateFilter(index, "field", event.target.value)}>{queryFields.map((field) => <option key={field} value={field}>{labelize(field)}</option>)}</select>
+                    <select aria-label={`Filter ${index + 1} condition`} className="form-input" value={item.operator} onChange={(event) => updateFilter(index, "operator", event.target.value)}>{filterOperatorsFor(item.field).map((operator) => <option key={operator} value={operator}>{labelize(operator)}</option>)}</select>
+                    <input aria-label={`Filter ${index + 1} value`} className="form-input" value={item.value} onChange={(event) => updateFilter(index, "value", event.target.value)} placeholder={item.operator === "between" ? "start|end" : "value"} />
                     <Button variant="ghost" onClick={() => removeFilter(index)}>Remove</Button>
                   </div>
                 ))}
@@ -396,8 +397,8 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="block space-y-1.5"><span className="form-label">Grouping</span><select className="form-input" value={grouping} onChange={(event) => setGrouping(event.target.value)}><option value="">No grouping</option>{queryFields.map((field) => <option key={field} value={field}>{field}</option>)}</select></label>
-              <label className="block space-y-1.5"><span className="form-label inline-flex items-center gap-2"><Eye className="h-4 w-4 text-orange" /> Visibility</span><select className="form-input" value={visibility} onChange={(event) => setVisibility(event.target.value as "private" | "company" | "owner_only")}><option value="private">private</option><option value="company">company</option>{["owner", "admin"].includes(role) ? <option value="owner_only">owner_only</option> : null}</select></label>
+              <label className="block space-y-1.5"><span className="form-label">Grouping</span><select className="form-input" value={grouping} onChange={(event) => setGrouping(event.target.value)}><option value="">No grouping</option>{queryFields.map((field) => <option key={field} value={field}>{labelize(field)}</option>)}</select></label>
+              <label className="block space-y-1.5"><span className="form-label inline-flex items-center gap-2"><Eye className="h-4 w-4 text-orange" /> Visibility</span><select className="form-input" value={visibility} onChange={(event) => setVisibility(event.target.value as "private" | "company" | "owner_only")}><option value="private">Only me</option><option value="company">Everyone in the company</option>{["owner", "admin"].includes(role) ? <option value="owner_only">Owner only</option> : null}</select></label>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -412,15 +413,15 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
           <CardContent className="space-y-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
               <p className="text-sm font-black text-slate-950">Query Preview</p>
-              <p className="mt-2 text-sm font-medium text-slate-700">Source: <span className="font-black">{source}</span></p>
-              <p className="text-sm font-medium text-slate-700">Fields: <span className="font-black">{selectedFields.join(", ") || "none"}</span></p>
-              <p className="text-sm font-medium text-slate-700">Grouping: <span className="font-black">{grouping || "none"}</span></p>
+              <p className="mt-2 text-sm font-medium text-slate-700">Source: <span className="font-black">{labelize(source)}</span></p>
+              <p className="text-sm font-medium text-slate-700">Fields: <span className="font-black">{selectedFields.map(labelize).join(", ") || "none"}</span></p>
+              <p className="text-sm font-medium text-slate-700">Grouping: <span className="font-black">{grouping ? labelize(grouping) : "none"}</span></p>
               <p className="text-sm font-medium text-slate-700">Filters: <span className="font-black">{filters.length}</span></p>
             </div>
             <div className="rounded-2xl border border-orange/20 bg-orange/5 p-4 text-sm font-medium leading-6 text-slate-700">
               <p className="font-black text-slate-900">Security</p>
-              <p className="mt-1">All report queries remain tenant-scoped by Postgres RLS and company_id policies.</p>
-              {role !== "owner" ? <p className="mt-1 inline-flex items-center gap-1 font-bold text-orange"><Shield className="h-4 w-4" /> `owner_only` reports should be created by owner.</p> : null}
+              <p className="mt-1">Reports show only the records your role is allowed to see.</p>
+              {role !== "owner" ? <p className="mt-1 inline-flex items-center gap-1 font-bold text-orange"><Shield className="h-4 w-4" /> Only the owner should create owner-only reports.</p> : null}
             </div>
           </CardContent>
         </Card>
@@ -436,7 +437,7 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
                   <p className="font-black text-slate-950">{report.report_name}</p>
                   <p className="text-sm font-medium text-slate-500">{report.data_source.replace(/_/g, " ")} · {formatDate(report.created_at)}</p>
                 </div>
-                <div className="flex gap-2"><Badge value={report.visibility} /><Button variant="secondary" onClick={() => exportCsv(report)}>Export CSV</Button><Button variant="secondary" onClick={() => exportPdf(report)}>Export PDF</Button></div>
+                <div className="flex flex-wrap gap-2"><Badge value={report.visibility} /><Button variant="secondary" onClick={() => exportCsv(report)}>Export CSV</Button><Button variant="secondary" onClick={() => exportPdf(report)}>Export PDF</Button></div>
               </div>
             </div>
           )) : <div className="empty-mini">No saved reports yet.</div>}

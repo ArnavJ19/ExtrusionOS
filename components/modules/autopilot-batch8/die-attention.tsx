@@ -42,7 +42,7 @@ const RECOMMENDATION: Record<string, string> = { healthy: "Healthy", monitor: "M
 export function DiePerformancePanel({ metric, showCost, fallbackScore, fallbackRecommendation }: { metric: DiePerformance; showCost: boolean; fallbackScore: number; fallbackRecommendation: string }) {
   const score = metric?.health_score ?? fallbackScore;
   const rec = metric?.recommendation ?? fallbackRecommendation;
-  const fact = (label: string, value: string) => <div className="rounded-xl bg-neutral-50 p-3"><p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">{label}</p><p className="mt-1 font-black">{value}</p></div>;
+  const fact = (label: string, value: string) => <div className="rounded-xl bg-neutral-50 p-3"><p className="text-xs font-bold uppercase tracking-wider text-neutral-500">{label}</p><p className="mt-1 font-black">{value}</p></div>;
   return <section id="die-health" aria-labelledby="die-health-title" className="min-w-0 space-y-3 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
     <div><h2 id="die-health-title" className="text-lg font-bold">Die health</h2>
       <p className="text-sm text-neutral-600">{metric ? `From recorded output, QC rejections, corrections, trials and nitriding. Updated ${metric.updated_at ? new Date(metric.updated_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}.` : "No health metrics are recorded yet; the score follows the die status."}</p></div>

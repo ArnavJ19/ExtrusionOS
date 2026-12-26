@@ -71,7 +71,7 @@ export function Section({ id, title, description, actions, children }: { id?: st
   </section>;
 }
 
-export const inputClass = "min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-sm";
+export const inputClass = "min-h-11 field-full rounded-xl border border-neutral-300 bg-white px-3 text-sm";
 export const buttonClass = "min-h-11 rounded-xl bg-neutral-950 px-4 text-sm font-bold text-white disabled:opacity-50";
 export const secondaryClass = "min-h-11 rounded-xl border border-neutral-300 bg-white px-4 text-sm font-bold disabled:opacity-50";
 

@@ -162,7 +162,7 @@ export function TriggersClient() {
     {view ? <section className="space-y-3 rounded-2xl border bg-white p-4 sm:p-5" aria-labelledby="triggers"><h2 id="triggers" className="text-lg font-bold">Triggers for v{view.plan.version}</h2>
       <p className="text-sm text-neutral-600">{view.plan.sampling_instruction}</p>
       {view.triggers.length ? <ul className="divide-y rounded-xl border text-sm">{view.triggers.map(trigger => <li key={trigger.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-        <span className={trigger.status === "retired" ? "text-neutral-400 line-through" : ""}>{SAMPLING_KINDS[trigger.kind]}{trigger.every_n ? ` (N = ${trigger.every_n})` : ""} · {trigger.item_ids?.length ? `${trigger.item_ids.length} characteristic(s)` : "all characteristics"}{trigger.blocks_release ? " · blocks QC release" : ""}</span>
+        <span className={trigger.status === "retired" ? "text-neutral-500 line-through" : ""}>{SAMPLING_KINDS[trigger.kind]}{trigger.every_n ? ` (N = ${trigger.every_n})` : ""} · {trigger.item_ids?.length ? `${trigger.item_ids.length} characteristic(s)` : "all characteristics"}{trigger.blocks_release ? " · blocks QC release" : ""}</span>
         {view.can_edit && trigger.status === "active" ? <button type="button" onClick={() => retire(trigger.id)} className="min-h-9 rounded-lg border px-3 text-xs font-bold">Retire</button> : null}</li>)}</ul>
         : <p className="text-sm text-neutral-600">No triggers. Without them, samples are still taken by rounds and are not created automatically.</p>}
       {view.can_edit ? <div className="space-y-3 rounded-xl bg-neutral-50 p-3">

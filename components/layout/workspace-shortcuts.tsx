@@ -116,7 +116,7 @@ export function WorkspaceShortcuts({ context, allowedRoutes, placement = "full" 
   return <details className="group mt-4 rounded-3xl border border-neutral-200 bg-white shadow-sm">
     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-3xl px-5 py-4 text-sm font-bold text-neutral-800 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange [&::-webkit-details-marker]:hidden">
       <span className="flex items-center gap-3"><Bookmark className="h-4 w-4" /> Pinned and recent work</span>
-      <ChevronDown className="h-4 w-4 text-neutral-400 transition-transform group-open:rotate-180" />
+      <ChevronDown className="h-4 w-4 text-neutral-500 transition-transform group-open:rotate-180" />
     </summary>
     <div className="border-t border-neutral-100 px-5 pb-5 pt-4">{content}</div>
   </details>;
@@ -133,7 +133,7 @@ function ShortcutGroup({ title, icon, links, onRemove, onMove }: { title: string
           {onMove ? <button type="button" disabled={index === links.length - 1} aria-label={`Move ${link.label} later`} onClick={() => onMove(link.href, 1)} className="min-h-11 rounded px-2 text-xs font-semibold disabled:opacity-40">Down</button> : null}
           <button type="button" aria-label={`Remove ${link.label} from ${title.toLowerCase()}`} onClick={() => onRemove(link.href)} className="flex min-h-11 min-w-11 items-center justify-center rounded text-neutral-500 hover:bg-neutral-200 hover:text-neutral-800"><X className="h-3.5 w-3.5" /></button>
         </li>)}
-      </ul> : <p className="px-2 py-1 text-xs text-neutral-400">Nothing saved yet.</p>}
+      </ul> : <p className="px-2 py-1 text-xs text-neutral-500">Nothing saved yet.</p>}
     </section>
   );
 }

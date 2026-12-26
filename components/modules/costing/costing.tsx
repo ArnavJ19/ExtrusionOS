@@ -232,7 +232,7 @@ export function CostRates() {
   if (!data) return null;
   return <div className="grid gap-4 lg:grid-cols-2">
     <Section title="Rates in force today" description="Billet, conversion and finishing standards come from the approved costing rates; these three are the costing spine's own.">
-      <ul className="space-y-2 text-sm">{data.presses.map(p => <li key={p.machine_id} className="flex justify-between gap-2 rounded-xl bg-neutral-50 px-3 py-2"><span className="font-semibold">{p.machine_name}</span>
+      <ul className="space-y-2 text-sm">{data.presses.map(p => <li key={p.machine_id} className="flex flex-wrap justify-between gap-x-2 rounded-xl bg-neutral-50 px-3 py-2"><span className="font-semibold">{p.machine_name}</span>
         <span className="tabular-nums">{p.rate === null ? <span className="text-amber-800">No press rate: standard conversion per kg is used</span> : `${inr(p.rate)}/h`}</span></li>)}
         <li className="flex justify-between gap-2 rounded-xl bg-neutral-50 px-3 py-2"><span className="font-semibold">Electricity for shift meters</span><span className="tabular-nums">{data.electricity_kwh !== null ? `${inr(data.electricity_kwh)}/kWh` : data.electricity_source_rate !== null ? `${inr(data.electricity_source_rate)}/kWh (energy source default)` : "Not set"}</span></li>
         <li className="flex justify-between gap-2 rounded-xl bg-neutral-50 px-3 py-2"><span className="font-semibold">Recoverable scrap credit</span><span className="tabular-nums">{data.scrap_credit_kg === null ? "Not set (no credit taken)" : `${inr(data.scrap_credit_kg)}/kg`}</span></li>

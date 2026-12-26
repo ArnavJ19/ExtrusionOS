@@ -26,6 +26,7 @@ import { classifyReadFailure, readStateMessage, type ReadFailure } from "@/lib/u
 import { SavedViewsMenu, useDefaultView } from "@/components/modules/autopilot-batch8/saved-views";
 import { PrintSelectedBar, SelectCheckbox, usePrintSelection, type PrintKind } from "@/components/modules/autopilot-batch8/print-selected";
 import { isExportableModule } from "@/lib/exports/exportable-modules";
+import { CollapsibleActions } from "@/components/data/collapsible-actions";
 import { downloadTableCsv } from "@/components/data/download-table-csv";
 
 const pageSize = 10;
@@ -207,7 +208,7 @@ function ModuleDatabaseWorkspace({ moduleKey, context, canCreate, initialStatus 
     width: resolvedColumns.widths[column.id],
     sticky: column.id === resolvedColumns.identifier,
     numeric: ["currency", "weight", "number"].includes(column.type ?? ""),
-    mobile: column.id === resolvedColumns.identifier ? "identity" : criticalMobileColumns.some((critical) => critical.id === column.id) || column.path === config.card.subtitlePath || column.path === config.dateFilterField || config.card.meta.slice(0, 2).some((meta) => meta.path === column.path) ? "primary" : "secondary",
+    mobile: column.id === resolvedColumns.identifier ? "identity" : criticalMobileColumns.some((critical) => critical.id === column.id) || column.path === config.card.titlePath || column.path === config.card.subtitlePath || column.path === config.dateFilterField || config.card.meta.slice(0, 2).some((meta) => meta.path === column.path) ? "primary" : "secondary",
     mobileWhen: column.path === "priority" ? (row) => ["urgent", "high"].includes(String(getPath(row, column.path))) : undefined
   });
   const columns: DataTableColumn<Record<string, any>>[] = visibleColumns.map(toColumn);
@@ -290,12 +291,14 @@ function ModuleDatabaseWorkspace({ moduleKey, context, canCreate, initialStatus 
 
   return (
     <DataPageLayout title={config.databaseTitle} description={`Search, filter, sort, and paginate ${config.title.toLowerCase()} records. The overview remains focused on what needs attention now.`} backHref={config.basePath} backLabel={`Back to ${config.title}`} actions={<>
+      <CollapsibleActions>
       <Button type="button" variant="secondary" disabled={!loadedForView || loading || Boolean(error) || !rows.length} onClick={exportPage}>Export this page as CSV</Button>
       {workspace ? <Button type="button" variant="secondary" onClick={pinCurrentView}><Bookmark className="mr-2 h-4 w-4" />{workspace.pinned.some((item) => item.href === listHref) ? "Unpin view" : "Pin view"}</Button> : null}
       {!context.dealerId ? <SavedViewsMenu pageKey={moduleKey} query={savedQuery} onApply={(query) => applySavedQuery(query)} onSaved={saveNamedView} appliedDefault={appliedDefault} /> : null}
       {/* FS-78: the rows of this view as an Excel file, or sent on a schedule; both re-check the person's role on the server. */}
       {!context.dealerId && isExportableModule(moduleKey) ? <a href={`/api/exports/database?module=${moduleKey}${savedQuery ? `&${savedQuery}` : ""}`} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-900 shadow-sm hover:bg-neutral-50" download><FileSpreadsheet className="h-4 w-4" aria-hidden="true" />Export to Excel</a> : null}
       {!context.dealerId && isExportableModule(moduleKey) ? <Link href={`/reports/scheduled/new?module=${moduleKey}&view=${encodeURIComponent(savedQuery)}`} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-900 shadow-sm hover:bg-neutral-50"><CalendarClock className="h-4 w-4" aria-hidden="true" />Schedule this view</Link> : null}
+      </CollapsibleActions>
       {canCreate && (config.fields || config.createHref) ? <Link href={config.createHref ?? `${config.basePath}/new`} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800"><Plus className="h-4 w-4" /> {config.primaryAction}</Link> : null}
     </>}>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4"><DataFreshnessSummary refreshedAt={refreshedAt} refreshing={loading} onRefresh={() => void loadRows()} /><TableColumnPreferences columns={permittedColumns} identifier={resolvedColumns.identifier} layout={workspace?.columns[moduleKey] ?? { order: getRoleColumnOrder(moduleKey, context.role, permittedColumns), hidden: [], widths: {} }} onChange={saveColumns} /></div>

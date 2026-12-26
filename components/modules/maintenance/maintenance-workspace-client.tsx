@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RecordMedia } from "@/components/modules/floor/media-capture";
 import { AlertTriangle, Calendar, CircleDot, Clock, DollarSign, Plus, X } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
@@ -109,7 +109,7 @@ type MachineOption = { id: string; machine_name: string | null; machine_code: st
 // Breakdown and schedule machine types use the maintenance vocabulary.
 const maintenanceMachineType = (type: string | null | undefined) => (type === "packing_station" ? "packing_equipment" : type && type !== "other" ? type : "other");
 
-export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }: { canReverseSpareUsage: boolean; breakdownId?: string }) {
+export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId, children }: { canReverseSpareUsage: boolean; breakdownId?: string; children?: ReactNode }) {
   const supabase = createClient();
   const savingRef = useRef(false);
   const attempt = useRef<{ fingerprint: string; id: string; file: File | null; path: string | null } | null>(null);
@@ -130,6 +130,8 @@ export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }
   const [breakdowns, setBreakdowns] = useState<Breakdown[]>([]);
   const [spareParts, setSpareParts] = useState<SparePart[]>([]);
   const [machines, setMachines] = useState<MachineOption[]>([]);
+  // Older rows hold a machine code, newer ones the machine id: show the name in both cases.
+  const machineLabel = (value: string) => machines.find((machine) => machine.id === value || machine.machine_code === value)?.machine_name ?? value;
 
   const [fMachine, setFMachine] = useState("");
   const [fMachineType, setFMachineType] = useState("extrusion_press");
@@ -373,7 +375,7 @@ export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }
     <div className="space-y-6">
       <PageHeader title="Machine Maintenance" description="Schedules, breakdown logs, bill proof validation, and spare-part stock usage from live data."
         actions={!breakdownId ? <>
-          <Button onClick={openBreakdownForm} className="gap-2 bg-orange text-white hover:bg-orange/90">
+          <Button onClick={openBreakdownForm} className="gap-2 bg-neutral-950 text-white hover:bg-neutral-800">
             <Plus className="h-4 w-4" />
             Log Breakdown
           </Button>
@@ -382,6 +384,7 @@ export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }
             Add Schedule
           </Button>
         </> : null} />
+      {children}
 
       {errorMessage && !showForm && !selectedBreakdown ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{errorMessage}</div> : null}
 
@@ -448,8 +451,8 @@ export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }
                     {filteredSchedules.map((row) => (
                       <tr key={row.id} className="hover:bg-slate-50">
                         <td className="px-5 py-3">
-                          <p className="text-xs font-bold text-slate-900">{row.machine_id}</p>
-                          <p className="text-[10px] text-slate-500">{MACHINE_LABELS[row.machine_type] ?? row.machine_type}</p>
+                          <p className="text-xs font-bold text-slate-900">{machineLabel(row.machine_id)}</p>
+                          <p className="text-xs text-slate-500">{MACHINE_LABELS[row.machine_type] ?? row.machine_type}</p>
                         </td>
                         <td className="px-5 py-3 text-xs font-semibold capitalize">{row.maintenance_type.replace(/_/g, " ")}</td>
                         <td className="px-5 py-3 text-xs text-slate-700">{row.description || "-"}</td>
@@ -457,13 +460,13 @@ export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }
                         <td className="px-5 py-3 text-xs font-mono font-bold text-slate-800">{row.next_due_date}</td>
                         <td className="px-5 py-3 text-xs text-slate-700">{row.assigned_to || "-"}</td>
                         <td className="px-5 py-3">
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${STATUS_STYLE[row.status] ?? "bg-slate-100 text-slate-700"}`}>{row.status.replace(/_/g, " ")}</span>
+                          <span className={`rounded-full px-2 py-0.5 text-xs font-bold capitalize ${STATUS_STYLE[row.status] ?? "bg-slate-100 text-slate-700"}`}>{row.status.replace(/_/g, " ")}</span>
                         </td>
                       </tr>
                     ))}
                     {!filteredSchedules.length && !loading ? (
                       <tr>
-                        <td colSpan={7} className="px-5 py-8 text-center text-sm text-slate-400">
+                        <td colSpan={7} className="px-5 py-8 text-center text-sm text-slate-500">
                           No schedules match this filter.
                         </td>
                       </tr>
@@ -484,8 +487,8 @@ export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }
                 <div className="mb-2 flex items-start justify-between">
                   <div>
                     <div className="mb-1 flex items-center gap-2">
-                      <p className="text-sm font-black text-slate-900">{row.machine_id}</p>
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${STATUS_STYLE[row.status] ?? "bg-slate-100 text-slate-700"}`}>{row.status.replace(/_/g, " ")}</span>
+                      <p className="text-sm font-black text-slate-900">{machineLabel(row.machine_id)}</p>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-bold capitalize ${STATUS_STYLE[row.status] ?? "bg-slate-100 text-slate-700"}`}>{row.status.replace(/_/g, " ")}</span>
                     </div>
                     <p className="text-xs text-slate-500">
                       {MACHINE_LABELS[row.machine_type] ?? row.machine_type} | {row.breakdown_date}
@@ -498,7 +501,7 @@ export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }
                 </div>
                 <p className="text-xs text-slate-700">{pressReasonLabel(`breakdown_${row.failure_category}`)} · {row.issue_description}</p>
                 {row.machine_ref_id ? <Link href={`/machines/${row.machine_ref_id}#asset-performance`} onClick={event => event.stopPropagation()} className="mt-2 inline-block text-sm font-semibold underline">Machine and linked jobs</Link> : null}
-                {row.usage.length ? <p className="mt-1 text-[10px] font-bold text-orange">Spares deducted: {row.usage.map((usage) => `${usage.part_code} x ${usage.quantity_used}`).join(", ")}</p> : null}
+                {row.usage.length ? <p className="mt-1 text-xs font-bold text-orange">Spares deducted: {row.usage.map((usage) => `${usage.part_code} x ${usage.quantity_used}`).join(", ")}</p> : null}
               </CardContent>
             </Card>
           ))}
@@ -553,7 +556,7 @@ export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }
                   ))}
                   {!spareParts.length && !loading ? (
                     <tr>
-                      <td colSpan={6} className="px-5 py-8 text-center text-sm text-slate-400">
+                      <td colSpan={6} className="px-5 py-8 text-center text-sm text-slate-500">
                         No spare parts configured yet.
                       </td>
                     </tr>
@@ -573,7 +576,7 @@ export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }
             <div className="flex items-center justify-between rounded-t-3xl bg-slate-900 p-5 text-white">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Breakdown Report</p>
-                <p className="text-lg font-black">{selectedBreakdown.machine_id}</p>
+                <p className="text-lg font-black">{machineLabel(selectedBreakdown.machine_id)}</p>
               </div>
               <button onClick={() => setSelectedBreakdown(null)} className="rounded-lg p-2 transition hover:bg-white/10">
                 <X className="h-5 w-5" />
@@ -609,7 +612,7 @@ export function MaintenanceWorkspaceClient({ canReverseSpareUsage, breakdownId }
               <RecordMedia parentKind="breakdown" parentId={selectedBreakdown.id} canAdd={selectedBreakdown.status !== "resolved"} />
               {selectedBreakdown.usage.length ? (
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Spare Usage</p>
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Spare Usage</p>
                   {selectedBreakdown.usage.map((usage) => (
                     <div key={usage.id} className="space-y-2 text-xs text-slate-700">
                       <p>{usage.part_code} - {usage.part_name}: {usage.quantity_used} {usage.unit} ({formatCurrency(usage.amount)})</p>
@@ -790,7 +793,7 @@ function Metric({ label, value, icon: Icon }: { label: string; value: string; ic
       <CardContent className="p-4">
         <div className="mb-1 flex items-center gap-2">
           <Icon className="h-4 w-4 text-slate-700" />
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
         </div>
         <p className="text-xl font-black text-slate-900">{value}</p>
       </CardContent>
@@ -801,7 +804,7 @@ function Metric({ label, value, icon: Icon }: { label: string; value: string; ic
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="mb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+      <p className="mb-0.5 text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
       <p className="text-xs text-slate-800">{value}</p>
     </div>
   );

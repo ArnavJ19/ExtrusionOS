@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/utils/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { parseDocumentVerification } from "@/lib/pdf/verification";
@@ -42,7 +43,7 @@ export default async function VerifyDocumentPage({ params }: { params: Promise<{
     {verified ? <section className="space-y-2 rounded-2xl border bg-white p-4">
       <p className="font-bold text-emerald-800">Issued record verified</p>
       <p className="text-lg font-bold">{verified.number}{verified.version ? ` · Revision ${verified.version}` : ""}</p>
-      <p className="text-sm">{verified.issuer} · {verified.date}</p>
+      <p className="text-sm">{verified.issuer} · {formatDate(verified.date)}</p>
       <Link href={verified.href} className="text-sm font-semibold underline">Open record in ExtrusionOS</Link>
     </section> : <p>This reference is unavailable or no longer matches an issued record.</p>}
   </main>;

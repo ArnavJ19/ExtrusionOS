@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { preparationAction } from "@/lib/actions/preparation-deadlines";
 import { LEAD_TIME_FIELDS, type LeadTimeKey } from "@/lib/workflow/preparation-deadlines";
 
-const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
+const input = "mt-1 field-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 
 export function PreparationLeadTimesForm({ values, canEdit }: { values: Record<string, unknown>; canEdit: boolean }) {
   const router = useRouter();

@@ -1,3 +1,4 @@
+import { labelize } from "@/types/app";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -48,7 +49,7 @@ export default async function InventoryBundlesPage({ searchParams }: { searchPar
           const out = b.variance_percent !== null && Math.abs(b.variance_percent) > b.tolerance_percent;
           return <tr key={b.id} className="border-t">
             <td className="p-3 font-semibold"><Link className="underline" href={`/inventory/retail/${b.id}`}>{b.bundle_number ?? b.id.slice(0, 8)}</Link></td>
-            <td className="p-3">{b.profile_code}{b.finish ? <span className="text-xs text-slate-500"> · {b.finish}</span> : null}</td>
+            <td className="p-3">{b.profile_code}{b.finish ? <span className="text-xs text-slate-500"> · {labelize(b.finish)}</span> : null}</td>
             <td className="p-3">{STATE_LABEL[b.state] ?? b.state}</td>
             <td className="p-3">{b.site_name ?? "—"}{b.rack ? <span className="text-xs text-slate-500"> · {b.rack}</span> : null}</td>
             <td className="p-3">{b.owner_type === "company" || !b.owner_type ? "Omalco" : `${b.owner_name ?? "Unnamed"} (${b.owner_type})`}</td>

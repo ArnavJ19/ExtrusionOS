@@ -73,7 +73,7 @@ const AREA_LINKS: Record<"orders" | "payments" | "quotes", Array<{ href: string;
 export function OrderToCashLinks({ area, role }: { area: keyof typeof AREA_LINKS; role: string }) {
   const links = AREA_LINKS[area].filter(link => link.roles.includes(role));
   if (!links.length) return null;
-  return <nav aria-label="More workflows" className="flex flex-wrap gap-2">{links.map(link => <Link key={link.href} href={link.href} className="inline-flex min-h-10 items-center rounded-xl bg-neutral-950 px-3 text-sm font-semibold text-white">{link.label}</Link>)}</nav>;
+  return <nav aria-label="More workflows" className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap max-sm:[&>:last-child:nth-child(odd)]:col-span-2">{links.map(link => <Link key={link.href} href={link.href} className="inline-flex min-h-10 w-full items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50 sm:w-auto">{link.label}</Link>)}</nav>;
 }
 
 // AP-041: module-level work (not about one record) starts from the module overview instead of a /tasks hub.
@@ -83,9 +83,9 @@ export function ModuleWorkflows({ module, role }: { module: ModuleKey; role: str
   if (!starts.length && !links.length) return null;
   return <section aria-label="More workflows" className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-4">
     <h2 className="text-sm font-bold">More workflows</h2>
-    <ul className="mt-2 flex flex-wrap gap-2">
-      {links.map(link => <li key={link.href}><Link href={link.href} className="inline-flex min-h-10 items-center rounded-xl bg-neutral-950 px-3 text-sm font-semibold text-white">{link.label}</Link></li>)}
+    <ul className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
+      {links.map(link => <li key={link.href}><Link href={link.href} className="inline-flex min-h-10 w-full items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50">{link.label}</Link></li>)}
       {starts.map(start => <li key={`${start.hub}:${start.action}`}>
-        <Link href={moduleWorkHref(module, start.hub, start.action)} className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 px-3 text-sm font-semibold hover:bg-neutral-50">{start.label}</Link></li>)}</ul>
+        <Link href={moduleWorkHref(module, start.hub, start.action)} className="inline-flex h-full min-h-10 w-full items-center rounded-xl border border-neutral-300 px-3 py-1.5 text-sm font-semibold hover:bg-neutral-50">{start.label}</Link></li>)}</ul>
   </section>;
 }

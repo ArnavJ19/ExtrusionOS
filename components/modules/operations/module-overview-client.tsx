@@ -80,7 +80,8 @@ export function ModuleOverviewClient({
   async function loadOverview() {
     setLoading(true);
     setError(null);
-    const groupValues = config.groups ?? [];
+    // Modules without workflow groups still list their latest records.
+    const groupValues = config.groups ?? ["recent"];
     const grouped = await Promise.all(groupValues.map(async (status) => {
       let request = supabase.from(readTable as any).select(moduleReadProjection(config), { count: "exact" }).eq("company_id", context.companyId);
       if (config.groupField) request = request.eq(config.groupField, status);
@@ -116,6 +117,9 @@ export function ModuleOverviewClient({
   }, [moduleKey]);
 
   const records = groups.flatMap((group) => group.rows);
+  const showPriority = moduleKey === "orders" || moduleKey === "production";
+  const showValue = moduleKey === "orders" || moduleKey === "quotes" || moduleKey === "invoices";
+  const chartCount = (config.groupField ? 1 : 0) + (showPriority ? 1 : 0) + (showValue ? 1 : 0);
 
 
   return (
@@ -143,30 +147,30 @@ export function ModuleOverviewClient({
           {!hideMetricsAndCharts && (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <div className="metric-card"><p className="relative z-[1] text-xs font-semibold uppercase tracking-[0.14em] text-neutral-500">Total Records</p><p className="relative z-[1] mt-3 text-3xl font-bold text-neutral-950"><NumberTicker value={totalCount} /></p></div>
-              {groups.slice(0, 3).map((group, i) => <div key={group.status} className="metric-card"><p className="relative z-[1] text-xs font-semibold uppercase tracking-[0.14em] text-neutral-500">{labelize(group.status)}</p><p className="relative z-[1] mt-3 text-3xl font-bold text-neutral-950"><NumberTicker value={group.count} delay={100 * (i + 1)} /></p></div>)}
+              {(config.groupField ? groups : []).slice(0, 3).map((group, i) => <div key={group.status} className="metric-card"><p className="relative z-[1] text-xs font-semibold uppercase tracking-[0.14em] text-neutral-500">{labelize(group.status)}</p><p className="relative z-[1] mt-3 text-3xl font-bold text-neutral-950"><NumberTicker value={group.count} delay={100 * (i + 1)} /></p></div>)}
             </div>
           )}
 
           {/* Visualizations */}
-          {!hideMetricsAndCharts && (
-            <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
-              <CollapsibleCard>
-                <CardHeader><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">Distribution</p><h2 className="section-title mt-1">{config.groupField ? labelize(config.groupField) : "Status"} Breakdown</h2></div></CardHeader>
+          {!hideMetricsAndCharts && chartCount > 0 && (
+            <div className={`grid items-start gap-4 ${chartCount === 3 ? "md:grid-cols-2 xl:grid-cols-3" : chartCount === 2 ? "md:grid-cols-2" : ""}`}>
+              {config.groupField ? <CollapsibleCard>
+                <CardHeader><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Distribution</p><h2 className="section-title mt-1">{config.groupField ? labelize(config.groupField) : "Status"} Breakdown</h2></div></CardHeader>
                 <CardContent>
                   <StatusDistributionChart data={groups.map((g) => ({ status: g.status, count: g.count }))} total={totalCount} />
                 </CardContent>
-              </CollapsibleCard>
-              {moduleKey === "orders" || moduleKey === "production" ? (
+              </CollapsibleCard> : null}
+              {showPriority ? (
                 <CollapsibleCard>
-                  <CardHeader><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">Priority</p><h2 className="section-title mt-1">Priority Mix</h2></div></CardHeader>
+                  <CardHeader><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Priority</p><h2 className="section-title mt-1">Priority Mix</h2></div></CardHeader>
                   <CardContent>
                     <PriorityBreakdownChart records={records} />
                   </CardContent>
                 </CollapsibleCard>
               ) : null}
-              {moduleKey === "orders" || moduleKey === "quotes" || moduleKey === "invoices" ? (
+              {showValue ? (
                 <CollapsibleCard>
-                  <CardHeader><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">Value</p><h2 className="section-title mt-1">Value Distribution</h2></div></CardHeader>
+                  <CardHeader><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Value</p><h2 className="section-title mt-1">Value Distribution</h2></div></CardHeader>
                   <CardContent>
                     <ValueDistributionChart records={records} valueField={moduleKey === "quotes" ? "grand_total" : moduleKey === "invoices" ? "grand_total" : "order_value"} />
                   </CardContent>
@@ -178,7 +182,7 @@ export function ModuleOverviewClient({
           <CollapsibleCard>
             <CardHeader>
               <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">Overview</p><h2 className="section-title mt-1">{config.groupField ? `${config.title} by ${labelize(config.groupField)}` : `Recent ${config.title}`}</h2></div>
+                <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Overview</p><h2 className="section-title mt-1">{config.groupField ? `${config.title} by ${labelize(config.groupField)}` : `Recent ${config.title}`}</h2></div>
                 <p className="text-sm font-medium text-neutral-500">Showing up to 5 records per group. Use View More for the complete filtered database.</p>
               </div>
             </CardHeader>
