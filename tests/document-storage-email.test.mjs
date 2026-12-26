@@ -94,8 +94,9 @@ test("email webhook calls require an explicitly configured matching secret", () 
   const route = readFileSync(join(repoRoot, "app/api/email/send/route.ts"), "utf8");
   const envExample = readFileSync(join(repoRoot, ".env.example"), "utf8");
 
-  assert.match(route, /suppliedSecret && \(!webhookSecret \|\| suppliedSecret !== webhookSecret\)/);
-  assert.match(route, /if \(!isWebhookCall\) \{[\s\S]*getSessionContext\(\)/);
+  // A signed-in session is not enough: staff email goes through the statement, confirmation and invitation actions.
+  assert.match(route, /if \(!webhookSecret \|\| !suppliedSecret \|\| !sameSecret\(suppliedSecret, webhookSecret\)\)/);
+  assert.doesNotMatch(route, /getSessionContext|allowedRoles/);
   assert.match(envExample, /RESEND_API_KEY=/);
   assert.match(envExample, /EMAIL_FROM=/);
   assert.match(envExample, /EMAIL_WEBHOOK_URL=/);
