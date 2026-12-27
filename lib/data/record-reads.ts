@@ -6,6 +6,8 @@ export const customerIdentityColumns = "id, customer_name, company_name";
 export const profileIdentityColumns = "id, profile_code, profile_name";
 export const profileSummaryColumns = `${profileIdentityColumns}, section_weight_kg_per_m`;
 export const activeStaffColumns = "id, full_name";
+export const assignableStaffColumns = "id, full_name, role";
+export const machineIdentityColumns = "id, machine_name";
 export const orderDispatchColumns = "id, order_number, current_stage, expected_dispatch_date, priority, billet_allocation_status, billets_short";
 export const closedDispatchStages = ["dispatched", "delivered", "payment_pending", "closed", "cancelled"];
 export const jobRecoveryColumns = "id, job_number, profile_id, die_id, planned_date, input_billet_weight, output_good_weight";
@@ -25,6 +27,15 @@ export function profileSummaries(db: RecordClient, companyId: string) {
 
 export function listActiveStaff(db: RecordClient, companyId: string) {
   return db.from("app_users").select(activeStaffColumns).eq("company_id", companyId).eq("is_active", true).is("dealer_id", null);
+}
+
+/** Everyone at the factory who can be given work: active staff, never a dealer login. */
+export function assignableStaff(db: RecordClient, companyId: string) {
+  return db.from("app_users").select(assignableStaffColumns).eq("company_id", companyId).eq("is_active", true).is("dealer_id", null);
+}
+
+export function machineIdentities(db: RecordClient, companyId: string) {
+  return db.from("machines").select(machineIdentityColumns).eq("company_id", companyId);
 }
 
 export function dieIdentities(db: RecordClient, companyId: string) {

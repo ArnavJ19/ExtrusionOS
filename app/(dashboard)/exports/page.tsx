@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/utils/format";
 import { Globe, Ship, Plane, Truck as TruckIcon, Package, FileCheck, DollarSign } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -100,7 +101,7 @@ export default async function ExportsPage({ searchParams }: { searchParams: Prom
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-lg font-black text-slate-900">{order.currency} {Number(order.total_value ?? 0).toLocaleString("en-IN")}</p>
+                    <p className="text-lg font-black text-slate-900">{formatMoney(order.total_value ?? 0, { currency: order.currency })}</p>
                     <p className="text-[10px] text-slate-500">Ship: {order.estimated_ship_date ?? "Not scheduled"}</p>
                   </div>
                 </div>

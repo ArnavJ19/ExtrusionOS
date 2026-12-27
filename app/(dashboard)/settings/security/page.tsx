@@ -18,26 +18,26 @@ export default async function SecurityPage() {
   const [loginEventsResult, sensitiveActionsResult, auditLogsResult, roleChangesResult, userSessionsResult, userDirectoryResult] = await Promise.all([
     supabase
       .from("login_events")
-      .select("*")
+      .select("id, company_id, user_id, event_type, ip_address, user_agent, created_at")
       .eq("company_id", context.companyId)
       .order("created_at", { ascending: false })
       .limit(50),
     supabase
       .from("sensitive_action_logs")
-      .select("*")
+      .select("id, company_id, user_id, action_type, entity_type, entity_id, description, ip_address, created_at")
       .eq("company_id", context.companyId)
       .order("created_at", { ascending: false })
       .limit(50),
     supabase
       .from("audit_logs")
-      .select("*")
+      .select("id, company_id, actor_id, action, entity_type, entity_id, ip_address, user_agent, created_at")
       .eq("company_id", context.companyId)
       .in("action", ["role_change", "settings_change", "user_deactivated", "user_activated", "data_export", "role_escalation"])
       .order("created_at", { ascending: false })
       .limit(50),
     supabase
       .from("audit_logs")
-      .select("*")
+      .select("id, company_id, actor_id, action, entity_type, entity_id, ip_address, user_agent, created_at")
       .eq("company_id", context.companyId)
       .eq("action", "role_change")
       .order("created_at", { ascending: false })

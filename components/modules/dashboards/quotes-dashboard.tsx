@@ -1,5 +1,7 @@
 "use client";
 
+import { quoteWinRate } from "@/lib/insights/metrics";
+import { sharePercent } from "@/lib/calculations/share";
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { FileText, CircleDollarSign, Clock, TrendingUp, Filter, BarChart3, Layers, Plus, Database } from "lucide-react";
@@ -8,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { StatCard, DonutChart, TaskCard } from "@/components/modules/dashboard-primitives";
 import { TogglableBarChart } from "./togglable-bar-chart";
 import { formatCurrency, formatDate } from "@/lib/utils/format";
-import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 
 type QuoteRow = { id: string; quote_number: string; grand_total: number; quote_date: string; valid_until?: string; status: string; customers?: { customer_name?: string; company_name?: string } };
@@ -18,8 +19,6 @@ type Props = {
   showQuoteValues: boolean;
   totalPipelineValue: number;
   activeQuoteCount: number;
-  convertedCount: number;
-  totalQuoteCount: number;
   expiringCount: number;
   pendingApprovalCount: number;
   statusBreakdown: { status: string; count: number }[];
@@ -40,8 +39,6 @@ export function QuotesDashboard({
   showQuoteValues,
   totalPipelineValue,
   activeQuoteCount,
-  convertedCount,
-  totalQuoteCount,
   expiringCount,
   pendingApprovalCount,
   statusBreakdown,
@@ -50,7 +47,7 @@ export function QuotesDashboard({
   salesHistory,
   allQuotes,
 }: Props) {
-  const conversionRate = totalQuoteCount > 0 ? roundHalfUp((convertedCount / totalQuoteCount) * 100) : 0;
+  const winRate = quoteWinRate(statusBreakdown);
   const nonEmpty = statusBreakdown.filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
   const total = nonEmpty.reduce((sum, s) => sum + s.count, 0);
 
@@ -63,9 +60,9 @@ export function QuotesDashboard({
 
     return [
       { stage: "Created", count: allQuotes.length, pct: 100, color: "bg-slate-500" },
-      { stage: "Sent to Client", count: sent, pct: roundHalfUp((sent / totalQ) * 100), color: "bg-sky-500" },
-      { stage: "Approved", count: approved, pct: roundHalfUp((approved / totalQ) * 100), color: "bg-teal-500" },
-      { stage: "Converted to Order", count: converted, pct: roundHalfUp((converted / totalQ) * 100), color: "bg-emerald-600" },
+      { stage: "Sent to Client", count: sent, pct: sharePercent(sent, totalQ) ?? 0, color: "bg-sky-500" },
+      { stage: "Approved", count: approved, pct: sharePercent(approved, totalQ) ?? 0, color: "bg-teal-500" },
+      { stage: "Converted to Order", count: converted, pct: sharePercent(converted, totalQ) ?? 0, color: "bg-emerald-600" },
     ];
   }, [allQuotes]);
 
@@ -90,7 +87,7 @@ export function QuotesDashboard({
     });
 
     const totalQ = allQuotes.length || 1;
-    return buckets.map((b) => ({ ...b, pct: roundHalfUp((b.count / totalQ) * 100) }));
+    return buckets.map((b) => ({ ...b, pct: sharePercent(b.count, totalQ) ?? 0 }));
   }, [allQuotes]);
 
   return (
@@ -111,7 +108,7 @@ export function QuotesDashboard({
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {showQuoteValues ? <StatCard icon={CircleDollarSign} label="Active Pipeline Value" rawValue={totalPipelineValue} isCurrency change={`${monthlyCount} quotes this month`} comparison="Open quotes only" tone="purple" /> : null}
         <StatCard icon={FileText} label="Active Quotes" rawValue={activeQuoteCount} change="Live" comparison="Quotes in progress" tone="blue" />
-        <StatCard icon={TrendingUp} label="Conversion Rate" rawValue={conversionRate} change={`${convertedCount} converted`} comparison={`Of ${totalQuoteCount} total quotes`} tone="green" />
+        <StatCard icon={TrendingUp} label="Quote win rate %" rawValue={winRate.percent ?? 0} change={winRate.percent === null ? "No quotation sent yet" : `${winRate.converted} converted`} comparison={`Of ${winRate.eligible} past internal review`} tone="green" />
         <StatCard icon={Clock} label="Expiring Soon" rawValue={expiringCount} change={expiringCount > 0 ? "Attention" : "Clear"} comparison="Quotes expiring within 7 days" tone={expiringCount > 0 ? "yellow" : "green"} />
       </div>
 
@@ -181,7 +178,7 @@ export function QuotesDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({total > 0 ? roundHalfUp((item.count / total) * 100) : 0}%)</span>
+                      <span className="text-[10px] font-medium text-slate-400">({sharePercent(item.count, total) ?? 0}%)</span>
                     </div>
                   </div>
                 ))}

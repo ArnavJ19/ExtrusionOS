@@ -8,6 +8,7 @@ import { SampleRetestForm } from "@/components/modules/quality/sample-retest-for
 import { QualityCard, QualityField } from "@/components/modules/quality/workstream-panels";
 import { QualityMutationForm } from "@/components/modules/quality/workstream-form";
 import { qualityDeciders, qualityInput } from "@/lib/quality/workstream";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 export default async function QualitySamplePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -51,5 +52,6 @@ export default async function QualitySamplePage({ params }: { params: Promise<{ 
         <QualityField label="Retest report reference"><input name="evidence" className={qualityInput} required minLength={8} /></QualityField>
       </QualityMutationForm>
     </QualityCard>}
+    <RecordHistory type="quality_sample" id={id} />
   </div>;
 }

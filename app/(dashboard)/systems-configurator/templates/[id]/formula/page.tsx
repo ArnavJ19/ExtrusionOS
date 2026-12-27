@@ -12,7 +12,7 @@ export default async function SystemFormulaEditorPage({ params }: { params: Prom
   if (!canManageSystemTemplates(context.role)) redirect(`/systems-configurator/templates/${id}`);
 
   const supabase = await createClient();
-  const { data: template, error } = await supabase.from("system_templates_authorized").select("*").eq("id", id).eq("company_id", context.companyId).single();
+  const { data: template, error } = await supabase.from("system_templates_authorized").select("id, company_id, template_code, template_name, system_type, series_id, formula_version, formula_json, validation_rules_json, preview_config_json, is_default, is_active, created_at, updated_at, created_by").eq("id", id).eq("company_id", context.companyId).single();
 
   if (error || !template) {
     return (

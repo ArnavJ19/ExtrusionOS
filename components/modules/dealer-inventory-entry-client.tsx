@@ -1,5 +1,6 @@
 "use client";
 
+import { profileSummaries } from "@/lib/data/record-reads";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -22,6 +23,7 @@ export function DealerInventoryEntryClient({ companyId, profiles, stock }: { com
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [saving, setSaving] = useState(false);
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [profileOptions, setProfileOptions] = useState(profiles);
   const [profileSearch, setProfileSearch] = useState("");
   const [profileSearching, setProfileSearching] = useState(false);
@@ -33,10 +35,7 @@ export function DealerInventoryEntryClient({ companyId, profiles, stock }: { com
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       setProfileSearching(true);
-      const { data, error } = await supabase
-        .from("aluminium_profiles")
-        .select("id, profile_code, profile_name, section_weight_kg_per_m")
-        .eq("company_id", companyId)
+      const { data, error } = await profileSummaries(supabase, companyId)
         .eq("is_active", true)
         .or(`profile_code.ilike.*${term}*,profile_name.ilike.*${term}*`)
         .order("profile_code")
@@ -61,11 +60,13 @@ export function DealerInventoryEntryClient({ companyId, profiles, stock }: { com
     const response = await fetch("/api/dealer-inventory/items", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form)
+      body: JSON.stringify({ ...form, request_id: requestId })
     });
     const payload = await response.json().catch(() => ({}));
     setSaving(false);
     if (!response.ok) return toast.error(payload.error ?? "Could not add inventory");
+    // The next entry is a new record; a retry of this one was not.
+    setRequestId(crypto.randomUUID());
     toast.success("Dealer inventory added");
     setForm({ profile_id: "", finish: "mill_finish", piece_length_m: "5.8", quantity_pieces: "", total_weight_kg: "", bundle_number: "", location: "Dealer warehouse", notes: "" });
     router.refresh();

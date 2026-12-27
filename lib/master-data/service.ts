@@ -22,6 +22,9 @@ async function createMasterDataClient() {
 // Types
 // ---------------------------------------------------------------------------
 
+// Every master list shares these fields; the few extra ones have their own screens.
+const MASTER_FIELDS = "id, company_id, value, description, is_active, created_at, updated_at, created_by";
+
 export type MasterTable =
   | "pcda_master_alloy_standards"
   | "pcda_master_alloys"
@@ -180,7 +183,7 @@ export async function searchMaster(
   const supabase = await createMasterDataClient();
   const { data, error } = await supabase
     .from(table)
-    .select("*")
+    .select(MASTER_FIELDS)
     .eq("company_id", companyId)
     .eq("is_active", true)
     .ilike("value", `%${query}%`)
@@ -303,7 +306,7 @@ export async function createMaster(
       description,
       created_by: createdBy,
     })
-    .select("*")
+    .select(MASTER_FIELDS)
     .single();
 
   if (error) throw error;

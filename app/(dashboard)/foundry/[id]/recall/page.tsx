@@ -1,3 +1,4 @@
+import { assignableStaff } from "@/lib/data/record-reads";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -23,8 +24,7 @@ export default async function HeatRecallPage({ params, searchParams }: {
   const configure = ["owner", "admin"].includes(context.role);
   const [result, staff] = await Promise.all([
     client.rpc("get_heat_recall", { p_heat: id, p_page: page }),
-    configure ? client.from("app_users").select("id,full_name,role").eq("company_id", context.companyId)
-      .eq("is_active", true).is("dealer_id", null).order("full_name").limit(1000) : null,
+    configure ? assignableStaff(client, context.companyId).order("full_name").limit(1000) : null,
   ]);
   if (result.error?.code === "P0002") notFound();
   const parsed = heatRecallSchema.safeParse(result.data);

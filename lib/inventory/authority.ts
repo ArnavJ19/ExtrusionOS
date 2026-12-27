@@ -1,3 +1,4 @@
+import { formatMoney } from "../utils/format.ts";
 import { z } from "zod";
 
 /** Phase 10 §29–31: one position over every stock state, integrity scan, measured vs theoretical kg, retail counter chain. */
@@ -108,6 +109,6 @@ export const reconciliationSchema = z.object({
 export type Trace = z.infer<typeof traceSchema>;
 
 export const kg = (v: number | null | undefined) => v === null || v === undefined ? "—" : `${v.toLocaleString("en-IN", { maximumFractionDigits: 3 })} kg`;
-export const inr = (v: number | null | undefined) => v === null || v === undefined ? "—" : v.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
+export const inr = (v: number | null | undefined) => formatMoney(v);
 /** A kg balance within half a gram is reconciled. */
 export const reconciled = (unexplained: number) => Math.abs(unexplained) < 0.0005;

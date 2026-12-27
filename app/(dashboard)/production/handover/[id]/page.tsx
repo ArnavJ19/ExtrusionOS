@@ -7,6 +7,7 @@ import { AcknowledgeHandover, HandoverSummaryView } from "@/components/modules/p
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { canReadHandover, canSubmitHandover, formatIst, handoverRecordSchema } from "@/lib/workflow/shift-handover";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -37,6 +38,7 @@ export default async function ShiftHandoverDetailPage({ params }: { params: Prom
       ) : null}
       <AcknowledgeHandover record={record} canAcknowledge={canSubmitHandover(context.role)} isPreparer={record.prepared_by === context.userId} />
       <HandoverSummaryView summary={record.summary} />
+      <RecordHistory type="shift_handover" id={id} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { barPercent } from "@/lib/calculations/share";
 import { useEffect, useMemo, useState, useTransition, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, LockKeyhole, Send } from "lucide-react";
@@ -336,7 +337,7 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
                       </div>
                       {duration > 0 && <div className="mt-2 space-y-1">
                         <span className="text-xs font-bold text-slate-700">{duration} min reserved</span>
-                        <div aria-hidden="true" className="h-1.5 rounded-full bg-slate-200"><div className="h-full min-w-1 rounded-full bg-orange" style={{ width: `${Math.min(duration / 480 * 100, 100)}%` }} /></div>
+                        <div aria-hidden="true" className="h-1.5 rounded-full bg-slate-200"><div className="h-full min-w-1 rounded-full bg-orange" style={{ width: `${barPercent(duration, 480)}%` }} /></div>
                       </div>}
                       <div className="mt-3 flex flex-wrap gap-2">
                         {movable && <Button type="button" variant="secondary" onClick={() => beginMove(slot)}>Move slot</Button>}

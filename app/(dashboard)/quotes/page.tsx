@@ -44,7 +44,6 @@ export default async function QuotesPage() {
   const rows = allQuotes.data ?? [];
   const activeStatuses = ["draft", "internal_review", "approved_for_sending", "sent", "customer_approved"];
   const activeQuotes = rows.filter((r: any) => activeStatuses.includes(r.status));
-  const convertedQuotes = rows.filter((r: any) => r.status === "converted_to_order");
   const totalPipelineValue = activeQuotes.reduce((sum: number, r: any) => sum + Number(r.grand_total ?? 0), 0);
 
   // Build status breakdown
@@ -80,8 +79,6 @@ export default async function QuotesPage() {
           showQuoteValues={["owner", "admin", "sales_manager", "sales", "accounts", "dealer_admin", "dealer_staff"].includes(context.role)}
           totalPipelineValue={totalPipelineValue}
           activeQuoteCount={activeQuotes.length}
-          convertedCount={convertedQuotes.length}
-          totalQuoteCount={rows.length}
           expiringCount={expiringQuotes.count ?? 0}
           pendingApprovalCount={pendingApproval.count ?? 0}
           statusBreakdown={statusBreakdown}

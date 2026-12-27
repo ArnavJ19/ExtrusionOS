@@ -160,7 +160,7 @@ test("incidents: report in under a minute, investigation, corrective action thro
   await assert.rejects(fl("incident_close", { id: s.id, closure_note: "Nothing more to do here" }, i.factory), says("completed corrective action"));
   const act = await fl("incident_action", { id: s.id, title: "Mount glove rack at each die oven", assigned_to: i.productionManager, due_date: new Date(Date.now() + 3 * 86400e3).toISOString().slice(0, 10) }, i.factory);
   const task = await one("select task_type, priority, status, related_entity_type, related_entity_id, assigned_to from tasks where id=$1", [act.task_id]);
-  assert.deepEqual(task, { task_type: "safety_action", priority: "high", status: "open", related_entity_type: "safety_incidents", related_entity_id: s.id, assigned_to: i.productionManager });
+  assert.deepEqual(task, { task_type: "safety_action", priority: "high", status: "open", related_entity_type: "safety_incident", related_entity_id: s.id, assigned_to: i.productionManager });
   assert.equal(act.incident.status, "action_open");
   await assert.rejects(fl("incident_close", { id: s.id, closure_note: "Glove racks fitted" }, i.factory), says("Finish or cancel every corrective action"));
   await f.raw("update tasks set status='completed', completed_at=now() where id=$1", [act.task_id]);

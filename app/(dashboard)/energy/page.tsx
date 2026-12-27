@@ -4,63 +4,18 @@ import Link from "next/link";
 import { entityLink } from "@/lib/entities/registry";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, BarChart3, Flame, Plus, Save, TrendingUp, Wind, X, Zap } from "lucide-react";
+import { AlertTriangle, BarChart3, Flame, Plus, Save, TrendingUp, X, Zap } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/browser";
 import { getBusinessDateBoundaries } from "@/lib/utils/business-date";
 import { calculateEnergyMeterAmounts, energyCostPerKg } from "@/lib/calculations/energy-cost";
-import { formatCurrency } from "@/lib/utils/format";
+import { formatCurrency, formatMoney } from "@/lib/utils/format";
+import { defaultUnitForType, ENERGY_ICONS, EnergyRateField, Metric, type EnergyReading, type EnergySource } from "@/components/modules/energy/parts";
 import { applyEnergyCommandAction } from "@/lib/actions/energy";
 import { energyTypes, energyUnits, type EnergyCommandDraft, type EnergyType, type EnergyUnit } from "@/lib/validations/energy";
 
-
-type EnergyReading = {
-  id: string;
-  machine_id: string;
-  reading_date: string;
-  energy_type: string;
-  opening_reading: number;
-  closing_reading: number;
-  consumption: number;
-  unit: string;
-  rate_per_unit: number;
-  total_cost: number;
-  production_kg: number;
-  cost_per_kg: number | null;
-  source_name?: string | null;
-  energy_source_id?: string | null;
-};
-
-type EnergySource = {
-  id: string;
-  source_name: string;
-  energy_type: string;
-  unit: string;
-  default_rate_per_unit: number;
-  is_active: boolean;
-};
-
-const ENERGY_ICONS: Record<string, typeof Zap> = {
-  electricity: Zap,
-  grid_electricity: Zap,
-  solar: Zap,
-  dg_electricity: Zap,
-  natural_gas: Flame,
-  diesel: Flame,
-  furnace_oil: Flame,
-  lpg: Flame,
-  compressed_air: Wind,
-  other: BarChart3,
-};
-
-const defaultUnitForType = (energyType: EnergyType): EnergyUnit => {
-  if (energyType === "diesel" || energyType === "furnace_oil") return "litres";
-  if (energyType === "natural_gas" || energyType === "lpg") return "cubic_m";
-  if (energyType === "compressed_air") return "units";
-  return "kWh";
-};
 
 export default function EnergyPage() {
   const supabase = createClient();
@@ -104,7 +59,9 @@ export default function EnergyPage() {
     return { companyId: String(appUser.company_id) };
   }
 
-  const loadData = async (keepDate = false) => {
+  const loads = useRef(0);
+  const loadData = async (date?: string) => {
+    const turn = ++loads.current;
     setLoading(true);
     setErrorMessage("");
     let companyId = "";
@@ -115,13 +72,22 @@ export default function EnergyPage() {
       setLoading(false);
       return;
     }
+    // The first visit opens the latest day with a reading. Every other read asks for exactly the chosen day.
+    let day = date;
+    if (!day) {
+      const latest = await supabase.from("energy_readings").select("reading_date").eq("company_id", companyId).order("reading_date", { ascending: false }).limit(1).maybeSingle();
+      if (latest.error) { if (turn === loads.current) { setErrorMessage(latest.error.message); setLoading(false); } return; }
+      day = String(latest.data?.reading_date ?? getBusinessDateBoundaries().today);
+    }
     const [readingsResult, sourcesResult] = await Promise.all([
       supabase.from("energy_readings").select("id, machine_id, reading_date, energy_type, opening_reading, closing_reading, consumption, unit, rate_per_unit, total_cost, production_kg, cost_per_kg, source_name, energy_source_id")
-        .eq("company_id", companyId).order("reading_date", { ascending: false }).limit(500),
+        .eq("company_id", companyId).eq("reading_date", day).order("created_at", { ascending: false }).limit(500),
       supabase.from("energy_sources").select("id, source_name, energy_type, unit, default_rate_per_unit, is_active")
         .eq("company_id", companyId).order("source_name", { ascending: true }),
     ]);
 
+    // A slower answer for a day the person has already left is dropped.
+    if (turn !== loads.current) return;
     if (readingsResult.error) setErrorMessage(readingsResult.error.message);
     if (sourcesResult.error) setErrorMessage((prev) => prev || sourcesResult.error.message);
 
@@ -158,10 +124,7 @@ export default function EnergyPage() {
       })),
     );
 
-    if (!keepDate && readingRows.length) {
-      const latestDate = String(readingRows[0].reading_date ?? "");
-      if (latestDate) setFilterDate(latestDate);
-    }
+    if (!date) setFilterDate(day);
     setLoading(false);
   };
 
@@ -257,7 +220,7 @@ export default function EnergyPage() {
     return saveEnergy({ command: "save_source", name: newSourceName, energy_type: newSourceType, unit: newSourceUnit, rate: newSourceRate }, async () => {
       setNewSourceName("");
       setNewSourceRate(0);
-      await loadData(true);
+      await loadData(filterDate);
     });
   }
 
@@ -290,7 +253,7 @@ export default function EnergyPage() {
       setFRate(0);
       setFSourceName("");
       setFSourceId("");
-      await loadData(true);
+      await loadData(filterDate);
     });
   }
   return (
@@ -305,7 +268,8 @@ export default function EnergyPage() {
           <input
             type="date"
             value={filterDate}
-            onChange={(event) => setFilterDate(event.target.value)}
+            aria-label="Readings for"
+            onChange={(event) => { if (!event.target.value) return; setFilterDate(event.target.value); void loadData(event.target.value); }}
             className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
           />
           <Button onClick={() => { setErrorMessage(""); setShowForm(true); }} disabled={saving} className="gap-2 bg-orange text-white hover:bg-orange/90">
@@ -318,7 +282,7 @@ export default function EnergyPage() {
       {errorMessage && !showForm ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{errorMessage}</div> : null}
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Metric label="Total Cost" value={`INR ${totals.cost.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`} icon={Zap} />
+        <Metric label="Total Cost" value={formatMoney(totals.cost)} icon={Zap} />
         <Metric label="Production" value={`${totals.production.toLocaleString("en-IN")} kg`} icon={TrendingUp} />
         <Metric label="Cost / kg" value={totals.costPerKg == null ? "Not captured" : formatCurrency(totals.costPerKg)} icon={BarChart3} />
         <Metric label="Readings" value={filtered.length.toString()} icon={Flame} />
@@ -337,7 +301,7 @@ export default function EnergyPage() {
                       <Icon className="h-4 w-4 text-slate-700" />
                       <span className="text-xs font-bold capitalize text-slate-800">{energyType.replace(/_/g, " ")}</span>
                     </div>
-                    <span className="text-xs font-black text-slate-900">INR {value.cost.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
+                    <span className="text-xs font-black text-slate-900">{formatMoney(value.cost)}</span>
                   </div>
                 );
               })}
@@ -466,7 +430,7 @@ export default function EnergyPage() {
                         <EnergyRateField label={"Reading rate for " + (row.machine_id || row.source_name || row.id)} value={row.rate_per_unit} disabled={saving} onSave={rate => handleRateChange(row, rate)} />{" "}
                         / {row.unit}
                       </td>
-                      <td className="px-5 py-3 text-xs font-black text-slate-900">INR {row.total_cost.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>
+                      <td className="px-5 py-3 text-xs font-black text-slate-900">{formatMoney(row.total_cost)}</td>
                       <td className="px-5 py-3 text-xs text-slate-700">{row.production_kg.toLocaleString("en-IN")} kg</td>
                       <td className="px-5 py-3 text-xs font-black text-slate-900">{row.cost_per_kg == null ? "Not captured" : formatCurrency(row.cost_per_kg)}</td>
                     </tr>
@@ -640,33 +604,5 @@ export default function EnergyPage() {
         </div>
       ) : null}
     </div>
-  );
-}
-
-function EnergyRateField({ label, value, disabled, onSave }: {
-  label: string; value: number; disabled: boolean; onSave: (next: number) => void;
-}) {
-  const [draft, setDraft] = useState(String(value));
-  useEffect(() => setDraft(String(value)), [value]);
-  const changed = draft !== "" && Number(draft) !== value;
-  return <span className="inline-flex items-center gap-1">
-    <input type="number" min="0" step="0.01" aria-label={label} value={draft} disabled={disabled}
-      onChange={event => setDraft(event.target.value)} className="w-24 rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold" />
-    {changed ? <button type="button" aria-label={"Save " + label.toLowerCase()} disabled={disabled}
-      onClick={() => onSave(Number(draft))} className="rounded-lg border px-2 py-1 text-xs font-bold">Save</button> : null}
-  </span>;
-}
-
-function Metric({ label, value, icon: Icon }: { label: string; value: string; icon: typeof Zap }) {
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="mb-1 flex items-center gap-2">
-          <Icon className="h-4 w-4 text-slate-700" />
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
-        </div>
-        <p className="text-2xl font-black text-slate-900">{value}</p>
-      </CardContent>
-    </Card>
   );
 }

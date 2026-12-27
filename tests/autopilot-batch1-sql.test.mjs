@@ -45,8 +45,11 @@ test("AP-038 GSTIN check digit, state fill and the explicit unregistered choice 
   await f.db.exec("set session_replication_role = replica");
   await f.db.query("update customers set gst_number='27ABCDE1234F1Z5' where id=$1", [i.customer]);
   await f.db.exec("set session_replication_role = origin");
-  await f.asUser("update customers set phone='9876543210' where id=$1", [i.customer]);
-  await assert.rejects(() => f.asUser("update customers set gst_number='27ABCDE1234F1Z6' where id=$1", [i.customer]), /check-digit/);
+  // Staff change a customer through its command (FS-89), so the rule itself is checked on the table.
+  await f.db.query("update customers set phone='9876543210' where id=$1", [i.customer]);
+  await f.db.exec("savepoint wrong_gstin");
+  await assert.rejects(() => f.db.query("update customers set gst_number='27ABCDE1234F1Z6' where id=$1", [i.customer]), /check-digit/);
+  await f.db.exec("rollback to savepoint wrong_gstin");
   assert.equal((await f.one("select private.ap_gstin_valid($1) v", [OTHER_VALID])).v, true);
 });
 

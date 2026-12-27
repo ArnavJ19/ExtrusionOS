@@ -5,6 +5,7 @@
 // shift target from the published plan is shown against live pushes; closing the job confirms the expected output with
 // only rejects typed on the large keypad. Taps that cannot reach the server wait on this station and are sent again
 // (AP-094: every tap carries its own request ID through public.ap_offline, so a retry never records a push twice).
+import { sharePercent } from "@/lib/calculations/share";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Undo2 } from "lucide-react";
@@ -18,7 +19,6 @@ import { WorkstationMode } from "@/components/ui/numeric-field";
 import { floorText, type FloorKey, type FloorLanguage, type FloorText } from "@/lib/i18n/floor";
 import type { StationEvidence } from "@/lib/press/asset-performance";
 import { PushEvidenceLog, StationControls } from "@/components/modules/press/station-controls";
-import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 import { visibleInterval } from "@/lib/hooks/visible-interval";
 
 type Props = {
@@ -27,7 +27,7 @@ type Props = {
 };
 
 function Bar({ label, actual, target, unit, t }: { label: string; actual: number; target: number | null; unit: string; t: FloorText }) {
-  const share = target && target > 0 ? Math.min(100, roundHalfUp(actual * 100 / target)) : null;
+  const share = target && target > 0 ? Math.min(100, sharePercent(actual, target) ?? 0) : null;
   return <div className="min-w-0">
     <div className="flex items-baseline justify-between gap-2 text-sm"><span className="font-semibold">{label}</span>
       <span className="tabular-nums">{fmtNum(actual, 1)} / {target === null ? t("ps.noTarget") : `${fmtNum(target, 1)} ${unit}`}</span></div>

@@ -311,11 +311,11 @@ function nullableNumber(value: unknown) {
 async function loadPersistedConfigurationOutput(supabase: Awaited<ReturnType<typeof createClient>>, companyId: string, configurationId: string) {
   const client = supabase as any;
   const [profiles, glass, beading, hardware, materials] = await Promise.all([
-    client.from("system_profile_cuts").select("*").eq("company_id", companyId).eq("configuration_id", configurationId).order("sort_order").order("id"),
-    client.from("system_glass_cuts_authorized").select("*").eq("company_id", companyId).eq("configuration_id", configurationId).order("panel_index").order("glass_label").order("id"),
-    client.from("system_beading_cuts").select("*").eq("company_id", companyId).eq("configuration_id", configurationId).order("panel_index").order("bead_position").order("profile_id", { nullsFirst: false }).order("id"),
-    client.from("system_hardware_bom_authorized").select("*").eq("company_id", companyId).eq("configuration_id", configurationId).order("hardware_category").order("item_code").order("hardware_item_id", { nullsFirst: false }).order("id"),
-    client.from("system_material_summary_authorized").select("*").eq("company_id", companyId).eq("configuration_id", configurationId).order("material_type").order("item_code", { nullsFirst: false }).order("item_id", { nullsFirst: false }).order("unit").order("rate", { nullsFirst: false }).order("id")
+    client.from("system_profile_cuts").select("id, company_id, configuration_id, profile_id, component_role, profile_code, profile_name, cut_length_mm, quantity, total_length_m, section_weight_kg_per_m, total_weight_kg, angle_left, angle_right, deduction_mm, addition_mm, stock_length_mm, wastage_percent, remarks, sort_order, created_at").eq("company_id", companyId).eq("configuration_id", configurationId).order("sort_order").order("id"),
+    client.from("system_glass_cuts_authorized").select("id, company_id, configuration_id, glass_id, panel_index, glass_label, width_mm, height_mm, quantity, area_sqft, area_sqm, glass_type, thickness_mm, rate, amount, deduction_width_mm, deduction_height_mm, remarks, created_at").eq("company_id", companyId).eq("configuration_id", configurationId).order("panel_index").order("glass_label").order("id"),
+    client.from("system_beading_cuts").select("id, company_id, configuration_id, profile_id, panel_index, bead_position, cut_length_mm, quantity, total_length_m, remarks, created_at").eq("company_id", companyId).eq("configuration_id", configurationId).order("panel_index").order("bead_position").order("profile_id", { nullsFirst: false }).order("id"),
+    client.from("system_hardware_bom_authorized").select("id, company_id, configuration_id, hardware_item_id, item_code, item_name, hardware_category, quantity, unit, rate, amount, remarks, created_at").eq("company_id", companyId).eq("configuration_id", configurationId).order("hardware_category").order("item_code").order("hardware_item_id", { nullsFirst: false }).order("id"),
+    client.from("system_material_summary_authorized").select("id, company_id, configuration_id, material_type, item_id, item_code, item_name, quantity, unit, total_weight_kg, total_length_m, total_area_sqft, total_area_sqm, rate, amount, created_at").eq("company_id", companyId).eq("configuration_id", configurationId).order("material_type").order("item_code", { nullsFirst: false }).order("item_id", { nullsFirst: false }).order("unit").order("rate", { nullsFirst: false }).order("id")
   ]);
   for (const result of [profiles, glass, beading, hardware, materials]) if (result.error) throw result.error;
 
@@ -358,7 +358,7 @@ export async function calculateSystemConfigurationProject(configurationId: strin
   const supabase = await createClient();
   const { data: configuration, error: configurationError } = await supabase
     .from("system_configurations_authorized")
-    .select("*")
+    .select("id, company_id, customer_id, series_id, width_mm, height_mm, no_of_panels, finish_type, glass_type, created_at, created_by, configuration_number, project_name, quote_id, order_id, system_type, template_id, design_reference, location_label, quantity, measurement_type, view_direction, panel_layout_json, options_json, finish_id, glass_id, status, subtotal, gst_percent, gst_amount, grand_total, margin_percent, internal_cost, selling_price, notes, updated_at")
     .eq("id", configurationId)
     .eq("company_id", context.companyId)
     .single();
@@ -369,12 +369,12 @@ export async function calculateSystemConfigurationProject(configurationId: strin
   }
 
   const [series, systemProfiles, hardwareItems, glassItem, finishOption, template, settings] = await Promise.all([
-    supabase.from("system_series").select("*").eq("id", configuration.series_id).eq("company_id", context.companyId).single(),
+    supabase.from("system_series").select("id, company_id, series_code, series_name, system_type, description, is_active, created_at, default_alloy, default_temper, default_finish, stock_length_mm, wastage_percent_default, updated_at, created_by").eq("id", configuration.series_id).eq("company_id", context.companyId).single(),
     loadCompleteSystemProfileSeries(supabase, context.companyId, configuration.series_id),
-    supabase.from("hardware_items_authorized").select("*").eq("company_id", context.companyId).eq("is_active", true),
-    configuration.glass_id ? supabase.from("glass_items_authorized").select("*").eq("id", configuration.glass_id).eq("company_id", context.companyId).single() : Promise.resolve({ data: null, error: null }),
-    configuration.finish_id ? supabase.from("finish_options_authorized").select("*").eq("id", configuration.finish_id).eq("company_id", context.companyId).single() : Promise.resolve({ data: null, error: null }),
-    configuration.template_id ? supabase.from("system_templates_authorized").select("*").eq("id", configuration.template_id).eq("company_id", context.companyId).single() : Promise.resolve({ data: null, error: null }),
+    supabase.from("hardware_items_authorized").select("id, company_id, item_code, item_name, hardware_category, description, unit, default_rate, brand, finish, image_url, is_active, created_at, updated_at").eq("company_id", context.companyId).eq("is_active", true),
+    configuration.glass_id ? supabase.from("glass_items_authorized").select("id, company_id, glass_code, glass_name, glass_type, thickness_mm, composition, rate_per_sqft, rate_per_sqm, is_active, created_at, updated_at").eq("id", configuration.glass_id).eq("company_id", context.companyId).single() : Promise.resolve({ data: null, error: null }),
+    configuration.finish_id ? supabase.from("finish_options_authorized").select("id, company_id, finish_code, finish_name, finish_type, color_code, rate_type, rate, vendor_id, is_active, created_at, updated_at").eq("id", configuration.finish_id).eq("company_id", context.companyId).single() : Promise.resolve({ data: null, error: null }),
+    configuration.template_id ? supabase.from("system_templates_authorized").select("id, company_id, template_code, template_name, system_type, series_id, formula_version, formula_json, validation_rules_json, preview_config_json, is_default, is_active, created_at, updated_at, created_by").eq("id", configuration.template_id).eq("company_id", context.companyId).single() : Promise.resolve({ data: null, error: null }),
     supabase.from("company_settings_authorized").select("default_gst_percent, default_margin_percent, default_conversion_charge_per_kg, default_transport_charge").eq("company_id", context.companyId).maybeSingle()
   ]);
 

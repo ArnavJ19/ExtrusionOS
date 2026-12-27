@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { answerRecordPicker, recordPickerStub } from "./record-picker-boundary.mjs";
 import { readFileSync } from "node:fs";
 import { build } from "esbuild";
 import postcss from "postcss";
@@ -56,7 +57,8 @@ export async function createPhase4BrowserFixture({ planning = false } = {}) {
   const post = (module, name) => `async function(...args){const response=await fetch('/call',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({module:'${module}',name:'${name}',args,actor:window.config.userId})});return response.json()}`;
   const aliases = {
     "next/link": "import React from 'react';export default function Link({href,children,onClick,prefetch,...props}){return <a href={href} onClick={event=>{event.preventDefault();onClick?.(event);window.navigations.push(href)}} {...props}>{children}</a>}",
-    "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++},push:href=>window.navigations.push(href),replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';",
+    "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++},push:href=>window.navigations.push(href),replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';export const useSearchParams=()=>new URLSearchParams(location.search);",
+    "@/lib/actions/record-picker": recordPickerStub("window.config.userId"),
     "@/lib/actions/intelligence": `export const intelligenceAction=async(rpc,command,payload={})=>{window.calls.push({rpc,command});return (${post("intelligence", "intelligenceAction")})(rpc,command,payload)};export const correctionPhotoUrlAction=async()=>({success:false,error:'Photos are not part of this fixture.'});export const trialPhotoUrlAction=correctionPhotoUrlAction;`,
     "@/lib/actions/autopilot": `export const autopilotAction=async(rpc,command,payload={})=>{window.calls.push({rpc,command});return (${post("autopilot", "autopilotAction")})(rpc,command,payload)};`,
     "@/lib/supabase/browser": `export function createClient(){return {channel(name){const handlers=[];let presence={};const ch={on(kind,filter,cb){handlers.push({kind,filter,cb});return ch},
@@ -146,6 +148,9 @@ export async function createPhase4BrowserFixture({ planning = false } = {}) {
           const presses = (await f.db.query("select * from machines where machine_type='extrusion_press' and is_active order by machine_name")).rows;
           return { success: true, data: { recommendation: recommendPress(toPressProfile(row), presses.map(pressSpec)), quench: row.quench_method, cut_length_m: null } };
         }));
+      } else if (path === "/record-picker") {
+        const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        json(response, 200, await serialized(() => answerRecordPicker(f, body)));
       } else if (path === "/bundle.js") { response.setHeader("content-type", "text/javascript"); response.end(bundle.outputFiles[0].text); }
       else if (path === "/style.css") { response.setHeader("content-type", "text/css"); response.end(fontCss + css.css); }
       else if (fontContents.has(path)) {

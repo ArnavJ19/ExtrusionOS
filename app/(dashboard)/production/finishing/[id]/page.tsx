@@ -1,3 +1,5 @@
+import { RecordNextAction } from "@/components/modules/shared/record-next-action";
+import { RecordMedia } from "@/components/modules/floor/media-capture";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {Card,CardHeader,CardContent} from '@/components/ui/card';
@@ -51,9 +53,11 @@ export default async function FinishingReceiptPage({params}:{params:Promise<{id:
         <Link href={`${tracePath}?view=custody`} className={qualityLink}>Vendor custody register</Link>
         {traceReaders.includes(context.role) && <Link href={traceHref(id, 'finishing')} className={qualityLink}>Trace finishing material</Link>}
       </div>}
+      <RecordNextAction context={context} record={{ kind: "finishing", id, status: row.status }} />
       <Card><CardHeader><h2 className="section-title">Recorded Receipt</h2><Badge value={row.status}/></CardHeader><CardContent className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {[['Input',formatWeight(row.input_weight_kg)],['Accepted',row.output_weight_kg===null?'Not recorded':formatWeight(row.output_weight_kg)],['Recorded rejected',row.rejection_weight_kg===null?'Not recorded':formatWeight(row.rejection_weight_kg)],['Remaining rejected',formatWeight(row.remaining_rejected_kg)],['Vendor',row.vendor_name??'In-house / not assigned'],['Sent',formatDate(row.sent_date)],['Received',formatDate(row.received_date)],['Remarks',row.remarks??'No remarks']].map(([label,value])=><div key={label} className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p><p className="mt-1 break-words text-sm font-semibold text-slate-950">{value}</p></div>)}
       </CardContent></Card>
+      {!context.dealerId ? <RecordMedia parentKind="finishing_job" parentId={id} /> : null}
       {!context.dealerId ? <RecordHistory type="finishing_jobs" id={id} /> : null}
       {custody?<FinishingCustody result={custody}/>:null}
       {lot?.production_allocation_id ? <section className="space-y-2 rounded-xl border bg-white p-4 text-sm">

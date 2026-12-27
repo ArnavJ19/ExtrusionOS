@@ -1,5 +1,5 @@
 {
-  "scope": "Executable database RLS for three private buckets with Supabase Storage API table grants. This does not upload bytes or authenticate against hosted Auth.",
+  "scope": "Executable database RLS for every storage bucket with Supabase Storage API table grants. This does not upload bytes or authenticate against hosted Auth.",
   "buckets": {
     "documents": {
       "read": ["owner","admin","sales_manager","sales","production_manager","production","accounts","quality","viewer"],
@@ -15,6 +15,132 @@
       "read": ["owner","admin","production_manager","factory_manager","accounts","quality","viewer"],
       "write": ["owner","admin","production_manager","factory_manager"],
       "delete": ["owner","admin"]
+    },
+    "company-assets": {
+      "read": ["owner","admin","sales_manager","sales","production_manager","production","factory_manager","inventory_manager","dispatch_manager","dispatch","accounts","quality","viewer","dealer_admin","dealer_staff"],
+      "write": ["owner","admin"],
+      "delete": ["owner","admin"]
+    },
+    "profile-drawings": {
+      "read": ["owner","admin","sales_manager","sales","production_manager","production","factory_manager","quality","viewer"],
+      "write": ["owner","admin","sales_manager","production_manager","quality"],
+      "delete": ["owner","admin"]
+    },
+    "die-drawings": {
+      "read": ["owner","admin","sales_manager","sales","production_manager","production","factory_manager","quality","viewer"],
+      "write": ["owner","admin","sales_manager","production_manager","quality"],
+      "delete": ["owner","admin"]
+    },
+    "quote-pdfs": {
+      "read": ["owner","admin","sales_manager","sales","accounts","viewer"],
+      "write": ["owner","admin","sales_manager","sales"],
+      "delete": ["owner","admin"]
+    },
+    "dispatch-documents": {
+      "read": ["owner","admin","factory_manager","production_manager","dispatch_manager","dispatch","sales_manager","sales","accounts","viewer"],
+      "write": ["owner","admin","dispatch_manager","dispatch"],
+      "delete": ["owner","admin"]
+    },
+    "reports: quote": {
+      "read": ["owner","admin","sales_manager","sales","accounts"],
+      "write": ["owner","admin","sales_manager","sales","accounts"],
+      "delete": ["owner","admin"],
+      "bucket": "reports",
+      "folder": "reports/quote"
+    },
+    "reports: order": {
+      "read": ["owner","admin","sales_manager","production_manager","accounts"],
+      "write": ["owner","admin","sales_manager","production_manager","accounts"],
+      "delete": ["owner","admin"],
+      "bucket": "reports",
+      "folder": "reports/order"
+    },
+    "reports: profile": {
+      "read": ["owner","admin","sales_manager","production_manager","quality"],
+      "write": ["owner","admin","sales_manager","production_manager","quality"],
+      "delete": ["owner","admin"],
+      "bucket": "reports",
+      "folder": "reports/profile"
+    },
+    "reports: die": {
+      "read": ["owner","admin","production_manager","quality"],
+      "write": ["owner","admin","production_manager","quality"],
+      "delete": ["owner","admin"],
+      "bucket": "reports",
+      "folder": "reports/die"
+    },
+    "reports: production_job": {
+      "read": ["owner","admin","production_manager","production"],
+      "write": ["owner","admin","production_manager","production"],
+      "delete": ["owner","admin"],
+      "bucket": "reports",
+      "folder": "reports/production_job"
+    },
+    "reports: dispatch": {
+      "read": ["owner","admin","sales_manager","dispatch","accounts"],
+      "write": ["owner","admin","sales_manager","dispatch","accounts"],
+      "delete": ["owner","admin"],
+      "bucket": "reports",
+      "folder": "reports/dispatch"
+    },
+    "reports: analysis": {
+      "read": ["owner","admin","accounts"],
+      "write": ["owner","admin","accounts"],
+      "delete": ["owner","admin"],
+      "bucket": "reports",
+      "folder": "reports/analysis"
+    },
+    "reports: unlisted": {
+      "read": ["owner","admin"],
+      "write": ["owner","admin"],
+      "delete": ["owner","admin"],
+      "bucket": "reports",
+      "folder": "reports/unlisted"
+    },
+    "floor-media": {
+      "folder": "help_call",
+      "read": ["owner","admin","sales_manager","sales","production_manager","production","factory_manager","inventory_manager","dispatch_manager","dispatch","accounts","quality","viewer"],
+      "write": ["owner","admin","sales_manager","sales","production_manager","production","factory_manager","inventory_manager","dispatch_manager","dispatch","accounts","quality"],
+      "update": [],
+      "delete": []
+    },
+    "customer-service-private": {
+      "read": [],
+      "write": [],
+      "delete": []
+    },
+    "shipment-evidence": {
+      "read": [],
+      "write": [],
+      "delete": []
+    },
+    "report-exports": {
+      "read": [],
+      "write": [],
+      "delete": []
+    },
+    "improvement-screenshots": {
+      "read": [],
+      "write": [],
+      "delete": []
+    },
+    "document-scans": {
+      "read": [],
+      "write": [],
+      "delete": [],
+      "reason": "Opened only for a file in the folder of a document the person may see or fill (private.doc_scan_access); any other path is closed to everyone."
+    },
+    "trade-evidence": {
+      "read": [],
+      "write": [],
+      "delete": [],
+      "reason": "Read and written by the server only, after the dealer system has checked the person."
+    },
+    "trade-inbox": {
+      "read": [],
+      "write": [],
+      "delete": [],
+      "reason": "Read and written by the server only, after the dealer system has checked the person."
     }
   }
 }

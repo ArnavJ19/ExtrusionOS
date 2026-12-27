@@ -1,5 +1,6 @@
 "use client";
 
+import { customerIdentities } from "@/lib/data/record-reads";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Plus, Table2 } from "lucide-react";
@@ -95,7 +96,7 @@ export function ModuleOverviewClient({
     if (moduleKey === "quotes") {
       const customerIds = [...new Set(grouped.flatMap((group) => group.rows.map((row: any) => row.customer_id)).filter(Boolean))];
       const customersResult = customerIds.length
-        ? await supabase.from("customers").select("id, customer_name, company_name").eq("company_id", context.companyId).in("id", customerIds)
+        ? await customerIdentities(supabase, context.companyId).in("id", customerIds)
         : { data: [], error: null };
       if (customersResult.error) throw customersResult.error;
       const customers = new Map((customersResult.data ?? []).map((customer: any) => [customer.id, customer]));

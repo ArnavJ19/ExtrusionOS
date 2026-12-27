@@ -318,13 +318,12 @@ export function profileSpecControls(context: SessionContext, profileId: string):
 export async function stockQcControls(db: Db, context: SessionContext): Promise<ErpControlAction[]> {
   const actions: ErpControlAction[] = [];
   if (canRunErpControl(context.role, "stock_opening")) {
-    const { data: profiles } = await db.from("aluminium_profiles").select("id, profile_code, profile_name, alloy, temper").eq("company_id", context.companyId).eq("is_active", true).order("profile_code").limit(300);
     actions.push({
       key: "stock_opening", title: "Record opening finished stock",
       description: "For stock that existed before ExtrusionOS. It starts on QC hold; quality must release it before it can be reserved. Weight must reconcile with pieces x length x kg/m within 10%.",
       submitLabel: "Record opening stock", fixed: {},
       fields: [
-        { name: "profile_id", label: "Profile", type: "select", required: true, options: (profiles ?? []).map((row: any) => ({ value: row.id, label: `${row.profile_code} · ${row.profile_name}` })) },
+        { name: "profile_id", label: "Profile", type: "profile", required: true },
         { name: "finish", label: "Finish", required: true, defaultValue: "mill_finish" },
         { name: "weight_kg", label: "Weight kg", type: "number", step: "0.001", required: true },
         { name: "pieces", label: "Pieces", type: "number", step: "1", required: true },

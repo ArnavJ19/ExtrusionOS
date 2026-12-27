@@ -1,8 +1,9 @@
 "use client";
 
+import { RecordPicker } from "@/components/ui/record-picker";
 import Link from "next/link";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saveWhatsAppRecordAction } from "@/lib/actions/commercial-records";
 import { createClient } from "@/lib/supabase/browser";
 import { PageHeader } from "@/components/layout/page-header";
@@ -44,14 +45,6 @@ type MessageRow = {
   customers: { customer_name: string; company_name: string | null } | null;
 };
 
-type CustomerRow = {
-  id: string;
-  customer_name: string;
-  company_name: string | null;
-  whatsapp_number: string | null;
-  phone: string | null;
-};
-
 function firstRelation<Relation>(relation: Relation | Relation[] | null | undefined): Relation | null {
   if (Array.isArray(relation)) return relation[0] ?? null;
   return relation ?? null;
@@ -71,7 +64,6 @@ export default function WhatsAppAutomationPage() {
   const [templates, setTemplates] = useState<TemplateRow[]>([]);
   const [campaigns, setCampaigns] = useState<CampaignRow[]>([]);
   const [logs, setLogs] = useState<MessageRow[]>([]);
-  const [customers, setCustomers] = useState<CustomerRow[]>([]);
   const [templateForm, setTemplateForm] = useState(newTemplate);
   const [campaignForm, setCampaignForm] = useState(newCampaign);
   const [logForm, setLogForm] = useState(newLog);
@@ -102,15 +94,14 @@ export default function WhatsAppAutomationPage() {
     setRole(appUser.role);
     const scopedCompanyId = appUser.company_id;
 
-    const [templateRes, campaignRes, logRes, customerRes] = await Promise.all([
+    const [templateRes, campaignRes, logRes] = await Promise.all([
       supabase.from("whatsapp_templates").select("id, template_name, template_category, approval_status, is_active, updated_at").eq("company_id", scopedCompanyId).order("updated_at", { ascending: false }).limit(100),
       supabase.from("message_campaigns").select("id, campaign_name, trigger_event, delay_hours, is_active, whatsapp_templates(template_name)").eq("company_id", scopedCompanyId).order("created_at", { ascending: false }).limit(100),
       supabase.from("outbound_messages").select("id, recipient_phone, status, message_body, related_entity_type, created_at, sent_at, whatsapp_templates(template_name), customers(customer_name, company_name)").eq("company_id", scopedCompanyId).eq("channel", "whatsapp").order("created_at", { ascending: false }).limit(100),
-      supabase.from("customers").select("id, customer_name, company_name, whatsapp_number, phone").eq("company_id", scopedCompanyId).eq("is_active", true).order("customer_name", { ascending: true }).limit(300)
     ]);
 
-    if (templateRes.error || campaignRes.error || logRes.error || customerRes.error) {
-      setError(templateRes.error?.message || campaignRes.error?.message || logRes.error?.message || customerRes.error?.message || "Failed to load WhatsApp data");
+    if (templateRes.error || campaignRes.error || logRes.error) {
+      setError(templateRes.error?.message || campaignRes.error?.message || logRes.error?.message || "Failed to load WhatsApp data");
     }
 
     setTemplates((templateRes.data ?? []) as TemplateRow[]);
@@ -127,7 +118,6 @@ export default function WhatsAppAutomationPage() {
         customers: firstRelation(row.customers),
       })) as MessageRow[]
     );
-    setCustomers((customerRes.data ?? []) as CustomerRow[]);
     setLoading(false);
   }
 
@@ -135,7 +125,17 @@ export default function WhatsAppAutomationPage() {
     loadData();
   }, []);
 
-  const customerOptions = useMemo(() => customers.map((c) => ({ id: c.id, label: c.company_name || c.customer_name, phone: c.whatsapp_number || c.phone || "" })), [customers]);
+  // The number comes from the chosen customer's own record; a slower answer for an earlier choice is ignored.
+  const phoneRequest = useRef(0);
+  async function chooseCustomer(customerId: string) {
+    const turn = ++phoneRequest.current;
+    setLogForm((current) => ({ ...current, customer_id: customerId, recipient_phone: "" }));
+    if (!customerId) return;
+    const { data, error: phoneError } = await supabase.from("customers").select("whatsapp_number, phone").eq("id", customerId).maybeSingle();
+    if (turn !== phoneRequest.current) return;
+    if (phoneError) { setError("The customer's number could not be read. Enter it by hand."); return; }
+    setLogForm((current) => ({ ...current, recipient_phone: data?.whatsapp_number || data?.phone || "" }));
+  }
 
   async function saveRecord(kind: "template" | "campaign" | "log", payload: object, onSaved: () => void) {
     if (inFlight.current || !role) return;
@@ -260,7 +260,7 @@ export default function WhatsAppAutomationPage() {
           <CardHeader><h2 className="section-title">Outbound Log</h2></CardHeader>
           <CardContent className="space-y-4">
             <form onSubmit={logMessage} className="grid gap-3 md:grid-cols-2">
-              <label className="block space-y-1.5"><span className="form-label">Customer</span><select className="form-input" value={logForm.customer_id} onChange={(event) => { const selected = customerOptions.find((item) => item.id === event.target.value); setLogForm({ ...logForm, customer_id: event.target.value, recipient_phone: selected?.phone || logForm.recipient_phone }); }}><option value="">No customer link</option>{customerOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+              <div className="block space-y-1.5"><span className="form-label">Customer</span><RecordPicker kind="customer" label="Customer" value={logForm.customer_id} onChange={(next) => void chooseCustomer(next)} none="No customer" /></div>
               <label className="block space-y-1.5"><span className="form-label">Template</span><select className="form-input" value={logForm.template_id} onChange={(event) => setLogForm({ ...logForm, template_id: event.target.value })}><option value="">No template</option>{templates.map((item) => <option key={item.id} value={item.id}>{item.template_name}</option>)}</select></label>
               <label className="block space-y-1.5"><span className="form-label">Related entity type</span><select className="form-input" value={logForm.related_entity_type} onChange={(event) => setLogForm({ ...logForm, related_entity_type: event.target.value })}>{(canLinkFinance ? ["quote", "order", "dispatch", "invoice", "payment", "task"] : ["quote", "order", "dispatch", "task"]).map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
               <label className="block space-y-1.5"><span className="form-label">Related entity UUID</span><input className="form-input" value={logForm.related_entity_id} onChange={(event) => setLogForm({ ...logForm, related_entity_id: event.target.value })} /></label>

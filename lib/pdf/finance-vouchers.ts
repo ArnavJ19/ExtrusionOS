@@ -1,3 +1,4 @@
+import { paymentVoucherNumber } from "./verification-records.ts";
 import { numberToWordsINR } from "../utils/number-to-words.ts";
 import { businessToday } from "../utils/business-date.ts";
 import { type PdfFontLoader } from "./unicode-text.ts";
@@ -194,7 +195,7 @@ export function supplierPaymentVoucher(input: {
   const balanceLabel = `Current expense balance (as of ${pdfDate(input.printedOn ?? businessToday())})`;
   return {
     title: payment.status === "reversed" ? "REVERSED PAYMENT VOUCHER" : "PAYMENT VOUCHER",
-    number: `PV-${String(payment.id).slice(0, 8).toUpperCase()}`,
+    number: paymentVoucherNumber(String(payment.id)),
     date: String(payment.payment_date),
     status: payment.status,
     issuer: { name: issuerName(input.company, ""), legalName: legalNameLine(input.company), gstin: input.company.gst_number, address: partyAddress(input.company) },

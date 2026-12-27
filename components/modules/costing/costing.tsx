@@ -2,6 +2,8 @@
 
 // FS-12 costing spine and FS-123 energy screens. Every figure comes from public.fs_costing (private.fs12_job_costs);
 // a job whose cost has a gap is listed with what is missing and kept out of totals, never costed at zero.
+import { useAddressFilters } from "@/lib/hooks/use-address-filters";
+import { RegisterTools } from "@/components/data/register-tools";
 import { useState } from "react";
 import Link from "next/link";
 import { difference, marginPercent, perKg } from "@/lib/calculations/costing";
@@ -71,21 +73,22 @@ type JobRow = { job_id: string; job_number: string; completed_on: string; order_
 
 export function CostJobsDatabase({ initialState = "all" }: { initialState?: keyof typeof JOB_STATES }) {
   const p = useMonthPeriod();
-  const [search, setSearch] = useState(""), [state, setState] = useState<keyof typeof JOB_STATES>(initialState), [sort, setSort] = useState<keyof typeof JOB_SORTS>("completed_on");
-  const [direction, setDirection] = useState<"asc" | "desc">("desc"), [page, setPage] = useState(1);
+  const filters = useAddressFilters({ q: "", state: initialState, sort: "completed_on", dir: "desc" });
+  const { page, setPage, set } = filters, { q: search, sort, dir: direction } = filters.values;
+  const state = filters.values.state in JOB_STATES ? filters.values.state as keyof typeof JOB_STATES : "all";
   const { data, error, loading } = useCostRead<{ rows: JobRow[]; total_count: number }>("fs_costing", "jobs", { from: p.from, to: p.to, search: search || undefined, state, sort, direction, page }, [p.from, p.to, search, state, sort, direction, page]);
-  const sortBy = (key: keyof typeof JOB_SORTS) => { if (sort === key) setDirection(direction === "asc" ? "desc" : "asc"); else { setSort(key); setDirection("desc"); } setPage(1); };
+  const sortBy = (key: keyof typeof JOB_SORTS) => { if (sort === key) set("dir", direction === "asc" ? "desc" : "asc"); else { set("sort", key); set("dir", "desc"); } };
   const head = (key: keyof typeof JOB_SORTS, right = false) => <th className={right ? "text-right" : ""}><button type="button" onClick={() => sortBy(key)} className="min-h-9 font-bold uppercase">{JOB_SORTS[key]}{sort === key ? (direction === "asc" ? " ↑" : " ↓") : ""}</button></th>;
   return <Section title="Job cost database" description="Every completed job with its actual cost; tap a row for each line and its basis." actions={<PeriodPicker {...p} />}>
     <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-      <label className="text-xs font-semibold">Search<input className={inputClass} value={search} placeholder="Job, order, customer, profile, die or press" onChange={e => { setSearch(e.target.value); setPage(1); }} /></label>
-      <label className="text-xs font-semibold">Show<select className={inputClass} value={state} onChange={e => { setState(e.target.value as keyof typeof JOB_STATES); setPage(1); }}>
+      <label className="text-xs font-semibold">Search<input className={inputClass} value={search} placeholder="Job, order, customer, profile, die or press" onChange={e => { set("q", e.target.value); }} /></label>
+      <label className="text-xs font-semibold">Show<select className={inputClass} value={state} onChange={e => { set("state", e.target.value); }}>
         {Object.entries(JOB_STATES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
     </div>
     {loading && !data ? <Loading what="jobs" /> : null}
     {error ? <Failure text={error} /> : null}
     {data && !data.rows.length ? <Empty>No completed job matches.</Empty> : null}
-    {data?.rows.length ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-sm">
+    {data?.rows.length ? <RegisterTools><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-sm">
       <thead><tr className="text-left text-xs text-neutral-500">{head("job_number")}{head("completed_on")}<th>Order · customer</th><th>Profile · die · press</th>{head("good_kg", true)}{head("cost_per_kg", true)}{head("margin", true)}<th>State</th></tr></thead>
       <tbody>{data.rows.map(r => <tr key={r.job_id} className="border-t border-neutral-100 align-top">
         <td className="py-2"><Link href={`/insights/costing/jobs/${r.job_id}`} className="font-bold underline">{r.job_number}</Link></td><td>{r.completed_on}</td>
@@ -94,7 +97,7 @@ export function CostJobsDatabase({ initialState = "all" }: { initialState?: keyo
         <td className="text-right tabular-nums">{kg(r.good_kg)}</td><td className="text-right tabular-nums">{r.complete ? perKgText(r.cost_per_kg) : "—"}</td>
         <td className={`text-right tabular-nums ${r.margin !== null && r.margin < 0 ? "font-bold text-rose-700" : ""}`}>{r.margin === null ? "—" : inr(r.margin)}</td>
         <td>{r.complete ? <Pill value="approved" label="costed" /> : <Pill value="held" label={`${r.missing.length} missing`} />}</td>
-      </tr>)}</tbody></table></div> : null}
+      </tr>)}</tbody></table></div></RegisterTools> : null}
     {data ? <Pager page={page} total={data.total_count} onPage={setPage} /> : null}
   </Section>;
 }

@@ -1,5 +1,6 @@
 // AP-002: shared proposal model (Detect -> Propose -> Confirm -> Learn). The database prepares proposals and re-runs
 // the domain action with its own checks when a person accepts; this module validates responses and describes them.
+import { formatMoney } from "../utils/format.ts";
 import { z } from "zod";
 import { DOCUMENT_SERIES, type DocumentSeriesKey } from "../numbering/financial-year.ts";
 
@@ -66,7 +67,7 @@ export function proposalHref(row: Pick<ProposalRow, "proposal_type" | "target_ke
   return `${PROPOSAL_TYPES[row.proposal_type]?.home ?? "/dashboard"}#proposal-${row.id}`;
 }
 
-const inr = (value: unknown) => (value === null || value === undefined || value === "" ? "—" : `₹${Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const inr = (value: unknown) => formatMoney(value);
 const kg = (value: unknown) => (value === null || value === undefined || value === "" ? "—" : `${Number(value).toLocaleString("en-IN", { maximumFractionDigits: 3 })} kg`);
 const when = (value: unknown) => (typeof value === "string" && value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
 

@@ -24,7 +24,7 @@ const columns: RegisterColumn<WorkflowRow>[] = [
 
 export function BusinessWorkflowTable({ rows, path, page }: { rows: WorkflowRow[]; path: string; page: number }) {
   return <div className="rounded-2xl border border-slate-200 bg-white">
-    <RegisterTable rows={rows} columns={columns} filename={`${path.split("/").at(-1)}-page-${page}.csv`}
+    <RegisterTable views rows={rows} columns={columns} filename={`${path.split("/").at(-1)}-page-${page}.csv`}
       getRowId={row => row.id} getRowLabel={row => row.label}
       getRowHref={row => `${path}/${encodeURIComponent(row.id)}`}
       emptyTitle="No matching records" emptyDescription="Change the filters to see more records." />

@@ -4,7 +4,8 @@ import type { UserRole } from "../../types/app.ts";
 
 export type NextActionRecord = {
   kind: "quote" | "order" | "production" | "dispatch" | "invoice" | "quality" | "packaging" |
-    "customer" | "die" | "profile" | "machine" | "vendor" | "inventory_item";
+    "customer" | "die" | "profile" | "machine" | "vendor" | "inventory_item" |
+    "heat" | "finishing" | "ncr" | "containment" | "complaint";
   id: string;
   status: string;
   updatedAt?: string | null;
@@ -70,6 +71,45 @@ function deriveNextRecordAction(role: UserRole, record: NextActionRecord, dealer
     if (!can(role, "read", "packaging")) return null;
     if (["scheduled", "in_progress"].includes(record.status) && can(role, "update", "packaging")) return { label: "Review packing quantities and issued materials", href: `/packaging/${id}/edit`, reason: "Accepted source output and issued materials must reconcile before completion. Opening this form does not issue stock." };
     return { label: "Review packaging evidence", href: `/packaging/${id}`, reason: "Review the recorded quantities, material issues and completion state before preparing a dispatch." };
+  }
+  if (record.kind === "heat") {
+    if (!can(role, "read", "foundry")) return null;
+    const heat = `/foundry/${id}`;
+    switch (record.status) {
+      case "planned": return { label: "Weigh the charge and start melting", reason: "The heat starts from its weighed charge sheet and the approved alloy specification. Both are on this page." };
+      case "melting": return { label: "Record the sample and the cast result", reason: "The cast needs an approved chemistry sample. Good billets, rejects, dross and loss must balance the charge." };
+      case "cast": case "homogenizing": return { label: "Homogenise and release the billets", reason: "Record the oven run and its temperatures, then have a second person release the billets." };
+      case "ready": return { label: "Find where these billets are needed", href: "/production/material-plan", reason: "Released billets can be reserved for jobs in the material plan.", readiness: "record_review" };
+      case "issued": return hasRouteAccess("/production/metal-trace", role)
+        ? { label: "Trace this heat to its jobs", href: `/production/metal-trace?kind=heat&q=${id}`, reason: "The billets were issued. The trace shows the jobs, bundles and invoices they went into.", readiness: "record_review" }
+        : { label: "Review the completed heat", href: heat, reason: "The billets were issued to production.", readiness: "record_review" };
+      default: return { label: "Review the cancelled heat", reason: "This heat was cancelled. Plan a new heat for the same alloy when it is still needed." };
+    }
+  }
+  if (record.kind === "finishing") {
+    if (!can(role, "read", "production")) return null;
+    if (record.status === "planned") return { label: "Send the material to the coater", reason: "Record the pieces, metres and weight sent, so the vendor's custody balance starts correctly." };
+    if (["sent_to_vendor", "in_process"].includes(record.status)) return { label: "Follow up and record the receipt", href: "/production/finishing/chase", reason: "The chase list shows how long material has been with each coater. Record accepted and rejected weight when it returns.", readiness: "record_review" };
+    if (record.status === "received") return { label: "Inspect the received finish", href: hasRouteAccess("/quality/new", role) ? "/quality/new" : undefined, reason: "Accepted output needs a quality decision before it can be packed." };
+    if (record.status === "rejected") return { label: "Decide what happens to the rejected material", reason: "Start a corrective finishing receipt or record the rejected weight as scrap from this page." };
+    return { label: "Finishing is complete", reason: "Packing and dispatch use the accepted output recorded here." };
+  }
+  if (record.kind === "ncr") {
+    if (!can(role, "read", "quality")) return null;
+    if (record.status === "draft") return { label: "Confirm or dismiss this draft", reason: "The system drafted this from a failed check. Quality opens it as an NCR or dismisses it with a reason." };
+    if (record.status === "open") return { label: "Record the cause and corrective action", reason: "An NCR closes only when both are recorded and the linked material has been decided." };
+    return { label: "Review the closed case", reason: "This NCR is final. A repeated defect needs its own NCR." };
+  }
+  if (record.kind === "containment") {
+    if (!can(role, "read", "quality")) return null;
+    if (["open", "partially_resolved"].includes(record.status)) return { label: "Decide the held material", reason: "Inspect the held lots and release, rework or reject each one. Held material cannot be packed or dispatched until then." };
+    return { label: "Review the containment record", reason: "Every held lot has been decided or the hold was cancelled." };
+  }
+  if (record.kind === "complaint") {
+    if (!can(role, "read", "quality") && !can(role, "read", "customers")) return null;
+    const steps: Record<string, string> = { open: "Assign and investigate the complaint", investigating: "Record the root cause and corrective action", action: "Agree the resolution with the customer", resolved: "Check with the customer and close" };
+    return steps[record.status] ? { label: steps[record.status], reason: "The form for this step is on this page. Each step records who did it and when." }
+      : { label: "Review the closed complaint", reason: "This complaint is final. A new problem needs a new complaint." };
   }
   if (record.kind === "customer") {
     if (!can(role, "read", "customers")) return null;

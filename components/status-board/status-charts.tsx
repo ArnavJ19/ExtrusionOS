@@ -1,8 +1,8 @@
 "use client";
 
+import { barPercent, sharePercent } from "@/lib/calculations/share";
 import { useMemo } from "react";
 import { labelize } from "@/types/app";
-import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 
 /**
@@ -42,8 +42,8 @@ export function StatusDistributionChart({ data, total }: { data: BarData[]; tota
   
   const conicGradient = useMemo(() => {
     const stops = nonEmpty.map((item, i) => {
-      const start = nonEmpty.slice(0, i).reduce((sum, previous) => sum + (previous.count / total) * 100, 0);
-      const end = start + (item.count / total) * 100;
+      const start = nonEmpty.slice(0, i).reduce((sum, previous) => sum + barPercent(previous.count, total), 0);
+      const end = start + barPercent(item.count, total);
       return `${getBarColor(item.status, i)} ${start}% ${end}%`;
     });
     return stops.join(", ");
@@ -70,7 +70,7 @@ export function StatusDistributionChart({ data, total }: { data: BarData[]; tota
             </div>
             <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
               <span className="text-sm font-bold text-slate-900">{item.count}</span>
-              <span className="text-[10px] font-medium text-slate-400">({roundHalfUp((item.count / total) * 100)}%)</span>
+              <span className="text-[10px] font-medium text-slate-400">({sharePercent(item.count, total) ?? 0}%)</span>
             </div>
           </div>
         ))}
@@ -103,7 +103,7 @@ export function PriorityBreakdownChart({ records }: { records: Record<string, an
           <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
             <div
               className="absolute inset-y-0 left-0 rounded-full transition-all duration-1000 ease-out"
-              style={{ width: `${Math.max((count / max) * 100, 2)}%`, backgroundColor: getBarColor(priority, 0) }}
+              style={{ width: `${barPercent(count, max, 2)}%`, backgroundColor: getBarColor(priority, 0) }}
             />
           </div>
           <span className="w-8 shrink-0 text-sm font-bold text-slate-800">{count}</span>
@@ -141,7 +141,7 @@ export function ValueDistributionChart({ records, valueField = "order_value" }: 
           <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
             <div
               className="absolute inset-y-0 left-0 rounded-full transition-all duration-1000 ease-out"
-              style={{ width: `${Math.max((bucket.count / maxCount) * 100, bucket.count > 0 ? 2 : 0)}%`, backgroundColor: "#f97316", opacity: bucket.count > 0 ? 1 : 0.2 }}
+              style={{ width: `${barPercent(bucket.count, maxCount, bucket.count > 0 ? 2 : 0)}%`, backgroundColor: "#f97316", opacity: bucket.count > 0 ? 1 : 0.2 }}
             />
           </div>
           <span className="w-8 shrink-0 text-sm font-bold text-slate-800">{bucket.count}</span>

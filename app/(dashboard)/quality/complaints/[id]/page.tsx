@@ -1,3 +1,4 @@
+import { RecordMedia } from "@/components/modules/floor/media-capture";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -12,6 +13,7 @@ import {
   COMMUNICATION_CHANNELS, COMPLAINT_CATEGORY_LABELS, COMPLAINT_STATUS_LABELS, CONTAINMENT_ACTIONS, CONTAINMENT_LABELS, DEPARTMENTS, RESOLUTIONS, RESOLUTION_LABELS,
   complaintDetailSchema, complaintNextStep, labelOf
 } from "@/lib/workflow/delivery-closure";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const at = (value: string | null | undefined) => (value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "—");
 const text = (v: string | null | undefined) => (v ? v.replace(/_/g, " ") : "—");
@@ -129,6 +131,8 @@ export default async function ComplaintDetailPage({ params }: { params: Promise<
           </section>
         </div>
       </section>
+      <RecordMedia parentKind="complaint" parentId={id} />
+      <RecordHistory type="customer_complaint" id={id} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { ZodSchema } from "zod";
-import { aluminiumScrapSchema, customerFormSchema, dispatchSchema, externalAluminiumSourceSchema, foundryBatchSchema, inventoryItemSchema, invoiceSchema, orderSchema, packagingJobSchema, packagingMaterialSchema, packagingMaterialPurchaseSchema, packagingJobMaterialSchema, productionJobSchema, profileSchema, qualityInspectionSchema, vendorFormSchema, machineSchema } from "@/lib/validations/schemas";
+import { aluminiumScrapSchema, customerFormSchema, dispatchSchema, externalAluminiumSourceSchema, foundryBatchSchema, inventoryItemSchema, invoiceSchema, orderSchema, outsourcedBilletBatchSchema, packagingJobSchema, packagingMaterialSchema, packagingMaterialPurchaseSchema, packagingJobMaterialSchema, productionJobSchema, profileSchema, qualityInspectionSchema, vendorFormSchema, machineSchema } from "@/lib/validations/schemas";
 import { aluminiumScrapQualities, applicationCategories, customerTypes, deliveryStatuses, externalAluminiumSourceTypes, foundryBatchStatuses, inventoryCategories, invoiceStatuses, orderPriorities, orderStages, packagingCalculationMethods, packagingJobStatuses, packagingMaterialTypes, productionJobStatuses, qualityStatuses, quoteStatuses, standardAlloys, standardTempers, vendorTypes } from "@/types/app";
 import type { Resource } from "@/lib/auth/permissions";
 import { businessToday } from "@/lib/utils/business-date";
@@ -488,7 +488,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
       { id: "received_date", header: "Date", path: "received_date", type: "date", sortable: true }
     ],
     card: { titlePath: "batch_number", subtitlePath: "vendors.vendor_name", badgePath: "status", meta: [{ label: "Alloy", path: "alloy" }, { label: "Weight", path: "weight_kg", type: "weight" }] },
-    schema: null as any,
+    schema: outsourcedBilletBatchSchema,
     numberPrefix: "OBB",
     numberField: "batch_number",
     defaultValues: { batch_number: "", vendor_id: "", received_date: businessToday(), alloy: "6063", temper: "T6", billet_count: 0, billet_diameter_inch: 6, billet_diameter_mm: 152.4, billet_length_mm: 5800, weight_kg: 0, unit: "kg", price_per_kg: 0, base_amount: 0, tax_amount: 0, freight_amount: 0, discount_amount: 0, total_price: 0, invoice_number: "", invoice_date: "", due_date: "", payment_status: "unpaid", payment_method: "", status: "received", notes: "" },

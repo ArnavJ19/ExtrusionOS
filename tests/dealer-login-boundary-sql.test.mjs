@@ -21,6 +21,9 @@ const read = async (user, sql, parameters = []) => {
 const rows = async (...call) => (await read(...call)).rows;
 const affected = async (...call) => (await read(...call)).affectedRows;
 const raw = async work => { await f.db.exec("reset role; set local session_replication_role=replica"); await work(); await f.db.exec("set local session_replication_role=origin"); };
+// 20261224106000 takes the direct write permission away from everyone. The row rules are a second lock, so they are also
+// checked with the permission given back.
+const permitWrites = table => raw(() => f.db.exec(`grant insert, update on public.${table} to authenticated`));
 async function logins(role = "dealer_staff") {
   await raw(async () => {
     for (const [user, dealership] of [[dealer, mine], [unassigned, null]]) {
@@ -100,7 +103,10 @@ test("a dealer still sees its own stock use, status history, locations and notic
   assert.deepEqual(await rows(dealer, "select id from dispatches where id=any($1::uuid[])", [[id(11), id(21)]]), [], "dispatches reach a dealer only through dealer_order_dispatches");
   assert.deepEqual(await rows(dealer, "select id from notifications where id=$1", [id(30)]), [], "a factory-wide notice is not for dealers");
   assert.equal((await rows(i.owner, "select id from notifications where id=$1", [id(30)])).length, 1);
-  await assert.rejects(rows(dealer, "insert into dealer_order_status_history(company_id,dealer_order_id,new_status) values($1,$2,'accepted_by_factory')", [i.company, id(13)]), /row-level security/);
+  const addHistory = () => rows(dealer, "insert into dealer_order_status_history(company_id,dealer_order_id,new_status) values($1,$2,'accepted_by_factory')", [i.company, id(13)]);
+  await assert.rejects(addHistory(), /permission denied/);
+  await permitWrites("dealer_order_status_history");
+  await assert.rejects(addHistory(), /row-level security/);
 });
 
 test("a dealer cannot read or change document records or factory metal", async () => {
@@ -111,6 +117,8 @@ test("a dealer cannot read or change document records or factory metal", async (
   });
   const rename = "update documents set file_name='changed.pdf' where id=$1 returning id";
   assert.deepEqual(await rows(dealer, "select id from documents where id=$1", [id(40)]), []);
+  for (const user of [dealer, i.owner]) await assert.rejects(rows(user, rename, [id(40)]), /permission denied/);
+  await permitWrites("documents");
   assert.deepEqual(await rows(dealer, rename, [id(40)]), []);
   // Without a filter or a returned column only the write rule stands in the way, not the read rule.
   assert.equal(await affected(dealer, "update documents set file_name='changed.pdf'"), 0);

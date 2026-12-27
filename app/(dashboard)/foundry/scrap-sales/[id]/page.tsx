@@ -11,6 +11,7 @@ import { ScrapWeighingForm } from "@/components/modules/dispatches/scrap-weighin
 import { approveDispatchWeighingAction } from "@/lib/actions/dispatch-weighing";
 import { saveScrapWeighingAction } from "@/lib/actions/scrap-weighing";
 import { DOCUMENT_WEIGH_APPROVERS, documentWeighingSchema } from "@/lib/dispatches/weighing";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 export default async function ScrapSalePage({ params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
@@ -40,5 +41,6 @@ export default async function ScrapSalePage({ params }: { params: Promise<{ id: 
     <DocumentWeighingPanel value={evidence} error={!parsed.success} approveAction={approval} />
     {canPost ? <ScrapWeighingForm session={Boolean(current)} lots={lots ?? []}
       action={saveScrapWeighingAction.bind(null,id,current?.session_id ?? null)} /> : null}
+    <RecordHistory type="scrap_sale" id={id} />
   </div>;
 }

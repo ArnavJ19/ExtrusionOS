@@ -118,7 +118,7 @@ export async function reviewInvoiceDispatchAction(input: { order_id: string; dis
     const identities = new Set<string>();
     let expectedCount: number | null = null;
     for (let start = 0; ; start += 200) {
-      const result = await client.from("packing_list_items_authorized").select("*", { count: "exact" })
+      const result = await client.from("packing_list_items_authorized").select("id, company_id, dispatch_id, profile_id, bundle_number, gross_weight_kg, net_weight_kg, notes, created_at, source_record_id, source_line_id, component_description, order_quantity, quantity_kg, theoretical_weight, actual_weight, gst_percent, net_rate, final_line_value, margin, internal_cost, supplier_rate, internal_note", { count: "exact" })
         .eq("company_id", context.companyId).eq("dispatch_id", dispatch.id).order("id", { ascending: true }).range(start, start + 199);
       if (result.error) throw result.error;
       const count = result.count;

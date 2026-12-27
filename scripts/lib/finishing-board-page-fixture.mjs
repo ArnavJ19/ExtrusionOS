@@ -30,7 +30,7 @@ export function createFinishingBoardPageFixture({island=false,originalPage=false
   Module._load=function(request,parent,isMain){
     if(request==='@/lib/auth')return {getSessionContext:async()=>{if(state.role===null)throw new Error('Unauthenticated');return {companyId:f.company,userId:f.actor,role:state.role};}};
     if(request==='@/lib/supabase/server')return {createClient:async()=>client};
-    if(request==='next/navigation')return {redirect(path){throw new Error(`redirect:${path}`);},useRouter:()=>({refresh(){},push(){}})};
+    if(request==='next/navigation')return {redirect(path){throw new Error(`redirect:${path}`);},useRouter:()=>({refresh(){},push(){},replace(){}}),usePathname:()=>'/production/finishing/database',useSearchParams:()=>new URLSearchParams()};
     if(request==='@/lib/actions/finishing')return {transitionFinishingJobAction:()=>assert.fail('Read-only page fixture'),retryRejectedFinishingJobAction:()=>assert.fail('Read-only page fixture')};
     if(island&&request==='@/components/modules/finishing-workflow-board'){
       const actual=original(request,parent,isMain);return {FinishingWorkflowBoard(props){state.boardProps=props;return createElement('section',{id:'finishing-workflow-island'},createElement(actual.FinishingWorkflowBoard,props));}};

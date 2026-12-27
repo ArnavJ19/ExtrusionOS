@@ -78,7 +78,7 @@ export async function saveQuoteAction(input: SaveQuoteInput): Promise<ActionResu
     const [profilesResult, diesResult, currentQuoteResult] = await Promise.all([
       supabase.from("aluminium_profiles").select(profileSelect).eq("company_id", context.companyId).in("id", profileIds),
       dieIds.length ? supabase.from("dies").select("id, profile_id").eq("company_id", context.companyId).in("id", dieIds) : Promise.resolve({ data: [], error: null }),
-      editingId ? supabase.from("quotes_authorized").select("*").eq("company_id", context.companyId).eq("id", editingId).maybeSingle() : Promise.resolve({ data: null, error: null })
+      editingId ? supabase.from("quotes_authorized").select("id, company_id, quote_number, customer_id, quote_date, valid_until, status, subtotal, total_before_gst, gst_percent, gst_amount, grand_total, terms_and_conditions, delivery_timeline, payment_terms, notes, revision_number, low_margin_approval_required, approved_by, approved_at, total_margin_amount, estimated_profit_amount, estimated_profit_percent, approval_notes, sent_at, customer_decision_at, created_at, updated_at, created_by, deleted_at, dealer_id").eq("company_id", context.companyId).eq("id", editingId).maybeSingle() : Promise.resolve({ data: null, error: null })
     ]);
     if (profilesResult.error) throw profilesResult.error;
     if (diesResult.error) throw diesResult.error;
@@ -100,7 +100,7 @@ export async function saveQuoteAction(input: SaveQuoteInput): Promise<ActionResu
     const currentToken = currentQuote ? quoteEditToken(currentQuote) : null;
     if (editingId && editToken?.success && !sameQuoteEditToken(editToken.data, currentToken)) {
       return { success: false, error: "Another employee changed this quotation. Your entries have been retained. Review the latest version before saving.",
-        ...(currentToken ? { conflict: { token: currentToken, status: currentQuote.status, paymentTerms: currentQuote.payment_terms ?? "", deliveryTimeline: currentQuote.delivery_timeline ?? "", notes: currentQuote.notes ?? "", grandTotal: Number(currentQuote.grand_total) } } : {}) };
+        ...(currentToken && currentQuote ? { conflict: { token: currentToken, status: currentQuote.status, paymentTerms: currentQuote.payment_terms ?? "", deliveryTimeline: currentQuote.delivery_timeline ?? "", notes: currentQuote.notes ?? "", grandTotal: Number(currentQuote.grand_total) } } : {}) };
     }
     if (currentQuote?.status === "converted_to_order") {
       return { success: false, error: "Converted quotes cannot be revised. Update the linked order instead." };
@@ -252,7 +252,7 @@ export async function saveOrderAction(input: SaveOrderInput): Promise<ActionResu
     const supabase = await createClient();
     const [customerResult, currentOrderResult] = await Promise.all([
       supabase.from("customers").select("id").eq("company_id", context.companyId).eq("id", parsed.data.customer_id).maybeSingle(),
-      supabase.from("orders_authorized").select("*").eq("company_id", context.companyId).eq("id", editingId).maybeSingle()
+      supabase.from("orders_authorized").select("id, company_id, order_number, quote_id, customer_id, order_date, expected_dispatch_date, priority, current_stage, order_value, notes, created_at, updated_at, created_by, deleted_at, dealer_id, requested_weight_kg, dealer_fulfilled_weight_kg, manufacturing_weight_kg, fulfillment_notes, production_profile_id, production_die_id, production_quantity_kg, production_notes, production_pieces, billet_diameter_required_inch, billets_required, billets_allocated, billets_short, billet_allocation_status, branch_id, plant_id, order_origin, customer_name, company_name, quote_number, quote_revision_number, production_profile_code, production_profile_name, production_die_number").eq("company_id", context.companyId).eq("id", editingId).maybeSingle()
     ]);
     if (customerResult.error) throw customerResult.error;
     if (currentOrderResult.error) throw currentOrderResult.error;

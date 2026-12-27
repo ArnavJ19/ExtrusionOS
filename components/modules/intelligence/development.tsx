@@ -3,6 +3,8 @@
 // FS-54: one pipeline from a customer drawing to first approved production. Each stage has an owner and an age; the
 // database refuses a move whose evidence is missing (feasible verdict, die cost and who pays, customer approval, die
 // record, trials, sample, approval and profile).
+import { useAddressFilters } from "@/lib/hooks/use-address-filters";
+import { RegisterTools } from "@/components/data/register-tools";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -242,20 +244,22 @@ function Facts({ p, lists, editable, setMessage, onSaved }: { p: DevProject; lis
   </Section>;
 }
 
-export function DevelopmentDatabase({ initialStage }: { initialStage?: string }) {
-  const [page, setPage] = useState(1); const [stage, setStage] = useState(initialStage && initialStage in DEVELOPMENT_STAGES ? initialStage : ""); const [search, setSearch] = useState("");
+export function DevelopmentDatabase() {
+  const filters = useAddressFilters({ stage: "", search: "" });
+  const { page, setPage, set } = filters, { search } = filters.values;
+  const stage = filters.values.stage in DEVELOPMENT_STAGES ? filters.values.stage : "";
   const d = useFsRead<{ rows: DevProject[]; total_count: number }>("fs_development", "list", { page, ...(stage ? { stage } : {}), ...(search.trim() ? { search: search.trim() } : {}) }, []);
   return <Section title="All developments" description="Newest activity first.">
     <div className="flex flex-wrap gap-2">
-      <select aria-label="Stage" className={`${inputClass} w-auto`} value={stage} onChange={e => { setStage(e.target.value); setPage(1); }}><option value="">All stages</option>{Object.entries(DEVELOPMENT_STAGES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-      <input aria-label="Search" className={`${inputClass} w-64`} placeholder="Number or title" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
+      <select aria-label="Stage" className={`${inputClass} w-auto`} value={stage} onChange={e => { set("stage", e.target.value); }}><option value="">All stages</option>{Object.entries(DEVELOPMENT_STAGES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <input aria-label="Search" className={`${inputClass} w-64`} placeholder="Number or title" value={search} onChange={e => { set("search", e.target.value); }} />
     </div>
     {d.loading && !d.data ? <Loading what="developments" /> : d.error ? <Failure text={d.error} /> : d.data ? <>
-      {d.data.rows.length ? <div className="overflow-x-auto rounded-xl border"><table className="w-full min-w-[640px] text-sm">
+      {d.data.rows.length ? <RegisterTools><div className="overflow-x-auto rounded-xl border"><table className="w-full min-w-[640px] text-sm">
         <thead className="bg-neutral-50 text-left text-xs uppercase text-neutral-500"><tr><th className="p-2">Number</th><th className="p-2">Title</th><th className="p-2">Customer</th><th className="p-2">Stage</th><th className="p-2">Owner</th><th className="p-2 text-right">Days in stage</th></tr></thead>
         <tbody>{d.data.rows.map(p => <tr key={p.id} className="border-t hover:bg-neutral-50"><td className="p-2"><Link className="font-bold underline" href={`/profiles/development/${p.id}`}>{p.project_number}</Link></td>
           <td className="p-2">{p.title}</td><td className="p-2">{p.customer_name}</td><td className="p-2">{DEVELOPMENT_STAGES[p.stage]}</td><td className="p-2">{p.owner_name}</td><td className="p-2 text-right tabular-nums">{p.age_days}</td></tr>)}</tbody>
-      </table></div> : <Empty>No developments match.</Empty>}
+      </table></div></RegisterTools> : <Empty>No developments match.</Empty>}
       <Pager page={page} total={d.data.total_count} onPage={setPage} />
     </> : null}
   </Section>;

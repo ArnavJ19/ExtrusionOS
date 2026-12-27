@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatCurrency, formatDate, formatWeight } from "@/lib/utils/format";
 import { ENTITY_LABELS, PROJECT_STATUSES, canManageProjects, canReadProjects, projectDetailSchema, projectDispatchShare, type ProjectEntity } from "@/lib/workflow/customer-projects";
 import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -111,6 +112,7 @@ export default async function CustomerProjectPage({ params }: { params: Promise<
           </ul>
         </section>
       ) : null}
+      <RecordHistory type="customer_project" id={id} />
     </div>
   );
 }

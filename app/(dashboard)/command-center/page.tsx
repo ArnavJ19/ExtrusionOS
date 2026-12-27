@@ -1,3 +1,4 @@
+import { changePercent } from "@/lib/calculations/costing";
 import { PageHeader } from "@/components/layout/page-header";
 import { QueryErrorNotice } from "@/components/ui/query-error-notice";
 import { createClient } from "@/lib/supabase/server";
@@ -114,9 +115,8 @@ export default async function CommandCenterPage() {
 
   const monthlyOrderValue = measuredKpiValue(k?.order_intake);
   const lastMonthOrderValue = measuredKpiValue(kLast?.order_intake);
-  const orderIntakeChange = monthlyOrderValue !== null && lastMonthOrderValue !== null && lastMonthOrderValue > 0
-    ? ((monthlyOrderValue - lastMonthOrderValue) / lastMonthOrderValue) * 100
-    : undefined;
+  const orderIntakeChange = lastMonthOrderValue !== null && lastMonthOrderValue > 0
+    ? changePercent(monthlyOrderValue, lastMonthOrderValue) ?? undefined : undefined;
   const recoveryPercent = measuredKpiValue(recovery);
 
   // Facts only: no targets are invented here (FS-77). Reorder levels and promise dates are the company's own.

@@ -47,7 +47,7 @@ export default async function DealerOrdersDatabasePage({ searchParams }: { searc
       </select></label>
       <button type="submit" className="min-h-11 self-end rounded-xl bg-neutral-950 px-4 text-sm font-bold text-white">Apply filters</button>
     </form>
-    <DealerOrderRegister rows={(data ?? []) as DealerOrderRegisterRow[]} page={page} />
+    <DealerOrderRegister rows={(data ?? []) as DealerOrderRegisterRow[]} page={page} views={!context.dealerId} />
     <nav aria-label="Dealer order pages" className="flex flex-wrap items-center gap-4 border-t p-4 text-sm font-semibold">
       {page > 1 ? <Link href={href(page - 1)} className="py-3 underline">Previous</Link> : null}
       <span>Page {page} of {pages} · {count ?? 0} records</span>

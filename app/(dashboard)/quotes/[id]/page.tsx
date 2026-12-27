@@ -97,7 +97,7 @@ export default async function QuoteDetailPage({
 
   const { data: quoteRow, error } = await supabase
     .from("quotes_authorized")
-    .select("*")
+    .select("id, company_id, quote_number, customer_id, quote_date, valid_until, status, subtotal, total_before_gst, gst_percent, gst_amount, grand_total, terms_and_conditions, delivery_timeline, payment_terms, notes, revision_number, low_margin_approval_required, approved_by, approved_at, total_margin_amount, estimated_profit_amount, estimated_profit_percent, approval_notes, sent_at, customer_decision_at, created_at, updated_at, created_by, deleted_at, dealer_id")
     .eq("id", id)
     .eq("company_id", context.companyId)
     .single();
@@ -112,7 +112,7 @@ export default async function QuoteDetailPage({
 
   const [customerResult, itemsResult, orderResult, revisionsResult] = await Promise.all([
     supabase.from("customers").select("customer_name, company_name").eq("company_id", context.companyId).eq("id", quoteRow.customer_id).maybeSingle(),
-    supabase.from("quote_items_authorized").select("*").eq("company_id", context.companyId).eq("quote_id", id).order("created_at"),
+    supabase.from("quote_items_authorized").select("id, company_id, quote_id, profile_id, die_id, item_description, quantity_pieces, length_per_piece_m, total_meters, section_weight_kg_per_m, total_weight_kg, finishing_type, finishing_charge_type, costing_complete, created_at, updated_at, source_record_id, source_line_id, section_number, section_code, section_name, customer_component_code, component_description, drawing_document_id, drawing_revision, drawing_approval_status, alloy_standard_id, alloy_id, temper_id, cl_uom, cl_per_uom, cl_meter, order_uom, order_quantity, quantity_kg, min_weight, max_weight, weight_tolerance, quantity_calculation_method, packing_mode_id, invoice_calc_uom, standard_length, cut_length, bundle_quantity, packing_instruction, customer_packing_requirement, scrap_allowance_percent, expected_recovery_percent, effective_weight_kg, minimum_billing_weight_kg, billing_weight_kg, die_amortization_type, die_amortization_quantity_kg, packing_in_conversion, include_packing_in_basic, input_billet_weight, output_good_weight, rejected_weight, rework_weight, packing_weight, freight_weight, theoretical_weight, actual_weight, revision_number, billet_rate_per_kg, conversion_charge_per_kg, finishing_charge, die_amortization_amount, packing_charge, transport_charge, other_charges, sales_price_override, line_subtotal, line_total_before_gst, price_per_kg, price_per_meter, material_price, value_added_service_price, basic_price, freight_charge, alloy_surcharge_per_kg, re_cutting_charge_per_kg, testing_service_charge_per_kg, die_cost, die_service_charge, gst_percent, discount, margin_percent, net_rate, final_line_value, raw_material_cost, conversion_cost, finishing_cost, die_charge, margin_amount, minimum_margin_percent, approval_required, estimated_profit_amount, estimated_profit_percent, internal_cost, supplier_rate, internal_note, length_input_text").eq("company_id", context.companyId).eq("quote_id", id).order("created_at"),
     supabase.from("orders_authorized").select("id, order_number").eq("company_id", context.companyId).eq("quote_id", id).maybeSingle(),
     supabase.from("quote_revisions").select("id, revision_number, revised_at, reason, revised_by").eq("company_id", context.companyId).eq("quote_id", id).order("revision_number", { ascending: false })
   ]);

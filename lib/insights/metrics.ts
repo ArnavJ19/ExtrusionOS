@@ -5,6 +5,7 @@
 // in the dictionary in the same commit.
 
 import { known } from "../calculations/costing.ts";
+import { sharePercent } from "../calculations/share.ts";
 
 export type MetricArea = "production" | "sales" | "dispatch" | "quality" | "finance";
 export type MetricKey = (typeof METRIC_KEYS)[number];
@@ -193,4 +194,14 @@ export function recoveryPercentOf(goodOutputKg: number | null | undefined, input
   if (inputKg === null || inputKg === undefined || !Number.isFinite(inputKg) || inputKg <= 0) return null;
   if (goodOutputKg === null || goodOutputKg === undefined || !Number.isFinite(goodOutputKg) || goodOutputKg < 0) return null;
   return goodOutputKg * 100 / inputKg;
+}
+
+/**
+ * Quote win rate % (METRICS.quote_win_rate) from quotation counts by status: converted ÷ quotations past internal review.
+ * The same statuses as private.kpi_values_base, for a screen that already holds its own counts.
+ */
+export function quoteWinRate(counts: { status: string; count: number }[]) {
+  const sum = (keep: (status: string) => boolean) => counts.reduce((total, row) => total + (keep(row.status) ? row.count : 0), 0);
+  const eligible = sum((status) => status !== "draft" && status !== "internal_review"), converted = sum((status) => status === "converted_to_order");
+  return { converted, eligible, percent: sharePercent(converted, eligible, 2) };
 }

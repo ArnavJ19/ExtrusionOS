@@ -2,6 +2,7 @@
 
 // AP-002: one component for every system proposal. The card says what the system prepared and why; one person accepts,
 // edits or rejects. Accepting re-runs the action on the server with its own checks; a stale proposal cannot be accepted.
+import { formatMoney } from "@/lib/utils/format";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, Pencil, X } from "lucide-react";
@@ -94,7 +95,7 @@ function FreightFields({ row, onSubmit, onCancel }: { row: ProposalRow; onSubmit
   return <div className="mt-3 space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3">
     <fieldset className="space-y-1"><legend className="text-sm font-semibold">Rate-card options</legend>
       {options.map((option, i) => <label key={i} className="flex items-center gap-2 text-sm"><input type="radio" name={`freight-${row.id}`} checked={index === i} onChange={() => { setIndex(i); setAmount(String(option.amount)); }} />
-        {option.transporter} · {option.basis === "per_kg" ? "per kg" : `${option.vehicles} × ${option.vehicle_type}`} · ₹{Number(option.amount).toLocaleString("en-IN")}</label>)}</fieldset>
+        {option.transporter} · {option.basis === "per_kg" ? "per kg" : `${option.vehicles} × ${option.vehicle_type}`} · {formatMoney(option.amount, { decimals: "auto" })}</label>)}</fieldset>
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="block text-sm font-semibold">Freight agreed (₹)<input inputMode="decimal" className="mt-1 h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-sm" value={amount} onChange={event => setAmount(event.target.value)} /></label>
       <label className="block text-sm font-semibold">Reason for the change<input className="mt-1 h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-sm" value={reason} onChange={event => setReason(event.target.value)} placeholder="For example: customer wants a dedicated truck" /></label>

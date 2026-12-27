@@ -1,6 +1,7 @@
 // Server-only: load one record through the signed-in user's own client (RLS applies) and build its PDF. Used by the
 // single-document routes and by AP-091 "Print selected", so a record prints the same way alone or in a batch, and a
 // batch is authorised record by record. The company always comes from the server session.
+import { profileIdentities } from "@/lib/data/record-reads";
 import type { createClient } from "@/lib/supabase/server";
 import { buildInvoicePdf } from "@/lib/pdf/invoice-pdf";
 import { buildQuotePdf } from "@/lib/pdf/quote-pdf";
@@ -78,7 +79,7 @@ export async function loadQuotePdf(supabase: Client, ctx: PdfContext, id: string
   const profileIds = [...new Set((itemsResult.data ?? []).map((item: any) => item.profile_id).filter(Boolean))];
   const [customerResult, profilesResult, metalTerms] = await Promise.all([
     supabase.from("customers").select("customer_name, company_name, gst_number, billing_address, shipping_address").eq("company_id", ctx.companyId).eq("id", quoteResult.data.customer_id).single(),
-    profileIds.length ? supabase.from("aluminium_profiles").select("id, profile_code, profile_name").eq("company_id", ctx.companyId).in("id", profileIds) : Promise.resolve({ data: [], error: null }),
+    profileIds.length ? profileIdentities(supabase, ctx.companyId).in("id", profileIds) : Promise.resolve({ data: [], error: null }),
     supabase.from("quote_metal_terms").select("source_name, base_rate_per_kg, rate_date").eq("company_id", ctx.companyId)
       .eq("quote_id", id).eq("revision_number", quoteResult.data.revision_number).maybeSingle()
   ]);

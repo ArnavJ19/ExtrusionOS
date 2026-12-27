@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import test from "node:test";
+import { loadNextConfig } from "../scripts/lib/next-config-fixture.mjs";
 
 // A PDF made on the server reads its fonts from public/fonts/pdf. A deployed function has only the files that next.config.ts
 // names for its route, so a route that is left out works on a computer and fails after deployment.
@@ -14,9 +15,9 @@ function loadsFonts(file, trail = new Set()) {
 const routeOf = (file) => "/" + file.replace(/^app\//, "").split("/").slice(0, -1).filter((x) => !/^\(.*\)$/.test(x)).join("/");
 const matches = (pattern, route) => pattern.endsWith("/**/*") ? route.startsWith(pattern.slice(0, -4)) || route === pattern.slice(0, -5) : pattern === route;
 
-test("every API route that prints a PDF is deployed together with the PDF fonts", () => {
-  const config = fs.readFileSync("next.config.ts", "utf8"), block = config.slice(config.indexOf("outputFileTracingIncludes"), config.indexOf("async headers"));
-  const patterns = [...block.matchAll(/^\s*"([^"]+)":\s*\[([^\]]*)\]/gm)].filter((m) => m[2].includes("public/fonts/pdf")).map((m) => m[1]); assert.ok(patterns.length >= 7);
+test("every API route that prints a PDF is deployed together with the PDF fonts", async () => {
+  const { outputFileTracingIncludes } = await loadNextConfig();
+  const patterns = Object.entries(outputFileTracingIncludes).filter(([, included]) => included.some((x) => x.includes("public/fonts/pdf"))).map(([route]) => route); assert.ok(patterns.length >= 7);
   const routes = files("app/api").filter((f) => f.endsWith("/route.ts") && loadsFonts(f)).map(routeOf); assert.ok(routes.length > 15, `${routes.length} PDF routes found`); assert.ok(routes.includes("/api/ims/papers/[id]"));
   assert.deepEqual(routes.filter((r) => !patterns.some((p) => matches(p, r))), []);
 });

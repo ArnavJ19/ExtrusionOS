@@ -38,7 +38,8 @@ export const PERMIT_STATUS_LABELS = { requested: "Waiting for issue", issued: "I
 export const PPE_ITEMS = { safety_shoes: "Safety shoes", helmet: "Helmet", heat_gloves: "Heat gloves", cut_gloves: "Cut-resistant gloves", aluminised_apron: "Aluminised apron",
   face_shield: "Face shield", goggles: "Goggles", ear_protection: "Ear plugs / muffs", respirator: "Respirator", high_vis_vest: "High-visibility vest", other: "Other" } as const;
 export const PPE_RETURN = { worn_out: "Worn out", damaged: "Damaged", lost: "Lost", left_company: "Left the company" } as const;
-export const MEDIA_PARENTS = ["help_call", "safety_incident", "safety_permit", "checklist_run", "breakdown", "ncr"] as const;
+export const MEDIA_PARENTS = ["help_call", "safety_incident", "safety_permit", "checklist_run", "breakdown", "ncr",
+  "quality_inspection", "containment", "complaint", "finishing_job", "dispatch", "die"] as const;
 export type MediaParent = (typeof MEDIA_PARENTS)[number];
 export const MEDIA_BUCKET = "floor-media";
 export const MEDIA_MAX_BYTES = 5 * 1024 * 1024;

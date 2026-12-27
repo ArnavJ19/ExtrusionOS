@@ -1,3 +1,4 @@
+import { documentVerificationLink } from "@/lib/pdf/verification";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
@@ -25,6 +26,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   gate.fields([["Customer", row.customer], ["Vehicle", row.vehicle_number], ["E-way bill", row.eway_bill_number],
     ["Bundle", row.bundle], ["Profile", row.profile], ["Pieces", String(row.pieces)], ["Net weight", `${row.kg} kg`],
     ["Gate record", row.id]], { columns: 2 });
+  gate.verifyPrintedReference(documentVerificationLink(["gate-pass", context.companyId, id.data, 1]));
   return new NextResponse(Buffer.from(await gate.finish()), {
     headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="gate-pass-${id.data}.pdf"`, "Cache-Control": "private, no-store" }
   });

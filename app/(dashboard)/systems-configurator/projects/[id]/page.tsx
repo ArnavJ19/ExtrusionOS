@@ -1,3 +1,5 @@
+import { barPercent } from "@/lib/calculations/share";
+import { formatMoney } from "@/lib/utils/format";
 import { SystemOrderPanel } from "@/components/modules/autopilot-batch10/systems-order";
 import { SYSTEM_ORDER_ROLES } from "@/lib/autopilot-batch10/commands";
 import Link from "next/link";
@@ -21,6 +23,7 @@ import { getConfiguratorWorkflowStatus, productionJobMatchesConfiguration } from
 import { can } from "@/lib/auth/permissions";
 import { labelize } from "@/types/app";
 import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 
 export default async function SystemProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -28,7 +31,7 @@ export default async function SystemProjectDetailPage({ params }: { params: Prom
   const context = await getSystemsConfiguratorContext("read");
   const supabase = await createClient();
   const [configurationResult, profileCutsResult, glassCutsResult, beadingCutsResult, hardwareResult, materialResult, templateResult, systemProfilesResult, hardwareItemsResult, glassItemsResult, finishOptionsResult] = await Promise.all([
-    supabase.from("system_configurations_authorized").select("*, system_series(series_code, series_name), customers(customer_name, company_name), glass_items:glass_items_authorized(glass_code, glass_name), finish_options:finish_options_authorized(finish_code, finish_name)").eq("id", id).eq("company_id", context.companyId).single(),
+    supabase.from("system_configurations_authorized").select("id, company_id, customer_id, series_id, width_mm, height_mm, no_of_panels, finish_type, glass_type, created_at, created_by, configuration_number, project_name, quote_id, order_id, system_type, template_id, design_reference, location_label, quantity, measurement_type, view_direction, panel_layout_json, options_json, finish_id, glass_id, status, subtotal, gst_percent, gst_amount, grand_total, margin_percent, internal_cost, selling_price, notes, updated_at, system_series(series_code, series_name), customers(customer_name, company_name), glass_items:glass_items_authorized(glass_code, glass_name), finish_options:finish_options_authorized(finish_code, finish_name)").eq("id", id).eq("company_id", context.companyId).single(),
     supabase.from("system_profile_cuts").select("id, profile_id, profile_code, profile_name, total_length_m, total_weight_kg").eq("company_id", context.companyId).eq("configuration_id", id),
     supabase.from("system_glass_cuts_authorized").select("id, area_sqft, area_sqm").eq("company_id", context.companyId).eq("configuration_id", id),
     supabase.from("system_beading_cuts").select("id").eq("company_id", context.companyId).eq("configuration_id", id),
@@ -40,7 +43,7 @@ export default async function SystemProjectDetailPage({ params }: { params: Prom
     supabase.from("glass_items_authorized").select("id, glass_code, glass_name, rate_per_sqft, rate_per_sqm, is_active").eq("company_id", context.companyId).eq("is_active", true),
     supabase.from("finish_options_authorized").select("id, finish_code, finish_name, rate, is_active").eq("company_id", context.companyId).eq("is_active", true)
   ]);
-  const configuration = configurationResult.data;
+  const configuration = configurationResult.data as Record<string, any> | null;
   const error = configurationResult.error;
 
   if (error || !configuration) {
@@ -168,7 +171,7 @@ export default async function SystemProjectDetailPage({ params }: { params: Prom
         <Metric label="Aluminium" value={`${formatFixedDecimal(totalWeight, 3)} kg`} />
         <Metric label="Profile Length" value={`${formatFixedDecimal(totalLength, 3)} m`} />
         <Metric label="Glass Area" value={`${formatFixedDecimal(glassArea, 3)} sqft`} />
-        <Metric label="Grand Total" value={`Rs. ${Number(configuration.grand_total ?? 0).toLocaleString("en-IN")}`} highlight />
+        <Metric label="Grand Total" value={formatMoney(configuration.grand_total ?? 0)} highlight />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
@@ -180,10 +183,11 @@ export default async function SystemProjectDetailPage({ params }: { params: Prom
         </Card>
 
         <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
-          <Card className="border-slate-200 shadow-sm"><CardHeader><h3 className="font-black text-slate-950">Key Specs</h3></CardHeader><CardContent className="space-y-3 text-sm"><Summary label="Series" value={configuration.system_series?.series_code ?? "Not selected"} /><Summary label="Customer" value={configuration.customers?.customer_name ?? "Walk-in"} /><Summary label="Quantity" value={String(configuration.quantity)} /><Summary label="Measurement" value={labelize(configuration.measurement_type ?? "frame_outer_size")} /><Summary label="Glass" value={configuration.glass_items?.glass_code ?? "Not selected"} /><Summary label="Finish" value={configuration.finish_options?.finish_code ?? "Not selected"} /><Summary label="Hardware Qty" value={formatFixedDecimal(hardwareQty, 3)} /><Summary label="Material Amount" value={`Rs. ${materialAmount.toLocaleString("en-IN")}`} /></CardContent></Card>
+          <Card className="border-slate-200 shadow-sm"><CardHeader><h3 className="font-black text-slate-950">Key Specs</h3></CardHeader><CardContent className="space-y-3 text-sm"><Summary label="Series" value={configuration.system_series?.series_code ?? "Not selected"} /><Summary label="Customer" value={configuration.customers?.customer_name ?? "Walk-in"} /><Summary label="Quantity" value={String(configuration.quantity)} /><Summary label="Measurement" value={labelize(configuration.measurement_type ?? "frame_outer_size")} /><Summary label="Glass" value={configuration.glass_items?.glass_code ?? "Not selected"} /><Summary label="Finish" value={configuration.finish_options?.finish_code ?? "Not selected"} /><Summary label="Hardware Qty" value={formatFixedDecimal(hardwareQty, 3)} /><Summary label="Material Amount" value={formatMoney(materialAmount)} /></CardContent></Card>
           <Card className="border-slate-200 shadow-sm"><CardHeader><h3 className="flex items-center gap-2 font-black text-slate-950"><PackageCheck className="h-5 w-5 text-orange" /> Production Outputs</h3></CardHeader><CardContent className="grid gap-2"><OutputLink href={`/systems-configurator/projects/${id}/cutting-list`} label="Cutting List" /><OutputLink href={`/systems-configurator/projects/${id}/glass-list`} label="Glass & Beading" /><OutputLink href={`/systems-configurator/projects/${id}/bom`} label="Hardware BOM" /><OutputLink href={`/systems-configurator/projects/${id}/quote`} label="Costing & Quote" /><OutputLink href={`/systems-configurator/projects/${id}/optimization`} label="Optimization" /><PdfLink href={`/api/pdf/systems-configurator/${id}/customer_quote`} label="Customer Quote PDF" disabled={!quoteReadiness.ready} /></CardContent></Card>
         </aside>
       </div>
+      {!context.dealerId ? <RecordHistory type="system_configuration" id={id} /> : null}
     </div>
   );
 }
@@ -207,7 +211,7 @@ function ProductionProgressCard({ jobs, summary }: { jobs: any[]; summary: Retur
       <CardHeader className="border-b border-slate-100 bg-white"><h3 className="flex items-center gap-2 font-black text-slate-950"><PackageCheck className="h-5 w-5 text-orange" /> Production Progress</h3></CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-3 md:grid-cols-5"><Metric label="Jobs" value={`${summary.completedJobs}/${summary.jobCount}`} /><Metric label="Status" value={labelize(summary.status)} /><Metric label="Planned" value={`${formatFixedDecimal(summary.plannedKg, 3)} kg`} /><Metric label="Actual" value={`${formatFixedDecimal(summary.actualKg, 3)} kg`} /><Metric label="Progress" value={`${formatFixedDecimal(summary.progressPercent, 1)}%`} highlight /></div>
-        <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-sm"><thead className="border-b border-slate-200 bg-slate-50 text-left text-xs font-black uppercase tracking-[0.12em] text-slate-500"><tr><th className="px-4 py-3">Job</th><th className="px-4 py-3">Profile</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Planned kg</th><th className="px-4 py-3 text-right">Actual kg</th><th className="px-4 py-3 text-right">Progress</th></tr></thead><tbody className="divide-y divide-slate-100">{jobs.map((job) => { const planned = Number(job.planned_quantity_kg ?? 0); const actual = Number(job.actual_quantity_kg ?? 0); const percent = planned > 0 ? Math.min(100, (actual / planned) * 100) : job.status === "completed" ? 100 : 0; return <tr key={job.id} className="hover:bg-orange/5"><td className="px-4 py-3 font-black text-slate-950"><Link href={`/production/${job.id}`} className="hover:text-orange">{job.job_number ?? "Job"}</Link></td><td className="px-4 py-3 font-semibold text-slate-700">{job.profile?.profile_code ?? "Profile"}<p className="text-xs text-slate-500">{job.profile?.profile_name ?? ""}</p></td><td className="px-4 py-3 font-semibold text-slate-700">{labelize(job.status ?? "planned")}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{formatFixedDecimal(planned, 3)}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{formatFixedDecimal(actual, 3)}</td><td className="px-4 py-3 text-right font-black tabular-nums text-slate-950">{formatFixedDecimal(percent, 1)}%</td></tr>; })}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-sm"><thead className="border-b border-slate-200 bg-slate-50 text-left text-xs font-black uppercase tracking-[0.12em] text-slate-500"><tr><th className="px-4 py-3">Job</th><th className="px-4 py-3">Profile</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Planned kg</th><th className="px-4 py-3 text-right">Actual kg</th><th className="px-4 py-3 text-right">Progress</th></tr></thead><tbody className="divide-y divide-slate-100">{jobs.map((job) => { const planned = Number(job.planned_quantity_kg ?? 0); const actual = Number(job.actual_quantity_kg ?? 0); const percent = planned > 0 ? barPercent(actual, planned) : job.status === "completed" ? 100 : 0; return <tr key={job.id} className="hover:bg-orange/5"><td className="px-4 py-3 font-black text-slate-950"><Link href={`/production/${job.id}`} className="hover:text-orange">{job.job_number ?? "Job"}</Link></td><td className="px-4 py-3 font-semibold text-slate-700">{job.profile?.profile_code ?? "Profile"}<p className="text-xs text-slate-500">{job.profile?.profile_name ?? ""}</p></td><td className="px-4 py-3 font-semibold text-slate-700">{labelize(job.status ?? "planned")}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{formatFixedDecimal(planned, 3)}</td><td className="px-4 py-3 text-right font-semibold tabular-nums">{formatFixedDecimal(actual, 3)}</td><td className="px-4 py-3 text-right font-black tabular-nums text-slate-950">{formatFixedDecimal(percent, 1)}%</td></tr>; })}</tbody></table></div>
       </CardContent>
     </Card>
   );

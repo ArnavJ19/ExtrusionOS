@@ -1,11 +1,12 @@
 // AP-073: the customer rate card as data, a WhatsApp text and PDF rows. Only selling prices: family, alloy, finish and
 // rate per kg (plus a per-area finishing charge where the finish is priced per sq ft or per metre). Never cost, margin,
 // floor, supplier rate or internal note. The card states its validity date and that GST is extra.
+import { formatMoney } from "../utils/format.ts";
 export type RateCardLine = { families: string | null; alloy: string | null; finish: string; finish_label: string; rate_per_kg: number; finish_extra: { rate: number; basis: string } | null };
 export type RateCard = { card_number: string; customer_name: string; rate_day: string; valid_until: string; gst_percent: number; lines: RateCardLine[];
   company: { name: string; gst_number?: string | null; city?: string | null; phone?: string | null; email?: string | null } };
 
-const inr = (n: number) => `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inr = (n: number) => formatMoney(n);
 const day = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
 const basisLabel = (basis: string) => (basis === "per_sqft" ? "per sq ft" : basis === "per_meter" ? "per metre" : "per kg");
 

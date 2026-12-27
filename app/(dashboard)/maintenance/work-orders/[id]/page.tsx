@@ -8,6 +8,7 @@ import { getSessionContext } from "@/lib/auth";
 import { dieEngineeringAction } from "@/lib/actions/die-engineering";
 import { MAINTENANCE_READERS, SOURCE_LABEL, STATUS_LABEL, WORK_ORDER_PLANNERS, inr, technicianSchema, workOrderActions, workOrderSchema } from "@/lib/dies/engineering";
 import { createClient } from "@/lib/supabase/server";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 export default async function WorkOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
@@ -66,5 +67,6 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
     </section> : null}
     <WorkOrderActions workOrder={w} role={context.role} technicians={techOptions} parts={partOptions} />
     {!planner && !w.is_technician ? <p className="text-sm text-slate-500">Only the assigned technician or maintenance management can update this work order.</p> : null}
+    <RecordHistory type="maintenance_work_order" id={id} />
   </div>;
 }

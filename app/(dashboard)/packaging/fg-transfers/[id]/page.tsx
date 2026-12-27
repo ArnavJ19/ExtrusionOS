@@ -11,6 +11,7 @@ import { floorText, type FloorKey } from "@/lib/i18n/floor";
 import { getFloorLanguage } from "@/lib/i18n/floor-server";
 import { formatWeight } from "@/lib/utils/format";
 import { fgTransferSchema } from "@/lib/workflow/packaging-flow";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const at = (value: string | null) => (value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
 
@@ -52,6 +53,7 @@ export default async function FgTransferPage({ params }: { params: Promise<{ id:
             </tr>))}</tbody>
         </table>
       </div>
+      <RecordHistory type="finished_goods_transfer" id={id} />
     </div>
   );
 }

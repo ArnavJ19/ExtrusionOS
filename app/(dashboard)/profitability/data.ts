@@ -1,3 +1,4 @@
+import { ratioPercent } from "@/lib/calculations/costing";
 import { z } from "zod";
 
 export type ProfitAlert = {
@@ -68,7 +69,7 @@ export function parseProfitabilitySummary(value: unknown): ProfitabilitySummary 
 }
 
 export function marginPercent(margin: number, completeRevenue: number) {
-  return completeRevenue > 0 ? (margin / completeRevenue) * 100 : null;
+  return ratioPercent(margin, completeRevenue);
 }
 
 export function sortGroups(groups: ProfitabilityGroup[], sortBy: "revenue" | "margin" | "marginPct", direction: "asc" | "desc") {
