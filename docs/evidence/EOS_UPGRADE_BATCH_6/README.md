@@ -6,7 +6,7 @@ are local evidence. They do not establish hosted migration application, real JWT
 or Storage authorization, independent database-session concurrency, physical
 weighing or operator acceptance.
 
-The [batch report](../../../EOS_UPGRADE_BATCH_6.md) records the source checkpoint,
+The [batch report](../../archive/2026/root/EOS_UPGRADE_BATCH_6.md) records the source checkpoint,
 command exits, test totals, audit repairs and hosted/operator acceptance boundaries.
 
 Final evidence uses the `*-verified-final.txt` logs. Lint and typecheck exit 0,

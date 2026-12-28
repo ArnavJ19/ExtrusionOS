@@ -16,7 +16,7 @@
       "runtimeArgs": [
         "--no-warnings",
         "--experimental-strip-types",
-        "scripts/autopilot-batch4-preview.mjs"
+        "scripts/archive/autopilot-batch4-preview.mjs"
       ],
       "port": 4174
     },
@@ -26,7 +26,7 @@
       "runtimeArgs": [
         "--no-warnings",
         "--experimental-strip-types",
-        "scripts/autopilot-batch6-preview.mjs"
+        "scripts/archive/autopilot-batch6-preview.mjs"
       ],
       "port": 4186
     },
@@ -36,7 +36,7 @@
       "runtimeArgs": [
         "--no-warnings",
         "--experimental-strip-types",
-        "scripts/autopilot-batch7-preview.mjs"
+        "scripts/archive/autopilot-batch7-preview.mjs"
       ],
       "port": 4187
     },
@@ -46,7 +46,7 @@
       "runtimeArgs": [
         "--no-warnings",
         "--experimental-strip-types",
-        "scripts/autopilot-batch8-preview.mjs"
+        "scripts/archive/autopilot-batch8-preview.mjs"
       ],
       "port": 4188
     },
@@ -56,7 +56,7 @@
       "runtimeArgs": [
         "--no-warnings",
         "--experimental-strip-types",
-        "scripts/autopilot-batch9-preview.mjs"
+        "scripts/archive/autopilot-batch9-preview.mjs"
       ],
       "port": 4189
     },
@@ -66,7 +66,7 @@
       "runtimeArgs": [
         "--no-warnings",
         "--experimental-strip-types",
-        "scripts/autopilot-batch10-preview.mjs"
+        "scripts/archive/autopilot-batch10-preview.mjs"
       ],
       "port": 4190
     },

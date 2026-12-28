@@ -36,7 +36,7 @@ for (let index = 0; index < migrationChanges.length;) {
   } else if (status === 'D') removals.push(oldPath);
   else candidates.set(oldPath, { cwd: root, path: oldPath });
 }
-for (const path of textPaths(root, ['diff', '--name-only', '-z', base, '--', 'scripts', 'tests/migration-chain-replay.test.mjs', 'docs/MIGRATION_CHAIN_REPLAY_2026-10-22.md'])) {
+for (const path of textPaths(root, ['diff', '--name-only', '-z', base, '--', 'scripts', 'tests/migration-chain-replay.test.mjs', 'docs/archive/2026/reports/MIGRATION_CHAIN_REPLAY_2026-10-22.md'])) {
   if (existsSync(join(root, path))) candidates.set(path, { cwd: root, path });
 }
 const temp = mkdtempSync(join(tmpdir(), 'eos-recover-'));
