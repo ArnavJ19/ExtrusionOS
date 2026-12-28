@@ -28,9 +28,10 @@ async function make(dir, kind, date, text = "orders") {
     writeFileSync(join(dir, `${base}.manifest.json`), JSON.stringify({ taken_at: date.toISOString(), ...sealed }));
   } else {
     const home = join(dir, `extrusionos-files-${stamp(date)}`); mkdirSync(join(home, "objects"), { recursive: true });
-    await encryptStream(Readable.from([Buffer.from(text)]), join(home, "objects", "000001.enc"), key);
-    const sealed = await encryptStream(Readable.from([Buffer.from("{}")]), join(home, "manifest.json.enc"), key);
-    writeFileSync(join(home, "RECEIPT.json"), JSON.stringify({ kind: "files", taken_at: date.toISOString(), sha256: sealed.sha256, objects: 1 }));
+    const objects = [];
+    for (const file of ["000001.enc", "000002.enc"]) objects.push({ file, encrypted_sha256: (await encryptStream(Readable.from([Buffer.from(text + file)]), join(home, "objects", file), key)).sha256 });
+    const sealed = await encryptStream(Readable.from([Buffer.from(JSON.stringify({ objects }))]), join(home, "manifest.json.enc"), key);
+    writeFileSync(join(home, "RECEIPT.json"), JSON.stringify({ kind: "files", taken_at: date.toISOString(), sha256: sealed.sha256, objects: 2 }));
   }
   return listBackups(dir, kind)[0];
 }
@@ -64,13 +65,13 @@ test("FS-45: a copy is read back; a changed copy is replaced and an unfinished o
     const backup = await make(from, kind, new Date("2026-12-28T16:30:00Z"));
     await copyBackup(backup, to);
     const copy = listBackups(to, kind)[0];
-    assert.equal(await matchesReceipt(copy), true);
+    assert.equal(await matchesReceipt(copy, key), true);
     assert.deepEqual(receiptOf(copy), receiptOf(backup));
     const file = kind === "database" ? join(to, copy.parts[0]) : join(to, copy.parts[0], "manifest.json.enc");
     writeFileSync(file, "damaged");
-    assert.equal(await matchesReceipt(copy), false);
+    assert.equal(await matchesReceipt(copy, key), false);
     await copyBackup(backup, to);
-    assert.equal(await matchesReceipt(listBackups(to, kind)[0]), true, "copied again over the damaged one");
+    assert.equal(await matchesReceipt(listBackups(to, kind)[0], key), true, "copied again over the damaged one");
   }
   assert.equal(readdirSync(to).some((name) => name.endsWith(".partial")), false);
 }));
@@ -86,13 +87,13 @@ test("FS-45: the nightly check reads an archive fully and refuses a changed byte
 
 test("FS-45: the pen drive gets the newest of each, a note without the key, and keeps four weeks", async () => folder(async (dir) => {
   const from = join(dir, "local"), drive = join(dir, "E"); mkdirSync(drive);
-  await assert.rejects(copyToDrive(from, drive), /no database backup/);
-  await assert.rejects(copyToDrive(from, join(dir, "missing")), /not there/);
+  await assert.rejects(copyToDrive(from, drive, key), /no database backup/);
+  await assert.rejects(copyToDrive(from, join(dir, "missing"), key), /not there/);
   writeFileSync(join(drive, "accounts.xlsx"), "the owner's own file");
   for (let week = 0; week < 6; week += 1) {
     const date = new Date(Date.UTC(2026, 10, 23, 16, 30) + week * 7 * 86_400_000);
     await make(from, "database", date); await make(from, "files", date);
-    const done = await copyToDrive(from, drive, date);
+    const done = await copyToDrive(from, drive, key, date);
     assert.equal(done.copied.length, 2); assert.ok(done.ageHours < 1);
   }
   const target = join(drive, FOLDER);
@@ -103,7 +104,23 @@ test("FS-45: the pen drive gets the newest of each, a note without the key, and 
   assert.match(readFileSync(join(target, "READ-ME.txt"), "utf8"), /NOT on this drive/);
   // A backup that changed on the office computer is not copied.
   writeFileSync(join(from, listBackups(from, "database")[0].parts[0]), "changed");
-  await assert.rejects(copyToDrive(from, drive), /changed since it was made/);
+  await assert.rejects(copyToDrive(from, drive, key), /damaged or incomplete/);
+}));
+
+test("FS-45: a stored file lost, damaged or added after the nightly run stops the pen drive copy", async () => folder(async (dir) => {
+  const from = join(dir, "local"), drive = join(dir, "E"), date = new Date("2026-12-28T16:30:00Z"); mkdirSync(drive);
+  await make(from, "database", date);
+  const files = await make(from, "files", date), objects = join(from, files.parts[0], "objects"), first = join(objects, "000001.enc"), good = readFileSync(first);
+  const refused = async (why) => {
+    assert.equal(await matchesReceipt(files, key), false, why);
+    await assert.rejects(copyToDrive(from, drive, key, date), /damaged or incomplete/, why);
+    assert.equal(existsSync(join(drive, FOLDER)), false, `${why}: nothing is copied`);
+  };
+  rmSync(first); await refused("lost");
+  const bad = Buffer.from(good); bad[bad.length - 20] ^= 1; writeFileSync(first, bad); await refused("damaged");
+  writeFileSync(first, good); writeFileSync(join(objects, "000009.enc"), "stray"); await refused("added");
+  rmSync(join(objects, "000009.enc"));
+  assert.equal((await copyToDrive(from, drive, key, date)).copied.length, 2);
 }));
 const readNote = (dir, name) => name.endsWith(".txt") || name.endsWith(".json") ? readFileSync(join(dir, name), "utf8") : "";
 

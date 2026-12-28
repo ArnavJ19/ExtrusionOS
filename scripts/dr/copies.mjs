@@ -4,7 +4,7 @@
 // extrusionos-files-<time>. Nothing here touches a name that does not match one of those exactly.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { sha256File } from "./archive.mjs";
+import { authenticateFile, sha256File } from "./archive.mjs";
 
 const DATABASE = /^extrusionos-db-(\d{8}T\d{6}Z)\.dump\.enc$/, FILES = /^extrusionos-files-(\d{8}T\d{6}Z)$/;
 
@@ -104,8 +104,18 @@ export function receiptOf(backup) {
   return { kind: "files", taken_at: m.taken_at, sha256: m.sha256, object_count: m.objects, size_bytes: backupSize(backup), tool: "backup-storage.mjs" };
 }
 
-/** The archive on disk is still the one its receipt describes. */
-export async function matchesReceipt(backup) {
-  const file = backup.kind === "database" ? join(backup.folder, backup.parts[0]) : join(backup.folder, backup.parts[0], "manifest.json.enc");
-  return await sha256File(file) === receiptOf(backup).sha256;
+/**
+ * The backup on disk is still, completely, the one its receipt describes. For private files that means every object in
+ * the encrypted manifest is present and unchanged, and nothing else is there; the manifest is read in memory only.
+ */
+export async function matchesReceipt(backup, key) {
+  if (backup.kind === "database") return await sha256File(join(backup.folder, backup.parts[0])) === receiptOf(backup).sha256;
+  const home = join(backup.folder, backup.parts[0]), manifest = join(home, "manifest.json.enc"), objects = join(home, "objects");
+  if (!existsSync(manifest) || !existsSync(objects) || await sha256File(manifest) !== receiptOf(backup).sha256) return false;
+  const pieces = [];
+  await authenticateFile(manifest, key, (piece) => pieces.push(piece));
+  const listed = JSON.parse(Buffer.concat(pieces).toString("utf8")).objects;
+  if (listed.map((o) => o.file).sort().join("|") !== readdirSync(objects).sort().join("|")) return false;
+  for (const object of listed) if (await sha256File(join(objects, object.file)) !== object.encrypted_sha256) return false;
+  return true;
 }

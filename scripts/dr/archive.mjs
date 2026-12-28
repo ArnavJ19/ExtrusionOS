@@ -77,8 +77,11 @@ export async function decryptFile(path, target, key) {
   }
 }
 
-/** Reads the whole archive and checks its authentication tag without writing the plain data anywhere. */
-export async function authenticateFile(path, key) {
+/**
+ * Reads the whole archive and checks its authentication tag without writing the plain data anywhere. `onPlain` receives
+ * the decrypted pieces; use them only after this returns, when the tag has been checked.
+ */
+export async function authenticateFile(path, key, onPlain = () => {}) {
   const fd = openSync(path, "r"), head = Buffer.alloc(MAGIC.length + NONCE), tag = Buffer.alloc(TAG);
   let size;
   try {
@@ -89,7 +92,7 @@ export async function authenticateFile(path, key) {
   if (!head.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error("Not an ExtrusionOS backup archive.");
   const decipher = createDecipheriv("aes-256-gcm", key, head.subarray(MAGIC.length));
   decipher.setAAD(MAGIC); decipher.setAuthTag(tag);
-  if (size > head.length + TAG) for await (const chunk of createReadStream(path, { start: head.length, end: size - TAG - 1 })) decipher.update(chunk);
+  if (size > head.length + TAG) for await (const chunk of createReadStream(path, { start: head.length, end: size - TAG - 1 })) onPlain(decipher.update(chunk));
   try { decipher.final(); } catch { throw new Error("The archive failed authentication: wrong key or changed bytes."); }
 }
 

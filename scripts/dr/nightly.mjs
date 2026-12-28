@@ -16,7 +16,7 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSyn
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { authenticateFile, readKey } from "./archive.mjs";
-import { copyBackup, listBackups, noLongerNeeded, receiptOf, removeBackup } from "./copies.mjs";
+import { copyBackup, listBackups, matchesReceipt, noLongerNeeded, receiptOf, removeBackup } from "./copies.mjs";
 import { args, psql } from "./lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -68,6 +68,7 @@ async function main() {
         const files = kind === "database" ? [join(made.folder, made.parts[0])]
           : [join(made.folder, made.parts[0], "manifest.json.enc"), ...readdirSync(join(made.folder, made.parts[0], "objects")).map((f) => join(made.folder, made.parts[0], "objects", f))];
         for (const file of files) await authenticateFile(file, key);
+        if (!await matchesReceipt(made, key)) throw new Error("the new backup does not match its own list of files.");
         log(`${name}: backed up and readable with the key.`);
 
         // Its own parent must exist: if Google Drive is not running, creating the folder would only make a local copy.

@@ -8,6 +8,7 @@
 import { existsSync, mkdirSync, statfsSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { readKey } from "./archive.mjs";
 import { backupSize, copyBackup, listBackups, matchesReceipt, noLongerNeeded, receiptOf, removeBackup } from "./copies.mjs";
 import { args } from "./lib.mjs";
 import { readConfig, record, scrub } from "./nightly.mjs";
@@ -22,14 +23,14 @@ To restore: follow section 5 of docs/final-development/12_DISASTER_RECOVERY_RUNB
 or hand this drive and the key to the person who looks after ExtrusionOS.
 `;
 
-/** Copies the newest backups from `from` to the drive at `to`; returns what was copied. */
-export async function copyToDrive(from, to, now = new Date()) {
+/** Checks the newest backups in `from` completely, copies them to the drive at `to`, and returns what was copied. */
+export async function copyToDrive(from, to, key, now = new Date()) {
   if (!existsSync(to)) throw new Error(`${to} is not there. Plug the pen drive in and try again.`);
   const target = join(to, FOLDER);
   if (resolve(target).toLowerCase().startsWith(resolve(from).toLowerCase())) throw new Error("Choose the pen drive, not the backup folder.");
   const newest = ["database", "files"].map((kind) => listBackups(from, kind)[0]).filter(Boolean);
   if (newest[0]?.kind !== "database") throw new Error("There is no database backup on this computer yet. Run the nightly backup first.");
-  for (const backup of newest) if (!await matchesReceipt(backup)) throw new Error(`The backup ${backup.parts[0]} on this computer has changed since it was made. Run the nightly backup again.`);
+  for (const backup of newest) if (!await matchesReceipt(backup, key)) throw new Error(`The backup ${backup.parts[0]} on this computer is damaged or incomplete. Run the nightly backup again.`);
   const needed = newest.reduce((sum, backup) => sum + backupSize(backup), 0), disk = statfsSync(to);
   if (disk.bavail * disk.bsize < needed * 1.05) throw new Error(`The pen drive needs ${Math.ceil(needed / 1e6)} MB free.`);
   mkdirSync(target, { recursive: true });
@@ -43,7 +44,7 @@ async function main() {
   const opt = args();
   if (typeof opt.config !== "string" || typeof opt.to !== "string") throw new Error("Give --config <config.json> and --to <drive>.");
   const config = readConfig(opt.config);
-  const done = await copyToDrive(config.backups, opt.to);
+  const done = await copyToDrive(config.backups, opt.to, readKey());
   console.log(`Copied and checked: ${done.copied.map((b) => b.parts[0]).join(", ")}`);
   if (done.ageHours > 48) console.log(`Note: the newest backup is ${Math.floor(done.ageHours / 24)} days old. Check the nightly backup.`);
   try {
