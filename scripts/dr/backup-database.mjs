@@ -29,7 +29,7 @@ let before, receipt;
 const dump = (() => {
   try {
     before = { ...snapshot(url, held.id), snapshot: "exported" };
-    return start("pg_dump", ["--format=custom", "--compress=6", "--no-password", `--snapshot=${held.id}`, ...schemas.flatMap((s) => ["--schema", s]), "--dbname", url]);
+    return start("pg_dump", ["--format=custom", "--compress=6", "--no-password", `--snapshot=${held.id}`, ...schemas.flatMap((s) => ["--schema", s])], url);
   } catch (error) { held.release(); throw error; }
 })();
 try {

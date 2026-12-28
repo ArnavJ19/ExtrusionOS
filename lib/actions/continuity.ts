@@ -22,7 +22,7 @@ export async function continuityAction(input: unknown): Promise<Result> {
     const result = await (await createClient()).rpc("continuity_command" as never, { p_command: command, p_payload: payload } as never);
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, code: "missing", error: "This needs the database upgrade 20261216300000 to be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, code: "missing", error: "This needs the database upgrades up to 20261228100000 to be applied first." };
       if (code === "22023") return { success: false, error: result.error.message };
       if (code === "42501") return { success: false, code: "denied", error: "Only an owner or administrator can open this." };
       logEvent("error", "continuity.failed", { command, code, ms: Date.now() - started });
@@ -30,7 +30,7 @@ export async function continuityAction(input: unknown): Promise<Result> {
     }
     if (WRITES.has(command)) {
       logEvent("info", "continuity.recorded", { command, role: context.role, ms: Date.now() - started });
-      for (const path of ["/settings/continuity", "/settings/continuity/backups", "/settings/continuity/drills"]) revalidatePath(path);
+      for (const path of ["/dashboard", "/settings/continuity", "/settings/continuity/weekly", "/settings/continuity/backups", "/settings/continuity/drills"]) revalidatePath(path);
     }
     return { success: true, data: result.data };
   } catch { return { success: false, error: "Continuity records could not be read. Retry." }; }

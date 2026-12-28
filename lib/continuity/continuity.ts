@@ -2,21 +2,24 @@ import { z } from "zod";
 import { REQUIRED_API_FUNCTIONS } from "../deployment/schema-contract.ts";
 
 // Phase 17 (§52): business continuity. The shapes returned by public.continuity_command (migration 20261216300000),
-// the proposed recovery objectives and the §52 capability register with the code or procedure that holds each item.
+// the approved recovery objectives and the §52 capability register with the code or procedure that holds each item.
 // tests/phase17-continuity-unit.test.mjs checks that every evidence path exists and the keys match the database.
 
 export const CONTINUITY_ROLES = ["owner", "admin"] as const;
 
-/** Proposed, not approved (D-45), and not met until a reviewed recovery drill measures them. */
-export const PROPOSED_OBJECTIVES = { rpo_minutes: 15, rto_minutes: 120 } as const;
+/** Approved by the owner on 28 Dec 2026: at most one day of data lost, back the same working day. Not met until a reviewed drill measures them. */
+export const RECOVERY_OBJECTIVES = { rpo_minutes: 1440, rto_minutes: 480 } as const;
 
 export const BACKUP_KINDS = ["database", "files"] as const;
+/** Where a copy is kept: the synced company Drive folder, a pen drive or external disk, or anywhere else. */
+export const BACKUP_MEDIUMS = ["cloud_folder", "removable", "other"] as const;
+export const BACKUP_MEDIUM_LABEL: Record<(typeof BACKUP_MEDIUMS)[number], string> = { cloud_folder: "Google Drive", removable: "Pen drive or external disk", other: "Another place" };
 export const BACKUP_ENCRYPTION = ["aes-256-gcm", "provider_managed"] as const;
 export const DRILL_KINDS = ["database_restore", "files_restore", "deployment_rollback", "manual_factory", "offline_outage"] as const;
 export const DRILL_OUTCOMES = ["passed", "partial", "failed"] as const;
 export const REVIEW_DECISIONS = ["confirmed", "disputed"] as const;
 export const CONTINUITY_SIGNAL_KEYS = [
-  "objectives", "database_backup", "files_backup", "database_restore_drill", "files_restore_drill",
+  "objectives", "database_backup", "files_backup", "removable_copy", "database_restore_drill", "files_restore_drill",
   "rollback_drill", "manual_factory_drill", "offline_outage_drill", "drills_unreviewed", "offline_conflicts",
   "shared_device_sessions", "schema_compatibility",
 ] as const;
@@ -66,14 +69,14 @@ export const CONTINUITY_CAPABILITIES: ContinuityCapability[] = [
     detail: "After an outage: offline conflicts, unrecorded events, hand-off quantity discrepancies and the inventory integrity scan list what needs a decision.",
     evidence: ["supabase/migrations/20261213500000_phase3_event_backbone.sql", "supabase/migrations/20261215400000_phase10_inventory_authority.sql"] },
   { key: "encrypted_backup", label: "Encrypted database backup", state: "procedure",
-    detail: "scripts/dr/backup-database.mjs dumps the database and encrypts it with AES-256-GCM before it leaves the machine; the receipt is recorded here.",
-    evidence: ["scripts/dr/backup-database.mjs", "scripts/dr/archive.mjs"] },
+    detail: "Once set up on an office computer, a nightly task encrypts the database (AES-256-GCM), copies it to Google Drive, checks the copy and records it here.",
+    evidence: ["scripts/dr/nightly.mjs", "scripts/dr/office/setup.ps1", "scripts/dr/backup-database.mjs", "scripts/dr/archive.mjs"] },
   { key: "file_backup", label: "Separate private-file backup", state: "procedure",
-    detail: "scripts/dr/backup-storage.mjs copies every storage bucket into its own encrypted archive with a per-object checksum manifest.",
-    evidence: ["scripts/dr/backup-storage.mjs"] },
+    detail: "The same nightly task copies every storage bucket into its own encrypted folder with a per-object checksum manifest.",
+    evidence: ["scripts/dr/nightly.mjs", "scripts/dr/backup-storage.mjs"] },
   { key: "off_provider", label: "Off-provider backup procedures", state: "procedure",
-    detail: "The runbook names where the encrypted archives go (outside Supabase and Vercel) and who holds the key (D-47).",
-    evidence: ["docs/final-development/12_DISASTER_RECOVERY_RUNBOOK.md"] },
+    detail: "The encrypted copies are kept in the company's Google Drive and, once a week, on the owner's pen drive. The app reminds the owner each week and warns when a night was missed.",
+    evidence: ["scripts/dr/pen-drive.mjs", "supabase/migrations/20261228100000_office_backup.sql", "docs/final-development/12_DISASTER_RECOVERY_RUNBOOK.md"] },
   { key: "restore_testing", label: "Restore testing", state: "procedure",
     detail: "scripts/dr/restore-drill.mjs restores an archive into a disposable database, runs the checks and prints the receipt; a second person confirms the drill here.",
     evidence: ["scripts/dr/restore-drill.mjs"] },
@@ -87,7 +90,7 @@ export const CONTINUITY_CAPABILITIES: ContinuityCapability[] = [
     detail: "Paper registers for press, dispatch and gate while the system is down, and the order in which they are entered afterwards.",
     evidence: ["docs/final-development/12_DISASTER_RECOVERY_RUNBOOK.md"] },
   { key: "provider_backups", label: "Provider backups and point-in-time recovery", state: "external",
-    detail: "The hosted project is on Supabase's Free plan (checked 15 Dec 2026): no provider backup to restore and no point-in-time recovery, and it pauses when idle. A 15-minute RPO needs the Pro plan with point-in-time recovery (D-45, D-47).",
+    detail: "The hosted project is on Supabase's Free plan (checked 15 Dec 2026): no provider backup to restore and no point-in-time recovery, and it pauses when idle. Losing less than one day of data would need the Pro plan with point-in-time recovery.",
     evidence: ["docs/final-development/12_DISASTER_RECOVERY_RUNBOOK.md"] },
 ];
 
@@ -101,6 +104,7 @@ export const backupSchema = z.object({
   id: z.string().uuid(), kind: z.enum(BACKUP_KINDS), taken_at: iso, location_label: z.string(), off_provider: z.boolean(),
   encryption: z.enum(BACKUP_ENCRYPTION), sha256: z.string().nullable(), size_bytes: z.number().nullable(), object_count: z.number().nullable(),
   tool: z.string().nullable(), note: z.string().nullable(), recorded_at: iso, recorded_by: z.string().nullable(),
+  medium: z.enum(BACKUP_MEDIUMS), recorded_via: z.enum(["person", "office_computer"]),
 }).strict();
 
 export const drillSchema = z.object({
@@ -133,7 +137,7 @@ export const backupRecordInput = z.object({
   kind: z.enum(BACKUP_KINDS), taken_at: when, location_label: label, off_provider: z.boolean(), encryption: z.enum(BACKUP_ENCRYPTION),
   sha256: z.string().regex(/^[0-9a-f]{64}$/, "Paste the 64-character SHA-256 from the backup receipt.").optional(),
   size_bytes: z.number().int().positive().optional(), object_count: z.number().int().nonnegative().optional(),
-  tool: z.string().trim().min(2).max(80).optional(), note: z.string().trim().max(1000).optional(),
+  tool: z.string().trim().min(2).max(80).optional(), note: z.string().trim().max(1000).optional(), medium: z.enum(BACKUP_MEDIUMS).optional(),
 }).strict().refine(v => !v.off_provider || (v.encryption === "aes-256-gcm" && Boolean(v.sha256)),
   { message: "An off-provider copy must be encrypted by the backup script and carry its SHA-256.", path: ["encryption"] });
 
@@ -165,7 +169,7 @@ export function minutesBetween(from: string, to: string) {
 
 /** A drill demonstrates the objectives only when it passed, a second person confirmed it, and both measures are within target. */
 export function drillMeetsObjectives(drill: { kind: string; outcome: string; review_decision: string | null; rpo_minutes: number | null; rto_minutes: number },
-  objectives: { rpo_minutes: number; rto_minutes: number } = PROPOSED_OBJECTIVES) {
+  objectives: { rpo_minutes: number; rto_minutes: number } = RECOVERY_OBJECTIVES) {
   return drill.kind === "database_restore" && drill.outcome === "passed" && drill.review_decision === "confirmed"
     && drill.rpo_minutes !== null && drill.rpo_minutes <= objectives.rpo_minutes && drill.rto_minutes <= objectives.rto_minutes;
 }
