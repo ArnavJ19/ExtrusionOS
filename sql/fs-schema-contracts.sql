@@ -501,8 +501,12 @@ begin
       raise exception 'Phase 17 contract: % is append-only and written only through the command', v_table;
     end if;
   end loop;
-  if (select (private.p17_objectives() ->> 'rpo_minutes')::int) <> 15 or (select (private.p17_objectives() ->> 'rto_minutes')::int) <> 120 then
-    raise exception 'Phase 17 contract: the proposed objectives are RPO 15 minutes and RTO 120 minutes (D-45)';
+  if (select (private.p17_objectives() ->> 'rpo_minutes')::int) <> 1440 or (select (private.p17_objectives() ->> 'rto_minutes')::int) <> 480 then
+    raise exception 'Phase 17 contract: the approved objectives are one day of data and eight hours to recover';
+  end if;
+  -- FS-45: only the database connection of the office computer records its own receipts.
+  if has_function_privilege('authenticated', 'private.record_office_backup(jsonb)', 'execute') or has_function_privilege('service_role', 'private.record_office_backup(jsonb)', 'execute') then
+    raise exception 'FS-45 contract: record_office_backup is not callable through the API';
   end if;
 end $$;
 

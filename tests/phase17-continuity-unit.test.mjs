@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
-  COMPATIBILITY_FUNCTIONS, CONTINUITY_CAPABILITIES, CONTINUITY_SIGNAL_KEYS, PROPOSED_OBJECTIVES, backupRecordInput, continuityCommandSchema,
+  COMPATIBILITY_FUNCTIONS, CONTINUITY_CAPABILITIES, CONTINUITY_SIGNAL_KEYS, RECOVERY_OBJECTIVES, backupRecordInput, continuityCommandSchema,
   drillMeetsObjectives, drillRecordInput, minutesBetween, orderContinuitySignals,
 } from "../lib/continuity/continuity.ts";
 import { needsSignIn } from "../lib/offline/queue.ts";
@@ -17,6 +17,7 @@ import { authUsersCopy } from "../scripts/dr/lib.mjs";
 // shared-device notices, and the owner/admin pages. Pure functions and static checks; no database, no network.
 const read = (path) => readFileSync(path, "utf8");
 const migration = read("supabase/migrations/20261216300000_phase17_business_continuity.sql");
+const office = read("supabase/migrations/20261228100000_office_backup.sql");
 const SECTION_52 = ["offline_capture", "durable_queue", "retry_safe_sync", "conflict_detection", "session_expiry", "shared_device",
   "recovery_reconciliation", "encrypted_backup", "file_backup", "off_provider", "restore_testing", "deployment_rollback",
   "compatibility_checks", "manual_recovery"];
@@ -35,19 +36,19 @@ test("P17 §52: every directive item has a capability entry whose evidence exist
   }
 });
 
-test("P17 §52: objectives are the proposed 15 min / 2 h in both places and are met only by a confirmed restore within target", () => {
-  assert.deepEqual(PROPOSED_OBJECTIVES, { rpo_minutes: 15, rto_minutes: 120 });
-  assert.match(migration, /'rpo_minutes', 15, 'rto_minutes', 120, 'status', 'proposed'/);
+test("P17 §52: objectives are the approved 1 day / 8 h in both places and are met only by a confirmed restore within target", () => {
+  assert.deepEqual(RECOVERY_OBJECTIVES, { rpo_minutes: 1440, rto_minutes: 480 });
+  assert.match(office, /'rpo_minutes', 1440, 'rto_minutes', 480, 'status', 'approved'/);
   const base = { kind: "database_restore", outcome: "passed", review_decision: "confirmed", rpo_minutes: 12, rto_minutes: 95 };
   assert.equal(drillMeetsObjectives(base), true);
   assert.equal(drillMeetsObjectives({ ...base, review_decision: null }), false, "unreviewed");
   assert.equal(drillMeetsObjectives({ ...base, review_decision: "disputed" }), false);
   assert.equal(drillMeetsObjectives({ ...base, outcome: "partial" }), false);
-  assert.equal(drillMeetsObjectives({ ...base, rpo_minutes: 15.1 }), false);
-  assert.equal(drillMeetsObjectives({ ...base, rto_minutes: 121 }), false);
+  assert.equal(drillMeetsObjectives({ ...base, rpo_minutes: 1440.1 }), false);
+  assert.equal(drillMeetsObjectives({ ...base, rto_minutes: 481 }), false);
   assert.equal(drillMeetsObjectives({ ...base, kind: "files_restore" }), false);
   assert.equal(minutesBetween("2026-12-15T10:00:00Z", "2026-12-15T11:05:30Z"), 65.5);
-  for (const key of CONTINUITY_SIGNAL_KEYS) assert.ok(migration.includes(`'${key}'`) || ["database_backup", "files_backup"].includes(key), `${key} is produced by the migration`);
+  for (const key of CONTINUITY_SIGNAL_KEYS) assert.ok((migration + office).includes(`'${key}'`) || ["database_backup", "files_backup"].includes(key), `${key} is produced by the migration`);
   assert.deepEqual(orderContinuitySignals([{ state: "ok" }, { state: "fail" }, { state: "warn" }]).map((s) => s.state), ["fail", "warn", "ok"]);
 });
 

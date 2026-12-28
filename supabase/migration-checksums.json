@@ -593,6 +593,7 @@
   "20261226120000_press_stock_per_slot.sql": "88fbbd11215b968fa8bd7ebb10b5d4b8d948e167a562366b5afe01de35581018",
   "20261226130000_pilot_access_gaps.sql": "97adf22c70ba133adca70c41f713f181a3c1f9e1075eaf26a1986af067dd89f2",
   "20261227100000_fs_dealer_document_contracts.sql": "8ecc48cd47a5c8baee51bc50303a8b740c4dda666dab09609a79b6300471554d",
-  "20261227110000_fs_outsourced_billet_save.sql": "f2e3608882bfaf3ed23ef5eb7b6bfc6a3123e6d79967c90d4bc18c3c2ceea1d5"
+  "20261227110000_fs_outsourced_billet_save.sql": "f2e3608882bfaf3ed23ef5eb7b6bfc6a3123e6d79967c90d4bc18c3c2ceea1d5",
+  "20261228100000_office_backup.sql": "db98667b7f75dea5d8986ba034e9f296364a9f41691666eb4875acc3e5214078"
  }
 }

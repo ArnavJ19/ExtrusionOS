@@ -77,6 +77,22 @@ export async function decryptFile(path, target, key) {
   }
 }
 
+/** Reads the whole archive and checks its authentication tag without writing the plain data anywhere. */
+export async function authenticateFile(path, key) {
+  const fd = openSync(path, "r"), head = Buffer.alloc(MAGIC.length + NONCE), tag = Buffer.alloc(TAG);
+  let size;
+  try {
+    ({ size } = fstatSync(fd));
+    if (size < head.length + TAG) throw new Error("Not an ExtrusionOS backup archive (too short).");
+    readSync(fd, head, 0, head.length, 0); readSync(fd, tag, 0, TAG, size - TAG);
+  } finally { closeSync(fd); }
+  if (!head.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error("Not an ExtrusionOS backup archive.");
+  const decipher = createDecipheriv("aes-256-gcm", key, head.subarray(MAGIC.length));
+  decipher.setAAD(MAGIC); decipher.setAuthTag(tag);
+  if (size > head.length + TAG) for await (const chunk of createReadStream(path, { start: head.length, end: size - TAG - 1 })) decipher.update(chunk);
+  try { decipher.final(); } catch { throw new Error("The archive failed authentication: wrong key or changed bytes."); }
+}
+
 export async function sha256File(path) {
   const hash = createHash("sha256");
   await pipeline(createReadStream(path), hashing(hash), new Transform({ transform(_c, _e, done) { done(); } }));

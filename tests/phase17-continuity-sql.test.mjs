@@ -39,9 +39,9 @@ const restoreDrill = (backup, over = {}) => cmd("drill.record", { kind: "databas
 test("P17 §52: before any backup or drill every continuity check says so, and objectives are not demonstrated", async () => {
   const s = continuityStatusSchema.parse(await cmd("status", { required_functions: ["continuity_command", "orders_does_not_exist_fn"] }));
   assert.deepEqual([...new Set(s.signals.map((x) => x.key))].sort(), [...CONTINUITY_SIGNAL_KEYS].sort());
-  assert.equal(s.objectives.rpo_minutes, 15); assert.equal(s.objectives.rto_minutes, 120);
-  assert.equal(s.objectives.status, "proposed"); assert.equal(s.objectives.demonstrated, false);
-  for (const key of ["objectives", "database_backup", "files_backup", "database_restore_drill", "rollback_drill", "manual_factory_drill"]) assert.equal(signal(s, key).state, "fail", key);
+  assert.equal(s.objectives.rpo_minutes, 1440); assert.equal(s.objectives.rto_minutes, 480);
+  assert.equal(s.objectives.status, "approved"); assert.equal(s.objectives.demonstrated, false);
+  for (const key of ["objectives", "database_backup", "files_backup", "removable_copy", "database_restore_drill", "rollback_drill", "manual_factory_drill"]) assert.equal(signal(s, key).state, "fail", key);
   assert.deepEqual(s.compatibility, { checked: 2, missing: ["orders_does_not_exist_fn"] });
   assert.equal(signal(s, "schema_compatibility").state, "fail");
   const none = continuityStatusSchema.parse(await cmd("status"));
@@ -101,11 +101,11 @@ test("P17 §52: drills measure RPO and RTO, need a second person, and only a con
   assert.equal(signal(s, "objectives").state, "ok"); assert.equal(signal(s, "database_restore_drill").state, "ok");
   assert.equal(signal(s, "drills_unreviewed").state, "ok");
 
-  // A restore from an old backup passes its checks but loses 5 hours of data, beyond the 15-minute RPO.
-  const slow = drillSchema.parse(await restoreDrill(backup, { started_at: ago(95), finished_at: ago(0), failure_at: ago(100), recovered_data_at: ago(400) }));
+  // A restore from an old backup passes its checks but loses more than a day of data, beyond the approved limit.
+  const slow = drillSchema.parse(await restoreDrill(backup, { started_at: ago(95), finished_at: ago(0), failure_at: ago(100), recovered_data_at: ago(1700) }));
   await cmd("drill.review", { id: slow.id, decision: "confirmed", note: "Restore was correct but slow" }, i.admin);
   const slowRead = drillListSchema.parse(await cmd("drills", { kind: "database_restore" })).rows.find((d) => d.id === slow.id);
-  assert.equal(slowRead.rpo_minutes, 300); assert.equal(slowRead.meets_objectives, false, "300 minutes of data lost exceeds the RPO");
+  assert.equal(slowRead.rpo_minutes, 1600); assert.equal(slowRead.meets_objectives, false, "1,600 minutes of data lost exceeds one day");
 
   // Reviewed drills are kept: the review cannot be changed and nothing else can be edited.
   await refused(raw("update public.continuity_drills set review_note='rewritten afterwards' where id=$1", [drill.id]), /kept/);

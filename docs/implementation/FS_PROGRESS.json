@@ -1478,12 +1478,12 @@
     "safety_or_integrity",
     "authenticated_acceptance_required"
    ],
-   "implementation_evidence": ["Factory recovery runbook covers isolated restore, private files, paper continuity, reconciliation and FS-88 sign-off."],
+   "implementation_evidence": ["Factory recovery runbook covers isolated restore, private files, paper continuity, reconciliation and FS-88 sign-off.", "28 December 2026: nightly encrypted backup on an office computer with a checked Google Drive copy, a weekly pen drive copy with a reminder to the owner, and a warning when a night is missed (20261228100000, scripts/dr/office). A local backup and restore passed; not run on hosted."],
    "modified_files": ["docs/implementation/FS_FACTORY_RECOVERY_RUNBOOK.md"],
    "tests": [],
    "commit_reference": null,
    "blockers": [
-    "Confirm Omalco's approved data-loss and downtime limits, backup plan, independent destination and staging restore target. Run the signed quarterly drill."
+    "Run setup.ps1 on the office computer, make the first hosted backup, and confirm a restore drill with a second person."
    ],
    "acceptance_status": "RUNBOOK_READY_HOSTED_DRILL_PENDING"
   },
