@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/lib/utils/format";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import type { Advice, Plan } from "@/lib/foundry/charge-advisor";
 import { CONVERSION_KEYS, CONVERSION_LABEL, MATERIAL_KIND_LABEL, costPreviewSchema, parseComposition,
   type CostList, type FoundryIntelCommand, type HeatCostSheet, type SetupList } from "@/lib/workflow/foundry-intel";
 
-const inr = (v: number | null | undefined) => v === null || v === undefined ? "—" : `₹${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+const inr = (v: number | null | undefined) => formatMoney(v, { decimals: "auto" });
 const kg = (v: number | null | undefined) => v === null || v === undefined ? "—" : `${v.toLocaleString("en-IN", { maximumFractionDigits: 3 })} kg`;
 const signed = (v: number | null | undefined) => v === null || v === undefined ? "—" : `${v > 0 ? "+" : ""}${inr(v)}`;
 

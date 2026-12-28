@@ -16,8 +16,8 @@ export default async function SystemGlassListPage({ params }: { params: Promise<
   const canSeeCost = ["owner", "admin", "accounts"].includes(context.role);
   const supabase = await createClient();
   const [{ data: glassCuts }, { data: beadingCuts }] = await Promise.all([
-    supabase.from("system_glass_cuts_authorized").select("*").eq("company_id", context.companyId).eq("configuration_id", id).order("panel_index", { ascending: true }),
-    supabase.from("system_beading_cuts").select("*").eq("company_id", context.companyId).eq("configuration_id", id).order("panel_index", { ascending: true })
+    supabase.from("system_glass_cuts_authorized").select("id, company_id, configuration_id, panel_index, glass_label, width_mm, height_mm, quantity, area_sqft, area_sqm, glass_type, thickness_mm, amount, remarks").eq("company_id", context.companyId).eq("configuration_id", id).order("panel_index", { ascending: true }),
+    supabase.from("system_beading_cuts").select("id, company_id, configuration_id, panel_index, bead_position, cut_length_mm, quantity, total_length_m, remarks").eq("company_id", context.companyId).eq("configuration_id", id).order("panel_index", { ascending: true })
   ]);
   const glassRows = glassCuts ?? [];
   const beadRows = beadingCuts ?? [];

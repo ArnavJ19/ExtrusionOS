@@ -19,7 +19,7 @@ import { OperatorBar, OperatorDialog, useFloorOperator } from "./operator";
 import { HelpButtons } from "./help-call";
 import { ChecklistList, ChecklistRun, useChecklists, type TodayCheck } from "./checklist";
 import { IncidentReport } from "./incident-report";
-import { ShiftJobs } from "./shift-jobs";
+import { ShiftJobs, StationWork } from "./shift-jobs";
 import { visibleInterval } from "@/lib/hooks/visible-interval";
 
 const ICONS: Record<Station, typeof Factory> = { press: Gauge, saw: Scissors, ageing: Thermometer, qc_bench: ShieldCheck, packing: PackageCheck, gate: Truck, furnace: Flame, stores: Warehouse };
@@ -139,6 +139,7 @@ function StationScreen({ station, t, lang, bilingual, role, companyId, userId, m
     {canWork ? <Link href={work!.href} className="floor-btn flex min-h-20 items-center justify-center gap-3 rounded-2xl bg-emerald-600 px-4 text-2xl font-black text-white"><Factory className="h-7 w-7" aria-hidden="true" /><Bi {...t("sf.startWork")} /></Link>
       : <p className="rounded-2xl border bg-slate-50 p-3 text-sm text-slate-600">{t("sf.noWork").main}</p>}
     {usesPress && canWork ? <ShiftJobs companyId={companyId} userId={userId} machineId={machineId} online={queue.online} t={t} /> : null}
+    {station !== "press" && canWork ? <StationWork station={station} companyId={companyId} userId={userId} online={queue.online} t={t} /> : null}
     <HelpButtons t={t} station={station} machineId={machineId} operatorToken={operatorToken} queue={queue} disabled={usesPress && !machineId && presses.length > 0} onCalled={onCalled} />
     <section className="space-y-3"><h2 className="flex items-center gap-2 text-xl font-black"><ClipboardCheck className="h-6 w-6" aria-hidden="true" /><Bi start {...t("sf.dailyCheck")} /></h2>
       {checks.error && !checks.today ? <Flash tone="fail">{checks.error}</Flash> : null}

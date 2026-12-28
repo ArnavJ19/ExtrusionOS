@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { getSessionContext } from "@/lib/auth";
 import { inventoryAuthorityAction } from "@/lib/actions/inventory-authority";
 import { INVENTORY_READERS, inr, kg, reconciled, traceSchema } from "@/lib/inventory/authority";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const box = "min-w-0 rounded-3xl border border-slate-200 bg-white p-5";
 const alert = "rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900";
@@ -75,5 +76,6 @@ export default async function BundleTracePage({ params }: { params: Promise<{ id
           : <p className="text-sm text-slate-500">Nothing from this bundle has been sold at a counter.</p>}
       </section>
     </>}
+    <RecordHistory type="profile_stock_batches" id={id} />
   </div>;
 }

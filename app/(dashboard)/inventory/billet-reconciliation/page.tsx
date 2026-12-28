@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LotResolutions, ResolveLot } from "@/components/modules/fs-pending/stock-closing";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
@@ -54,9 +55,10 @@ export default async function BilletIdentityPage({searchParams}:{searchParams:Pr
             {review ? <OpeningCountReview review={review} /> : !verificationAvailable ? <p className="text-xs text-amber-800">Verification status unavailable</p>
               : confirmed.has(row.id) ? <p className="text-xs text-green-800">Verified {formatDate(confirmed.get(row.id))}</p> : <p className="text-xs">Physical count verification pending</p>}
             {canMap ? <ReconciliationSignoff kind="billet" id={row.id} /> : null}</>:
-            canMap?<BilletIdentityMap legacyId={row.id}/>:"Stores reconciliation required"}</td>
+            canMap?<><BilletIdentityMap legacyId={row.id}/>{Number(row.historical_available_kg)>0?<ResolveLot lotId={row.id} lots={parsed.data.rows.map(lot=>({id:lot.id,label:lot.batch_number}))}/>:null}</>:"Stores reconciliation required"}</td>
         </tr>;
       })}{!parsed.data.rows.length?<tr><td colSpan={5}>No legacy billet lots match.</td></tr>:null}</tbody></table></div>
+      <LotResolutions />
       <nav className="flex gap-4" aria-label="Billet reconciliation pages"><span>Page {page}</span>{page>1?<Link href={href(page-1)}>Previous</Link>:null}{page*10<parsed.data.total?<Link href={href(page+1)}>Next</Link>:null}</nav>
     </>}
   </div>;

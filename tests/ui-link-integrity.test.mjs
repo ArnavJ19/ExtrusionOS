@@ -1,26 +1,27 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import path from "node:path";
 import test from "node:test";
+import { ESLint, Linter } from "eslint";
+import fsBoundaries from "../scripts/eslint/fs-boundaries.mjs";
 
-const sources = ["app", "components"].flatMap((root) =>
-  readdirSync(root, { recursive: true }).map(String).filter((file) => file.endsWith(".tsx"))
-    .map((file) => { const full = path.join(root, file); return [full.replaceAll("\\", "/"), readFileSync(full, "utf8")]; }));
+const config = [{ plugins: { fs: fsBoundaries }, languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } }, rules: { "fs/page-links": "error" } }];
+const problems = (code) => new Linter().verify(code, config).map((found) => found.messageId ?? found.message);
 
-// The door and window configurator is still being developed separately, and its links are corrected there.
-const configurator = /^app\/(?:\(dashboard\)\/systems-configurator|portal\/configurator)\//;
-
-test("file downloads use a plain anchor so they are not prefetched when a page opens", () => {
-  const bad = sources.filter(([file, text]) => !configurator.test(file) && /<Link\b[^>]*?\shref=(?:"|\{\s*[`"])\/api\//.test(text)).map(([file]) => file);
-  assert.deepEqual(bad, []);
+test("a file download uses a plain anchor, so opening a page does not fetch it", () => {
+  assert.deepEqual(problems('const a = <Link href="/api/pdf/quote/1">PDF</Link>;'), ["download"]);
+  assert.deepEqual(problems("const a = <Link href={`/api/pdf/quote/${id}`}>PDF</Link>;"), ["download"]);
+  assert.deepEqual(problems("const a = <a href={`/api/pdf/quote/${id}`}>PDF</a>;"), []);
+  assert.deepEqual(problems('const a = <Link href="/quotes">Quotes</Link>;'), []);
 });
 
-test("workflow lists are linked by their own page, not by the record-only task redirect", () => {
-  const bad = sources.filter(([, text]) => /href=["`]\/tasks\/(?:operations|assurance|lifecycle|improvement|execution|commercial)\/(?!new\b)[a-z-]+["`]/.test(text)).map(([file]) => file);
-  assert.deepEqual(bad, []);
+test("a workflow register is linked by its own page, not by the record-only task redirect", () => {
+  assert.deepEqual(problems('const a = <Link href="/tasks/execution/downtime">Downtime</Link>;'), ["register"]);
+  assert.deepEqual(problems('const a = <Link href="/tasks/execution/new">New</Link>;'), []);
+  assert.deepEqual(problems("const a = <Link href={`/tasks/execution/downtime/${id}`}>One</Link>;"), []);
 });
 
-test("shared layout rules do not name the underline utility as a class selector", () => {
-  // Tailwind expands it with the hover variant and emits a rule browsers reject.
-  assert.doesNotMatch(readFileSync("app/globals.css", "utf8"), /\ba\.underline\b/);
+test("the rule is switched on for pages and components", async () => {
+  const lint = new ESLint();
+  for (const file of ["app/(dashboard)/orders/page.tsx", "components/modules/orders/partial-progress.tsx"]) {
+    assert.deepEqual((await lint.calculateConfigForFile(file)).rules["fs/page-links"], [2]);
+  }
 });

@@ -3,6 +3,8 @@
 // Floor administration screens: an employee's own floor PIN and badges issued by supervisors (FS-33), printable press
 // QR labels for scan-to-select (FS-33), queued entries the server refused, for supervisors (FS-34), and the help call
 // response-time report, history and routing (FS-59). Lists are paged by the database, 10 rows at a time.
+import { useAddressFilters } from "@/lib/hooks/use-address-filters";
+import { RegisterTools } from "@/components/data/register-tools";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
@@ -140,21 +142,22 @@ export function HelpReport() {
 }
 
 export function HelpHistory() {
-  const [page, setPage] = useState(1); const [department, setDepartment] = useState(""); const [status, setStatus] = useState(""); const [search, setSearch] = useState(""); const [sort, setSort] = useState<"newest" | "oldest" | "slowest">("newest");
+  const filters = useAddressFilters({ department: "", status: "", search: "", sort: "newest" });
+  const { page, setPage, set } = filters, { department, status, search, sort } = filters.values;
   const list = useRead<{ rows: HelpCall[]; total_count: number }>("help_history", { page, ...(department ? { department } : {}), ...(status ? { status } : {}), ...(search ? { search } : {}), sort });
   return <section className="space-y-3">
     <h2 className="text-xl font-black">All help calls</h2>
     <div className="grid gap-2 sm:grid-cols-4">
-      <input aria-label="Search calls" placeholder="Search number, press or note" className="form-input min-h-11" value={search} maxLength={80} onChange={e => { setSearch(e.target.value); setPage(1); }} />
-      <select aria-label="Department" className="form-input min-h-11" value={department} onChange={e => { setDepartment(e.target.value); setPage(1); }}><option value="">All departments</option>{DEPARTMENTS.map(d => <option key={d} value={d}>{DEPT(d)}</option>)}</select>
-      <select aria-label="Status" className="form-input min-h-11" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">All statuses</option>{["open", "acknowledged", "resolved", "cancelled"].map(s => <option key={s} value={s}>{s}</option>)}</select>
-      <select aria-label="Sort" className="form-input min-h-11" value={sort} onChange={e => { setSort(e.target.value as typeof sort); setPage(1); }}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="slowest">Slowest first</option></select>
+      <input aria-label="Search calls" placeholder="Search number, press or note" className="form-input min-h-11" value={search} maxLength={80} onChange={e => { set("search", e.target.value); }} />
+      <select aria-label="Department" className="form-input min-h-11" value={department} onChange={e => { set("department", e.target.value); }}><option value="">All departments</option>{DEPARTMENTS.map(d => <option key={d} value={d}>{DEPT(d)}</option>)}</select>
+      <select aria-label="Status" className="form-input min-h-11" value={status} onChange={e => { set("status", e.target.value); }}><option value="">All statuses</option>{["open", "acknowledged", "resolved", "cancelled"].map(s => <option key={s} value={s}>{s}</option>)}</select>
+      <select aria-label="Sort" className="form-input min-h-11" value={sort} onChange={e => { set("sort", e.target.value); }}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="slowest">Slowest first</option></select>
     </div>
     {list.error ? <Flash tone="fail">{list.error}</Flash> : null}
     {list.loading && !list.data ? <p role="status">Loading…</p> : list.data && !list.data.rows.length ? <p className="rounded-2xl border bg-white p-4">No help calls match.</p> : null}
-    {list.data?.rows.length ? <div className="overflow-x-auto"><table className="industrial-table min-w-[900px]"><thead><tr><th>Call</th><th>Department</th><th>Where</th><th>Raised</th><th>By</th><th>Acknowledged</th><th>Resolved</th><th>Status</th></tr></thead>
+    {list.data?.rows.length ? <RegisterTools><div className="overflow-x-auto"><table className="industrial-table min-w-[900px]"><thead><tr><th>Call</th><th>Department</th><th>Where</th><th>Raised</th><th>By</th><th>Acknowledged</th><th>Resolved</th><th>Status</th></tr></thead>
       <tbody>{list.data.rows.map(c => <tr key={c.id}><td className="font-bold">{c.call_number}</td><td>{DEPT(c.department)}</td><td>{c.machine_name ?? floorPair("en", false)(`sf.station.${c.station}` as FloorKey).main}</td><td>{indianDateTime(c.raised_at)}</td><td>{c.operator}</td>
-        <td>{c.acknowledged_at ? `${c.acknowledged_by} · ${mins(c.ack_minutes)}` : "—"}</td><td>{c.resolved_at ? `${mins(c.resolve_minutes)} · ${c.resolution ?? ""}` : "—"}</td><td>{c.status}</td></tr>)}</tbody></table></div> : null}
+        <td>{c.acknowledged_at ? `${c.acknowledged_by} · ${mins(c.ack_minutes)}` : "—"}</td><td>{c.resolved_at ? `${mins(c.resolve_minutes)} · ${c.resolution ?? ""}` : "—"}</td><td>{c.status}</td></tr>)}</tbody></table></div></RegisterTools> : null}
     {list.data ? <Pager page={page} total={list.data.total_count} onPage={setPage} /> : null}
   </section>;
 }

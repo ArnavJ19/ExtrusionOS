@@ -21,6 +21,7 @@ let assets;
 test.before(async () => {
   const root = fileURLToPath(new URL("../", import.meta.url));
   const boundaries = {
+    "next/link": `import React from "react"; export default function Link({ href, children, prefetch, ...props }) { return <a href={href} {...props}>{children}</a> }`,
     "@/lib/actions/autopilot": "export const autopilotAction = async () => { throw Error('Unexpected floor write') }",
     "@/lib/actions/fs-batch4": "export async function fsBatch4Action(rpc, command, payload) { window.failureReports.push({rpc, command, payload}) }",
     "@/lib/supabase/browser": `export function createClient() {
@@ -63,8 +64,8 @@ test.before(async () => {
     outdir: "synthetic-browser-output", bundle: true, write: false, platform: "browser", format: "iife", jsx: "automatic",
     define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA": '"feedbacktest"' },
     plugins: [{ name: "factory-test-boundaries", setup(esbuild) {
-      esbuild.onResolve({ filter: /^@\// }, args => Object.hasOwn(boundaries, args.path) ? { path: args.path, namespace: "test-boundary" } : undefined);
-      esbuild.onLoad({ filter: /.*/, namespace: "test-boundary" }, args => ({ contents: boundaries[args.path] }));
+      esbuild.onResolve({ filter: /^(?:@\/|next\/link$)/ }, args => Object.hasOwn(boundaries, args.path) ? { path: args.path, namespace: "test-boundary" } : undefined);
+      esbuild.onLoad({ filter: /.*/, namespace: "test-boundary" }, args => ({ contents: boundaries[args.path], loader: "tsx", resolveDir: root }));
     } }],
   });
   assets = new Map(all.outputFiles.map(file => [file.path.split(/[\\/]/).at(-1), file.text]));

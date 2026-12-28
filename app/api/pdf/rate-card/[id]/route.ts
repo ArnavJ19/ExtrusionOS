@@ -1,3 +1,4 @@
+import { documentVerificationLink } from "@/lib/pdf/verification";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
@@ -18,7 +19,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const card = await supabase.rpc("ap_rate_card", { p_command: "get", p_payload: { id: parsed.data } });
     if (card.error || !card.data) return NextResponse.json({ error: "Rate card not found" }, { status: 404 });
     const data = card.data as RateCard;
-    const bytes = await buildRateCardPdf({ ...data, logo: await companyLogo(supabase, context.companyId) });
+    const bytes = await buildRateCardPdf({ ...data, verificationHref: documentVerificationLink(["rate-card", context.companyId, parsed.data, 1]), logo: await companyLogo(supabase, context.companyId) });
     return new NextResponse(Buffer.from(bytes), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${data.card_number}.pdf"`, "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "The rate card could not be generated." }, { status: 500 });

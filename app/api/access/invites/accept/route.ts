@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
     const admin = createAdminClient();
     const tokenHash = createHash("sha256").update(parsed.data.token).digest("hex");
-    const inviteResult = await admin.from("invitations").select("*, roles(id, company_id, role_key, name, is_system, is_active)").eq("token_hash", tokenHash).single();
+    const inviteResult = await admin.from("invitations").select("id, company_id, dealer_id, full_name, email, token_hash, status, branch_id, expires_at, roles(id, company_id, role_key, name, is_system, is_active)").eq("token_hash", tokenHash).single();
     const invite = inviteResult.data as any;
     if (inviteResult.error || !invite) return NextResponse.json({ error: "Invite is invalid." }, { status: 404 });
     if (invite.status === "accepted") return NextResponse.json({ ok: true, email: invite.email, alreadyAccepted: true });

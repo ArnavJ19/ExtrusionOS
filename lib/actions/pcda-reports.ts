@@ -136,11 +136,12 @@ export async function getReportDownloadUrl(
  */
 export async function generateDieTechnicalSheet(dieId: string): Promise<{ success: boolean; storagePath?: string; error?: string }> {
   const context = await getSessionContext();
+  if (!canGenerateTemplate(context.role, "die_technical")) return { success: false, error: "You do not have permission to generate this report." };
   const supabase = await createClient();
 
   const { data: die, error: dieError } = await supabase
     .from("dies")
-    .select("*, aluminium_profiles!dies_profile_id_fkey(profile_code, profile_name, section_weight_kg_per_m), customers(customer_name, company_name)")
+    .select("id, company_id, die_number, profile_id, ownership_type, die_status, total_production_kg, total_runs, last_used_date, die_manufacturer, die_cost, notes, die_code, die_type, number_of_cavities, application_category, priority_level, die_diameter_mm, die_thickness_mm, bearing_length_mm, tongue_ratio, extrusion_ratio, ccd_mm, output_per_stroke_kg, die_steel_grade, heat_treatment_status, hrc_value, hv_value, average_recovery_percent, performance_grade, aluminium_profiles!dies_profile_id_fkey(profile_code, profile_name, section_weight_kg_per_m), customers(customer_name, company_name)")
     .eq("id", dieId)
     .eq("company_id", context.companyId)
     .single();
@@ -150,16 +151,16 @@ export async function generateDieTechnicalSheet(dieId: string): Promise<{ succes
   const { data: company } = await supabase.from("companies").select("name, gst_number, logo_url").eq("id", context.companyId).single();
 
   const [trialsResult, correctionsResult, nitridingsResult] = await Promise.all([
-    supabase.from("die_trials").select("*").eq("company_id", context.companyId).eq("die_id", dieId).order("trial_date", { ascending: false }).limit(20),
-    supabase.from("die_corrections").select("*").eq("company_id", context.companyId).eq("die_id", dieId).order("correction_date", { ascending: false }).limit(20),
-    supabase.from("die_nitriding_history").select("*").eq("company_id", context.companyId).eq("die_id", dieId).order("nitriding_date", { ascending: false }).limit(20),
+    supabase.from("die_trials").select("id, company_id, die_id, trial_date, trial_result, output_quality, dimensional_status, surface_status, correction_required, remarks, quench_method").eq("company_id", context.companyId).eq("die_id", dieId).order("trial_date", { ascending: false }).limit(20),
+    supabase.from("die_corrections").select("id, company_id, die_id, correction_date, correction_reason, correction_vendor, cost, result_status, notes").eq("company_id", context.companyId).eq("die_id", dieId).order("correction_date", { ascending: false }).limit(20),
+    supabase.from("die_nitriding_history").select("id, company_id, die_id, nitriding_cycle_number, nitriding_vendor, nitriding_date, nitriding_process_type, nitriding_temperature_c, nitriding_duration_hours, case_depth_mm, surface_hardness, next_nitriding_due_date, status, notes").eq("company_id", context.companyId).eq("die_id", dieId).order("nitriding_date", { ascending: false }).limit(20),
   ]);
 
   const pdfBytes = await buildDieTechnicalSheetPdf({
     company: { name: company?.name ?? "Company", gst_number: company?.gst_number ?? undefined },
     die,
-    profile: die.aluminium_profiles,
-    customer: die.customers,
+    profile: die.aluminium_profiles as unknown as { profile_code?: string; profile_name?: string; section_weight_kg_per_m?: number },
+    customer: die.customers as unknown as { customer_name?: string; company_name?: string },
     trials: trialsResult.data ?? [],
     corrections: correctionsResult.data ?? [],
     nitridings: nitridingsResult.data ?? [],
@@ -194,11 +195,12 @@ export async function generateDieTechnicalSheet(dieId: string): Promise<{ succes
  */
 export async function generateProfileTechnicalSheet(profileId: string): Promise<{ success: boolean; storagePath?: string; error?: string }> {
   const context = await getSessionContext();
+  if (!canGenerateTemplate(context.role, "profile_technical")) return { success: false, error: "You do not have permission to generate this report." };
   const supabase = await createClient();
 
   const { data: profile, error: profileError } = await supabase
     .from("aluminium_profiles")
-    .select("*, primary_die:dies!aluminium_profiles_primary_die_id_fkey(die_number, die_status), backup_die:dies!aluminium_profiles_backup_die_id_fkey(die_number, die_status)")
+    .select("id, company_id, profile_code, profile_name, application_category, section_weight_kg_per_m, alloy, temper, standard_length_m, notes, is_active, section_number, system_type, approval_status, circumscribing_circle_diameter_mm, nominal_wall_thickness_mm, min_wall_thickness_mm, max_wall_thickness_mm, profile_classification, number_of_voids, complexity_rating, actual_weight_kg_per_m, weight_tolerance_percent, scrap_factor_percent, recovery_target_percent, min_acceptable_recovery_percent, tensile_strength_mpa, yield_strength_mpa, elongation_percent, recommended_press, billet_alloy, billet_temperature_range, ram_speed_range, exit_temperature_range, quench_method, mill_finish_allowed, powder_coating_allowed, anodizing_allowed, coating_thickness_microns, anodizing_micron_requirement, section_code, primary_die:dies!aluminium_profiles_primary_die_id_fkey(die_number, die_status), backup_die:dies!aluminium_profiles_backup_die_id_fkey(die_number, die_status)")
     .eq("id", profileId)
     .eq("company_id", context.companyId)
     .single();

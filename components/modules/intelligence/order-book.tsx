@@ -2,6 +2,7 @@
 
 // FS-71: weighted pipeline, order book in tonnes and weeks of load, customer concentration, dropping customers and a
 // simple seasonal projection. Every method is shown beside its number; nothing is a black box.
+import { barPercent } from "@/lib/calculations/share";
 import { useState } from "react";
 import { fmtDay, inr } from "@/lib/order-to-cash/commands";
 import { kgText, pct, tonnes } from "@/lib/intelligence/format";
@@ -75,7 +76,7 @@ function Bars({ rows }: { rows: { label: string; kg: number }[] }) {
   if (!rows.length) return <Empty>No open order lines.</Empty>;
   return <ul className="space-y-2 text-sm">{rows.map(r => <li key={r.label}>
     <div className="flex justify-between gap-2"><span>{r.label}</span><span className="tabular-nums">{tonnes(r.kg)}</span></div>
-    <div className="h-2 rounded-full bg-neutral-100" aria-hidden><div className="h-2 rounded-full bg-neutral-800" style={{ width: `${Math.max(2, Number(r.kg) / max * 100)}%` }} /></div>
+    <div className="h-2 rounded-full bg-neutral-100" aria-hidden><div className="h-2 rounded-full bg-neutral-800" style={{ width: `${barPercent(r.kg, max, 2)}%` }} /></div>
   </li>)}</ul>;
 }
 

@@ -67,3 +67,17 @@ test("a read-only order preserves its historical die identity without declaring 
   await fixture.open("mode=order-edit&preferred=correction");const input=fixture.field("Production die");
   assert.ok(await input.isDisabled());assert.match(await input.inputValue(),/D-CORRECTION.*Unavailable for production/);assert.deepEqual(fixture.errors,[]);
 });
+
+test("the outsourced billet form saves a correction with the version it opened",async()=>{
+  await fixture.open("mode=billet");const weight=fixture.page.getByLabel(/^Total weight \(kg\)/);
+  await fixture.page.waitForFunction(()=>[...document.querySelectorAll('input')].some(input=>input.value==='100'));
+  await weight.fill("0");await fixture.page.getByRole("button",{name:"Update record",exact:true}).click();
+  await fixture.page.getByText("Total weight is required").first().waitFor();
+  assert.equal(await fixture.page.evaluate(()=>window.__die.writes.length),0);
+  await weight.fill("120");await fixture.page.getByRole("button",{name:"Update record",exact:true}).click();
+  await fixture.page.waitForFunction(()=>window.__die.navigation.length===1);
+  const [saved]=await fixture.page.evaluate(()=>window.__die.writes);
+  assert.equal(saved.module,"outsourced_billets");assert.equal(saved.expectedUpdatedAt,"2026-12-01T10:00:00.123456+00:00");
+  assert.match(saved.requestId,/^[0-9a-f-]{36}$/);assert.equal(saved.record.weight_kg,120);assert.equal("payment_status" in saved.record,false);
+  assert.deepEqual(fixture.errors,[]);
+});

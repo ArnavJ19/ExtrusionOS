@@ -15,14 +15,14 @@ export const emptyWedge = (): WedgeState => ({ buffer: "", last: 0, fast: true, 
 
 export type WedgeStep = { state: WedgeState; scan: string | null; inBurst: boolean };
 
-/** Feeds one keydown (its `key` and a millisecond timestamp). Returns the completed scan when Enter ends a fast burst. */
-export function feedWedge(state: WedgeState, key: string, at: number): WedgeStep {
+/** Feeds one keydown (its `key` and a millisecond timestamp). Browser autofill sends keydown events with no `key`. Returns the completed scan when Enter ends a fast burst. */
+export function feedWedge(state: WedgeState, key: string | undefined, at: number): WedgeStep {
   const gap = state.buffer ? at - state.last : 0;
   if (key === "Enter") {
     const scan = state.buffer.length >= WEDGE_MIN_LENGTH && state.fast && gap <= WEDGE_MAX_GAP_MS * 3 && isLabelPrefix(state.buffer) ? state.buffer : null;
     return { state: emptyWedge(), scan, inBurst: false };
   }
-  if (key.length !== 1) return { state, scan: null, inBurst: false };
+  if (key?.length !== 1) return { state, scan: null, inBurst: false };
   if (!state.buffer || gap > WEDGE_MAX_GAP_MS * 3) {
     const next = { buffer: key, last: at, fast: true, startedAt: at };
     return { state: next, scan: null, inBurst: false };

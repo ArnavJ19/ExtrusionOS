@@ -10,6 +10,7 @@ import { formatWeight } from "@/lib/utils/format";
 import {
   ACCEPTANCE_LABELS, ACKNOWLEDGEMENT_LABELS, COMPLAINT_STATUS_LABELS, SHIPMENT_STATE_LABELS, TRACKING_KIND_LABELS, TRACKING_KINDS, deliveryDetailSchema
 } from "@/lib/workflow/delivery-closure";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const at = (value: string | null | undefined) => (value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "—");
 const text = (v: string) => v.replace(/_/g, " ");
@@ -93,6 +94,7 @@ export default async function DeliveryDetailPage({ params }: { params: Promise<{
           </section>
         </div>
       </section>
+      <RecordHistory type="dispatch" id={id} />
     </div>
   );
 }

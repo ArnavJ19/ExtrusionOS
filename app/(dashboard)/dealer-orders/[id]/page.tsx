@@ -7,6 +7,7 @@ import { DealerOrderCollaborationClient } from "@/components/modules/dealer-orde
 import { can } from "@/lib/auth/permissions";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 export default async function DealerOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
@@ -35,6 +36,7 @@ export default async function DealerOrderDetailPage({ params }: { params: Promis
         <Card><CardHeader><h2 className="text-lg font-bold">Shipments</h2></CardHeader><CardContent><div className="space-y-3">{(shipments.data ?? []).map((shipment) => <a key={shipment.id} href={`/shipments/${shipment.id}/receipt`} className="block rounded-2xl border border-neutral-200 p-4"><div className="flex justify-between gap-3"><p className="font-bold">{shipment.shipment_number}</p><Badge value={shipment.status} /></div><p className="mt-2 text-sm text-neutral-500">{shipment.dispatched_at ? formatDateTime(shipment.dispatched_at) : "Not dispatched"}</p></a>)}{shipments.data?.length ? null : <p className="text-sm text-neutral-500">No shipments recorded yet.</p>}</div></CardContent></Card>
       </div>
       <div className="mt-6"><DealerOrderCollaborationClient context={context} order={order} comments={comments.data ?? []} history={history.data ?? []} /></div>
+      {!context.dealerId ? <RecordHistory type="dealer_order" id={id} /> : null}
     </div>
   );
 }

@@ -44,6 +44,7 @@ $$;
 revoke all on function private.lock_exact_quote_invoice_removal() from public, anon, authenticated, service_role;
 create trigger lock_exact_quote_invoice_removal before update of status, deleted_at on public.invoices
 for each row execute function private.lock_exact_quote_invoice_removal();
+comment on trigger lock_exact_quote_invoice_removal on public.invoices is 'Makes a cancelled or removed invoice wait for other invoices of the same accepted quotation';
 
 create function private.exact_quote_invoice_goods_amount(
   p public.packing_list_items, p_basis text, p_kg numeric, p_rate numeric, p_gst numeric

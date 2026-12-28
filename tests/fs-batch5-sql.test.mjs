@@ -73,7 +73,11 @@ test("Maintenance breakdown and spare issue commit together, with one result per
       [requestId, spare, quantity, "Spare count signed after checking the shelf"], actor);
     const decideCount = (decision, actor = i.admin) => f.asUser("select public.decide_maintenance_spare_count($1,$2,$3) id",
       [countRequest, decision, "Checked the physical spare count and ledger"], actor);
-    await assert.rejects(f.asUser("update maintenance_spare_parts set current_stock=10 where id=$1", [spare], i.owner), /approve a physical spare count/i);
+    // A session has no direct write at all; a writer that does reach the table is still held to an approved count.
+    await assert.rejects(f.asUser("update maintenance_spare_parts set current_stock=10 where id=$1", [spare], i.owner), /permission denied/i);
+    await f.db.exec("savepoint typed_balance");
+    await assert.rejects(f.db.query("update maintenance_spare_parts set current_stock=10 where id=$1", [spare]), /approve a physical spare count/i);
+    await f.db.exec("rollback to savepoint typed_balance");
     await assert.rejects(submitCount(2.1253), /actual spare count/i);
     await assert.rejects(submitCount(2.25, i.sales), /permission denied/i);
     assert.deepEqual(await submitCount(2.25), [{ id: countRequest }]);

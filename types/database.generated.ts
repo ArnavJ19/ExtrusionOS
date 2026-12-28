@@ -61,6 +61,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "accounting_period_locks_set_by_fkey"
+      columns: ["set_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"action_request_details": {
@@ -159,6 +165,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_interactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"alert_resolutions": {
@@ -238,6 +250,12 @@ isOneToOne: false
       referencedRelation: "pcda_master_alloy_standards"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "aluminium_profiles_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "aluminium_profiles_backup_die_id_fkey"
       columns: ["backup_die_id"]
 isOneToOne: false
@@ -260,6 +278,24 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "aluminium_profiles_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "aluminium_profiles_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "aluminium_profiles_drawing_approved_by_fkey"
+      columns: ["drawing_approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "aluminium_profiles_primary_die_id_fkey"
@@ -326,10 +362,28 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "app_users_deactivated_by_fkey"
+      columns: ["deactivated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "app_users_dealer_fk"
       columns: ["dealer_id"]
 isOneToOne: false
       referencedRelation: "dealers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "app_users_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "app_users_role_changed_by_fkey"
+      columns: ["role_changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -409,6 +463,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_assignment_rules_created_by"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_assignment_rules_retired_by"
+      columns: ["company_id","retired_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"assurance_events": {
@@ -429,6 +495,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_assurance_events_actor_id"
+      columns: ["company_id","actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"assurance_requests": {
@@ -553,6 +625,30 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "authority_delegations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "authority_delegations_from_user_fkey"
+      columns: ["from_user"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "authority_delegations_revoked_by_fkey"
+      columns: ["revoked_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "authority_delegations_to_user_fkey"
+      columns: ["to_user"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"authority_rules": {
@@ -572,6 +668,18 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "authority_rules_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "authority_rules_retired_by_fkey"
+      columns: ["retired_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -624,6 +732,12 @@ isOneToOne: false
       columns: ["company_id","rule_id"]
 isOneToOne: false
       referencedRelation: "automation_rule_versions"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_automation_executions_started_by"
+      columns: ["company_id","started_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["company_id","id"]
     }
                   ]
@@ -683,6 +797,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_automation_rule_versions_approved_by"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_automation_rule_versions_state_changed_by"
+      columns: ["company_id","state_changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"automation_rules": {
@@ -702,6 +828,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "automation_rules_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -744,10 +876,22 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "backdated_entry_flags_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "backdated_entry_flags_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "backdated_entry_flags_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -1029,6 +1173,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"billet_lot_resolutions": {
+                  Row: {
+                    "company_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"duplicate_of_id": string | null,"evidence": string,"id": string,"legacy_billet_batch_id": string,"outcome": string,"proposed_at": string,"proposed_by": string,"recorded_available_kg": number,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"duplicate_of_id"?: string | null,"evidence": string,"id": string,"legacy_billet_batch_id": string,"outcome": string,"proposed_at"?: string,"proposed_by": string,"recorded_available_kg": number,"status"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"duplicate_of_id"?: string | null,"evidence"?: string,"id"?: string,"legacy_billet_batch_id"?: string,"outcome"?: string,"proposed_at"?: string,"proposed_by"?: string,"recorded_available_kg"?: number,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billet_lot_resolutions_company_id_decided_by_fkey"
+      columns: ["company_id","decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "billet_lot_resolutions_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "billet_lot_resolutions_company_id_legacy_billet_batch_id_fkey"
+      columns: ["company_id","legacy_billet_batch_id"]
+isOneToOne: false
+      referencedRelation: "billet_batches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "billet_lot_resolutions_company_id_proposed_by_fkey"
+      columns: ["company_id","proposed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
                 },"billet_stock_events": {
                   Row: {
                     "actor_id": string | null,"after_snapshot": NonNullable<Json>,"before_snapshot": Json | null,"company_id": string,"foundry_billet_id": string,"id": string,"movement_type": string,"quantity_kg": number,"recorded_at": string
@@ -1091,6 +1273,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_blanket_agreements_approved_by"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_blanket_agreements_closed_by"
+      columns: ["company_id","closed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"blanket_lines": {
@@ -1149,6 +1343,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "blanket_lines"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_blanket_rates_recorded_by"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"blanket_releases": {
@@ -1192,6 +1392,18 @@ isOneToOne: false
       columns: ["company_id","order_id"]
 isOneToOne: false
       referencedRelation: "orders_authorized"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_blanket_releases_created_by"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_blanket_releases_firmed_by"
+      columns: ["company_id","firmed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["company_id","id"]
     }
                   ]
@@ -1302,6 +1514,12 @@ isOneToOne: false
       columns: ["machine_ref_id"]
 isOneToOne: false
       referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "breakdown_logs_resolved_by_user_id_fkey"
+      columns: ["resolved_by_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "breakdown_logs_vendor_id_fkey"
@@ -1742,6 +1960,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "checklist_responses_completed_by_fkey"
+      columns: ["completed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "checklist_responses_template_id_fkey"
       columns: ["template_id"]
 isOneToOne: false
@@ -1903,6 +2127,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_commercial_events_actor_id"
+      columns: ["company_id","actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"commercial_requests": {
@@ -2637,6 +2867,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_control_events_actor_id"
+      columns: ["company_id","actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"control_requests": {
@@ -3026,6 +3262,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "credit_notes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "credit_notes_dispatch_id_fkey"
       columns: ["dispatch_id"]
 isOneToOne: false
@@ -3042,6 +3284,12 @@ isOneToOne: false
       columns: ["invoice_id"]
 isOneToOne: false
       referencedRelation: "invoices_authorized"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_notes_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -3352,6 +3600,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "customer_compliance_requirements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "customer_compliance_requirements_customer_id_fkey"
       columns: ["customer_id"]
 isOneToOne: false
@@ -3499,6 +3753,62 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"customer_metal_borrows": {
+                  Row: {
+                    "borrow_number": string,"borrowing_job_id": string,"closed_at": string | null,"company_id": string,"customer_consent": string,"customer_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"quantity_kg": number,"reason": string,"receipt_id": string,"replace_by": string,"replaced_kg": number,"requested_at": string,"requested_by": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "borrow_number": string,"borrowing_job_id": string,"closed_at"?: string | null,"company_id": string,"customer_consent": string,"customer_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id": string,"quantity_kg": number,"reason": string,"receipt_id": string,"replace_by": string,"replaced_kg"?: number,"requested_at"?: string,"requested_by": string,"status"?: string
+                  }
+                  Update: {
+                    "borrow_number"?: string,"borrowing_job_id"?: string,"closed_at"?: string | null,"company_id"?: string,"customer_consent"?: string,"customer_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"quantity_kg"?: number,"reason"?: string,"receipt_id"?: string,"replace_by"?: string,"replaced_kg"?: number,"requested_at"?: string,"requested_by"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customer_metal_borrows_company_id_borrowing_job_id_fkey"
+      columns: ["company_id","borrowing_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "customer_metal_borrows_company_id_borrowing_job_id_fkey"
+      columns: ["company_id","borrowing_job_id"]
+isOneToOne: false
+      referencedRelation: "production_jobs_authorized"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "customer_metal_borrows_company_id_customer_id_fkey"
+      columns: ["company_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "customer_metal_borrows_company_id_decided_by_fkey"
+      columns: ["company_id","decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "customer_metal_borrows_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_metal_borrows_company_id_requested_by_fkey"
+      columns: ["company_id","requested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "customer_metal_borrows_receipt_id_fkey"
+      columns: ["receipt_id"]
+isOneToOne: false
+      referencedRelation: "toll_receipts"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"customer_on_account_applications": {
                   Row: {
                     "amount": number,"applied_at": string,"applied_by": string,"company_id": string,"credit_id": string,"id": string,"invoice_id": string,"receipt_event_id": string
@@ -3578,6 +3888,12 @@ isOneToOne: false
       columns: ["customer_id"]
 isOneToOne: false
       referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs116_customer_on_account_credits_bank_line_id"
+      columns: ["bank_line_id"]
+isOneToOne: false
+      referencedRelation: "bank_statement_lines"
       referencedColumns: ["id"]
     }
                   ]
@@ -3923,6 +4239,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "customers"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_weight_basis_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"customer_weight_tolerances": {
@@ -3981,6 +4303,12 @@ isOneToOne: false
 isOneToOne: true
       referencedRelation: "customers"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_whatsapp_consents_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"customers": {
@@ -4008,10 +4336,22 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "customers_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "customers_default_alloy_standard_id_fkey"
       columns: ["default_alloy_standard_id"]
 isOneToOne: false
       referencedRelation: "pcda_master_alloy_standards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customers_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -4116,10 +4456,22 @@ isOneToOne: true
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "cutover_plans_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "cutover_plans_lock_id_fkey"
       columns: ["lock_id"]
 isOneToOne: false
       referencedRelation: "accounting_period_locks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cutover_plans_signed_off_by_fkey"
+      columns: ["signed_off_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -4174,10 +4526,28 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "cutover_sections_loaded_by_fkey"
+      columns: ["loaded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "cutover_sections_plan_id_fkey"
       columns: ["plan_id"]
 isOneToOne: false
       referencedRelation: "cutover_plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cutover_sections_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cutover_sections_signed_off_by_fkey"
+      columns: ["signed_off_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -4503,6 +4873,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "data_exchange_jobs_started_by_fkey"
+      columns: ["started_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"data_retention_settings": {
@@ -4620,6 +4996,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "dealer_order_comments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "dealer_order_comments_dealer_order_id_fkey"
       columns: ["dealer_order_id"]
 isOneToOne: false
@@ -4678,6 +5060,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "dealer_order_status_history_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "dealer_order_status_history_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -4704,10 +5092,22 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "dealer_orders_accepted_by_fkey"
+      columns: ["accepted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "dealer_orders_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dealer_orders_created_by_dealer_user_id_fkey"
+      columns: ["created_by_dealer_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "dealer_orders_dealer_id_fkey"
@@ -4798,6 +5198,12 @@ isOneToOne: false
       referencedRelation: "dealers"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "dealer_receipts_received_by_user_id_fkey"
+      columns: ["received_by_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "dealer_receipts_shipment_id_fkey"
       columns: ["shipment_id"]
 isOneToOne: false
@@ -4822,6 +5228,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dealers_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -4907,6 +5319,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_delivery_appointment_revisions_recorded_by"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"delivery_appointments": {
@@ -5397,14 +5815,14 @@ isOneToOne: false
                   ]
                 },"die_corrections": {
                   Row: {
-                    "after_result": string | null,"bearing_correction_details": string | null,"before_issue": string | null,"company_id": string,"correction_date": string,"correction_reason": string,"correction_technician": string | null,"correction_type": string | null,"correction_vendor": string | null,"cost": number | null,"created_at": string,"created_by": string | null,"die_id": string,"id": string,"notes": string | null,"polishing_details": string | null,"result_status": string | null,"welding_choke_flow_details": string | null
+                    "after_result": string | null,"bearing_correction_details": string | null,"before_issue": string | null,"company_id": string,"correction_date": string,"correction_reason": string,"correction_technician": string | null,"correction_type": string | null,"correction_vendor": string | null,"cost": number | null,"created_at": string,"created_by": string | null,"die_id": string,"id": string,"notes": string | null,"polishing_details": string | null,"result_status": string | null,"vendor_id": string | null,"welding_choke_flow_details": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "after_result"?: string | null,"bearing_correction_details"?: string | null,"before_issue"?: string | null,"company_id": string,"correction_date"?: string,"correction_reason": string,"correction_technician"?: string | null,"correction_type"?: string | null,"correction_vendor"?: string | null,"cost"?: number | null,"created_at"?: string,"created_by"?: string | null,"die_id": string,"id"?: string,"notes"?: string | null,"polishing_details"?: string | null,"result_status"?: string | null,"welding_choke_flow_details"?: string | null
+                    "after_result"?: string | null,"bearing_correction_details"?: string | null,"before_issue"?: string | null,"company_id": string,"correction_date"?: string,"correction_reason": string,"correction_technician"?: string | null,"correction_type"?: string | null,"correction_vendor"?: string | null,"cost"?: number | null,"created_at"?: string,"created_by"?: string | null,"die_id": string,"id"?: string,"notes"?: string | null,"polishing_details"?: string | null,"result_status"?: string | null,"vendor_id"?: string | null,"welding_choke_flow_details"?: string | null
                   }
                   Update: {
-                    "after_result"?: string | null,"bearing_correction_details"?: string | null,"before_issue"?: string | null,"company_id"?: string,"correction_date"?: string,"correction_reason"?: string,"correction_technician"?: string | null,"correction_type"?: string | null,"correction_vendor"?: string | null,"cost"?: number | null,"created_at"?: string,"created_by"?: string | null,"die_id"?: string,"id"?: string,"notes"?: string | null,"polishing_details"?: string | null,"result_status"?: string | null,"welding_choke_flow_details"?: string | null
+                    "after_result"?: string | null,"bearing_correction_details"?: string | null,"before_issue"?: string | null,"company_id"?: string,"correction_date"?: string,"correction_reason"?: string,"correction_technician"?: string | null,"correction_type"?: string | null,"correction_vendor"?: string | null,"cost"?: number | null,"created_at"?: string,"created_by"?: string | null,"die_id"?: string,"id"?: string,"notes"?: string | null,"polishing_details"?: string | null,"result_status"?: string | null,"vendor_id"?: string | null,"welding_choke_flow_details"?: string | null
                   }
                   Relationships: [
                     {
@@ -5424,6 +5842,18 @@ isOneToOne: false
       columns: ["company_id","die_id"]
 isOneToOne: false
       referencedRelation: "dies"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_die_corrections_created_by"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_die_corrections_vendor"
+      columns: ["company_id","vendor_id"]
+isOneToOne: false
+      referencedRelation: "vendors"
       referencedColumns: ["company_id","id"]
     }
                   ]
@@ -5675,14 +6105,14 @@ isOneToOne: false
                   ]
                 },"die_nitriding_history": {
                   Row: {
-                    "case_depth_mm": number | null,"certificate_document_id": string | null,"company_id": string,"core_hardness": number | null,"created_at": string,"created_by": string | null,"die_id": string,"id": string,"next_nitriding_due_date": string | null,"nitriding_cycle_number": number,"nitriding_date": string | null,"nitriding_duration_hours": number | null,"nitriding_process_type": string | null,"nitriding_temperature_c": number | null,"nitriding_vendor": string | null,"notes": string | null,"post_nitriding_inspection_done": boolean | null,"pre_nitriding_cleaning_done": boolean | null,"runs_since_last_nitriding": number | null,"status": string | null,"surface_hardness": number | null,"tons_since_last_nitriding": number | null,"updated_at": string,"white_layer_thickness_mm": number | null
+                    "case_depth_mm": number | null,"certificate_document_id": string | null,"company_id": string,"core_hardness": number | null,"created_at": string,"created_by": string | null,"die_id": string,"id": string,"next_nitriding_due_date": string | null,"nitriding_cycle_number": number,"nitriding_date": string | null,"nitriding_duration_hours": number | null,"nitriding_process_type": string | null,"nitriding_temperature_c": number | null,"nitriding_vendor": string | null,"notes": string | null,"post_nitriding_inspection_done": boolean | null,"pre_nitriding_cleaning_done": boolean | null,"runs_since_last_nitriding": number | null,"status": string | null,"surface_hardness": number | null,"tons_since_last_nitriding": number | null,"updated_at": string,"vendor_id": string | null,"white_layer_thickness_mm": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "case_depth_mm"?: number | null,"certificate_document_id"?: string | null,"company_id": string,"core_hardness"?: number | null,"created_at"?: string,"created_by"?: string | null,"die_id": string,"id"?: string,"next_nitriding_due_date"?: string | null,"nitriding_cycle_number"?: number,"nitriding_date"?: string | null,"nitriding_duration_hours"?: number | null,"nitriding_process_type"?: string | null,"nitriding_temperature_c"?: number | null,"nitriding_vendor"?: string | null,"notes"?: string | null,"post_nitriding_inspection_done"?: boolean | null,"pre_nitriding_cleaning_done"?: boolean | null,"runs_since_last_nitriding"?: number | null,"status"?: string | null,"surface_hardness"?: number | null,"tons_since_last_nitriding"?: number | null,"updated_at"?: string,"white_layer_thickness_mm"?: number | null
+                    "case_depth_mm"?: number | null,"certificate_document_id"?: string | null,"company_id": string,"core_hardness"?: number | null,"created_at"?: string,"created_by"?: string | null,"die_id": string,"id"?: string,"next_nitriding_due_date"?: string | null,"nitriding_cycle_number"?: number,"nitriding_date"?: string | null,"nitriding_duration_hours"?: number | null,"nitriding_process_type"?: string | null,"nitriding_temperature_c"?: number | null,"nitriding_vendor"?: string | null,"notes"?: string | null,"post_nitriding_inspection_done"?: boolean | null,"pre_nitriding_cleaning_done"?: boolean | null,"runs_since_last_nitriding"?: number | null,"status"?: string | null,"surface_hardness"?: number | null,"tons_since_last_nitriding"?: number | null,"updated_at"?: string,"vendor_id"?: string | null,"white_layer_thickness_mm"?: number | null
                   }
                   Update: {
-                    "case_depth_mm"?: number | null,"certificate_document_id"?: string | null,"company_id"?: string,"core_hardness"?: number | null,"created_at"?: string,"created_by"?: string | null,"die_id"?: string,"id"?: string,"next_nitriding_due_date"?: string | null,"nitriding_cycle_number"?: number,"nitriding_date"?: string | null,"nitriding_duration_hours"?: number | null,"nitriding_process_type"?: string | null,"nitriding_temperature_c"?: number | null,"nitriding_vendor"?: string | null,"notes"?: string | null,"post_nitriding_inspection_done"?: boolean | null,"pre_nitriding_cleaning_done"?: boolean | null,"runs_since_last_nitriding"?: number | null,"status"?: string | null,"surface_hardness"?: number | null,"tons_since_last_nitriding"?: number | null,"updated_at"?: string,"white_layer_thickness_mm"?: number | null
+                    "case_depth_mm"?: number | null,"certificate_document_id"?: string | null,"company_id"?: string,"core_hardness"?: number | null,"created_at"?: string,"created_by"?: string | null,"die_id"?: string,"id"?: string,"next_nitriding_due_date"?: string | null,"nitriding_cycle_number"?: number,"nitriding_date"?: string | null,"nitriding_duration_hours"?: number | null,"nitriding_process_type"?: string | null,"nitriding_temperature_c"?: number | null,"nitriding_vendor"?: string | null,"notes"?: string | null,"post_nitriding_inspection_done"?: boolean | null,"pre_nitriding_cleaning_done"?: boolean | null,"runs_since_last_nitriding"?: number | null,"status"?: string | null,"surface_hardness"?: number | null,"tons_since_last_nitriding"?: number | null,"updated_at"?: string,"vendor_id"?: string | null,"white_layer_thickness_mm"?: number | null
                   }
                   Relationships: [
                     {
@@ -5690,6 +6120,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_nitriding_history_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "die_nitriding_history_die_id_fkey"
@@ -5714,6 +6150,12 @@ isOneToOne: false
       columns: ["company_id","die_id"]
 isOneToOne: false
       referencedRelation: "dies"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_die_nitriding_history_vendor"
+      columns: ["company_id","vendor_id"]
+isOneToOne: false
+      referencedRelation: "vendors"
       referencedColumns: ["company_id","id"]
     }
                   ]
@@ -5779,6 +6221,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "die_preparations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_die_preparation_events_actor_id"
+      columns: ["company_id","actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"die_preparations": {
@@ -5916,6 +6364,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "die_service_bookings_booked_by_fkey"
+      columns: ["booked_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "die_service_bookings_closed_by_fkey"
+      columns: ["closed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "die_service_bookings_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -5971,6 +6431,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "app_users"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_die_service_thresholds_retired_by"
+      columns: ["company_id","retired_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"die_status_events": {
@@ -6018,6 +6484,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "die_trials_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "die_trials_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -6035,6 +6507,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "dies"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_die_trials_trial_by"
+      columns: ["company_id","trial_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"dies": {
@@ -6050,6 +6528,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "dies_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "dies_branch_id_fkey"
       columns: ["branch_id"]
 isOneToOne: false
@@ -6062,10 +6546,28 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "dies_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "dies_customer_id_fkey"
       columns: ["customer_id"]
 isOneToOne: false
       referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dies_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dies_drawing_approved_by_fkey"
+      columns: ["drawing_approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "dies_profile_id_fkey"
@@ -6073,6 +6575,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "aluminium_profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs116_dies_die_vendor_id"
+      columns: ["company_id","die_vendor_id"]
+isOneToOne: false
+      referencedRelation: "vendors"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"discrepancy_recounts": {
@@ -6098,6 +6606,12 @@ isOneToOne: false
       columns: ["discrepancy_id"]
 isOneToOne: false
       referencedRelation: "inventory_discrepancies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discrepancy_recounts_recounted_by_user_id_fkey"
+      columns: ["recounted_by_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -6202,6 +6716,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "dispatch_document_amendments_amended_by_fkey"
+      columns: ["amended_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "dispatch_document_amendments_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -6448,6 +6968,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "dispatch_status_history_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "dispatch_status_history_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -6560,6 +7086,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dispatches_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "dispatches_order_id_fkey"
@@ -7307,6 +7839,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_document_communications_state_changed_by"
+      columns: ["company_id","state_changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"document_pack_items": {
@@ -7359,6 +7897,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_packs_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"document_series": {
@@ -7380,10 +7924,22 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "document_series_confirmed_by_fkey"
+      columns: ["confirmed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "document_series_proposal_id_fkey"
       columns: ["proposal_id"]
 isOneToOne: false
       referencedRelation: "proposals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_series_retired_by_fkey"
+      columns: ["retired_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -7555,6 +8111,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "domain_event_subscribers_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"domain_events": {
@@ -7607,6 +8169,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "technical_drawings"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_drawing_reviews_reviewer_id"
+      columns: ["company_id","reviewer_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"drawing_revision_events": {
@@ -7939,6 +8507,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_employee_unavailability_cancelled_by"
+      columns: ["company_id","cancelled_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_employee_unavailability_recorded_by"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"energy_readings": {
@@ -7977,6 +8557,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "expense_ledger_authorized"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs116_energy_readings_branch_id"
+      columns: ["company_id","branch_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_energy_readings_recorded_by"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"energy_sources": {
@@ -8050,6 +8642,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "entity_revisions_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "entity_revisions_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -8059,14 +8657,14 @@ isOneToOne: false
                   ]
                 },"entity_types": {
                   Row: {
-                    "display_label": string,"page_url_pattern": string,"search_keyword_fields": (string)[] | null,"search_number_fields": (string)[] | null,"search_read_relation": string | null,"search_roles": (string)[] | null,"search_status_field": string | null,"search_title_field": string | null,"table_name": string,"type_key": string
+                    "display_label": string,"page_url_pattern": string,"registry_read": boolean,"search_keyword_fields": (string)[] | null,"search_number_fields": (string)[] | null,"search_read_relation": string | null,"search_roles": (string)[] | null,"search_status_field": string | null,"search_title_field": string | null,"table_name": string,"type_key": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "display_label": string,"page_url_pattern": string,"search_keyword_fields"?: (string)[] | null,"search_number_fields"?: (string)[] | null,"search_read_relation"?: string | null,"search_roles"?: (string)[] | null,"search_status_field"?: string | null,"search_title_field"?: string | null,"table_name": string,"type_key": string
+                    "display_label": string,"page_url_pattern": string,"registry_read"?: boolean,"search_keyword_fields"?: (string)[] | null,"search_number_fields"?: (string)[] | null,"search_read_relation"?: string | null,"search_roles"?: (string)[] | null,"search_status_field"?: string | null,"search_title_field"?: string | null,"table_name": string,"type_key": string
                   }
                   Update: {
-                    "display_label"?: string,"page_url_pattern"?: string,"search_keyword_fields"?: (string)[] | null,"search_number_fields"?: (string)[] | null,"search_read_relation"?: string | null,"search_roles"?: (string)[] | null,"search_status_field"?: string | null,"search_title_field"?: string | null,"table_name"?: string,"type_key"?: string
+                    "display_label"?: string,"page_url_pattern"?: string,"registry_read"?: boolean,"search_keyword_fields"?: (string)[] | null,"search_number_fields"?: (string)[] | null,"search_read_relation"?: string | null,"search_roles"?: (string)[] | null,"search_status_field"?: string | null,"search_title_field"?: string | null,"table_name"?: string,"type_key"?: string
                   }
                   Relationships: [
 
@@ -8243,6 +8841,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "app_users"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs116_exception_requests_consumed_dispatch_id"
+      columns: ["company_id","consumed_dispatch_id"]
+isOneToOne: false
+      referencedRelation: "dispatches"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"execution_events": {
@@ -8263,6 +8867,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs118_execution_events_actor_id"
+      columns: ["company_id","actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"execution_requests": {
@@ -8321,6 +8931,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "production_jobs_authorized"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_execution_window_changes_decided_by"
+      columns: ["company_id","decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_execution_window_changes_requested_by"
+      columns: ["company_id","requested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"execution_windows": {
@@ -8341,6 +8963,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fs116_execution_windows_machine_id"
+      columns: ["company_id","machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_execution_windows_created_by"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_execution_windows_retired_by"
+      columns: ["company_id","retired_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"expense_ledger": {
@@ -8356,10 +8996,22 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "expense_ledger_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "expense_ledger_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_ledger_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "expense_ledger_inventory_item_id_fkey"
@@ -8378,6 +9030,12 @@ isOneToOne: false
       columns: ["machine_id"]
 isOneToOne: false
       referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_ledger_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "expense_ledger_vendor_id_fkey"
@@ -8418,6 +9076,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "expense_payments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "expense_payments_expense_ledger_id_fkey"
       columns: ["expense_ledger_id"]
 isOneToOne: false
@@ -8441,6 +9105,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "expense_ledger_authorized"
       referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "expense_payments_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"expense_supplier_credits": {
@@ -8462,6 +9132,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "expense_supplier_credits_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "expense_supplier_credits_parent_company_fk"
       columns: ["expense_ledger_id","company_id"]
 isOneToOne: false
@@ -8473,6 +9149,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "expense_ledger_authorized"
       referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "expense_supplier_credits_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"export_documents": {
@@ -8589,6 +9271,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "factory_calendar_exceptions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "factory_calendar_exceptions_removed_by_fkey"
+      columns: ["removed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"factory_calendar_settings": {
@@ -8608,6 +9302,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: true
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "factory_calendar_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -8656,6 +9356,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "factory_load_consolidations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "factory_load_consolidations_order_id_fkey"
       columns: ["order_id"]
 isOneToOne: false
@@ -8666,6 +9372,12 @@ isOneToOne: false
       columns: ["order_id"]
 isOneToOne: false
       referencedRelation: "orders_authorized"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "factory_load_consolidations_released_by_fkey"
+      columns: ["released_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -8916,6 +9628,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "feature_flags_enabled_by_fkey"
+      columns: ["enabled_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -9420,6 +10138,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "financial_receipt_events_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "financial_receipt_events_source_import_batch_id_fkey"
       columns: ["source_import_batch_id"]
 isOneToOne: false
@@ -9444,6 +10168,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "financial_receipt_import_batches_imported_by_fkey"
+      columns: ["imported_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -9736,6 +10466,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "finishing_status_history_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "finishing_status_history_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -9818,6 +10554,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "floor_help_calls_acknowledged_by_fkey"
+      columns: ["acknowledged_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "floor_help_calls_cancelled_by_fkey"
+      columns: ["cancelled_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "floor_help_calls_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -9828,6 +10576,24 @@ isOneToOne: false
       columns: ["machine_id"]
 isOneToOne: false
       referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "floor_help_calls_operator_id_fkey"
+      columns: ["operator_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "floor_help_calls_raised_by_fkey"
+      columns: ["raised_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "floor_help_calls_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -9849,6 +10615,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "floor_help_routes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "floor_help_routes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"floor_media": {
@@ -9869,6 +10647,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "floor_media_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"floor_operator_pins": {
@@ -9884,10 +10668,22 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "floor_operator_pins_badge_issued_by_fkey"
+      columns: ["badge_issued_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "floor_operator_pins_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "floor_operator_pins_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -9909,6 +10705,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "floor_operator_tokens_device_actor_id_fkey"
+      columns: ["device_actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "floor_operator_tokens_operator_id_fkey"
+      columns: ["operator_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"foundry_alloy_deviations": {
@@ -9924,6 +10732,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "foundry_alloy_deviations_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "foundry_alloy_deviations_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -9948,6 +10762,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_aluminium_scrap_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "foundry_aluminium_scrap_cutting_run_id_fkey"
@@ -10054,6 +10874,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "foundry_batches_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "foundry_batches_external_source_id_fkey"
       columns: ["external_source_id"]
 isOneToOne: false
@@ -10092,6 +10918,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "foundry_billets_allocated_by_fkey"
+      columns: ["allocated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "foundry_billets_allocation_requirement_id_fkey"
       columns: ["allocation_requirement_id"]
 isOneToOne: false
@@ -10176,6 +11008,12 @@ isOneToOne: false
       columns: ["foundry_batch_id"]
 isOneToOne: true
       referencedRelation: "foundry_batches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_cast_results_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "foundry_cast_results_reject_scrap_lot_id_fkey"
@@ -10265,6 +11103,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "foundry_charge_materials"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_charge_material_prices_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"foundry_charge_materials": {
@@ -10284,6 +11128,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_charge_materials_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -10305,6 +11155,12 @@ isOneToOne: false
 isOneToOne: true
       referencedRelation: "foundry_batches"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_charge_sheets_posted_by_fkey"
+      columns: ["posted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"foundry_chemistry_tests": {
@@ -10332,6 +11188,12 @@ isOneToOne: false
       referencedRelation: "alloy_specifications"
       referencedColumns: ["company_id","id"]
     },{
+      foreignKeyName: "foundry_chemistry_tests_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "foundry_chemistry_tests_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -10342,6 +11204,12 @@ isOneToOne: false
       columns: ["foundry_batch_id"]
 isOneToOne: false
       referencedRelation: "foundry_batches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_chemistry_tests_tested_by_fkey"
+      columns: ["tested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "fs_chemistry_specification_fk"
@@ -10369,6 +11237,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_cost_standards_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_cost_standards_proposed_by_fkey"
+      columns: ["proposed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"foundry_element_recoveries": {
@@ -10389,6 +11269,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_element_recoveries_set_by_fkey"
+      columns: ["set_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"foundry_external_aluminium_sources": {
@@ -10408,6 +11294,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_external_aluminium_sources_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "foundry_external_aluminium_sources_expense_ledger_id_fkey"
@@ -10460,6 +11352,12 @@ isOneToOne: true
       referencedRelation: "foundry_batches"
       referencedColumns: ["company_id","id"]
     },{
+      foreignKeyName: "foundry_heat_costs_finalized_by_fkey"
+      columns: ["finalized_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "foundry_heat_costs_standard_id_fkey"
       columns: ["standard_id"]
 isOneToOne: false
@@ -10485,6 +11383,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "foundry_homogenising_runs"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_homogenising_observations_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     },{
       foreignKeyName: "homogenising_instrument_event_fk"
       columns: ["company_id","instrument_event_id"]
@@ -10523,6 +11427,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "treatment_recipes"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_homogenising_runs_loaded_by_fkey"
+      columns: ["loaded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_homogenising_runs_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"foundry_instrument_events": {
@@ -10575,6 +11491,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "foundry_aluminium_scrap_authorized"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_lot_assays_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"foundry_metal_receipt_files": {
@@ -10613,6 +11535,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "foundry_scrap_receipts"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_metal_receipt_files_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"foundry_metal_values": {
@@ -10645,6 +11573,12 @@ isOneToOne: true
 isOneToOne: true
       referencedRelation: "foundry_aluminium_scrap_authorized"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_metal_values_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"foundry_scrap_receipts": {
@@ -10678,6 +11612,24 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "foundry_scrap_receipts_completed_by_fkey"
+      columns: ["completed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_scrap_receipts_exit_decided_by_fkey"
+      columns: ["exit_decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_scrap_receipts_finance_completed_by_fkey"
+      columns: ["finance_completed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "foundry_scrap_receipts_rejected_scrap_id_fkey"
       columns: ["rejected_scrap_id"]
 isOneToOne: false
@@ -10702,6 +11654,12 @@ isOneToOne: false
       referencedRelation: "foundry_scrap_types"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "foundry_scrap_receipts_started_by_fkey"
+      columns: ["started_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "foundry_scrap_receipts_vendor_id_fkey"
       columns: ["vendor_id"]
 isOneToOne: false
@@ -10722,10 +11680,22 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "foundry_scrap_requests_closed_by_fkey"
+      columns: ["closed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "foundry_scrap_requests_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_scrap_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "foundry_scrap_requests_scrap_type_id_fkey"
@@ -10753,6 +11723,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_scrap_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"foundry_treatment_log": {
@@ -10773,6 +11749,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "foundry_batches"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "foundry_treatment_log_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"freight_decisions": {
@@ -10838,6 +11820,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_gate_pass_returns_received_by"
+      columns: ["company_id","received_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "gate_pass_returns_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -10919,6 +11907,108 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"gst_automation_settings": {
+                  Row: {
+                    "company_id": string,"einvoice_auto": boolean,"eway_auto": boolean,"reason": string,"updated_at": string,"updated_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"einvoice_auto"?: boolean,"eway_auto"?: boolean,"reason": string,"updated_at"?: string,"updated_by": string
+                  }
+                  Update: {
+                    "company_id"?: string,"einvoice_auto"?: boolean,"eway_auto"?: boolean,"reason"?: string,"updated_at"?: string,"updated_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gst_automation_settings_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: true
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gst_automation_settings_company_id_updated_by_fkey"
+      columns: ["company_id","updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"gst_filing_reviews": {
+                  Row: {
+                    "acknowledgement": string,"company_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"explanation": string | null,"filed_figures": NonNullable<Json>,"filed_on": string,"id": string,"period_month": string,"prepared_at": string,"prepared_by": string,"register_figures": NonNullable<Json>,"status": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acknowledgement": string,"company_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"explanation"?: string | null,"filed_figures": NonNullable<Json>,"filed_on": string,"id": string,"period_month": string,"prepared_at"?: string,"prepared_by": string,"register_figures": NonNullable<Json>,"status"?: string,"version": number
+                  }
+                  Update: {
+                    "acknowledgement"?: string,"company_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"explanation"?: string | null,"filed_figures"?: NonNullable<Json>,"filed_on"?: string,"id"?: string,"period_month"?: string,"prepared_at"?: string,"prepared_by"?: string,"register_figures"?: NonNullable<Json>,"status"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gst_filing_reviews_company_id_decided_by_fkey"
+      columns: ["company_id","decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "gst_filing_reviews_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gst_filing_reviews_company_id_prepared_by_fkey"
+      columns: ["company_id","prepared_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"gst_submission_queue": {
+                  Row: {
+                    "attempts": number,"company_id": string,"dispatch_id": string | null,"document_kind": string,"finished_at": string | null,"id": string,"invoice_id": string | null,"last_message": string | null,"lease_until": string | null,"next_attempt_at": string,"requested_at": string,"requested_by": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"company_id": string,"dispatch_id"?: string | null,"document_kind": string,"finished_at"?: string | null,"id"?: string,"invoice_id"?: string | null,"last_message"?: string | null,"lease_until"?: string | null,"next_attempt_at"?: string,"requested_at"?: string,"requested_by": string,"status"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"company_id"?: string,"dispatch_id"?: string | null,"document_kind"?: string,"finished_at"?: string | null,"id"?: string,"invoice_id"?: string | null,"last_message"?: string | null,"lease_until"?: string | null,"next_attempt_at"?: string,"requested_at"?: string,"requested_by"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gst_submission_queue_company_id_dispatch_id_fkey"
+      columns: ["company_id","dispatch_id"]
+isOneToOne: false
+      referencedRelation: "dispatches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "gst_submission_queue_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gst_submission_queue_company_id_invoice_id_fkey"
+      columns: ["company_id","invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "gst_submission_queue_company_id_invoice_id_fkey"
+      columns: ["company_id","invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices_authorized"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "gst_submission_queue_company_id_requested_by_fkey"
+      columns: ["company_id","requested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"gst_supply_rules": {
@@ -11166,6 +12256,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_improvement_events_actor_id"
+      columns: ["company_id","actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "improvement_events_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -11186,6 +12282,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_improvement_problem_links_linked_by"
+      columns: ["company_id","linked_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_improvement_problem_links_removed_by"
+      columns: ["company_id","removed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "improvement_problem_links_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -11212,6 +12320,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_improvement_problems_closed_by"
+      columns: ["company_id","closed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "improvement_problems_company_id_created_by_fkey"
       columns: ["company_id","created_by"]
 isOneToOne: false
@@ -11276,6 +12390,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_improvement_suggestion_routes_updated_by"
+      columns: ["company_id","updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "improvement_suggestion_routes_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -11610,10 +12730,22 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "inspection_sampling_triggers_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "inspection_sampling_triggers_plan_id_fkey"
       columns: ["plan_id"]
 isOneToOne: false
       referencedRelation: "inspection_plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspection_sampling_triggers_retired_by_fkey"
+      columns: ["retired_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -11810,6 +12942,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "inventory_discrepancies_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "inventory_discrepancies_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -11826,6 +12964,18 @@ isOneToOne: false
       columns: ["dealer_order_id"]
 isOneToOne: false
       referencedRelation: "dealer_orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inventory_discrepancies_reported_by_user_id_fkey"
+      columns: ["reported_by_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inventory_discrepancies_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "inventory_discrepancies_shipment_id_fkey"
@@ -11936,6 +13086,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "inventory_movements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "inventory_movements_inventory_item_id_fkey"
       columns: ["inventory_item_id"]
 isOneToOne: false
@@ -12012,6 +13168,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "inventory_transactions_created_by_user_id_fkey"
+      columns: ["created_by_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "inventory_transactions_from_location_id_fkey"
       columns: ["from_location_id"]
 isOneToOne: false
@@ -12066,6 +13228,18 @@ isOneToOne: false
       columns: ["dealer_id"]
 isOneToOne: false
       referencedRelation: "dealers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invitations_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invitations_revoked_by_fkey"
+      columns: ["revoked_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "invitations_role_id_fkey"
@@ -12416,6 +13590,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs116_invoice_supply_overrides_consumed_invoice_id"
+      columns: ["company_id","consumed_invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs116_invoice_supply_overrides_consumed_invoice_id"
+      columns: ["company_id","consumed_invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices_authorized"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "invoice_supply_overrides_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -12464,6 +13650,12 @@ isOneToOne: false
       columns: ["customer_id"]
 isOneToOne: false
       referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "invoices_dispatch_id_fkey"
@@ -12770,6 +13962,12 @@ isOneToOne: false
       referencedRelation: "outsourced_billet_batches"
       referencedColumns: ["company_id","id"]
     },{
+      foreignKeyName: "fs116_lab_requests_retest_of"
+      columns: ["company_id","retest_of"]
+isOneToOne: false
+      referencedRelation: "lab_requests"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "lab_requests_company_id_billet_batch_id_fkey"
       columns: ["company_id","billet_batch_id"]
 isOneToOne: false
@@ -12934,6 +14132,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "leads_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "leads_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -12954,6 +14158,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_lifecycle_events_actor_id"
+      columns: ["company_id","actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "lifecycle_events_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -13020,6 +14230,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_load_item_confirmations_confirmed_by"
+      columns: ["company_id","confirmed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "load_item_confirmations_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -13052,6 +14268,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_load_plan_reviews_reviewed_by"
+      columns: ["company_id","reviewed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "load_plan_reviews_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -13078,6 +14300,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_load_plan_stops_set_by"
+      columns: ["company_id","set_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "load_plan_stops_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -13259,6 +14487,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "machines"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "machine_service_signoffs_signed_by_fkey"
+      columns: ["signed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"machine_usage_events": {
@@ -13426,6 +14660,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "machines_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "machines_plant_id_fkey"
       columns: ["plant_id"]
 isOneToOne: false
@@ -13450,6 +14690,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_completions_completed_by_fkey"
+      columns: ["completed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "maintenance_completions_machine_ref_id_fkey"
@@ -13615,17 +14861,23 @@ isOneToOne: false
                   ]
                 },"maintenance_spare_parts": {
                   Row: {
-                    "average_rate": number,"company_id": string,"created_at": string,"current_stock": number,"id": string,"is_active": boolean,"is_critical": boolean,"location": string | null,"machine_type": string | null,"part_code": string,"part_name": string,"reorder_level": number,"unit": string,"updated_at": string,"vendor_name": string | null
+                    "average_rate": number,"company_id": string,"created_at": string,"current_stock": number,"id": string,"is_active": boolean,"is_critical": boolean,"location": string | null,"machine_type": string | null,"part_code": string,"part_name": string,"reorder_level": number,"unit": string,"updated_at": string,"vendor_id": string | null,"vendor_name": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "average_rate"?: number,"company_id": string,"created_at"?: string,"current_stock"?: number,"id"?: string,"is_active"?: boolean,"is_critical"?: boolean,"location"?: string | null,"machine_type"?: string | null,"part_code": string,"part_name": string,"reorder_level"?: number,"unit"?: string,"updated_at"?: string,"vendor_name"?: string | null
+                    "average_rate"?: number,"company_id": string,"created_at"?: string,"current_stock"?: number,"id"?: string,"is_active"?: boolean,"is_critical"?: boolean,"location"?: string | null,"machine_type"?: string | null,"part_code": string,"part_name": string,"reorder_level"?: number,"unit"?: string,"updated_at"?: string,"vendor_id"?: string | null,"vendor_name"?: string | null
                   }
                   Update: {
-                    "average_rate"?: number,"company_id"?: string,"created_at"?: string,"current_stock"?: number,"id"?: string,"is_active"?: boolean,"is_critical"?: boolean,"location"?: string | null,"machine_type"?: string | null,"part_code"?: string,"part_name"?: string,"reorder_level"?: number,"unit"?: string,"updated_at"?: string,"vendor_name"?: string | null
+                    "average_rate"?: number,"company_id"?: string,"created_at"?: string,"current_stock"?: number,"id"?: string,"is_active"?: boolean,"is_critical"?: boolean,"location"?: string | null,"machine_type"?: string | null,"part_code"?: string,"part_name"?: string,"reorder_level"?: number,"unit"?: string,"updated_at"?: string,"vendor_id"?: string | null,"vendor_name"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_maintenance_spare_parts_vendor"
+      columns: ["company_id","vendor_id"]
+isOneToOne: false
+      referencedRelation: "vendors"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "maintenance_spare_parts_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -13821,6 +15073,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "master_import_batches_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "master_import_batches_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"master_import_mappings": {
@@ -13840,6 +15104,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "master_import_mappings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -13918,6 +15188,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "material_dispositions_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "material_dispositions_dispatch_id_fkey"
@@ -14170,6 +15446,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "metal_balance_tolerances_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "metal_balance_tolerances_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -14245,6 +15527,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "foundry_batches"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "metal_cast_loss_reviews_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"metal_count_sheets": {
@@ -14260,10 +15548,22 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "metal_count_sheets_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "metal_count_sheets_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "metal_count_sheets_counted_by_fkey"
+      columns: ["counted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -14337,6 +15637,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "finishing_jobs"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "metal_finishing_adjustments_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"metal_source_dispositions": {
@@ -14717,6 +16023,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notification_channel_rules_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"notification_deliveries": {
@@ -14794,6 +16106,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: true
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notification_escalation_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -14888,6 +16206,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "notification_type_settings_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "notification_type_settings_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -15316,6 +16640,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "opportunities_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "opportunities_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -15750,6 +17080,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "order_dealer_stock_fulfillments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "order_dealer_stock_fulfillments_order_id_fkey"
       columns: ["order_id"]
 isOneToOne: false
@@ -15880,6 +17216,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "order_delivery_short_closures_closed_by_fkey"
+      columns: ["closed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "order_delivery_short_closures_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -16358,6 +17700,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_order_route_bindings_bound_by"
+      columns: ["company_id","bound_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "order_route_bindings_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -16396,6 +17744,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_order_route_deviations_decided_by"
+      columns: ["company_id","decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_order_route_deviations_requested_by"
+      columns: ["company_id","requested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "order_route_deviations_binding_id_fkey"
       columns: ["binding_id"]
 isOneToOne: false
@@ -16434,6 +17794,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "order_stage_history_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "order_stage_history_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -16572,6 +17938,18 @@ isOneToOne: false
       referencedRelation: "dealers"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "orders_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_created_by_user_id_fkey"
+      columns: ["created_by_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "orders_customer_id_fkey"
       columns: ["customer_id"]
 isOneToOne: false
@@ -16582,6 +17960,12 @@ isOneToOne: false
       columns: ["dealer_id"]
 isOneToOne: false
       referencedRelation: "dealers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "orders_opening_cutover_id_fkey"
@@ -16760,6 +18144,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outsourced_billet_batches_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "outsourced_billet_batches_expense_ledger_id_fkey"
@@ -16966,6 +18356,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "packaging_job_materials_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "packaging_job_materials_job_id_fkey"
       columns: ["job_id"]
 isOneToOne: false
@@ -16996,6 +18392,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "packaging_jobs_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "packaging_jobs_finishing_job_id_fkey"
@@ -17054,6 +18456,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "packaging_material_movements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "packaging_material_movements_material_id_fkey"
       columns: ["material_id"]
 isOneToOne: false
@@ -17084,6 +18492,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "packaging_material_purchases_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "packaging_material_purchases_expense_ledger_id_fkey"
@@ -17140,6 +18554,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "packaging_materials_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "packaging_materials_vendor_id_fkey"
@@ -17360,6 +18780,12 @@ isOneToOne: false
       referencedRelation: "dispatches"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "packing_list_items_operator_verified_by_fkey"
+      columns: ["operator_verified_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "packing_list_items_order_item_id_fkey"
       columns: ["order_item_id"]
 isOneToOne: false
@@ -17434,6 +18860,24 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs116_payment_release_requests_used_payment_id"
+      columns: ["company_id","used_payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_payment_release_requests_decided_by"
+      columns: ["company_id","decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_payment_release_requests_reviewed_by"
+      columns: ["company_id","reviewed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "payment_release_requests_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -17590,10 +19034,22 @@ isOneToOne: false
       referencedRelation: "financial_receipt_events"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "payments_recorded_by_user_id_fkey"
+      columns: ["recorded_by_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "payments_related_credit_note_id_fkey"
       columns: ["related_credit_note_id"]
 isOneToOne: false
       referencedRelation: "credit_notes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -17615,6 +19071,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_alloy_standards_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"pcda_master_alloys": {
@@ -17634,6 +19096,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_alloys_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -17655,6 +19123,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_compliance_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"pcda_master_cost_components": {
@@ -17674,6 +19148,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_cost_components_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -17695,6 +19175,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_defect_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"pcda_master_die_types": {
@@ -17714,6 +19200,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_die_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -17735,6 +19227,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_document_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"pcda_master_finish_types": {
@@ -17754,6 +19252,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_finish_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -17775,6 +19279,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_machine_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"pcda_master_packing_modes": {
@@ -17794,6 +19304,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_packing_modes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -17815,6 +19331,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_production_stages_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"pcda_master_profile_categories": {
@@ -17834,6 +19356,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_profile_categories_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -17855,6 +19383,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_qty_methods_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"pcda_master_quality_parameters": {
@@ -17874,6 +19408,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_quality_parameters_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -17895,6 +19435,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_surface_treatments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"pcda_master_tempers": {
@@ -17914,6 +19460,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_tempers_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -17935,6 +19487,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcda_master_uoms_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"period_exception_postings": {
@@ -17950,6 +19508,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "period_exception_postings_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "period_exception_postings_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -17981,6 +19545,12 @@ isOneToOne: false
 isOneToOne: true
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "period_policies_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"period_reopen_requests": {
@@ -18000,6 +19570,18 @@ isOneToOne: true
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "period_reopen_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "period_reopen_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -18056,6 +19638,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_planning_scenarios_decided_by"
+      columns: ["company_id","decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "planning_scenarios_company_id_created_by_fkey"
       columns: ["company_id","created_by"]
 isOneToOne: false
@@ -18088,10 +19676,22 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "pm_plans_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "pm_plans_machine_id_fkey"
       columns: ["machine_id"]
 isOneToOne: false
       referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pm_plans_retired_by_fkey"
+      columns: ["retired_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -18112,6 +19712,18 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pm_work_orders_completed_by_fkey"
+      columns: ["completed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pm_work_orders_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "pm_work_orders_maintenance_block_id_fkey"
@@ -18146,6 +19758,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_po_intake_lines_resolved_by"
+      columns: ["company_id","resolved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "po_intake_lines_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -18178,6 +19796,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs116_po_intakes_amends_intake_id"
+      columns: ["company_id","amends_intake_id"]
+isOneToOne: false
+      referencedRelation: "po_intakes"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_po_intakes_closed_by"
+      columns: ["company_id","closed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "po_intakes_company_id_created_by_fkey"
       columns: ["company_id","created_by"]
 isOneToOne: false
@@ -18314,6 +19944,18 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ppe_issues_employee_user_id_fkey"
+      columns: ["employee_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ppe_issues_issued_by_fkey"
+      columns: ["issued_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -18582,6 +20224,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "press_die_change_corrections_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "press_die_change_corrections_die_change_id_fkey"
       columns: ["die_change_id"]
 isOneToOne: false
@@ -18687,6 +20335,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "machines"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_floor_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"press_idle_intervals": {
@@ -18702,6 +20356,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "press_idle_intervals_answered_by_fkey"
+      columns: ["answered_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "press_idle_intervals_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -18988,6 +20648,12 @@ isOneToOne: false
       columns: ["profile_id"]
 isOneToOne: false
       referencedRelation: "aluminium_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "press_recipe_revisions_scope_set_by_fkey"
+      columns: ["scope_set_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "press_recipe_revisions_source_job_id_fkey"
@@ -19414,6 +21080,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_pricing_rules_approved_by"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "pricing_rules_company_id_created_by_fkey"
       columns: ["company_id","created_by"]
 isOneToOne: false
@@ -19566,6 +21238,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs116_procedure_rollouts_procedure_id"
+      columns: ["procedure_id"]
+isOneToOne: false
+      referencedRelation: "operating_procedures"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "procedure_rollouts_company_id_classified_by_fkey"
       columns: ["company_id","classified_by"]
 isOneToOne: false
@@ -19840,6 +21518,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs116_product_standard_mappings_profile_id"
+      columns: ["company_id","profile_id"]
+isOneToOne: false
+      referencedRelation: "aluminium_profiles"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "product_standard_mappings_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -19884,6 +21568,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "production_billet_issues_issued_by_fkey"
+      columns: ["issued_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "production_billet_issues_production_job_id_fkey"
       columns: ["production_job_id"]
 isOneToOne: false
@@ -19910,6 +21600,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "production_efficiency_change_logs_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "production_efficiency_change_logs_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -20014,6 +21710,12 @@ isOneToOne: false
       columns: ["production_job_id"]
 isOneToOne: false
       referencedRelation: "production_jobs_authorized"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "production_input_exceptions_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -20248,6 +21950,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "production_job_status_history_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "production_job_status_history_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -20322,6 +22030,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "production_jobs_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "production_jobs_die_id_fkey"
       columns: ["die_id"]
 isOneToOne: false
@@ -20390,6 +22104,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "production_output_corrections_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "production_output_corrections_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -20426,6 +22146,18 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "production_plan_slots_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "production_plan_slots_locked_by_fkey"
+      columns: ["locked_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "production_plan_slots_machine_id_fkey"
@@ -20488,6 +22220,12 @@ isOneToOne: false
       columns: ["machine_id"]
 isOneToOne: false
       referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "production_push_events_operator_id_fkey"
+      columns: ["operator_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "production_push_events_production_job_id_fkey"
@@ -20590,6 +22328,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "production_scrap_derivations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "production_scrap_derivations_production_job_id_fkey"
@@ -20867,6 +22611,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "system_configurations_authorized"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profile_optimization_runs_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"profile_quality_plans": {
@@ -20934,6 +22684,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "profile_spec_change_approvals_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "profile_spec_change_approvals_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -21026,6 +22782,12 @@ isOneToOne: false
       referencedRelation: "aluminium_profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "profile_stock_batches_qc_released_by_fkey"
+      columns: ["qc_released_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "profile_stock_batches_reserved_for_order_id_fkey"
       columns: ["reserved_for_order_id"]
 isOneToOne: false
@@ -21068,6 +22830,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profile_stock_consumptions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "profile_stock_consumptions_dispatch_id_fkey"
@@ -21136,6 +22904,12 @@ isOneToOne: false
       columns: ["configuration_id"]
 isOneToOne: false
       referencedRelation: "system_configurations_authorized"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profile_stock_reservations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "profile_stock_reservations_order_id_fkey"
@@ -21312,6 +23086,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "proposals_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "proposals_job_run_id_fkey"
@@ -21626,6 +23406,12 @@ isOneToOne: false
       referencedRelation: "production_jobs_authorized"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "qc_sample_requirements_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "qc_sample_requirements_retest_of_fkey"
       columns: ["retest_of"]
 isOneToOne: false
@@ -21642,6 +23428,12 @@ isOneToOne: false
       columns: ["trigger_id"]
 isOneToOne: false
       referencedRelation: "inspection_sampling_triggers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "qc_sample_requirements_waived_by_fkey"
+      columns: ["waived_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -21676,6 +23468,12 @@ isOneToOne: false
       referencedRelation: "inspection_plan_items"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "qc_sample_results_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "qc_sample_results_requirement_id_fkey"
       columns: ["requirement_id"]
 isOneToOne: false
@@ -21700,6 +23498,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "qr_codes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -22088,6 +23892,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quality_inspections_dispositioned_by_fkey"
+      columns: ["dispositioned_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "quality_inspections_finishing_job_id_fkey"
@@ -22592,6 +24402,12 @@ isOneToOne: false
       referencedRelation: "aluminium_profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "quality_rework_resolutions_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "quality_rework_resolutions_source_inspection_id_fkey"
       columns: ["source_inspection_id"]
 isOneToOne: false
@@ -22988,6 +24804,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_quote_outcomes_reopened_by"
+      columns: ["company_id","reopened_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "quote_outcomes_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -23234,6 +25056,12 @@ isOneToOne: false
       referencedRelation: "orders_authorized"
       referencedColumns: ["company_id","id"]
     },{
+      foreignKeyName: "quote_requests_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "quote_requests_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -23283,6 +25111,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "quotes_authorized"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quote_revisions_revised_by_fkey"
+      columns: ["revised_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"quote_suggestions": {
@@ -23308,6 +25142,12 @@ isOneToOne: false
       columns: ["customer_id"]
 isOneToOne: false
       referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quote_suggestions_suggested_by_fkey"
+      columns: ["suggested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -23406,6 +25246,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "quotes_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "quotes_branch_id_fkey"
       columns: ["branch_id"]
 isOneToOne: false
@@ -23424,6 +25270,12 @@ isOneToOne: false
       referencedRelation: "opportunities"
       referencedColumns: ["company_id","id"]
     },{
+      foreignKeyName: "quotes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "quotes_customer_id_fkey"
       columns: ["customer_id"]
 isOneToOne: false
@@ -23434,6 +25286,12 @@ isOneToOne: false
       columns: ["dealer_id"]
 isOneToOne: false
       referencedRelation: "dealers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "quotes_system_configuration_id_fkey"
@@ -24106,6 +25964,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_remnant_allocations_created_by"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_remnant_allocations_resolved_by"
+      columns: ["company_id","resolved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "remnant_allocations_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -24224,6 +26094,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "report_exports_exported_by_fkey"
+      columns: ["exported_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -24448,6 +26324,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "role_navigation_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "role_navigation_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -24474,6 +26356,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "role_permissions_granted_by_fkey"
+      columns: ["granted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "role_permissions_permission_key_fkey"
       columns: ["permission_key"]
 isOneToOne: false
@@ -24505,6 +26393,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "roles_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"route_families": {
@@ -24520,6 +26414,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_route_families_approved_by"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_route_families_created_by"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "route_families_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -24540,6 +26446,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_run_proposals_created_by"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_run_proposals_decided_by"
+      columns: ["company_id","decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "run_proposals_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -24566,10 +26484,22 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "safety_checklist_runs_done_by_fkey"
+      columns: ["done_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "safety_checklist_runs_machine_id_fkey"
       columns: ["machine_id"]
 isOneToOne: false
       referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "safety_checklist_runs_operator_id_fkey"
+      columns: ["operator_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "safety_checklist_runs_task_id_fkey"
@@ -24618,16 +26548,40 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "safety_incidents_closed_by_fkey"
+      columns: ["closed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "safety_incidents_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "safety_incidents_investigated_by_fkey"
+      columns: ["investigated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "safety_incidents_machine_id_fkey"
       columns: ["machine_id"]
 isOneToOne: false
       referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "safety_incidents_operator_id_fkey"
+      columns: ["operator_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "safety_incidents_reported_by_fkey"
+      columns: ["reported_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -24644,16 +26598,46 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "safety_permits_accepted_by_fkey"
+      columns: ["accepted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "safety_permits_cancelled_by_fkey"
+      columns: ["cancelled_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "safety_permits_closed_by_fkey"
+      columns: ["closed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "safety_permits_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "safety_permits_issued_by_fkey"
+      columns: ["issued_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "safety_permits_machine_id_fkey"
       columns: ["machine_id"]
 isOneToOne: false
       referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "safety_permits_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -24670,6 +26654,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "sales_activities_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "sales_activities_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -24764,6 +26754,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sales_targets_salesperson_id_fkey"
+      columns: ["salesperson_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -24973,6 +26969,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_reports_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"scan_events": {
@@ -24998,6 +27000,12 @@ isOneToOne: false
       columns: ["qr_code_id"]
 isOneToOne: false
       referencedRelation: "qr_codes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scan_events_scanned_by_fkey"
+      columns: ["scanned_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -25174,6 +27182,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "scrap_processor_dispatches_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "scrap_processor_dispatches_company_id_lot_id_fkey"
       columns: ["company_id","lot_id"]
 isOneToOne: false
@@ -25204,6 +27218,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scrap_record_reversals_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "scrap_record_reversals_scrap_record_id_fkey"
@@ -25284,6 +27304,12 @@ isOneToOne: false
       columns: ["profile_id"]
 isOneToOne: false
       referencedRelation: "aluminium_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scrap_records_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -25424,6 +27450,12 @@ isOneToOne: true
       referencedRelation: "scrap_offers"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "scrap_sales_tcs_recorded_by_fkey"
+      columns: ["tcs_recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "scrap_sales_weighed_by_fkey"
       columns: ["weighed_by"]
 isOneToOne: false
@@ -25444,6 +27476,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "scrap_standards_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "scrap_standards_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -25466,6 +27504,18 @@ isOneToOne: false
       columns: ["machine_id"]
 isOneToOne: false
       referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scrap_standards_proposed_by_fkey"
+      columns: ["proposed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scrap_standards_retired_by_fkey"
+      columns: ["retired_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -25493,6 +27543,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "foundry_aluminium_scrap_authorized"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "scrap_stock_movements_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"scrap_yard_weighings": {
@@ -25531,6 +27587,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "foundry_aluminium_scrap_authorized"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "scrap_yard_weighings_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"search_index": {
@@ -25618,6 +27680,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_shade_bindings_bound_by"
+      columns: ["company_id","bound_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "shade_bindings_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -25656,6 +27724,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_shade_decisions_decided_by"
+      columns: ["company_id","decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "shade_decisions_company_id_binding_id_fkey"
       columns: ["company_id","binding_id"]
 isOneToOne: false
@@ -25694,6 +27768,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_shade_references_approved_by"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "shade_references_company_id_created_by_fkey"
       columns: ["company_id","created_by"]
 isOneToOne: false
@@ -25850,6 +27930,12 @@ isOneToOne: false
       columns: ["dealer_order_id"]
 isOneToOne: false
       referencedRelation: "dealer_orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shipments_dispatched_by_fkey"
+      columns: ["dispatched_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -26170,6 +28256,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "source_change_reviews_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "source_change_reviews_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -26240,6 +28332,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_specialist_events_actor_id"
+      columns: ["company_id","actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "specialist_events_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -26312,6 +28410,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_stage_wip_limits_created_by"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_stage_wip_limits_retired_by"
+      columns: ["company_id","retired_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "stage_wip_limits_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -26493,6 +28603,38 @@ isOneToOne: true
 isOneToOne: true
       referencedRelation: "inventory_ledger_reconciliation"
       referencedColumns: ["company_id","inventory_item_id"]
+    }
+                  ]
+                },"stock_ledger_closures": {
+                  Row: {
+                    "closed_at": string,"closed_by": string,"company_id": string,"evidence": NonNullable<Json>,"id": string,"material_kind": string,"reason": string,"reopen_reason": string | null,"reopened_at": string | null,"reopened_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string,"closed_by": string,"company_id": string,"evidence": NonNullable<Json>,"id"?: string,"material_kind": string,"reason": string,"reopen_reason"?: string | null,"reopened_at"?: string | null,"reopened_by"?: string | null
+                  }
+                  Update: {
+                    "closed_at"?: string,"closed_by"?: string,"company_id"?: string,"evidence"?: NonNullable<Json>,"id"?: string,"material_kind"?: string,"reason"?: string,"reopen_reason"?: string | null,"reopened_at"?: string | null,"reopened_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_ledger_closures_company_id_closed_by_fkey"
+      columns: ["company_id","closed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "stock_ledger_closures_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_ledger_closures_company_id_reopened_by_fkey"
+      columns: ["company_id","reopened_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
     }
                   ]
                 },"stock_movements": {
@@ -26828,6 +28970,12 @@ isOneToOne: false
       referencedRelation: "app_users"
       referencedColumns: ["company_id","id"]
     },{
+      foreignKeyName: "fs118_stock_transfers_document_confirmed_by"
+      columns: ["company_id","document_confirmed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "stock_transfers_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -26900,6 +29048,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_supplier_claim_recoveries_recorded_by"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_supplier_claim_recoveries_reversed_by"
+      columns: ["company_id","reversed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "supplier_claim_recoveries_company_id_claim_id_fkey"
       columns: ["company_id","claim_id"]
 isOneToOne: false
@@ -26926,6 +29086,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_supplier_claims_created_by"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "supplier_claims_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -26970,6 +29136,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_supplier_commitments_recorded_by"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "supplier_commitments_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -27236,6 +29408,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "support_tickets_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "support_tickets_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -27380,6 +29558,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "system_configurations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "system_configurations_customer_id_fkey"
@@ -27599,6 +29783,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "system_job_runs_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"system_material_summary": {
@@ -27815,6 +30005,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "system_configurations_authorized"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "system_reports_generated_by_fkey"
+      columns: ["generated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"system_series": {
@@ -27835,6 +30031,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "system_series_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"system_templates": {
@@ -27854,6 +30056,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "system_templates_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "system_templates_series_id_fkey"
@@ -27986,6 +30194,24 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_task_assignment_decisions_assignee_id"
+      columns: ["company_id","assignee_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_task_assignment_decisions_decided_by"
+      columns: ["company_id","decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_task_assignment_decisions_previous_assignee"
+      columns: ["company_id","previous_assignee"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "task_assignment_decisions_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -28616,10 +30842,28 @@ isOneToOne: false
       referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "tasks_assigned_by_user_id_fkey"
+      columns: ["assigned_by_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "tasks_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "tasks_dealership_id_fkey"
@@ -28818,10 +31062,22 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "technical_documents_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "technical_documents_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "technical_documents_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -28838,6 +31094,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_technical_drawings_approved_by"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_technical_drawings_uploaded_by"
+      columns: ["company_id","uploaded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "technical_drawings_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -28862,6 +31130,30 @@ isOneToOne: false
       columns: ["company_id","customer_id"]
 isOneToOne: false
       referencedRelation: "customers"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs116_technical_queries_related_quote_id"
+      columns: ["company_id","related_quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs116_technical_queries_related_quote_id"
+      columns: ["company_id","related_quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes_authorized"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_technical_queries_assigned_to"
+      columns: ["company_id","assigned_to"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_technical_queries_raised_by"
+      columns: ["company_id","raised_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["company_id","id"]
     },{
       foreignKeyName: "technical_queries_company_id_fkey"
@@ -28894,6 +31186,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "technical_reports_generated_by_fkey"
+      columns: ["generated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -29006,6 +31304,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_toll_agreements_approved_by"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "toll_agreements_company_id_created_by_fkey"
       columns: ["company_id","created_by"]
 isOneToOne: false
@@ -29027,14 +31331,14 @@ isOneToOne: false
                   ]
                 },"toll_movements": {
                   Row: {
-                    "company_id": string,"customer_id": string,"id": string,"kind": string,"note": string,"production_job_id": string | null,"quantity_kg": number,"receipt_id": string | null,"recorded_at": string,"recorded_by": string,"reference": string | null,"reverse_note": string | null,"reversed_at": string | null,"reversed_by": string | null,"status": string
+                    "borrow_id": string | null,"company_id": string,"customer_id": string,"id": string,"kind": string,"note": string,"production_job_id": string | null,"quantity_kg": number,"receipt_id": string | null,"recorded_at": string,"recorded_by": string,"reference": string | null,"reverse_note": string | null,"reversed_at": string | null,"reversed_by": string | null,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_id": string,"customer_id": string,"id": string,"kind": string,"note": string,"production_job_id"?: string | null,"quantity_kg": number,"receipt_id"?: string | null,"recorded_at"?: string,"recorded_by": string,"reference"?: string | null,"reverse_note"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string
+                    "borrow_id"?: string | null,"company_id": string,"customer_id": string,"id": string,"kind": string,"note": string,"production_job_id"?: string | null,"quantity_kg": number,"receipt_id"?: string | null,"recorded_at"?: string,"recorded_by": string,"reference"?: string | null,"reverse_note"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string
                   }
                   Update: {
-                    "company_id"?: string,"customer_id"?: string,"id"?: string,"kind"?: string,"note"?: string,"production_job_id"?: string | null,"quantity_kg"?: number,"receipt_id"?: string | null,"recorded_at"?: string,"recorded_by"?: string,"reference"?: string | null,"reverse_note"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string
+                    "borrow_id"?: string | null,"company_id"?: string,"customer_id"?: string,"id"?: string,"kind"?: string,"note"?: string,"production_job_id"?: string | null,"quantity_kg"?: number,"receipt_id"?: string | null,"recorded_at"?: string,"recorded_by"?: string,"reference"?: string | null,"reverse_note"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"status"?: string
                   }
                   Relationships: [
                     {
@@ -29042,6 +31346,24 @@ isOneToOne: false
       columns: ["company_id","customer_id"]
 isOneToOne: false
       referencedRelation: "customers"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_toll_movements_recorded_by"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_toll_movements_reversed_by"
+      columns: ["company_id","reversed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "toll_movements_borrow_fk"
+      columns: ["company_id","borrow_id"]
+isOneToOne: false
+      referencedRelation: "customer_metal_borrows"
       referencedColumns: ["company_id","id"]
     },{
       foreignKeyName: "toll_movements_company_id_fkey"
@@ -29120,6 +31442,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_toll_receipts_inspected_by"
+      columns: ["company_id","inspected_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_toll_receipts_received_by"
+      columns: ["company_id","received_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "toll_receipts_company_id_customer_id_fkey"
       columns: ["company_id","customer_id"]
 isOneToOne: false
@@ -29152,6 +31486,18 @@ isOneToOne: false
       referencedRelation: "customers"
       referencedColumns: ["company_id","id"]
     },{
+      foreignKeyName: "fs118_toll_statements_created_by"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_toll_statements_settled_by"
+      columns: ["company_id","settled_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "toll_statements_company_id_agreement_id_fkey"
       columns: ["company_id","agreement_id"]
 isOneToOne: false
@@ -29178,6 +31524,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_tooling_agreements_approved_by"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "tooling_agreements_company_id_created_by_fkey"
       columns: ["company_id","created_by"]
 isOneToOne: false
@@ -29222,6 +31574,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_tooling_allocations_recorded_by"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_tooling_allocations_reversed_by"
+      columns: ["company_id","reversed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "tooling_allocations_company_id_agreement_id_fkey"
       columns: ["company_id","agreement_id"]
 isOneToOne: false
@@ -32026,6 +34390,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_transfer_batches_exported_by"
+      columns: ["company_id","exported_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_transfer_batches_prepared_by"
+      columns: ["company_id","prepared_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "transfer_batches_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -32052,6 +34428,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_transfer_items_recorded_by"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "transfer_items_company_id_batch_id_fkey"
       columns: ["company_id","batch_id"]
 isOneToOne: false
@@ -32090,6 +34472,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_transfer_mappings_approved_by"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_transfer_mappings_created_by"
+      columns: ["company_id","created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "transfer_mappings_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -32148,6 +34542,36 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs116_treatment_batches_retreatment_of"
+      columns: ["company_id","retreatment_of"]
+isOneToOne: false
+      referencedRelation: "treatment_batches"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_treatment_batches_ended_by"
+      columns: ["company_id","ended_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_treatment_batches_loaded_by"
+      columns: ["company_id","loaded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_treatment_batches_reviewed_by"
+      columns: ["company_id","reviewed_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_treatment_batches_started_by"
+      columns: ["company_id","started_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "treatment_batches_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -32180,6 +34604,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs116_treatment_inputs_profile_id"
+      columns: ["company_id","profile_id"]
+isOneToOne: false
+      referencedRelation: "aluminium_profiles"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "treatment_inputs_company_id_batch_id_fkey"
       columns: ["company_id","batch_id"]
 isOneToOne: false
@@ -32218,6 +34648,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_treatment_observations_recorded_by"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "treatment_instrument_event_fk"
       columns: ["company_id","instrument_event_id"]
 isOneToOne: false
@@ -32250,6 +34686,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_treatment_recipes_approved_by"
+      columns: ["company_id","approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "treatment_recipes_company_id_created_by_fkey"
       columns: ["company_id","created_by"]
 isOneToOne: false
@@ -32365,6 +34807,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_invitations_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"user_language_preferences": {
@@ -32406,6 +34854,12 @@ isOneToOne: true
                   }
                   Relationships: [
                     {
+      foreignKeyName: "user_roles_assigned_by_fkey"
+      columns: ["assigned_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "user_roles_branch_id_fkey"
       columns: ["branch_id"]
 isOneToOne: false
@@ -32493,6 +34947,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vendors_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"web_push_subscriptions": {
@@ -32566,6 +35026,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_weighing_readings_recorded_by"
+      columns: ["company_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "weighing_readings_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -32598,6 +35064,42 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs116_weighing_sessions_gross_reading_id"
+      columns: ["company_id","gross_reading_id"]
+isOneToOne: false
+      referencedRelation: "weighing_readings"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs116_weighing_sessions_superseded_by_id"
+      columns: ["company_id","superseded_by_id"]
+isOneToOne: false
+      referencedRelation: "weighing_sessions"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs116_weighing_sessions_supersedes_id"
+      columns: ["company_id","supersedes_id"]
+isOneToOne: false
+      referencedRelation: "weighing_sessions"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs116_weighing_sessions_tare_reading_id"
+      columns: ["company_id","tare_reading_id"]
+isOneToOne: false
+      referencedRelation: "weighing_readings"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_weighing_sessions_finalized_by"
+      columns: ["company_id","finalized_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "fs118_weighing_sessions_opened_by"
+      columns: ["company_id","opened_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "weighing_sessions_company_id_dispatch_id_fkey"
       columns: ["company_id","dispatch_id"]
 isOneToOne: false
@@ -32642,6 +35144,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_weight_basis_events_actor_id"
+      columns: ["company_id","actor_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "weight_basis_events_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -32672,6 +35180,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: true
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "weight_basis_policy_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -32851,6 +35365,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "whatsapp_templates"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whatsapp_message_types_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
     }
                   ]
                 },"whatsapp_templates": {
@@ -32930,6 +35450,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "fs118_wip_release_decisions_decided_by"
+      columns: ["company_id","decided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["company_id","id"]
+    },{
       foreignKeyName: "wip_release_decisions_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -33159,10 +35685,22 @@ isOneToOne: false
                          }
                         Relationships: [
                     {
+      foreignKeyName: "expense_ledger_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "expense_ledger_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_ledger_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "expense_ledger_inventory_item_id_fkey"
@@ -33181,6 +35719,12 @@ isOneToOne: false
       columns: ["machine_id"]
 isOneToOne: false
       referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_ledger_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "expense_ledger_vendor_id_fkey"
@@ -33287,6 +35831,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "foundry_aluminium_scrap_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "foundry_aluminium_scrap_cutting_run_id_fkey"
       columns: ["cutting_run_id"]
 isOneToOne: false
@@ -33389,6 +35939,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "foundry_external_aluminium_sources_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "foundry_external_aluminium_sources_expense_ledger_id_fkey"
@@ -33617,6 +36173,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "order_dealer_stock_fulfillments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "order_dealer_stock_fulfillments_order_id_fkey"
       columns: ["order_id"]
 isOneToOne: false
@@ -33783,6 +36345,18 @@ isOneToOne: false
       referencedRelation: "dealers"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "orders_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_created_by_user_id_fkey"
+      columns: ["created_by_user_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "orders_customer_id_fkey"
       columns: ["customer_id"]
 isOneToOne: false
@@ -33793,6 +36367,12 @@ isOneToOne: false
       columns: ["dealer_id"]
 isOneToOne: false
       referencedRelation: "dealers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "orders_plant_id_fkey"
@@ -33949,6 +36529,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "production_jobs_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "production_jobs_die_id_fkey"
       columns: ["die_id"]
 isOneToOne: false
@@ -34085,10 +36671,22 @@ isOneToOne: false
                          }
                         Relationships: [
                     {
+      foreignKeyName: "quotes_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "quotes_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "quotes_customer_id_fkey"
@@ -34101,6 +36699,12 @@ isOneToOne: false
       columns: ["dealer_id"]
 isOneToOne: false
       referencedRelation: "dealers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     }
                   ]
@@ -34121,6 +36725,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "system_configurations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "system_configurations_customer_id_fkey"
@@ -34315,6 +36925,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "system_templates_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "system_templates_series_id_fkey"
@@ -34753,6 +37369,9 @@ isOneToOne: false
 "customer_complaint_command":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
+"customer_metal_borrow_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
+                           },
 "customer_project_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json
                            },
@@ -35151,6 +37770,9 @@ isOneToOne: false
 "get_floor_shift_jobs":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_floor_station_work":
+{ Args: { "p_station": string }; Returns: Json
+                           },
 "get_foundry_metal_statement":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
@@ -35315,6 +37937,9 @@ isOneToOne: false
 "get_stock_ledger_reconciliation":
 { Args: { "p_page"?: number,"p_search"?: string }; Returns: Json
                            },
+"get_stock_moves_page":
+{ Args: { "p_after"?: string,"p_id": string,"p_kind": string }; Returns: Json
+                           },
 "get_stock_snapshot":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -35328,6 +37953,12 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "governance_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
+                           },
+"gst_compliance_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
+                           },
+"gst_submission_worker":
 { Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
 "guided_sop_command":
@@ -35570,6 +38201,9 @@ isOneToOne: false
                            },
 "record_customer_refund_atomic":
 { Args: { "p_idempotency_key": string,"p_invoice_id": string,"p_refund": Json }; Returns: Json
+                           },
+"record_dealer_stock":
+{ Args: { "p_payload": Json,"p_request_id": string }; Returns: string
                            },
 "record_die_nitriding_atomic":
 { Args: { "p_die": string,"p_payload": Json,"p_request": string }; Returns: string
@@ -35890,6 +38524,9 @@ isOneToOne: false
                            },
 "start_quality_sample_retest":
 { Args: { "p_reason": string,"p_request_id": string,"p_sample_id": string }; Returns: string
+                           },
+"stock_authority_command":
+{ Args: { "p_command": string,"p_payload"?: Json }; Returns: Json
                            },
 "stock_production_command":
 { Args: { "p_command": string,"p_payload": Json }; Returns: Json

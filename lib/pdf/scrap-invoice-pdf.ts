@@ -11,7 +11,7 @@ export type ScrapInvoice = { invoice_number: string; invoice_date: string; sale_
   buyer: { name: string; gst_number: string | null; state: string | null; address: string | null };
   company: { name: string; gst_number: string | null; address: string | null; city: string | null; state: string | null } };
 
-export async function buildScrapInvoicePdf(doc: ScrapInvoice & { logo?: Uint8Array | null }, loadFont: PdfFontLoader = nodeFontLoader) {
+export async function buildScrapInvoicePdf(doc: ScrapInvoice & { logo?: Uint8Array | null; verificationHref?: string | null }, loadFont: PdfFontLoader = nodeFontLoader) {
   const writer = await PdfDocumentWriter.create({
     title: "TAX INVOICE", number: doc.invoice_number, logo: doc.logo ?? null,
     issuer: { name: doc.company.name || "Company", lines: [doc.company.address, [doc.company.city, doc.company.state].filter(Boolean).join(", ") || null, doc.company.gst_number ? `GSTIN: ${doc.company.gst_number}` : null] },
@@ -32,6 +32,7 @@ export async function buildScrapInvoicePdf(doc: ScrapInvoice & { logo?: Uint8Arr
     ...(Number(doc.tcs_amount) > 0 ? [{ label: "TCS", value: pdfMoney(doc.tcs_amount) }] : []),
     { label: "Invoice total", value: pdfMoney(doc.invoice_total), emphasis: true }
   ], { width: 260 });
+  writer.verifyPrintedReference(doc.verificationHref);
   writer.signatures(["Receiver's signature", "Authorised signatory"], { forName: doc.company.name });
   return writer.finish();
 }

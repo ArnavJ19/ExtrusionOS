@@ -20,6 +20,8 @@ type ReportData = {
   canShowInternalCost: boolean;
   releaseEvidence?: { status: string; snapshotId: string | null; reasons: string[]; formula?: { version: number; drawing: string; sample: string } };
   loadFont?: PdfFontLoader;
+  /** Printed on the customer quotation only. */
+  verificationHref?: string | null;
   logo?: Uint8Array | null;
 };
 
@@ -265,6 +267,7 @@ export async function buildSystemConfiguratorPdf(data: ReportData) {
     }
   }
 
+  doc.verifyPrintedReference(data.verificationHref);
   return doc.finish();
 }
 

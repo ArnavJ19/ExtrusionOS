@@ -1,3 +1,4 @@
+import { formatMoney } from "../utils/format.ts";
 import { z } from "zod";
 
 export const identity = z.string().guid();
@@ -43,7 +44,7 @@ export function serviceHref(path: string, filters: Record<string, string | numbe
 
 export const displayStatus = (value: string) => value.replaceAll("_", " ");
 export const localNumber = (value: number, digits = 2) => value.toLocaleString("en-IN", { maximumFractionDigits: digits });
-export const rupees = (value: number) => value.toLocaleString("en-IN", { style: "currency", currency: "INR" });
+export const rupees = (value: number) => formatMoney(value);
 
 export type OrderCard = { id: string; order_number: string; order_date: string; stage: string; expected_dispatch_date: string | null };
 export type Approval = { id: string; kind: "drawing" | "shade"; label: string; revision: number; decision: string | null;

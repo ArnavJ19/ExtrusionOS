@@ -10,6 +10,7 @@ import { getSessionContext } from "@/lib/auth";
 import { DOCUMENT_WEIGH_APPROVERS, documentWeighingSchema } from "@/lib/dispatches/weighing";
 import { createClient } from "@/lib/supabase/server";
 import { canUseSpecialistAction } from "@/lib/workflow/specialist";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 export default async function ReceiptWeighingPage({ params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
@@ -30,5 +31,6 @@ export default async function ReceiptWeighingPage({ params }: { params: Promise<
       <SpecialistActionCenter context={context}><SpecialistMutationForm action="weigh.open" role={context.role}
         initial={{ movement_kind:"purchase_receipt",purchase_receipt_id:id.data }} /></SpecialistActionCenter>
     </section> : null}
+    <RecordHistory type="purchase_receipt" id={id.data} />
   </div>;
 }

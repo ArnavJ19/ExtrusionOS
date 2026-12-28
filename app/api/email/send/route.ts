@@ -1,6 +1,6 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSessionContext } from "@/lib/auth";
 import { sendEmailWithResend } from "@/lib/communications/email";
 import { getErrorMessage } from "@/lib/utils/errors";
 
@@ -11,22 +11,19 @@ const emailSchema = z.object({
   html: z.string().optional()
 });
 
+const digest = (value: string) => createHash("sha256").update(value).digest();
+const sameSecret = (supplied: string, expected: string) => timingSafeEqual(digest(supplied), digest(expected));
+
+/**
+ * Server-to-server only: the target of EMAIL_WEBHOOK_URL. A staff session is not accepted, because this route takes any
+ * recipient and any text. Staff send email through the statement, confirmation and invitation actions, which fix both.
+ */
 export async function POST(request: Request) {
   try {
     const webhookSecret = process.env.EMAIL_WEBHOOK_SECRET;
     const suppliedSecret = request.headers.get("x-email-webhook-secret");
-    const isWebhookCall = Boolean(suppliedSecret && webhookSecret && suppliedSecret === webhookSecret);
-
-    if (suppliedSecret && (!webhookSecret || suppliedSecret !== webhookSecret)) {
+    if (!webhookSecret || !suppliedSecret || !sameSecret(suppliedSecret, webhookSecret)) {
       return NextResponse.json({ error: "Unauthorized email webhook request" }, { status: 401 });
-    }
-
-    if (!isWebhookCall) {
-      const context = await getSessionContext();
-      const allowedRoles = new Set(["owner", "admin", "sales_manager", "sales"]);
-      if (!allowedRoles.has(context.role)) {
-        return NextResponse.json({ error: "You do not have permission to send outbound email." }, { status: 403 });
-      }
     }
 
     const parsed = emailSchema.safeParse(await request.json());

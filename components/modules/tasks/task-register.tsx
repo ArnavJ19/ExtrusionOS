@@ -14,7 +14,7 @@ const columns: RegisterColumn<TaskRegisterRow>[] = [
 ];
 
 export function TaskRegister({ rows, page }: { rows: TaskRegisterRow[]; page: number }) {
-  return <RegisterTable rows={rows} columns={columns} filename={`tasks-page-${page}.csv`}
+  return <RegisterTable views rows={rows} columns={columns} filename={`tasks-page-${page}.csv`}
     getRowId={row => row.id} getRowLabel={row => row.title} getRowHref={row => `/tasks/${row.id}`}
     emptyTitle="No matching tasks" emptyDescription="Clear filters or open My Work to see current assignments." />;
 }

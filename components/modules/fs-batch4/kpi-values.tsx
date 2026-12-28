@@ -2,6 +2,7 @@
 
 // FS-77: every dictionary KPI for a period, from the one SQL path (public.fs_kpi), each with its definition one tap
 // away. "Not captured" and "not measurable" are said in words, never shown as zero.
+import { formatMoney } from "@/lib/utils/format";
 import { useState } from "react";
 import { KpiInfo } from "@/components/modules/insights/kpi-info";
 import { kpiDefinitionFor, measuredKpiValue } from "@/lib/insights/metrics";
@@ -16,7 +17,7 @@ export function kpiText(item: KpiItem | undefined) {
   if (item.status === "not_measurable") return "Not measurable yet";
   const v = measuredKpiValue(item);
   if (v === null) return "Not captured";
-  if (item.unit === "INR") return `₹${v.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+  if (item.unit === "INR") return formatMoney(v, { decimals: 0 });
   if (item.unit === "%") return `${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}%`;
   if (item.unit === "kg") return `${v.toLocaleString("en-IN", { maximumFractionDigits: 1 })} kg`;
   return `${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })} ${item.unit}`;

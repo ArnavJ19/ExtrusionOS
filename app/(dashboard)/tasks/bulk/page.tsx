@@ -1,3 +1,4 @@
+import { assignableStaff } from "@/lib/data/record-reads";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -28,7 +29,7 @@ export default async function BulkTasksPage({ searchParams }: { searchParams: Pr
   if (filter === "overdue") query = query.lt("due_date", today);
   const [tasksResult, usersResult] = await Promise.all([
     query,
-    supabase.from("app_users").select("id, full_name, role").eq("company_id", context.companyId).eq("is_active", true).is("dealer_id", null).order("full_name").limit(1000)
+    assignableStaff(supabase, context.companyId).order("full_name").limit(1000)
   ]);
   if (tasksResult.error || usersResult.error) throw new Error("Tasks could not be loaded. Refresh to retry.");
   const users = usersResult.data ?? [];

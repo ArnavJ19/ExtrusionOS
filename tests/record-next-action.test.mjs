@@ -39,3 +39,20 @@ test('master record next actions use the current record and the permitted read o
   assert.equal(nextRecordAction('owner', record('vendor', 'active')).href, `/vendors/${id}/edit`);
   assert.equal(nextRecordAction('inventory_manager', record('inventory_item', 'active')).href, `/inventory/${id}#stock-locations`);
 });
+
+test('FS-37 shop-floor and quality records name the next step for every status', () => {
+  const statuses = {
+    heat: ['planned', 'melting', 'cast', 'homogenizing', 'ready', 'issued', 'cancelled'],
+    finishing: ['not_required', 'planned', 'sent_to_vendor', 'in_process', 'received', 'rejected', 'completed'],
+    ncr: ['draft', 'open', 'closed', 'dismissed'], containment: ['open', 'partially_resolved', 'resolved', 'cancelled'],
+    complaint: ['open', 'investigating', 'action', 'resolved', 'closed', 'rejected', 'withdrawn'],
+  };
+  for (const [kind, values] of Object.entries(statuses)) for (const status of values) {
+    const action = nextRecordAction('owner', record(kind, status));
+    assert.ok(action?.label && action.reason, `${kind} ${status}`);
+    assert.equal(nextRecordAction('dealer_staff', record(kind, status)), null);
+  }
+  assert.equal(nextRecordAction('owner', record('heat', 'ready')).href, '/production/material-plan');
+  assert.equal(nextRecordAction('owner', record('finishing', 'in_process')).href, '/production/finishing/chase');
+  assert.equal(nextRecordAction('accounts', record('heat', 'planned')), null);
+});

@@ -8,6 +8,7 @@ import { dispatchCommAction } from "@/lib/actions/orchestration";
 import { formatWeight } from "@/lib/utils/format";
 import { canReadOrchestration } from "@/lib/workflow/orchestration";
 import { CHANNEL_LABELS, COMM_STATUS_LABELS, dispatchFactsSchema } from "@/lib/workflow/dispatch-orchestration";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 const at = (value: string | null) => (value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "—");
 
@@ -39,6 +40,7 @@ export default async function DispatchCommunicationPage({ params }: { params: Pr
           {m.can_mark ? <MarkMessage id={m.id} status={m.status} /> : null}
         </li>)}</ul>}
       </section>
+      <RecordHistory type="dispatch" id={id} />
     </div>
   );
 }

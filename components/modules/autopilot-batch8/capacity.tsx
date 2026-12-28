@@ -3,6 +3,7 @@
 // AP-069: while quoting, booked against available press kg per week for the presses that can run the profile, and the
 // earliest realistic week for this quantity after work already waiting for those presses. Indicative only: the delivery
 // promise on the order still goes through the feasibility check.
+import { barPercent } from "@/lib/calculations/share";
 import { useState } from "react";
 import { fmtDay } from "@/lib/order-to-cash/commands";
 import { useDebounce } from "@/lib/hooks/use-debounce";
@@ -23,8 +24,8 @@ export function CapacityWeeks({ view }: { view: CapacityView }) {
     <ul className="space-y-1" aria-label="Press load by week">{view.weeks.map(w => <li key={w.week_start} className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-2 text-xs">
       <span className={w.week_start === view.earliest_week ? "font-black text-emerald-800" : "text-neutral-600"}>{fmtDay(w.week_start)}</span>
       <span className="relative h-3 overflow-hidden rounded bg-neutral-100" title={`${kg(w.booked_kg)} booked of ${kg(w.available_kg)}`}>
-        <span className="absolute inset-y-0 left-0 bg-neutral-300" style={{ width: `${(w.available_kg / max) * 100}%` }} />
-        <span className={`absolute inset-y-0 left-0 ${w.load_percent !== null && w.load_percent > 100 ? "bg-rose-500" : "bg-sky-700"}`} style={{ width: `${(Math.min(w.booked_kg, max) / max) * 100}%` }} /></span>
+        <span className="absolute inset-y-0 left-0 bg-neutral-300" style={{ width: `${barPercent(w.available_kg, max)}%` }} />
+        <span className={`absolute inset-y-0 left-0 ${w.load_percent !== null && w.load_percent > 100 ? "bg-rose-500" : "bg-sky-700"}`} style={{ width: `${barPercent(w.booked_kg, max)}%` }} /></span>
       <span className="tabular-nums">{kg(w.booked_kg)} / {kg(w.available_kg)}</span></li>)}</ul>
   </div>;
 }

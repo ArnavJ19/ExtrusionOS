@@ -19,8 +19,8 @@ const columns: RegisterColumn<DealerOrderRegisterRow>[] = [
   { id: "expected", header: "Expected", accessor: row => formatDate(row.expected_on), exportValue: row => row.expected_on },
 ];
 
-export function DealerOrderRegister({ rows, page }: { rows: DealerOrderRegisterRow[]; page: number }) {
-  return <RegisterTable rows={rows} columns={columns} filename={`dealer-orders-page-${page}.csv`}
+export function DealerOrderRegister({ rows, page, views }: { rows: DealerOrderRegisterRow[]; page: number; /** Saved views are for staff logins. */ views: boolean }) {
+  return <RegisterTable views={views} rows={rows} columns={columns} filename={`dealer-orders-page-${page}.csv`}
     getRowId={row => `${row.kind}:${row.id}`} getRowLabel={row => row.order_number}
     getRowHref={row => row.kind === "native" ? `/dealer-orders/${row.id}` : `/dealer-orders/quote-orders/${row.id}`}
     emptyTitle="No matching dealer orders" emptyDescription="Clear the filters or create a dealer order to get started." />;

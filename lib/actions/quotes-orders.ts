@@ -5,10 +5,9 @@ import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { calculateQuoteItem, calculateQuoteSummary } from "@/lib/calculations/quote";
-import { buildQuoteItemPcdaFields, hasUnapprovedDrawing } from "@/lib/pcda/quote-order";
+import { buildQuoteItemPcdaFields } from "@/lib/pcda/quote-order";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage } from "@/lib/utils/errors";
-import { todayIso } from "@/lib/utils/format";
 import { orderSchema, quoteSchema } from "@/lib/validations/schemas";
 import { canTransitionQuoteStatus } from "@/lib/workflow/quote-status";
 import { quoteConfirmationStages, quotePreparationIssues } from "@/lib/workflow/quote-preparation";
@@ -79,7 +78,7 @@ export async function saveQuoteAction(input: SaveQuoteInput): Promise<ActionResu
     const [profilesResult, diesResult, currentQuoteResult] = await Promise.all([
       supabase.from("aluminium_profiles").select(profileSelect).eq("company_id", context.companyId).in("id", profileIds),
       dieIds.length ? supabase.from("dies").select("id, profile_id").eq("company_id", context.companyId).in("id", dieIds) : Promise.resolve({ data: [], error: null }),
-      editingId ? supabase.from("quotes_authorized").select("*").eq("company_id", context.companyId).eq("id", editingId).maybeSingle() : Promise.resolve({ data: null, error: null })
+      editingId ? supabase.from("quotes_authorized").select("id, company_id, quote_number, customer_id, quote_date, valid_until, status, subtotal, total_before_gst, gst_percent, gst_amount, grand_total, terms_and_conditions, delivery_timeline, payment_terms, notes, revision_number, low_margin_approval_required, approved_by, approved_at, total_margin_amount, estimated_profit_amount, estimated_profit_percent, approval_notes, sent_at, customer_decision_at, created_at, updated_at, created_by, deleted_at, dealer_id").eq("company_id", context.companyId).eq("id", editingId).maybeSingle() : Promise.resolve({ data: null, error: null })
     ]);
     if (profilesResult.error) throw profilesResult.error;
     if (diesResult.error) throw diesResult.error;
@@ -101,7 +100,7 @@ export async function saveQuoteAction(input: SaveQuoteInput): Promise<ActionResu
     const currentToken = currentQuote ? quoteEditToken(currentQuote) : null;
     if (editingId && editToken?.success && !sameQuoteEditToken(editToken.data, currentToken)) {
       return { success: false, error: "Another employee changed this quotation. Your entries have been retained. Review the latest version before saving.",
-        ...(currentToken ? { conflict: { token: currentToken, status: currentQuote.status, paymentTerms: currentQuote.payment_terms ?? "", deliveryTimeline: currentQuote.delivery_timeline ?? "", notes: currentQuote.notes ?? "", grandTotal: Number(currentQuote.grand_total) } } : {}) };
+        ...(currentToken && currentQuote ? { conflict: { token: currentToken, status: currentQuote.status, paymentTerms: currentQuote.payment_terms ?? "", deliveryTimeline: currentQuote.delivery_timeline ?? "", notes: currentQuote.notes ?? "", grandTotal: Number(currentQuote.grand_total) } } : {}) };
     }
     if (currentQuote?.status === "converted_to_order") {
       return { success: false, error: "Converted quotes cannot be revised. Update the linked order instead." };
@@ -239,60 +238,13 @@ export async function updateQuoteStatusAction(quoteId: string, status: QuoteStat
   }
 }
 
-export async function convertQuoteToOrderAction(quoteId: string): Promise<ActionResult> {
-  try {
-    const context = await getSessionContext();
-    if (!can(context.role, "update", "quotes") || !can(context.role, "create", "orders")) return { success: false, error: "You do not have permission to convert quotes to orders." };
-
-    const supabase = await createClient();
-    const quoteResult = await supabase
-      .from("quotes_authorized")
-      .select("*")
-      .eq("id", quoteId)
-      .eq("company_id", context.companyId)
-      .maybeSingle();
-    if (quoteResult.error) throw quoteResult.error;
-    const quote = quoteResult.data;
-    if (!quote) return { success: false, error: "Quote not found for this company." };
-
-    const existingOrder = await supabase.from("orders").select("id").eq("company_id", context.companyId).eq("quote_id", quote.id).maybeSingle();
-    if (existingOrder.error) throw existingOrder.error;
-    if (existingOrder.data) {
-      revalidateQuoteOrderPaths(quote.id, existingOrder.data.id);
-      return { success: true, quoteId: quote.id, orderId: existingOrder.data.id };
-    }
-    if (quote.status !== "customer_approved") return { success: false, error: "Only customer-approved quotes can be converted to orders." };
-
-    const quoteItems = await supabase.from("quote_items_authorized").select("*").eq("quote_id", quote.id).eq("company_id", context.companyId).order("created_at");
-    if (quoteItems.error) throw quoteItems.error;
-    if (!(quoteItems.data ?? []).length) return { success: false, error: "Quote has no line items to convert." };
-    const unapprovedLine = (quoteItems.data ?? []).find(hasUnapprovedDrawing);
-    if (unapprovedLine) return { success: false, error: `Drawing approval is pending for section ${unapprovedLine.section_number ?? unapprovedLine.section_code ?? "line item"}.` };
-
-    const atomicResult = await supabase.rpc("convert_quote_to_order_atomic", {
-      p_quote_id: quote.id,
-      p_order: {
-        order_date: todayIso(),
-        priority: "normal",
-        current_stage: "order_confirmed",
-        order_value: quote.grand_total
-      }
-    });
-    if (atomicResult.error || !atomicResult.data) throw atomicResult.error ?? new Error("Could not create order");
-    const orderId = String(atomicResult.data);
-
-    revalidateQuoteOrderPaths(quote.id, orderId);
-    return { success: true, quoteId: quote.id, orderId };
-  } catch (error) {
-    return { success: false, error: getErrorMessage(error, "Could not convert quote to order") };
-  }
-}
-
+/** Edits an existing order. New orders come from the approved quotation or from direct priced order entry. */
 export async function saveOrderAction(input: SaveOrderInput): Promise<ActionResult> {
   try {
     const context = await getSessionContext();
-    const editingId = input.editing_id || null;
-    if (!can(context.role, editingId ? "update" : "create", "orders")) return { success: false, error: "You do not have permission to save orders." };
+    if (!can(context.role, "update", "orders")) return { success: false, error: "You do not have permission to save orders." };
+    const editingId = input.editing_id;
+    if (!editingId) return { success: false, error: "Create new orders from the approved quotation or by direct priced order entry." };
 
     const parsed = orderSchema.safeParse(input);
     if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "Please check order details." };
@@ -300,34 +252,32 @@ export async function saveOrderAction(input: SaveOrderInput): Promise<ActionResu
     const supabase = await createClient();
     const [customerResult, currentOrderResult] = await Promise.all([
       supabase.from("customers").select("id").eq("company_id", context.companyId).eq("id", parsed.data.customer_id).maybeSingle(),
-      editingId ? supabase.from("orders_authorized").select("*").eq("company_id", context.companyId).eq("id", editingId).maybeSingle() : Promise.resolve({ data: null, error: null })
+      supabase.from("orders_authorized").select("id, company_id, order_number, quote_id, customer_id, order_date, expected_dispatch_date, priority, current_stage, order_value, notes, created_at, updated_at, created_by, deleted_at, dealer_id, requested_weight_kg, dealer_fulfilled_weight_kg, manufacturing_weight_kg, fulfillment_notes, production_profile_id, production_die_id, production_quantity_kg, production_notes, production_pieces, billet_diameter_required_inch, billets_required, billets_allocated, billets_short, billet_allocation_status, branch_id, plant_id, order_origin, customer_name, company_name, quote_number, quote_revision_number, production_profile_code, production_profile_name, production_die_number").eq("company_id", context.companyId).eq("id", editingId).maybeSingle()
     ]);
     if (customerResult.error) throw customerResult.error;
     if (currentOrderResult.error) throw currentOrderResult.error;
     if (!customerResult.data) return { success: false, error: "Selected customer is not available for this company." };
-    if (editingId && !currentOrderResult.data) return { success: false, error: "Order not found for this company." };
-
     const currentOrder = currentOrderResult.data;
-    if (currentOrder) {
-      const sameOptionalId = (requested: unknown, stored: unknown) => String(requested || "") === String(stored || "");
-      const sameNumber = (requested: unknown, stored: unknown) => Math.abs(Number(requested ?? 0) - Number(stored ?? 0)) < 0.000001;
-      const immutableIdentityChanged =
-        !sameOptionalId(parsed.data.customer_id, currentOrder.customer_id)
-        || !sameOptionalId(parsed.data.quote_id, currentOrder.quote_id)
-        || !sameOptionalId(parsed.data.production_profile_id, currentOrder.production_profile_id)
-        || !sameOptionalId(parsed.data.production_die_id, currentOrder.production_die_id)
-        || !sameNumber(parsed.data.production_quantity_kg, currentOrder.production_quantity_kg)
-        || !sameNumber(parsed.data.production_pieces, currentOrder.production_pieces)
-        || !sameNumber(parsed.data.billet_diameter_required_inch, currentOrder.billet_diameter_required_inch)
-        || !sameNumber(parsed.data.order_value, currentOrder.order_value)
-        || parsed.data.order_date !== currentOrder.order_date;
+    if (!currentOrder) return { success: false, error: "Order not found for this company." };
 
-      if (immutableIdentityChanged) {
-        return {
-          success: false,
-          error: "Customer, quote, production requirement, order date, and value are fixed after order creation. Create a new order or revise the source quote instead."
-        };
-      }
+    const sameOptionalId = (requested: unknown, stored: unknown) => String(requested || "") === String(stored || "");
+    const sameNumber = (requested: unknown, stored: unknown) => Math.abs(Number(requested ?? 0) - Number(stored ?? 0)) < 0.000001;
+    const immutableIdentityChanged =
+      !sameOptionalId(parsed.data.customer_id, currentOrder.customer_id)
+      || !sameOptionalId(parsed.data.quote_id, currentOrder.quote_id)
+      || !sameOptionalId(parsed.data.production_profile_id, currentOrder.production_profile_id)
+      || !sameOptionalId(parsed.data.production_die_id, currentOrder.production_die_id)
+      || !sameNumber(parsed.data.production_quantity_kg, currentOrder.production_quantity_kg)
+      || !sameNumber(parsed.data.production_pieces, currentOrder.production_pieces)
+      || !sameNumber(parsed.data.billet_diameter_required_inch, currentOrder.billet_diameter_required_inch)
+      || !sameNumber(parsed.data.order_value, currentOrder.order_value)
+      || parsed.data.order_date !== currentOrder.order_date;
+
+    if (immutableIdentityChanged) {
+      return {
+        success: false,
+        error: "Customer, quote, production requirement, order date, and value are fixed after order creation. Create a new order or revise the source quote instead."
+      };
     }
 
     const selectedQuoteResult = parsed.data.quote_id
@@ -341,9 +291,8 @@ export async function saveOrderAction(input: SaveOrderInput): Promise<ActionResu
     if (selectedQuoteResult.error) throw selectedQuoteResult.error;
     if (parsed.data.quote_id && !selectedQuoteResult.data) return { success: false, error: "Selected quote is not available for this company." };
     if (selectedQuoteResult.data && selectedQuoteResult.data.customer_id !== parsed.data.customer_id) return { success: false, error: "Selected quote does not match this customer." };
-    const allowedLinkedQuoteStatuses = editingId ? ["customer_approved", "converted_to_order"] : ["customer_approved"];
-    if (selectedQuoteResult.data && !allowedLinkedQuoteStatuses.includes(selectedQuoteResult.data.status)) {
-      return { success: false, error: "Only customer-approved quotes can be linked to a new order." };
+    if (selectedQuoteResult.data && !["customer_approved", "converted_to_order"].includes(selectedQuoteResult.data.status)) {
+      return { success: false, error: "Only customer-approved quotes can be linked to an order." };
     }
 
     if (parsed.data.production_profile_id || parsed.data.production_die_id) {
@@ -384,24 +333,17 @@ export async function saveOrderAction(input: SaveOrderInput): Promise<ActionResu
 
     const payload = {
       ...parsed.data,
-      current_stage: editingId ? currentOrder?.current_stage ?? "order_confirmed" : "order_confirmed",
+      current_stage: currentOrder.current_stage ?? "order_confirmed",
       quote_id: parsed.data.quote_id || null,
       production_profile_id: parsed.data.production_profile_id || null,
       production_die_id: parsed.data.production_die_id || null,
       expected_dispatch_date: parsed.data.expected_dispatch_date || null,
       production_notes: parsed.data.production_notes || null,
       notes: parsed.data.notes || null,
-      dealer_id: context.dealerId ?? selectedQuoteResult.data?.dealer_id ?? currentOrder?.dealer_id ?? null,
-      ...(editingId ? { order_number: currentOrder?.order_number } : {})
+      dealer_id: context.dealerId ?? selectedQuoteResult.data?.dealer_id ?? currentOrder.dealer_id ?? null,
+      order_number: currentOrder.order_number
     };
 
-    if (!editingId) {
-      // AP-097: the same order entered twice by different people.
-      const gate = await duplicateGate(supabase, "order", { customer_id: parsed.data.customer_id, quote_id: parsed.data.quote_id || null,
-        order_value: parsed.data.order_value ?? null, production_profile_id: parsed.data.production_profile_id || null,
-        production_quantity_kg: parsed.data.production_quantity_kg ?? null }, input.confirm_duplicate);
-      if (gate.blocked) return { success: false, error: duplicateMessage(gate.matches), duplicates: gate.matches };
-    }
     const result = await supabase.rpc("save_order_atomic", {
       p_order_id: editingId,
       p_order: payload

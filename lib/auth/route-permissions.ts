@@ -163,6 +163,11 @@ const roleRules: RoleRule[] = [
   { prefix: "/orders/credit", roles: ["owner", "admin", "accounts", "sales_manager", "sales"] },
   { prefix: "/production/drafts", roles: ["owner", "admin", "production_manager", "factory_manager", "sales_manager"] },
   { prefix: "/invoices/drafts", roles: ["owner", "admin", "accounts"] },
+  // FS-24: dispatch follows e-way bills here; returns stay with accounts. FS-58: borrowed job-work metal.
+  { prefix: "/invoices/gst-queue", roles: ["owner", "admin", "accounts", "dispatch_manager", "dispatch"] },
+  { prefix: "/invoices/gst-returns", roles: ["owner", "admin", "accounts"] },
+  { prefix: "/inventory/customer-metal/borrows/new", roles: ["owner", "admin", "inventory_manager", "factory_manager", "production_manager"] },
+  { prefix: "/inventory/customer-metal", roles: ["owner", "admin", "inventory_manager", "factory_manager", "production_manager", "accounts", "quality"] },
   { prefix: "/invoices/tax-rules", roles: ["owner", "admin", "accounts"] },
   { prefix: "/payments/bank", roles: ["owner", "admin", "accounts"] },
   { prefix: "/payments/reminders", roles: ["owner", "admin", "accounts"] },

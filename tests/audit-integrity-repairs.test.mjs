@@ -77,7 +77,7 @@ test('database audit invariants with active transaction guards', async t => {
       try {
         const material=nid(9103);
         await f.seed("insert into packaging_materials(id,company_id,material_code,material_name,material_type,unit,current_stock,consumption_rate) values($1,$2,'FIX-FILM','Film','stretch_film','meter',0,1)",[material,i.company]);
-        const [purchase]=await f.asUser("insert into packaging_material_purchases(company_id,purchase_number,material_id,vendor_id,quantity,unit,rate,tax_amount,payment_status,total_amount) values($1,'FIX-PMP',$2,$3,100,'meter',10,0,'unpaid',1000) returning id",[i.company,material,i.vendor],i.productionManager);
+        const [purchase]=await f.asOwnerFor("insert into packaging_material_purchases(company_id,purchase_number,material_id,vendor_id,quantity,unit,rate,tax_amount,payment_status,total_amount) values($1,'FIX-PMP',$2,$3,100,'meter',10,0,'unpaid',1000) returning id",[i.company,material,i.vendor],i.productionManager);
         const balance=async()=>Object.values(await f.one(`
           select m.current_stock packaging,i.current_stock central,
             (select sum(private.fs_inventory_delta(movement_type,quantity)) from inventory_movements
@@ -85,10 +85,10 @@ test('database audit invariants with active transaction guards', async t => {
           from packaging_materials m join inventory_items i on i.company_id=m.company_id and i.item_code='PKG-FIX-FILM'
           where m.id=$1`,[material])).map(Number);
         assert.deepEqual(await balance(),[100,100,100]);
-        await f.asUser('update packaging_material_purchases set rate=11 where id=$1',[purchase.id],i.productionManager);
+        await f.asOwnerFor('update packaging_material_purchases set rate=11 where id=$1',[purchase.id],i.productionManager);
         assert.deepEqual(await balance(),[100,100,100]);
         await f.seed('update packaging_materials set current_stock=99 where id=$1',[material]);
-        await assert.rejects(() => f.asUser('update packaging_material_purchases set quantity=101 where id=$1',[purchase.id],i.productionManager),
+        await assert.rejects(() => f.asOwnerFor('update packaging_material_purchases set quantity=101 where id=$1',[purchase.id],i.productionManager),
           error => error.code === '23514' && /Stock ledger disagrees with packaging/.test(error.message));
         assert.equal(Number((await f.one('select quantity from packaging_material_purchases where id=$1',[purchase.id])).quantity),100);
         assert.deepEqual(await balance(),[99,100,100]);

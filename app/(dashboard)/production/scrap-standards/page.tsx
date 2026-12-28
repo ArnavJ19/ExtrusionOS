@@ -1,3 +1,4 @@
+import { machineIdentities } from "@/lib/data/record-reads";
 import { redirect } from "next/navigation";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -8,7 +9,7 @@ export default async function ScrapStandardsPage() {
   const context = await getSessionContext();
   if (context.dealerId || !["owner", "admin", "factory_manager", "production_manager", "production", "inventory_manager"].includes(context.role)) redirect("/production");
   const supabase = await createClient();
-  const { data } = await supabase.from("machines").select("id, machine_name").eq("company_id", context.companyId).eq("machine_type", "extrusion_press").eq("is_active", true).order("machine_name").limit(50);
+  const { data } = await machineIdentities(supabase, context.companyId).eq("machine_type", "extrusion_press").eq("is_active", true).order("machine_name").limit(50);
   const presses = (data ?? []).map((row: { id: string; machine_name: string | null }) => ({ id: row.id, name: row.machine_name ?? "Press" }));
   return <div className="mx-auto max-w-5xl space-y-5">
     <div><p className="text-xs font-black uppercase tracking-[0.16em] text-orange">Production</p><h1 className="text-2xl font-black">Scrap standards</h1>

@@ -13,6 +13,9 @@ export async function buildWorkflowBrowserBundle() {
       export function createClient(){return {from(table){let single=false;const filters=[];const q={select(){return q},eq(key,value){filters.push([key,value]);return q},neq(){return q},is(){return q},order(){return q},limit(){return q},or(){return q},ilike(){return q},in(){return q},maybeSingle(){single=true;return q},then(resolve,reject){let data=table==="aluminium_profiles"?[profile]:table==="customers"?[customer]:table==="orders_authorized"?[order]:[];if(table==="company_settings_authorized")data={default_quote_validity_days:15,default_gst_percent:18,default_margin_percent:10,default_conversion_charge_per_kg:30,minimum_margin_percent:8};else if(single)data=data[0]??null;return Promise.resolve({data,error:null}).then(resolve,reject)}};return q}};}
     `,
     "@/lib/actions/quotes-orders": `export async function saveQuoteAction(input){window.fixture.quoteWrites.push(input);return {success:true,quoteId:"${workflowId(999)}"}} export async function updateQuoteStatusAction(){return {success:false,error:"Not part of the fixture"}}`,
+    // The signed link of an issued document is made on the server; tests/fs-document-verification.test.mjs covers it.
+    "@/lib/actions/document-link": `export async function customerDocumentLinkAction(){return null}`,
+    "@/lib/actions/record-picker": `export async function searchRecordsAction(){return {success:true,options:[],more:false}}`,
     "@/lib/actions/costing-rates": `export async function costingRateAction(){return {success:false,error:"Approved rates are outside this fixture"}}`,
     "@/lib/actions/profile-technical-options": `export async function profileTechnicalAction(){return {success:false,error:"Technical approval is outside this entry fixture"}}`,
     "@/lib/actions/transaction-evidence": `export async function materialSuggestionsAction(){return {success:false,error:"Material suggestions are outside this entry fixture"}}export async function orderTransactionProgressAction(){return {success:false,error:"Progress is outside this entry fixture"}}`,
@@ -64,6 +67,7 @@ export async function buildWorkflowBrowserBundle() {
     document.querySelectorAll("[data-workflow-screen]").forEach(button=>button.addEventListener("click",()=>window.renderWorkflow(button.dataset.workflowScreen)));
   ` }, bundle: true, write: false, platform: "browser", format: "iife", jsx: "automatic", plugins: [{ name: "workflow-fixture-boundaries", setup(api) {
     api.onResolve({ filter: /^(?:@\/lib\/(?:auth|supabase\/(?:browser|server)|reports\/pcda\/(?:readiness|templates)|actions\/(?:quotes-orders|costing-rates|profile-technical-options|transaction-evidence|subscriptions|exception-requests|repeat-quote|in-task-customers|instant-search|order-stage-age|dispatches|dispatch-order-balance|downstream-context|physical-bundles))|@\/components\/modules\/shared\/pcda-line-report-controls|@\/components\/modules\/home-work\/related-work-panel|next\/(?:navigation|link)|sonner)$/ }, ({ path }) => ({ path, namespace: "fixture" }));
+    api.onResolve({ filter: /^@\/lib\/actions\/(?:document-link|record-picker)$/ }, ({ path }) => ({ path, namespace: "fixture" }));
     api.onResolve({ filter: /^@\/lib\/actions\/autopilot$/ }, ({ path }) => ({ path, namespace: "fixture" }));
     api.onResolve({ filter: /^@\/lib\/actions\/dispatch-loading$/ }, ({ path }) => ({ path, namespace: "fixture" }));
     api.onResolve({ filter: /^@\/components\/modules\/dispatches\/customer-confirmation-panel$/ }, ({ path }) => ({ path, namespace: "fixture" }));

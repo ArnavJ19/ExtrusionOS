@@ -1,3 +1,4 @@
+import { profileIdentities } from "@/lib/data/record-reads";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -27,7 +28,7 @@ export default async function ShortLengthsPage({ searchParams }: { searchParams:
   const db = await createClient();
   const [result, profiles] = await Promise.all([
     db.rpc("get_short_length_market", { p_page: page, p_search: q }),
-    mayPrice ? db.from("aluminium_profiles").select("id, profile_code, profile_name").eq("company_id", session.companyId).eq("is_active", true)
+    mayPrice ? profileIdentities(db, session.companyId).eq("is_active", true)
       .ilike("profile_code", `%${q}%`).order("profile_code").limit(40) : null,
   ]);
   const data = register.safeParse(result.data);

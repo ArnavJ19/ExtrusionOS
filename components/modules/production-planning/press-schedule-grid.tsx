@@ -1,6 +1,7 @@
 "use client";
 
 import { ShowMore } from "@/components/ui/show-more";
+import { barPercent } from "@/lib/calculations/share";
 import { useEffect, useMemo, useState, useTransition, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, LockKeyhole, Send } from "lucide-react";
@@ -255,24 +256,24 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
         </div>
 
         <div className="mt-5 grid gap-4 lg:grid-cols-6">
-          <label className="block space-y-1.5 lg:col-span-2">
+          <label className="block space-y-1.5 lg:col-span-3">
             <span className="form-label">Production job</span>
             <select className="form-input" value={selectedJobId} onChange={(event) => selectJob(event.target.value)} disabled={!canUpdate || isPending || !!editing}>
               {editing ? <option value={editing.production_job_id}>{jobsById.get(editing.production_job_id)?.job_number ?? "Scheduled job"}</option>
                 : schedulableJobs.map((job) => <option key={job.id} value={job.id}>{job.job_number} · {job.order?.order_number ?? "Order"} · {job.profile?.profile_code ?? "Profile"}</option>)}
             </select>
           </label>
-          <label className="block space-y-1.5 lg:col-span-2">
+          <label className="block space-y-1.5 lg:col-span-3">
             <span className="form-label">Extrusion press</span>
             <select className="form-input" value={selectedPressId} onChange={(event) => { setSelectedPressId(event.target.value); setNotice(null); }} disabled={!canUpdate || isPending}>
               {presses.map((press) => <option key={press.id} value={press.id}>{press.machine_name} · {press.status}{advice?.ok && advice.recommended === press.id ? " · recommended" : ""}</option>)}
             </select>
           </label>
-          <label className="block space-y-1.5">
+          <label className="block space-y-1.5 lg:col-span-2">
             <span className="form-label">Start</span>
             <input className="form-input" type="datetime-local" value={plannedStart} onChange={(event) => setPlannedStart(event.target.value)} disabled={!canUpdate || isPending} />
           </label>
-          <label className="block space-y-1.5">
+          <label className="block space-y-1.5 lg:col-span-2">
             <span className="form-label">End</span>
             <input className="form-input" type="datetime-local" value={plannedEnd} onChange={(event) => setPlannedEnd(event.target.value)} required disabled={!canUpdate || isPending} />
           </label>
@@ -284,7 +285,7 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
             <span className="form-label">Sequence</span>
             <input className="form-input" type="number" min="0" value={sequence} onChange={(event) => setSequence(event.target.value)} disabled={!canUpdate || isPending} />
           </label>
-          <div className="flex flex-wrap items-end gap-2 lg:col-span-4">
+          <div className="flex flex-wrap items-end gap-2 lg:col-span-6">
             {canSuggest && <Button type="button" variant="secondary" onClick={suggestSlot} disabled={isPending || !selectedJobId || !selectedPressId}>Find feasible slot</Button>}
             <Button type="button" onClick={scheduleJob} disabled={!canUpdate || isPending || (!editing && !schedulableJobs.length) || !presses.length}>
               {editing ? "Save slot move" : "Schedule Job"}
@@ -337,7 +338,7 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
                       </div>
                       {duration > 0 && <div className="mt-2 space-y-1">
                         <span className="text-xs font-bold text-slate-700">{duration} min reserved</span>
-                        <div aria-hidden="true" className="h-1.5 rounded-full bg-slate-200"><div className="h-full min-w-1 rounded-full bg-orange" style={{ width: `${Math.min(duration / 480 * 100, 100)}%` }} /></div>
+                        <div aria-hidden="true" className="h-1.5 rounded-full bg-slate-200"><div className="h-full min-w-1 rounded-full bg-orange" style={{ width: `${barPercent(duration, 480)}%` }} /></div>
                       </div>}
                       <div className="mt-3 flex flex-wrap gap-2">
                         {movable && <Button type="button" variant="secondary" onClick={() => beginMove(slot)}>Move slot</Button>}

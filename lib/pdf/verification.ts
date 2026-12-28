@@ -2,7 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { customerDocumentOrigin, customerTokenSecret } from "../communications/customer-confirmation.ts";
 
-export const verificationKinds = ["quote", "invoice", "challan", "packing-list", "credit-note"] as const;
+export const verificationKinds = ["quote", "invoice", "challan", "packing-list", "credit-note",
+  "test-certificate", "gate-pass", "scrap-invoice", "payment-voucher", "statement", "rate-card", "job-work-challan", "system-quote"] as const;
 const referenceSchema = z.tuple([z.enum(verificationKinds), z.string().guid(), z.string().guid(), z.number().int().positive()]);
 type Reference = z.infer<typeof referenceSchema>;
 

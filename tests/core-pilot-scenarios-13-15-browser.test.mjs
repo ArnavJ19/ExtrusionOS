@@ -261,7 +261,7 @@ test("Scenario 15: a closed month blocks posting until a different person approv
     const closedOverview = await f.call("ap_period", "overview", {}, periodIds.accounts);
     assert.ok(closedOverview.locked_through.startsWith(target.month), "the displayed month close moved the books lock");
     assert.ok(directInvoiceDate > closedOverview.locked_through, "the direct-table probe uses a period after the lock so RLS is tested independently");
-    await assert.rejects(directInvoiceInsert, /row-level security policy/i, "accounts cannot bypass invoice writes with direct table SQL");
+    await assert.rejects(directInvoiceInsert, /permission denied for table invoices/, "accounts cannot bypass invoice writes with direct table SQL");
     await assert.rejects(insertLateInvoice, /without an approved reopen/);
 
     const closedCard = accountsPage.getByRole("listitem").filter({ hasText: target.label });

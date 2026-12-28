@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { answerRecordPicker, recordPickerStub } from "./record-picker-boundary.mjs";
 import { readFileSync } from "node:fs";
 import { build } from "esbuild";
 import postcss from "postcss";
@@ -30,7 +31,8 @@ export async function createBatch6BrowserFixture(kind = "ops") {
   const post = name => `async function(...args){const response=await fetch('/b6',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'${name}',args,actor:window.config.userId})});return response.json()}`;
   const aliases = {
     "next/link": "import React from 'react';export default function Link({href,children,onClick,prefetch,...props}){return <a href={href} onClick={event=>{event.preventDefault();onClick?.(event);window.navigations.push(href)}} {...props}>{children}</a>}",
-    "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++},push:href=>window.navigations.push(href),replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';",
+    "next/navigation": "export const useRouter=()=>({refresh:()=>{window.refreshes++},push:href=>window.navigations.push(href),replace:href=>window.navigations.push(href)});export const usePathname=()=>window.pathname||'/';export const useSearchParams=()=>new URLSearchParams(location.search);",
+    "@/lib/actions/record-picker": recordPickerStub("window.config.userId"),
     "@/lib/actions/autopilot": "export async function autopilotAction(rpc,command,payload={}){window.calls.push({rpc,command});const response=await fetch('/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({rpc,command,payload,actor:window.config.userId})});return response.json()}",
     "@/lib/actions/autopilot-batch6": ["exportEinvoiceAction", "importIrnAction", "importTdsStatementAction", "billetOptionsAction", "chooseBilletLengthAction"].map(n => `export const ${n}=${post(n)};`).join(""),
     "@/lib/actions/physical-bundles": "export async function recordPhysicalBundleAction(){return {success:false,error:'Not used in this fixture'}};export async function listPhysicalBundlesAction(){return {success:true,data:{items:[]}}}"
@@ -91,6 +93,9 @@ export async function createBatch6BrowserFixture(kind = "ops") {
       } else if (path === "/b6") {
         const { name, args, actor } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
         json(response, 200, await serialized(async () => { await as(b, actor); return b.actions[name](...args); }));
+      } else if (path === "/record-picker") {
+        const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        json(response, 200, await serialized(() => answerRecordPicker(f, body)));
       } else if (path === "/bundle.js") { response.setHeader("content-type", "text/javascript"); response.end(bundle.outputFiles[0].text); }
       else if (path === "/style.css") { response.setHeader("content-type", "text/css"); response.end(css.css); }
       else {

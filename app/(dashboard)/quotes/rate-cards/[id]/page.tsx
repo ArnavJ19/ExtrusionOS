@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { RateCardRecord } from "@/components/modules/autopilot-batch9/rate-cards";
 import { getSessionContext } from "@/lib/auth";
 import { RATE_CARD_MAKERS, RATE_CARD_READERS } from "@/lib/autopilot-batch9/commands";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 export default async function RateCardPage({ params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
@@ -14,5 +15,6 @@ export default async function RateCardPage({ params }: { params: Promise<{ id: s
   return <div className="mx-auto max-w-4xl space-y-5">
     <PageHeader density="compact" title="Rate card" description="What the customer receives: selling prices, validity and GST." actions={<Link href="/quotes/rate-cards" className="text-sm font-bold underline">All rate cards</Link>} />
     <RateCardRecord id={id} canShare={(RATE_CARD_MAKERS as readonly string[]).includes(context.role)} />
+    <RecordHistory type="rate_card" id={id} />
   </div>;
 }

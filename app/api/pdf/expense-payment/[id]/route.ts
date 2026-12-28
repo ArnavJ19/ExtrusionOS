@@ -1,3 +1,4 @@
+import { documentVerificationLink } from "@/lib/pdf/verification";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth";
@@ -24,7 +25,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       .eq("company_id", context.companyId).eq("id", payment.data.expense_ledger_id).maybeSingle()
   ]);
   if (company.error || expense.error || !company.data || !expense.data) return NextResponse.json({ error: "Expense data is unavailable." }, { status: 503 });
-  const bytes = await buildVoucherPdf({ ...supplierPaymentVoucher({ company: company.data, payment: payment.data, expense: expense.data }), logo: await loadCompanyLogo(company.data.logo_url) });
+  const bytes = await buildVoucherPdf({ ...supplierPaymentVoucher({ company: company.data, payment: payment.data, expense: expense.data }),
+    verificationUrl: payment.data.status === "reversed" ? null : documentVerificationLink(["payment-voucher", context.companyId, parsed.data, 1]), logo: await loadCompanyLogo(company.data.logo_url) });
   return new NextResponse(Buffer.from(bytes), { headers: { "Content-Type": "application/pdf",
     "Content-Disposition": `inline; filename="payment-voucher-${parsed.data}.pdf"`, "Cache-Control": "private, no-store" } });
 }

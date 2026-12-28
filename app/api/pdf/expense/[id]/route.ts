@@ -15,7 +15,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const supabase = await createClient();
   const [company, expense, payments, credits] = await Promise.all([
     supabase.from("companies").select("name, legal_name, logo_url, gst_number, billing_address, city, state, pincode").eq("id", context.companyId).maybeSingle(),
-    supabase.from("expense_ledger_authorized").select("*").eq("company_id", context.companyId).eq("id", parsed.data).maybeSingle(),
+    supabase.from("expense_ledger_authorized").select("id, company_id, expense_number, source_module, source_table, source_record_id, source_label, expense_category, expense_subcategory, vendor_name_snapshot, description, quantity, unit, base_amount, tax_amount, freight_amount, discount_amount, total_amount, currency, amount_paid, refunded_amount, credited_amount, balance_amount, payment_status, payment_method, invoice_number, invoice_date, due_date, department, approval_status, approved_at, notes, created_at").eq("company_id", context.companyId).eq("id", parsed.data).maybeSingle(),
     supabase.from("expense_payments").select("payment_date, amount_paid, payment_method, reference_number, status").eq("company_id", context.companyId).eq("expense_ledger_id", parsed.data).order("payment_date"),
     supabase.from("expense_supplier_credits").select("credit_type, credit_date, amount, reference_number, status").eq("company_id", context.companyId).eq("expense_ledger_id", parsed.data).order("credit_date")
   ]);

@@ -6,6 +6,7 @@ import { alloyLimitsSchema } from "@/lib/quality/alloy-specifications";
 import { ApproveAlloySpecification } from "@/components/modules/quality/alloy-specification-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { formatDateTime } from "@/lib/utils/format";
+import { RecordHistory } from "@/components/modules/shared/record-history";
 
 export default async function AlloySpecificationDetail({ params }: { params: Promise<{ id: string }> }) {
   const context = await getSessionContext();
@@ -25,5 +26,6 @@ export default async function AlloySpecificationDetail({ params }: { params: Pro
     {limits.success && data.status === "draft" && data.created_by !== context.userId && ["owner", "quality"].includes(context.role) ? <ApproveAlloySpecification id={id} /> : null}
     {data.status === "draft" && data.created_by === context.userId ? <p>A different quality approver or owner must approve this draft.</p> : null}
     <Link href="/quality/alloy-specifications/database" className="mt-4 inline-flex min-h-10 items-center font-bold text-orange">Back to specification database</Link>
+    <RecordHistory type="alloy_specification" id={id} />
   </div>;
 }

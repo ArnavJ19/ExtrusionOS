@@ -49,7 +49,7 @@ test("applying the repair again changes nothing", async () => {
   await f.db.exec("reset role");
   const body = async () => (await f.db.query("select prosrc from pg_proc where oid='private.replace_profile_routing_atomic(uuid,jsonb)'::regprocedure")).rows[0].prosrc;
   const before = await body();
-  assert.match(before, /rows from \(jsonb_to_recordset/);
+  assert.doesNotMatch(before, /with ordinality as step\(\s+stage_name text/, "the form PostgreSQL refuses is gone");
   await f.db.exec(migration.replace(/^begin;$/m, "").replace(/^commit;$/m, ""));
   assert.equal(await body(), before);
 });

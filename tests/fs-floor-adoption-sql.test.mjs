@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { floorShiftJobsSchema } from "../lib/floor/shift-jobs.ts";
+import { floorShiftJobsSchema, floorStationWorkSchema } from "../lib/floor/shift-jobs.ts";
+import { MEDIA_PARENTS, STATION_WORK } from "../lib/floor/shop-floor.ts";
 import { createNov7Fixture, nids as i } from "../scripts/lib/nov-batch7-fixture.mjs";
 
 let f;
@@ -109,4 +110,53 @@ test("floor entry timing counts actual saved events, late submissions and missin
   assert.deepEqual(counts("press", "press_tap"), [4, 2, 1]);
   assert.equal((await read(i.foreign)).rows.every(row => row.recorded === 0), true);
   for (const actor of [i.production, i.sales, i.dealer, i.viewer]) await assert.rejects(() => read(actor), denied);
+});
+
+test("FS-34 each station lists its own work for this shift, for the roles that do it", async () => {
+  const at = "2026-12-05T21:45:00Z";
+  await f.seed("delete from public.factory_calendar_settings where company_id = $1", [i.company]);
+  await f.seed("update public.production_plan_slots set status = 'cancelled' where company_id = $1", [i.company]);
+  await f.seed("update public.production_jobs set machine_id = $2, planned_date = '2026-12-05', shift = 'C', status = 'in_progress' where id = $1", [i.job1, i.press1]);
+  await f.seed("update public.production_jobs set machine_id = $2, planned_date = '2026-12-05', shift = 'C', status = 'ready' where id = $1", [i.job2, i.press1]);
+  const [now, later, gone, inside, foreign] = [f.nextId(), f.nextId(), f.nextId(), f.nextId(), f.nextId()];
+  await f.seed(`insert into public.foundry_batches(id,company_id,batch_number,production_date,status,alloy,temper,billet_length_mm,billet_diameter_mm,billet_count,batch_sequence,furnace_name,furnace_number) values
+    ($1,$4,'HEAT-NOW','2026-12-05','planned','6063','T5',500,152,10,1,'Furnace 1','F1'),($2,$4,'HEAT-LATER','2026-12-09','planned','6063','T5',500,152,10,1,'Furnace 1','F1'),($3,$4,'HEAT-DONE','2026-12-05','ready','6063','T5',500,152,10,1,'Furnace 1','F1'),($5,$6,'HEAT-OTHER','2026-12-05','planned','6063','T5',500,152,10,1,'Furnace 1','F1')`,
+    [now, later, gone, i.company, foreign, i.foreignCompany]);
+  await f.seed(`insert into public.gate_visits(id,company_id,kind,name,purpose,vehicle,entered_by) values($1,$2,'vehicle','Driver','Collect sections','GJ01AB1234',$3)`, [inside, i.company, i.owner]);
+  const list = async station => {
+    const [row] = await query("select private.floor_station_work($1,$2,$3,$4) work", [i.company, i.production, station, at]);
+    return floorStationWorkSchema.parse(row.work);
+  };
+  assert.deepEqual((await list("saw")).items.map(item => [item.kind, item.id]), [["job", i.job1]]);
+  assert.deepEqual((await list("stores")).items.filter(item => item.kind === "material").map(item => item.id), [i.job2]);
+  const furnace = (await list("furnace")).items.map(item => item.id);
+  assert.ok(furnace.includes(now) && !furnace.includes(later) && !furnace.includes(gone) && !furnace.includes(foreign));
+  assert.ok((await list("gate")).items.some(item => item.id === inside && item.number === "GJ01AB1234"));
+  for (const station of ["ageing", "qc_bench", "packing"]) await list(station);
+
+  const people = { owner: i.owner, production: i.production, viewer: i.viewer, sales: i.sales };
+  for (const [station, work] of Object.entries(STATION_WORK)) {
+    if (station === "press") continue;
+    for (const [role, user] of Object.entries(people)) {
+      const call = () => f.asUser("select public.get_floor_station_work($1) work", [station], user);
+      if (work.roles.includes(role)) assert.equal((await call())[0].work.station, station);
+      else await assert.rejects(call, denied, `${role} ${station}`);
+    }
+    await assert.rejects(() => f.asUser("select public.get_floor_station_work($1)", [station], i.dealer), denied);
+  }
+  await assert.rejects(() => f.asUser("select public.get_floor_station_work('press')", [], i.owner), denied);
+});
+
+test("FS-87 the app and the database accept photos on the same records, and only on the company's own", async () => {
+  const rows = await query("select parent_kind, table_name from private.fs_media_parents order by 1");
+  assert.deepEqual(rows.map(row => row.parent_kind), [...MEDIA_PARENTS].sort());
+  const [check] = await query("select pg_get_constraintdef(oid) text from pg_constraint where conname = 'fs87_floor_media_parent'");
+  for (const { parent_kind: kind, table_name: table } of rows) {
+    assert.ok(check.text.includes(`'${kind}'`), kind);
+    const [answer] = await query("select private.fsf_parent_ok($1,$2,$3) ok, to_regclass('public.' || $4) is not null known", [i.company, kind, f.nextId(), table]);
+    assert.deepEqual(answer, { ok: false, known: true }, kind);
+  }
+  const [die] = await query("select id from public.dies where company_id = $1 limit 1", [i.company]);
+  const own = await query("select private.fsf_parent_ok($1,'die',$3) own, private.fsf_parent_ok($2,'die',$3) other", [i.company, i.foreignCompany, die.id]);
+  assert.deepEqual(own[0], { own: true, other: false });
 });
