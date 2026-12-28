@@ -5,7 +5,7 @@ set local statement_timeout = '60s';
 -- Bind replay lookup to the already validated request identifier. PL/pgSQL
 -- does not qualify a variable declared in the function body by function name.
 do $migration$
-declare definition text := pg_get_functiondef('private.issue_work_order_spare(uuid,uuid,jsonb)'::regprocedure);
+declare definition text := replace(pg_get_functiondef('private.issue_work_order_spare(uuid,uuid,jsonb)'::regprocedure),chr(13),'');
   anchor constant text := 'x.request_id=issue_work_order_spare.request_id';
 begin
   if length(definition) - length(replace(definition, anchor, '')) <> length(anchor) then
@@ -44,8 +44,7 @@ create trigger guard_work_order_net_spare_requirement before insert or update of
 -- to its original rounded invoice rate, the accepted quote's residual cannot
 -- absorb the financial difference from the intervening posted amendment.
 do $migration$
-declare definition text := pg_get_functiondef(
-  'private.exact_quote_invoice_goods_amount(public.packing_list_items,text,numeric,numeric,numeric)'::regprocedure);
+declare definition text := replace(pg_get_functiondef('private.exact_quote_invoice_goods_amount(public.packing_list_items,text,numeric,numeric,numeric)'::regprocedure),chr(13),'');
   anchor constant text := '  select coalesce(sum(ii.quantity), 0), coalesce(sum(ii.line_total), 0) into prior_kg, prior_amount';
 begin
   if length(definition) - length(replace(definition, anchor, '')) <> length(anchor) then

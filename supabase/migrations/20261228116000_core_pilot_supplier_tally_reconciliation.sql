@@ -67,8 +67,8 @@ revoke all on function private.pilot_tally_supplier_rows(uuid,date,jsonb) from p
 
 do $migration$
 declare
-  dashboard text := pg_get_functiondef('public.fs_finance_tally(text,jsonb)'::regprocedure);
-  checklist text := pg_get_functiondef('private.ap5_close_checklist(uuid,date)'::regprocedure);
+  dashboard text := replace(pg_get_functiondef('public.fs_finance_tally(text,jsonb)'::regprocedure),chr(13),'');
+  checklist text := replace(pg_get_functiondef('private.ap5_close_checklist(uuid,date)'::regprocedure),chr(13),'');
   comparison constant text := $old$  with comparison as (select * from private.fs_tally_customer_rows(c.company_id, v_end, r.trial_balance))
   select count(*) filter (where x.state <> 'Matched'), count(*), (select coalesce(jsonb_agg(to_jsonb(y) order by
     (y.state = 'Matched'), y.customer, y.customer_id), '[]') from (

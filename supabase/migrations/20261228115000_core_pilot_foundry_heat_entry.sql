@@ -5,7 +5,7 @@ set local statement_timeout = '60s';
 -- The existing operational form sends the measured charge mode and the existing
 -- SQL writer owns validation, revision and audit. Keep its grants and guards.
 do $migration$
-declare definition text := pg_get_functiondef('public.save_foundry_record(text,uuid,uuid,timestamptz,jsonb)'::regprocedure);
+declare definition text := replace(pg_get_functiondef('public.save_foundry_record(text,uuid,uuid,timestamptz,jsonb)'::regprocedure),chr(13),'');
   anchor constant text := $text$    v_fields := array['batch_number','furnace_number','furnace_name','batch_sequence','production_date','scrap_id','external_source_id',$text$;
 begin
   if length(definition)-length(replace(definition,anchor,'')) <> length(anchor) then

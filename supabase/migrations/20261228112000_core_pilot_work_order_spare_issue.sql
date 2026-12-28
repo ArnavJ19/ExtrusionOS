@@ -78,9 +78,9 @@ $$;
 revoke all on function private.issue_work_order_spare(uuid,uuid,jsonb) from public, anon, authenticated, service_role;
 
 do $migration$
-declare definition text := pg_get_functiondef('public.die_engineering_command(text,jsonb)'::regprocedure);
-  view_definition text := pg_get_functiondef('private.p9_work_order_view(uuid,uuid,boolean,uuid)'::regprocedure);
-  release_definition text := pg_get_functiondef('private.return_machine_to_service_atomic(uuid,text)'::regprocedure);
+declare definition text := replace(pg_get_functiondef('public.die_engineering_command(text,jsonb)'::regprocedure),chr(13),'');
+  view_definition text := replace(pg_get_functiondef('private.p9_work_order_view(uuid,uuid,boolean,uuid)'::regprocedure),chr(13),'');
+  release_definition text := replace(pg_get_functiondef('private.return_machine_to_service_atomic(uuid,text)'::regprocedure),chr(13),'');
   auth_anchor constant text := '  elsif p_command in (''work_order.start'',''work_order.part'',''work_order.complete'') then a := private.olo_actor(private.olo_reader_roles());';
   case_anchor constant text := '  when ''work_order.start'', ''work_order.part'', ''work_order.complete'' then';
   view_anchor constant text := '''quantity_required'', x.quantity_required, ''current_stock'', s.current_stock, ''shortage'', greatest(x.quantity_required - coalesce(s.current_stock, 0), 0),';

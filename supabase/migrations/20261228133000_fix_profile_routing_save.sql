@@ -29,6 +29,8 @@ begin
   if v_oid is null then raise exception 'Function % was not found', v_target; end if;
   v_def := replace(pg_get_functiondef(v_oid), E'\r\n', E'\n');
   if position(v_new in v_def) > 0 then return; end if; -- already corrected
+  -- The hosted database already has a version that numbers the steps with jsonb_array_elements (20261224112000).
+  if position('from jsonb_array_elements(p_steps) with ordinality' in v_def) > 0 and position('with ordinality as step(' in v_def) = 0 then return; end if;
   if position(v_old in v_def) = 0 then raise exception 'Expected query was not found in %', v_target; end if;
   execute replace(v_def, v_old, v_new);
 end

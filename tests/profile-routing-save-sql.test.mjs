@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createCommercialFixture } from "../scripts/lib/commercial-upgrade-fixture.mjs";
 
-const migration = readFileSync(new URL("../supabase/migrations/20261227133000_fix_profile_routing_save.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../supabase/migrations/20261228133000_fix_profile_routing_save.sql", import.meta.url), "utf8");
 let f;
 test.before(async () => { f = await createCommercialFixture(); });
 test.after(async () => { await f?.close(); });

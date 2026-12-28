@@ -1,5 +1,23 @@
 # Core pilot migration and recovery evidence
 
+## On this branch (28 December 2026)
+
+The core pilot repairs were moved onto the latest `main` without the door and window work. They carry new numbers so that a fresh replay applies them after everything already on `main` and on the hosted database. A trial of all fifteen on the hosted database passed on 28 December 2026 and was rolled back. None of them is applied there.
+
+Hosted keeps Windows line endings in many older functions, so each migration that changes a function by its text removes them first.
+
+| Number in the reports below | File on this branch |
+| --- | --- |
+| `20261220110000` to `20261220120000` | `20261228110000` to `20261228120000`, same names |
+| `20261223100000_fix_ambiguous_function_aliases` | `20261228130000`. The billet length part was removed: `20261226110000_press_limits_read` already corrects it |
+| `20261223110000_screen_read_columns` | `20261228131000` |
+| `20261223120000_core_pilot_period_posting_serialization` | `20261228132000` |
+| `20261223140000_fix_profile_routing_save` | `20261228133000`. Hosted already has this repair in another form, which the file accepts |
+| `20261223150000_dealer_login_boundary` | Not included. Replaced by `20261224700000_dealer_login_boundary` on `main` |
+
+The pilot packaging script and its overlay list are also left out: they existed to separate the core files from the mixed working tree. The rest of this document is the earlier evidence, for the numbers and packages of that time.
+
+
 ## Release chain
 
 The tested core-only source is the plain candidate package `core-pilot-candidate-v3`, manifest SHA-256 `82efe4a4e2b7299675a4a2b701eb8aa38af90843583dd596eb75afe1c6ef448b`. It contains 4,969 source paths and the 543-migration chain from the clean final-development tree. The package's migration checksum check passed for all 543 files. The PostgreSQL 17 replay also applied two baseline files and all 543 migrations in order.

@@ -9,7 +9,7 @@ alter table public.accounting_period_locks alter column set_at set default clock
 -- Legacy Settings can advance the books lock after the existing close checks.
 -- Corrections use the period-specific approval window without moving that lock.
 do $migration$
-declare definition text := pg_get_functiondef('private.set_books_locked_through(date,text)'::regprocedure);
+declare definition text := replace(pg_get_functiondef('private.set_books_locked_through(date,text)'::regprocedure),chr(13),'');
   anchor constant text := $text$  perform 1 from public.companies where id=c.company_id for update;
   if private.books_locked_through(c.company_id) is null or p_locked_through>private.books_locked_through(c.company_id) then$text$;
 begin

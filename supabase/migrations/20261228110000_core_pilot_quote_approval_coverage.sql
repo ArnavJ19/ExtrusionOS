@@ -23,7 +23,7 @@ revoke all on function private.pilot_missing_quote_approval_types(uuid)
 
 do $migration$
 declare
-  definition text := pg_get_functiondef('private.p20_gate_states(uuid,jsonb,text,text[])'::regprocedure);
+  definition text := replace(pg_get_functiondef('private.p20_gate_states(uuid,jsonb,text,text[])'::regprocedure),chr(13),'');
   anchor constant text := 'else v_detail := format(''%s approved pricing rule(s) in effect, each approved by a second person'', v_n); end if;';
 begin
   if length(definition) - length(replace(definition, anchor, '')) <> length(anchor) then

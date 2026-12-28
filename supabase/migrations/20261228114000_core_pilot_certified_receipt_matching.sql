@@ -43,9 +43,9 @@ revoke all on function private.pilot_purchase_receipt_match(uuid,uuid,uuid) from
 
 do $migration$
 declare
-  matcher text := pg_get_functiondef('private.fs_purchase_bill_match_raw(uuid,uuid)'::regprocedure);
-  posting text := pg_get_functiondef('private.fs_purchase_prepare_bill_post(text,jsonb)'::regprocedure);
-  loading text := pg_get_functiondef('private.fs_purchase_prepare_bill_load(text,jsonb)'::regprocedure);
+  matcher text := replace(pg_get_functiondef('private.fs_purchase_bill_match_raw(uuid,uuid)'::regprocedure),chr(13),'');
+  posting text := replace(pg_get_functiondef('private.fs_purchase_prepare_bill_post(text,jsonb)'::regprocedure),chr(13),'');
+  loading text := replace(pg_get_functiondef('private.fs_purchase_prepare_bill_load(text,jsonb)'::regprocedure),chr(13),'');
   amount_declaration constant text := 'v_received numeric; v_previously_billed numeric;';
   accepted_sum constant text := $text$    select coalesce(sum(rl.accepted_quantity),0) into v_received from public.purchase_receipt_lines rl
       where rl.purchase_order_line_id=v_item.purchase_order_line_id and rl.purchase_order_id=v_bill.purchase_order_id and rl.company_id=p_company_id;$text$;

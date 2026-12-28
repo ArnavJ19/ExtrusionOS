@@ -160,7 +160,7 @@ begin
     if active_signature is distinct from change.signature then
       if active_signature is not null then execute definition; end if;
       active_signature := change.signature;
-      definition := pg_get_functiondef(active_signature::regprocedure);
+      definition := replace(pg_get_functiondef(active_signature::regprocedure),chr(13),'');
     end if;
     if length(definition) - length(replace(definition, change.previous, '')) <> length(change.previous) then
       raise exception 'Review the installed definition of % before changing pilot billing', change.signature;
