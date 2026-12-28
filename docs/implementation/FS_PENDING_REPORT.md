@@ -9,14 +9,14 @@ Nine migrations were applied to AlExMS on 23 December 2026, one transaction each
 | Migration | Hosted |
 | --- | --- |
 | 20261224100000, 101000, 103000, 104000, 105000, 107000, 108000, 109000, 110000 | Applied. Do not edit these files; change them with a new migration. |
-| 20261224102000 (staff links, vendor links) | Held until this branch is deployed. It adds staff links that make an old query on the mobile tasks page ambiguous. |
-| 20261224106000 (direct write boundary) | Held until this branch is deployed. The deployed dealer stock and foundry heat status screens still write directly. Corrected on 26 December 2026, before it was applied anywhere: it had also closed the general record form's own writes (customers, vendors, stock items, machines, packaging). |
+| 20261224102000 (staff links, vendor links) | Applied and checked, 28 December 2026. All 119 planned keys are present and validated. |
+| 20261224106000 (direct write boundary) | Applied and checked, 28 December 2026. 255 direct write permissions were removed. |
 | 20261224111000 (stock movement paging) | Applied and checked, 24 December 2026. |
 | 20261224112000 (three commands that always failed) | Applied and checked, 24 December 2026. |
-| 20261227100000 (dealer and document contracts) | Not applied. Descriptions only: trigger purposes and state column reasons for tables that came with `main`. It can go in at any time. |
-| 20261227110000 (outsourced billet corrections) | Not applied. It can go in at any time; the outsourced billet edit form saves only once it is in. |
+| 20261227100000 (dealer and document contracts) | Applied, 28 December 2026. |
+| 20261227110000 (outsourced billet corrections) | Applied, 28 December 2026. |
 
-Order for release: deploy the app, check `/mobile/tasks`, dealer stock entry and a foundry heat status change, then apply 102000 and 106000.
+The app was deployed on 27 December 2026. On 28 December a rolled-back trial on the hosted database ran the mobile task read, dealer stock entry and a foundry heat status change, and then 102000 and 106000 were applied. The screens still need a look by signed-in staff.
 
 ## Faults found and fixed on the way
 
@@ -39,7 +39,7 @@ Order for release: deploy the app, check `/mobile/tasks`, dealer stock entry and
 | Item | State | Left for the owner or operations |
 | --- | --- | --- |
 | FS-01 | The six audit defects have permanent tests that run the database. | |
-| FS-03 | CI date failures fixed. | Turn on branch protection with `.github/rulesets/main-release-protection.json`. |
+| FS-03 | CI date failures fixed. Protection is on for `main`: a pull request and passing checks are required. | |
 | FS-08, 109 | Stock changeover per kind, old lot resolution with a second person. | Count and close each kind. |
 | FS-24 | Automatic e-invoice and e-way queue, monthly return checked by two people. | Connect a GST provider. |
 | FS-33, 34, 35, 87 | Work list for all eight stations, Hindi and large targets on the mobile screens, photos and voice on quality, containment, complaint, finishing, dispatch and die records. | Review the Hindi wording; try on factory devices. |
@@ -55,5 +55,5 @@ Order for release: deploy the app, check `/mobile/tasks`, dealer stock entry and
 | FS-91 | No browser code writes a table; lint keeps the exception list empty. | Decide which older modules to keep, hide or retire. |
 | FS-92 | The 1,300-line record form is one screen and nine parts with their own tests. | |
 | FS-94, 134 | No wildcard reads and no exceptions; 36 repeated reads use the shared readers. | |
-| FS-101 to 104, 116, 118 | Triggers documented and merged, large commands split, policies merged, state lists enforced, staff and vendor links. | 102000 is held as above. |
+| FS-101 to 104, 116, 118 | Triggers documented and merged, large commands split, policies merged, state lists enforced, staff and vendor links. | |
 | FS-108 | Every test runs the code, the database or a screen. 30 text-only files were replaced; a test refuses new ones. | Nothing. |
