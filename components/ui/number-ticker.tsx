@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useLayoutEffect, useRef, useState, useCallback } from "react";
 import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 
 
@@ -43,26 +43,27 @@ function easeOutExpo(t: number): number {
 /** Shows the real value from the first paint, so printouts, screen readers and off-screen cards never read 0; only later changes animate. */
 export function NumberTicker({ value, duration = 800, decimals = 0, prefix = "", suffix = "", formatted = true, className = "" }: NumberTickerProps) {
   const format = useCallback((n: number) => formatted ? formatIndian(n, decimals) : formatFixedDecimal(n, decimals), [formatted, decimals]);
-  const [moving, setMoving] = useState<number | null>(null);
-  const shown = useRef(value);
+  const [shown, setShown] = useState(value);
+  const current = useRef(value);
 
-  useEffect(() => {
-    const from = shown.current;
+  // Runs before the browser paints: a change starts from the number on screen and never flashes the new one first.
+  useLayoutEffect(() => {
+    const from = current.current;
     if (from === value) return;
-    shown.current = value;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const show = (next: number) => { current.current = next; setShown(next); };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { show(value); return; }
     const startTime = performance.now();
     let frame = requestAnimationFrame(function tick(now: number) {
-      const progress = Math.min((now - startTime) / duration, 1);
-      setMoving(progress < 1 ? from + (value - from) * easeOutExpo(progress) : null);
+      const progress = Math.max(0, Math.min((now - startTime) / duration, 1));
+      show(progress < 1 ? from + (value - from) * easeOutExpo(progress) : value);
       if (progress < 1) frame = requestAnimationFrame(tick);
     });
-    return () => { cancelAnimationFrame(frame); setMoving(null); };
+    return () => cancelAnimationFrame(frame);
   }, [value, duration]);
 
   return (
     <span className={`tabular-nums ${className}`}>
-      {prefix}{format(moving ?? value)}{suffix}
+      {prefix}{format(shown)}{suffix}
     </span>
   );
 }

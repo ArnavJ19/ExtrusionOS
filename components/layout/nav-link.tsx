@@ -39,7 +39,7 @@ const iconMap = {
 };
 
 /** Names that fit under an icon in the phone bar; the full name stays the link's accessible name. */
-const SHORT_LABELS: Record<string, string> = { "/command-center": "Command", "/dashboard/kpis": "KPIs", "/workspace": "Workspace", "/insights/control-tower": "Control", "/documents": "Reports", "/ai/factory-assistant": "Assistant", "/ai/quotation-assistant": "AI quotes", "/systems-configurator": "Configure", "/dealer-inventory": "Dealers", "/dealer-orders": "Dealers", "/maintenance": "Repairs", "/settings/integrations": "Connect" };
+const SHORT_LABELS: Record<string, string> = { "/command-center": "Command", "/dashboard/kpis": "KPIs", "/workspace": "Workspace", "/insights/control-tower": "Control", "/documents": "Reports", "/ai/factory-assistant": "Assistant", "/ai/quotation-assistant": "AI quotes", "/systems-configurator": "Configure", "/dealer-inventory": "Ledger", "/dealer-orders": "Dealer PO", "/maintenance": "Repairs", "/settings/integrations": "Connect" };
 
 export type NavIconName = keyof typeof iconMap;
 

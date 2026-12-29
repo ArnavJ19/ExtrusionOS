@@ -54,7 +54,7 @@ export function JobsPanel({ initial, initialError }: { initial: JobsOverview | n
       <p className="text-sm text-neutral-600">These run on their own through Vercel Cron and only prepare proposals and alerts. Each run is recorded once per window; three failed windows in a row alert the owner.</p></div>
     {message ? <p role="status" className="rounded-xl bg-neutral-50 p-3 text-sm font-semibold">{message}</p> : null}
     {error ? <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">{error}</p> : <ul className="grid gap-3 lg:grid-cols-2">
-      <ShowMore as="li" noun="jobs" initial={8}>{failedFirst(overview?.jobs ?? []).map(job => <li key={job.job_key} className="min-w-0 rounded-xl border border-neutral-200 p-3">
+      <ShowMore as="li" noun="jobs" initial={Math.max(8, (overview?.jobs ?? []).filter(job => job.last?.status === "failed").length)}>{failedFirst(overview?.jobs ?? []).map(job => <li key={job.job_key} className="min-w-0 rounded-xl border border-neutral-200 p-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0"><p className="font-bold">{job.label}</p><p className="text-xs text-neutral-600">{JOB_SCHEDULES[job.schedule].label} · {job.job_key}</p></div>
           <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${!job.last ? "bg-neutral-100 text-neutral-700" : job.last.status === "failed" ? "bg-rose-50 text-rose-800" : job.last.status === "running" ? "bg-sky-50 text-sky-800" : "bg-emerald-50 text-emerald-800"}`}>

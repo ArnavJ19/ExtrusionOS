@@ -8,6 +8,7 @@ import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
 import { getFeatureFlagsForCompany, isFeatureEnabled } from "@/lib/enterprise/features";
 import { createClient } from "@/lib/supabase/server";
+import { loadInventoryItems } from "@/lib/inventory/all-items";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { ProposalCards } from "@/components/modules/autopilot/proposal-cards";
@@ -40,13 +41,13 @@ export default async function InventoryPage() {
   const canReadReservations = can(context.role, "read", "inventory_reservations");
 
   const [allItems, reservations] = await Promise.all([
-    supabase.from("inventory_items").select("id, item_code, item_name, item_category, current_stock, reorder_level, unit", { count: "exact" }).eq("company_id", cid),
+    loadInventoryItems(supabase, cid),
     canReadReservations
       ? supabase.from("profile_stock_reservations").select("id", { count: "exact", head: true }).eq("company_id", cid).eq("status", "active")
       : Promise.resolve({ data: null, error: null, count: null }),
   ]);
 
-  const rows = allItems.data ?? [];
+  const rows = allItems;
   const totalItems = rows.length;
   const outOfStock = rows.filter((r: any) => Number(r.current_stock ?? 0) <= 0);
   const belowReorder = rows.filter((r: any) => Number(r.current_stock ?? 0) > 0 && Number(r.current_stock ?? 0) <= Number(r.reorder_level ?? 0));

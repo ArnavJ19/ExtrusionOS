@@ -8,5 +8,5 @@ export function Badge({ value, label, className }: { value: string; label?: stri
   const presentation = getStatusPresentation(value);
   const Icon = icons[presentation.family];
   const text = label ?? presentation.labelText;
-  return <span data-status={value} data-status-family={presentation.family} className={cn("inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold", presentation.className, className)}><Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /><span className={text.length <= 24 ? "whitespace-nowrap" : "[overflow-wrap:break-word]"}>{text}</span></span>;
+  return <span data-status={value} data-status-family={presentation.family} className={cn("inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold", presentation.className, className)}><Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /><span className={cn("min-w-0 [overflow-wrap:break-word]", text.length <= 24 && "[td_&]:whitespace-nowrap")}>{text}</span></span>;
 }

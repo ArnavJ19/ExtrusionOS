@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Bookmark, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { SIDEBAR_COOKIE } from "@/lib/preferences/sidebar";
 
@@ -35,9 +36,15 @@ export function SidebarToggle() {
 /** The pinned and recent list does not fit in the rail: it shows as one icon that opens the sidebar. */
 export function SidebarShortcuts({ children }: { children: ReactNode }) {
   const { collapsed, setCollapsed } = useContext(SidebarContext);
+  const list = useRef<HTMLDivElement>(null);
+  // The pressed icon disappears, so the keyboard moves on to the list it opened.
+  function openList() {
+    flushSync(() => setCollapsed(false));
+    list.current?.querySelector("summary")?.focus();
+  }
   return <>
-    <div className={collapsed ? "hidden" : undefined}>{children}</div>
-    {collapsed ? <button type="button" aria-label="Pinned and recent work" title="Pinned and recent work" onClick={() => setCollapsed(false)} className={`${iconButton} mx-auto mt-3`}>
+    <div ref={list} className={collapsed ? "hidden" : undefined}>{children}</div>
+    {collapsed ? <button type="button" aria-label="Pinned and recent work" title="Pinned and recent work" onClick={openList} className={`${iconButton} mx-auto mt-3`}>
       <Bookmark className="h-4 w-4" aria-hidden="true" />
     </button> : null}
   </>;

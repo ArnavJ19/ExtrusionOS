@@ -57,7 +57,7 @@ export function AuthorityMatrix() {
       {data.rules.length === 0 ? <Empty>No rules yet. Every approval follows its built-in rule.</Empty> : <div className="overflow-x-auto rounded-xl border border-neutral-200">
         <table className="industrial-table min-w-[760px]">
           <thead><tr><th>Transaction</th><th>Band</th><th>Approves</th><th>Second approver</th><th>Reason</th><th /></tr></thead>
-          <tbody><ShowMore as="tr" noun="rules" initial={10}>{data.rules.map(r => <tr key={r.id}>
+          <tbody><ShowMore as="tr" columns={6} noun="rules" initial={10}>{data.rules.map(r => <tr key={r.id}>
             <td className="font-semibold">{AUTHORITY_TYPES[r.transaction_type]} {ENFORCED_AUTHORITY_TYPES.includes(r.transaction_type) ? <Pill value="approved" label="enforced" /> : <Pill value="unknown" label="recorded only" />}</td>
             <td className="whitespace-nowrap tabular-nums">{inr(r.min_amount)} to {inr(r.max_amount)}</td>
             <td>{roleText(r.approver_roles)}</td>
@@ -132,7 +132,7 @@ export function AuthorityMatrix() {
       {report.data && report.data.approvals.length === 0 ? <Empty>No approval under the matrix in this month.</Empty> : null}
       {report.data && report.data.approvals.length > 0 ? <div className="overflow-x-auto rounded-xl border border-neutral-200"><table className="industrial-table min-w-[720px]">
         <thead><tr><th>When</th><th>Transaction</th><th>Reference</th><th className="text-right">Amount</th><th>Approver</th><th>Step</th><th>Raised by</th></tr></thead>
-        <tbody><ShowMore as="tr" noun="approvals" initial={10}>{report.data.approvals.map((a, n) => <tr key={`${a.at}-${n}`}>
+        <tbody><ShowMore as="tr" columns={7} noun="approvals" initial={10}>{report.data.approvals.map((a, n) => <tr key={`${a.at}-${n}`}>
           <td>{when(a.at)}</td><td>{(AUTHORITY_TYPES as Record<string, string>)[a.type] ?? a.type}</td><td>{a.reference ?? "—"}</td><td className="text-right tabular-nums">{inr(a.amount)}</td>
           <td>{a.approver} ({a.role?.replaceAll("_", " ")}){a.delegated ? <> <Pill value="held" label="stand-in" /></> : null}</td>
           <td>{a.step === 1 && !a.completes ? "First of two" : a.step === 2 ? "Second" : "Final"}</td><td>{a.requester ?? "—"}</td>

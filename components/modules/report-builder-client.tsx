@@ -319,7 +319,7 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
 
             <div className="grid gap-4 md:grid-cols-2">
               <label className="block space-y-1.5"><span className="form-label">Grouping</span><select className="form-input" value={grouping} onChange={(event) => setGrouping(event.target.value)}><option value="">No grouping</option>{queryFields.map((field) => <option key={field} value={field}>{labelize(field)}</option>)}</select></label>
-              <label className="block space-y-1.5"><span className="form-label inline-flex items-center gap-2"><Eye className="h-4 w-4 text-orange" /> Visibility</span><select className="form-input" value={visibility} onChange={(event) => setVisibility(event.target.value as "private" | "company" | "owner_only")}><option value="private">Only me</option><option value="company">Everyone in the company</option>{["owner", "admin"].includes(role) ? <option value="owner_only">Owner only</option> : null}</select></label>
+              <label className="block space-y-1.5"><span className="form-label inline-flex items-center gap-2"><Eye className="h-4 w-4 text-orange" /> Visibility</span><select className="form-input" value={visibility} onChange={(event) => setVisibility(event.target.value as "private" | "company" | "owner_only")}><option value="private">Me, owners and admins</option><option value="company">Owners, admins, sales managers and accounts</option>{["owner", "admin"].includes(role) ? <option value="owner_only">Owners and admins</option> : null}</select></label>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -342,7 +342,7 @@ export function ReportBuilderClient({ companyId, companyName = "Company", compan
             <div className="rounded-2xl border border-orange/20 bg-orange/5 p-4 text-sm font-medium leading-6 text-slate-700">
               <p className="font-black text-slate-900">Security</p>
               <p className="mt-1">Reports show only the records your role is allowed to see.</p>
-              {role !== "owner" ? <p className="mt-1 inline-flex items-center gap-1 font-bold text-orange"><Shield className="h-4 w-4" /> Only the owner should create owner-only reports.</p> : null}
+              {role !== "owner" ? <p className="mt-1 inline-flex items-center gap-1 font-bold text-orange"><Shield className="h-4 w-4" /> Only owners and admins can create reports for owners and admins.</p> : null}
             </div>
           </CardContent>
         </Card>

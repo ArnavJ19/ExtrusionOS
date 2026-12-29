@@ -24,7 +24,7 @@ import { RecordContextLinks } from "@/components/modules/shared/record-context-l
 import type { NextActionRecord } from "@/lib/workflow/record-next-action";
 import { RecordDiscussion } from "./collaboration-tools";
 import { canUseCollaboration, type DiscussionType } from "@/lib/operations/collaboration-workflows";
-import { getWorkspaceStorage, isSafeWorkspaceHref, readWorkspacePreferences, upsertWorkspaceLink, workspacePreferenceKey, writeWorkspacePreferences } from "@/lib/preferences/workspace-preferences";
+import { databaseReturnTo, getWorkspaceStorage, readWorkspacePreferences, upsertWorkspaceLink, workspacePreferenceKey, writeWorkspacePreferences } from "@/lib/preferences/workspace-preferences";
 import { PageHeader } from "@/components/layout/page-header";
 import { RecordIdentityStrip } from "@/components/forms/record-identity-strip";
 import { classifyReadFailure, readStateMessage } from "@/lib/ui/read-state";
@@ -99,20 +99,12 @@ function RecordDetailWorkspace({ moduleKey, context, recordId, canEdit, heading 
     } catch { /* Browser storage can be disabled. */ }
   }, [row, config.basePath, config.card.titlePath, moduleKey, preferenceKey, recordId]);
 
-  const requestedReturnTo = searchParams.get("returnTo");
-  const returnTo = (() => {
-    if (!isSafeWorkspaceHref(requestedReturnTo)) return config.basePath;
-    try {
-      const parsed = new URL(requestedReturnTo, "https://extrusionos.invalid");
-      return parsed.pathname === `${config.basePath}/database` ? requestedReturnTo : config.basePath;
-    } catch {
-      return config.basePath;
-    }
-  })();
+  const returnTo = databaseReturnTo(searchParams.get("returnTo"), config.basePath);
 
   if (loading) return <LoadingState title={`Loading ${config.title.toLowerCase()} record`} description="Fetching the selected record." />;
   if (missing) return <ErrorState title="Record not found" description="It may have been removed, or your role may not include it. Go back to the list to find another record." onRetry={() => void loadRecord()} />;
-  if (error || !row) return <ErrorState description={error ?? "Record not found."} onRetry={() => void loadRecord()} />;
+  // The page's own links stay usable when only this read fails.
+  if (error || !row) return <div className="space-y-6">{headerLinks ? <div className="flex flex-wrap items-center gap-2">{headerLinks}</div> : null}<ErrorState description={error ?? "Record not found."} onRetry={() => void loadRecord()} /></div>;
   const risks = getOperationalRisks(moduleKey, row);
   const identityQuantity = config.card.meta.find((item) => item.type === "weight" || item.type === "number");
   const sourceLink = moduleKey === "expenses"

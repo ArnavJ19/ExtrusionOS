@@ -37,6 +37,8 @@ The transfer list is the output of this command, with `tsconfig.tsbuildinfo` omi
 git diff --name-status f8c39312dd424488b58f00db4e17a7e6811f5c27 89529cb99edc5ca2ed1bad59037e88c4d81f1bb3
 ```
 
+The packaging script `scripts/package-core-pilot.mjs` is deliberately not part of this repository: it was a one-off tool of the original core pilot checkout, and the work now ships through the ordinary branch, tests and release. The command below therefore runs only in that checkout and is kept as the record of how the package was made.
+
 Create a new plain directory under an approved artifact location, outside this repository. A check failure leaves the destination unclaimed. The command validates integrated root content, archives the pinned tree with Git line-ending conversion disabled, and verifies every archived file against Git. It verifies migration filenames and raw SHA-256 values against the append-only ledger. The resulting `core-pilot-package-manifest.json` contains the exact sorted path list, per-file SHA-256 and aggregate hash. Report the aggregate hash with any test result.
 
 ```powershell

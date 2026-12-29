@@ -36,8 +36,8 @@ export default async function WorkspaceAssignmentsPage({ searchParams }: { searc
           const options = WORKSPACES.filter((w) => w.surface === "app" && w.roles.includes(r.role)).map((w) => ({ key: w.key, label: w.label }));
           return <tr key={r.user_id} className="border-t align-top">
             <td className="p-3 font-semibold">{r.full_name ?? "Employee"}{r.department ? <span className="block text-xs font-normal text-slate-500">{r.department.replace(/_/g, " ")}</span> : null}</td>
-            <td className="p-3">{labelize(r.role)}</td>
-            <td className="p-3">{r.workspaces.length ? r.workspaces.map((k) => WORKSPACE_BY_KEY[k].label).join(", ") : <span className="text-slate-500">{fallback ? `${fallback.label} (role default)` : "None"}</span>}</td>
+            <td className="p-3"><span className="block text-xs font-normal text-slate-500 sm:hidden">Role</span>{labelize(r.role)}</td>
+            <td className="p-3"><span className="block text-xs font-normal text-slate-500 sm:hidden">Workspace</span>{r.workspaces.length ? r.workspaces.map((k) => WORKSPACE_BY_KEY[k].label).join(", ") : <span className="text-slate-500">{fallback ? `${fallback.label} (role default)` : "None"}</span>}</td>
             <td className="p-3"><WorkspaceAssignForm userId={r.user_id} assigned={r.workspaces} options={options} /></td>
           </tr>;
         })}</tbody></table></div>}

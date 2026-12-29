@@ -44,7 +44,7 @@ export function KpiValues() {
         const item = data[k] as KpiItem, metric = kpiDefinitionFor(k);
         return <div key={k} className="stat-tile relative min-w-0 rounded-xl border border-neutral-200 p-3">
           <div className="text-xs font-bold uppercase text-neutral-500">{metric ? <KpiInfo metric={metric} label={metric.label} /> : k.replaceAll("_", " ")}</div>
-          <p className="mt-1 text-xl font-black tabular-nums">{kpiText(item)}</p>
+          <p className="mt-1 text-xl font-black tabular-nums [overflow-wrap:anywhere]">{kpiText(item)}</p>
           {item.status !== "measured" ? <p className="mt-1"><Pill value={item.status === "not_measurable" ? "unknown" : "held"} label={item.status.replace("_", " ")} /></p> : null}
           {item.note ? <p className="mt-1 text-xs text-neutral-600">{item.note}</p> : null}
         </div>;

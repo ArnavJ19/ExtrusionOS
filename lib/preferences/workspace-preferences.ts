@@ -55,6 +55,11 @@ export function isSafeWorkspaceHref(value: unknown): value is string {
   }
 }
 
+/** Where a record's Back link goes: the filtered list the person came from, or the module's overview. */
+export function databaseReturnTo(requested: unknown, basePath: string): string {
+  return isSafeWorkspaceHref(requested) && new URL(requested, "https://extrusionos.invalid").pathname === `${basePath}/database` ? requested : basePath;
+}
+
 export function isRouteAllowedByNavigation(path: string, allowedRoutes: readonly string[]): boolean {
   return allowedRoutes.some((route) => typeof route === "string" && route.startsWith("/") && !route.startsWith("//") && (path === route || path.startsWith(`${route.replace(/\/$/, "")}/`)));
 }
