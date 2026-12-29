@@ -10,7 +10,7 @@ test.before(async () => { f = await createPhase4Fixture(); });
 test.after(async () => { await f?.close(); });
 // The fixture creates its company after the migration chain has run, so the migration found no company when the chain
 // replayed. Run the migration file itself again inside this test's transaction, now that the company exists.
-const migration = readFileSync(new URL("../supabase/migrations/20261229110000_owner_decisions_28dec_fix.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../supabase/migrations/20261229160000_owner_decisions_28dec_fix.sql", import.meta.url), "utf8");
 test.beforeEach(async () => {
   await f.start();
   await f.seed("update companies set name = 'Omalco Extrusion' where id = $1", [ids.company]);
