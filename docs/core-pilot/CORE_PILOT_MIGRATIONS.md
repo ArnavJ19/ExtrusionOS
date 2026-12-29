@@ -2,7 +2,7 @@
 
 ## On this branch (28 December 2026)
 
-The core pilot repairs were moved onto the latest `main` without the door and window work. They carry new numbers so that a fresh replay applies them after everything already on `main` and on the hosted database. A trial of all fifteen on the hosted database passed on 28 December 2026 and was rolled back. None of them is applied there.
+The core pilot repairs were moved onto the latest `main` without the door and window work. They carry new numbers so that a fresh replay applies them after everything already on `main` and on the hosted database. A trial of all fifteen on the hosted database passed on 28 December 2026 and was rolled back. All fifteen were applied there on 29 December 2026, and the recorded text matches the files. The one difference is in `20261228112000`, whose hosted record lacks the three explanatory comment lines at the top. Do not edit these files again; correct them with a new migration.
 
 Hosted keeps Windows line endings in many older functions, so each migration that changes a function by its text removes them first.
 
