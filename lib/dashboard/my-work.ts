@@ -48,6 +48,9 @@ type Source = {
   aliases: string[];
 };
 
+/** Quotations are read through their role-checked view; staff may read only a few columns of the table itself. */
+const readFrom = (table: string) => table === "quotes" ? "quotes_authorized" : table;
+
 const sources: Source[] = [
   { table: "improvement_suggestions", resource: "tasks", route: "/tasks/improvement", action: "Respond to feedback", statusField: "status", aliases: ["improvement_suggestion", "improvement_suggestions"] },
   { table: "production_jobs", resource: "production", route: "/production", action: "Open job workflow", statusField: "status", module: "production_planning", aliases: ["production", "production_job", "production_jobs"] },
@@ -125,7 +128,7 @@ async function resolveTaskLinks(supabase: SupabaseClient, context: SessionContex
     if (!linked.length) return;
     const ids = [...new Set(linked.map((item) => item.href.split("/").at(-1)!))];
     try {
-      let query = supabase.from(source.table).select(source.statusField === "id" ? "id" : `id, ${source.statusField}`).eq("company_id", context.companyId).in("id", ids);
+      let query = supabase.from(readFrom(source.table)).select(source.statusField === "id" ? "id" : `id, ${source.statusField}`).eq("company_id", context.companyId).in("id", ids);
       if (["orders", "quotes", "invoices"].includes(source.table)) query = query.is("deleted_at", null);
       const { data, error } = await query.limit(ids.length);
       if (error || !data) throw new Error("Linked records unavailable");
@@ -269,7 +272,7 @@ export async function loadMyWork(supabase: SupabaseClient, context: SessionConte
     const target = queue(definition.table, definition.title, definition.description, source.route);
     work.departments.push(target);
     reads.push(readQueue(target, () => {
-      let query = supabase.from(source.table).select(definition.select).eq("company_id", context.companyId);
+      let query = supabase.from(readFrom(source.table)).select(definition.select).eq("company_id", context.companyId);
       if (definition.statuses) query = query.in(source.statusField, definition.statuses);
       if (source.table === "invoices") query = query.is("deleted_at", null).gt("balance_due", 0);
       if (source.table === "quotes") query = query.is("deleted_at", null);

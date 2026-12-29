@@ -289,7 +289,8 @@ export async function saveOrderAction(input: SaveOrderInput): Promise<ActionResu
         .maybeSingle()
       : { data: null, error: null };
     if (selectedQuoteResult.error) throw selectedQuoteResult.error;
-    if (parsed.data.quote_id && !selectedQuoteResult.data) return { success: false, error: "Selected quote is not available for this company." };
+    // The quote is unchanged (checked above). Production roles may edit the order but not read quotations; the database checks the link again.
+    if (parsed.data.quote_id && !selectedQuoteResult.data && can(context.role, "read", "quotes")) return { success: false, error: "Selected quote is not available for this company." };
     if (selectedQuoteResult.data && selectedQuoteResult.data.customer_id !== parsed.data.customer_id) return { success: false, error: "Selected quote does not match this customer." };
     if (selectedQuoteResult.data && !["customer_approved", "converted_to_order"].includes(selectedQuoteResult.data.status)) {
       return { success: false, error: "Only customer-approved quotes can be linked to an order." };
@@ -331,12 +332,19 @@ export async function saveOrderAction(input: SaveOrderInput): Promise<ActionResu
       }
     }
 
+    // The order value is fixed and hidden from production roles, so it is never sent back.
+    const { order_value: _orderValue, ...editable } = parsed.data;
     const payload = {
-      ...parsed.data,
+      ...editable,
       current_stage: currentOrder.current_stage ?? "order_confirmed",
-      quote_id: parsed.data.quote_id || null,
-      production_profile_id: parsed.data.production_profile_id || null,
-      production_die_id: parsed.data.production_die_id || null,
+      // Checked above to be unchanged. The stored values go back as they are: a blank box arrives here as 0, and the
+      // database rightly refuses that as a change of the production requirement.
+      quote_id: currentOrder.quote_id,
+      production_profile_id: currentOrder.production_profile_id,
+      production_die_id: currentOrder.production_die_id,
+      production_quantity_kg: currentOrder.production_quantity_kg,
+      production_pieces: currentOrder.production_pieces,
+      billet_diameter_required_inch: currentOrder.billet_diameter_required_inch,
       expected_dispatch_date: parsed.data.expected_dispatch_date || null,
       production_notes: parsed.data.production_notes || null,
       notes: parsed.data.notes || null,

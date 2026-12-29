@@ -94,6 +94,8 @@ export function can(role: UserRole, action: Action, resource: Resource): boolean
     if (resource === "systems_configurator" && action === "read") return true;
     if (["production", "foundry", "packaging", "orders", "dies", "inventory", "quality", "vendors"].includes(resource) && action !== "delete") return true;
     if (["customers", "profiles"].includes(resource) && action === "read") return true;
+    // Same as the machines table policy and the Machines route.
+    if (resource === "machine_maintenance" && action !== "delete" && action !== "approve") return true;
   }
 
   if (role === "factory_manager") {
@@ -126,7 +128,7 @@ export function can(role: UserRole, action: Action, resource: Resource): boolean
     if (resource === "production" && ["read", "update"].includes(action)) return true;
     if (resource === "foundry" && ["read", "create", "update"].includes(action)) return true;
     if (resource === "packaging" && ["read", "create", "update"].includes(action)) return true;
-    if (["orders", "dies"].includes(resource) && action === "read") return true;
+    if (["orders", "dies", "machine_maintenance"].includes(resource) && action === "read") return true;
   }
 
   if (role === "dispatch_manager") {
@@ -152,7 +154,7 @@ export function can(role: UserRole, action: Action, resource: Resource): boolean
   }
 
   if (role === "viewer") {
-    if (action === "read" && ["quotes", "orders", "inventory", "dispatches", "production", "dies", "profiles", "customers", "quality", "reports", "audit_logs", "dealer_inventory", "dealer_orders"].includes(resource)) return true;
+    if (action === "read" && ["quotes", "orders", "inventory", "dispatches", "production", "dies", "profiles", "customers", "quality", "reports", "audit_logs", "dealer_inventory", "dealer_orders", "machine_maintenance"].includes(resource)) return true;
   }
 
   if (["notifications", "tasks", "search"].includes(resource) && action === "read") return true;
