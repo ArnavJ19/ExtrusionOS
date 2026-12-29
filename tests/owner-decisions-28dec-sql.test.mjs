@@ -10,7 +10,7 @@ test.before(async () => { f = await createPhase4Fixture(); });
 test.after(async () => { await f?.close(); });
 // The fixture creates its company after the migration chain has run, so the migration found no company when the chain
 // replayed. Run the migration file itself again inside this test's transaction, now that the company exists.
-const migration = readFileSync(new URL("../supabase/migrations/20261229100000_owner_decisions_28dec.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../supabase/migrations/20261229110000_owner_decisions_28dec_fix.sql", import.meta.url), "utf8");
 test.beforeEach(async () => {
   await f.start();
   await f.seed("update companies set name = 'Omalco Extrusion' where id = $1", [ids.company]);
@@ -29,6 +29,17 @@ test("FS-65 invoices bill actual weighed kg with a 3% allowed difference, record
   assert.match(p.reason, /28 Dec 2026/);
   const ev = await one("select count(*)::int n from public.weight_basis_events where field in ('invoice_basis','default_tolerance_percent')");
   assert.equal(ev.n, 2, "both changes are in the audit trail");
+});
+
+test("FS-65 a tolerance the owner already saved is kept, and an unchanged tolerance is not logged as a change", async () => {
+  await f.seed("update public.weight_basis_policy set invoice_basis = null, default_tolerance_percent = 5 where company_id = $1", [ids.company]);
+  const before = await one("select count(*)::int n from public.weight_basis_events");
+  await f.seed(migration);
+  const p = await one("select invoice_basis, default_tolerance_percent::float8 tol from public.weight_basis_policy where company_id = $1", [ids.company]);
+  assert.equal(p.invoice_basis, "actual_weighed");
+  assert.equal(p.tol, 5, "the owner's 5% stays");
+  const after = await one("select count(*)::int n from public.weight_basis_events");
+  assert.equal(after.n - before.n, 1, "only the basis change is logged; the tolerance did not change");
 });
 
 test("FS-84 business records are kept 8 years and nothing is purged automatically", async () => {
