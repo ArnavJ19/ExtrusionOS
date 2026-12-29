@@ -99,7 +99,8 @@ export const containmentDetailSchema = z.object({
 export type ContainmentDetail = z.infer<typeof containmentDetailSchema>;
 /** Whether the person must say where rejected material of a coated job is (private.olo_release_portions asks the same). */
 export function mustChooseRejectionSource(sources: ContainmentDetail["rejection_sources"], rejectedKg: number) {
-  return rejectedKg > 0 && sources.length > 1 && sources.filter(source => source.room_kg >= rejectedKg - 0.0005).length !== 1;
+  // Less than a kilogram is a rounding remainder of the coating weight, not a place.
+  return rejectedKg > 0 && sources.filter(source => source.room_kg >= 1).length > 1;
 }
 
 export const remeltListSchema = z.object({

@@ -98,6 +98,7 @@ test("a blank production requirement goes back blank, not as zero, so staff who 
   assert.equal(saved.success, true, saved.error);
   const payload = Object.values(sent("save_order_atomic")).find(value => value && typeof value === "object" && "current_stage" in value);
   for (const field of Object.keys(blank)) assert.equal(payload[field], null, field);
+  assert.equal("order_value" in payload, false, "the fixed price is hidden from production roles and is never sent back");
 });
 test("the order form only edits, and only beside a quote the customer approved", async () => {
   assert.equal(m.quotes.convertQuoteToOrderAction, undefined, "the first conversion action is gone; orders come from the dealer-aware command");

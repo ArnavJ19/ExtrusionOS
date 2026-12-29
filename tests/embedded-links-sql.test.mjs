@@ -19,8 +19,7 @@ function embeds(table, select, found) {
   for (const part of parts) {
     const match = /^\s*(?:\w+\s*:\s*)?(\w+)((?:!\w+)*)\s*\(([\s\S]*)\)\s*$/.exec(part);
     if (!match) continue;
-    const named = match[2].split("!").some((hint) => hint && hint !== "inner" && hint !== "left");
-    found.push({ from: table, to: match[1], named });
+    found.push({ from: table, to: match[1], hint: match[2].split("!").find((part) => part && part !== "inner" && part !== "left") });
     embeds(match[1], match[3], found);
   }
   return found;
@@ -33,6 +32,9 @@ test("every embedded record names its link when the database has more than one",
     const { rows } = await db.query(`select a.relname a, b.relname b, count(*)::int n from pg_constraint c join pg_class a on a.oid=c.conrelid join pg_class b on b.oid=c.confrelid
       where c.contype='f' and c.connamespace='public'::regnamespace group by 1,2`);
     const links = new Map(rows.map((row) => [`${row.a} ${row.b}`, row.n]));
+    // A name after "!" must be a real foreign key, or the column that holds it.
+    const hints = new Set((await db.query(`select c.conname n from pg_constraint c where c.contype='f' and c.connamespace='public'::regnamespace
+      union select a.attname from pg_constraint c join pg_attribute a on a.attrelid=c.conrelid and a.attnum=any(c.conkey) where c.contype='f' and c.connamespace='public'::regnamespace`)).rows.map((row) => row.n));
     const count = (from, to) => (links.get(`${from} ${to}`) ?? 0) + (from === to ? 0 : links.get(`${to} ${from}`) ?? 0);
     const unclear = [];
     let read = 0;
@@ -42,7 +44,10 @@ test("every embedded record names its link when the database has more than one",
         .concat([...text.matchAll(/table: "(\w+)",(?:(?!table: )[\s\S]){0,400}?joins: "([^"]*)"/g)].map((m) => [m[1], m[2]]));
       for (const [table, select] of selects) {
         read += 1;
-        for (const link of embeds(table, select, [])) if (!link.named && count(link.from, link.to) > 1) unclear.push(`${file}: ${link.from} -> ${link.to}`);
+        for (const link of embeds(table, select, [])) {
+          if (!link.hint && count(link.from, link.to) > 1) unclear.push(`${file}: ${link.from} -> ${link.to}`);
+          if (link.hint && !hints.has(link.hint)) unclear.push(`${file}: ${link.from} -> ${link.to} names ${link.hint}, which is no link or column`);
+        }
       }
     }
     assert.ok(read > 500, `only ${read} queries were read`);

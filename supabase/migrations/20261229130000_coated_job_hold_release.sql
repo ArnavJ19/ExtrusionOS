@@ -10,6 +10,7 @@
 --   * rejected material that is back from coating: recorded against its coating receipt;
 --   * material that is still away for coating: its receipt is recorded first. The hold no longer stops that sign-off (it
 --     queues a packing job, which was refused); packing itself stays stopped until the hold is released.
+-- After a partial release, final QC after coating can approve the coated weight that is no longer held.
 -- Mill-finish jobs keep their present release. A hold can only cover output QC has not decided yet; for coated jobs
 -- that check now also counts QC after coating.
 begin;
@@ -22,12 +23,11 @@ language sql stable security definer set search_path = pg_catalog as $$
     where q.company_id = p_company and q.production_job_id = p_job and q.finishing_job_id is null and q.status = 'rejected'), 0) else 0 end
 $$;
 
--- Output of a job that has not gone for coating. A planned coating job is still here; lots assigned per order line are not free.
+-- Output of a job that has not gone for coating. Planned coating, also a lot assigned to an order line, is still here.
 create function private.olo_uncoated_kg(p_company uuid, p_job uuid) returns numeric
 language sql stable security definer set search_path = pg_catalog as $$
   select greatest(coalesce(j.actual_quantity_kg, 0) - coalesce((select sum(f.input_weight_kg) from public.finishing_jobs f
-    where f.company_id = p_company and f.production_job_id = p_job and f.retry_of_finishing_job_id is null and f.status <> 'not_required'
-      and not (f.status = 'planned' and f.production_allocation_id is null)), 0), 0)
+    where f.company_id = p_company and f.production_job_id = p_job and f.retry_of_finishing_job_id is null and f.status not in ('planned', 'not_required')), 0), 0)
   from public.production_jobs j where j.company_id = p_company and j.id = p_job
 $$;
 
@@ -47,7 +47,9 @@ language sql stable security definer set search_path = pg_catalog as $$
   ) x where x.room_kg > 0.0005 and private.olo_job_qc_after_finishing(p_company, p_job)
 $$;
 
--- The child lots of one release. "record" says whether the lot gets a QC record.
+-- The child lots of one release. "record" says whether the lot gets a QC record. The person says where rejected material
+-- is whenever two places hold a kilogram or more (less is a rounding remainder of the coating weight). A rejection larger
+-- than the chosen place takes the rest from the other places.
 create function private.olo_release_portions(p_company uuid, p_job uuid, p_accepted numeric, p_rejected numeric, p_from text)
 returns table(k text, kg numeric, receipt uuid, record boolean)
 language plpgsql stable security definer set search_path = pg_catalog as $$
@@ -56,21 +58,19 @@ begin
   if p_accepted > 0 then return query select 'accepted'::text, p_accepted, null::uuid, not v_coated; end if;
   if p_rejected <= 0 then return; end if;
   if not v_coated then return query select 'rejected'::text, p_rejected, null::uuid, true; return; end if;
-  -- Asked only when it is not clear: a place too small for the rejected weight is not a real choice.
-  if p_from is null and (select count(*) > 1 and count(*) filter (where x.room_kg >= p_rejected - 0.0005) <> 1 from private.olo_rejection_sources(p_company, p_job) x) then
+  if p_from is null and (select count(*) from private.olo_rejection_sources(p_company, p_job) x where x.room_kg >= 1) > 1 then
     raise exception 'Part of this job is already coated. Choose where the rejected material is now: not coated yet, or on which coating receipt' using errcode = '23514';
   end if;
   if p_from is not null and not exists (select 1 from private.olo_rejection_sources(p_company, p_job) x where x.source = p_from) then
     raise exception 'The chosen place no longer holds undecided material of this job. Reload the page and choose again' using errcode = '23514';
   end if;
-  for s in select * from private.olo_rejection_sources(p_company, p_job) x order by (x.source = p_from) desc nulls last, (x.room_kg >= p_rejected - 0.0005) desc, x.seq loop
+  for s in select * from private.olo_rejection_sources(p_company, p_job) x order by (x.source = p_from) desc nulls last, x.room_kg desc, x.seq loop
     exit when v_left <= 0.0005;
     return query select 'rejected'::text, least(v_left, s.room_kg), case when s.source <> 'before_coating' then s.source::uuid end, true;
     v_left := v_left - least(v_left, s.room_kg);
   end loop;
   if v_left <= 0.001 then return; end if;
-  select coalesce(sum(f.input_weight_kg) filter (where f.status in ('sent_to_vendor', 'in_process', 'received')
-      or (f.status = 'planned' and f.production_allocation_id is not null)), 0),
+  select coalesce(sum(f.input_weight_kg) filter (where f.status in ('sent_to_vendor', 'in_process', 'received')), 0),
     coalesce(sum(f.rejection_weight_kg) filter (where f.status in ('completed', 'rejected')), 0)
     into v_away, v_coating_rejected from public.finishing_jobs f where f.company_id = p_company and f.production_job_id = p_job;
   if v_away > 0 then
@@ -84,7 +84,8 @@ begin
 end;
 $$;
 
--- Rejected metal leaves the coating job that was planned for the whole output.
+-- Rejected metal leaves the coating job that was planned for the whole output. Lots assigned to an order line keep their
+-- measured weight; the guard below stops them at the weight that is still good.
 create function private.olo_reduce_planned_coating(p_company uuid, p_job uuid, p_reason text) returns void
 language plpgsql security definer set search_path = pg_catalog as $$
 declare v_free numeric := private.olo_uncoated_kg(p_company, p_job) - private.olo_rejected_before_coating_kg(p_company, p_job); f record;
@@ -102,7 +103,7 @@ begin
 end;
 $$;
 
--- Material rejected before coating cannot be sent for coating.
+-- Material rejected before coating cannot be sent for coating. Other lots that are only planned do not count.
 create function private.olo_guard_rejected_before_coating() returns trigger
 language plpgsql security definer set search_path = pg_catalog as $$
 declare v_rejected numeric;
@@ -110,7 +111,7 @@ begin
   if new.production_job_id is null or new.retry_of_finishing_job_id is not null or new.status not in ('planned', 'sent_to_vendor', 'in_process') then return null; end if;
   v_rejected := private.olo_rejected_before_coating_kg(new.company_id, new.production_job_id);
   if v_rejected > 0 and (select sum(f.input_weight_kg) from public.finishing_jobs f where f.company_id = new.company_id and f.production_job_id = new.production_job_id
-      and f.retry_of_finishing_job_id is null and f.status <> 'not_required')
+      and f.retry_of_finishing_job_id is null and f.status <> 'not_required' and (f.id = new.id or f.status <> 'planned'))
     > (select j.actual_quantity_kg from public.production_jobs j where j.company_id = new.company_id and j.id = new.production_job_id) - v_rejected + 0.001 then
     raise exception '% kg of this job was rejected before coating and cannot be sent for coating', trim_scale(v_rejected) using errcode = '23514';
   end if;
@@ -120,16 +121,33 @@ $$;
 create trigger ac_olo_guard_rejected_before_coating after insert or update of status, input_weight_kg on public.finishing_jobs
   for each row execute function private.olo_guard_rejected_before_coating();
 
--- Output of a job QC has already decided or is deciding, before or after coating, each kilogram once.
+-- Output of a job that is already decided or being decided, each kilogram once: QC before or after coating, and what the
+-- coater rejected and nobody sent back for a corrective coating.
 create function private.olo_hold_decided_kg(p_job uuid) returns numeric
 language sql stable security definer set search_path = pg_catalog as $$
-  select coalesce(sum(q.quantity_checked_kg), 0) from public.quality_inspections q where q.production_job_id = p_job and q.status <> 'reversed'
-    and not exists (select 1 from public.quality_rework_resolutions r where r.source_inspection_id = q.id)
+  select coalesce((select sum(q.quantity_checked_kg) from public.quality_inspections q where q.production_job_id = p_job and q.status <> 'reversed'
+      and not exists (select 1 from public.quality_rework_resolutions r where r.source_inspection_id = q.id)), 0)
+    + greatest(coalesce((select sum(case when f.status in ('completed', 'rejected') then f.rejection_weight_kg else 0 end
+        - case when f.retry_of_finishing_job_id is not null then f.input_weight_kg else 0 end)
+      from public.finishing_jobs f where f.production_job_id = p_job), 0), 0)
+$$;
+
+-- After a partial release: whether a final QC approval of coated output stays within the weight that is no longer held.
+create function private.olo_coated_release_covers(p_company uuid, p_job uuid, p_finishing uuid, p_inspection uuid, p_kg numeric) returns boolean
+language sql stable security definer set search_path = pg_catalog as $$
+  select p_finishing is not null and coalesce(p_kg, 0) <= 0.001
+      + coalesce((select sum(f.output_weight_kg) from public.finishing_jobs f where f.company_id = p_company and f.production_job_id = p_job
+          and f.status in ('completed', 'rejected') and f.received_date is not null), 0)
+      - coalesce((select sum(q.quantity_checked_kg) from public.quality_inspections q where q.company_id = p_company and q.production_job_id = p_job
+          and q.finishing_job_id is not null and q.id is distinct from p_inspection and q.status in ('approved', 'rejected', 'rework')
+          and not exists (select 1 from public.quality_rework_resolutions r where r.source_inspection_id = q.id)), 0)
+      - (c.scope_kg - c.released_accepted_kg - c.released_rejected_kg)
+  from public.quality_containments c where c.company_id = p_company and c.production_job_id = p_job and c.status = 'partially_resolved'
 $$;
 
 revoke all on function private.olo_rejected_before_coating_kg(uuid, uuid), private.olo_uncoated_kg(uuid, uuid), private.olo_rejection_sources(uuid, uuid),
   private.olo_release_portions(uuid, uuid, numeric, numeric, text), private.olo_reduce_planned_coating(uuid, uuid, text),
-  private.olo_guard_rejected_before_coating(), private.olo_hold_decided_kg(uuid) from public, anon, authenticated, service_role;
+  private.olo_guard_rejected_before_coating(), private.olo_hold_decided_kg(uuid), private.olo_coated_release_covers(uuid, uuid, uuid, uuid, numeric) from public, anon, authenticated, service_role;
 
 -- Small changes to installed functions: every fragment must occur exactly once, or nothing is changed.
 do $patch$
@@ -164,7 +182,19 @@ begin
       '      perform private.olo_reduce_planned_coating(v_company, j.id, format(''%s: %s rejected before coating.'', c.containment_number, private.olo_fmt_kg(private.olo_rejected_before_coating_kg(v_company, j.id))));\n'
       '    end if;\n'
       '    perform set_config(''olo.containment_release'', '''', true);'),
-    ('private.olo_containment_command_b2__release(text,jsonb)', 7, '''plan_results_required'', v_plan and v_acc > 0)',
+    ('private.olo_containment_command_b2__release(text,jsonb)', 7,
+      E'        update public.containment_results set released_lot_id = v_child where containment_id = c.id and result = v_result and released_lot_id is null;\n      end if;\n    end loop;',
+      E'        -- Rejected material in two places becomes two lots: each takes the results that fit its weight.\n'
+      '        update public.containment_results set released_lot_id = v_child where id in (select fits.id from (\n'
+      '          select r.id, sum(r.quantity_kg) over (order by r.recorded_at, r.id) running_kg from public.containment_results r\n'
+      '          where r.containment_id = c.id and r.result = v_result and r.released_lot_id is null) fits where fits.running_kg <= v_kg + 0.0005);\n'
+      '      end if;\n'
+      '    end loop;\n'
+      '    -- A result that covers two lots stays with the last one; no result may be released twice.\n'
+      '    if c.inspection_mode = ''full_inspection'' then\n'
+      '      update public.containment_results set released_lot_id = v_child where containment_id = c.id and result = ''rejected'' and released_lot_id is null;\n'
+      '    end if;'),
+    ('private.olo_containment_command_b2__release(text,jsonb)', 8, '''plan_results_required'', v_plan and v_acc > 0)',
       '''plan_results_required'', v_plan and v_acc > 0, ''final_qc_after_coating'', v_coated and v_acc > 0)'),
     ('private.olo_containment_command_b2__get(text,jsonb)', 1, '''can_record'', v_role in',
       E'''qc_after_coating'', private.olo_job_qc_after_finishing(v_company, j.id),\n'
@@ -177,6 +207,9 @@ begin
       E'if new.production_job_id is null or new.status = ''cancelled'' then return new; end if;\n'
       '    -- Signing off a coating receipt queues its packing. The queue entry is not packed material; starting it is still stopped below.\n'
       '    if tg_op = ''INSERT'' and new.status = ''scheduled'' and new.finishing_job_id is not null then return new; end if;'),
+    ('private.olo_guard_contained_material()', 2, E'if v_number is not null then\n      raise exception ''Job output is under QC containment',
+      E'if v_number is not null and private.olo_coated_release_covers(v_company, new.production_job_id, new.finishing_job_id, new.id, new.quantity_checked_kg) is not true then\n'
+      '      raise exception ''Job output is under QC containment'),
     ('public.validate_quality_production_link()', 1, 'if coalesce(v_job.finishing_type,''mill_finish'') <> ''mill_finish'' then',
       E'if coalesce(v_job.finishing_type,''mill_finish'') <> ''mill_finish'' and new.finishing_job_id is null and new.status = ''rejected''\n'
       '    and (coalesce(current_setting(''olo.containment_release'', true), '''') = ''on''\n'

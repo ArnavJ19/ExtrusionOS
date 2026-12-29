@@ -18,7 +18,7 @@ test("every role the Machines route lets in can load the machines list, and no o
   assert.ok(roles.has("production_manager") && roles.has("production"), "the fixture has the production roles");
   for (const { id, role } of people) {
     const read = f.asUser("select public.get_operation_database_page('machines','','{}'::jsonb,null,'asc',1,null,null) data", [], id);
-    if (hasRouteAccess("/machines", role)) assert.ok(await read, role);
+    if (hasRouteAccess("/machines", role)) assert.ok(Array.isArray((await read)[0]?.data?.rows), `${role} gets the list itself`);
     else await assert.rejects(read, /Permission denied for this database|Authentication required/, role);
   }
 });
