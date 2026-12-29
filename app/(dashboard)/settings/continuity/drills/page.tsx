@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { RecordDrillForm, ReviewDrillForm, type BackupChoice } from "@/components/modules/operations/continuity-forms";
 import { getSessionContext } from "@/lib/auth";
 import { continuityAction } from "@/lib/actions/continuity";
-import { BACKUP_KIND_LABEL, CONTINUITY_ROLES, DRILL_KIND_LABEL, DRILL_KINDS, DRILL_SORTS, PROPOSED_OBJECTIVES, backupListSchema, drillListSchema } from "@/lib/continuity/continuity";
+import { BACKUP_KIND_LABEL, CONTINUITY_ROLES, DRILL_KIND_LABEL, DRILL_KINDS, DRILL_SORTS, RECOVERY_OBJECTIVES, backupListSchema, drillListSchema } from "@/lib/continuity/continuity";
 
 type Kind = (typeof DRILL_KINDS)[number];
 type Sort = (typeof DRILL_SORTS)[number];
@@ -43,7 +43,7 @@ export default async function ContinuityDrillsPage({ searchParams }: { searchPar
     return `/settings/continuity/drills${q.size ? `?${q}` : ""}`;
   };
   return <div className="space-y-5">
-    <PageHeader title="Recovery drills" description={`Each drill's data loss and downtime against the proposed ${PROPOSED_OBJECTIVES.rpo_minutes}-minute RPO and ${PROPOSED_OBJECTIVES.rto_minutes / 60}-hour RTO.`}
+    <PageHeader title="Recovery drills" description={`Each drill's data loss and downtime against the approved limits: ${RECOVERY_OBJECTIVES.rpo_minutes / 60} hours of data lost and ${RECOVERY_OBJECTIVES.rto_minutes / 60} hours to recover.`}
       backHref="/settings/continuity" backLabel="Business continuity" density="compact"
       actions={showForm ? undefined : <Link href="/settings/continuity/drills?new=1" className="min-h-11 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Record a drill</Link>} />
     {showForm ? <>

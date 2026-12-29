@@ -594,6 +594,7 @@
   "20261226130000_pilot_access_gaps.sql": "97adf22c70ba133adca70c41f713f181a3c1f9e1075eaf26a1986af067dd89f2",
   "20261227100000_fs_dealer_document_contracts.sql": "8ecc48cd47a5c8baee51bc50303a8b740c4dda666dab09609a79b6300471554d",
   "20261227110000_fs_outsourced_billet_save.sql": "f2e3608882bfaf3ed23ef5eb7b6bfc6a3123e6d79967c90d4bc18c3c2ceea1d5",
+  "20261228100000_office_backup.sql": "db98667b7f75dea5d8986ba034e9f296364a9f41691666eb4875acc3e5214078",
   "20261228110000_core_pilot_quote_approval_coverage.sql": "2762c94528e84ccbc51eb100372e71299afd0fa7392c8ea8e7299dc43ecc6586",
   "20261228111000_core_pilot_accepted_quote_invoice_amount.sql": "36adeaf93b66c98a480e260e5592a4d1c1c8f76f12b225b1121fe5207fd0c692",
   "20261228112000_core_pilot_work_order_spare_issue.sql": "457fd3d01ea68120597ed223af7749cc1eba7fc9eac0d93c37db6438edcce480",

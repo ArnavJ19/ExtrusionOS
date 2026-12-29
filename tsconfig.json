@@ -59,6 +59,6 @@
     ".worktrees",
     ".next",
     ".next-*",
-    "test-costing.ts"
+    "scripts/archive/test-costing.ts"
   ]
 }

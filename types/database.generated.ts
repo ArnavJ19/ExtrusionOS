@@ -2787,14 +2787,14 @@ isOneToOne: false
                   ]
                 },"continuity_backups": {
                   Row: {
-                    "company_id": string,"encryption": string,"id": string,"kind": string,"location_label": string,"note": string | null,"object_count": number | null,"off_provider": boolean,"recorded_at": string,"recorded_by": string,"sha256": string | null,"size_bytes": number | null,"taken_at": string,"tool": string | null
+                    "company_id": string,"encryption": string,"id": string,"kind": string,"location_label": string,"medium": string,"note": string | null,"object_count": number | null,"off_provider": boolean,"recorded_at": string,"recorded_by": string | null,"recorded_via": string,"sha256": string | null,"size_bytes": number | null,"taken_at": string,"tool": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_id": string,"encryption": string,"id"?: string,"kind": string,"location_label": string,"note"?: string | null,"object_count"?: number | null,"off_provider": boolean,"recorded_at"?: string,"recorded_by": string,"sha256"?: string | null,"size_bytes"?: number | null,"taken_at": string,"tool"?: string | null
+                    "company_id": string,"encryption": string,"id"?: string,"kind": string,"location_label": string,"medium"?: string,"note"?: string | null,"object_count"?: number | null,"off_provider": boolean,"recorded_at"?: string,"recorded_by"?: string | null,"recorded_via"?: string,"sha256"?: string | null,"size_bytes"?: number | null,"taken_at": string,"tool"?: string | null
                   }
                   Update: {
-                    "company_id"?: string,"encryption"?: string,"id"?: string,"kind"?: string,"location_label"?: string,"note"?: string | null,"object_count"?: number | null,"off_provider"?: boolean,"recorded_at"?: string,"recorded_by"?: string,"sha256"?: string | null,"size_bytes"?: number | null,"taken_at"?: string,"tool"?: string | null
+                    "company_id"?: string,"encryption"?: string,"id"?: string,"kind"?: string,"location_label"?: string,"medium"?: string,"note"?: string | null,"object_count"?: number | null,"off_provider"?: boolean,"recorded_at"?: string,"recorded_by"?: string | null,"recorded_via"?: string,"sha256"?: string | null,"size_bytes"?: number | null,"taken_at"?: string,"tool"?: string | null
                   }
                   Relationships: [
                     {

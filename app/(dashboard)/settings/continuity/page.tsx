@@ -16,7 +16,7 @@ const CAPABILITY = {
 } as const;
 
 // Phase 17 (§52): can the factory keep working, and recover, when the network, the application or the database fails?
-// What is not backed up or not drilled comes first; the recovery objectives are shown as proposed until a reviewed
+// What is not backed up or not drilled comes first; the recovery objectives are not claimed as met until a reviewed
 // drill measures them.
 export default async function ContinuityPage() {
   const context = await getSessionContext();
@@ -28,13 +28,14 @@ export default async function ContinuityPage() {
   return <div className="space-y-5">
     <PageHeader title="Business continuity" description="Backups, recovery drills and what keeps the floor working through an outage."
       actions={<div className="flex flex-wrap gap-3 text-sm font-bold">
+        <Link href="/settings/continuity/weekly" className="underline">Weekly copy</Link>
         <Link href="/settings/continuity/backups" className="underline">Backups</Link>
         <Link href="/settings/continuity/drills" className="underline">Recovery drills</Link>
         <Link href="/settings/system-health" className="underline">System health</Link></div>} />
     {!result.success ? <p role="alert" className={alert}>{result.error}</p> : !data ? <p role="alert" className={alert}>Continuity could not be read. Refresh and retry.</p> : <>
       <section aria-labelledby="h-obj" className={`rounded-2xl border p-4 text-sm ${data.objectives.demonstrated ? "border-emerald-200 bg-emerald-50 text-emerald-950" : "border-amber-300 bg-amber-50 text-amber-950"}`}>
         <h2 id="h-obj" className="font-bold">Recovery objectives ({data.objectives.status === "proposed" ? "proposed, awaiting management approval" : "approved"})</h2>
-        <p className="mt-1">At most {data.objectives.rpo_minutes} minutes of data lost (RPO) and the system back within {data.objectives.rto_minutes / 60} hours (RTO).</p>
+        <p className="mt-1">At most {data.objectives.rpo_minutes / 60} hours of data lost (RPO) and the system back within {data.objectives.rto_minutes / 60} hours (RTO).</p>
         <p className="mt-1 font-semibold">{data.objectives.demonstrated
           ? "A restore drill confirmed by a second person measured both within target."
           : "Not demonstrated. No confirmed restore drill has measured them, so they are not claimed as met."}</p>

@@ -106,10 +106,25 @@ test("a missing restore archive rejects cleanly without an unhandled stream erro
   };
 
   const missingPath = join(tmpdir(), `missing-dr-archive-${process.pid}.dump`);
-  const launched = start("pg_restore", ["--dbname", localUrl, missingPath], options(undefined, {
+  const launched = start("pg_restore", ["--dbname", localUrl, missingPath], null, options(undefined, {
     spawnClient: () => child,
     createReadStream,
   }));
   await assert.rejects(launched.done, /Could not read the restore archive input/);
   assert.equal(child.killed, true);
+});
+
+test("a database password reaches the Docker client through its environment, never its arguments", () => {
+  const child = new EventEmitter();
+  child.stdout = new PassThrough();
+  child.stderr = new PassThrough();
+  let launched = null;
+  start("pg_dump", ["--format=custom"], "postgresql://postgres:hunter2@localhost:5432/fs_replay", options(undefined, {
+    spawnClient: (command, argv, settings) => { launched = { command, argv, settings }; return child; },
+  }));
+  assert.equal(launched.command, "docker");
+  assert.ok(launched.argv.includes("postgresql://postgres@localhost:5432/fs_replay"));
+  assert.doesNotMatch(launched.argv.join(" "), /hunter2/);
+  assert.equal(launched.settings.env.PGPASSWORD, "hunter2");
+  assert.throws(() => start("pg_dump", [], "postgresql://postgres:hunter2@db.example/fs_replay", options()), /local PostgreSQL container/);
 });

@@ -115,21 +115,51 @@ export function args(argv = process.argv.slice(2)) {
   return out;
 }
 
+/**
+ * The connection string as PG* environment variables, so the password never appears in the computer's process list.
+ * A password with an unescaped "@" is accepted: the last "@" ends it.
+ */
+export function connectionEnv(url) {
+  const match = /^postgres(?:ql)?:\/\/([^?]*)(?:\?(.*))?$/i.exec(String(url ?? "").trim());
+  if (!match) throw new Error("The database address must start with postgresql://");
+  const at = match[1].lastIndexOf("@"), login = at < 0 ? "" : match[1].slice(0, at), colon = login.indexOf(":");
+  const plain = (value) => { try { return decodeURIComponent(value); } catch { return value; } };
+  const host = new URL(`http://${match[1].slice(at + 1)}`), options = new URLSearchParams(match[2] ?? "");
+  const name = host.hostname.replace(/^\[|\]$/g, ""), local = ["localhost", "127.0.0.1", "::1"].includes(name);
+  const env = { PGHOST: name, PGPORT: host.port || "5432", PGDATABASE: plain(host.pathname.slice(1)) || "postgres",
+    PGSSLMODE: options.get("sslmode") ?? (local ? "prefer" : "require"), PGCONNECT_TIMEOUT: "20", PGCLIENTENCODING: "UTF8" };
+  if (login) { env.PGUSER = plain(colon < 0 ? login : login.slice(0, colon)); if (colon >= 0) env.PGPASSWORD = plain(login.slice(colon + 1)); }
+  return env;
+}
+const withConnection = (url) => ({ ...process.env, ...connectionEnv(url) });
+
+/** The program to run on the database at `url`: inside the disposable container when one is configured, otherwise directly. */
+function connect(name, argv, url, options = {}) {
+  const docker = Boolean((options.env ?? process.env).EOS_PG_DOCKER_CONTAINER);
+  if (docker) {
+    // The password goes through PGPASSWORD here too; pgClient refuses anything but the local container.
+    const address = url ? new URL(url) : null, password = address?.password ? connectionEnv(url).PGPASSWORD : null;
+    if (address) address.password = "";
+    return { ...pgClient(name, address ? ["--dbname", address.href, ...argv] : argv, options), env: password ? { ...process.env, PGPASSWORD: password } : process.env };
+  }
+  return { ...pgClient(name, argv, options), env: url ? withConnection(url) : process.env };
+}
+
 /** Runs a query and returns its single text cell (psql -At). */
 export function psql(url, query) {
-  const client = pgClient("psql", ["-X", "-qAt", "--set=ON_ERROR_STOP=on", "--dbname", url]);
-  const r = spawnSync(client.command, client.argv, { input: query, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, windowsHide: true });
+  const client = connect("psql", ["-X", "-qAt", "--set=ON_ERROR_STOP=on"], url);
+  const r = spawnSync(client.command, client.argv, { input: query, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, windowsHide: true, env: client.env });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(`psql failed: ${(r.stderr || "").split("\n").find(Boolean) ?? r.status}`);
   return r.stdout.trim();
 }
 
-/** Starts a PostgreSQL client program and returns the child (stdout piped, stderr collected). */
-export function start(name, argv, options = {}) {
-  const client = pgClient(name, argv, options);
+/** Starts a PostgreSQL client program, on the database at `url` when given, and returns the child (stdout piped, stderr collected). */
+export function start(name, argv, url = null, options = {}) {
+  const client = connect(name, argv, url, options);
   const launch = options.spawnClient ?? spawn;
   const readStream = options.createReadStream ?? createReadStream;
-  const child = launch(client.command, client.argv, { stdio: [client.inputPath ? "pipe" : "ignore", "pipe", "pipe"], windowsHide: true });
+  const child = launch(client.command, client.argv, { stdio: [client.inputPath ? "pipe" : "ignore", "pipe", "pipe"], windowsHide: true, env: client.env });
   child.stderrText = "";
   child.stderr.on("data", (d) => { child.stderrText += d; });
   let inputError = null;
@@ -187,8 +217,8 @@ export const KEY_TABLES = ["companies", "app_users", "customers", "quotes", "ord
  * exactly the same database state. Needs a direct or session connection (not a transaction-mode pooler).
  */
 export async function holdSnapshot(url) {
-  const client = pgClient("psql", ["-X", "-qAt", "--set=ON_ERROR_STOP=on", "--dbname", url]);
-  const child = spawn(client.command, client.argv, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+  const client = connect("psql", ["-X", "-qAt", "--set=ON_ERROR_STOP=on"], url);
+  const child = spawn(client.command, client.argv, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true, env: client.env });
   let out = "", err = "";
   child.stdout.on("data", (d) => { out += d; });
   child.stderr.on("data", (d) => { err += d; });

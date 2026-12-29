@@ -4,12 +4,12 @@
 
 This runbook covers keeping the factory working through a network, application or database outage, and recovering afterwards. Every procedure ends with a record on `/settings/continuity`. A drill counts only after a second person confirms it there.
 
-## 1. Recovery objectives (proposed, not met)
+## 1. Recovery objectives (approved by the owner, 28 Dec 2026)
 
-| Objective | Proposed | Status |
+| Objective | Approved | Status |
 | --- | --- | --- |
-| RPO: most data that may be lost | 15 minutes | **Not demonstrated.** Needs owner approval (D-45). The hosting cannot meet it today (§2). |
-| RTO: longest time until the system is back | 2 hours | **Not demonstrated** on hosted. The local drill restored in 0.5 minutes (§8), but that used synthetic data on one machine. |
+| RPO: most data that may be lost | 1 day | **Not demonstrated** on hosted. The nightly backup (§4) is designed for it. |
+| RTO: longest time until the system is back | The same working day (8 hours) | **Not demonstrated** on hosted. |
 
 `/settings/continuity` reports the objectives as met only when three things are true:
 - a database restore drill passed;
@@ -25,7 +25,7 @@ Until then the page says **Not demonstrated**.
   - there is no point-in-time recovery;
   - the project pauses when it is idle.
 - **Consequence:** the encrypted off-provider copy (§4) is the **only** backup. With one copy a day, up to 24 hours of data can be lost.
-- **To reach a 15-minute RPO:** move to the Pro plan and enable point-in-time recovery (D-47). With point-in-time recovery, provider restores give minutes of loss. The daily off-provider copy then guards against losing the provider itself.
+- **To lose less than a day of data:** move to the Pro plan and enable point-in-time recovery (D-47). With point-in-time recovery, provider restores give minutes of loss. The daily off-provider copy then guards against losing the provider itself.
 - **Vercel:** every deployment is kept and can be promoted again (§6).
 
 ## 3. What keeps the floor working during an outage (in the system)
@@ -40,44 +40,52 @@ Until then the page says **Not demonstrated**.
 | Shared devices | Floor stations sign operators in by PIN or badge for 15 minutes, renewed by use. Queued entries belong to one employee and are never sent or shown under another sign-in; others see only a count. *(count is new in Phase 17)* Sign-ins kept alive for over 12 hours are flagged. | `20261128100000_fs_shop_floor_safety.sql`, `countOtherOwners` |
 | Recovery reconciliation | After an outage, work through these lists in order: offline conflicts, unrecorded events, hand-off discrepancies, inventory integrity scan. | `/settings/system-health`, `/inventory/authority/integrity` |
 
-## 4. Backups (a person runs these; they are recorded on the continuity page)
+## 4. Backups (nightly on the office computer, weekly on the owner's pen drive)
 
-**Key.** Generate the key once with `node scripts/dr/archive.mjs keygen`. It is 32 random bytes, base64.
-- Keep it in two places that are not the backup location, for example the owner's password manager and a sealed paper copy in the office safe (D-47).
-- Without the key the backups cannot be read. Anyone holding both the key and a backup can read the whole database.
-- Pass the key as `DR_BACKUP_KEY` or `DR_BACKUP_KEY_FILE`. It is never stored in the database or printed.
+| When | What happens | Who |
+| --- | --- | --- |
+| Every night, 22:00 | The database and the private files are encrypted, read back, copied to the company's Google Drive folder, compared, and recorded in ExtrusionOS. If the computer was off, this runs when it is next on. | The office computer |
+| Every morning, 08:00 | ExtrusionOS warns owner and admin if last night's backup is missing. | ExtrusionOS |
+| Every week | ExtrusionOS asks the owner to copy the backup to the pen drive, on the home page and in notifications, until it is done. | Owner |
 
-**Database, daily (after the evening shift).** Run from the operator's machine with PostgreSQL 17+ client tools:
+### Setting it up (once)
 
-```
-DR_BACKUP_KEY_FILE=<key file> SUPABASE_DB_URL=<connection string> EOS_PG_DUMP=<pg_dump path> EOS_PSQL=<psql path> \
-  node scripts/dr/backup-database.mjs --out <folder>
-```
+Before you start:
+1. Migration `20261228100000_office_backup.sql` is applied to hosted.
+2. The computer has Node.js 20 or later, PostgreSQL 17 or later (the command line tools), and Google Drive for desktop signed in to the **company** account.
+3. You are signed in as the Windows user that stays signed in there. Locking the screen is fine; signing out stops the backup.
 
-The script does three things:
-- Dumps the `public`, `private`, `auth`, `storage` and `supabase_migrations` schemas, encrypting while it streams (AES-256-GCM, authenticated). No plain copy touches the disk.
-- Writes a manifest beside the archive: row counts, newest record, migration count, extensions and checksum. The manifest holds no business data.
-- Prints a receipt.
-
-Then copy both files off-provider (not Supabase, not Vercel; D-47 names the place) and record the receipt on `/settings/continuity/backups`.
-
-**Private files, weekly.**
+Then, in the project folder:
 
 ```
-DR_BACKUP_KEY_FILE=<key file> NEXT_PUBLIC_SUPABASE_URL=<url> SUPABASE_SERVICE_ROLE_KEY=<key> node scripts/dr/backup-storage.mjs --out <folder>
+powershell -ExecutionPolicy Bypass -File scripts\dr\office\setup.ps1
 ```
 
-- Every storage object is written as its own encrypted file, plus an encrypted manifest that holds the SHA-256 of each original.
-- The service-role key is used only on the operator's machine.
-- Record the receipt in the same way.
+Setup asks for the database address (Supabase > Connect > Session pooler, port 5432), the project URL and the service role key. It creates the backup key, schedules the nightly task, puts "Copy backup to pen drive" on the desktop, and runs the first backup.
 
-**Retention (proposed, D-47).** Keep:
-- 14 daily database copies;
-- 8 weekly database copies;
-- 12 monthly database copies;
-- 8 weekly file copies.
+- **The backup key** is shown once. Save it in two places that are not Google Drive or the pen drive, for example a password manager and a sealed paper in the office safe. Without it no backup can be opened. Anyone holding both the key and a backup can read the whole database.
+- **Where things are:** `%USERPROFILE%\ExtrusionOS-Backup`. `backups` holds the local copies, `logs` one log a month, `last-run.json` the last result. The database address and keys are in `secrets.json`, protected by Windows for that user only.
+- **To change a setting or update the scripts,** run setup again. It keeps the key and the backups.
+- **Once a month,** open drive.google.com and check that last night's file arrived. The office computer can check the synced folder, not Google's side of it.
 
-Delete older copies only after a newer restore drill has passed.
+### The weekly pen drive copy
+
+Plug the pen drive in, open "Copy backup to pen drive", wait for "Done", eject it, and keep it away from the office computer and the key. The copy is read back and recorded by itself. `/settings/continuity/weekly` shows the steps and when it was last done.
+
+### What is kept
+
+| Copies | Database | Private files |
+| --- | --- | --- |
+| Last days | 14 | 7 |
+| Last weeks | 8 | 4 |
+| Last months | 12 | 3 |
+| On the pen drive | 4 weeks | 4 weeks |
+
+Old copies are removed only after a new one was made, checked, copied and recorded. The newest is never removed, and no file with another name is touched. The numbers can be changed with `keep` in `config.json`.
+
+### Running a backup by hand
+
+`backup-database.mjs` and `backup-storage.mjs` still work on their own (each file's heading shows how). The database address is read from the environment and is not put on the command line. Record the printed receipt on `/settings/continuity/backups`.
 
 ## 5. Restore drills
 
@@ -173,4 +181,10 @@ Drill this once a year (manual factory drill) and once with the network unplugge
 
 **Files.** `backup-storage.mjs --verify` passed on a synthetic two-file backup, and detected a changed file.
 
-**Not yet run** (needs the owner, D-47): a hosted backup, an off-provider copy, a second-person confirmation, and a production-size RTO.
+**Office backup, 28 Dec 2026** (local, synthetic data, PostgreSQL 18.3, Windows PowerShell 5.1, a stand-in file store):
+- the nightly run through `run-nightly.ps1` with Windows-protected secrets made, copied and recorded both backups;
+- the pen drive copy was made and recorded;
+- a restore from the pen drive copy passed 9 of 9 checks, and the files check passed 3 of 3;
+- with Google Drive missing, the local copy was kept, the run reported the problem, and nothing was recorded.
+
+**Not yet run:** `setup.ps1` on the office computer, a backup and restore of the hosted database, a real Google Drive or USB drive, a second-person confirmation, and a production-size RTO.

@@ -6,21 +6,21 @@ Audience: Business owner, department heads, product designer, developers, QA, an
 Scope: Exactly the 100 numbered suggestions made in this chat, retained as five batches of 20
 Status: Proposed targets and extension plans; this document does not implement or deploy them
 
-Implementation records: [November batch 1](NOV_UPGRADE_BATCH_1.md) covers the first ten selected U1/N1 interface and workflow improvements (NOV-016, 083, 084, 085, 086, 088, 091, 092, 093, and 099). That record separates implemented scope, local verification, and outstanding hosted/employee acceptance. The original 100 targets and their ratings below remain the planning reference.
+Implementation records: [November batch 1](docs/archive/2026/root/NOV_UPGRADE_BATCH_1.md) covers the first ten selected U1/N1 interface and workflow improvements (NOV-016, 083, 084, 085, 086, 088, 091, 092, 093, and 099). That record separates implemented scope, local verification, and outstanding hosted/employee acceptance. The original 100 targets and their ratings below remain the planning reference.
 
-[November batch 2](NOV_UPGRADE_BATCH_2.md) covers ten further U1/N1 delivery slices: NOV-001, 002, 004, 006, 012, 018, 094, 095, 096, and 100. Its delivery record tracks implementation, edge verification and the remaining rollout acceptance separately.
+[November batch 2](docs/archive/2026/root/NOV_UPGRADE_BATCH_2.md) covers ten further U1/N1 delivery slices: NOV-001, 002, 004, 006, 012, 018, 094, 095, 096, and 100. Its delivery record tracks implementation, edge verification and the remaining rollout acceptance separately.
 
-[November batch 3](NOV_UPGRADE_BATCH_3.md) covers the next ten U1/N1 coordination and responsibility slices: NOV-040, 041, 043, 046, 048, 049, 050, 056, 097, and 098. Its record distinguishes the implemented pilot, local verification, additive migration, and outstanding hosted/operator acceptance.
+[November batch 3](docs/archive/2026/root/NOV_UPGRADE_BATCH_3.md) covers the next ten U1/N1 coordination and responsibility slices: NOV-040, 041, 043, 046, 048, 049, 050, 056, 097, and 098. Its record distinguishes the implemented pilot, local verification, additive migration, and outstanding hosted/operator acceptance.
 
-[November batch 4](NOV_UPGRADE_BATCH_4.md) covers the next ten U1/N1 cross-module slices: NOV-005, 007, 013, 015, 022, 028, 031, 042, 051, and 057. Each is a bounded pilot of a C4 target; its record lists what each slice covers, its boundaries and the remaining hosted/employee acceptance.
+[November batch 4](docs/archive/2026/root/NOV_UPGRADE_BATCH_4.md) covers the next ten U1/N1 cross-module slices: NOV-005, 007, 013, 015, 022, 028, 031, 042, 051, and 057. Each is a bounded pilot of a C4 target; its record lists what each slice covers, its boundaries and the remaining hosted/employee acceptance.
 
-[November batch 5](NOV_UPGRADE_BATCH_5.md) covers the last four U1 entries and the first six U2/N1 entries: NOV-026, 030, 033, 034, 038, 055, 062, 069, 070, and 076, as bounded assurance pilots under /tasks/assurance.
+[November batch 5](docs/archive/2026/root/NOV_UPGRADE_BATCH_5.md) covers the last four U1 entries and the first six U2/N1 entries: NOV-026, 030, 033, 034, 038, 055, 062, 069, 070, and 076, as bounded assurance pilots under /tasks/assurance.
 
-[November batch 6](NOV_UPGRADE_BATCH_6.md) covers delivery ranks 51 to 60: NOV-008, 021, 027, 058, 060, 063, 068, 079, 081, and 090, as order lifecycle pilots under /tasks/lifecycle plus shared form defaults, compact headers and visible table headings.
+[November batch 6](docs/archive/2026/root/NOV_UPGRADE_BATCH_6.md) covers delivery ranks 51 to 60: NOV-008, 021, 027, 058, 060, 063, 068, 079, 081, and 090, as order lifecycle pilots under /tasks/lifecycle plus shared form defaults, compact headers and visible table headings.
 
-[November batch 7](NOV_UPGRADE_BATCH_7.md) covers delivery ranks 61 to 70: NOV-003, 009, 010, 011, 017, 025, 053, 054, 059, and 089, as improvement workflows under /tasks/improvement plus shell search, record previews, repeat previous, in-task masters, bundle paste and task-led scanning.
+[November batch 7](docs/archive/2026/root/NOV_UPGRADE_BATCH_7.md) covers delivery ranks 61 to 70: NOV-003, 009, 010, 011, 017, 025, 053, 054, 059, and 089, as improvement workflows under /tasks/improvement plus shell search, record previews, repeat previous, in-task masters, bundle paste and task-led scanning.
 
-[November batch 8](NOV_UPGRADE_BATCH_8.md) covers delivery ranks 71 to 80: NOV-075, 077, 087, 014, 019, 036, 044, 045, 047, and 052, as execution planning workflows under /tasks/execution plus an order progress strip and die custody beside die selection.
+[November batch 8](docs/archive/2026/root/NOV_UPGRADE_BATCH_8.md) covers delivery ranks 71 to 80: NOV-075, 077, 087, 014, 019, 036, 044, 045, 047, and 052, as execution planning workflows under /tasks/execution plus an order progress strip and die custody beside die selection.
 
 ## Purpose and boundaries
 

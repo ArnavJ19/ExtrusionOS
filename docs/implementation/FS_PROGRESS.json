@@ -381,7 +381,7 @@
    "id": "FS-03",
    "title": "Continuous integration that blocks bad merges",
    "priority": "Critical",
-   "status": "PARTIAL",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [
     "safety_or_integrity",
@@ -391,7 +391,7 @@
     "PR/push/nightly/manual GitHub Actions gates include install, lint, typecheck, configurator and application tests, build, replay, high-severity dependency audit.",
     "Native PostgreSQL 17 replay executes schema contracts and independent-session chemistry retry verification.",
     "Read-only GitHub check returned 404 Branch not protected for main; no repository settings changed."
-   ],
+   , "28 December 2026: the ruleset 'main release protection' is active on main. Changes need a pull request, and the Release gate and database-contracts checks must pass on the latest main."],
    "modified_files": [
     ".github/workflows/fs-quality.yml",
     "eslint.config.mjs",
@@ -412,8 +412,8 @@
     "npm audit --audit-level=high"
    ],
    "commit_reference": null,
-   "blockers": ["Turn on branch protection for main (owner)."],
-   "acceptance_status": "CODE_COMPLETE_OWNER_ACTION_PENDING",
+   "blockers": [],
+   "acceptance_status": "HOSTED_VERIFIED",
    "report": "docs/implementation/FS_PENDING_REPORT.md",
    "acceptance_checklist": [
     "PR checks install, lint, typecheck, all tests including configurator, build, replay, high-severity dependency audit.",
@@ -1478,12 +1478,12 @@
     "safety_or_integrity",
     "authenticated_acceptance_required"
    ],
-   "implementation_evidence": ["Factory recovery runbook covers isolated restore, private files, paper continuity, reconciliation and FS-88 sign-off."],
+   "implementation_evidence": ["Factory recovery runbook covers isolated restore, private files, paper continuity, reconciliation and FS-88 sign-off.", "28 December 2026: nightly encrypted backup on an office computer with a checked Google Drive copy, a weekly pen drive copy with a reminder to the owner, and a warning when a night is missed (20261228100000, scripts/dr/office). A local backup and restore passed; not run on hosted."],
    "modified_files": ["docs/implementation/FS_FACTORY_RECOVERY_RUNBOOK.md"],
    "tests": [],
    "commit_reference": null,
    "blockers": [
-    "Confirm Omalco's approved data-loss and downtime limits, backup plan, independent destination and staging restore target. Run the signed quarterly drill."
+    "Run setup.ps1 on the office computer, make the first hosted backup, and confirm a restore drill with a second person."
    ],
    "acceptance_status": "RUNBOOK_READY_HOSTED_DRILL_PENDING"
   },
@@ -2637,7 +2637,7 @@
     "Die creation uses a validated server action and JWT-derived, audited, idempotent database command. Identity spoofing, invalid classifications and cross-company source IDs are refused.",
     "Module flags use an audited compare-and-set command. Direct die/flag/role/role-permission writes are revoked; the enterprise direct staff editor is replaced by canonical access navigation.",
     "An ESLint boundary detects direct and aliased client table mutations. The current application has an empty exception baseline and passes the boundary check."
-   ],
+   , "20261224106000 was applied to the hosted database on 28 December 2026 after a rolled-back trial."],
    "modified_files": [
     "supabase/migrations/20261117092000_fs_privileged_commands.sql",
     "lib/actions/die-actions.ts",
@@ -2656,7 +2656,7 @@
     "scripts/verify-fs-batch2-postgres.mjs"
    ],
    "commit_reference": null,
-   "blockers": ["20261224106000 is held on hosted until the app is deployed."],
+   "blockers": [],
    "acceptance_status": "LOCAL_VERIFIED_FACTORY_ACCEPTANCE_PENDING",
    "report": "docs/implementation/FS_PENDING_REPORT.md",
    "last_batch": 2
@@ -2982,13 +2982,13 @@
    "id": "FS-107",
    "title": "One documentation home; archive the rest",
    "priority": "Medium",
-   "status": "PARTIAL",
+   "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
    "implementation_evidence": [
     "Decision records 0001-0005 in docs/decisions (single company, command functions, one stock ledger, business date, one KPI path).",
     "docs/DOCUMENTATION_HOME.md lists the living documents and the exact archive plan. It links the current FABLE progress, release and recovery records. Generated playwright-report/ and test-results/ are ignored."
-   ],
+   , "28 December 2026: 130 dated reports and one-off scripts moved to archive folders with the owner's approval. Two scripts that tests use stay in scripts/."],
    "modified_files": [
     "docs/decisions/0001-single-company-omalco.md",
     "docs/decisions/0002-database-command-functions.md",
@@ -3003,10 +3003,8 @@
     "tests/fs-batch4.test.mjs"
    ],
    "commit_reference": null,
-   "blockers": [
-    "Moving the ~35 dated root documents, ~40 dated docs/ reports and ~45 one-off scripts to archive folders was refused by this session's permission guard; it needs the user's go-ahead. The plan lists every file; nothing in code, tests or CI references them."
-   ],
-   "acceptance_status": "PARTIAL_USER_APPROVAL_PENDING",
+   "blockers": [],
+   "acceptance_status": "LOCAL_VERIFIED",
    "last_batch": "root-4",
    "hosted_schema_verification": {
     "date": "2026-11-18",
@@ -3248,7 +3246,7 @@
     "Fifteen concrete references become company-scoped composite RESTRICT foreign keys, initially NOT VALID then validated only where no orphan exists.",
     "Owner/admin data-health report shows live orphan counts/examples and constraint validation; existing orphan rows remain unchanged.",
     "Reuses equivalent parent unique/child indexes and refuses new ambiguous maintenance links without freezing unrelated historical expense updates."
-   ],
+   , "20261224102000 was applied to the hosted database on 28 December 2026 after a rolled-back trial."],
    "modified_files": [
     "supabase/migrations/20261116092000_fs_structural_reference_keys.sql",
     "app/(dashboard)/settings/data-health/page.tsx",
@@ -3260,7 +3258,7 @@
     "sql/fs-schema-contracts.sql"
    ],
    "commit_reference": null,
-   "blockers": ["20261224102000 is held on hosted until the app is deployed."],
+   "blockers": [],
    "acceptance_status": "LOCAL_VERIFIED_FACTORY_ACCEPTANCE_PENDING",
    "report": "docs/implementation/FS_PENDING_REPORT.md",
    "acceptance_checklist": [
@@ -3297,11 +3295,11 @@
    "status": "IMPLEMENTED",
    "prerequisites": [],
    "risk": [],
-   "implementation_evidence": ["New record-history, approval, quality and custody actor keys use same-company staff identity.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_ACCESS_APPROVALS_AUDIT_REPORT.md."],
+   "implementation_evidence": ["New record-history, approval, quality and custody actor keys use same-company staff identity.","Source present in codex/v1. Prior verification and acceptance details are in docs/implementation/FS_ACCESS_APPROVALS_AUDIT_REPORT.md.", "20261224102000 was applied to the hosted database on 28 December 2026 after a rolled-back trial."],
    "modified_files": ["supabase/migrations/20261128203823_fs_staff_privacy_and_identity.sql"],
    "tests": [],
    "commit_reference": null,
-   "blockers": ["20261224102000 is held on hosted until the app is deployed."],
+   "blockers": [],
    "acceptance_status": "LOCAL_VERIFIED_FACTORY_ACCEPTANCE_PENDING",
    "report": "docs/implementation/FS_PENDING_REPORT.md"
   },
@@ -3914,9 +3912,9 @@
   "verified_existing": 0
  },
  "status_counts": {
-  "PARTIAL": 26,
+  "PARTIAL": 24,
   "BLOCKED": 3,
-  "IMPLEMENTED": 89,
+  "IMPLEMENTED": 91,
   "NOT_STARTED": 0,
   "SUPERSEDED": 1,
   "VERIFIED_EXISTING": 20,

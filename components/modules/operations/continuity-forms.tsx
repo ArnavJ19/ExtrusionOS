@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { continuityAction } from "@/lib/actions/continuity";
-import { BACKUP_KIND_LABEL, BACKUP_KINDS, DRILL_KIND_LABEL, DRILL_KINDS, DRILL_OUTCOMES, RESTORE_KINDS } from "@/lib/continuity/continuity";
+import { BACKUP_KIND_LABEL, BACKUP_KINDS, BACKUP_MEDIUM_LABEL, BACKUP_MEDIUMS, DRILL_KIND_LABEL, DRILL_KINDS, DRILL_OUTCOMES, RESTORE_KINDS } from "@/lib/continuity/continuity";
 
 const field = "min-h-11 field-full rounded-xl border px-3";
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
@@ -22,7 +22,7 @@ function useSubmit(after: string) {
 }
 
 // Phase 17 (§52): the receipt printed by scripts/dr/backup-database.mjs or backup-storage.mjs, or a provider backup.
-export function RecordBackupForm() {
+export function RecordBackupForm({ medium = "other" }: { medium?: (typeof BACKUP_MEDIUMS)[number] }) {
   const { pending, error, run } = useSubmit("/settings/continuity/backups");
   const [offProvider, setOffProvider] = useState(true);
   return <form className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 md:grid-cols-2" onSubmit={(event) => {
@@ -32,6 +32,7 @@ export function RecordBackupForm() {
     run({ command: "backup.record", payload: {
       kind: text(form, "kind") as (typeof BACKUP_KINDS)[number], taken_at: instant(text(form, "taken_at")), location_label: text(form, "location_label"),
       off_provider: offProvider, encryption: offProvider ? "aes-256-gcm" : "provider_managed",
+      medium: offProvider ? text(form, "medium") as (typeof BACKUP_MEDIUMS)[number] : "other",
       ...(text(form, "sha256") ? { sha256: text(form, "sha256").toLowerCase() } : {}), ...(size > 0 ? { size_bytes: size } : {}),
       ...(objects ? { object_count: Number(objects) } : {}), ...(text(form, "tool") ? { tool: text(form, "tool") } : {}), ...(text(form, "note") ? { note: text(form, "note") } : {}),
     } });
@@ -43,6 +44,7 @@ export function RecordBackupForm() {
       <label className="mr-4 inline-flex min-h-11 items-center gap-2"><input type="radio" checked={offProvider} onChange={() => setOffProvider(true)} />Outside Supabase and Vercel (encrypted by the backup script)</label>
       <label className="inline-flex min-h-11 items-center gap-2"><input type="radio" checked={!offProvider} onChange={() => setOffProvider(false)} />Supabase&apos;s own backup</label></fieldset>
     <label className="text-sm font-semibold md:col-span-2">Place (no passwords or signed links)<input name="location_label" required minLength={3} maxLength={200} className={field} placeholder="Office NAS \\backup\extrusionos, owner's encrypted drive" /></label>
+    {offProvider ? <label className="text-sm font-semibold md:col-span-2">Kept on<select name="medium" defaultValue={medium} className={field}>{BACKUP_MEDIUMS.map((m) => <option key={m} value={m}>{BACKUP_MEDIUM_LABEL[m]}</option>)}</select></label> : null}
     {offProvider ? <label className="text-sm font-semibold md:col-span-2">SHA-256 from the receipt<input name="sha256" required pattern="[0-9a-fA-F]{64}" className={`${field} font-mono text-xs`} /></label> : null}
     <label className="text-sm font-semibold">Size in bytes (optional)<input name="size_bytes" type="number" min={1} className={field} /></label>
     <label className="text-sm font-semibold">Files in the copy (optional)<input name="object_count" type="number" min={0} className={field} /></label>
