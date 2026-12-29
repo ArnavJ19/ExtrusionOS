@@ -271,7 +271,7 @@ export const orderSchema = z.object({
   production_die_id: z.string().guid("Select a production die").optional().nullable().or(z.literal("")),
   production_quantity_kg: z.coerce.number().nonnegative("Production quantity cannot be negative").optional().nullable(),
   production_pieces: z.coerce.number().int().nonnegative("Production pieces cannot be negative").optional().nullable(),
-  billet_diameter_required_inch: z.coerce.number().positive("Required billet diameter must be positive").optional().nullable().transform((value) => value || null),
+  billet_diameter_required_inch: optionalProfileNumber(z.coerce.number().positive("Required billet diameter must be positive")).transform((value) => value || null),
   order_date: z.string().min(1),
   expected_dispatch_date: optionalText,
   priority: z.enum(["low", "normal", "high", "urgent"]),
@@ -516,7 +516,7 @@ export const externalAluminiumSourceSchema = z.object({
   weight_kg: z.coerce.number().positive("Weight is required"),
   unit: z.string().trim().min(1).default("kg"),
   // Vendor, bill, rate and tax are entered by accounts (ap_scrap_receipt source_finance_save); the database refuses them from other roles.
-  quantity: z.coerce.number().positive("Quantity is required unless item is chips").optional().nullable(),
+  quantity: optionalProfileNumber(z.coerce.number().positive("Quantity must be above zero, or left empty for chips")),
   source_origin: z.string().trim().min(1, "Source origin is required"),
   received_date: optionalText,
   alloy: optionalText,

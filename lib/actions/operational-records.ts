@@ -44,11 +44,8 @@ export async function saveOperationalRecordAction(input: unknown) {
       ([field, value]) => [field, value === "" ? null : value],
     ));
     if (config.numberField) delete values[config.numberField];
-    if (module === "machines" && recordId) {
-      for (const field of ["location", "notes", "is_active"]) {
-        if (!Object.hasOwn(record, field)) delete values[field];
-      }
-    }
+    // An edit writes only what the form sent. The schema turns a missing entry into a blank one, which would erase the saved value.
+    if (recordId) for (const field of Object.keys(values)) if (!Object.hasOwn(record, field)) delete values[field];
 
     if (metalReceiptModules.has(module)) {
       for (const key of accountsOwnedFields) delete values[key];

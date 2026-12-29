@@ -35,8 +35,16 @@ export function moduleReadProjection(config: ModuleConfig, detail = false) {
   ], config.joins);
 }
 
+/** Values a form keeps and saves without showing a box for them, such as an order's stage or a customer's shipping address. */
+export function hiddenFormValues(config: ModuleConfig) {
+  const boxes = new Set((config.fields ?? []).map((field) => field.name));
+  return Object.keys(config.defaultValues ?? {}).filter((name) => !boxes.has(name));
+}
+
 export function moduleFormProjection(config: ModuleConfig) {
   return projection([
+    // Loaded too: a value that is not loaded is saved back as blank, which erases it.
+    ...hiddenFormValues(config),
     "id", config.numberField, ...(config.fields ?? []).filter((field) => !field.formOnly).map((field) => field.name),
     ...(versionedForms.has(config.key) ? ["updated_at"] : []),
     ...(config.key === "packaging_materials" ? ["current_stock"] : []),

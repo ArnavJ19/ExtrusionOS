@@ -3,6 +3,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { createPhase4Fixture } from "../scripts/lib/fs-phase4-fixture.mjs";
 import { ids } from "../scripts/lib/fs-planning-fixture.mjs";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+require("tsx/cjs");
+const { moduleConfigs } = require("../components/modules/operations/module-config.ts");
+const { moduleFormProjection } = require("../components/modules/operations/read-projections.ts");
 
 // A page that reads a table directly needs a read grant as well as a row policy. Without the grant the API answers
 // "permission denied" and the page quietly shows less (migration 20261229120000).
@@ -52,6 +58,21 @@ test("every column a page reads directly is open to signed-in staff", async () =
   }
   assert.ok(read > 500, `only ${read} queries were read`);
   assert.deepEqual(refused, []);
+});
+
+test("every shared Edit form loads only columns that exist and are open to signed-in staff", async () => {
+  const closed = [];
+  let checked = 0;
+  for (const [key, config] of Object.entries(moduleConfigs)) {
+    if (!config.schema || !config.fields?.length) continue;
+    checked += 1;
+    const from = config.readTable ?? config.table;
+    const { rows } = await f.db.query(`select c from unnest($2::text[]) c where not exists (select 1 from pg_attribute a where a.attrelid=$1::regclass and a.attname=c and not a.attisdropped
+      and has_column_privilege('authenticated', a.attrelid, a.attnum, 'select'))`, [`public.${from}`, moduleFormProjection(config).split(", ")]);
+    closed.push(...rows.map(row => `${key}: ${from}.${row.c}`));
+  }
+  assert.ok(checked > 10, `only ${checked} forms were checked`);
+  assert.deepEqual(closed, []);
 });
 
 test("every team queue on the dashboard reads only columns that are open to signed-in staff", async () => {

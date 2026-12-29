@@ -62,3 +62,15 @@ test("Inventory creates with authenticated company scope and machine edits retai
   assert.equal(update.press_capacity_ton, 1500);
   for (const field of ["location", "notes", "is_active"]) assert.equal(Object.hasOwn(update, field), false);
 });
+
+test("An edit writes only what the form sent, so values without a box are never blanked", async () => {
+  const { actions, state } = createNov7ActionsFixture("../../lib/actions/operational-records.ts");
+  const recordId = n7(93);
+  state.tableHandler = () => ({ data: { id: recordId }, error: null });
+  const customer = { customer_name: "Aravalli Interiors", customer_type: "fabricator", gst_registration: "unregistered", notes: "" };
+  const edited = await actions.saveOperationalRecordAction({ module: "customers", recordId, record: customer });
+  assert.equal(edited.success, true, edited.error);
+  const { update } = state.calls[0];
+  assert.equal(update.notes, null, "a box the person emptied is still saved as empty");
+  for (const field of ["shipping_address", "contact_person", "payment_terms", "phone"]) assert.equal(Object.hasOwn(update, field), false, field);
+});

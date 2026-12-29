@@ -334,9 +334,15 @@ export async function saveOrderAction(input: SaveOrderInput): Promise<ActionResu
     const payload = {
       ...parsed.data,
       current_stage: currentOrder.current_stage ?? "order_confirmed",
-      quote_id: parsed.data.quote_id || null,
-      production_profile_id: parsed.data.production_profile_id || null,
-      production_die_id: parsed.data.production_die_id || null,
+      // Checked above to be unchanged. The stored values go back as they are: a blank box arrives here as 0, and the
+      // database rightly refuses that as a change of the production requirement.
+      quote_id: currentOrder.quote_id,
+      production_profile_id: currentOrder.production_profile_id,
+      production_die_id: currentOrder.production_die_id,
+      production_quantity_kg: currentOrder.production_quantity_kg,
+      production_pieces: currentOrder.production_pieces,
+      billet_diameter_required_inch: currentOrder.billet_diameter_required_inch,
+      order_value: currentOrder.order_value,
       expected_dispatch_date: parsed.data.expected_dispatch_date || null,
       production_notes: parsed.data.production_notes || null,
       notes: parsed.data.notes || null,

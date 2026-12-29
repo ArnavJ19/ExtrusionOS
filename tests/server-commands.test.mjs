@@ -91,6 +91,14 @@ test("editing an order keeps its stage and refuses changes to what was agreed", 
     given({ ...owner, rows: orderRows() }); refused(await m.quotes.saveOrderAction({ ...order, editing_id: id(3), ...change }), /fixed after order creation/);
   }
 });
+test("a blank production requirement goes back blank, not as zero, so staff who are not the owner can save", async () => {
+  const blank = { production_profile_id: null, production_die_id: null, production_quantity_kg: null, production_pieces: null, billet_diameter_required_inch: null };
+  given({ ...owner, rows: { ...orderRows(), orders_authorized: [{ ...stored, ...blank }] }, rpc: { save_order_atomic: id(3) } });
+  const saved = await m.quotes.saveOrderAction({ ...order, production_profile_id: "", production_die_id: "", production_quantity_kg: "", production_pieces: "", billet_diameter_required_inch: "", editing_id: id(3) });
+  assert.equal(saved.success, true, saved.error);
+  const payload = Object.values(sent("save_order_atomic")).find(value => value && typeof value === "object" && "current_stage" in value);
+  for (const field of Object.keys(blank)) assert.equal(payload[field], null, field);
+});
 test("the order form only edits, and only beside a quote the customer approved", async () => {
   assert.equal(m.quotes.convertQuoteToOrderAction, undefined, "the first conversion action is gone; orders come from the dealer-aware command");
   given({ ...owner, rows: orderRows("customer_approved") }); refused(await m.quotes.saveOrderAction(order), /Create new orders from the approved quotation/);
