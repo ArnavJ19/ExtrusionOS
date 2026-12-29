@@ -31,6 +31,11 @@ function optionalProfileNumber(schema: z.ZodType<number>) {
   return z.preprocess((value) => typeof value === "string" && !value.trim() ? null : value, schema.nullish());
 }
 
+/** An empty box is "not known", not zero. The message names the box, because the die form spreads them over several tabs. */
+function optionalDieNumber(label: string) {
+  return optionalProfileNumber(z.coerce.number(`${label} must be a number`).positive(`${label} must be above zero, or left empty`)).transform((value) => value || null);
+}
+
 export const profileSchema = z.object({
   hsn_code: z.string().trim().regex(/^(\d{4}|\d{6}|\d{8})?$/, "Enter a 4, 6 or 8 digit HSN").optional().nullable(),
   profile_code: z.string().trim().min(1, "Profile code is required"),
@@ -153,18 +158,18 @@ export const dieSchema = z.object({
   press_compatibility: optionalText,
   priority_level: z.enum(["low", "normal", "high", "critical"]).default("normal"),
   // Geometry
-  die_diameter_mm: z.coerce.number().positive("Die diameter must be positive").optional().nullable().transform((value) => value || null),
-  die_thickness_mm: z.coerce.number().positive("Die thickness must be positive").optional().nullable().transform((value) => value || null),
-  die_stack_height_mm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  backer_diameter_mm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  bolster_diameter_mm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  bearing_length_mm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  entry_angle_degrees: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  relief_angle_degrees: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  tongue_ratio: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  extrusion_ratio: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  ccd_mm: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  output_per_stroke_kg: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
+  die_diameter_mm: optionalDieNumber("Die diameter"),
+  die_thickness_mm: optionalDieNumber("Die thickness"),
+  die_stack_height_mm: optionalDieNumber("Stack height"),
+  backer_diameter_mm: optionalDieNumber("Backer diameter"),
+  bolster_diameter_mm: optionalDieNumber("Bolster diameter"),
+  bearing_length_mm: optionalDieNumber("Bearing length"),
+  entry_angle_degrees: optionalDieNumber("Entry angle"),
+  relief_angle_degrees: optionalDieNumber("Relief angle"),
+  tongue_ratio: optionalDieNumber("Tongue ratio"),
+  extrusion_ratio: optionalDieNumber("Extrusion ratio"),
+  ccd_mm: optionalDieNumber("CCD"),
+  output_per_stroke_kg: optionalDieNumber("Output per stroke"),
   feeder_plate_details: optionalText,
   mandrel_details: optionalText,
   bridge_details: optionalText,
@@ -183,18 +188,19 @@ export const dieSchema = z.object({
   manufacturing_date: optionalText,
   receipt_date: optionalText,
   heat_treatment_status: optionalText,
-  hardness_before_nitriding: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  hardness_after_nitriding: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  hrc_value: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  hv_value: z.coerce.number().positive().optional().nullable().transform((value) => value || null),
-  dimensional_inspection_status: z.enum(["pending", "passed", "failed", "not_required"]).optional().nullable(),
+  hardness_before_nitriding: optionalDieNumber("Hardness before nitriding"),
+  hardness_after_nitriding: optionalDieNumber("Hardness after nitriding"),
+  hrc_value: optionalDieNumber("HRC value"),
+  hv_value: optionalDieNumber("HV value"),
+  // The form's "Not set" choice sends an empty string.
+  dimensional_inspection_status: z.enum(["pending", "passed", "failed", "not_required"]).or(z.literal("")).nullish().transform((value) => value || null),
   // Performance
   performance_grade: z.enum(["excellent", "good", "average", "problematic", "blocked"]).default("good"),
   die_blocked_reason: optionalText,
   die_retirement_reason: optionalText,
   storage_bin: optionalText,
   // Legacy fields
-  billet_diameter_required_inch: z.coerce.number().positive("Required billet diameter must be positive").optional().nullable().transform((value) => value || null),
+  billet_diameter_required_inch: optionalDieNumber("Billet diameter"),
   rack_location: optionalText,
   total_production_kg: z.coerce.number().nonnegative().default(0),
   total_runs: z.coerce.number().int().nonnegative().default(0),
@@ -265,7 +271,7 @@ export const orderSchema = z.object({
   production_die_id: z.string().guid("Select a production die").optional().nullable().or(z.literal("")),
   production_quantity_kg: z.coerce.number().nonnegative("Production quantity cannot be negative").optional().nullable(),
   production_pieces: z.coerce.number().int().nonnegative("Production pieces cannot be negative").optional().nullable(),
-  billet_diameter_required_inch: z.coerce.number().positive("Required billet diameter must be positive").optional().nullable().transform((value) => value || null),
+  billet_diameter_required_inch: optionalProfileNumber(z.coerce.number().positive("Required billet diameter must be positive")).transform((value) => value || null),
   order_date: z.string().min(1),
   expected_dispatch_date: optionalText,
   priority: z.enum(["low", "normal", "high", "urgent"]),
@@ -454,7 +460,7 @@ export const productionJobSchema = z.object({
   pieces: z.coerce.number().int().nonnegative("Pieces cannot be negative").default(0),
   required_billet_count: z.coerce.number().int().nonnegative("Required billets cannot be negative").default(0),
   extrusion_efficiency_percent: z.coerce.number().positive("Efficiency must be positive").max(100, "Efficiency cannot exceed 100%").default(75),
-  length_per_piece_m: z.coerce.number().positive("Length per piece must be positive").optional().nullable(),
+  length_per_piece_m: optionalProfileNumber(z.coerce.number().positive("Length per piece must be above zero, or left empty")),
   planned_date: optionalText,
   shift: optionalText,
   operator_name: optionalText,
@@ -510,7 +516,7 @@ export const externalAluminiumSourceSchema = z.object({
   weight_kg: z.coerce.number().positive("Weight is required"),
   unit: z.string().trim().min(1).default("kg"),
   // Vendor, bill, rate and tax are entered by accounts (ap_scrap_receipt source_finance_save); the database refuses them from other roles.
-  quantity: z.coerce.number().positive("Quantity is required unless item is chips").optional().nullable(),
+  quantity: optionalProfileNumber(z.coerce.number().positive("Quantity must be above zero, or left empty for chips")),
   source_origin: z.string().trim().min(1, "Source origin is required"),
   received_date: optionalText,
   alloy: optionalText,

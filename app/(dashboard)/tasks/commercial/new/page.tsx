@@ -15,7 +15,7 @@ export default async function NewCommercialAction({ searchParams }: { searchPara
   const action = standalone.find(value => value === params.action);
   if (!action || !canUseCommercialAction(context.role, action)) redirect("/tasks/commercial");
   // AP-041: work that belongs to a record or module now starts there; only configuration stays in this hub.
-  const home = homeForHubNew("commercial", action, params as Record<string, string | undefined>);
+  const home = homeForHubNew("commercial", action, params as Record<string, string | undefined>, context.role);
   if (home) redirect(home);
   // Only identities and known template names are carried from the originating screen; they pre-select, they do not decide.
   const initial: Record<string, string> = {};

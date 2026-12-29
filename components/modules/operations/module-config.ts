@@ -298,7 +298,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     schema: foundryBatchSchema,
     numberPrefix: "FB",
     numberField: "batch_number",
-    defaultValues: { batch_number: "", furnace_number: "F1", furnace_name: "", batch_sequence: 1, production_date: businessToday(), scrap_id: "", external_source_id: "", scrap_percentage: 0, external_aluminium_percentage: 100, furnace_efficiency_percent: 80, required_furnace_charge_kg: 0, scrap_aluminium_kg: 0, external_aluminium_kg: 0, ingot_kg: 0, alloy: "6063", temper: "T6", alloy_density_kg_m3: 2700, billet_length_mm: 5800, billet_diameter_inch: 6, billet_diameter_mm: 152.4, billet_count: 24, alloy_composition_default: {}, alloy_composition_actual: {}, alloy_composition_altered: false, alloy_composition_source: "", status: "planned", heat_number: "", notes: "" },
+    defaultValues: { charge_basis: "weighed", batch_number: "", furnace_number: "F1", furnace_name: "", batch_sequence: 1, production_date: businessToday(), scrap_id: "", external_source_id: "", scrap_percentage: 0, external_aluminium_percentage: 100, furnace_efficiency_percent: 80, required_furnace_charge_kg: 0, scrap_aluminium_kg: 0, external_aluminium_kg: 0, ingot_kg: 0, alloy: "6063", temper: "T6", alloy_density_kg_m3: 2700, billet_length_mm: 5800, billet_diameter_inch: 6, billet_diameter_mm: 152.4, billet_count: 24, alloy_composition_default: {}, alloy_composition_actual: {}, alloy_composition_altered: false, alloy_composition_source: "", status: "planned", heat_number: "", notes: "" },
     fields: [
       { name: "batch_number", label: "Foundry batch ID", readOnly: true, placeholder: "Auto-filled on save (F{Furnace}-{Date}-{Sequence})" },
       { name: "furnace_number", label: "Furnace number", required: true },

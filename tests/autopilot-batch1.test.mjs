@@ -175,12 +175,12 @@ test("AP-042 visits count the destination only, and an approved navigation keeps
 
 test("AP-041 hub entry points move to the record or module they belong to; configuration stays in its hub", () => {
   const order = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
-  assert.equal(homeForHubNew("coordination", "priority.set", { order_id: order }), `/orders/${order}/work?action=coordination%3Apriority.set`);
-  assert.equal(homeForHubNew("coordination", "priority.set", {}), "/orders/database");
-  assert.equal(homeForHubNew("coordination", "priority.set", { order_id: "../../etc" }), "/orders/database");
-  assert.equal(homeForHubNew("specialist", "transfer.request", {}), "/inventory/work?action=specialist%3Atransfer.request");
-  assert.equal(homeForHubNew("specialist", "automation.define", {}), null);
-  assert.equal(homeForHubNew("control", "policy.set", {}), null);
+  assert.equal(homeForHubNew("coordination", "priority.set", { order_id: order }, "owner"), `/orders/${order}/work?action=coordination%3Apriority.set`);
+  assert.equal(homeForHubNew("coordination", "priority.set", {}, "owner"), "/orders/database");
+  assert.equal(homeForHubNew("coordination", "priority.set", { order_id: "../../etc" }, "owner"), "/orders/database");
+  assert.equal(homeForHubNew("specialist", "transfer.request", {}, "owner"), "/inventory/work?action=specialist%3Atransfer.request");
+  assert.equal(homeForHubNew("specialist", "automation.define", {}, "owner"), null);
+  assert.equal(homeForHubNew("control", "policy.set", {}, "owner"), null);
   assert.deepEqual(parseWorkAction("lifecycle:promise.propose"), { hub: "lifecycle", action: "promise.propose" });
   assert.equal(parseWorkAction("nope:promise.propose"), null);
   assert.equal(parseWorkAction("lifecycle:<script>"), null);

@@ -42,7 +42,8 @@ test("every role gets only its permitted department queues", async () => {
     assert.equal(fixture.requests.some(request => request.table === "approval_inbox_command"), approvals);
     // The Autopilot queues (AP-002 proposals, AP-041 linked work) are read through two RPCs for every role.
     const reads = fixture.requests.filter(request => request.table !== "approval_inbox_command" && !request.table.startsWith("ap_"));
-    assert.deepEqual(reads.filter(request => request.table !== "tasks").map(request => request.table), tables, role);
+    // Staff may read only a few columns of quotes itself, so that queue reads the role-checked view.
+    assert.deepEqual(reads.filter(request => request.table !== "tasks").map(request => request.table), tables.map(table => table === "quotes" ? "quotes_authorized" : table), role);
     for (const { params } of reads) {
       assert.equal(params.get("company_id"), `eq.${companyId}`);
       assert.equal(params.get("limit"), String(MY_WORK_LIMIT + 1));
