@@ -90,7 +90,7 @@ export async function loadDieAttention(supabase: Client, companyId: string): Pro
   const { today } = getBusinessDateBoundaries();
   const soon = addBusinessDays(today, 7);
   const [nitriding, dies, away, drift] = await Promise.all([
-    supabase.from("die_nitriding_history").select("die_id, next_nitriding_due_date, nitriding_date, dies(die_number, die_status)").eq("company_id", companyId)
+    supabase.from("die_nitriding_history").select("die_id, next_nitriding_due_date, nitriding_date, dies!die_nitriding_history_die_id_fkey(die_number, die_status)").eq("company_id", companyId)
       .not("next_nitriding_due_date", "is", null).order("nitriding_date", { ascending: false }).limit(300),
     supabase.from("dies").select("id, die_number, average_recovery_percent, total_runs, die_status, aluminium_profiles!dies_profile_id_fkey(min_acceptable_recovery_percent)").eq("company_id", companyId)
       .not("average_recovery_percent", "is", null).order("average_recovery_percent", { ascending: true }).limit(60),

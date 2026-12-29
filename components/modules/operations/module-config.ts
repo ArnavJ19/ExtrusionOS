@@ -74,7 +74,7 @@ function options(values: string[]) {
 
 const customerLookup = { table: "customers", select: "id, customer_name, company_name, gst_number, city, phone, is_active", labelFields: ["company_name", "customer_name"], searchFields: ["customer_name", "company_name", "gst_number", "city", "phone"], orderBy: "customer_name" };
 const profileLookup = { table: "aluminium_profiles", select: "id, profile_code, profile_name, alloy, temper, billet_diameter_required_inch, section_weight_kg_per_m, weight_tolerance_percent, hardness_requirement, is_active", labelFields: ["profile_code", "profile_name"], searchFields: ["profile_code", "profile_name", "alloy", "temper"], orderBy: "profile_code" };
-const orderLookup = { table: "orders", select: "id, order_number, customer_po_number, priority, billets_required, billets_allocated, billets_short, billet_allocation_status, billet_diameter_required_inch", labelFields: ["order_number"], searchFields: ["order_number", "customer_po_number"], orderBy: "order_date" };
+const orderLookup = { table: "orders", select: "id, order_number, priority, billets_required, billets_allocated, billets_short, billet_allocation_status, billet_diameter_required_inch", labelFields: ["order_number"], searchFields: ["order_number"], orderBy: "order_date" };
 const vendorLookup = { table: "vendors", select: "id, vendor_name, vendor_type, phone", labelFields: ["vendor_name", "vendor_type"], orderBy: "vendor_name" };
 const scrapLookup = { table: "foundry_aluminium_scrap", select: "id, scrap_number, scrap_quality, available_weight_kg, weight_kg, status", labelFields: ["scrap_number", "scrap_quality"], orderBy: "scrap_number", filter: { status: "available" } };
 const externalSourceLookup = { table: "foundry_external_aluminium_sources", select: "id, source_number, item_type, alloy, available_weight_kg, weight_kg, status", labelFields: ["source_number", "item_type", "alloy"], orderBy: "source_number", filter: { status: "available" } };
@@ -770,7 +770,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     databaseTitle: "Quality Database",
     description: "Inspect completed production output before it is released for packaging and dispatch.",
     table: "quality_inspections",
-    joins: "aluminium_profiles(profile_code, profile_name), production_jobs(job_number), finishing_jobs(finishing_type, status)",
+    joins: "aluminium_profiles(profile_code, profile_name), production_jobs!quality_inspections_production_job_id_fkey(job_number), finishing_jobs(finishing_type, status)",
     basePath: "/quality",
     resource: "quality",
     primaryAction: "Add Inspection",
@@ -938,7 +938,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     databaseTitle: "Expense Payments Ledger",
     description: "Capture supplier payments against expense entries, including method, reference, and posting date.",
     table: "expense_payments",
-    joins: "expense_ledger(expense_number, description, total_amount)",
+    joins: "expense_ledger!expense_payments_expense_ledger_id_fkey(expense_number, description, total_amount)",
     basePath: "/expenses/payments",
     resource: "financials",
     primaryAction: "Record Expense Payment",

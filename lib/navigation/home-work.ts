@@ -3,6 +3,8 @@
 // vendor, customer or quote it acts on, or to the module overview for work that is not about one record. Hub tables and
 // permissions are unchanged; hub pages remain as cross-record reports.
 import { z } from "zod";
+import type { UserRole } from "@/types/app";
+import { hasRouteAccess } from "../auth/route-permissions.ts";
 
 export const HUBS = ["assurance", "coordination", "lifecycle", "improvement", "execution", "commercial", "specialist", "control"] as const;
 export type Hub = (typeof HUBS)[number];
@@ -176,10 +178,18 @@ export function moduleWorkHref(module: ModuleKey, hub: Hub, action: string) {
 /**
  * Where a hub "new" request now starts. With a known record id it opens that record's work page; a record action
  * without an id opens the record's module (where the record is chosen first); module work opens the module.
+ * Null means the hub shows its own form: the action has no other home, or this role may not open that home.
  */
-export function homeForHubNew(hub: Hub, action: string, params: Record<string, string | undefined>): string | null {
+export function homeForHubNew(hub: Hub, action: string, params: Record<string, string | undefined>, role: UserRole): string | null {
+  const home = hubActionHome(hub, action, params);
+  return home && hasRouteAccess(home.split("?")[0], role) ? home : null;
+}
+
+function hubActionHome(hub: Hub, action: string, params: Record<string, string | undefined>): string | null {
   if (HUB_CONFIGURATION_ACTIONS[hub].includes(action)) return null;
   if (hub === "specialist" && action === "weigh.open" && purchaseReceiptWeighingPrefill(params)) return null;
+  // A billet lot is tested from its own lot page; it belongs to no production job.
+  if (hub === "specialist" && action === "lab.request" && (params.canonical_foundry_batch_id || params.canonical_outsourced_batch_id)) return null;
   for (const kind of HOME_KIND_KEYS) {
     for (const start of HOME_STARTS[kind]) {
       if (start.hub !== hub || start.action !== action || !start.field) continue;

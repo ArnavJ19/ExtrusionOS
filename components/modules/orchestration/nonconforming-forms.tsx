@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { containmentAction, priorityAction, remeltAction } from "@/lib/actions/orchestration";
 import { floorText, type FloorLanguage } from "@/lib/i18n/floor";
 import type { ActionResult } from "@/lib/workflow/orchestration";
-import type { ContainmentDetail, PriorityRow, RemeltRow } from "@/lib/workflow/nonconforming";
+import { mustChooseRejectionSource, type ContainmentDetail, type PriorityRow, type RemeltRow } from "@/lib/workflow/nonconforming";
 import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
 const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
@@ -67,7 +67,8 @@ export function ContainmentActions({ c, lang = "en" }: { c: ContainmentDetail; l
   const full = c.inspection_mode === "full_inspection";
   // The default method is stored with the result, so it stays in English like other recorded values.
   const [r, setR] = useState({ reference: "", result: "accepted", quantity_kg: "", pieces: "", method: full ? "Measured piece by piece" : "", note: "" });
-  const [rel, setRel] = useState({ note: "", decision: "accept_lot" });
+  const [rel, setRel] = useState({ note: "", decision: "accept_lot", rejected_from: "" });
+  const chooseSource = mustChooseRejectionSource(c.rejection_sources, full ? c.recorded.unreleased_rejected_kg : rel.decision === "reject_lot" ? c.held_kg : 0);
   const [other, setOther] = useState("");
   if (!c.can_record && !c.can_cancel) return <p className="text-sm text-slate-600">{t("olo.qc.noWrite")}</p>;
   return (
@@ -86,11 +87,16 @@ export function ContainmentActions({ c, lang = "en" }: { c: ContainmentDetail; l
         <label className="block text-sm font-semibold">{t("olo.qc.note")}<input maxLength={500} className={input} value={r.note} onChange={e => setR({ ...r, note: e.target.value })} /></label>
         <Button disabled={busy}>{t("olo.qc.recordResult")}</Button>
       </form> : null}
-      {c.can_record ? <form className={box} onSubmit={e => { e.preventDefault(); submit({ command: "release", id: c.id, note: rel.note, ...(full ? {} : { decision: rel.decision }) }, t("olo.qc.dispositionDone")); }}>
+      {c.can_record ? <form className={box} onSubmit={e => { e.preventDefault(); submit({ command: "release", id: c.id, note: rel.note, ...(full ? {} : { decision: rel.decision }), ...(chooseSource ? { rejected_from: rel.rejected_from } : {}) }, t("olo.qc.dispositionDone")); }}>
         <h3 className="font-bold">{t(full ? "olo.qc.releaseFull" : "olo.qc.releaseSampling")}</h3>
         <p className="text-xs text-slate-600">{full ? t("olo.qc.releaseFullHelp", { acc: c.recorded.unreleased_accepted_kg, rej: c.recorded.unreleased_rejected_kg })
           : t("olo.qc.releaseSamplingHelp", { pass: c.recorded.passing_samples, req: c.required_samples, fail: c.recorded.failing_samples })}</p>
         {!full ? <label className="text-sm font-semibold">{t("olo.qc.decision")}<select className={input} value={rel.decision} onChange={e => setRel({ ...rel, decision: e.target.value })}><option value="accept_lot">{t("olo.qc.acceptLot")}</option><option value="reject_lot">{t("olo.qc.rejectLot")}</option></select></label> : null}
+        {c.qc_after_coating ? <p className="text-xs text-slate-600">{t("olo.qc.coatedHelp")}</p> : null}
+        {chooseSource ? <label className="block text-sm font-semibold">{t("olo.qc.rejectedFrom")}<select required className={input} value={rel.rejected_from} onChange={e => setRel({ ...rel, rejected_from: e.target.value })}>
+          <option value="">{t("olo.qc.rejectedFromChoose")}</option>
+          {c.rejection_sources.map(s => <option key={s.source} value={s.source}>{s.source === "before_coating" ? t("olo.qc.notCoated", { kg: s.room_kg })
+            : t("olo.qc.coatedReceipt", { date: s.received_on ?? "", kg: s.room_kg })}</option>)}</select></label> : null}
         <label className="block text-sm font-semibold">{t("olo.qc.basis")}<textarea required minLength={10} maxLength={1000} rows={2} className={input} value={rel.note} onChange={e => setRel({ ...rel, note: e.target.value })} /></label>
         {c.suspended_approved_kg > 0 ? <p className="text-xs font-semibold text-amber-900">{t("olo.qc.suspendedNote", { kg: c.suspended_approved_kg })}</p> : null}
         <Button disabled={busy}>{t("olo.qc.recordDisposition")}</Button>

@@ -549,6 +549,55 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 2 | after | delete | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
 | 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 
+## public.finishing_jobs (22)
+
+| Order | Timing | Event | Trigger | Function | Current definition |
+| --- | --- | --- | --- | --- | --- |
+| 1 | before | insert | `aa_fs_keep_shared_finishing_lot` | `private.fs_keep_shared_finishing_lot` | migrations/20261125140000_fs_shared_finishing_lots.sql |
+| 2 | before | insert | `validate_finishing_completion` | `public.validate_finishing_completion` | migrations/20260718020500_finishing_route_and_quality_yield.sql |
+| 3 | before | insert | `validate_finishing_transition` | `public.validate_finishing_transition` | migrations/20260718021500_floor_output_and_finishing_workflows.sql |
+| 4 | before | insert | `zzy_fs_quality_finishing` | `private.fs_quality_gate_movement` | migrations/20261202100200_fs_quality_recall.sql |
+| 5 | before | insert | `zzz_guard_closed_order` | `private.guard_closed_order_activity` | migrations/20261103400000_november_lifecycle.sql |
+| 1 | before | update | `aa_fs_keep_shared_finishing_lot` | `private.fs_keep_shared_finishing_lot` | migrations/20261125140000_fs_shared_finishing_lots.sql |
+| 2 | before | update | `guard_terminal_finishing_evidence` | `private.guard_terminal_finishing_evidence` | migrations/20261019010000_terminal_finishing_evidence.sql |
+| 3 | before | update of company_id, order_id, production_job_id, status, input_weight_kg, output_weight_kg, rejection_weight_kg, received_date | `validate_finishing_completion` | `public.validate_finishing_completion` | migrations/20260718020500_finishing_route_and_quality_yield.sql |
+| 4 | before | update of company_id, order_id, production_job_id, finishing_type, retry_of_finishing_job_id, status, vendor_id, sent_date, received_date, input_weight_kg, output_weight_kg, rejection_weight_kg, remarks | `validate_finishing_transition` | `public.validate_finishing_transition` | migrations/20260718021500_floor_output_and_finishing_workflows.sql |
+| 5 | before | update of status | `zzy_fs_quality_finishing` | `private.fs_quality_gate_movement` | migrations/20261202100200_fs_quality_recall.sql |
+| 6 | before | update of status | `zzz_guard_olo_containment` | `private.olo_guard_hold_before_coating` | migrations/20261229150000_hold_stops_coating.sql |
+| 1 | before | delete | `guard_terminal_finishing_evidence` | `private.guard_terminal_finishing_evidence` | migrations/20261019010000_terminal_finishing_evidence.sql |
+| 1 | after | insert | `aa_guard_finishing_material_lineage` | `private.guard_finishing_material_lineage` | migrations/20261019020000_finishing_accepted_dispositions.sql |
+| 2 | after | insert | `ab_fs_finishing_custody` | `private.fs_capture_finishing_custody` | migrations/20261125122000_fs_finishing_custody.sql |
+| 3 | after | insert | `ac_olo_guard_rejected_before_coating` | `private.olo_guard_rejected_before_coating` | migrations/20261229130000_coated_job_hold_release.sql |
+| 4 | after | insert | `audit_finishing_jobs` | `public.record_enterprise_audit` | dynamic SQL or baseline |
+| 5 | after | insert | `check_finishing_metal_balance` | `private.capture_metal_stage_variance` | migrations/20261201200900_fs_foundry_metal_reconciliation.sql |
+| 6 | after | insert | `fs_capture_vendor_custody` | `private.fs_capture_vendor_custody` | migrations/20261202100400_fs_finishing_vendor_custody.sql |
+| 7 | after | insert | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
+| 8 | after | insert | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
+| 9 | after | insert | `fs_trace_finishing` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
+| 10 | after | insert | `route_completed_finishing_to_packaging` | `public.route_completed_finishing_to_packaging` | migrations/20261019020000_finishing_accepted_dispositions.sql |
+| 11 | after | insert | `zz_department_handoff` | `private.trigger_department_handoff` | migrations/20261022260000_department_handoffs.sql |
+| 12 | after | insert | `zz_doc_source_event` | `private.doc_source_event` | dynamic SQL or baseline |
+| 13 | after | insert | `zzzz_phase3_handoff_alerts` | `private.phase3_handoff_alerts` | migrations/20261213700000_phase3_department_handoffs.sql |
+| 1 | after | update | `aa_guard_finishing_material_lineage` | `private.guard_finishing_material_lineage` | migrations/20261019020000_finishing_accepted_dispositions.sql |
+| 2 | after | update | `ab_fs_finishing_custody` | `private.fs_capture_finishing_custody` | migrations/20261125122000_fs_finishing_custody.sql |
+| 3 | after | update of status, input_weight_kg | `ac_olo_guard_rejected_before_coating` | `private.olo_guard_rejected_before_coating` | migrations/20261229130000_coated_job_hold_release.sql |
+| 4 | after | update | `audit_finishing_jobs` | `public.record_enterprise_audit` | dynamic SQL or baseline |
+| 5 | after | update | `check_finishing_metal_balance` | `private.capture_metal_stage_variance` | migrations/20261201200900_fs_foundry_metal_reconciliation.sql |
+| 6 | after | update | `fs_capture_vendor_custody` | `private.fs_capture_vendor_custody` | migrations/20261202100400_fs_finishing_vendor_custody.sql |
+| 7 | after | update | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
+| 8 | after | update | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
+| 9 | after | update of input_weight_kg, production_job_id, retry_of_finishing_job_id | `fs_trace_finishing` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
+| 10 | after | update of status | `log_finishing_status_change` | `public.log_finishing_status_change` | migrations/20260718021500_floor_output_and_finishing_workflows.sql |
+| 11 | after | update of status | `route_completed_finishing_to_packaging` | `public.route_completed_finishing_to_packaging` | migrations/20261019020000_finishing_accepted_dispositions.sql |
+| 12 | after | update | `zz_department_handoff` | `private.trigger_department_handoff` | migrations/20261022260000_department_handoffs.sql |
+| 13 | after | update | `zz_doc_source_event` | `private.doc_source_event` | dynamic SQL or baseline |
+| 14 | after | update | `zzz_reconcile_handoff_source` | `private.trigger_handoff_reconciliation` | migrations/20261103200000_november_operations_control.sql |
+| 15 | after | update of status | `zzzz_phase3_handoff_alerts` | `private.phase3_handoff_alerts` | migrations/20261213700000_phase3_department_handoffs.sql |
+| 1 | after | delete | `audit_finishing_jobs` | `public.record_enterprise_audit` | dynamic SQL or baseline |
+| 2 | after | delete | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
+| 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
+| 4 | after | delete | `fs_trace_finishing` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
+
 ## public.foundry_billets (22)
 
 | Order | Timing | Event | Trigger | Function | Current definition |
@@ -646,52 +695,6 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 4 | after | delete | `fs_trace_stock` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
 | 5 | after | delete | `zz_ap5_journal_quantity` | `private.ap5_journal_quantity` | dynamic SQL or baseline |
 | 6 | after | delete | `zz_fs_stock_material` | `private.fs_capture_stock_material` | dynamic SQL or baseline |
-
-## public.finishing_jobs (20)
-
-| Order | Timing | Event | Trigger | Function | Current definition |
-| --- | --- | --- | --- | --- | --- |
-| 1 | before | insert | `aa_fs_keep_shared_finishing_lot` | `private.fs_keep_shared_finishing_lot` | migrations/20261125140000_fs_shared_finishing_lots.sql |
-| 2 | before | insert | `validate_finishing_completion` | `public.validate_finishing_completion` | migrations/20260718020500_finishing_route_and_quality_yield.sql |
-| 3 | before | insert | `validate_finishing_transition` | `public.validate_finishing_transition` | migrations/20260718021500_floor_output_and_finishing_workflows.sql |
-| 4 | before | insert | `zzy_fs_quality_finishing` | `private.fs_quality_gate_movement` | migrations/20261202100200_fs_quality_recall.sql |
-| 5 | before | insert | `zzz_guard_closed_order` | `private.guard_closed_order_activity` | migrations/20261103400000_november_lifecycle.sql |
-| 1 | before | update | `aa_fs_keep_shared_finishing_lot` | `private.fs_keep_shared_finishing_lot` | migrations/20261125140000_fs_shared_finishing_lots.sql |
-| 2 | before | update | `guard_terminal_finishing_evidence` | `private.guard_terminal_finishing_evidence` | migrations/20261019010000_terminal_finishing_evidence.sql |
-| 3 | before | update of company_id, order_id, production_job_id, status, input_weight_kg, output_weight_kg, rejection_weight_kg, received_date | `validate_finishing_completion` | `public.validate_finishing_completion` | migrations/20260718020500_finishing_route_and_quality_yield.sql |
-| 4 | before | update of company_id, order_id, production_job_id, finishing_type, retry_of_finishing_job_id, status, vendor_id, sent_date, received_date, input_weight_kg, output_weight_kg, rejection_weight_kg, remarks | `validate_finishing_transition` | `public.validate_finishing_transition` | migrations/20260718021500_floor_output_and_finishing_workflows.sql |
-| 5 | before | update of status | `zzy_fs_quality_finishing` | `private.fs_quality_gate_movement` | migrations/20261202100200_fs_quality_recall.sql |
-| 1 | before | delete | `guard_terminal_finishing_evidence` | `private.guard_terminal_finishing_evidence` | migrations/20261019010000_terminal_finishing_evidence.sql |
-| 1 | after | insert | `aa_guard_finishing_material_lineage` | `private.guard_finishing_material_lineage` | migrations/20261019020000_finishing_accepted_dispositions.sql |
-| 2 | after | insert | `ab_fs_finishing_custody` | `private.fs_capture_finishing_custody` | migrations/20261125122000_fs_finishing_custody.sql |
-| 3 | after | insert | `audit_finishing_jobs` | `public.record_enterprise_audit` | dynamic SQL or baseline |
-| 4 | after | insert | `check_finishing_metal_balance` | `private.capture_metal_stage_variance` | migrations/20261201200900_fs_foundry_metal_reconciliation.sql |
-| 5 | after | insert | `fs_capture_vendor_custody` | `private.fs_capture_vendor_custody` | migrations/20261202100400_fs_finishing_vendor_custody.sql |
-| 6 | after | insert | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
-| 7 | after | insert | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
-| 8 | after | insert | `fs_trace_finishing` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
-| 9 | after | insert | `route_completed_finishing_to_packaging` | `public.route_completed_finishing_to_packaging` | migrations/20261019020000_finishing_accepted_dispositions.sql |
-| 10 | after | insert | `zz_department_handoff` | `private.trigger_department_handoff` | migrations/20261022260000_department_handoffs.sql |
-| 11 | after | insert | `zz_doc_source_event` | `private.doc_source_event` | dynamic SQL or baseline |
-| 12 | after | insert | `zzzz_phase3_handoff_alerts` | `private.phase3_handoff_alerts` | migrations/20261213700000_phase3_department_handoffs.sql |
-| 1 | after | update | `aa_guard_finishing_material_lineage` | `private.guard_finishing_material_lineage` | migrations/20261019020000_finishing_accepted_dispositions.sql |
-| 2 | after | update | `ab_fs_finishing_custody` | `private.fs_capture_finishing_custody` | migrations/20261125122000_fs_finishing_custody.sql |
-| 3 | after | update | `audit_finishing_jobs` | `public.record_enterprise_audit` | dynamic SQL or baseline |
-| 4 | after | update | `check_finishing_metal_balance` | `private.capture_metal_stage_variance` | migrations/20261201200900_fs_foundry_metal_reconciliation.sql |
-| 5 | after | update | `fs_capture_vendor_custody` | `private.fs_capture_vendor_custody` | migrations/20261202100400_fs_finishing_vendor_custody.sql |
-| 6 | after | update | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
-| 7 | after | update | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
-| 8 | after | update of input_weight_kg, production_job_id, retry_of_finishing_job_id | `fs_trace_finishing` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
-| 9 | after | update of status | `log_finishing_status_change` | `public.log_finishing_status_change` | migrations/20260718021500_floor_output_and_finishing_workflows.sql |
-| 10 | after | update of status | `route_completed_finishing_to_packaging` | `public.route_completed_finishing_to_packaging` | migrations/20261019020000_finishing_accepted_dispositions.sql |
-| 11 | after | update | `zz_department_handoff` | `private.trigger_department_handoff` | migrations/20261022260000_department_handoffs.sql |
-| 12 | after | update | `zz_doc_source_event` | `private.doc_source_event` | dynamic SQL or baseline |
-| 13 | after | update | `zzz_reconcile_handoff_source` | `private.trigger_handoff_reconciliation` | migrations/20261103200000_november_operations_control.sql |
-| 14 | after | update of status | `zzzz_phase3_handoff_alerts` | `private.phase3_handoff_alerts` | migrations/20261213700000_phase3_department_handoffs.sql |
-| 1 | after | delete | `audit_finishing_jobs` | `public.record_enterprise_audit` | dynamic SQL or baseline |
-| 2 | after | delete | `fs_record_history_audit` | `private.audit_row_change` | dynamic SQL or baseline |
-| 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
-| 4 | after | delete | `fs_trace_finishing` | `private.fs_trace_sync_edges` | migrations/20261202100000_fs_quality_trace_keys.sql |
 
 ## public.foundry_aluminium_scrap (18)
 

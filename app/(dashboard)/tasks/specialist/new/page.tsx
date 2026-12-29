@@ -17,7 +17,7 @@ export default async function NewSpecialistAction({ searchParams }: { searchPara
   if (!action || !canUseSpecialistAction(context.role, action)) redirect("/tasks/specialist");
   // AP-041: work that belongs to a record or module now starts there; only configuration stays in this hub.
   const assistedIntake = action === "intake.submit" && typeof params.assistant === "string" && UUID.test(params.assistant);
-  const home = assistedIntake ? null : homeForHubNew("specialist", action, params as Record<string, string | undefined>);
+  const home = assistedIntake ? null : homeForHubNew("specialist", action, params as Record<string, string | undefined>, context.role);
   if (home) redirect(home);
   // Only identities and known template names are carried from the originating screen; they pre-select, they do not decide.
   const initial: Record<string, string> = {};

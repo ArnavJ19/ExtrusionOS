@@ -27,10 +27,10 @@ test('FS-133 receipt preview and posting round each allocation once in integer p
 test('FS-115 a purchase-receipt weighing keeps the receipt context and the dispatch route remains intact', () => {
   const params = { movement_kind: 'purchase_receipt', purchase_receipt_id: i.order };
   assert.deepEqual(purchaseReceiptWeighingPrefill(params), params);
-  assert.equal(homeForHubNew('specialist', 'weigh.open', params), null);
+  assert.equal(homeForHubNew('specialist', 'weigh.open', params, 'owner'), null);
   assert.equal(purchaseReceiptWeighingPrefill({ ...params, dispatch_id: i.order2 }), null);
   assert.equal(purchaseReceiptWeighingPrefill({ ...params, purchase_receipt_id: 'missing' }), null);
-  assert.equal(homeForHubNew('specialist', 'weigh.open', { dispatch_id: i.order }), `/dispatches/${i.order}/work?action=specialist%3Aweigh.open`);
+  assert.equal(homeForHubNew('specialist', 'weigh.open', { dispatch_id: i.order }, 'owner'), `/dispatches/${i.order}/work?action=specialist%3Aweigh.open`);
 });
 
 test('Batch 4 PostgreSQL behavior after the full developer migration chain', { timeout: 300000 }, async t => {

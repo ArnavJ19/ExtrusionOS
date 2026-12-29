@@ -279,11 +279,11 @@ export function RuleRow({ rule, actorId, canManage }: { rule: z.infer<typeof rul
   </li>;
 }
 
-export function LabourRateForm({ current }: { current: number | null }) {
-  const [rate, setRate] = useState(current === null ? "" : String(current)); const [reason, setReason] = useState("");
+export function LabourRateForm() {
+  const [rate, setRate] = useState(""); const [reason, setReason] = useState("");
   const { busy, message, run } = useCommand();
   return <div className="flex flex-wrap items-end gap-2">
-    <label className={`${label} basis-40`}>Labour rate (₹ per hour)<input className={field} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
+    <label className={`${label} basis-40`}>New labour rate (₹ per hour)<input className={field} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
     <label className={`${label} min-w-0 flex-1 basis-48`}>Reason<input className={field} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
     <Button type="button" variant="secondary" disabled={busy} onClick={() => run({ command: "settings.labour_rate", labour_rate_per_hour: rate, reason }, "Labour rate saved.")}>Save rate</Button>
     <Message text={message} />

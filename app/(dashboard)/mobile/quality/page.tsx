@@ -24,7 +24,7 @@ export default async function MobileQualityPage({ searchParams }: { searchParams
   const prefs = await getFloorPrefs(), lang = prefs.lang, t = floorText(lang), both = floorPair(lang, prefs.bilingual);
   const { data: checks, error, count } = await supabase
     .from("quality_inspections")
-    .select("id, batch_number, quantity_checked_kg, dimensional_variance, hardness_webster, surface_finish_ok, weight_per_meter_actual, status, inspector_name, production_jobs(job_number), aluminium_profiles(profile_code, profile_name)", { count: "exact" })
+    .select("id, batch_number, quantity_checked_kg, dimensional_variance, hardness_webster, surface_finish_ok, weight_per_meter_actual, status, inspector_name, production_jobs!quality_inspections_production_job_id_fkey(job_number), aluminium_profiles(profile_code, profile_name)", { count: "exact" })
     .eq("company_id", context.companyId)
     .not("status", "eq", "approved")
     .order("created_at", { ascending: false })

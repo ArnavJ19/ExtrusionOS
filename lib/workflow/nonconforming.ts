@@ -29,7 +29,8 @@ export const containmentCommandSchema = z.discriminatedUnion("command", [
     quantity_kg: z.number().positive().max(10_000_000).optional(), pieces: z.number().int().positive().optional(), method: text(2, 120, "Record the inspection or test method"),
     note: z.string().trim().max(500).optional()
   }).strict(),
-  z.object({ command: z.literal("release"), id: uuid, decision: z.enum(["accept_lot", "reject_lot"]).optional(), note: text(10, 1000, "Record the disposition basis (at least 10 characters)") }).strict(),
+  z.object({ command: z.literal("release"), id: uuid, decision: z.enum(["accept_lot", "reject_lot"]).optional(), note: text(10, 1000, "Record the disposition basis (at least 10 characters)"),
+    rejected_from: z.union([z.literal("before_coating"), uuid]).optional() }).strict(),
   // Batch 3: each approval recorded before the containment is reconfirmed or revoked; management closes a revocation.
   z.object({ command: z.literal("prior_review"), id: uuid, inspection_id: uuid, outcome: z.enum(["reconfirmed", "revoked"]), method: text(2, 120, "Record how the material was re-checked"),
     note: text(10, 500, "Record the review finding (at least 10 characters)") }).strict(),
@@ -82,6 +83,9 @@ export const containmentDetailSchema = z.object({
   trace: z.object({ machine_name: z.string().nullable(), billets: z.array(z.object({ billet_code: z.string().nullable(), source: z.string().nullable(), alloy: z.string().nullable(),
     cast_batch: z.string().nullable(), external_batch: z.string().nullable() })) }).passthrough(),
   can_record: z.boolean(), can_cancel: z.boolean(),
+  // Coated or anodized jobs (migration 20261229130000): QC approves them after coating; absent before that upgrade.
+  qc_after_coating: z.boolean().default(false),
+  rejection_sources: z.array(z.object({ source: z.string(), received_on: z.string().nullable(), room_kg: kg })).default([]),
   can_review: z.boolean().default(false),
   prior_approvals: z.array(z.object({
     inspection_id: z.string(), batch_number: z.string().nullable(), quantity_kg: kg, inspection_date: z.string().nullable(), inspector_name: z.string().nullable(),
@@ -93,6 +97,10 @@ export const containmentDetailSchema = z.object({
   can_reverse: z.boolean().default(false)
 }).passthrough();
 export type ContainmentDetail = z.infer<typeof containmentDetailSchema>;
+/** Whether the person must say where rejected material of a coated job is (private.olo_release_portions asks the same). */
+export function mustChooseRejectionSource(sources: ContainmentDetail["rejection_sources"], rejectedKg: number) {
+  return rejectedKg > 0 && sources.length > 1 && sources.filter(source => source.room_kg >= rejectedKg - 0.0005).length !== 1;
+}
 
 export const remeltListSchema = z.object({
   page: z.number(), page_size: z.number(), total: z.number(), role: z.string(),
