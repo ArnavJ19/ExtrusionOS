@@ -2,12 +2,16 @@
 
 // AP-001: scheduled job health and the ledger of runs. "Run now" performs a real run of the registered job (recorded
 // as a manual run); a repeated tap in the same minute is recognised as the same run.
+import { ShowMore } from "@/components/ui/show-more";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { autopilotAction } from "@/lib/actions/autopilot";
 import { JOB_SCHEDULES, jobRunsSchema, jobsOverviewSchema, windowLabel, type JobRuns, type JobsOverview } from "@/lib/jobs/registry";
 
 const when = (value: string | null) => value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "Never";
+
+// The list opens on eight jobs, so a failed one must never sit behind the button.
+const failedFirst = (jobs: JobsOverview["jobs"]) => [...jobs].sort((a, b) => Number(b.last?.status === "failed") - Number(a.last?.status === "failed"));
 
 export function JobsPanel({ initial, initialError }: { initial: JobsOverview | null; initialError: string | null }) {
   const router = useRouter();
@@ -50,7 +54,7 @@ export function JobsPanel({ initial, initialError }: { initial: JobsOverview | n
       <p className="text-sm text-neutral-600">These run on their own through Vercel Cron and only prepare proposals and alerts. Each run is recorded once per window; three failed windows in a row alert the owner.</p></div>
     {message ? <p role="status" className="rounded-xl bg-neutral-50 p-3 text-sm font-semibold">{message}</p> : null}
     {error ? <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">{error}</p> : <ul className="grid gap-3 lg:grid-cols-2">
-      {(overview?.jobs ?? []).map(job => <li key={job.job_key} className="min-w-0 rounded-xl border border-neutral-200 p-3">
+      <ShowMore as="li" noun="jobs" initial={8}>{failedFirst(overview?.jobs ?? []).map(job => <li key={job.job_key} className="min-w-0 rounded-xl border border-neutral-200 p-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0"><p className="font-bold">{job.label}</p><p className="text-xs text-neutral-600">{JOB_SCHEDULES[job.schedule].label} · {job.job_key}</p></div>
           <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${!job.last ? "bg-neutral-100 text-neutral-700" : job.last.status === "failed" ? "bg-rose-50 text-rose-800" : job.last.status === "running" ? "bg-sky-50 text-sky-800" : "bg-emerald-50 text-emerald-800"}`}>
@@ -60,7 +64,7 @@ export function JobsPanel({ initial, initialError }: { initial: JobsOverview | n
         <p className="mt-2 text-xs text-neutral-600">Last success: {when(job.last_success_at)}{job.last ? ` · last run ${when(job.last.started_at)} (${job.last.trigger_source === "manual" ? "run by a person" : "scheduled"})` : ""}</p>
         {job.last?.error_message ? <p className="mt-1 text-xs font-semibold text-rose-800 [overflow-wrap:anywhere]">{job.last.error_message}</p> : null}
         <button type="button" disabled={busy !== null} onClick={() => runNow(job.job_key, job.label)} className="mt-3 min-h-11 rounded-xl border border-neutral-300 bg-white px-4 text-sm font-bold disabled:opacity-50">{busy === job.job_key ? "Running…" : "Run now (real run)"}</button>
-      </li>)}
+      </li>)}</ShowMore>
     </ul>}
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Run ledger</h3>

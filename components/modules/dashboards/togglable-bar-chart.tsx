@@ -128,7 +128,7 @@ export function TogglableBarChart({ data, title, subtitle, valueType, color = "#
             return (
               <g key={i}>
                 <line x1={paddingLeft} y1={y} x2={width - paddingRight} y2={y} stroke="#f1f5f9" strokeWidth="1" />
-                <text x={paddingLeft - 8} y={y + 4} textAnchor="end" className="text-[10px] font-medium fill-slate-400 font-sans">
+                <text x={paddingLeft - 8} y={y + 4} textAnchor="end" className="text-xs font-medium fill-slate-400 font-sans">
                   {formatValue(val, true)}
                 </text>
               </g>
@@ -166,7 +166,7 @@ export function TogglableBarChart({ data, title, subtitle, valueType, color = "#
                   x={x + barWidth / 2}
                   y={height - paddingBottom + 16}
                   textAnchor="middle"
-                  className="text-[9px] font-semibold fill-slate-500 font-sans"
+                  className="text-xs font-semibold fill-slate-500 font-sans"
                 >
                   {d.label}
                 </text>
@@ -184,7 +184,7 @@ export function TogglableBarChart({ data, title, subtitle, valueType, color = "#
             className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-lg transition-all duration-150 ease-out"
             style={{ left: `${tooltipPos.x}%`, top: `${tooltipPos.y}%` }}
           >
-            <div className="text-[10px] text-slate-400 font-bold mb-0.5">{chartData[hoveredIndex].label}</div>
+            <div className="text-xs text-slate-400 font-bold mb-0.5">{chartData[hoveredIndex].label}</div>
             <div className="text-sm font-extrabold font-mono">{formatValue(chartData[hoveredIndex].value)}</div>
           </div>
         )}
@@ -201,7 +201,7 @@ export function TogglableBarChart({ data, title, subtitle, valueType, color = "#
             <BarChart3 className="h-4.5 w-4.5 text-slate-500" />
             <h3 className="text-sm font-bold tracking-tight text-neutral-800">{title}</h3>
           </div>
-          {subtitle && <p className="text-xs font-medium text-neutral-400 mt-0.5">{subtitle}</p>}
+          {subtitle && <p className="text-xs font-medium text-neutral-500 mt-0.5">{subtitle}</p>}
         </div>
 
         <div className="flex items-center gap-2 self-end sm:self-auto">
@@ -238,7 +238,7 @@ export function TogglableBarChart({ data, title, subtitle, valueType, color = "#
         {chartData.length > 0 ? (
           renderChartBody(220)
         ) : (
-          <div className="text-xs font-semibold text-slate-400 flex flex-col items-center gap-2 py-8">
+          <div className="text-xs font-semibold text-slate-500 flex flex-col items-center gap-2 py-8">
             <Calendar className="h-6 w-6 text-slate-300" />
             No transaction data available
           </div>
@@ -256,7 +256,7 @@ export function TogglableBarChart({ data, title, subtitle, valueType, color = "#
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
               <div>
                 <h3 className="text-lg font-black text-neutral-900">{title}</h3>
-                <p className="text-xs font-semibold text-slate-400 mt-1">Full Historical Analysis ({view} breakdown)</p>
+                <p className="text-xs font-semibold text-slate-500 mt-1">Full Historical Analysis ({view} breakdown)</p>
               </div>
               <div className="flex items-center gap-3">
                 {/* View selectors */}
@@ -289,7 +289,7 @@ export function TogglableBarChart({ data, title, subtitle, valueType, color = "#
               {chartData.length > 0 ? (
                 renderChartBody(400)
               ) : (
-                <div className="text-xs font-semibold text-slate-400 py-16">
+                <div className="text-xs font-semibold text-slate-500 py-16">
                   No transaction data available
                 </div>
               )}

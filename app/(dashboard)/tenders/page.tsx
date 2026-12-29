@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { TendersClient } from "@/components/modules/tenders-client";
 import { ModuleDisabled } from "@/components/ui/module-disabled";
 import { getSessionContext } from "@/lib/auth";
@@ -23,7 +22,6 @@ export default async function TendersPage() {
 
   if (tendersResult.error) throw new Error("Could not load tenders.");
   return <div className="space-y-4">
-    <Link className="inline-flex min-h-11 items-center font-semibold underline" href="/tenders/links">Search tenders and link quotations or orders</Link>
     <TendersClient initialTenders={tendersResult.data ?? []} canCreate />
   </div>;
 }

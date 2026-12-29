@@ -1,4 +1,5 @@
 "use client";
+import { ShowMore } from "@/components/ui/show-more";
 import { sharePercent } from "@/lib/calculations/share";
 import { businessDayOffset as istDay } from "@/lib/utils/business-date";
 
@@ -107,7 +108,7 @@ export function FloorClient({ role, today }: { role: string; today: string }) {
         {floor?.shift ? <p className="text-sm text-neutral-600">{fmtClock(floor.shift.starts_at)}–{fmtClock(floor.shift.ends_at)} · refreshes every 30 s</p> : null}</div>
       {errors.floor ? <p role="alert" className="text-sm text-amber-900">{errors.floor}</p> : !floor ? <p role="status" className="text-sm">Loading presses…</p>
         : !floor.presses.length ? <p className="rounded-xl border border-dashed p-3 text-sm text-neutral-600">No active extrusion press is set up.</p>
-        : <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{floor.presses.map(press => <PressCard key={press.machine_id} press={press} now={Date.parse(floor.now)} />)}</ul>}
+        : <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3"><ShowMore as="li" noun="presses" initial={9}>{floor.presses.map(press => <PressCard key={press.machine_id} press={press} now={Date.parse(floor.now)} />)}</ShowMore></ul>}
     </section>
 
     <section aria-labelledby="downtime" className="space-y-3 rounded-2xl border bg-white p-4 sm:p-5">
@@ -123,12 +124,12 @@ export function FloorClient({ role, today }: { role: string; today: string }) {
             <td className="text-right tabular-nums">{row.coverage_percent ?? "—"}%</td><td className="text-xs">{Object.entries(row.by_reason).map(([reason, minutes]) => `${idleReasonLabel(reason)} ${formatMinutes(minutes)}`).join(", ") || "—"}</td></tr>)}</tbody></table></div>
           : <p className="rounded-xl border border-dashed p-3 text-sm text-neutral-600">No idle gaps in this range.</p>}
         <h3 className="pt-2 font-bold">Gaps without a reason ({downtime.unexplained.total_count})</h3>
-        {downtime.unexplained.rows.length ? <ul className="space-y-2">{downtime.unexplained.rows.map(gap => <li key={gap.id} className="rounded-xl border p-3 text-sm">
+        {downtime.unexplained.rows.length ? <ul className="space-y-2"><ShowMore as="li" noun="gaps" initial={5}>{downtime.unexplained.rows.map(gap => <li key={gap.id} className="rounded-xl border p-3 text-sm">
           <p className="font-semibold">{gap.machine} · {fmtTime(gap.gap_start)} for {formatMinutes(gap.minutes)}{gap.job_number ? ` · ${gap.job_number}` : ""}{gap.gap_end ? "" : " · still idle"}</p>
           {gap.suggested_reason ? <p className="text-xs text-neutral-600">A die change was recorded at this gap; confirm it if that is the reason.</p> : null}
           {supervisor ? <div className="mt-2 flex flex-wrap gap-2">{IDLE_REASONS.filter(reason => reason.value !== "other").map(reason => <button key={reason.value} type="button" onClick={() => answer(gap.id, reason.value)}
             className={`min-h-10 rounded-lg border px-3 text-xs font-bold ${gap.suggested_reason === reason.value ? "border-neutral-950" : ""}`}>{reason.label}</button>)}</div> : null}
-        </li>)}</ul> : <p className="text-sm text-neutral-600">Every gap in this range has a reason.</p>}
+        </li>)}</ShowMore></ul> : <p className="text-sm text-neutral-600">Every gap in this range has a reason.</p>}
         <Pager page={gapPage} total={downtime.unexplained.total_count} onPage={setGapPage} label="Unexplained gap pages" />
       </>}
     </section>
@@ -140,7 +141,7 @@ export function FloorClient({ role, today }: { role: string; today: string }) {
           <thead><tr className="text-left text-xs uppercase text-neutral-500"><th>Week of</th><th>Press</th><th className="text-right">Changes</th><th className="text-right">Average</th></tr></thead>
           <tbody className="divide-y">{changes.summary.slice(0, 10).map(row => <tr key={`${row.week}:${row.machine}`}><td className="py-1.5">{row.week}</td><td>{row.machine}</td><td className="text-right">{row.count}</td><td className="text-right">{row.avg_minutes ?? "—"} min</td></tr>)}</tbody></table></div>
           : <p className="rounded-xl border border-dashed p-3 text-sm text-neutral-600">No die changes recorded yet.</p>}
-        {changes.rows.length ? <ul className="space-y-2">{changes.rows.map(row => <li key={row.id} className="rounded-xl border p-3 text-sm">
+        {changes.rows.length ? <ul className="space-y-2"><ShowMore as="li" noun="die changes" initial={5}>{changes.rows.map(row => <li key={row.id} className="rounded-xl border p-3 text-sm">
           <p className="font-semibold">{row.machine} · {row.from_die ?? "—"} → {row.to_die ?? "—"} · {row.corrected_minutes ?? row.minutes} min{row.corrected_minutes !== null ? ` (corrected from ${row.minutes})` : ""}</p>
           <p className="text-xs text-neutral-600">{fmtTime(row.first_push_at)} · <Link href={`/production/${row.to_job_id}`} className="underline">{row.to_job}</Link></p>
           {row.notes?.length ? <ul className="mt-1 list-disc pl-5 text-xs">{row.notes.map((n, i) => <li key={i}>{n.note} · {n.by ?? "—"}</li>)}</ul> : null}
@@ -149,7 +150,7 @@ export function FloorClient({ role, today }: { role: string; today: string }) {
             <label className="block min-w-0 flex-1 font-semibold">Note<input className="mt-1 h-10 w-full rounded-lg border px-2" value={noteFor.note} maxLength={300} onChange={event => setNoteFor({ ...noteFor, note: event.target.value })} /></label>
             <button type="button" disabled={noteFor.note.trim().length < 3} onClick={correct} className="min-h-10 rounded-lg bg-neutral-950 px-3 font-bold text-white disabled:opacity-50">Save</button></div>
             : <button type="button" onClick={() => setNoteFor({ id: row.id, minutes: "", note: "" })} className="mt-2 min-h-9 rounded-lg border px-3 text-xs font-bold">{supervisor ? "Correct or add note" : "Add note"}</button>}
-        </li>)}</ul> : null}
+        </li>)}</ShowMore></ul> : null}
         <Pager page={changePage} total={changes.total_count} onPage={setChangePage} label="Die change pages" />
       </>}
     </section>
@@ -159,13 +160,13 @@ export function FloorClient({ role, today }: { role: string; today: string }) {
     <section aria-labelledby="press-settings" className="space-y-3 rounded-2xl border bg-white p-4 sm:p-5">
       <h2 id="press-settings" className="text-lg font-bold">Press settings</h2>
       {errors.settings ? <p role="alert" className="text-sm text-amber-900">{errors.settings}</p> : !settings ? <p role="status" className="text-sm">Loading…</p> : !settings.presses.length ? <p className="text-sm text-neutral-600">No active press.</p>
-        : <ul className="space-y-2">{settings.presses.map(press => { const edit = edits[press.machine_id] ?? { idle: String(press.idle_gap_minutes), allowance: String(press.die_change_allowance_minutes) };
+        : <ul className="space-y-2"><ShowMore as="li" noun="presses" initial={6}>{settings.presses.map(press => { const edit = edits[press.machine_id] ?? { idle: String(press.idle_gap_minutes), allowance: String(press.die_change_allowance_minutes) };
           return <li key={press.machine_id} className="flex flex-wrap items-end gap-3 rounded-xl border p-3 text-sm">
             <p className="w-full font-semibold sm:w-auto sm:flex-1">{press.name}{press.configured ? "" : " (defaults)"}{press.measured_die_change_minutes !== null ? ` · measured die change ${press.measured_die_change_minutes} min` : ""}</p>
             <label className="block w-36 font-semibold">Idle after (min)<input inputMode="numeric" disabled={!settings.can_edit} className="mt-1 h-10 w-full rounded-lg border px-2" value={edit.idle} onChange={event => setEdits(e => ({ ...e, [press.machine_id]: { ...edit, idle: event.target.value.replace(/\D/g, "") } }))} /></label>
             <label className="block w-44 font-semibold">Die change allowance (min)<input inputMode="numeric" disabled={!settings.can_edit} className="mt-1 h-10 w-full rounded-lg border px-2" value={edit.allowance} onChange={event => setEdits(e => ({ ...e, [press.machine_id]: { ...edit, allowance: event.target.value.replace(/\D/g, "") } }))} /></label>
             {settings.can_edit ? <button type="button" onClick={() => saveSetting(press.machine_id)} className="min-h-10 rounded-lg bg-neutral-950 px-3 font-bold text-white">Save</button> : null}
-          </li>; })}</ul>}
+          </li>; })}</ShowMore></ul>}
       <p className="text-xs text-neutral-600">The measured average die change (three or more in eight weeks) replaces the allowance in shift targets.</p>
     </section>
   </div>;

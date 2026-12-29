@@ -76,9 +76,16 @@ function looksLikeRecordId(segment: string) {
   return /\d/.test(segment) || segment.length > 20;
 }
 
+const ACRONYMS = new Set(["ai", "bom", "crm", "gst", "kpi", "mis", "ncr", "oee", "otif", "ppe", "qc", "rfq", "sop", "spc"]);
+
 function labelize(value: string) {
   return value
     .replaceAll("-", " ")
     .replaceAll("_", " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+    .replace(/\b\w/g, (character) => character.toUpperCase())
+    .replace(/\b[A-Za-z]+\b/g, (word) => {
+      const singular = word.toLowerCase().replace(/s$/, "");
+      if (ACRONYMS.has(word.toLowerCase())) return word.toUpperCase();
+      return ACRONYMS.has(singular) ? `${singular.toUpperCase()}s` : word;
+    });
 }

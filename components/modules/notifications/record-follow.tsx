@@ -50,7 +50,7 @@ export function RecordFollow({ entityType, entityId }: { entityType: FollowType;
               <button type="button" className="text-xs font-bold underline" disabled={busy} onClick={() => setEditing(!editing)}>Change</button>
               <button type="button" className="text-xs font-bold underline" disabled={busy} onClick={() => void save(false)}>Unfollow</button></>
           : <Button type="button" variant="secondary" disabled={busy} onClick={() => setEditing(!editing)}>Follow updates</Button>}
-        <button type="button" className="ml-auto text-xs font-bold underline" onClick={() => setAsking(!asking)}>Ask someone to act</button>
+        <button type="button" className="ml-auto inline-flex min-h-11 items-center text-sm font-bold underline" onClick={() => setAsking(!asking)}>Ask someone to act</button>
       </div>
       {editing ? (
         <div className="flex flex-wrap items-center gap-2">

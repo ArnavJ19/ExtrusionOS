@@ -130,7 +130,7 @@ export function RegisterRecord({ id, canConfirm }: { id: string; canConfirm: boo
             {columns.map(col => { const value = r[col as keyof Edit] as string | number | null; const src = r.cells?.[col]?.source;
               return <td key={col} className="p-1"><input aria-label={`${REGISTER_COLUMNS[col]} row ${r.key}`} disabled={!draft} inputMode={NUMERIC.includes(col) ? "numeric" : "text"}
                 className={`${inputClass} min-w-20 ${src === "system" ? "bg-emerald-50" : value === null || value === "" ? "bg-amber-50" : ""}`} value={value ?? ""} onChange={e => set(r.key, col, e.target.value)} />
-                <span className="text-[10px] text-neutral-500">{src ?? (value === null ? "blank" : "")}</span></td>; })}
+                <span className="text-xs text-neutral-500">{src ?? (value === null ? "blank" : "")}</span></td>; })}
           </tr>)}</tbody></table></div> : <Loading what="rows" />}
         {draft ? <div className="flex flex-wrap gap-2">
           <button type="button" className={secondaryClass} onClick={() => setRows(rs => [...(rs ?? []), { key: crypto.randomUUID(), job_id: null, die_no: null, billets: null, pushes: null, output_pcs: null, rejects: null, downtime_min: null, remarks: null, cells: {} }])}>Add row</button>

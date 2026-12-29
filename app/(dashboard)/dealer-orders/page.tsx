@@ -68,6 +68,6 @@ export default async function DealerOrdersPage() {
 }
 
 function Metric({ label, value }: { label: string; value: number | null }) {
-  return <Card><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-neutral-600">{label}</p>
+  return <Card className="stat-tile"><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-neutral-600">{label}</p>
     <p className="mt-2 text-2xl font-black text-neutral-950">{value ?? "Unavailable"}</p></CardContent></Card>;
 }

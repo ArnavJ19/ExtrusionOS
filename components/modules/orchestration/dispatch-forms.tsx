@@ -10,7 +10,7 @@ import { dispatchCommAction, dispatchFinanceAction } from "@/lib/actions/orchest
 import { floorText, type FloorLanguage } from "@/lib/i18n/floor";
 import { CHANNEL_LABELS, composeDispatchMessage, messageLink, type DispatchFacts } from "@/lib/workflow/dispatch-orchestration";
 
-const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
+const input = "mt-1 field-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 const box = "space-y-2 rounded-2xl border border-slate-200 bg-white p-4";
 
 // ------------------------------------------------------------------ Payment terms

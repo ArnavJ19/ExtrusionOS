@@ -50,8 +50,8 @@ export function TraceResults({ data, canReport, canCertify, canLogComplaint }: {
             `Pack-to-heat coverage is pending. ${(data.total ?? 0) - 1} linked records are available.`}
         </p>
         {selected.kind === "dispatch" && canReport && <div className="flex flex-wrap gap-4 text-sm">
-          <Link className={qualityLink} href={`/api/pdf/quality-trace/${selected.id}`}>Genealogy PDF</Link>
-          {canCertify ? <Link className={qualityLink} href={`/api/pdf/quality-trace/${selected.id}?kind=certificate`}>Mill test certificate</Link>
+          <a className={qualityLink} href={`/api/pdf/quality-trace/${selected.id}`}>Genealogy PDF</a>
+          {canCertify ? <a className={qualityLink} href={`/api/pdf/quality-trace/${selected.id}?kind=certificate`}>Mill test certificate</a>
             : <span className="text-slate-600">Mill test certificate awaits passing evidence and release clearance.</span>}
         </div>}
         {selected.kind === "invoice" && canLogComplaint && <Link className={qualityLink} href={`${tracePath}?view=complaint&invoice=${selected.id}`}>Record bundle complaint</Link>}
@@ -143,7 +143,9 @@ export function VendorCustody({ data, canSetPolicy }: { data: z.infer<typeof cus
           {["Vendor and challan", "Sent", "Good", "Rejected", "Outstanding", "Age / due", "Shade"].map(label => <th className="px-2 py-3" key={label}>{label}</th>)}
         </tr></thead><tbody className="divide-y divide-slate-200">{data.rows.map(row => <tr key={row.id}>
           <td className="px-2 py-3"><Link href={`/production/finishing/${row.id}`} className={qualityLink}>{row.vendor_name}</Link>
-            <div className="mt-1 text-xs"><Link className={qualityLink} href={`/api/pdf/quality-trace/${row.id}?kind=challan`}>Challan PDF</Link></div></td>
+            <div className="mt-1 text-xs"><a className={qualityLink} href={`/api/pdf/quality-trace/${row.id}?kind=challan`}>Challan PDF</a></div>
+            {(row.disputed_loss_kg ?? 0) > 0 ? <p className="mt-1 text-xs font-semibold text-amber-900">{formatWeight(row.disputed_loss_kg ?? 0)} disputed loss</p> : null}
+            {(row.legacy_unposted_adjustment_kg ?? 0) > 0 ? <p className="mt-1 text-xs font-semibold text-amber-900">{formatWeight(row.legacy_unposted_adjustment_kg ?? 0)} historical explanation requires reconciliation</p> : null}</td>
           {[row.sent_kg, row.good_kg, row.rejected_kg, row.outstanding_kg].map((kg, index) => <td key={index} className="whitespace-nowrap px-2 py-3 tabular-nums">{formatWeight(kg)}</td>)}
           <td className="px-2 py-3">{row.age_days} days{row.due_on && <p className={row.outstanding_kg > 0 && row.due_on < data.today ? "font-semibold text-red-800" : "text-slate-600"}>{formatDate(row.due_on)}</p>}</td>
           <td className="px-2 py-3">{[row.color_code, row.shade_name].filter(Boolean).join(" · ") || statusLabel(row.finishing_type)}</td>

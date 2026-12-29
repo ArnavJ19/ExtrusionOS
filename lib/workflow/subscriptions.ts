@@ -80,7 +80,7 @@ export const followListSchema = z.object({
 export const preferencesSchema = z.object({
   digest_mode: z.enum(["immediate", "hourly", "daily"]), daily_hour: z.number().int(), quiet_start: z.number().int().nullable(), quiet_end: z.number().int().nullable(),
   muted_categories: z.array(z.enum(CATEGORY_KEYS)), last_digest_at: z.string().nullable(), updated_at: z.string().nullable()
-}).strict();
+}); // The alert settings add channel fields to the same record; this page reads only the ones above.
 export type Preferences = z.infer<typeof preferencesSchema>;
 const digestItem = z.object({ entity_type: z.enum(FOLLOW_KEYS), entity_id: uuid, label: z.string(), updates: z.number().int(), latest: z.string(), earlier: z.array(z.string()), last_at: z.string() }).strict();
 export const digestListSchema = z.object({

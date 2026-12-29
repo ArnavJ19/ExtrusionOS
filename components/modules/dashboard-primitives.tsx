@@ -2,7 +2,7 @@
 
 import { barPercent } from "@/lib/calculations/share";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, Wrench } from "lucide-react";
+import { ArrowRight, Check, Wrench } from "lucide-react";
 import { NumberTicker, CompactTicker } from "@/components/ui/number-ticker";
 import { cn } from "@/lib/utils/cn";
 import type { LucideIcon } from "lucide-react";
@@ -13,29 +13,28 @@ import type { LucideIcon } from "lucide-react";
 export type StatTone = "green" | "purple" | "blue" | "yellow" | "rose" | "orange";
 
 const toneClasses: Record<StatTone, string> = {
-  green: "bg-emerald-50 text-emerald-600",
-  purple: "bg-violet-50 text-violet-600",
-  blue: "bg-sky-50 text-sky-600",
-  yellow: "bg-yellow-50 text-yellow-600",
-  rose: "bg-rose-50 text-rose-600",
-  orange: "bg-orange-50 text-orange-600",
+  green: "bg-emerald-50 text-emerald-800",
+  purple: "bg-violet-50 text-violet-800",
+  blue: "bg-sky-50 text-sky-800",
+  yellow: "bg-yellow-50 text-yellow-800",
+  rose: "bg-rose-50 text-rose-800",
+  orange: "bg-orange-50 text-orange-800",
 };
 
 export function StatCard({ icon: Icon, label, rawValue, isCurrency, change, comparison, tone }: { icon: LucideIcon; label: string; rawValue: number; isCurrency?: boolean; change: string; comparison: string; tone: StatTone }) {
   return (
-    <div className="group rounded-[20px] border border-[#eaeaea] bg-white p-5 shadow-[0_18px_45px_rgba(17,17,17,0.035)] transition-all duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-[0_22px_50px_rgba(17,17,17,0.06)]">
+    <div className="stat-tile group rounded-[20px] border border-[#eaeaea] bg-white p-4 shadow-[0_18px_45px_rgba(17,17,17,0.035)] transition-all sm:p-5 duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-[0_22px_50px_rgba(17,17,17,0.06)]">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-neutral-100 bg-neutral-50 text-neutral-500"><Icon className="h-4 w-4" /></span>
           <p className="text-sm font-semibold text-neutral-800">{label}</p>
         </div>
-        <ChevronDown className="h-4 w-4 text-neutral-300" />
       </div>
-      <div className="mt-8 flex items-end gap-3">
-        <p className="text-4xl font-bold tracking-tight text-neutral-950">{isCurrency ? <CompactTicker value={rawValue} duration={1000} /> : <NumberTicker value={rawValue} duration={1000} />}</p>
-        <span className={cn("mb-1 rounded-full px-2 py-1 text-[11px] font-bold", toneClasses[tone])}>{change}</span>
+      <div className="mt-3 flex flex-wrap items-end gap-x-3 gap-y-1 sm:mt-8">
+        <p className="text-2xl font-bold tracking-tight text-neutral-950 sm:text-4xl">{isCurrency ? <CompactTicker value={rawValue} duration={1000} /> : <NumberTicker value={rawValue} duration={1000} />}</p>
+        <span className={cn("mb-1 rounded-full px-2 py-1 text-xs font-bold", toneClasses[tone])}>{change}</span>
       </div>
-      <p className="mt-3 text-sm font-medium text-neutral-500">{comparison}</p>
+      <p className="mt-1.5 text-sm font-medium text-neutral-500 sm:mt-3">{comparison}</p>
     </div>
   );
 }
@@ -66,7 +65,7 @@ export function DonutChart({ total, segments, colors }: { total: number; segment
   return (
     <div className="mx-auto flex h-44 w-44 items-center justify-center rounded-full" style={{ background: `conic-gradient(${gradient || "#eeeeee 0% 100%"})` }}>
       <div className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-white shadow-inner">
-        <p className="text-xs font-semibold text-neutral-400">Total</p>
+        <p className="text-xs font-semibold text-neutral-500">Total</p>
         <p className="text-4xl font-bold tracking-tight text-neutral-950"><NumberTicker value={total} duration={800} /></p>
       </div>
     </div>
@@ -94,7 +93,7 @@ export function MiniMetric({ label, value }: { label: string; value: string | nu
   const isNumeric = typeof value === "number";
   return (
     <div className="rounded-2xl border border-neutral-100 bg-neutral-50/70 p-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500">{label}</p>
       <p className="mt-3 text-3xl font-bold tracking-tight text-neutral-950">{isNumeric ? <NumberTicker value={value} /> : value}</p>
     </div>
   );
@@ -124,7 +123,7 @@ export function EventItem({ time, title, meta, accent }: { time: string; title: 
   return (
     <div className="relative rounded-2xl border border-neutral-100 bg-white p-4 pl-5 transition hover:border-neutral-200 hover:bg-neutral-50">
       <span className={cn("absolute left-0 top-4 h-10 w-1 rounded-r-full", accent)} />
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">{time}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500">{time}</p>
       <p className="mt-2 text-sm font-semibold text-neutral-950">{title}</p>
       <p className="mt-1 text-xs font-medium text-neutral-500">{meta}</p>
     </div>

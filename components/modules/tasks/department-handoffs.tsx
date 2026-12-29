@@ -42,7 +42,7 @@ export function HandoffQueueList({ queue, today, acceptance = {}, canAct = false
                   {" · "}{row.status === "open" ? "Waiting to be taken" : row.status === "in_progress" ? `Taken by ${row.mine ? "you" : row.assigned_to_name ?? "a team member"}` : row.status === "completed" ? `Completed ${formatDate(row.completed_at)}` : "Cancelled"}
                 </p>
               </div>
-              <div className="flex shrink-0 flex-col items-end gap-2">
+              <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
                 <div className="flex items-center gap-2">
                   {turnaround[row.id] ? <TurnaroundChip status={turnaround[row.id]} /> : null}
                   <span className={`rounded-full px-2 py-0.5 text-xs font-black ${priorityTone[row.priority]}`}>{row.priority}</span>

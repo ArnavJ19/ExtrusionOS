@@ -53,8 +53,8 @@ test("Profile, branch, CSV import and drawing workflows use the catalog and draw
       try {
         await page.goto(fixture.base);
         await page.evaluate(actor => window.mount("enterprise", actor), ids.admin);
-        await page.getByPlaceholder("Branch name").fill("Synthetic branch field office");
-        await page.getByPlaceholder("City", { exact: true }).fill("Delhi");
+        await page.getByLabel("Branch name", { exact: true }).fill("Synthetic branch field office");
+        await page.getByLabel("City", { exact: true }).fill("Delhi");
         await page.route("**/action", async route => {
           const result = await (await route.fetch()).json();
           assert.equal(result.success, true, result.error);

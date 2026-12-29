@@ -26,6 +26,13 @@ export default defineConfig([
     rules: { "fs/no-wildcard-select": "error" }
   },
   {
+    // The door and window configurator is still being developed separately, and its links are corrected there.
+    files: ["app/**/*.tsx", "components/**/*.tsx"],
+    ignores: ["app/(dashboard)/systems-configurator/**", "app/portal/configurator/**"],
+    plugins: { fs: fsBoundaries },
+    rules: { "fs/page-links": "error" }
+  },
+  {
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
       "react-hooks/set-state-in-effect": "off",
@@ -42,5 +49,5 @@ export default defineConfig([
         { selector: "CallExpression[callee.property.name='toFixed']", message: "Format with lib/utils/format or lib/reports/mis-pack (FS-133)." }]
     }
   },
-  globalIgnores([".next/**", ".next-*/**", "next-build/**", "node_modules/**", "coverage/**", ".claude/worktrees/**", ".worktrees/**", "types/database.generated.ts", "audit-output/**"])
+  globalIgnores([".next/**", ".next-*/**", "next-build/**", "node_modules/**", "coverage/**", "test-results/**", ".claude/worktrees/**", ".worktrees/**", "types/database.generated.ts", "audit-output/**"])
 ]);

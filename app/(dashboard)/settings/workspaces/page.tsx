@@ -1,3 +1,4 @@
+import { labelize } from "@/types/app";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -28,14 +29,14 @@ export default async function WorkspaceAssignmentsPage({ searchParams }: { searc
       <button className="min-h-11 rounded-xl border bg-white px-4 font-semibold">Search</button></form>
     {!result.success ? <p role="alert" className={alert}>{result.error}</p> : !data ? <p role="alert" className={alert}>People could not be read. Refresh and retry.</p> : data.rows.length === 0
       ? <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">No active person matches.</p>
-      : <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table className="w-full min-w-[640px] text-sm">
+      : <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table className="table-cards w-full min-w-[640px] text-sm">
         <thead className="bg-slate-50 text-left"><tr><th scope="col" className="p-3">Person</th><th scope="col" className="p-3">Role</th><th scope="col" className="p-3">Workspace</th><th scope="col" className="p-3">Change</th></tr></thead>
         <tbody>{data.rows.map((r) => {
           const fallback = defaultWorkspace(r.role);
           const options = WORKSPACES.filter((w) => w.surface === "app" && w.roles.includes(r.role)).map((w) => ({ key: w.key, label: w.label }));
           return <tr key={r.user_id} className="border-t align-top">
             <td className="p-3 font-semibold">{r.full_name ?? "Employee"}{r.department ? <span className="block text-xs font-normal text-slate-500">{r.department.replace(/_/g, " ")}</span> : null}</td>
-            <td className="p-3">{r.role.replace(/_/g, " ")}</td>
+            <td className="p-3">{labelize(r.role)}</td>
             <td className="p-3">{r.workspaces.length ? r.workspaces.map((k) => WORKSPACE_BY_KEY[k].label).join(", ") : <span className="text-slate-500">{fallback ? `${fallback.label} (role default)` : "None"}</span>}</td>
             <td className="p-3"><WorkspaceAssignForm userId={r.user_id} assigned={r.workspaces} options={options} /></td>
           </tr>;

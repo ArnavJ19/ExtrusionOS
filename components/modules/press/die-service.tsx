@@ -33,9 +33,9 @@ function CycleTimeChart({ dieId }: { dieId: string }) {
   const y = (value: number) => height - 20 - (max === min ? 0.5 : (value - min) / (max - min)) * (height - 40);
   return <figure className="min-w-0">
     <svg viewBox={`0 0 ${width} ${height}`} className="h-40 w-full" role="img" aria-label={`Cycle time per push, last ${points.length} pushes; median ${median} seconds, range ${min} to ${max} seconds`}>
-      <line x1={30} x2={width - 10} y1={y(median)} y2={y(median)} stroke="currentColor" strokeDasharray="4 4" className="text-neutral-400" />
+      <line x1={30} x2={width - 10} y1={y(median)} y2={y(median)} stroke="currentColor" strokeDasharray="4 4" className="text-neutral-500" />
       <polyline fill="none" stroke="currentColor" strokeWidth={2} className="text-neutral-900" points={points.map((p, i) => `${x(i)},${y(p.seconds)}`).join(" ")} />
-      <text x={2} y={y(max) + 4} className="fill-neutral-500 text-[10px]">{max}s</text><text x={2} y={y(min) + 4} className="fill-neutral-500 text-[10px]">{min}s</text>
+      <text x={2} y={y(max) + 4} className="fill-neutral-500 text-xs">{max}s</text><text x={2} y={y(min) + 4} className="fill-neutral-500 text-xs">{min}s</text>
     </svg>
     <figcaption className="text-xs text-neutral-600">Seconds between consecutive taps (idle gaps and supervisor-added pushes excluded). Dashed line: median {median} s over {points.length} pushes.</figcaption>
   </figure>;

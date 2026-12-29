@@ -54,10 +54,25 @@ test("every column a page reads directly is open to signed-in staff", async () =
   assert.deepEqual(refused, []);
 });
 
-test("the opened pages show no price, cost or labour rate, and only to the roles of each row policy", async () => {
+test("every team queue on the dashboard reads only columns that are open to signed-in staff", async () => {
+  const source = readFileSync("lib/dashboard/my-work.ts", "utf8");
+  const queues = [...source.matchAll(/\{ table: "(\w+)", roles: \[[^\]]*\], title: "([^"]+)"[^\n]*? select: "([^"]+)"/g)];
+  assert.ok(queues.length >= 5, `only ${queues.length} queues were read`);
+  for (const [, table, title, select] of queues) {
+    const from = table === "quotes" ? "quotes_authorized" : table;
+    const wanted = [...new Set([...columns(select), "company_id", ...(["quotes", "invoices"].includes(table) ? ["deleted_at"] : [])])];
+    const { rows } = await f.db.query("select c from unnest($2::text[]) c where not has_column_privilege('authenticated', $1::regclass, c, 'select')", [`public.${from}`, wanted]);
+    assert.deepEqual(rows.map(row => row.c), [], `${title} (${from})`);
+  }
+});
+
+test("the opened pages show no price or cost, the labour rate only to owner and admin, and rows only by each policy", async () => {
   for (const [table, column] of [["production_jobs", "internal_cost"], ["production_jobs", "net_rate"], ["invoice_items", "margin"], ["invoice_items", "supplier_rate"], ["packing_list_items", "net_rate"],
-    ["packing_list_items", "internal_note"], ["company_settings", "minimum_margin_percent"], ["quality_ncrs", "description"], ["maintenance_cost_settings", "labour_rate_per_hour"]])
+    ["packing_list_items", "internal_note"], ["company_settings", "minimum_margin_percent"], ["quality_ncrs", "description"]])
     for (const actor of [ids.owner, ids.quality, ids.sales]) await assert.rejects(() => f.asUser(`select ${column} from public.${table}`, [], actor), /permission denied/, `${table}.${column}`);
+  await f.seed("insert into maintenance_cost_settings(company_id,labour_rate_per_hour,reason,updated_by) values($1,250,'Rights test',$2) on conflict (company_id) do nothing", [ids.company, ids.owner]);
+  const rate = async actor => (await f.asUser("select labour_rate_per_hour from public.maintenance_cost_settings", [], actor)).length;
+  assert.deepEqual([await rate(ids.owner), await rate(ids.quality), await rate(ids.production), await rate(ids.sales)], [1, 0, 0, 0]);
   const ncr = f.next(), invoice = f.next(), line = f.next();
   await f.seed("insert into quality_ncrs(id,company_id,ncr_number,status,source_kind,source_id,title,created_by) values($1,$2,'NCR-RIGHTS-1','open','job',$4,'Reading rights',$3)", [ncr, ids.company, ids.quality, ids.job]);
   await f.seed("insert into invoice_items(id,company_id,invoice_id,item_description,quantity,line_kind,source_line_id,source_record_id) values($1,$2,$3,'Sliding track',10,'goods',$4,$5)", [line, ids.company, invoice, f.next(), f.next()]);

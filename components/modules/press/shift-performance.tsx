@@ -1,5 +1,6 @@
 "use client";
 
+import { ShowMore } from "@/components/ui/show-more";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { autopilotAction } from "@/lib/actions/autopilot";
@@ -66,13 +67,13 @@ export function ShiftPerformance({ today, role }: { today: string; role: string 
       : !result ? <p role="status" className="text-sm">Loading shift performance…</p>
       : !result.rows.length ? <p className="rounded-xl border border-dashed p-3 text-sm text-slate-600">No press shifts are configured for this day.</p>
       : <div className="grid gap-3 xl:grid-cols-2">
-        {result.rows.map(row => <article key={`${row.machine_id}:${row.shift_name}`} className="min-w-0 space-y-3 rounded-xl border p-3">
+        <ShowMore as="div" noun="press shifts" initial={6}>{result.rows.map(row => <article key={`${row.machine_id}:${row.shift_name}`} className="min-w-0 space-y-3 rounded-xl border p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-bold">{ASSET_MANAGERS.includes(role) ? <Link className="underline" href={`/machines/${row.machine_id}#asset-performance`}>{row.machine}</Link> : row.machine} · {row.shift_name}</h3>
             <p className="text-sm text-slate-500">{fmtClock(row.starts_at)}–{fmtClock(row.ends_at)} IST</p>
           </div>
           <PressPeriodMeasures period={row} />
-        </article>)}
+        </article>)}</ShowMore>
       </div>}
   </section>;
 }

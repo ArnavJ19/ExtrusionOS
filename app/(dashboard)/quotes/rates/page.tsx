@@ -64,7 +64,7 @@ export default async function CostingRatesPage({ searchParams }: { searchParams:
 
       <nav className="flex flex-wrap gap-2 text-sm font-bold" aria-label="Rate status">
         {(Object.keys(TABS) as Tab[]).map((tab) => <Link key={tab} href={href({ status: tab })} aria-current={tab === status ? "page" : undefined} className={`rounded-xl border px-3 py-2 ${tab === status ? "border-neutral-950 bg-neutral-950 text-white" : "border-slate-200 bg-white"}`}>{TABS[tab]}</Link>)}
-        <span className="mx-1 self-center text-slate-300">|</span>
+        <span className="mx-1 hidden self-center text-slate-300 sm:inline">|</span>
         <Link href={href({ type: undefined })} className={`rounded-xl px-3 py-2 ${!rateType ? "underline" : ""}`}>All types</Link>
         {Object.entries(RATE_TYPES).map(([value, text]) => <Link key={value} href={href({ type: value })} className={`rounded-xl px-3 py-2 ${rateType === value ? "underline" : ""}`}>{text}</Link>)}
       </nav>

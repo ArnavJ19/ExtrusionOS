@@ -3,6 +3,7 @@
 // AP-021: meter readings per press and shift, and the energy they give each job. Two readings per press per shift are
 // typed; the previous shift's closing value is offered as the opening value. kWh is shared between the jobs that pressed
 // in the shift by their running time. A shift without both readings shows no energy figure (blank, never zero).
+import { ShowMore } from "@/components/ui/show-more";
 import { useState } from "react";
 import { fmtDay, fmtWhen } from "@/lib/order-to-cash/commands";
 import { Empty, Failure, Loading, Message, Section, apWrite, buttonClass, inputClass, secondaryClass, useApRead } from "../order-to-cash/ui";
@@ -63,7 +64,7 @@ export function PressMetersClient({ today, canWrite }: { today: string; canWrite
     <Section title="Meter readings by shift" description="Two readings per press per shift. Missing readings leave the energy blank; nothing is estimated.">
       <label className="block text-sm font-semibold sm:w-56">Day<input type="date" className={`${inputClass} mt-1`} value={day} max={today} onChange={e => { if (e.target.value) setDay(e.target.value); }} /></label>
       {shifts.loading && !shifts.data ? <Loading what="shifts" /> : shifts.error ? <Failure text={shifts.error} /> : shifts.data ? shifts.data.rows.length
-        ? <ul className="space-y-3">{shifts.data.rows.map(row => <ShiftCard key={`${row.machine_id}:${row.shift_name}:${shifts.data!.day}:${row.reading?.closing_kwh ?? ""}:${row.reading?.opening_kwh ?? ""}:${row.previous_closing?.kwh ?? ""}`} row={row} day={shifts.data!.day} canWrite={canWrite} canCorrect={shifts.data!.can_correct} onSaved={reload} />)}</ul>
+        ? <ul className="space-y-3"><ShowMore as="li" noun="shift readings" initial={6}>{shifts.data.rows.map(row => <ShiftCard key={`${row.machine_id}:${row.shift_name}:${shifts.data!.day}:${row.reading?.closing_kwh ?? ""}:${row.reading?.opening_kwh ?? ""}:${row.previous_closing?.kwh ?? ""}`} row={row} day={shifts.data!.day} canWrite={canWrite} canCorrect={shifts.data!.can_correct} onSaved={reload} />)}</ShowMore></ul>
         : <Empty>No active extrusion press is set up.</Empty> : null}
     </Section>
     <Section title={`Energy by job on ${fmtDay(day)}`} description="Each closed reading shared between the jobs that pressed in that shift, by running time.">
@@ -82,9 +83,9 @@ export function PressMetersClient({ today, canWrite }: { today: string; canWrite
     <Section title="Month by press and die" description="From actual readings only. A press with missing readings shows what was captured and how many are still open.">
       <label className="block text-sm font-semibold sm:w-56">Month<input type="month" className={`${inputClass} mt-1`} value={month} max={today.slice(0, 7)} onChange={e => { if (e.target.value) setMonth(e.target.value); }} /></label>
       {monthly.loading && !monthly.data ? <Loading what="the month" /> : monthly.error ? <Failure text={monthly.error} /> : monthly.data ? <>
-        <ul className="divide-y rounded-xl border">{monthly.data.presses.map(p => <li key={p.machine_id} className="flex flex-wrap justify-between gap-2 p-3 text-sm">
+        <ul className="divide-y rounded-xl border"><ShowMore as="li" noun="presses" initial={10}>{monthly.data.presses.map(p => <li key={p.machine_id} className="flex flex-wrap justify-between gap-2 p-3 text-sm">
           <span><b>{p.machine_name}</b> · {p.readings_closed} closed reading(s){p.readings_open ? `, ${p.readings_open} open` : ""}</span>
-          <span className="tabular-nums">{p.kwh === null ? "No reading" : `${n(p.kwh)} kWh`} · {p.kwh_per_kg === null ? "kWh/kg not known" : `${n(p.kwh_per_kg, 3)} kWh/kg pressed`}</span></li>)}</ul>
+          <span className="tabular-nums">{p.kwh === null ? "No reading" : `${n(p.kwh)} kWh`} · {p.kwh_per_kg === null ? "kWh/kg not known" : `${n(p.kwh_per_kg, 3)} kWh/kg pressed`}</span></li>)}</ShowMore></ul>
         {monthly.data.dies.length ? <><h3 className="text-sm font-bold">Dies using the most energy</h3><ul className="divide-y rounded-xl border">{monthly.data.dies.map(d => <li key={d.die_id} className="flex flex-wrap justify-between gap-2 p-3 text-sm">
           <span><b>{d.die_number}</b></span><span className="tabular-nums">{n(d.kwh)} kWh · {d.kwh_per_kg === null ? "kWh/kg not known" : `${n(d.kwh_per_kg, 3)} kWh/kg pressed`}</span></li>)}</ul></> : null}
       </> : null}

@@ -10,6 +10,7 @@ import {
   ruleListSchema, thresholdProposal,
 } from "@/lib/dies/engineering";
 import { canUseImprovementAction } from "@/lib/workflow/improvement";
+import { createClient } from "@/lib/supabase/server";
 
 const PERIODS = [90, 180, 365] as const;
 const Alert = ({ text }: { text: string }) => <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{text}</p>;
@@ -20,8 +21,9 @@ export default async function ReliabilityPage({ searchParams }: { searchParams: 
   const requested = (await searchParams).days;
   const days = PERIODS.find((d) => String(d) === requested) ?? 180;
   const owner = context.role === "owner" || context.role === "admin";
-  const [rel, cond, rules] = await Promise.all([
+  const [rel, cond, rules, setting] = await Promise.all([
     dieEngineeringAction({ command: "reliability", days }), dieEngineeringAction({ command: "conditions" }), dieEngineeringAction({ command: "rule.list" }),
+    owner ? (await createClient()).from("maintenance_cost_settings").select("labour_rate_per_hour").eq("company_id", context.companyId).maybeSingle() : null,
   ]);
   const r = rel.success ? reliabilitySchema.safeParse(rel.data).data : undefined;
   const breaches = cond.success ? conditionsSchema.safeParse(cond.data).data?.breaches : undefined;
@@ -93,7 +95,7 @@ export default async function ReliabilityPage({ searchParams }: { searchParams: 
         : <p className="text-sm text-slate-500">No condition rules yet.</p>}</section>
     {engineer ? <RuleProposeForm /> : null}
     {owner ? <section className={`${box} space-y-2`}><h2 className="font-bold">Maintenance labour rate</h2>
-      <p className="text-sm text-slate-600">Used to cost labour on work orders completed after it is set. Owner decision D-22 confirms the rate. The saved rate is confidential and is not shown here; a new entry replaces it.</p>
-      <LabourRateForm /></section> : null}
+      <p className="text-sm text-slate-600">Used to cost labour on work orders completed after it is set. Owner decision D-22 confirms the rate.</p>
+      <LabourRateForm current={setting?.data?.labour_rate_per_hour === undefined || setting?.data?.labour_rate_per_hour === null ? null : Number(setting.data.labour_rate_per_hour)} /></section> : null}
   </div>;
 }

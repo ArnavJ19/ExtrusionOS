@@ -36,7 +36,7 @@ export function describeDataFreshness(row: Record<string, unknown>, options: { n
 export function formatFreshnessTimestamp(value: string | null, locale = "en-IN"): string {
   if (!value) return "Not recorded";
   const parsed = Date.parse(value);
-  return Number.isFinite(parsed) ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(parsed) : "Invalid timestamp";
+  return Number.isFinite(parsed) ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(parsed) : "Invalid timestamp";
 }
 
 export function freshnessStatusLabel(status: TimestampEvidence["status"], staleAfterMs = 30 * 24 * 60 * 60 * 1000): string {

@@ -35,7 +35,7 @@ export function NumberingClient({ initial, today }: { initial: SeriesList; today
           <td className="py-2 pr-3 font-semibold">{DOCUMENT_SERIES[key].label}{DOCUMENT_SERIES[key].gapFree ? <span className="ml-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs">gap-free</span> : null}</td>
           <td className="pr-3 font-mono">{row ? `${row.prefix_template} + ${row.pad_width} digits` : <span className="font-sans text-neutral-600">Calendar-year numbering (not yet confirmed)</span>}</td>
           <td className="pr-3 font-mono">{row?.next_example ?? "-"}</td><td className="pr-3">{row?.issued_this_year ?? "-"}</td>
-          <td>{row ? `${row.confirmed_by ?? ""}, ${new Date(row.confirmed_at).toLocaleDateString("en-IN")}` : "-"}</td></tr>; })}</tbody></table></div>
+          <td>{row ? `${row.confirmed_by ?? ""}, ${new Date(row.confirmed_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })}` : "-"}</td></tr>; })}</tbody></table></div>
       <p className="mt-3 text-xs text-neutral-600">Numbers already issued are never changed. A number is taken inside the posting itself, so two invoices posted together get consecutive numbers and a failed posting does not leave a gap. Cancelled tax documents keep their number.</p>
     </section>
     {initial.can_confirm ? <section className="min-w-0 space-y-3 rounded-2xl border border-neutral-200 bg-white p-4">

@@ -103,7 +103,7 @@ export default function ProfitabilityPage() {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-8">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           { label: "Revenue (all records)", value: totals ? formatCompactCurrency(totals.revenue) : "-", icon: IndianRupee, color: "text-blue-600", accent: "bg-blue-50" },
           { label: "Total Cost (complete)", value: totals ? formatCompactCurrency(totals.totalCost) : "-", icon: BarChart3, color: "text-slate-600", accent: "bg-slate-50" },
@@ -114,7 +114,7 @@ export default function ProfitabilityPage() {
           { label: "Scrap Loss", value: totals ? formatCompactCurrency(totals.scrapCost) : "-", icon: AlertTriangle, color: "text-red-600", accent: "bg-red-50" },
           { label: "Active Alerts", value: String(activeAlerts), icon: AlertTriangle, color: "text-amber-600", accent: "bg-amber-50" },
         ].map((item) => (
-          <Card key={item.label}><CardContent className="p-3"><div className="mb-1 flex items-center gap-1.5"><div className={`h-6 w-6 ${item.accent} flex items-center justify-center rounded-lg`}><item.icon className={`h-3 w-3 ${item.color}`} /></div><p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">{item.label}</p></div><p className="text-lg font-black text-slate-900">{item.value}</p></CardContent></Card>
+          <Card key={item.label}><CardContent className="p-3"><div className="mb-1 flex items-center gap-1.5"><div className={`h-6 w-6 ${item.accent} flex items-center justify-center rounded-lg`}><item.icon className={`h-3 w-3 ${item.color}`} /></div><p className="text-xs font-bold uppercase tracking-wider text-slate-500">{item.label}</p></div><p className="text-lg font-black text-slate-900">{item.value}</p></CardContent></Card>
         ))}
       </div>
       {totals ? <p className="text-xs font-semibold text-slate-500">Days to settle uses posted receipts on {totals.settledRows.toLocaleString("en-IN")} fully paid orders. {totals.openRows > 0 ? `${totals.openRows.toLocaleString("en-IN")} orders still have open invoices averaging ${fmtDays(totals.avgOpenAgeDays)} outstanding.` : "No orders have open invoices."}</p> : null}
@@ -134,20 +134,20 @@ export default function ProfitabilityPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b bg-slate-50">
-                  <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500 capitalize">{dimension}</th>
-                  <th className="px-3 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-500">Orders</th>
-                  <th className="cursor-pointer select-none px-3 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-500" onClick={() => handleSort("revenue")}><span className="inline-flex items-center gap-1">Revenue <SortIcon col="revenue" sortBy={sortBy} sortDir={sortDir} /></span></th>
-                  <th className="px-3 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-500">Cost</th>
-                  <th className="cursor-pointer select-none px-3 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-500" onClick={() => handleSort("margin")}><span className="inline-flex items-center gap-1">Margin <SortIcon col="margin" sortBy={sortBy} sortDir={sortDir} /></span></th>
-                  <th className="cursor-pointer select-none px-3 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-500" onClick={() => handleSort("marginPct")}><span className="inline-flex items-center gap-1">Margin % <SortIcon col="marginPct" sortBy={sortBy} sortDir={sortDir} /></span></th>
-                  <th className="px-3 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-500">Scrap</th>
-                  <th className="px-3 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-500">Days to Settle</th>
+                  <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500 capitalize">{dimension}</th>
+                  <th className="px-3 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Orders</th>
+                  <th className="cursor-pointer select-none px-3 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500" onClick={() => handleSort("revenue")}><span className="inline-flex items-center gap-1">Revenue <SortIcon col="revenue" sortBy={sortBy} sortDir={sortDir} /></span></th>
+                  <th className="px-3 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Cost</th>
+                  <th className="cursor-pointer select-none px-3 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500" onClick={() => handleSort("margin")}><span className="inline-flex items-center gap-1">Margin <SortIcon col="margin" sortBy={sortBy} sortDir={sortDir} /></span></th>
+                  <th className="cursor-pointer select-none px-3 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500" onClick={() => handleSort("marginPct")}><span className="inline-flex items-center gap-1">Margin % <SortIcon col="marginPct" sortBy={sortBy} sortDir={sortDir} /></span></th>
+                  <th className="px-3 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Scrap</th>
+                  <th className="px-3 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Days to Settle</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row: ProfitabilityGroup) => (
                   <tr key={row.key} className={`border-b last:border-0 ${(row.marginPct ?? 0) < 0 ? "bg-red-50/50" : "hover:bg-slate-50/50"}`}>
-                    <td className="px-4 py-3 font-bold text-slate-900">{row.key}{row.incompleteRows > 0 ? <p className="text-[11px] font-semibold text-amber-700">{row.incompleteRows} with unknown cost</p> : null}</td>
+                    <td className="px-4 py-3 font-bold text-slate-900">{row.key}{row.incompleteRows > 0 ? <p className="text-xs font-semibold text-amber-700">{row.incompleteRows} with unknown cost</p> : null}</td>
                     <td className="px-3 py-3 text-right text-slate-600">{row.rows}</td>
                     <td className="px-3 py-3 text-right font-bold text-slate-900">{formatCompactCurrency(row.revenue)}</td>
                     <td className="px-3 py-3 text-right text-slate-600">{formatCompactCurrency(row.totalCost)}</td>
@@ -167,7 +167,7 @@ export default function ProfitabilityPage() {
         <h2 className="text-sm font-black text-slate-900">Profitability Alerts</h2>
         <div className="flex gap-1">
           {(["all", "critical", "warning", "info"] as const).map((f) => (
-            <button key={f} onClick={() => setAlertFilter(f)} className={`rounded-full px-2.5 py-1 text-[10px] font-bold capitalize transition ${alertFilter === f ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{f}</button>
+            <button key={f} onClick={() => setAlertFilter(f)} className={`rounded-full px-2.5 py-1 text-xs font-bold capitalize transition ${alertFilter === f ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{f}</button>
           ))}
         </div>
       </div>
@@ -181,15 +181,15 @@ export default function ProfitabilityPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1">
                     <div className="mb-1 flex items-center gap-2">
-                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-black uppercase ${color.bg} ${color.text} ${color.border}`}>{alert.severity}</span>
-                      <span className="text-[10px] font-bold capitalize text-slate-500">{alert.alert_type.replace(/_/g, " ")}</span>
+                      <span className={`rounded-full border px-2 py-0.5 text-xs font-black uppercase ${color.bg} ${color.text} ${color.border}`}>{alert.severity}</span>
+                      <span className="text-xs font-bold capitalize text-slate-500">{alert.alert_type.replace(/_/g, " ")}</span>
                       <Badge value={alert.entity_type} />
                     </div>
                     <p className={`text-sm font-black ${color.text}`}>{alert.entity_name}</p>
                     <p className="mt-1 text-xs text-slate-600">{alert.description}</p>
                   </div>
                   {alert.is_acknowledged ? (
-                    <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
+                    <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-slate-500" />
                   ) : (
                     <Button onClick={() => acknowledgeAlert(alert.id)} disabled={ackLoadingId !== null} variant="ghost">{ackLoadingId === alert.id ? "Saving..." : "Acknowledge"}</Button>
                   )}

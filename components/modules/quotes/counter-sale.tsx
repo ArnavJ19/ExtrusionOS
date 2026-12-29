@@ -95,8 +95,8 @@ export function CounterSale({ settings, owner }: { settings: Settings; owner: bo
       <p role="status" className="font-black text-emerald-950">Sale posted. Stock issued and gate exit recorded.</p>
       <div className="flex flex-wrap gap-4 text-sm font-bold">
         <Link className="underline" href={`/orders/${sale.order_id}`}>Open order</Link>
-        <Link className="underline" href={`/api/pdf/invoice/${sale.invoice_id}`}>Invoice PDF</Link>
-        <Link className="underline" href={`/api/pdf/counter-gate-pass/${sale.dispatch_id}`}>Gate pass PDF</Link>
+        <a className="underline" href={`/api/pdf/invoice/${sale.invoice_id}`}>Invoice PDF</a>
+        <a className="underline" href={`/api/pdf/counter-gate-pass/${sale.dispatch_id}`}>Gate pass PDF</a>
       </div>
     </section> : null}
     {error ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-800">{error}</p> : null}

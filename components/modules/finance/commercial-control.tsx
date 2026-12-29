@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { commercialControlAction } from "@/lib/actions/commercial-control";
 
-const field = "min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950";
+const field = "min-h-10 field-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950";
 const label = "block min-w-0 text-sm font-semibold";
 const status = (message: string) => message ? <p role="status" aria-live="polite" className="text-sm font-semibold text-slate-700">{message}</p> : null;
 

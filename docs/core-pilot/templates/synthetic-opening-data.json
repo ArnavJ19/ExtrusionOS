@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "datasetKind": "synthetic",
+  "companyRef": "SYNTHETIC-COMPANY",
+  "siteRef": "SYNTHETIC-LINE-1",
+  "cutoffAt": "2026-12-20T06:00:00+05:30",
+  "openingControls": {
+    "stockKg": "1250.250",
+    "wipKg": "10.500",
+    "receivablesInr": "420.00",
+    "payablesInr": "700.50",
+    "customerAdvancesInr": "50.00",
+    "supplierAdvancesInr": "30.00"
+  },
+  "customers": [
+    { "id": "customer-1", "code": "SYN-CUSTOMER", "name": "Synthetic customer" }
+  ],
+  "vendors": [
+    { "id": "vendor-1", "code": "SYN-VENDOR", "name": "Synthetic supplier" }
+  ],
+  "alloys": [
+    { "id": "alloy-1", "code": "TEST-ALLOY", "reference": "SYNTHETIC-ALLOY-SPEC" }
+  ],
+  "profiles": [
+    { "id": "profile-1", "code": "TEST-PROFILE", "alloyId": "alloy-1", "drawingRevision": "SYNTHETIC-R1", "kgPerM": "0.850" }
+  ],
+  "machines": [
+    { "id": "press-1", "code": "SYN-PRESS", "workCentre": "SYN-PRESS-LINE" }
+  ],
+  "dies": [
+    { "id": "die-1", "code": "SYN-DIE", "profileId": "profile-1", "machineId": "press-1", "approvalRef": "SYNTHETIC-DIE-APPROVAL" }
+  ],
+  "shifts": [
+    { "id": "shift-1", "code": "SYN-NIGHT-SHIFT", "machineId": "press-1", "startsAt": "2026-12-19T22:00:00+05:30", "endsAt": "2026-12-20T06:00:00+05:30" }
+  ],
+  "taxRules": [
+    { "id": "tax-1", "code": "SYN-TAX", "ratePercent": "18.000", "authorityRef": "SYNTHETIC-TAX-FIXTURE" }
+  ],
+  "priceLists": [
+    { "id": "price-1", "code": "SYN-RATES", "profileId": "profile-1", "unit": "kg", "priceInr": "100.00", "effectiveFrom": "2026-12-15" }
+  ],
+  "openingStock": [
+    { "id": "stock-1", "warehouse": "SYN-METAL", "lot": "SYN-BILLET-LOT", "custodyRef": "SYN-PHYSICAL-LOT-1", "alloyId": "alloy-1",
+      "ownerKind": "company", "ownerId": "SYNTHETIC-COMPANY", "unit": "kg", "quantity": "1250.250", "weightKg": "1250.250", "measuredAt": "2026-12-20T05:55:00+05:30" }
+  ],
+  "wip": [
+    { "id": "wip-1", "lot": "SYN-WIP-LOT", "custodyRef": "SYN-PHYSICAL-WIP-1", "orderId": "order-1", "profileId": "profile-1",
+      "machineId": "press-1", "quantityKg": "10.500", "measuredAt": "2026-12-20T05:57:00+05:30" }
+  ],
+  "openOrders": [
+    {
+      "id": "order-1", "number": "SYN-SO-1", "customerId": "customer-1", "documentDate": "2026-12-18", "recordedAt": "2026-12-18T10:00:00+05:30",
+      "lines": [{ "id": "order-line-1", "kind": "profile", "profileId": "profile-1", "unit": "kg", "quantity": "11.500", "remainingQuantity": "11.500", "unitRateInr": "100.00", "taxRuleId": "tax-1" }],
+      "totalInr": "1357.00"
+    }
+  ],
+  "purchaseOrders": [
+    {
+      "id": "po-1", "number": "SYN-PO-1", "vendorId": "vendor-1", "documentDate": "2026-12-19", "recordedAt": "2026-12-19T09:30:00+05:30",
+      "lines": [{ "id": "purchase-line-1", "kind": "metal", "alloyId": "alloy-1", "unit": "kg", "quantity": "5", "remainingQuantity": "2", "unitRateInr": "40.00", "taxRuleId": "tax-1" }],
+      "totalInr": "236.00"
+    }
+  ],
+  "receivables": [
+    { "id": "ar-1", "number": "SYN-INVOICE", "customerId": "customer-1", "documentDate": "2026-12-16", "dueDate": "2027-01-15",
+      "recordedAt": "2026-12-16T11:00:00+05:30", "originalInr": "500.00", "postedInr": "80.00", "outstandingInr": "420.00" }
+  ],
+  "payables": [
+    { "id": "ap-1", "number": "SYN-BILL", "vendorId": "vendor-1", "documentDate": "2026-12-14", "dueDate": "2027-01-14",
+      "recordedAt": "2026-12-14T11:00:00+05:30", "originalInr": "800.50", "postedInr": "100.00", "outstandingInr": "700.50" }
+  ],
+  "advances": [
+    { "id": "adv-1", "reference": "SYN-ADV-1", "partyKind": "customer", "partyId": "customer-1", "recordedAt": "2026-12-19T13:00:00+05:30",
+      "originalInr": "75.00", "appliedInr": "25.00", "outstandingInr": "50.00" },
+    { "id": "adv-2", "reference": "SYN-ADV-2", "partyKind": "supplier", "partyId": "vendor-1", "recordedAt": "2026-12-19T14:00:00+05:30",
+      "originalInr": "30.00", "appliedInr": "0.00", "outstandingInr": "30.00" }
+  ],
+  "staffRoles": [
+    { "id": "staff-1", "login": "pilot-accounts@example.invalid", "role": "accounts", "workspace": "finance" },
+    { "id": "staff-2", "login": "pilot-admin@example.invalid", "role": "admin", "workspace": "administration" },
+    { "id": "staff-3", "login": "pilot-quality@example.invalid", "role": "quality", "workspace": "quality" }
+  ],
+  "approvalLimits": [
+    { "id": "limit-1", "kind": "payment", "makerId": "staff-1", "checkerId": "staff-2", "minimumInr": "0.00", "maximumInr": "10000.00",
+      "effectiveFrom": "2026-12-15", "policyRef": "SYNTHETIC-PAYMENT-POLICY" }
+  ],
+  "calibrationRecords": [
+    { "id": "calibration-1", "instrument": "SYN-SCALE", "machineId": "press-1", "certificateRef": "SYNTHETIC-CAL-CERT", "verifiedById": "staff-3",
+      "verifiedAt": "2026-12-17T10:00:00+05:30", "expiresAt": "2027-01-17T10:00:00+05:30" }
+  ],
+  "approvedProcedures": [
+    { "id": "procedure-1", "procedure": "SYN-SOP", "revision": "R1", "machineId": "press-1", "documentRef": "SYNTHETIC-PLACEHOLDER",
+      "approvedById": "staff-2", "ownerId": "staff-3", "approvedAt": "2026-12-17T10:30:00+05:30" }
+  ]
+}

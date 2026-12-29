@@ -101,7 +101,7 @@ export function InventoryDashboard({
                     </div>
                     <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-sm font-bold text-slate-900">{item.count}</span>
-                      <span className="text-[10px] font-medium text-slate-400">({sharePercent(item.count, total) ?? 0}%)</span>
+                      <span className="text-xs font-medium text-slate-500">({sharePercent(item.count, total) ?? 0}%)</span>
                     </div>
                   </div>
                 ))}
@@ -159,7 +159,7 @@ export function InventoryDashboard({
                 <div key={item.category} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-semibold">
                     <span className="text-slate-600 truncate max-w-[140px]">{item.category.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</span>
-                    <span className="text-slate-900 font-bold">{item.pct}% <span className="text-slate-400 font-medium">({item.low}/{item.total} low)</span></span>
+                    <span className="text-slate-900 font-bold">{item.pct}% <span className="text-slate-500 font-medium">({item.low}/{item.total} low)</span></span>
                   </div>
                   <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100">
                     <div className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 ${item.color}`} style={{ width: `${item.pct}%` }} />
@@ -198,7 +198,7 @@ export function InventoryDashboard({
                         <p className="truncate text-sm font-semibold text-neutral-950">{item.item_code}</p>
                         <p className="mt-1 truncate text-xs font-medium text-neutral-500">{item.item_name}</p>
                       </div>
-                      <Boxes className="h-4 w-4 text-neutral-400 shrink-0" />
+                      <Boxes className="h-4 w-4 text-neutral-500 shrink-0" />
                     </div>
                     <div className="mt-4 h-2 rounded-full bg-neutral-100">
                       <div className={`h-full max-w-full rounded-full ${isZero ? "bg-[#f43f5e]" : "bg-[#eab308]"}`} style={{ width: `${stockPct}%` }} />

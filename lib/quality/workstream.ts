@@ -61,6 +61,7 @@ export const recallDetail = recallBase.extend({
 export const custodyRow = z.object({
   id: z.string(), vendor_name: z.string(), document_number: z.string(), sent_on: z.string(),
   returned_on: optionalText, sent_kg: z.number(), good_kg: z.number(), rejected_kg: z.number(), outstanding_kg: z.number(),
+  disputed_loss_kg: z.number().optional(), legacy_unposted_adjustment_kg: z.number().optional(),
   age_days: z.number(), change_kg: optionalNumber, recorded_change_kg: optionalNumber, due_on: optionalText,
   color_code: optionalText, shade_name: optionalText, finishing_type: z.string(), status: z.string(),
 });

@@ -39,7 +39,7 @@ export const GATE_GUIDANCE = {
   mfg_genealogy: "A trace test from a dispatched bundle back to billet heat and chemistry, and forward from a heat to customers.",
   mfg_hold_recall: "A hold and recall drill: lot held, movement refused, recall list produced, release only after disposition.",
   mfg_workflows: "Production and foundry heads' acceptance of the floor workflows after the pilot (job, press, cutting, ageing, foundry heat).",
-  fin_pricing_policies: "Owner-approved price list, minimum charges and price floors matching the configured pricing rules.",
+  fin_pricing_policies: "Owner-approved price list, minimum charges and price floors. In Settings > Approval authority, publish independent approval bands covering every quotation amount for both ordinary and low-margin quotes.",
   fin_opening_balances: "Trial balance and customer/vendor ledgers at cutover reconciled to the opening entries, signed by accounts.",
   fin_tally: "A month of vouchers exported and imported into Tally with the trial balance matching, or not applicable with the reason.",
   fin_payment_controls: "Test payments routed through payment releases: approval, rejection, expiry and an emergency release reviewed.",

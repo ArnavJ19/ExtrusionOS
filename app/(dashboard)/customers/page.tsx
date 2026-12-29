@@ -11,8 +11,9 @@ export default async function CustomersPage() {
   if (!can(context.role, "read", "customers")) redirect("/dashboard");
   return (
     <div className="space-y-2">
-      <OperationalWorkLinks area="customers" role={context.role} dealer={!!context.dealerId}/>
-      <ModuleOverviewClient moduleKey="customers" context={context} canCreate={can(context.role, "create", "customers")} />
+      <ModuleOverviewClient moduleKey="customers" context={context} canCreate={can(context.role, "create", "customers")}>
+        <OperationalWorkLinks area="customers" role={context.role} dealer={!!context.dealerId}/>
+      </ModuleOverviewClient>
       {!context.dealerId && canReadProjects(context.role) ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

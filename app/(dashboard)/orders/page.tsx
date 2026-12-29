@@ -26,10 +26,12 @@ export default async function OrdersPage() {
 
   return (
     <div className="space-y-2">
-      {/* FS-36: refresh this screen when its records change. */}
-      <div className="flex justify-end"><LiveRefresh name="orders" tables={["orders"]} /></div>
       <ModuleOverviewClient moduleKey="orders" context={context} canCreate={can(context.role, "create", "orders")} canUpdate={can(context.role, "update", "orders")} hideMetricsAndCharts={true}>
-        {!context.dealerId ? <OrderToCashLinks area="orders" role={context.role} /> : null}
+        {/* FS-36: refresh this screen when its records change. */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {!context.dealerId ? <OrderToCashLinks area="orders" role={context.role} /> : <span />}
+          <LiveRefresh name="orders" tables={["orders"]} />
+        </div>
         <Suspense fallback={<p role="status" className="rounded-xl border bg-white p-4 text-sm">Loading order overview...</p>}>
           <OrderOverview />
         </Suspense>

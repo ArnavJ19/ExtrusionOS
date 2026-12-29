@@ -66,5 +66,23 @@ export const noWildcardSelect = {
     };
   },
 };
-const plugin={rules:{'no-client-table-writes':noClientTableWrites,'no-wildcard-select':noWildcardSelect}};
+export const pageLinks = {
+  meta: { type: "problem", schema: [], messages: {
+    download: "Use a plain <a> for a file: Link fetches it as soon as the page opens.",
+    register: "Link the register's own page: /tasks/... only redirects single records.",
+  } },
+  create(context) {
+    return {
+      JSXAttribute(node) {
+        if (node.name.name !== "href") return;
+        const value = node.value?.type === "JSXExpressionContainer" ? node.value.expression : node.value;
+        const href = value?.type === "Literal" ? value.value : value?.type === "TemplateLiteral" ? value.quasis.map(part => part.value.cooked).join("{}") : null;
+        if (typeof href !== "string") return;
+        if (node.parent.name.name === "Link" && href.startsWith("/api/")) context.report({ node, messageId: "download" });
+        if (/^\/tasks\/(?:operations|assurance|lifecycle|improvement|execution|commercial)\/(?!new\b)[a-z-]+$/.test(href)) context.report({ node, messageId: "register" });
+      },
+    };
+  },
+};
+const plugin={rules:{'page-links':pageLinks,'no-client-table-writes':noClientTableWrites,'no-wildcard-select':noWildcardSelect}};
 export default plugin;

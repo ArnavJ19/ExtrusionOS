@@ -32,7 +32,7 @@ export function StatusCard({ title, subtitle, href, badges, meta, actions, class
           <p className="line-clamp-2 text-sm font-bold leading-snug text-neutral-950 break-words">{title}</p>
           {subtitle ? <p className="mt-1 line-clamp-2 text-xs font-medium text-neutral-500 break-words">{subtitle}</p> : null}
         </div>
-        <div className="mt-0.5 shrink-0 text-neutral-400 group-hover:text-neutral-950">
+        <div className="mt-0.5 shrink-0 text-neutral-500 group-hover:text-neutral-950">
           {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
         </div>
       </div>

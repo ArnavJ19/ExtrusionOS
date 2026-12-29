@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils/format";
 
 const label = (value: string) => value.replaceAll("_", " ");
+// Stock without a number falls back to its record id; show a short reference instead of the whole id.
+const accountTitle = (value: string) => /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(value) ? `Unnumbered stock ${value.slice(0, 8)}` : value;
 const rows = z.array(z.object({
   id: z.string(), quantity: z.number(), pieces: z.number(), unit: z.string(), movement_type: z.string(), custody: z.string(),
   owner_type: z.string(), location_label: z.string().nullable(), source_type: z.string().nullable(), source_id: z.string().nullable(),
@@ -32,7 +34,7 @@ export default async function StockAccountPage({ params, searchParams }: {
   if (!result.error && !result.data) notFound();
   const parsed = history.safeParse(result.data);
   return <div className="space-y-4">
-    <PageHeader title={parsed.success ? parsed.data.account.label : "Stock account"} backHref="/inventory/warehouse?view=ledger" backLabel="Stock ledger" density="compact" />
+    <PageHeader title={parsed.success ? accountTitle(parsed.data.account.label) : "Stock account"} backHref="/inventory/warehouse?view=ledger" backLabel="Stock ledger" density="compact" />
     {!parsed.success || result.error ? <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm font-semibold text-rose-900">The stock history is unavailable.</p> : <>
       <section className="grid gap-3 rounded-2xl border bg-white p-5 text-sm sm:grid-cols-3">
         <p>Ledger balance<b className="block text-xl">{stockQuantity(parsed.data.account.ledger_quantity, parsed.data.account.unit)}</b></p>

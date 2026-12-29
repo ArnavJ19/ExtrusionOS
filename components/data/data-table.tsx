@@ -64,6 +64,9 @@ export function DataTable<T>({ rows, columns, mobileColumns = columns, getRowId,
     if (href) window.location.assign(href);
   }
 
+  // Codes, dates and weights stay on one line; the table scrolls sideways instead of breaking them mid-value.
+  const keepsOneLine = (value: ReactNode) => typeof value === "number" || (typeof value === "string" && value.length <= 24);
+
   const rowLabel = (row: T) => {
     const label = (getRowLabel?.(row) ?? getRowId(row)).trim();
     return !label || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(label) ? "this record" : label;
@@ -102,7 +105,7 @@ export function DataTable<T>({ rows, columns, mobileColumns = columns, getRowId,
                 <div className="mt-2 grid min-w-0 gap-3 text-sm">
                 {secondary.map((column) => (
                   <div key={column.id} className="flex min-w-0 items-start justify-between gap-4 has-[details]:flex-col has-[details]:items-stretch has-[details]:gap-2">
-                     <span className="max-w-[42%] shrink-0 text-xs font-bold uppercase tracking-[0.1em] text-neutral-400">{column.header}</span>
+                     <span className="max-w-[42%] shrink-0 text-xs font-bold uppercase tracking-[0.1em] text-neutral-500">{column.header}</span>
                      <span className="min-w-0 flex-1 text-right font-semibold text-neutral-800 [overflow-wrap:anywhere] [&>*]:max-w-full [&_span]:whitespace-normal">{column.accessor(row)}</span>
                   </div>
                 ))}
@@ -129,7 +132,7 @@ export function DataTable<T>({ rows, columns, mobileColumns = columns, getRowId,
             {rows.map((row) => {
               return (
                 <tr key={getRowId(row)} className={cn(canOpen && "cursor-pointer transition hover:bg-neutral-50 focus-within:bg-neutral-50")} onClick={canOpen ? (event) => { if (!isNestedControl(event.target, event.currentTarget)) openRow(row); } : undefined}>
-                  {columns.map((column) => <td key={column.id} className={cn(column.cellClassName, column.numeric && "text-right tabular-nums", column.sticky && "sticky left-0 z-10 border-r border-neutral-200 bg-white")} style={column.width ? { width: column.width, minWidth: column.width } : undefined}>{column.accessor(row)}</td>)}
+                  {columns.map((column) => { const value = column.accessor(row); return <td key={column.id} className={cn(keepsOneLine(value) ? "whitespace-nowrap" : typeof value === "string" && "min-w-48", column.cellClassName, column.numeric && "text-right tabular-nums", column.sticky && "sticky left-0 z-10 border-r border-neutral-200 bg-white")} style={column.width ? { width: column.width, minWidth: column.width } : undefined}>{value}</td>; })}
                   {canOpen ? <td>{onRowClick ? <button type="button" aria-label={`Open record ${rowLabel(row)}`} onClick={() => openRow(row)} className="min-h-11 rounded-lg px-2 text-sm font-semibold underline">Open</button>
                     : <a href={getRowHref?.(row)} aria-label={`Open record ${rowLabel(row)}`} className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold underline">Open</a>}</td> : null}
                 </tr>

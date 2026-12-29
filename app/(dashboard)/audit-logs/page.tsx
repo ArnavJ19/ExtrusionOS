@@ -8,11 +8,23 @@ import { QueryErrorNotice } from "@/components/ui/query-error-notice";
 import { can } from "@/lib/auth/permissions";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/utils/format";
+import { formatBusinessDateTime } from "@/lib/utils/business-date";
+import { recordReference } from "@/lib/ui/record-reference";
+import { labelize } from "@/types/app";
 import { getErrorMessage } from "@/lib/utils/errors";
 
 const pageSize = 10;
 const cursorSchema = z.object({ before: z.string().datetime({ offset: true }), entry: z.string().regex(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i) });
+
+/** Some entries store the change as JSON, for example {"table":"customers","operation":"UPDATE"}. Show it as words. */
+function summaryText(summary: string | null) {
+  if (!summary?.startsWith("{")) return summary ?? "-";
+  try {
+    const { operation, op, table } = JSON.parse(summary) as { operation?: unknown; op?: unknown; table?: unknown };
+    const words = [operation ?? op, table].filter((part): part is string => typeof part === "string").map((part) => part.toLowerCase().replace(/_/g, " "));
+    return words.length ? words.join(" ").replace(/^./, (first) => first.toUpperCase()) : "Record changed";
+  } catch { return summary; }
+}
 
 export default async function AuditLogsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const context = await getSessionContext();
@@ -52,7 +64,7 @@ export default async function AuditLogsPage({ searchParams }: { searchParams: Pr
       <QueryErrorNotice messages={result.error ? [getErrorMessage(result.error)] : []} />
       <Card>
         <CardContent>
-          <div className="overflow-x-auto"><table className="industrial-table min-w-[1040px]"><thead><tr>{["Time", "User", "Role", "Action", "Module", "Entity", "Summary", "Status"].map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{rows.map((log) => <tr key={log.id} data-audit-entry={log.id}><td>{formatDate(log.occurred_at)}</td><td><div className="flex flex-col"><span>{log.actor_name ?? "System"}</span>{log.actor_dealer_id ? <span className="text-xs text-neutral-500">Dealer User</span> : null}</div></td><td>{log.actor_role ?? "-"}</td><td><Badge value={log.action} /></td><td>{log.module_name}</td><td>{log.entity_reference ?? log.entity_id ?? log.entity_type}</td><td className="max-w-md"><div className="truncate">{log.summary ?? "-"}</div></td><td><Badge value={log.status} /></td></tr>)}{!rows.length ? <tr><td colSpan={8} className="px-4 py-12 text-center font-semibold text-neutral-500">No audit logs found.</td></tr> : null}</tbody></table></div>
+          <div className="overflow-x-auto"><table className="industrial-table min-w-[1040px]"><thead><tr>{["Time", "User", "Role", "Action", "Module", "Record", "Summary", "Status"].map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{rows.map((log) => <tr key={log.id} data-audit-entry={log.id}><td className="whitespace-nowrap">{formatBusinessDateTime(log.occurred_at)}</td><td><div className="flex flex-col"><span>{log.actor_name ?? "System"}</span>{log.actor_dealer_id ? <span className="text-xs text-neutral-500">Dealer User</span> : null}</div></td><td>{log.actor_role ?? "-"}</td><td><Badge value={log.action} /></td><td>{log.module_name ? labelize(log.module_name) : "-"}</td><td className="whitespace-nowrap">{recordReference(log.entity_reference ?? log.entity_id ?? log.entity_type)}</td><td className="max-w-md"><div className="truncate" title={log.summary ?? undefined}>{summaryText(log.summary)}</div></td><td><Badge value={log.status} /></td></tr>)}{!rows.length ? <tr><td colSpan={8} className="px-4 py-12 text-center font-semibold text-neutral-500">No audit logs found.</td></tr> : null}</tbody></table></div>
           {cursor.success || last ? <nav aria-label="Audit log pages" className="mt-4 flex justify-end gap-4 text-sm font-semibold">
             {cursor.success ? <Link className="underline" href={firstPage}>Newest entries</Link> : null}
             {last ? <Link className="underline" href={`/audit-logs?${filters}`}>Older entries</Link> : null}

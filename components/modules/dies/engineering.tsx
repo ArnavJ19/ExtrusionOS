@@ -6,13 +6,13 @@ import { Button } from "@/components/ui/button";
 import { dieEngineeringAction } from "@/lib/actions/die-engineering";
 import {
   APPROVAL_KINDS, APPROVAL_LABEL, CONDITION_METRICS, FAILURE_LABEL, FAILURE_MODES, FAILURE_OUTCOMES, METRIC_LABEL, OUTCOME_LABEL, PRIORITIES, SOURCE_KINDS,
-  SOURCE_LABEL, fitnessSchema, fitnessSummary, kg, workOrderActions, type DieFitness, type DiePassport, type WorkOrder,
+  SOURCE_LABEL, canIssueWorkOrderSpare, fitnessSchema, fitnessSummary, kg, workOrderActions, type DieFitness, type DiePassport, type WorkOrder,
 } from "@/lib/dies/engineering";
 import { box, day, when } from "./engineering-display";
 import type { z } from "zod";
 import type { breachSchema, ruleListSchema } from "@/lib/dies/engineering";
 
-const field = "min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950";
+const field = "min-h-10 field-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950";
 const label = "block min-w-0 text-sm font-semibold";
 type Option = { id: string; label: string };
 
@@ -194,11 +194,13 @@ export function WorkOrderCreateForm({ machines, initial }: { machines: Option[];
 
 export function WorkOrderActions({ workOrder, role, technicians, parts }: { workOrder: WorkOrder; role: string; technicians: Option[]; parts: Option[] }) {
   const can = workOrderActions(workOrder, role);
+  const canIssue = canIssueWorkOrderSpare(workOrder, role);
   const [v, setV] = useState<Record<string, string>>({ technician_id: workOrder.technician_id ?? "" });
+  const [issueRequest, setIssueRequest] = useState<Record<string, string> | null>(null);
   const set = (k: string) => (value: string) => setV((s) => ({ ...s, [k]: value }));
   const { busy, message, run } = useCommand();
   const id = workOrder.id;
-  if (!Object.values(can).some(Boolean)) return null;
+  if (!Object.values(can).some(Boolean) && !canIssue) return null;
   return <section className={`${box} space-y-4`}>
     <h2 className="font-bold">Actions</h2>
     {can.assign ? <div className="flex flex-wrap items-end gap-2">
@@ -213,6 +215,30 @@ export function WorkOrderActions({ workOrder, role, technicians, parts }: { work
       <Button type="button" variant="secondary" disabled={busy} onClick={() => run({ command: "work_order.part", id, spare_part_id: v.spare_part_id ?? "", quantity_required: v.quantity_required ?? "" },
         "Part requirement saved.")}>Add part</Button>
     </div> : null}
+    {canIssue && workOrder.parts.length > 0 ? <div className="space-y-2">
+      <h3 className="font-semibold">Record actual spare issue</h3>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <label className={label}>Required spare<select className={field} value={v.issue_part ?? ""} disabled={Boolean(issueRequest) || busy}
+          onChange={(event) => set("issue_part")(event.target.value)}>
+          <option value="">Choose</option>{workOrder.parts.map(part => <option key={part.id} value={part.spare_part_id}>{part.part_name ?? part.part_code}</option>)}
+        </select></label>
+        <label className={label}>Issued quantity<input className={field} inputMode="decimal" value={v.issue_quantity ?? ""} disabled={Boolean(issueRequest) || busy}
+          onChange={(event) => set("issue_quantity")(event.target.value)} /></label>
+        <label className={label}>Issue reason<input className={field} value={v.issue_note ?? ""} disabled={Boolean(issueRequest) || busy}
+          onChange={(event) => set("issue_note")(event.target.value)} /></label>
+      </div>
+      <Button type="button" disabled={busy || (!issueRequest && (!v.issue_part || !v.issue_quantity || (v.issue_note ?? "").trim().length < 5))}
+        onClick={() => {
+          const request = issueRequest ?? { command: "work_order.issue", id, request_id: crypto.randomUUID(), spare_part_id: v.issue_part,
+            quantity_used: v.issue_quantity, note: v.issue_note };
+          setIssueRequest(request);
+          run(request, "Spare issue recorded or previously confirmed. Review the stock ledger.", () => {
+            setIssueRequest(null);
+            setV(previous => ({ ...previous, issue_part: "", issue_quantity: "", issue_note: "" }));
+          });
+        }}>{issueRequest ? "Retry same issue" : "Confirm spare issue"}</Button>
+      {issueRequest ? <p className="text-xs text-slate-500">Retry keeps the issue identity. After a refused request, refresh the work order before changing the observation.</p> : null}
+    </div> : null}
     {can.complete ? <div className="grid gap-2 sm:grid-cols-3">
       <label className={label}>Labour hours<input className={field} inputMode="decimal" value={v.labour_hours ?? ""} onChange={(e) => set("labour_hours")(e.target.value)} /></label>
       <label className={label}>Outside cost (₹, optional)<input className={field} inputMode="decimal" value={v.external_cost ?? ""} onChange={(e) => set("external_cost")(e.target.value)} /></label>
@@ -225,7 +251,7 @@ export function WorkOrderActions({ workOrder, role, technicians, parts }: { work
       <Button type="button" variant="danger" disabled={busy} onClick={() => run({ command: "work_order.cancel", id, reason: v.reason ?? "" }, "Work order cancelled.")}>Cancel work order</Button>
     </div> : null}
     <Message text={message} />
-    <p className="text-xs text-slate-500">Spare parts listed here are requirements checked against stock. Issue them through the breakdown&apos;s spare usage; issuing to other work orders is owner decision D-22.</p>
+    <p className="text-xs text-slate-500">Adding a part records its requirement. Stores can confirm an actual issue for an in-progress breakdown work order through the stock ledger. Other work orders require an approved issue workflow.</p>
   </section>;
 }
 
@@ -279,11 +305,11 @@ export function RuleRow({ rule, actorId, canManage }: { rule: z.infer<typeof rul
   </li>;
 }
 
-export function LabourRateForm() {
-  const [rate, setRate] = useState(""); const [reason, setReason] = useState("");
+export function LabourRateForm({ current }: { current: number | null }) {
+  const [rate, setRate] = useState(current === null ? "" : String(current)); const [reason, setReason] = useState("");
   const { busy, message, run } = useCommand();
   return <div className="flex flex-wrap items-end gap-2">
-    <label className={`${label} basis-40`}>New labour rate (₹ per hour)<input className={field} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
+    <label className={`${label} basis-40`}>Labour rate (₹ per hour)<input className={field} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
     <label className={`${label} min-w-0 flex-1 basis-48`}>Reason<input className={field} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
     <Button type="button" variant="secondary" disabled={busy} onClick={() => run({ command: "settings.labour_rate", labour_rate_per_hour: rate, reason }, "Labour rate saved.")}>Save rate</Button>
     <Message text={message} />

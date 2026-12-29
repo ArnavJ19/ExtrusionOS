@@ -27,7 +27,7 @@ export default async function ReferenceHealthPage() {
       </header>
       {entries ? (
         <>
-          <dl className="grid gap-3 sm:grid-cols-3">
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {totals.map(([title, count]) => (
               <div key={title} className="rounded-xl border border-slate-200 bg-white p-4">
                 <dt className="text-sm text-slate-600">{title}</dt><dd className="mt-1 text-2xl font-bold">{count}</dd>

@@ -33,11 +33,11 @@ export function ProgressStripView({ progress }: { progress: OrderProgress }) {
         const text = quantityText(stage);
         const body = <>
           <span className="block text-xs font-bold">{stage.label}{stage.optional ? " (optional)" : ""}</span>
-          <span className="block text-[11px]">{PROGRESS_LABELS[stage.state]}{stage.reopened ? ", reopened" : ""}</span>
-          {stage.evidence ? <span className="block text-[11px]">{when(stage.evidence.changed_at)}{stage.evidence.by ? ` · ${stage.evidence.by}` : ""}</span> : null}
-          {stage.planned_date ? <span className="block text-[11px]">Planned {when(stage.planned_date)}</span> : null}
-          {text ? <span className="block max-w-44 text-[11px]">{text}</span> : null}
-          {stage.reason ? <span className="block max-w-44 text-[11px]">{stage.reason}</span> : null}
+          <span className="block text-xs">{PROGRESS_LABELS[stage.state]}{stage.reopened ? ", reopened" : ""}</span>
+          {stage.evidence ? <span className="block text-xs">{when(stage.evidence.changed_at)}{stage.evidence.by ? ` · ${stage.evidence.by}` : ""}</span> : null}
+          {stage.planned_date ? <span className="block text-xs">Planned {when(stage.planned_date)}</span> : null}
+          {text ? <span className="block max-w-44 text-xs">{text}</span> : null}
+          {stage.reason ? <span className="block max-w-44 text-xs">{stage.reason}</span> : null}
         </>;
         return <li key={stage.stage} aria-current={stage.state === "current" || stage.state === "blocked" ? "step" : undefined} className={`min-h-16 min-w-32 rounded-xl border p-2 ${STATE_STYLE[stage.state]}`}>
           {stage.href ? <Link href={stage.href} className="block underline-offset-2 hover:underline">{body}</Link> : body}</li>;

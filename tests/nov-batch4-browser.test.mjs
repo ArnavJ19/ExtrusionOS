@@ -103,8 +103,34 @@ test("NOV-031: vendor custody record shows the balance and an over-explanation i
   await page.getByLabel("Evidence (slip, gate pass or claim reference)").fill("Vendor weighment slip 4411"); await page.getByLabel(noteLabel).fill("Agreed with the vendor on call");
   await page.getByRole("button", { name: "Review this action", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Only 10 kg is not yet accounted for");
-  await page.getByLabel("Quantity (kg)").fill("6"); await review(); await confirm();
+  await page.getByLabel("Quantity (kg)").fill("6"); await review();
+  await page.getByRole("button", { name: "Confirm reviewed action", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Action rejected", exact: true })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Reconcile the recorded finishing vendor issue and opening custody" })).toBeVisible();
+  assert.equal(Number((await fixture.f.db.query("select count(*) n from finishing_custody_adjustments where finishing_job_id=$1", [i.finishing2])).rows[0].n), 0);
+  await expect(page.getByText(/10 kg not yet accounted/)).toBeVisible();
+  await page.getByRole("button", { name: "Start another action" }).click();
+
+  // This seeded terminal job models an imported record. Supply the separately
+  // documented opening projection and identified production transition before Stores reviews a physical adjustment.
+  const position = `vendor:${i.vendor}`;
+  await fixture.f.seed("insert into stock_ledger_accounts(company_id,material_kind,finishing_job_id,unit,observed_opening_quantity,opening_custody,opening_snapshot) values($1,'finishing_custody',$2,'kg',320,$3,$4)",
+    [i.company, i.finishing2, position, { basis: "observed_projection", sent_kg: 320, positions: { [position]: 10, finishing_accepted: 300, finishing_rejected: 10 } }]);
+  await fixture.f.seed("insert into finishing_status_history(company_id,finishing_job_id,to_status,changed_by,remarks) values($1,$2,'received',$3,'Synthetic documented opening transition')", [i.company, i.finishing2, i.production]);
+  await page.evaluate(async id => { await window.loadDetail("custody", id); }, i.finishing2);
+  const explanationPanel = page.locator("details").filter({ has: page.locator("summary", { hasText: "Explain a vendor custody difference" }) });
+  if ((await explanationPanel.getAttribute("open")) === null) await explanationPanel.locator("summary").click();
+  await page.getByLabel("Explanation").selectOption("process_loss"); await page.getByLabel("Quantity (kg)").fill("6");
+  await page.getByLabel("Evidence (slip, gate pass or claim reference)").fill("Vendor weighment slip 4411"); await page.getByLabel(noteLabel).fill("Reviewed opening evidence with the vendor");
+  await review(); await confirm();
   await expect(page.getByText(/4 kg not yet accounted/)).toBeVisible(); await noOverflow();
+  const adjustments = (await fixture.f.db.query("select id,quantity_kg,recorded_by from finishing_custody_adjustments where finishing_job_id=$1", [i.finishing2])).rows;
+  assert.equal(adjustments.length, 1);
+  const [adjustment] = adjustments;
+  assert.equal(Number(adjustment.quantity_kg), 6); assert.equal(adjustment.recorded_by, i.inventory);
+  const [physical] = await fixture.f.asUser("select public.get_finishing_custody($1) data", [i.finishing2], i.inventory);
+  assert.deepEqual([physical.data.vendor_kg, physical.data.accepted_kg, physical.data.rejected_in_custody_kg, physical.data.documented_process_loss_kg].map(Number), [4, 300, 10, 6]);
+  assert.equal(Number((await fixture.f.db.query("select count(*) n from stock_custody_events where source_id=$1 and event_kind='finishing_custody_explained'", [adjustment.id])).rows[0].n), 1);
   await page.screenshot({ path: `${evidence}/custody-record-phone.png`, fullPage: true });
 });
 

@@ -22,12 +22,12 @@ export function SortableColumnHeader({ label, column, sortColumn, sortDirection 
   return (
     <button
       type="button"
-      className={cn("inline-flex items-center gap-1.5 text-left font-black text-slate-600 transition hover:text-orange", active && "text-slate-950", className)}
+      className={cn("inline-flex min-h-6 items-center gap-1.5 text-left font-black text-slate-600 transition hover:text-orange", active && "text-slate-950", className)}
       onClick={() => onSort?.(column, nextDirection)}
       disabled={!onSort}
     >
       {label}
-      <Icon className="h-3.5 w-3.5" />
+      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
     </button>
   );
 }

@@ -30,7 +30,7 @@ export default async function SystemHealthPage() {
         <Link href="/settings" className="underline">Settings</Link></div>} />
     {!result.success ? <p role="alert" className={alert}>{result.error}</p> : !data ? <p role="alert" className={alert}>Health could not be read. Refresh and retry.</p> : <>
       <p role="status" className={`rounded-2xl border p-4 text-sm font-semibold ${attention.length ? "border-amber-300 bg-amber-50 text-amber-950" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
-        {attention.length ? `${attention.length} of ${signals.length} signals need attention.` : `All ${signals.length} signals are within their limits.`} Read {new Date(data.read_at).toLocaleString("en-IN")}.</p>
+        {attention.length ? `${attention.length} of ${signals.length} signals need attention.` : `All ${signals.length} signals are within their limits.`} Read {new Date(data.read_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}.</p>
       {HEALTH_AREAS.filter((area) => signals.some((s) => s.area === area)).map((area) => <section key={area} aria-labelledby={`h-${area}`} className="space-y-2">
         <h2 id={`h-${area}`} className="text-sm font-bold uppercase tracking-wide text-slate-600">{AREA_LABEL[area]}</h2>
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{signals.filter((s) => s.area === area).map((s) => <li key={s.key} className={`rounded-2xl border p-4 ${STATE_STYLE[s.state]}`}>

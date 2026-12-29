@@ -189,7 +189,7 @@ export default function WhatsAppAutomationPage() {
       <QueryErrorNotice messages={error ? [error] : []} />
 
       <div className="border-b border-slate-200">
-        <nav className="-mb-px flex gap-6">
+        <nav className="-mb-px flex gap-6 overflow-x-auto">
           {[
             { id: "templates", label: "Message Templates" },
             { id: "campaigns", label: "Campaign Registry" },

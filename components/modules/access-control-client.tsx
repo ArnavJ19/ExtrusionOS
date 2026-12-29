@@ -1,5 +1,6 @@
 "use client";
 
+import { ShowMore } from "@/components/ui/show-more";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -29,12 +30,11 @@ export function AccessControlClient({ users, roles, invites, dealers, actorId, a
   return (
     <div className="space-y-6">
       <nav aria-label="Access administration" className="flex flex-wrap gap-2">
+        <a href="#add-staff" className="inline-flex rounded-xl bg-neutral-950 px-4 py-3 font-bold text-white">Add staff</a>
         {actorRole === "owner" ? <Link href="/settings/access/review" className="inline-flex rounded-xl border bg-white px-4 py-3 font-bold">Quarterly access review</Link> : null}
         <Link href="/settings/security" className="inline-flex rounded-xl border bg-white px-4 py-3 font-bold">Security Center</Link>
         <Link href="/audit-logs?module=access" className="inline-flex rounded-xl border bg-white px-4 py-3 font-bold">Access audit</Link>
       </nav>
-      {["owner", "admin"].includes(actorRole) ? <CreateStaffLoginCard roles={roles as any} dealers={dealers as any} actorRole={actorRole} /> : null}
-      {actorRole === "admin" ? <p className="rounded-xl border bg-white p-4 text-sm">Email invitations are managed by an owner. Admins can create logins, reset passwords and manage ordinary staff access; owner and admin roles require an owner.</p> : <InviteUserCard roles={roles} dealers={dealers} />}
       <div className="grid gap-3 md:grid-cols-4">
         <Metric label="Active users" value={String(users.filter((user) => user.is_active).length)} />
         <Metric label="Roles" value={String(roles.length)} />
@@ -55,16 +55,20 @@ export function AccessControlClient({ users, roles, invites, dealers, actorId, a
           {active === "invites" ? <InvitesTable rows={invites} actorRole={actorRole} /> : null}
         </CardContent>
       </Card>
+      <div id="add-staff" className="scroll-mt-28 space-y-6">
+      {["owner", "admin"].includes(actorRole) ? <CreateStaffLoginCard roles={roles as any} dealers={dealers as any} actorRole={actorRole} /> : null}
+      {actorRole === "admin" ? <p className="rounded-xl border bg-white p-4 text-sm">Email invitations are managed by an owner. Admins can create logins, reset passwords and manage ordinary staff access; owner and admin roles require an owner.</p> : <InviteUserCard roles={roles} dealers={dealers} />}
+      </div>
       <Card>
         <CardHeader>
           <div>
             <h2 className="text-lg font-bold text-neutral-950">Permission Matrix</h2>
-            <p className="mt-1 text-sm font-medium text-neutral-500">Granular permissions are enforced by API routes and RLS policies, not only by hidden buttons.</p>
+            <p className="mt-1 text-sm font-medium text-neutral-500">Each permission is checked on the server and in the database, not only by hiding buttons.</p>
           </div>
         </CardHeader>
         <CardContent>
           <div className="grid gap-2 md:grid-cols-3 lg:grid-cols-4">
-            {granularPermissions.map((permission) => <div key={permission} className="rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-bold text-neutral-700">{permission}</div>)}
+            {granularPermissions.map((permission) => <div key={permission} className="rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-bold text-neutral-700">{permission.charAt(0).toUpperCase() + permission.slice(1).replaceAll("_", " ")}</div>)}
           </div>
         </CardContent>
       </Card>
@@ -142,7 +146,7 @@ function UsersTable({ rows, actorId, actorRole, roles }: { rows: Record<string, 
     const canReset = canResetPasswordFor(actorRole, actorId, { id: String(row.id), role: String(row.role) });
     return [name, row.username ?? row.email ?? "-", <Badge key="role" value={row.role ?? "viewer"} />, row.dealers?.dealer_name ?? "Factory",
       <Badge key="status" value={row.is_active ? "active" : "deactivated"} />,
-      <div key="access" className="flex flex-wrap gap-2">
+      <div key="access" className="flex gap-2 whitespace-nowrap">
         {canManage ? <ManageStaffAccess user={row} actorId={actorId} roles={roles.filter(role => actorRole === "owner" || !["owner", "admin"].includes(role.role_key))} /> : null}
         {canReset ? <ResetStaffPassword user={row as any} /> : null}
         {canManage || row.id === actorId ? <StaffDevices id={row.id} name={name} canManage={canManage} /> : null}
@@ -190,9 +194,9 @@ function InvitesTable({ rows, actorRole }: { rows: Record<string, any>[]; actorR
 }
 
 function Table({ columns, rows, render }: { columns: string[]; rows: Record<string, any>[]; render: (row: Record<string, any>) => React.ReactNode[] }) {
-  return <div className="overflow-x-auto"><table className="industrial-table min-w-[760px]"><thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={row.id ?? index}>{render(row).map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}{!rows.length ? <tr><td colSpan={columns.length} className="px-4 py-12 text-center font-semibold text-neutral-500">No records found.</td></tr> : null}</tbody></table></div>;
+  return <div className="overflow-x-auto"><table className="industrial-table min-w-[760px]"><thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody><ShowMore as="tr" noun="rows" initial={10}>{rows.map((row, index) => <tr key={row.id ?? index}>{render(row).map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</ShowMore>{!rows.length ? <tr><td colSpan={columns.length} className="px-4 py-12 text-center font-semibold text-neutral-500">No records found.</td></tr> : null}</tbody></table></div>;
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <Card><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-neutral-400">{label}</p><p className="mt-2 text-2xl font-black text-neutral-950">{value}</p></CardContent></Card>;
+  return <Card className="stat-tile"><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-neutral-500">{label}</p><p className="mt-2 text-2xl font-black text-neutral-950">{value}</p></CardContent></Card>;
 }

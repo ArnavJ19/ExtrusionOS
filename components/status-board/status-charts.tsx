@@ -57,20 +57,20 @@ export function StatusDistributionChart({ data, total }: { data: BarData[]; tota
         {/* Inner circle to make it a donut */}
         <div className="absolute inset-0 m-auto h-24 w-24 md:h-28 md:w-28 rounded-full bg-white flex flex-col items-center justify-center shadow-[0_2px_10px_rgba(0,0,0,0.05)]">
           <span className="text-3xl font-black tracking-tight text-slate-800">{total}</span>
-          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Total</span>
+          <span className="text-xs uppercase font-bold text-slate-500 tracking-wider">Total</span>
         </div>
       </div>
 
-      <div className="flex-1 grid grid-cols-2 gap-x-4 gap-y-3 w-full">
+      <div className="grid w-full flex-1 grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-x-4 gap-y-3">
         {nonEmpty.map((item, i) => (
           <div key={item.status} className="flex flex-col">
             <div className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: getBarColor(item.status, i) }} />
-              <span className="text-xs font-semibold text-slate-600 truncate">{labelize(item.status)}</span>
+              <span className="text-xs font-semibold text-slate-600">{labelize(item.status)}</span>
             </div>
             <div className="pl-4 flex items-baseline gap-1.5 mt-0.5">
               <span className="text-sm font-bold text-slate-900">{item.count}</span>
-              <span className="text-[10px] font-medium text-slate-400">({sharePercent(item.count, total) ?? 0}%)</span>
+              <span className="text-xs font-medium text-slate-500">({sharePercent(item.count, total) ?? 0}%)</span>
             </div>
           </div>
         ))}

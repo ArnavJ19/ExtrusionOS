@@ -32,7 +32,7 @@ export default async function WorkOrdersPage({ searchParams }: { searchParams: P
     <nav aria-label="Filter work orders" className="flex flex-wrap gap-2">
       {WORK_ORDER_STATES.map((s) => <Link key={s} aria-current={s === state ? "page" : undefined} href={href({ state: s, page: 1 })}
         className={`inline-flex min-h-10 items-center rounded-xl px-3 text-sm font-semibold ${s === state ? "bg-neutral-950 text-white" : "border border-neutral-300 bg-white"}`}>{STATE_LABEL[s]}</Link>)}
-      <span className="mx-1 self-center text-slate-300" aria-hidden>|</span>
+      <span className="mx-1 hidden self-center text-slate-300 sm:inline" aria-hidden>|</span>
       {([undefined, "machine", "die"] as const).map((a) => <Link key={a ?? "any"} aria-current={a === asset ? "page" : undefined} href={href({ asset: a, page: 1 })}
         className={`inline-flex min-h-10 items-center rounded-xl px-3 text-sm font-semibold ${a === asset ? "bg-neutral-950 text-white" : "border border-neutral-300 bg-white"}`}>{a === undefined ? "Machines and dies" : a === "machine" ? "Machines" : "Dies"}</Link>)}
     </nav>

@@ -1,5 +1,6 @@
 "use client";
 
+import { labelize } from "@/types/app";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
@@ -110,7 +111,7 @@ export default function QuotationAssistantPage() {
             <label className="block space-y-1.5">
               <span className="form-label">Source type</span>
               <select className="form-input" value={sourceType} onChange={(event) => setSourceType(event.target.value)}>
-                {["natural_language", "whatsapp_message", "drawing_note", "past_quote", "manual"].map((value) => <option key={value} value={value}>{value.replace(/_/g, " ")}</option>)}
+                {["natural_language", "whatsapp_message", "drawing_note", "past_quote", "manual"].map((value) => <option key={value} value={value}>{labelize(value)}</option>)}
               </select>
             </label>
             <label className="block space-y-1.5">

@@ -52,7 +52,7 @@ export default function FirstAutomationGuidePage() {
             "If output is correct, keep rule active."
           ].map((step, index) => (
             <div key={step} className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-              <span className="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-black text-white">{index + 1}</span>
+              <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-black text-white">{index + 1}</span>
               <p className="text-sm font-medium leading-6 text-slate-700">{step}</p>
             </div>
           ))}

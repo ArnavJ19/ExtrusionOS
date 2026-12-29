@@ -72,7 +72,7 @@ export function DieIntelligenceClient({ dies, trials, corrections }: { dies: Die
                       <td className="font-mono text-xs font-black text-slate-950"><Link href={entityLink("die", die.id)?.href ?? "/dies"} className="underline">{die.die_number}</Link></td>
                       <td><p className="font-bold text-slate-900">{die.profile_name}</p><p className="text-xs font-semibold text-slate-500">{die.customer_name}</p></td>
                       <td><HealthBar score={Number(die.health_score ?? 0)} /></td>
-                      <td><span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${cfg.bg} ${cfg.color}`}><Icon className="h-3 w-3" /> {cfg.label}</span></td>
+                      <td><span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${cfg.bg} ${cfg.color}`}><Icon className="h-3 w-3" /> {cfg.label}</span></td>
                       <td className="font-semibold tabular-nums">{formatWeight(Number(die.total_production_kg ?? 0))}</td>
                       <td className="font-semibold tabular-nums">{formatFixedDecimal(Number(die.rejection_rate ?? 0), 1)}%</td>
                       <td className="font-semibold tabular-nums">{die.correction_count}</td>
@@ -115,7 +115,7 @@ export function DieIntelligenceClient({ dies, trials, corrections }: { dies: Die
 }
 
 function Metric({ label, value, icon: Icon }: { label: string; value: string | number; icon: typeof Activity }) {
-  return <Card><CardContent className="p-4"><div className="mb-1 flex items-center gap-2"><Icon className="h-4 w-4 text-orange" /><p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p></div><p className="text-xl font-black text-slate-900">{value}</p></CardContent></Card>;
+  return <Card><CardContent className="p-4"><div className="mb-1 flex items-center gap-2"><Icon className="h-4 w-4 text-orange" /><p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p></div><p className="text-xl font-black text-slate-900">{value}</p></CardContent></Card>;
 }
 
 function HealthBar({ score }: { score: number }) {
@@ -124,9 +124,9 @@ function HealthBar({ score }: { score: number }) {
 }
 
 function Info({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-xl border border-slate-100 bg-slate-50 p-3"><p className="mb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p><p className="text-sm font-black capitalize text-slate-900">{value}</p></div>;
+  return <div className="rounded-xl border border-slate-100 bg-slate-50 p-3"><p className="mb-0.5 text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p><p className="text-sm font-black capitalize text-slate-900">{value}</p></div>;
 }
 
 function History({ title, rows, dateKey, statusKey, textKey, empty }: { title: string; rows: DieRow[]; dateKey: string; statusKey: string; textKey: string; empty: string }) {
-  return <div><p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{title}</p><div className="space-y-2">{rows.map((row) => <div key={row.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3"><div className="mb-1 flex items-center justify-between"><span className="text-xs font-bold text-slate-900">{formatDate(row[dateKey])}</span><span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700">{String(row[statusKey] ?? "logged").replace(/_/g, " ")}</span></div><p className="text-xs text-slate-600">{row[textKey] ?? "-"}</p></div>)}{!rows.length ? <div className="rounded-xl border border-dashed border-slate-200 p-4 text-sm font-semibold text-slate-500">{empty}</div> : null}</div></div>;
+  return <div><p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{title}</p><div className="space-y-2">{rows.map((row) => <div key={row.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3"><div className="mb-1 flex items-center justify-between"><span className="text-xs font-bold text-slate-900">{formatDate(row[dateKey])}</span><span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold uppercase text-slate-700">{String(row[statusKey] ?? "logged").replace(/_/g, " ")}</span></div><p className="text-xs text-slate-600">{row[textKey] ?? "-"}</p></div>)}{!rows.length ? <div className="rounded-xl border border-dashed border-slate-200 p-4 text-sm font-semibold text-slate-500">{empty}</div> : null}</div></div>;
 }

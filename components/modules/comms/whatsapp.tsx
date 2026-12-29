@@ -18,7 +18,7 @@ type Overview = { types: { message_type: MessageType; enabled: boolean; template
 const TEMPLATE_STATUS: Record<string, string> = { approved: "Approved by WhatsApp", pending_provider: "Waiting for WhatsApp approval", pending: "Waiting for WhatsApp approval", rejected: "Rejected by WhatsApp", draft: "Draft" };
 
 function ProviderRow({ ok, label, help }: { ok: boolean; label: string; help: string }) {
-  return <li className="flex items-start gap-2 text-sm"><span className={`mt-0.5 inline-flex rounded-full px-2 py-0.5 text-xs font-black ${ok ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-950"}`}>{ok ? "Set up" : "Not set up"}</span><span><b>{label}</b> — {help}</span></li>;
+  return <li className="flex items-start gap-2 text-sm"><span className={`mt-0.5 inline-flex shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-black ${ok ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-950"}`}>{ok ? "Set up" : "Not set up"}</span><span><b>{label}</b> — {help}</span></li>;
 }
 
 export function BusinessConsole({ providers }: { providers: Providers }) {
@@ -83,11 +83,11 @@ export function Outbox() {
   const r = useRead<{ rows: OutRow[]; count: number }>("wa_outbox", payload);
   useLiveTables("wa-outbox", ["outbound_messages"], () => { void r.reload(); });
   return <div className="space-y-4">
-    <form className="grid gap-2 sm:grid-cols-4" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); setPage(1); }}>
-      <label className="text-sm font-bold sm:col-span-2">Search<input className={input} maxLength={80} value={search} onChange={e => setSearch(e.target.value)} placeholder="Customer, employee or text" /></label>
+    <form className="grid items-end gap-2 sm:grid-cols-[2fr_1fr_1fr_auto]" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); setPage(1); }}>
+      <label className="text-sm font-bold">Search<input className={input} maxLength={80} value={search} onChange={e => setSearch(e.target.value)} placeholder="Customer, employee or text" /></label>
       <label className="text-sm font-bold">Type<select className={input} value={type} onChange={e => { setType(e.target.value); setPage(1); }}><option value="">All</option>{Object.entries(MESSAGE_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <label className="text-sm font-bold">Status<select className={input} value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">All</option>{["queued", "sending", "sent", "delivered", "read", "failed"].map(s => <option key={s} value={s}>{s}</option>)}</select></label>
-      <button type="submit" className={`${btnDark} sm:justify-self-start`}>Search</button>
+      <button type="submit" className={btnDark}>Search</button>
     </form>
     {r.error ? <Notice tone="fail">{r.error}</Notice> : null}
     {r.loading && !r.data ? <Loading /> : null}

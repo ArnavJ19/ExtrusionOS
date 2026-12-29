@@ -168,6 +168,51 @@ test("P9 work orders: source checks, numbering, technician-only progress, labour
   await assert.rejects(f.asUser("select count(*) from maintenance_work_orders", [], ids.owner), { code: "42501" });
 });
 
+test("core pilot scenario 12: breakdown work order issues real spare stock once and holds return to service until closed", async () => {
+  const machine = await press("Pilot maintenance press");
+  const part = f.nextId();
+  await f.raw("insert into maintenance_spare_parts(id,company_id,part_code,part_name,unit,current_stock,average_rate,is_active,is_critical) " +
+    "values($1,$2,'SP-PILOT','Pilot seal','nos',4,100,true,true)", [part, ids.company]);
+  const incident = { machine_id: machine, machine_type: "extrusion_press", issue: "Synthetic hydraulic fault", root_cause: "",
+    action_taken: "", cost: 0, vendor: "", bill_number: "", bill_path: null, spare_id: null, spare_quantity: 0 };
+  const [reported] = await f.asUser("select public.save_maintenance_breakdown_category($1,$2,'hydraulic') id",
+    [f.nextId(), incident], ids.productionManager);
+  assert.equal((await f.one("select status from machines where id=$1", [machine])).status, "breakdown");
+  const work = await cmd("work_order.create", { asset_kind: "machine", machine_id: machine, source_kind: "breakdown",
+    source_id: reported.id, title: "Replace synthetic test seal", priority: "high" }, ids.productionManager);
+  await cmd("work_order.assign", { id: work.id, technician_id: ids.production }, ids.productionManager);
+  await cmd("work_order.start", { id: work.id }, ids.production);
+  const required = await cmd("work_order.part", { id: work.id, spare_part_id: part, quantity_required: 3 }, ids.production);
+  assert.equal(Number(required.parts[0].current_stock), 4, "requirement is not a stock posting");
+  const request = { id: work.id, request_id: f.nextId(), spare_part_id: part, quantity_used: 2, note: "Stores issued two test seals" };
+  await assert.rejects(cmd("work_order.issue", request, ids.production), { code: "42501" });
+  const issued = await cmd("work_order.issue", request, ids.inventory);
+  assert.deepEqual([Number(issued.parts[0].quantity_issued), Number(issued.parts[0].current_stock)], [2, 2]);
+  await cmd("work_order.issue", request, ids.inventory);
+  await assert.rejects(cmd("work_order.part", { id: work.id, spare_part_id: part, quantity_required: 1 }, ids.production),
+    /below the quantity already issued/);
+  await assert.rejects(cmd("work_order.issue", { ...request, quantity_used: 3 }, ids.inventory), /different observations/);
+  await assert.rejects(cmd("work_order.issue", { ...request, request_id: f.nextId(), quantity_used: 2 }, ids.inventory), /remaining recorded requirement/);
+  assert.equal(Number((await f.one("select count(*) n from maintenance_spare_stock_events where usage_id=$1", [request.request_id])).n), 1);
+  assert.equal(Number((await f.one("select sum(m.quantity) kg from stock_movements m join maintenance_spare_stock_events s " +
+    "on s.id=m.source_spare_event_id where s.usage_id=$1", [request.request_id])).kg), -2);
+
+  const signoff = () => f.asUser("select public.return_machine_to_service_atomic($1,$2) id", [machine, "Synthetic repair independently checked"], ids.productionManager);
+  await assert.rejects(signoff(), /open breakdown/);
+  await f.asUser("select public.resolve_maintenance_breakdown($1)", [reported.id], ids.productionManager);
+  await assert.rejects(signoff(), /open breakdown work order/);
+  await cmd("work_order.complete", { id: work.id, labour_hours: 1.5, note: "Synthetic repair and inspection completed" }, ids.production);
+  await signoff();
+  assert.equal((await f.one("select status from machines where id=$1", [machine])).status, "active");
+  assert.equal(Number((await f.one("select count(*) n from machine_service_signoffs where machine_id=$1 and signed_by=$2", [machine, ids.productionManager])).n), 1);
+
+  // Historical correction returns the actual issued quantity through the same ledger.
+  await f.asUser("select public.reverse_maintenance_spare_usage($1,$2)", [request.request_id, "Synthetic stock correction reviewed"], ids.owner);
+  await cmd("work_order.issue", request, ids.inventory);
+  assert.equal(Number((await f.one("select current_stock from maintenance_spare_parts where id=$1", [part])).current_stock), 4);
+  assert.equal(Number((await f.one("select count(*) n from maintenance_spare_stock_events where usage_id=$1", [request.request_id])).n), 2);
+});
+
 test("P9 condition rules need a second person, list breaches, raise work orders and retire the previous rule", async () => {
   const a = await press("Press R");
   for (let n = 0; n < 3; n += 1) {

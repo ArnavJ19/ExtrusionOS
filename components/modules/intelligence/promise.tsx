@@ -71,7 +71,7 @@ function Reflow({ canReflow }: { canReflow: boolean }) {
   return <Section id="reflow" title="Breakdown re-flow" description="Open breakdowns and unavailable dies flag affected orders. Feasible alternatives are calculated from the current schedule.">
     <Message value={done} />
     {d.loading && !d.data ? <Loading what="breakdowns" /> : d.error ? <Failure text={d.error} /> : d.data ? d.data.breakdowns.length ? <div className="space-y-3">{d.data.breakdowns.map(b => <article key={b.breakdown_id} className="rounded-xl border p-3">
-      <p className="font-bold">{b.press} · down {b.days_down} day(s) since {new Date(b.since).toLocaleString("en-IN")} <Pill value="blocked" label={b.status.replace("_", " ")} /></p>
+      <p className="font-bold">{b.press} · down {b.days_down} day(s) since {new Date(b.since).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })} <Pill value="blocked" label={b.status.replace("_", " ")} /></p>
       {b.issue ? <p className="text-xs text-neutral-600">{b.issue}</p> : null}
       {b.work.length ? <ul className="mt-2 divide-y text-sm">{b.work.map(w => <li key={w.job_id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
         <span><Link className="underline" href={`/production/${w.job_id}`}>{w.job_number ?? "Job"}</Link> for <Link className="underline" href={`/orders/${w.order_id}`}>{w.order_number}</Link> · planned end {fmtDay(w.planned_end)} · promise {w.promise ? fmtDay(w.promise) : "none"}</span>

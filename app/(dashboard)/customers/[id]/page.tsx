@@ -98,18 +98,18 @@ export default async function CustomerDetailPage({ params, searchParams }: { par
 
   return (
     <div className="space-y-6">
-      {!context.dealerId ? <AccessRecordHistory type="customers" id={id} anchor="audit-history" title="Detailed audit history" /> : null}
-      <div className="flex flex-wrap gap-3">
-        <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/customers/${id}`} label={customer.company_name || customer.customer_name} moduleKey="customers" recordId={id} />
-        {!context.dealerId && canManageCustomerRequirements(context.role) ? <Link href={`/customers/${id}/requirements`} className="inline-flex rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Customer work requirements</Link> : null}
-        {!context.dealerId && ["owner", "admin"].includes(context.role) && <Link href={`/customers/service?tab=integrations&customer=${id}`}
-          className="inline-flex rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Customer API and webhooks</Link>}
-      </div>
       <PageHeader 
         title={customer.company_name || customer.customer_name} 
         description={`Customer since ${formatDate(customer.created_at)}`}
       />
       <RecordNextAction context={context} record={{ kind: "customer", id, status: customer.is_active ? "active" : "inactive" }} />
+      <div className="flex flex-wrap gap-3">
+        <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/customers/${id}`} label={customer.company_name || customer.customer_name} moduleKey="customers" recordId={id} />
+        {!context.dealerId && canManageCustomerRequirements(context.role) ? <Link href={`/customers/${id}/requirements`} className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold">Customer work requirements</Link> : null}
+        {!context.dealerId && ["owner", "admin"].includes(context.role) && <Link href={`/customers/service?tab=integrations&customer=${id}`}
+          className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold">Customer API and webhooks</Link>}
+      </div>
+      {!context.dealerId ? <AccessRecordHistory type="customers" id={id} anchor="audit-history" title="Detailed audit history" /> : null}
       <QueryErrorNotice messages={relatedErrors} />
       <Suspense fallback={<p role="status">Loading commercial history...</p>}>
         <CustomerCommercialHistory id={id} context={context} search={search} />
@@ -164,13 +164,13 @@ export default async function CustomerDetailPage({ params, searchParams }: { par
                         <tr key={q.id} className="hover:bg-slate-50/50">
                           <td className="font-bold text-slate-900">
                             <Link href={`/quotes/${q.id}`} className="hover:text-orange hover:underline">
-                              {q.quote_number} <span className="text-xs font-normal text-slate-400 ml-1">Rev {q.revision_number}</span>
+                              {q.quote_number} <span className="text-xs font-normal text-slate-500 ml-1">Rev {q.revision_number}</span>
                             </Link>
                           </td>
-                          <td>{formatDate(q.quote_date)}</td>
+                          <td className="whitespace-nowrap">{formatDate(q.quote_date)}</td>
                           <td><Badge value={q.status} /></td>
-                          <td>{formatWeight(quoteWeights.get(q.id) ?? 0)}</td>
-                          <td className="font-bold">{formatCurrency(q.grand_total)}</td>
+                          <td className="whitespace-nowrap">{formatWeight(quoteWeights.get(q.id) ?? 0)}</td>
+                          <td className="whitespace-nowrap font-bold">{formatCurrency(q.grand_total)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -207,9 +207,9 @@ export default async function CustomerDetailPage({ params, searchParams }: { par
                               {o.order_number}
                             </Link>
                           </td>
-                          <td>{formatDate(o.order_date)}</td>
+                          <td className="whitespace-nowrap">{formatDate(o.order_date)}</td>
                           <td><Badge value={o.current_stage} /></td>
-                          <td className="font-bold">{formatCurrency(o.order_value)}</td>
+                          <td className="whitespace-nowrap font-bold">{formatCurrency(o.order_value)}</td>
                         </tr>
                       ))}
                     </tbody>
