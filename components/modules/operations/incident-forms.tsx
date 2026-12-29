@@ -5,7 +5,7 @@ import { operationsHealthAction } from "@/lib/actions/operations-health";
 import { HEALTH_SIGNAL_KEYS, INCIDENT_SEVERITIES } from "@/lib/operations/health";
 
 type Signal = (typeof HEALTH_SIGNAL_KEYS)[number];
-const field = "min-h-11 w-full rounded-xl border px-3";
+const field = "min-h-11 field-full rounded-xl border px-3";
 
 // Phase 16 (§51): record an operational incident, then mark it contained and resolved with the cause and the fix.
 export function OpenIncidentForm({ signal }: { signal?: Signal }) {

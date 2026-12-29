@@ -25,7 +25,7 @@ type Metric = { label: string; value: number; hint: string };
 
 const attentionStatusOrder = ["correction", "trial", "active", "nitriding", "inactive", "dead"];
 
-export function DiesOverviewClient({ context, canCreate }: { context: SessionContext; canCreate: boolean }) {
+export function DiesOverviewClient({ context, canCreate, children }: { context: SessionContext; canCreate: boolean; children?: React.ReactNode }) {
   const supabase = useMemo(() => createClient(), []);
   const [groups, setGroups] = useState<StatusGroup[]>([]);
   const [metrics, setMetrics] = useState<Metric[]>([]);
@@ -88,16 +88,18 @@ export function DiesOverviewClient({ context, canCreate }: { context: SessionCon
         description="Track die status, ownership, correction, usage, rack location, and performance without showing the full database by default."
         actions={(
           <div className="flex flex-wrap gap-2">
-            {canCreate ? <Link href="/dies/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange/20 transition hover:bg-orange/90"><Plus className="h-4 w-4" /> Add Die</Link> : null}
+            {canCreate ? <Link href="/dies/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-neutral-800"><Plus className="h-4 w-4" /> Add Die</Link> : null}
             <Link href="/dies/database" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm transition hover:border-orange hover:text-orange"><Table2 className="h-4 w-4" /> View Die Database</Link>
           </div>
         )}
       />
 
+      {children}
+
       {loading ? <LoadingState title="Loading die overview" description="Preparing die status counts and attention cards." /> : error ? <ErrorState description={error} onRetry={() => void loadOverview()} /> : totalCount === 0 ? (
         <div>
           <EmptyState title="No dies found" description="Add your first die to start tracking die status, ownership, rack location, correction history, and production performance." />
-          {canCreate ? <div className="mt-4 flex justify-center"><Link href="/dies/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange/20 transition hover:bg-orange/90"><Plus className="h-4 w-4" /> Add Die</Link></div> : null}
+          {canCreate ? <div className="mt-4 flex justify-center"><Link href="/dies/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-neutral-800"><Plus className="h-4 w-4" /> Add Die</Link></div> : null}
         </div>
       ) : (
         <>

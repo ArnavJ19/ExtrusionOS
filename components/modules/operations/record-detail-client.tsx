@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Pencil } from "lucide-react";
@@ -35,11 +35,14 @@ const nextActionKinds: Partial<Record<ModuleKey, NextActionRecord["kind"]>> = {
   vendors: "vendor", inventory: "inventory_item", machines: "machine",
 };
 
-export function RecordDetailClient({ moduleKey, context, recordId, canEdit }: { moduleKey: ModuleKey; context: SessionContext; recordId: string; canEdit: boolean }) {
-  return <RecordDetailWorkspace key={`${context.companyId}:${context.userId}:${context.role}:${moduleKey}:${recordId}`} moduleKey={moduleKey} context={context} recordId={recordId} canEdit={canEdit} />;
+/** heading={false}: the page already names the record at its top, so only the saved-record strip is shown here. */
+type RecordDetailProps = { moduleKey: ModuleKey; context: SessionContext; recordId: string; canEdit: boolean; heading?: boolean; headerLinks?: ReactNode };
+
+export function RecordDetailClient({ moduleKey, context, recordId, canEdit, heading = true, headerLinks }: RecordDetailProps) {
+  return <RecordDetailWorkspace key={`${context.companyId}:${context.userId}:${context.role}:${moduleKey}:${recordId}`} moduleKey={moduleKey} context={context} recordId={recordId} canEdit={canEdit} heading={heading} headerLinks={headerLinks} />;
 }
 
-function RecordDetailWorkspace({ moduleKey, context, recordId, canEdit }: { moduleKey: ModuleKey; context: SessionContext; recordId: string; canEdit: boolean }) {
+function RecordDetailWorkspace({ moduleKey, context, recordId, canEdit, heading = true, headerLinks }: RecordDetailProps) {
   const config = getModuleConfig(moduleKey);
   const discussionType = ({ orders: "order", production: "production_job", dispatches: "dispatch", quality: "quality_inspection" } as Partial<Record<ModuleKey, DiscussionType>>)[moduleKey];
   const searchParams = useSearchParams();
@@ -49,11 +52,13 @@ function RecordDetailWorkspace({ moduleKey, context, recordId, canEdit }: { modu
   const [relatedCounts, setRelatedCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
   const [relatedErrors, setRelatedErrors] = useState<string[]>([]);
 
   async function loadRecord() {
     setLoading(true);
     setError(null);
+    setMissing(false);
     try {
     const { data, error: queryError } = await supabase.from((config.readTable ?? config.table) as any)
       .select(moduleReadProjection(config, true)).eq("id", recordId).eq("company_id", context.companyId).single();
@@ -72,7 +77,7 @@ function RecordDetailWorkspace({ moduleKey, context, recordId, canEdit }: { modu
       setRelatedCounts({});
       setRelatedErrors([]);
     }
-    } catch (err) { setRow(null); setError(readStateMessage(classifyReadFailure(err)).description); }
+    } catch (err) { setRow(null); setMissing((err as { code?: string } | null)?.code === "PGRST116"); setError(readStateMessage(classifyReadFailure(err)).description); }
     finally { setLoading(false); }
   }
 
@@ -106,6 +111,7 @@ function RecordDetailWorkspace({ moduleKey, context, recordId, canEdit }: { modu
   })();
 
   if (loading) return <LoadingState title={`Loading ${config.title.toLowerCase()} record`} description="Fetching the selected record." />;
+  if (missing) return <ErrorState title="Record not found" description="It may have been removed, or your role may not include it. Go back to the list to find another record." onRetry={() => void loadRecord()} />;
   if (error || !row) return <ErrorState description={error ?? "Record not found."} onRetry={() => void loadRecord()} />;
   const risks = getOperationalRisks(moduleKey, row);
   const identityQuantity = config.card.meta.find((item) => item.type === "weight" || item.type === "number");
@@ -129,12 +135,13 @@ function RecordDetailWorkspace({ moduleKey, context, recordId, canEdit }: { modu
   const purchaseReceipt = moduleKey === "outsourced_billets" ? row.purchase_receipt_line_id : null;
   const editable = canEdit && config.fields && !purchaseReceipt && !(moduleKey === "expenses" && !canEditManualExpense(row as any)) && moduleKey !== "expense_payments";
   const nextActionKind = moduleKey === "quality" && row.profile_stock_batch_id ? undefined : nextActionKinds[moduleKey];
+  const subtitle = config.card.subtitlePath ? String(getPath(row, config.card.subtitlePath) ?? "") : "";
   return (
     <div className="space-y-6">
-      <RecordIdentityStrip kind={config.title} number={titleValue(row, config.card.titlePath)} context={config.card.subtitlePath ? String(getPath(row, config.card.subtitlePath) ?? "") : undefined} status={config.card.badgePath ? String(getPath(row, config.card.badgePath) ?? "") : undefined} quantity={identityQuantity ? <span>{identityQuantity.label}: {displayValue(row, identityQuantity.path, identityQuantity.type)}</span> : undefined} />
+      {heading ? <div role="region" aria-label="Current record"><PageHeader title={titleValue(row, config.card.titlePath)} description={[subtitle, config.detailIntro ?? "Review this record and its connected work."].filter(Boolean).join(" · ")} backHref={returnTo} backLabel={`Back to ${config.title}`} status={config.card.badgePath ? <Badge value={String(getPath(row, config.card.badgePath) || "unknown")} /> : undefined} actions={editable ? <Link href={`${config.basePath}/${recordId}/edit`} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800"><Pencil className="h-4 w-4" /> Edit</Link> : undefined} /></div> : <RecordIdentityStrip kind={config.title} number={titleValue(row, config.card.titlePath)} context={config.card.subtitlePath ? String(getPath(row, config.card.subtitlePath) ?? "") : undefined} status={config.card.badgePath ? String(getPath(row, config.card.badgePath) ?? "") : undefined} quantity={identityQuantity ? <span>{identityQuantity.label}: {displayValue(row, identityQuantity.path, identityQuantity.type)}</span> : undefined} />}
+      {headerLinks ? <div className="flex flex-wrap items-center gap-2">{headerLinks}</div> : null}
       {nextActionKind ? <RecordNextAction context={context} record={{ kind: nextActionKind, id: recordId,
         status: String(row.status ?? row.delivery_status ?? ""), updatedAt: row.updated_at ?? null }} /> : null}
-      <PageHeader title={titleValue(row, config.card.titlePath)} description={config.detailIntro ?? "Review this record and its connected work."} backHref={returnTo} backLabel={`Back to ${config.title}`} status={config.card.badgePath ? <Badge value={String(getPath(row, config.card.badgePath) || "unknown")} /> : undefined} actions={editable ? <Link href={`${config.basePath}/${recordId}/edit`} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800"><Pencil className="h-4 w-4" /> Edit</Link> : undefined} />
       {moduleKey === "machines" && !context.dealerId && hasRouteAccess("/maintenance", context.role) && hasRouteAccess("/energy", context.role) ?
         <RecordContextLinks role={context.role} links={[{ href: `/machines/${recordId}/energy`, label: "Energy readings" }]} /> : null}
       {!context.dealerId && historyTables.has(config.table) ? <RecordHistory type={config.table} id={recordId} /> : null}

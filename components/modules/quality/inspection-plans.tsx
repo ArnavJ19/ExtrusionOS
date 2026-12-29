@@ -59,15 +59,15 @@ export function PlanEditor({ planId, profiles, initial }: { planId: string; prof
           const problem = row.characteristic ? itemProblem({ unit: row.unit, nominal: row.unit === "visual" ? null : toNumber(row.nominal), lower_limit: row.unit === "visual" ? null : toNumber(row.lower_limit), upper_limit: row.unit === "visual" ? null : toNumber(row.upper_limit) }) : null;
           return (
             <div key={index} className="grid gap-2 rounded-xl border border-slate-200 p-3 md:grid-cols-[1.4fr_1fr_0.7fr_0.7fr_0.7fr_auto]">
-              <input className="form-input" aria-label="Characteristic" placeholder="Characteristic (e.g. Wall thickness)" value={row.characteristic} disabled={busy} onChange={(event) => update(index, { characteristic: event.target.value })} />
-              <select className="form-input" aria-label="Unit" value={row.unit} disabled={busy} onChange={(event) => update(index, { unit: event.target.value as Unit })}>
+              <label className="text-xs font-semibold">Characteristic<input className="form-input mt-1" aria-label="Characteristic" placeholder="e.g. Wall thickness" value={row.characteristic} disabled={busy} onChange={(event) => update(index, { characteristic: event.target.value })} /></label>
+              <label className="text-xs font-semibold">Unit<select className="form-input mt-1" aria-label="Unit" value={row.unit} disabled={busy} onChange={(event) => update(index, { unit: event.target.value as Unit })}>
                 {Object.entries(UNITS).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-              </select>
+              </select></label>
               {(["lower_limit", "nominal", "upper_limit"] as const).map((key) => (
-                <input key={key} className="form-input" inputMode="decimal" aria-label={key.replace("_", " ")} placeholder={key === "nominal" ? "Nominal" : key === "lower_limit" ? "Min" : "Max"} value={row[key]} disabled={busy || row.unit === "visual"} onChange={(event) => update(index, { [key]: event.target.value })} />
+                <label key={key} className="text-xs font-semibold">{key === "nominal" ? "Nominal" : key === "lower_limit" ? "Minimum" : "Maximum"}<input className="form-input mt-1" inputMode="decimal" aria-label={key.replace("_", " ")} value={row[key]} disabled={busy || row.unit === "visual"} onChange={(event) => update(index, { [key]: event.target.value })} /></label>
               ))}
-              <button type="button" className="text-xs font-bold text-red-700 underline" disabled={busy || rows.length === 1} onClick={() => setRows(rows.filter((_, i) => i !== index))}>Remove</button>
-              <input className="form-input md:col-span-5" aria-label="Method" placeholder="Method (optional), e.g. Micrometer at 3 points" value={row.method} disabled={busy} onChange={(event) => update(index, { method: event.target.value })} />
+              <button type="button" className="min-h-11 self-end text-xs font-bold text-red-700 underline" disabled={busy || rows.length === 1} onClick={() => setRows(rows.filter((_, i) => i !== index))}>Remove</button>
+              <label className="text-xs font-semibold md:col-span-5">Method (optional)<input className="form-input mt-1" aria-label="Method" placeholder="e.g. Micrometer at 3 points" value={row.method} disabled={busy} onChange={(event) => update(index, { method: event.target.value })} /></label>
               {problem ? <p className="text-xs font-semibold text-red-700 md:col-span-6">{problem}</p> : null}
             </div>
           );

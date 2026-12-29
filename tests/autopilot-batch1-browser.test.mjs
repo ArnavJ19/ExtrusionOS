@@ -47,6 +47,7 @@ for (const width of [375, 1280]) {
   test(`AP-001 scheduled jobs: real run now and the run ledger, at ${width}px`, async () => {
     const { page, done } = await open(width, "jobs", i.owner);
     await expect(page.getByText("Not run yet").first()).toBeVisible();
+    await page.getByRole("button", { name: /^Show all \d+ jobs$/ }).click();
     const card = page.getByRole("listitem").filter({ hasText: "Propose financial-year numbering" });
     await card.getByRole("button", { name: "Run now (real run)" }).click();
     await expect(page.getByRole("status")).toContainText("Propose financial-year numbering ran: 5 checked, 5 proposal(s)");

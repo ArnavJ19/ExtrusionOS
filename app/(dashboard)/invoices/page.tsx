@@ -8,5 +8,5 @@ import { OperationalWorkLinks } from "@/components/modules/shared/operational-wo
 export default async function InvoicesPage() {
   const context = await getSessionContext();
   if (!can(context.role, "read", "financials")) redirect("/dashboard");
-  return <><OperationalWorkLinks area="invoices" role={context.role} dealer={!!context.dealerId}/>{!context.dealerId ? <ModuleWorkflows module="invoices" role={context.role} /> : null}<ModuleOverviewClient moduleKey="invoices" context={context} canCreate={can(context.role, "create", "financials")} /></>;
+  return <><ModuleOverviewClient moduleKey="invoices" context={context} canCreate={can(context.role, "create", "financials")}><OperationalWorkLinks area="invoices" role={context.role} dealer={!!context.dealerId}/>{!context.dealerId ? <ModuleWorkflows module="invoices" role={context.role} /> : null}</ModuleOverviewClient></>;
 }

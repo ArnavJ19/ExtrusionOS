@@ -184,13 +184,13 @@ export function QuoteOrderFormClient({ context }: { context: SessionContext }) {
         <CardContent className="space-y-4">
           <label className="block space-y-1.5">
             <span className="form-label">Search Quote Number</span>
-            <div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" /><input className="form-input pl-9" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search quote number or customer" /></div>
+            <div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-slate-500" /><input className="form-input pl-9" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search quote number or customer" /></div>
           </label>
           <label className="block space-y-1.5">
             <span className="form-label">Customer-approved quotes</span>
             <SearchableSelect value={quoteId} placeholder="Select quote" options={filteredQuotes.map((quote) => ({ value: quote.id, label: `${quote.quote_number} - ${quote.customers?.company_name || quote.customers?.customer_name || "Customer"} - ${quote.quote_date}` }))} onChange={setQuoteId} />
           </label>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <ReadOnly label="Customer" value={selectedQuote ? selectedQuote.customers?.company_name || selectedQuote.customers?.customer_name || "Customer" : "Select quote first"} />
             <ReadOnly label="Quote Value" value={selectedQuote ? formatCurrency(selectedQuote.grand_total) : "-"} />
             <ReadOnly label="Physical Profile Demand" value={demand.ok ? formatWeight(quoteWeightKg) : "Not captured"} />
@@ -232,5 +232,5 @@ export function QuoteOrderFormClient({ context }: { context: SessionContext }) {
 }
 
 function ReadOnly({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">{label}</p><p className="mt-1 text-sm font-black text-slate-950">{value}</p></div>;
+  return <div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">{label}</p><p className="mt-1 text-sm font-black text-slate-950">{value}</p></div>;
 }

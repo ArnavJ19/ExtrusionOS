@@ -80,6 +80,9 @@ export const dieEngineeringCommandSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("work_order.assign"), id: uuid, technician_id: uuid, due_on: optional(isoDate) }).strict(),
   z.object({ command: z.literal("work_order.start"), id: uuid }).strict(),
   z.object({ command: z.literal("work_order.part"), id: uuid, spare_part_id: uuid, quantity_required: decimal(0.001, 100000), note: optional(text(3, 300)) }).strict(),
+  z.object({ command: z.literal("work_order.issue"), id: uuid, request_id: uuid, spare_part_id: uuid,
+    quantity_used: decimal(0.001, 100000).refine(value => Math.abs(value * 1000 - Math.round(value * 1000)) < 1e-6, "Use at most three decimal places"),
+    note: text(5, 300) }).strict(),
   z.object({ command: z.literal("work_order.complete"), id: uuid, labour_hours: decimal(0, 1000), external_cost: optional(decimal(0, 100000000)), note: text(5, 1000) }).strict(),
   z.object({ command: z.literal("work_order.cancel"), id: uuid, reason: text(5, 500) }).strict(),
   z.object({ command: z.literal("work_order.get"), id: uuid }).strict(),
@@ -185,7 +188,7 @@ export const workOrderSchema = z.object({
   assigned_at: z.string().nullable(), due_on: z.string().nullable(), started_at: z.string().nullable(), completed_at: z.string().nullable(), completed_by: z.string().nullable(),
   labour_hours: num, outcome_note: z.string().nullable(), cancel_reason: z.string().nullable(), created_at: z.string(), created_by: z.string().nullable(), repair_hours: num,
   parts: z.array(z.object({ id: z.string(), spare_part_id: z.string(), part_code: z.string().nullable(), part_name: z.string().nullable(), unit: z.string().nullable(),
-    quantity_required: z.coerce.number(), current_stock: num, shortage: z.coerce.number(), critical: z.boolean().nullable(), note: z.string().nullable() })),
+    quantity_required: z.coerce.number(), quantity_issued: num.optional(), current_stock: num, shortage: z.coerce.number(), critical: z.boolean().nullable(), note: z.string().nullable() })),
   is_technician: z.boolean().nullable(),
   cost: z.object({ labour_rate_per_hour: num, labour_cost: z.coerce.number(), external_cost: z.coerce.number(), breakdown_spares_cost: num, total: z.coerce.number(),
     labour_rate_set: z.boolean() }).nullable(),
@@ -210,6 +213,10 @@ export function workOrderActions(w: Pick<WorkOrder, "status" | "is_technician">,
     complete: hands && w.status === "in_progress",
     cancel: planner && open,
   };
+}
+
+export function canIssueWorkOrderSpare(w: Pick<WorkOrder, "source_kind" | "status">, role: string) {
+  return w.source_kind === "breakdown" && w.status === "in_progress" && ["owner", "admin", "inventory_manager"].includes(role);
 }
 
 /** The proposal the existing two-person die-service-threshold approval receives from an interval recommendation. */

@@ -38,7 +38,7 @@ export default async function ActionRequestsPage({ searchParams }: { searchParam
       <nav className="flex flex-wrap gap-2 text-sm font-bold" aria-label="Request views">
         <Link href={href({ box: "inbox" })} className={tab(box === "inbox")}>Asked of me</Link>
         <Link href={href({ box: "sent" })} className={tab(box === "sent")}>Asked by me</Link>
-        <span className="mx-1 self-center text-slate-300">|</span>
+        <span className="mx-1 hidden self-center text-slate-300 sm:inline">|</span>
         <Link href={href({ state: "open" })} className={tab(state === "open")}>Open</Link>
         <Link href={href({ state: "resolved" })} className={tab(state === "resolved")}>Resolved</Link>
       </nav>

@@ -40,61 +40,29 @@ function easeOutExpo(t: number): number {
   return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
 }
 
-export function NumberTicker({ value, duration = 800, decimals = 0, prefix = "", suffix = "", formatted = true, className = "", delay = 0 }: NumberTickerProps) {
-  const [display, setDisplay] = useState("0");
-  const prevValue = useRef(0);
-  const rafRef = useRef<number | undefined>(undefined);
-  const hasAnimated = useRef(false);
-  const elRef = useRef<HTMLSpanElement>(null);
+/** Shows the real value from the first paint, so printouts, screen readers and off-screen cards never read 0; only later changes animate. */
+export function NumberTicker({ value, duration = 800, decimals = 0, prefix = "", suffix = "", formatted = true, className = "" }: NumberTickerProps) {
+  const format = useCallback((n: number) => formatted ? formatIndian(n, decimals) : formatFixedDecimal(n, decimals), [formatted, decimals]);
+  const [moving, setMoving] = useState<number | null>(null);
+  const shown = useRef(value);
 
-  const animate = useCallback((from: number, to: number) => {
+  useEffect(() => {
+    const from = shown.current;
+    if (from === value) return;
+    shown.current = value;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const startTime = performance.now();
-    const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = easeOutExpo(progress);
-      const current = from + (to - from) * eased;
-      const text = formatted ? formatIndian(current, decimals) : formatFixedDecimal(current, decimals);
-      setDisplay(text);
-      if (progress < 1) {
-        rafRef.current = requestAnimationFrame(tick);
-      } else {
-        prevValue.current = to;
-      }
-    };
-    rafRef.current = requestAnimationFrame(tick);
-  }, [duration, decimals, formatted]);
-
-  // Intersection observer — animate only when in viewport
-  useEffect(() => {
-    const el = elRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasAnimated.current) {
-          hasAnimated.current = true;
-          const timer = setTimeout(() => animate(0, value), delay);
-          return () => clearTimeout(timer);
-        }
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []); // only on mount
-
-  // Re-animate when value changes after initial animation
-  useEffect(() => {
-    if (!hasAnimated.current) return;
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    animate(prevValue.current, value);
-    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-  }, [value, animate]);
+    let frame = requestAnimationFrame(function tick(now: number) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      setMoving(progress < 1 ? from + (value - from) * easeOutExpo(progress) : null);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    });
+    return () => { cancelAnimationFrame(frame); setMoving(null); };
+  }, [value, duration]);
 
   return (
-    <span ref={elRef} className={`tabular-nums ${className}`}>
-      {prefix}{display}{suffix}
+    <span className={`tabular-nums ${className}`}>
+      {prefix}{format(moving ?? value)}{suffix}
     </span>
   );
 }

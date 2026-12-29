@@ -39,9 +39,8 @@ export default async function InventoryPage() {
   const cid = context.companyId;
   const canReadReservations = can(context.role, "read", "inventory_reservations");
 
-  const [allItems, lowStockItems, reservations] = await Promise.all([
+  const [allItems, reservations] = await Promise.all([
     supabase.from("inventory_items").select("id, item_code, item_name, item_category, current_stock, reorder_level, unit", { count: "exact" }).eq("company_id", cid),
-    supabase.from("inventory_items").select("id, item_code, item_name, item_category, current_stock, reorder_level, unit").eq("company_id", cid).or("current_stock.lte.reorder_level").order("current_stock", { ascending: true }).limit(5),
     canReadReservations
       ? supabase.from("profile_stock_reservations").select("id", { count: "exact", head: true }).eq("company_id", cid).eq("status", "active")
       : Promise.resolve({ data: null, error: null, count: null }),
@@ -51,6 +50,8 @@ export default async function InventoryPage() {
   const totalItems = rows.length;
   const outOfStock = rows.filter((r: any) => Number(r.current_stock ?? 0) <= 0);
   const belowReorder = rows.filter((r: any) => Number(r.current_stock ?? 0) > 0 && Number(r.current_stock ?? 0) <= Number(r.reorder_level ?? 0));
+  const lowStockItems = rows.filter((r: any) => Number(r.current_stock ?? 0) <= Number(r.reorder_level ?? 0))
+    .sort((a: any, b: any) => Number(a.current_stock ?? 0) - Number(b.current_stock ?? 0)).slice(0, 5);
   const healthy = rows.filter((r: any) => Number(r.current_stock ?? 0) > Number(r.reorder_level ?? 0));
 
   // Category breakdown
@@ -70,15 +71,15 @@ export default async function InventoryPage() {
 
   return (
     <div className="space-y-2">
-      {["owner", "admin", "inventory_manager", "factory_manager", "production_manager"].includes(context.role) ? <Link href="/inventory/reconciliation" className="inline-flex min-h-11 items-center rounded-xl border border-neutral-300 bg-white px-4 py-3 font-bold text-orange">Reconcile packaging stock</Link> : null}
       <ModuleOverviewClient moduleKey="inventory" context={context} canCreate={can(context.role, "create", "inventory")} hideMetricsAndCharts={true}>
+        {["owner", "admin", "inventory_manager", "factory_manager", "production_manager"].includes(context.role) ? <Link href="/inventory/reconciliation" className="inline-flex min-h-11 items-center rounded-xl border border-neutral-300 bg-white px-4 text-sm font-semibold">Reconcile packaging stock</Link> : null}
         <InventoryDashboard
           totalItems={totalItems}
           belowReorderCount={belowReorder.length}
           outOfStockCount={outOfStock.length}
           categoriesActive={Object.keys(catMap).length}
           categoryBreakdown={categoryBreakdown}
-          lowStockItems={(lowStockItems.data ?? []) as any}
+          lowStockItems={lowStockItems as any}
           healthCounts={{ critical: outOfStock.length, low: belowReorder.length, healthy: healthy.length }}
           allItems={allItemsData}
         />

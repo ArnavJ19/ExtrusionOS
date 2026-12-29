@@ -96,7 +96,7 @@ export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: {
   }, [page, debouncedSearch, status, ownership, sortColumn, sortDirection, profileId, customerId]);
 
   const columns: DataTableColumn<DieListRow>[] = [
-    { id: "die_number", header: "Die Number", mobile: "identity", sortable: true, sticky: true, accessor: (die) => <span className="font-black text-slate-950">{die.die_number}</span> },
+    { id: "die_number", header: "Die Number", mobile: "identity", sortable: true, sticky: true, accessor: (die) => <span className="whitespace-nowrap font-black text-slate-950">{die.die_number}</span> },
     { id: "profile", header: "Profile", mobile: "primary", accessor: (die) => profileLabel(die) },
     { id: "customer", header: "Customer", mobile: "secondary", accessor: (die) => customerName(die) },
     { id: "die_status", header: "Status", mobile: "primary", sortable: true, accessor: (die) => <Badge value={die.die_status} /> },
@@ -114,7 +114,7 @@ export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: {
       description="Search, filter, sort, and paginate all die records without crowding the main Dies overview."
       backHref="/dies"
       backLabel="Back to Dies"
-      actions={canCreate ? <Link href="/dies/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange/20 transition hover:bg-orange/90"><Plus className="h-4 w-4" /> Add Die</Link> : null}
+      actions={canCreate ? <Link href="/dies/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-neutral-800"><Plus className="h-4 w-4" /> Add Die</Link> : null}
     >
       <DataTableToolbar
         search={search}
@@ -144,7 +144,7 @@ export function DiesDatabaseClient({ context, canCreate, initialStatus = "" }: {
         onRetry={() => void loadRows()}
         emptyTitle="No dies found"
         emptyDescription="No die records match this search or filter. Clear filters or add a new die."
-        emptyAction={canCreate ? <Link href="/dies/new" className="inline-flex items-center justify-center rounded-xl bg-orange px-4 py-2.5 text-sm font-bold text-white">Add Die</Link> : null}
+        emptyAction={canCreate ? <Link href="/dies/new" className="inline-flex items-center justify-center rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-bold text-white">Add Die</Link> : null}
       />
       </RegisterTools>
       <DataTablePagination page={page} pageSize={pageSize} totalCount={totalCount} isLoading={loading} onPrevious={() => setPage(Math.max(1, page - 1))} onNext={() => setPage(page + 1)} />

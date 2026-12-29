@@ -15,6 +15,7 @@ import { RecordField } from "@/components/forms/record-field";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { singularTitle } from "@/lib/ui/record-title";
 import { ErrorState } from "@/components/ui/error-state";
 import { LoadingState } from "@/components/ui/loading";
 import { saveOperationalRecordAction } from "@/lib/actions/operational-records";
@@ -119,7 +120,7 @@ function MasterRecordWorkspace({ module, context, recordId }: Props & { module: 
     const first = fields.find(field => invalid[field.name]);
     if (first) focus(first.name);
   })(event)} className="operational-record-form space-y-5">
-    <PageHeader title={recordId ? `Edit ${config.title}` : config.primaryAction} />
+    <PageHeader title={recordId ? `Edit ${singularTitle(config.title).toLowerCase()}` : config.primaryAction} />
     <FormLeaveGuard dirty={isDirty} />
     <Card><CardContent>
       <FormIssueSummary issues={issues} scope={scope} container={container} />

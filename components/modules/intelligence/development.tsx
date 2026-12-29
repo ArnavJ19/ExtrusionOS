@@ -91,7 +91,7 @@ export function DevelopmentDetail({ id, canEdit, canRecordEvidence = false, comp
       {p.die_id ? <Link className="text-sm font-bold underline" href={`/dies/${p.die_id}`}>Open die {p.die_number}</Link> : null}
     </Section>
     <Section title="History">
-      {p.events?.length ? <ol className="space-y-1 text-sm">{p.events.map((e, k) => <li key={k}><b>{e.from_stage ? `${DEVELOPMENT_STAGES[e.from_stage as DevelopmentStage] ?? e.from_stage} → ` : ""}{DEVELOPMENT_STAGES[e.to_stage as DevelopmentStage] ?? e.to_stage}</b> · {e.recorded_by} · {new Date(e.recorded_at).toLocaleString("en-IN")}{e.owner ? ` · owner ${e.owner}` : ""} — {e.note}</li>)}</ol> : <Empty>No history.</Empty>}
+      {p.events?.length ? <ol className="space-y-1 text-sm">{p.events.map((e, k) => <li key={k}><b>{e.from_stage ? `${DEVELOPMENT_STAGES[e.from_stage as DevelopmentStage] ?? e.from_stage} → ` : ""}{DEVELOPMENT_STAGES[e.to_stage as DevelopmentStage] ?? e.to_stage}</b> · {e.recorded_by} · {new Date(e.recorded_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}{e.owner ? ` · owner ${e.owner}` : ""} — {e.note}</li>)}</ol> : <Empty>No history.</Empty>}
     </Section>
   </div>;
 }

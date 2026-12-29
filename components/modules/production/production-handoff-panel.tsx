@@ -27,7 +27,7 @@ export async function ProductionHandoffPanel({ scope, search = {} }: { scope: Sc
   const inspectionPage = detailPageRange(search, "inspectionsPage");
   const inspections = inJob
     ? db.from("quality_inspections").select("id, batch_number, status, inspection_date, quantity_checked_kg", { count: "exact" }).eq("production_job_id", scope.id)
-    : db.from("quality_inspections").select("id, batch_number, status, inspection_date, quantity_checked_kg, job:production_jobs!inner(order_id, company_id)", { count: "exact" })
+    : db.from("quality_inspections").select("id, batch_number, status, inspection_date, quantity_checked_kg, job:production_jobs!quality_inspections_production_job_id_fkey!inner(order_id, company_id)", { count: "exact" })
       .eq("job.order_id", scope.id).eq("job.company_id", context.companyId);
   const [quality, finishing, packaging, job] = await Promise.all([
     showQuality ? inspections.eq("company_id", context.companyId).order("inspection_date", { ascending: false }).order("id")

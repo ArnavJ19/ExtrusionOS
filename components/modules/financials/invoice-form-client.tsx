@@ -323,5 +323,5 @@ export function InvoiceFormClient({
 }
 
 function Summary({ label, value }: { label: string; value: string }) {
-  return <div className="flex items-start justify-between gap-4 border-b border-neutral-100 pb-3"><span className="font-medium text-neutral-500">{label}</span><span className="text-right font-bold capitalize text-neutral-950">{value}</span></div>;
+  return <div className="flex items-start justify-between gap-4 border-b border-neutral-100 pb-3"><span className="font-medium text-neutral-500">{label}</span><span className="text-right font-bold first-letter:uppercase text-neutral-950">{value}</span></div>;
 }

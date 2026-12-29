@@ -35,6 +35,20 @@ async function finishing(id, status, input, output, rejection, patch = {}) {
   await f.seed(`insert into finishing_jobs(id,company_id,order_id,production_job_id,finishing_type,vendor_id,status,input_weight_kg,output_weight_kg,rejection_weight_kg,sent_date,received_date,retry_of_finishing_job_id)
     values($1,$2,$3,$4,'anodizing',$5,$6,$7,$8,$9,$10,$11,$12)`,
     [id, i.company, i.order, patch.job ?? i.job1, i.vendor, status, input, output, rejection, patch.sent ?? null, patch.received ?? null, patch.retry ?? null]);
+  if (patch.sent && ["sent_to_vendor", "in_process", "received", "completed", "rejected"].includes(status)) {
+    // Model the opening projection made by the historical custody migration.
+    // The scenario's subsequent explanations run with every guard active.
+    const position = `vendor:${i.vendor}`;
+    const terminal = ["received", "completed", "rejected"].includes(status);
+    const accepted = terminal ? output : 0, rejected = terminal ? rejection : 0;
+    const remaining = Math.max(0, input - accepted - rejected);
+    await f.seed("insert into stock_ledger_accounts(company_id,material_kind,finishing_job_id,unit,observed_opening_quantity,opening_custody,opening_snapshot) values($1,'finishing_custody',$2,'kg',$3,$4,$5)",
+      [i.company, id, remaining + accepted + rejected, position, {
+        basis: "observed_projection", sent_kg: input, positions: { [position]: remaining, finishing_accepted: accepted, finishing_rejected: rejected },
+      }]);
+    await f.seed("insert into finishing_status_history(company_id,finishing_job_id,to_status,changed_by,remarks) values($1,$2,$3,$4,'Synthetic documented opening transition')",
+      [i.company, id, status, i.production]);
+  }
 }
 
 test("migration replay and every read model match the production contracts", async () => {

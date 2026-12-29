@@ -64,7 +64,7 @@ export function FileList({ files, kinds, empty }: { files: ReceiptFile[]; kinds?
         ? <a href={urls[file.id]} target="_blank" rel="noreferrer"><img src={urls[file.id]} alt={`${FILE_KINDS[file.kind]}: ${file.file_name}`} className="h-28 w-full rounded-lg object-cover" /></a>
         : <a href={urls[file.id] || undefined} target="_blank" rel="noreferrer" className="flex h-28 items-center justify-center rounded-lg bg-white text-xs font-bold underline">{file.mime_type === "application/pdf" ? "Open PDF" : "Loading…"}</a>}
       <p className="mt-1 truncate text-xs font-bold">{FILE_KINDS[file.kind]}</p>
-      <p className="truncate text-[11px] text-neutral-500">{file.uploaded_by}</p>
+      <p className="truncate text-xs text-neutral-500">{file.uploaded_by}</p>
     </li>)}
   </ul>;
 }

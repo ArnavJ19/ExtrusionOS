@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { inventoryAuthorityAction } from "@/lib/actions/inventory-authority";
 
-const field = "min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950";
+const field = "min-h-10 field-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950";
 const label = "block min-w-0 text-sm font-semibold";
 
 function useCommand() {

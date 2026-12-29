@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { getSessionContext } from "@/lib/auth";
 import { governanceAction } from "@/lib/actions/governance";
 import { AUDIT_DOMAINS, GOVERNANCE_ROLES, PROTECTION_LABEL, PROTECTIONS, auditCoverageSchema } from "@/lib/governance/security";
+import { labelize } from "@/types/app";
 
 type Domain = (typeof AUDIT_DOMAINS)[number];
 type Protection = (typeof PROTECTIONS)[number];
@@ -53,10 +54,10 @@ export default async function AuditCoveragePage({ searchParams }: { searchParams
           <thead className="bg-slate-50 text-left"><tr><th scope="col" className="p-3">Record</th><th scope="col" className="p-3">Protection</th>
             <th scope="col" className="p-3">Who and why</th><th scope="col" className="p-3">When</th><th scope="col" className="p-3">Direct edits by signed-in users</th></tr></thead>
           <tbody>{data.rows.map((r) => <tr key={r.table} className="border-t align-top">
-            <td className="p-3"><span className="font-semibold">{r.table.replace(/_/g, " ")}</span><span className="block text-xs text-slate-500">{DOMAIN_LABEL[r.domain]}</span></td>
-            <td className="p-3"><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${STYLE[r.protection]}`}>{PROTECTION_LABEL[r.protection]}</span></td>
-            <td className="p-3 text-xs text-slate-600">{r.actor ? `Actor: ${r.actor}` : "Actor: audit trail"}{r.reason ? <span className="block">Reason: {r.reason}</span> : null}</td>
-            <td className="p-3 text-xs text-slate-600">{r.event_time ? `Event: ${r.event_time}` : "Event: as recorded"}{r.recorded_time ? <span className="block">Recorded: {r.recorded_time}</span> : null}</td>
+            <td className="p-3"><span className="font-semibold">{labelize(r.table)}</span><span className="block text-xs text-slate-500">{DOMAIN_LABEL[r.domain]}</span></td>
+            <td className="p-3"><span className={`inline-block rounded-lg px-2 py-0.5 text-xs font-bold ${STYLE[r.protection]}`}>{PROTECTION_LABEL[r.protection]}</span></td>
+            <td className="p-3 text-xs text-slate-600">{r.actor ? `Actor: ${labelize(r.actor)}` : "Actor: audit trail"}{r.reason ? <span className="block">Reason: {labelize(r.reason)}</span> : null}</td>
+            <td className="p-3 text-xs text-slate-600">{r.event_time ? `Event: ${labelize(r.event_time)}` : "Event: as recorded"}{r.recorded_time ? <span className="block">Recorded: {labelize(r.recorded_time)}</span> : null}</td>
             <td className="p-3 text-xs">{r.direct_update || r.direct_delete ? `${[r.direct_update ? "Update" : null, r.direct_delete ? "delete" : null].filter(Boolean).join(" and ")} within row policies${r.protection === "append_only" ? ", refused by the append-only guard" : ""}` : "None: database commands only"}</td>
           </tr>)}</tbody></table></div>}
       {pages > 1 ? <nav aria-label="Pages" className="flex items-center gap-3 text-sm">

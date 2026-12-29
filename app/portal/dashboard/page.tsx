@@ -72,7 +72,7 @@ export default async function PortalDashboardPage() {
     ).length;
 
   return (
-    <div>
+    <main className="mx-auto max-w-7xl p-4 sm:p-8">
       <PageHeader
         title="Dealer Dashboard"
         description="Track dealer order progress, receiving discrepancies, task workload, and low available stock."
@@ -214,6 +214,6 @@ export default async function PortalDashboardPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   );
 }

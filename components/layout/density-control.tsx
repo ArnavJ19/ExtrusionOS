@@ -24,6 +24,6 @@ export function DensityControl({ scope }: { scope: DensityScope }) {
   return <div role="group" aria-label="Display density" className="flex items-center gap-1 rounded-2xl border border-neutral-200 bg-white p-1 shadow-sm">
     {button("comfortable", "Comfortable")}{button("compact", "Compact")}
     {density !== DEFAULT_DENSITY ? <button type="button" onClick={reset} className="min-h-10 rounded-xl px-2 text-xs font-semibold text-neutral-600 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-900">Reset</button> : null}
-    {!saved ? <span role="status" className="px-1 text-[11px] font-semibold text-amber-800">Not saved on this device</span> : null}
+    {!saved ? <span role="status" className="px-1 text-xs font-semibold text-amber-800">Not saved on this device</span> : null}
   </div>;
 }

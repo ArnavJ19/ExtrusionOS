@@ -13,12 +13,13 @@ export default async function MaintenancePage() {
   const controls = await maintenanceControls(await createClient(), context);
   return (
     <div className="space-y-6">
+      <MaintenanceWorkspaceClient canReverseSpareUsage={context.role === "owner" || context.role === "admin"}>
       {!context.dealerId ? <nav aria-label="Maintenance" className="flex flex-wrap gap-2">
         <Link href="/maintenance/work-orders" className="inline-flex min-h-10 items-center rounded-xl bg-neutral-950 px-3 text-sm font-semibold text-white">Work orders</Link>
         <Link href="/maintenance/reliability" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 text-sm font-semibold">Reliability and condition rules</Link>
       </nav> : null}
       {!context.dealerId ? <PmPanel today={getBusinessDateBoundaries().today} /> : null}
-      <MaintenanceWorkspaceClient canReverseSpareUsage={context.role === "owner" || context.role === "admin"} />
+      </MaintenanceWorkspaceClient>
       <ErpControlPanel title="Maintenance completion and sign-off" actions={controls} />
     </div>
   );

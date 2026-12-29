@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { serviceHref } from "@/lib/customer-service/models";
 
-export const field = "mt-1 block min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900";
+export const field = "mt-1 block min-h-10 field-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900";
 export const serviceLink = "font-semibold text-slate-800 underline underline-offset-4 hover:text-slate-600";
 export const gridFields = "grid gap-3 sm:grid-cols-2";
 export const table = "w-full border-collapse text-left text-sm [&_td]:border-b [&_td]:border-slate-100 [&_td]:px-3 [&_td]:py-3 [&_th]:border-b [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-3 [&_th]:text-xs [&_th]:font-semibold [&_th]:text-slate-600";

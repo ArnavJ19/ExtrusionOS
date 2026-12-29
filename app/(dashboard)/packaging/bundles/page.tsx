@@ -12,7 +12,7 @@ import { getFloorLanguage } from "@/lib/i18n/floor-server";
 import { formatWeight } from "@/lib/utils/format";
 import { BUNDLE_SORTS, BUNDLE_STATES, bundleListSchema, bundleResolveSchema, bundleSort, tagSchema } from "@/lib/workflow/packaging-flow";
 
-const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm";
+const field = "mt-1 field-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm";
 
 // Phase 6: the bundle register (search, state filter, sorting, 10 per page, all in the database) and the tag lookup
 // that opens a bundle's trace. A scanner keyboard wedge types into the lookup field and presses Enter.

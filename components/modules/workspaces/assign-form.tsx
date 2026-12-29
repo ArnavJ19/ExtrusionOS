@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { workspaceAction } from "@/lib/actions/workspaces";
 
-const field = "min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950";
+const field = "min-h-10 field-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950";
 
 /** Assign or remove one workspace for one person; the reason is audited. */
 export function WorkspaceAssignForm({ userId, assigned, options }: { userId: string; assigned: string[]; options: Array<{ key: string; label: string }> }) {

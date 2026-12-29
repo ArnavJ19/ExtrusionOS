@@ -1,3 +1,4 @@
+import { ShowMore } from "@/components/ui/show-more";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
@@ -27,7 +28,7 @@ export default async function ProductionOrderBookPage({ searchParams }: { search
         <p className="text-sm text-slate-700">Billet allocation is requested at rank {book.thresholds.billet} or closer; die preparation at rank {book.thresholds.die} or closer. Priority category and queue rank are separate: the rank changes only when the press schedule changes.</p>
         <nav className="flex flex-wrap gap-2" aria-label="Presses">
           <Link href="?" className={`rounded-xl border px-3 py-2 text-sm font-bold ${!press ? "border-orange bg-orange/10" : "bg-white"}`}>All presses</Link>
-          {book.presses.map(p => <Link key={p.id} href={`?press=${p.id}`} className={`rounded-xl border px-3 py-2 text-sm font-bold ${press === p.id ? "border-orange bg-orange/10" : "bg-white"}`}>{p.name} · {p.queued} queued</Link>)}
+          <ShowMore as="div" initial={12} noun="presses">{[...book.presses].sort((a, b) => Number(b.id === press) - Number(a.id === press) || b.queued - a.queued).map(p => <Link key={p.id} href={`?press=${p.id}`} className={`rounded-xl border px-3 py-2 text-sm font-bold ${press === p.id ? "border-orange bg-orange/10" : "bg-white"}`}>{p.name} · {p.queued} queued</Link>)}</ShowMore>
         </nav>
         {book.rows.length === 0 ? <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm">No jobs are scheduled on {press ? "this press" : "any press"}. Schedule released jobs on the press schedule to build the queue.</p> : (
           <div className="space-y-3">

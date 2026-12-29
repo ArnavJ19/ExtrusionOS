@@ -82,17 +82,19 @@ export default async function ProductionPage() {
 
   return (
     <div className="space-y-2">
-      <OperationalWorkLinks area="production" role={context.role} dealer={!!context.dealerId}/>
-      {!context.dealerId ? <div className="flex flex-wrap gap-2">
-        <Link href="/production/metal-balance" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Metal balance</Link>
-        <Link href="/production/metal-trace" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Metal trace</Link>
-        <Link href="/production/aps" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Schedule control</Link>
-        <Link href="/production/recipe-control" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Recipe control</Link>
-      </div> : null}
-      {!context.dealerId ? <Link href="/production/usage" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Record machine time and energy</Link> : null}
-      {!context.dealerId && ["owner","admin","production_manager","production","factory_manager"].includes(context.role) ? <Link href="/production/workstation" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Open press workstation</Link> : null}
-      {!context.dealerId && ["owner","admin","production_manager","production","factory_manager"].includes(context.role) ? <Link href="/production/floor#shift-oee" className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Shift OEE</Link> : null}
       <ModuleOverviewClient moduleKey="production" context={context} canCreate={can(context.role, "create", "production")} canUpdate={can(context.role, "update", "production")} hideMetricsAndCharts={true}>
+        <nav aria-label="Production pages" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      {!context.dealerId ? <>
+        <Link href="/production/metal-balance" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold">Metal balance</Link>
+        <Link href="/production/metal-trace" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold">Metal trace</Link>
+        <Link href="/production/aps" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold">Schedule control</Link>
+        <Link href="/production/recipe-control" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold">Recipe control</Link>
+      </> : null}
+      {!context.dealerId ? <Link href="/production/usage" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold">Record machine time and energy</Link> : null}
+      {!context.dealerId && ["owner","admin","production_manager","production","factory_manager"].includes(context.role) ? <Link href="/production/workstation" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold">Open press workstation</Link> : null}
+      {!context.dealerId && ["owner","admin","production_manager","production","factory_manager"].includes(context.role) ? <Link href="/production/floor#shift-oee" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold">Shift OEE</Link> : null}
+        </nav>
+        <OperationalWorkLinks area="production" role={context.role} dealer={!!context.dealerId}/>
         <ProductionDashboard
           totalJobs={rows.length}
           todayJobCount={todayJobs.length}

@@ -10,7 +10,7 @@ import { floorText, type FloorLanguage } from "@/lib/i18n/floor";
 import { reversibleKg, type ReversalPreview } from "@/lib/workflow/quality-reversal";
 import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
-const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
+const input = "mt-1 field-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 
 export function ReversalForm({ preview, lang = "en" }: { preview: ReversalPreview; lang?: FloorLanguage }) {
   const router = useRouter();

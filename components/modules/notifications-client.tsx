@@ -84,7 +84,7 @@ export function NotificationsClient({ notifications }: { notifications: Notifica
                 {notification.action ? <div className="mt-3 space-y-2 text-sm"><p className={notification.action.state === "resolved" ? "text-emerald-800" : "text-slate-600"}>{notification.action.detail}</p>{notification.action.responsible ? <p className="text-xs text-slate-500">Review with: {notification.action.responsible}</p> : null}{notification.action.href ? <Link className="inline-flex rounded-xl border border-slate-200 px-3 py-2 font-semibold text-slate-950" href={notification.action.href}>{notification.action.label}</Link> : null}</div> : null}
               </div>
               <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end">
-                <span className="whitespace-nowrap text-xs text-neutral-400">{formatDate(notification.createdAt)}</span>
+                <span className="whitespace-nowrap text-xs text-neutral-500">{formatDate(notification.createdAt)}</span>
                 {notification.canAcknowledge ? <AckButton notificationId={notification.id} acknowledgedAt={notification.acknowledgedAt ?? null} /> : null}
                 {!notification.isRead ? (
                   <Button

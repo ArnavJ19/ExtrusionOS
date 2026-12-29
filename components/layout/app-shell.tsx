@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Bell } from "lucide-react";
 import { GlobalFind } from "@/components/search/global-find";
@@ -11,6 +12,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getFeatureFlagsForCompany, isFeatureEnabled } from "@/lib/enterprise/features";
 import { LogoutButton } from "./logout-button";
 import { ModuleNavigator } from "./module-navigator";
+import { SidebarFrame, SidebarShortcuts, SidebarToggle } from "./sidebar-frame";
+import { SIDEBAR_COOKIE, sidebarCollapsed } from "@/lib/preferences/sidebar";
 import { TaskNavigation } from "./task-navigation";
 import { WorkspaceShortcuts } from "./workspace-shortcuts";
 import { hasRouteAccess } from "@/lib/auth/route-permissions";
@@ -59,30 +62,37 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   const shortcuts = createShortcuts.filter(item => hasRouteAccess(item.href, context.role) && can(context.role, "create", item.resource));
   const workflowAreas = [...new Set(accessibleBusinessWorkflows(context.role).map(workflow => workflow.area))];
 
+  const collapsed = sidebarCollapsed((await cookies()).get(SIDEBAR_COOKIE)?.value);
+
   return (
-    <div className="min-h-screen bg-[#f7f7f8] text-neutral-950 lg:grid lg:grid-cols-[280px_1fr]">
-      <aside className="fixed bottom-0 left-0 right-0 z-30 border-t border-neutral-200 bg-[#f3f3f4]/95 px-2 py-2 backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-r lg:border-t-0 lg:px-3 lg:py-4">
-        <Link href="/dashboard" aria-label="Omalco Extrusion home" className="hidden items-center justify-center rounded-3xl border border-black/[0.04] bg-white/70 px-5 py-5 shadow-sm lg:flex">
-          <Image src="/brand/omalco-logo.png" alt="Omalco" width={1000} height={226} priority className="h-auto w-full max-w-[190px]" />
+    <SidebarFrame initialCollapsed={collapsed}>
+      <aside id="app-sidebar" className="fixed bottom-0 left-0 right-0 z-30 border-t border-neutral-200 bg-[#f3f3f4]/95 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-r lg:border-t-0 lg:px-3 lg:py-4">
+        <Link href="/dashboard" aria-label="Omalco Extrusion home" className="hidden items-center justify-center rounded-3xl border border-black/[0.04] bg-white/70 px-5 py-5 shadow-sm lg:flex lg:group-data-[sidebar=collapsed]/shell:rounded-2xl lg:group-data-[sidebar=collapsed]/shell:p-1.5">
+          <Image src="/brand/omalco-logo.png" alt="Omalco" width={1000} height={226} priority className="h-auto w-full max-w-[190px] lg:group-data-[sidebar=collapsed]/shell:hidden" />
+          {/* The rail shows only the letter with the orange dot, cropped from the same logo. */}
+          <Image src="/brand/omalco-logo.png" alt="Omalco" width={1000} height={226} className="hidden h-10 w-[34px] max-w-none object-cover object-[46.2%_50%] lg:group-data-[sidebar=collapsed]/shell:block" />
         </Link>
-        <div className="hidden shrink-0 px-4 pb-3 pt-7 lg:block">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-600">Workspace</p>
+        <div className="hidden shrink-0 items-center justify-between pb-2 pl-4 pr-1 pt-5 lg:flex lg:group-data-[sidebar=collapsed]/shell:justify-center lg:group-data-[sidebar=collapsed]/shell:px-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-600 lg:group-data-[sidebar=collapsed]/shell:hidden">Workspace</p>
+          <SidebarToggle />
         </div>
-        <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 lg:min-h-0 lg:flex-col lg:gap-6 lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-contain lg:pb-6">
+        <div className="flex min-w-0 flex-1 gap-1 lg:min-h-0 lg:px-1 lg:flex-col lg:gap-6 lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-contain lg:pb-6">
           <TaskNavigation
             model={navigation}
-            desktopShortcuts={<WorkspaceShortcuts context={context} placement="full" allowedRoutes={visibleDestinations.flatMap(({ href, aliases }) => [href, ...(aliases ?? [])])} />}
+            desktopShortcuts={<SidebarShortcuts><WorkspaceShortcuts context={context} placement="full" allowedRoutes={visibleDestinations.flatMap(({ href, aliases }) => [href, ...(aliases ?? [])])} /></SidebarShortcuts>}
             mobileShortcuts={<WorkspaceShortcuts context={context} placement="compact" allowedRoutes={visibleDestinations.flatMap(({ href, aliases }) => [href, ...(aliases ?? [])])} />}
           />
         </div>
       </aside>
       <main className="min-w-0 pb-24 lg:pb-0">
-        <header className="sticky top-0 z-20 flex flex-col gap-3 border-b border-neutral-200/70 bg-[#fafafa]/85 px-4 py-3 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between lg:px-8">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap sm:justify-end">
-            <div className="w-full min-w-0 sm:contents">
-              <GlobalFind placeholder="Search by record number, tag, or name" shortcuts={shortcuts} />
-            </div>
-            <DensityControl scope={{ companyId: context.companyId, userId: context.userId }} />
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-neutral-200/70 bg-[#fafafa]/85 px-4 py-2 backdrop-blur-xl sm:py-3 lg:px-8">
+          <Link href="/dashboard" aria-label="Omalco Extrusion home" className="flex min-h-11 shrink-0 items-center lg:hidden">
+            <Image src="/brand/omalco-logo.png" alt="" width={1000} height={226} className="h-auto w-24 sm:w-28" />
+          </Link>
+          <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+            <GlobalFind placeholder="Search by record number, tag, or name" shortcuts={shortcuts} />
+            {/* Spacing only changes for a mouse or trackpad, so phones do not show the choice. */}
+            <div className="hidden xl:block"><DensityControl scope={{ companyId: context.companyId, userId: context.userId }} /></div>
             {!context.dealerId && canUseImprovementAction(context.role, "suggestion.submit") ? <SuggestImprovementLink /> : null}
             <Link href="/notifications" aria-label="Notifications" className="relative inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-neutral-200 bg-white text-neutral-600 shadow-sm transition hover:border-neutral-300 hover:text-neutral-950">
               <Bell className="h-4 w-4" aria-hidden="true" />
@@ -92,19 +102,19 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-950 text-xs font-bold text-white">{(context.fullName || context.email || "U").slice(0, 1).toUpperCase()}</div>
               <div className="hidden lg:block">
                 <p className="max-w-32 truncate text-xs font-bold text-neutral-950">{context.fullName || context.email}</p>
-                <p className="text-[11px] font-medium capitalize text-neutral-600">{context.role.replaceAll("_", " ")}</p>
+                <p className="text-xs font-medium capitalize text-neutral-600">{context.role.replaceAll("_", " ")}</p>
               </div>
             </div>
             <LogoutButton />
           </div>
         </header>
-        <div className="min-h-[calc(100vh-73px)] bg-[#f7f7f8] p-4 lg:p-8">
+        <div className="page-body min-h-[calc(100vh-73px)] bg-[#f7f7f8] p-4 lg:p-8">
           <ModuleNavigator items={moduleNavigation} workflowAreas={workflowAreas} />
           <NavVisitBeacon destinations={moduleNavigation} />
           <WedgeScanner />
           <RecentScopeProvider scope={`${context.companyId}:${context.userId}`}>{children}</RecentScopeProvider>
         </div>
       </main>
-    </div>
+    </SidebarFrame>
   );
 }

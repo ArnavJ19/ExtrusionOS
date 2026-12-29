@@ -16,7 +16,7 @@ export default async function ExpensesPage() {
         <h2 className="section-title mt-1">Metal bills</h2>
         <p className="mt-1 text-sm font-medium text-slate-500">Scrap and external aluminium received by the foundry, waiting for the vendor, bill, rate and tax.</p>
       </div>
-      <Link href="/foundry/metal-finance" className="inline-flex rounded-xl bg-charcoal px-4 py-2.5 text-sm font-bold text-white">Open metal bills</Link>
+      <Link href="/foundry/metal-finance" className="inline-flex items-center justify-center rounded-xl bg-charcoal px-4 py-2.5 text-sm font-bold text-white">Open metal bills</Link>
     </div> : null}
   </ModuleOverviewClient>;
 }

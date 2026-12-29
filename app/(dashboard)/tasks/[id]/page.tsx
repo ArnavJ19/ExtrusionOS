@@ -58,7 +58,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
   }
   return (
     <div className="space-y-6">
-      <RecordDetailClient moduleKey="tasks" recordId={id} context={context} canEdit={can(context.role, "update", "tasks")} />
+      <RecordDetailClient moduleKey="tasks" recordId={id} context={context} canEdit={false} />
       {!context.dealerId ? <nav className="flex flex-wrap gap-3 text-sm font-bold">
         {feedbackHref ? <Link className="rounded-xl border border-slate-200 bg-white px-4 py-3" href={feedbackHref}>Open improvement suggestion</Link> : null}
         <Link className="rounded-xl border border-slate-200 bg-white px-4 py-3" href={`/tasks/${id}/execute`}>Guided procedure</Link>

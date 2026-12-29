@@ -4,7 +4,7 @@ import type { FloorText } from "@/lib/i18n/floor";
 // Server-side search, filter and sort for the orchestration database pages: a plain GET form, so every change reloads
 // page 1 from the database (no client paging over a partial list).
 type Option = { value: string; label: string };
-const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
+const field = "mt-1 field-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 
 export function ListControls({ t, search, searchHint, hidden = {}, filter, sorts, sort, direction, checkbox, clearHref }: {
   t: FloorText; search: string; searchHint: string; hidden?: Record<string, string>;

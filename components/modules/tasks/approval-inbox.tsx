@@ -52,7 +52,7 @@ function ApprovalCard({ item, firstApprover = null }: { item: ApprovalItem; firs
             First approved by {firstApprover ?? item.first_approver}. A second, different approver is needed.
           </p> : null}
         </div>
-        <div className="text-right">
+        <div className="sm:text-right">
           <p className="text-lg font-black text-slate-900">{formatCurrency(item.amount)}</p>
           {item.profit_percent !== null ? <p className={`text-xs font-bold ${item.low_margin ? "text-red-700" : "text-slate-600"}`}>Estimated profit {formatFixedDecimal(item.profit_percent, 1)}%</p> : null}
         </div>

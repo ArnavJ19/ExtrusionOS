@@ -42,7 +42,7 @@ export function KpiValues() {
     {data ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {ORDER.filter(k => k in data).map(k => {
         const item = data[k] as KpiItem, metric = kpiDefinitionFor(k);
-        return <div key={k} className="relative rounded-xl border border-neutral-200 p-3">
+        return <div key={k} className="stat-tile relative min-w-0 rounded-xl border border-neutral-200 p-3">
           <div className="text-xs font-bold uppercase text-neutral-500">{metric ? <KpiInfo metric={metric} label={metric.label} /> : k.replaceAll("_", " ")}</div>
           <p className="mt-1 text-xl font-black tabular-nums">{kpiText(item)}</p>
           {item.status !== "measured" ? <p className="mt-1"><Pill value={item.status === "not_measurable" ? "unknown" : "held"} label={item.status.replace("_", " ")} /></p> : null}

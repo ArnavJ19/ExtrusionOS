@@ -10,4 +10,25 @@ import {canReadImprovement} from "@/lib/workflow/improvement";
 import {canReadExecution} from "@/lib/workflow/execution";
 import {canReadCommercial} from "@/lib/workflow/commercial";
 import {canReadSpecialist} from "@/lib/workflow/specialist";
-export default async function TasksLayout({children}:{children:ReactNode}){const c=await getSessionContext();return <><OperationalWorkLinks area="tasks" role={c.role} dealer={!!c.dealerId}/>{!c.dealerId && canReadCoordination(c.role) ? <Link href="/tasks/coordination" className="mb-4 inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Daily coordination and responsibility</Link> : null}{!c.dealerId && canReadControl(c.role) ? <Link href="/tasks/control" className="mb-4 ml-2 inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Operational controls</Link> : null}{!c.dealerId && canReadAssurance(c.role) ? <Link href="/tasks/assurance" className="mb-4 ml-2 inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Assurance</Link> : null}{!c.dealerId && canReadLifecycle(c.role) ? <Link href="/tasks/lifecycle" className="mb-4 ml-2 inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Order lifecycle</Link> : null}{!c.dealerId && canReadImprovement(c.role) ? <Link href="/tasks/improvement" className="mb-4 ml-2 inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Continuous improvement</Link> : null}{!c.dealerId && canReadExecution(c.role) ? <Link href="/tasks/execution" className="mb-4 ml-2 inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Execution planning</Link> : null}{!c.dealerId && canReadCommercial(c.role) ? <Link href="/tasks/commercial" className="mb-4 ml-2 inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Commercial and planning</Link> : null}{!c.dealerId && canReadSpecialist(c.role) ? <Link href="/tasks/specialist" className="mb-4 ml-2 inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">Specialist workflows</Link> : null}{children}</>;}
+const areas = [
+  { href: "/tasks/coordination", label: "Daily coordination and responsibility", allowed: canReadCoordination },
+  { href: "/tasks/control", label: "Operational controls", allowed: canReadControl },
+  { href: "/tasks/assurance", label: "Assurance", allowed: canReadAssurance },
+  { href: "/tasks/lifecycle", label: "Order lifecycle", allowed: canReadLifecycle },
+  { href: "/tasks/improvement", label: "Continuous improvement", allowed: canReadImprovement },
+  { href: "/tasks/execution", label: "Execution planning", allowed: canReadExecution },
+  { href: "/tasks/commercial", label: "Commercial and planning", allowed: canReadCommercial },
+  { href: "/tasks/specialist", label: "Specialist workflows", allowed: canReadSpecialist }
+] as const;
+
+export default async function TasksLayout({ children }: { children: ReactNode }) {
+  const context = await getSessionContext();
+  const links = context.dealerId ? [] : areas.filter((area) => area.allowed(context.role));
+  return <>
+    {links.length ? <nav aria-label="Task areas" className="mb-3 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+      {links.map((area) => <Link key={area.href} href={area.href} className="inline-flex min-h-10 shrink-0 items-center rounded-xl border border-neutral-200 bg-white px-3 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange">{area.label}</Link>)}
+    </nav> : null}
+    {children}
+    <div className="mt-6"><OperationalWorkLinks area="tasks" role={context.role} dealer={!!context.dealerId} /></div>
+  </>;
+}

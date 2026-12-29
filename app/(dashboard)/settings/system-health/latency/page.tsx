@@ -22,7 +22,7 @@ export default async function LatencyPage({ searchParams }: { searchParams: Prom
       backHref="/settings/system-health" backLabel="System health" density="compact" />
     {!result.success ? <p role="alert" className={alert}>{result.error}</p> : !data ? <p role="alert" className={alert}>Call times could not be read. Refresh and retry.</p>
       : !data.available ? <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm">Statement statistics are not enabled on this database, so call times are not measured.</p> : <>
-      <p className="text-sm text-slate-600">Since {data.stats_reset ? new Date(data.stats_reset).toLocaleString("en-IN") : "the statistics were last reset"}. Calls averaging over {data.slow_ms ?? 1000} ms are marked.</p>
+      <p className="text-sm text-slate-600">Since {data.stats_reset ? new Date(data.stats_reset).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : "the statistics were last reset"}. Calls averaging over {data.slow_ms ?? 1000} ms are marked.</p>
       {data.rows.length === 0 ? <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm">No calls recorded yet.</p>
         : <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table className="w-full min-w-[640px] text-sm">
           <thead className="bg-slate-50 text-left"><tr><th scope="col" className="p-3">Call</th><th scope="col" className="p-3 text-right">Calls</th>

@@ -37,7 +37,7 @@ export function CashForecastClient() {
         <div className="overflow-x-auto rounded-xl border"><table className="w-full min-w-[720px] text-sm">
           <thead className="bg-neutral-50 text-left text-xs uppercase text-neutral-500"><tr><th className="p-2">Week</th><th className="p-2 text-right">In</th><th className="p-2 text-right">of which promised</th><th className="p-2 text-right">Out</th><th className="p-2 text-right">Net</th><th className="p-2 text-right">Closing</th><th className="p-2" /></tr></thead>
           <tbody>{f.weeks.map((w, k) => <tr key={w.week_start} className={`border-t ${w.below_minimum ? "bg-rose-50" : ""}`}>
-            <td className="p-2 font-semibold">{k === 0 ? "This week" : fmtDay(w.week_start)}{w.below_minimum ? <span className="ml-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-800">Below minimum</span> : null}</td>
+            <td className="whitespace-nowrap p-2 font-semibold">{k === 0 ? "This week" : fmtDay(w.week_start)}{w.below_minimum ? <span className="mt-1 block w-fit rounded-full bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-800">Below minimum</span> : null}</td>
             <td className="p-2 text-right tabular-nums">{inr(w.cash_in)}</td><td className="p-2 text-right tabular-nums text-neutral-600">{Number(w.promised) ? inr(w.promised) : "—"}</td>
             <td className="p-2 text-right tabular-nums">{inr(w.cash_out)}</td>
             <td className={`p-2 text-right font-bold tabular-nums ${Number(w.net) < 0 ? "text-rose-700" : "text-emerald-700"}`}>{Number(w.net) >= 0 ? `+${inr(w.net)}` : `−${inr(Math.abs(Number(w.net)))}`}</td>

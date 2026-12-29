@@ -16,7 +16,7 @@ test("Enterprise work confirms a committed task retry and publishes a real in-ap
         await page.goto(fixture.base);
         await page.evaluate(actor => window.mount("enterprise", actor), ids.owner);
         const title = `Synthetic floor follow-up ${width}`;
-        const field = page.getByPlaceholder("Task title");
+        const field = page.getByLabel("Task title", { exact: true });
         const create = page.getByRole("button", { name: "Create task", exact: true });
         await create.click();
         await expect(page.getByRole("status")).toHaveText("Enter a title.");
@@ -36,7 +36,7 @@ test("Enterprise work confirms a committed task retry and publishes a real in-ap
         assert.equal((await fixture.f.one("select count(*) n from audit_logs_enterprise where entity_id=$1 and action_type='task_created'", [first.data.id])).n, 1);
 
         const message = `Synthetic production briefing ${width}`;
-        await page.getByPlaceholder("Notification title").fill(message);
+        await page.getByLabel("Notification title", { exact: true }).fill(message);
         await page.getByRole("button", { name: "Create notification", exact: true }).click();
         await expect(page.getByRole("status")).toHaveText("Notification published in the app");
         await expect(page.getByText(message, { exact: true })).toBeVisible();

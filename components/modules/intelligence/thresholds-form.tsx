@@ -7,7 +7,7 @@ import { THRESHOLD_LABEL, thresholdFields } from "@/lib/intelligence/operational
 
 type Key = keyof typeof thresholdFields;
 const KEYS = Object.keys(thresholdFields) as Key[];
-const field = "min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950";
+const field = "min-h-10 field-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950";
 
 /** Owner thresholds for the recommendation detectors; saving is audited. */
 export function ThresholdsForm({ values }: { values: Record<Key, number> }) {

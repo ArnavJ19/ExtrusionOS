@@ -594,6 +594,21 @@
   "20261226130000_pilot_access_gaps.sql": "97adf22c70ba133adca70c41f713f181a3c1f9e1075eaf26a1986af067dd89f2",
   "20261227100000_fs_dealer_document_contracts.sql": "8ecc48cd47a5c8baee51bc50303a8b740c4dda666dab09609a79b6300471554d",
   "20261227110000_fs_outsourced_billet_save.sql": "f2e3608882bfaf3ed23ef5eb7b6bfc6a3123e6d79967c90d4bc18c3c2ceea1d5",
-  "20261228100000_office_backup.sql": "db98667b7f75dea5d8986ba034e9f296364a9f41691666eb4875acc3e5214078"
+  "20261228100000_office_backup.sql": "db98667b7f75dea5d8986ba034e9f296364a9f41691666eb4875acc3e5214078",
+  "20261228110000_core_pilot_quote_approval_coverage.sql": "2762c94528e84ccbc51eb100372e71299afd0fa7392c8ea8e7299dc43ecc6586",
+  "20261228111000_core_pilot_accepted_quote_invoice_amount.sql": "36adeaf93b66c98a480e260e5592a4d1c1c8f76f12b225b1121fe5207fd0c692",
+  "20261228112000_core_pilot_work_order_spare_issue.sql": "457fd3d01ea68120597ed223af7749cc1eba7fc9eac0d93c37db6438edcce480",
+  "20261228113000_core_pilot_preserve_posted_allocations.sql": "13f4ea664bd25cf1c20bbe0cb4306bb88f9d6252eec9a585c456f064fca200a8",
+  "20261228114000_core_pilot_certified_receipt_matching.sql": "fa8064633dc9282c32db80edeb2210e6f817246ab8b9a221a18c8d1d5afcd9ce",
+  "20261228115000_core_pilot_foundry_heat_entry.sql": "566ba378c4cbe962160044821f5aaba471d38ed9224b53095d385462e70ce401",
+  "20261228116000_core_pilot_supplier_tally_reconciliation.sql": "890c5b5e64d56bda9abbaf8864d32b534722a6a484acc1093d956f3c2d614594",
+  "20261228117000_core_pilot_monotonic_period_lock.sql": "395b2432fc48802475c616dedcc05ff824bd53972fbaafe136a159936fcb1d2e",
+  "20261228118000_core_pilot_held_press_reschedule.sql": "54b48003f7d0bb3f207fc920426ab9ceb19902d2f80cd21cd6ab12b4e38aeac6",
+  "20261228119000_core_pilot_finishing_custody_settlement.sql": "d2948185e431693a1729e7e42a4a173eb91dd1b871239b5179dda72f4842e75a",
+  "20261228120000_core_pilot_vendor_settlement_projection.sql": "a63c762d4e26c5846aa59dd0fd79fa04da2d9c0387cc85104c83ed6ec24ac3d2",
+  "20261228130000_fix_ambiguous_function_aliases.sql": "748277122ed8612cc8809544e4650f81974925eb1e342e3966f7d2d982f58fb8",
+  "20261228131000_screen_read_columns.sql": "8283a6013df223abd82755fe51c9d97225763899422597fdbf18eba545cd511a",
+  "20261228132000_core_pilot_period_posting_serialization.sql": "993a6ac91dbcf1093bd95ee19854334d23b45c10e948a6a0e7dc0ea252601eda",
+  "20261228133000_fix_profile_routing_save.sql": "654d1c513b48e6c890793c1628d7a2818c1d7f0ef7cd7c674678c3a926d43eae"
  }
 }

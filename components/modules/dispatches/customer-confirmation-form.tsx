@@ -6,10 +6,10 @@ import { buttonClass, inputClass, secondaryClass } from "@/components/modules/or
 type Result = { message: string; ok?: boolean; confirmed?: boolean };
 type Action = (previous: Result, data: FormData) => Promise<Result>;
 
-export function SendConfirmationForm({ action }: { action: Action }) {
+export function SendConfirmationForm({ action, label = "Email confirmation link" }: { action: Action; label?: string }) {
   const [result, submit, busy] = useActionState(action, { message: "" });
   return <form action={submit} className="space-y-2">
-    <button className={secondaryClass} disabled={busy}>{busy ? "Sending..." : "Email confirmation link"}</button>
+    <button className={secondaryClass} disabled={busy}>{busy ? "Working..." : label}</button>
     {result.message ? <p role={result.ok ? "status" : "alert"} className="text-sm">{result.message}</p> : null}
   </form>;
 }

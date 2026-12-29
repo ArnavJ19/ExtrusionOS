@@ -110,7 +110,7 @@ export function PcdaLineReportControls({
       ))}
 
       {!readiness.ready ? (
-        <p className="w-full text-right text-[11px] font-semibold leading-4 text-amber-700">
+        <p className="w-full text-right text-xs font-semibold leading-4 text-amber-700">
           Missing: {readiness.missingFields.join(", ")}
         </p>
       ) : null}

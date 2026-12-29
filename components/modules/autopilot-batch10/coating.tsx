@@ -78,7 +78,7 @@ export function CoatingRunsClient() {
           Run order for {fmtDay(view.confirmed.run_day)} confirmed by {view.confirmed.confirmed_by ?? "—"} {fmtWhen(view.confirmed.confirmed_at)}: {view.confirmed.shade_changes} colour change(s).
           {view.confirmed.stale ? " The queue has changed since; review and confirm again." : ""}</p> : null}
         {!plan.groups.length ? <Empty>Nothing is waiting for powder coating.</Empty> : <>
-          <div className="grid gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <label className="block text-sm font-semibold">Run day<select className={`${inputClass} mt-1`} value={plan.run_day} onChange={e => setRunDay(e.target.value)}>{view.working_days.map(d => <option key={d} value={d}>{fmtDay(d)}</option>)}</select></label>
             {[["Colour changes", plan.shade_changes], ["In promised-date order", plan.baseline_changes], ["Late if run this way", plan.timed ? plan.breaches.length : "—"]].map(([l, v]) =>
               <div key={String(l)} className="rounded-xl bg-neutral-50 p-3"><p className="text-xs font-bold uppercase text-neutral-500">{l}</p><p className="text-xl font-black tabular-nums">{v}</p></div>)}

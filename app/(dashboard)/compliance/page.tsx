@@ -77,8 +77,8 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
     <div className="space-y-6">
       <PageHeader title="BIS/QCO Compliance Center" description="Review standards, calibration evidence, audit records, and compliance readiness."
         actions={<div className="flex flex-wrap gap-4">
-          <Link href="/compliance/renewals" className="inline-flex min-h-11 items-center underline">Renewals and certificates</Link>
-          <Link href="/quality/workflows/instruments" className="inline-flex min-h-11 items-center underline">Open measuring instruments</Link>
+          <Link href="/compliance/renewals" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 text-sm font-semibold">Renewals and certificates</Link>
+          <Link href="/quality/workflows/instruments" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 text-sm font-semibold">Open measuring instruments</Link>
         </div>} />
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
@@ -92,7 +92,7 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
       <Card>
         <CardContent className="p-0">
           <SectionTitle title="Standards" />
-          {standards.length ? <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b bg-slate-50">{["Code", "Standard Name", "Category", "Status"].map((heading) => <th key={heading} className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500">{heading}</th>)}</tr></thead><tbody>{standards.map((standard) => <tr key={standard.id} className="border-b last:border-0"><td className="px-4 py-3 font-mono font-bold text-slate-900">{standard.standard_code}</td><td className="px-4 py-3 text-slate-700">{standard.standard_name}</td><td className="px-4 py-3"><Badge value={standard.product_category} /></td><td className="px-4 py-3"><Badge value={standard.is_applicable ? "Applicable" : "Not applicable"} className={standard.is_applicable ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-400"} /></td></tr>)}</tbody></table></div> : <div className="p-4"><EmptyState title="No standards recorded" description="Add compliance standards before using BIS/QCO readiness tracking." /></div>}
+          {standards.length ? <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b bg-slate-50">{["Code", "Standard Name", "Category", "Status"].map((heading) => <th key={heading} className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">{heading}</th>)}</tr></thead><tbody>{standards.map((standard) => <tr key={standard.id} className="border-b last:border-0"><td className="px-4 py-3 font-mono font-bold text-slate-900">{standard.standard_code}</td><td className="px-4 py-3 text-slate-700">{standard.standard_name}</td><td className="px-4 py-3"><Badge value={standard.product_category} /></td><td className="px-4 py-3"><Badge value={standard.is_applicable ? "Applicable" : "Not applicable"} className={standard.is_applicable ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-500"} /></td></tr>)}</tbody></table></div> : <div className="p-4"><EmptyState title="No standards recorded" description="Add compliance standards before using BIS/QCO readiness tracking." /></div>}
         </CardContent>
       </Card>
 
@@ -142,9 +142,9 @@ function SectionTitle({ title }: { title: string }) {
 
 function Metric({ label, value, icon: Icon, tone }: { label: string; value: string; icon: typeof Gauge; tone: "green" | "amber" | "blue" | "red" }) {
   const tones = { green: "bg-green-50 text-green-600", amber: "bg-amber-50 text-amber-600", blue: "bg-blue-50 text-blue-600", red: "bg-red-50 text-red-600" };
-  return <Card><CardContent className="p-4"><div className="mb-1 flex items-center gap-2"><div className={`flex h-7 w-7 items-center justify-center rounded-lg ${tones[tone]}`}><Icon className="h-3.5 w-3.5" /></div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p></div><p className="mt-1 text-xl font-black text-slate-900">{value}</p></CardContent></Card>;
+  return <Card><CardContent className="p-4"><div className="mb-1 flex items-center gap-2"><div className={`flex h-7 w-7 items-center justify-center rounded-lg ${tones[tone]}`}><Icon className="h-3.5 w-3.5" /></div><p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p></div><p className="mt-1 text-xl font-black text-slate-900">{value}</p></CardContent></Card>;
 }
 
 function Badge({ value, className = "bg-slate-100 text-slate-700" }: { value: string; className?: string }) {
-  return <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${className}`}>{String(value ?? "-").replace(/_/g, " ")}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-bold capitalize ${className}`}>{String(value ?? "-").replace(/_/g, " ")}</span>;
 }

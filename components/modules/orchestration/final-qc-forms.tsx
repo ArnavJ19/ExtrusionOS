@@ -11,7 +11,7 @@ import { floorText, type FloorKey, type FloorLanguage } from "@/lib/i18n/floor";
 import { FINAL_QC_NUMBER_RESULTS, acceptableKg, belowSpec, collectResults, finalQcResultsSchema, type FinalQcCheck, type FinalQcJob } from "@/lib/workflow/final-qc";
 import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 
-const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
+const input = "mt-1 field-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 const NUMBER_LABELS: Record<(typeof FINAL_QC_NUMBER_RESULTS)[number], FloorKey> = {
   hardness_webster: "fqc.form.hardnessWebster", hardness_hb: "fqc.form.hardnessHb", tensile_strength_mpa: "fqc.form.tensile",
   yield_strength_mpa: "fqc.form.yield", elongation_percent: "fqc.form.elongation", conductivity_ms_m: "fqc.form.conductivity"

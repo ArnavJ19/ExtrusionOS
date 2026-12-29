@@ -118,13 +118,13 @@ export function ScrapTypesManager({ canManage, canAdd }: { canManage: boolean; c
     if (out) types.reload();
   }
   return <Section title="Scrap types" description="The choices on scrap requests and receipts. A type switched off stays on past records.">
-    {canAdd ? <div className="flex gap-2"><input className={inputClass} aria-label="New scrap type name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="New scrap type, e.g. Imported extrusion (Tread)" />
+    {canAdd ? <div className="flex flex-wrap gap-2"><input className={`${inputClass} min-w-0 flex-1`} aria-label="New scrap type name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="New scrap type, e.g. Imported extrusion (Tread)" />
       <button type="button" className={buttonClass} disabled={name.trim().length < 3} onClick={add}>Add scrap type</button></div> : null}
     <Message value={message} />
     {types.loading && !types.data ? <Loading what="scrap types" /> : types.error ? <Failure text={types.error} /> : <ul className="divide-y rounded-xl border">
       {(types.data?.types ?? []).map((t) => <li key={t.id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
-        <span className={t.is_active ? "font-semibold" : "text-neutral-400 line-through"}>{t.name}</span>
-        {canManage ? <button type="button" className="text-xs font-bold underline" onClick={() => toggle(t)}>{t.is_active ? "Switch off" : "Switch on"}</button> : t.is_active ? null : <span className="text-xs text-neutral-500">Off</span>}
+        <span className={t.is_active ? "font-semibold" : "text-neutral-500 line-through"}>{t.name}</span>
+        {canManage ? <button type="button" className="min-h-9 shrink-0 whitespace-nowrap text-xs font-bold underline" onClick={() => toggle(t)}>{t.is_active ? "Switch off" : "Switch on"}</button> : t.is_active ? null : <span className="text-xs text-neutral-500">Off</span>}
       </li>)}</ul>}
   </Section>;
 }

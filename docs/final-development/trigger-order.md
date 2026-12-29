@@ -348,7 +348,7 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 2 | after | delete | `audit_orders_delete` | `public.log_sensitive_delete_action` | migrations/20261224105000_fs_core_trigger_consolidation.sql |
 | 3 | after | delete | `fs_sync_search_index` | `private.fs_sync_search_index` | dynamic SQL or baseline |
 
-## public.invoices (26)
+## public.invoices (27)
 
 | Order | Timing | Event | Trigger | Function | Current definition |
 | --- | --- | --- | --- | --- | --- |
@@ -364,11 +364,12 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 1 | before | update | `a_enforce_period_lock` | `private.enforce_accounting_period_lock` | migrations/20261021190000_accounting_period_lock.sql |
 | 2 | before | update of invoice_number | `aa_lock_business_number` | `private.assign_business_number` | dynamic SQL or baseline |
 | 3 | before | update | `enforce_one_active_dispatch_invoice` | `private.enforce_one_active_dispatch_invoice` | migrations/20260718052000_invoice_packing_line_parity.sql |
-| 4 | before | update | `seal_issued_invoice_snapshot` | `private.seal_issued_invoice_snapshot` | migrations/20261029130000_financial_workflow_review.sql |
-| 5 | before | update of company_id, order_id, dispatch_id, status | `validate_invoice_dispatch_billable` | `public.validate_invoice_dispatch_billable` | migrations/20261019000000_retained_dispatch_invoices.sql |
-| 6 | before | update of place_of_supply_state_code | `zzy_ap3_invoice_supply` | `private.ap3_invoice_supply` | migrations/20261111100000_autopilot_batch_3.sql |
-| 7 | before | update | `zzz_canonicalize_invoice_supply` | `private.canonicalize_invoice_supply` | migrations/20260929000000_business_logic_fixes.sql |
-| 8 | before | update | `zzzz_snapshot_invoice_parties` | `private.snapshot_invoice_parties` | migrations/20260930000000_astra_audit_fixes.sql |
+| 4 | before | update of status, deleted_at | `lock_exact_quote_invoice_removal` | `private.lock_exact_quote_invoice_removal` | migrations/20261228111000_core_pilot_accepted_quote_invoice_amount.sql |
+| 5 | before | update | `seal_issued_invoice_snapshot` | `private.seal_issued_invoice_snapshot` | migrations/20261029130000_financial_workflow_review.sql |
+| 6 | before | update of company_id, order_id, dispatch_id, status | `validate_invoice_dispatch_billable` | `public.validate_invoice_dispatch_billable` | migrations/20261019000000_retained_dispatch_invoices.sql |
+| 7 | before | update of place_of_supply_state_code | `zzy_ap3_invoice_supply` | `private.ap3_invoice_supply` | migrations/20261111100000_autopilot_batch_3.sql |
+| 8 | before | update | `zzz_canonicalize_invoice_supply` | `private.canonicalize_invoice_supply` | migrations/20260929000000_business_logic_fixes.sql |
+| 9 | before | update | `zzzz_snapshot_invoice_parties` | `private.snapshot_invoice_parties` | migrations/20260930000000_astra_audit_fixes.sql |
 | 1 | before | delete | `a_enforce_period_lock` | `private.enforce_accounting_period_lock` | migrations/20261021190000_accounting_period_lock.sql |
 | 2 | before | delete | `ap_guard_series_number_delete` | `private.ap_guard_series_number_delete` | migrations/20261109100000_autopilot_batch_1.sql |
 | 3 | before | delete | `fs_preserve_business_history` | `private.fs_refuse_business_delete` | dynamic SQL or baseline |
@@ -1029,6 +1030,34 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 3 | after | delete | `p8_trace_supplier_lot` | `private.fs_trace_sync_edges` | migrations/20261215100000_phase8_quality_release.sql |
 | 4 | after | delete | `sync_expense_outsourced_billets` | `public.sync_outsourced_billet_expense` | migrations/20261020010000_expense_ledger_integrity.sql |
 
+## public.production_plan_slots (12)
+
+| Order | Timing | Event | Trigger | Function | Current definition |
+| --- | --- | --- | --- | --- | --- |
+| 1 | before | insert | `aa_phase5_frozen_schedule` | `private.aps_frozen_guard` | migrations/20261213900000_phase5_aps.sql |
+| 2 | before | insert | `enforce_factory_slot_capacity` | `private.enforce_factory_slot_capacity` | migrations/20261029120000_factory_capacity_and_loads.sql |
+| 3 | before | insert | `enforce_production_schedule_integrity` | `private.enforce_production_schedule_integrity` | migrations/20260723010000_production_schedule_integrity.sql |
+| 4 | before | insert | `fs_press_slot_constraints` | `private.fs_press_slot_guard` | migrations/20261201200100_fs_finite_press_planning.sql |
+| 5 | before | insert | `validate_production_plan_slot_tenant` | `public.validate_production_plan_slot_tenant` | migrations/20260722000000_production_plan_slots.sql |
+| 6 | before | insert | `validate_production_slot_release_resources` | `private.validate_production_slot_release_resources` | migrations/20261008020000_factory_workflow_integrity.sql |
+| 1 | before | update | `aa_phase5_frozen_schedule` | `private.aps_frozen_guard` | migrations/20261213900000_phase5_aps.sql |
+| 2 | before | update | `ab_core_pilot_guard_released_slot_move` | `private.core_pilot_guard_released_slot_move` | migrations/20261228118000_core_pilot_held_press_reschedule.sql |
+| 3 | before | update of company_id, machine_id, planned_start_at, planned_end_at, shift, capacity_kg, status | `enforce_factory_slot_capacity` | `private.enforce_factory_slot_capacity` | migrations/20261029120000_factory_capacity_and_loads.sql |
+| 4 | before | update of company_id, production_job_id, machine_id, planned_start_at, planned_end_at, status | `enforce_production_schedule_integrity` | `private.enforce_production_schedule_integrity` | migrations/20260723010000_production_schedule_integrity.sql |
+| 5 | before | update of status, machine_id, production_job_id, planned_start_at, planned_end_at, shift, capacity_kg | `fs_press_slot_constraints` | `private.fs_press_slot_guard` | migrations/20261201200100_fs_finite_press_planning.sql |
+| 6 | before | update | `set_production_plan_slots_updated_at` | `public.set_updated_at` | migrations/20260722000000_production_plan_slots.sql |
+| 7 | before | update of company_id, production_job_id, machine_id, locked_by, created_by | `validate_production_plan_slot_tenant` | `public.validate_production_plan_slot_tenant` | migrations/20260722000000_production_plan_slots.sql |
+| 8 | before | update of status | `validate_production_slot_release_resources` | `private.validate_production_slot_release_resources` | migrations/20261008020000_factory_workflow_integrity.sql |
+| 1 | before | delete | `aa_phase5_frozen_schedule` | `private.aps_frozen_guard` | migrations/20261213900000_phase5_aps.sql |
+| 2 | before | delete | `ab_core_pilot_guard_released_slot_delete` | `private.core_pilot_guard_released_slot_move` | migrations/20261228118000_core_pilot_held_press_reschedule.sql |
+| 1 | after | insert | `press_slot_sync_billets` | `private.press_slot_sync_billets` | migrations/20261226100000_press_billet_size.sql |
+| 2 | after | insert | `zzz_olo_queue_slots` | `private.olo_after_change` | migrations/20261120100000_order_lifecycle_orchestration.sql |
+| 3 | after | insert | `zzzz_olo_p8_slots` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
+| 1 | after | update of status, machine_id | `press_slot_sync_billets` | `private.press_slot_sync_billets` | migrations/20261226100000_press_billet_size.sql |
+| 2 | after | update | `zzz_olo_queue_slots` | `private.olo_after_change` | migrations/20261120100000_order_lifecycle_orchestration.sql |
+| 3 | after | update | `zzzz_olo_p8_slots` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
+| 1 | after | delete | `zzz_olo_queue_slots` | `private.olo_after_change` | migrations/20261120100000_order_lifecycle_orchestration.sql |
+
 ## public.customers (10)
 
 | Order | Timing | Event | Trigger | Function | Current definition |
@@ -1118,29 +1147,3 @@ A new trigger's name decides where it runs relative to existing guards. Read the
 | 4 | after | insert | `zzz_olo_p6_bundles` | `private.olo_after_shipment_change` | migrations/20261125100000_order_lifecycle_orchestration_phase6.sql |
 | 1 | after | update | `zz_doc_source_event` | `private.doc_source_event` | dynamic SQL or baseline |
 | 2 | after | update of dispatch_id | `zzz_olo_p6_bundles` | `private.olo_after_shipment_change` | migrations/20261125100000_order_lifecycle_orchestration_phase6.sql |
-
-## public.production_plan_slots (10)
-
-| Order | Timing | Event | Trigger | Function | Current definition |
-| --- | --- | --- | --- | --- | --- |
-| 1 | before | insert | `aa_phase5_frozen_schedule` | `private.aps_frozen_guard` | migrations/20261213900000_phase5_aps.sql |
-| 2 | before | insert | `enforce_factory_slot_capacity` | `private.enforce_factory_slot_capacity` | migrations/20261029120000_factory_capacity_and_loads.sql |
-| 3 | before | insert | `enforce_production_schedule_integrity` | `private.enforce_production_schedule_integrity` | migrations/20260723010000_production_schedule_integrity.sql |
-| 4 | before | insert | `fs_press_slot_constraints` | `private.fs_press_slot_guard` | migrations/20261201200100_fs_finite_press_planning.sql |
-| 5 | before | insert | `validate_production_plan_slot_tenant` | `public.validate_production_plan_slot_tenant` | migrations/20260722000000_production_plan_slots.sql |
-| 6 | before | insert | `validate_production_slot_release_resources` | `private.validate_production_slot_release_resources` | migrations/20261008020000_factory_workflow_integrity.sql |
-| 1 | before | update | `aa_phase5_frozen_schedule` | `private.aps_frozen_guard` | migrations/20261213900000_phase5_aps.sql |
-| 2 | before | update of company_id, machine_id, planned_start_at, planned_end_at, shift, capacity_kg, status | `enforce_factory_slot_capacity` | `private.enforce_factory_slot_capacity` | migrations/20261029120000_factory_capacity_and_loads.sql |
-| 3 | before | update of company_id, production_job_id, machine_id, planned_start_at, planned_end_at, status | `enforce_production_schedule_integrity` | `private.enforce_production_schedule_integrity` | migrations/20260723010000_production_schedule_integrity.sql |
-| 4 | before | update of status, machine_id, production_job_id, planned_start_at, planned_end_at, shift, capacity_kg | `fs_press_slot_constraints` | `private.fs_press_slot_guard` | migrations/20261201200100_fs_finite_press_planning.sql |
-| 5 | before | update | `set_production_plan_slots_updated_at` | `public.set_updated_at` | migrations/20260722000000_production_plan_slots.sql |
-| 6 | before | update of company_id, production_job_id, machine_id, locked_by, created_by | `validate_production_plan_slot_tenant` | `public.validate_production_plan_slot_tenant` | migrations/20260722000000_production_plan_slots.sql |
-| 7 | before | update of status | `validate_production_slot_release_resources` | `private.validate_production_slot_release_resources` | migrations/20261008020000_factory_workflow_integrity.sql |
-| 1 | before | delete | `aa_phase5_frozen_schedule` | `private.aps_frozen_guard` | migrations/20261213900000_phase5_aps.sql |
-| 1 | after | insert | `press_slot_sync_billets` | `private.press_slot_sync_billets` | migrations/20261226100000_press_billet_size.sql |
-| 2 | after | insert | `zzz_olo_queue_slots` | `private.olo_after_change` | migrations/20261120100000_order_lifecycle_orchestration.sql |
-| 3 | after | insert | `zzzz_olo_p8_slots` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
-| 1 | after | update of status, machine_id | `press_slot_sync_billets` | `private.press_slot_sync_billets` | migrations/20261226100000_press_billet_size.sql |
-| 2 | after | update | `zzz_olo_queue_slots` | `private.olo_after_change` | migrations/20261120100000_order_lifecycle_orchestration.sql |
-| 3 | after | update | `zzzz_olo_p8_slots` | `private.olo_p8_after_change` | migrations/20261127100000_order_lifecycle_orchestration_phase8.sql |
-| 1 | after | delete | `zzz_olo_queue_slots` | `private.olo_after_change` | migrations/20261120100000_order_lifecycle_orchestration.sql |

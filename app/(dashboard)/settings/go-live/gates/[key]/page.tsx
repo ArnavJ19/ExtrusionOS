@@ -74,7 +74,7 @@ export default async function GatePage({ params, searchParams }: { params: Promi
 
 function Evidence({ row }: { row: AcceptanceEvidence }) {
   return <div className="space-y-1">
-    <p><span className="font-semibold">{OUTCOME[row.outcome]}</span> · checked {row.checked_on} · recorded by {row.recorded_by ?? "an employee"} on {new Date(row.recorded_at).toLocaleString("en-IN")}</p>
+    <p><span className="font-semibold">{OUTCOME[row.outcome]}</span> · checked {row.checked_on} · recorded by {row.recorded_by ?? "an employee"} on {new Date(row.recorded_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}</p>
     <p className="break-words text-slate-700">{row.reference}</p>
     {row.release_ref ? <p className="font-mono text-xs text-slate-600">Commit {row.release_ref}</p> : null}
     {row.note ? <p className="text-slate-700">{row.note}</p> : null}

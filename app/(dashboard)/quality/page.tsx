@@ -10,7 +10,7 @@ import { canReadPlans } from "@/lib/workflow/inspection-plans";
 import { redirect } from "next/navigation";
 import { SpcAlarmsPanel } from "@/components/modules/autopilot-batch8/spc";
 import { MTC_READERS, SPC_READERS } from "@/lib/autopilot-batch8/commands";
-import { qualityLink, tracePath, traceReaders } from "@/lib/quality/workstream";
+import { tracePath, traceReaders } from "@/lib/quality/workstream";
 
 export default async function QualityPage() {
   const context = await getSessionContext();
@@ -20,20 +20,23 @@ export default async function QualityPage() {
   if (!can(context.role, "read", "quality")) redirect("/dashboard");
   return (
     <div className="space-y-2">
+      <ModuleOverviewClient moduleKey="quality" context={context} canCreate={can(context.role, "create", "quality")} canUpdate={can(context.role, "update", "quality")}>
+        {!context.dealerId ? <div className="flex flex-wrap gap-2">
       {!context.dealerId && ["owner", "admin", "quality"].includes(context.role) &&
-        <Link href="/customers/service" className="inline-flex min-h-11 items-center rounded-xl border border-neutral-300 bg-white px-4 py-3 font-bold">Customer NCRs</Link>}
-      {["owner", "admin", "quality", "production_manager"].includes(context.role) ? <Link href="/quality/alloy-specifications" className="inline-flex min-h-11 items-center rounded-xl border border-neutral-300 bg-white px-4 py-3 font-bold text-orange">Approved alloy specifications</Link> : null}
-      <ModuleOverviewClient moduleKey="quality" context={context} canCreate={can(context.role, "create", "quality")} canUpdate={can(context.role, "update", "quality")} />
+        <Link href="/customers/service" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50">Customer NCRs</Link>}
+      {["owner", "admin", "quality", "production_manager"].includes(context.role) ? <Link href="/quality/alloy-specifications" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50">Approved alloy specifications</Link> : null}
+        </div> : null}
+      </ModuleOverviewClient>
       {!context.dealerId && traceReaders.includes(context.role) && (
         <section className="rounded-2xl border border-slate-200 bg-white p-4">
           <h2 className="section-title">Material trace and release</h2>
-          <div className="mt-3 flex flex-wrap gap-4 text-sm">
-            <Link href={tracePath} className={qualityLink}>Trace a lot or bundle</Link>
-            {context.role !== "accounts" && <Link href={`${tracePath}?view=recalls`} className={qualityLink}>View recall register</Link>}
-            <Link href={`${tracePath}?view=custody`} className={qualityLink}>View vendor custody</Link>
-            {context.role !== "accounts" && <Link href="/quality/release" className={qualityLink}>Material release and restrictions</Link>}
-            {["owner", "admin", "quality", "factory_manager", "production_manager"].includes(context.role) && <Link href="/quality/analytics" className={qualityLink}>First-pass yield and Pareto</Link>}
-            {["owner", "admin", "quality", "factory_manager", "production_manager"].includes(context.role) && <Link href="/quality/engineering-documents" className={qualityLink}>Engineering documents</Link>}
+          <div className="mt-3 flex flex-wrap gap-2 text-sm">
+            <Link href={tracePath} className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50">Trace a lot or bundle</Link>
+            {context.role !== "accounts" && <Link href={`${tracePath}?view=recalls`} className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50">View recall register</Link>}
+            <Link href={`${tracePath}?view=custody`} className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50">View vendor custody</Link>
+            {context.role !== "accounts" && <Link href="/quality/release" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50">Material release and restrictions</Link>}
+            {["owner", "admin", "quality", "factory_manager", "production_manager"].includes(context.role) && <Link href="/quality/analytics" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50">First-pass yield and Pareto</Link>}
+            {["owner", "admin", "quality", "factory_manager", "production_manager"].includes(context.role) && <Link href="/quality/engineering-documents" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50">Engineering documents</Link>}
           </div>
         </section>
       )}

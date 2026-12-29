@@ -23,15 +23,16 @@ export default async function DiesPage() {
     showHealth ? loadDieHealth(supabase, context.companyId) : Promise.resolve(null)
   ]);
   return <div className="space-y-6">
-    <div className="flex flex-wrap gap-2">
-      {showFlags ? <Link href="/dies/weight-drift" className="inline-flex min-h-10 items-center rounded-xl bg-neutral-950 px-3 text-sm font-semibold text-white">Section weight by die</Link> : null}
-      <Link href="/dies/conditions" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 text-sm font-semibold">Die fitness: jobs and quotes at risk</Link>
-      <Link href="/dies/life" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 text-sm font-semibold">Die life and replacements</Link>
-      <Link href="/profiles/development" className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 bg-white px-3 text-sm font-semibold">New developments</Link>
-    </div>
+    <DiesOverviewClient context={context} canCreate={can(context.role, "create", "dies")}>
+    <nav aria-label="Die workflows" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      {showFlags ? <Link href="/dies/weight-drift" className="inline-flex min-h-10 items-center rounded-xl py-1.5 border border-neutral-300 bg-white px-3 text-sm font-semibold">Section weight by die</Link> : null}
+      <Link href="/dies/conditions" className="inline-flex min-h-10 items-center rounded-xl py-1.5 border border-neutral-300 bg-white px-3 text-sm font-semibold">Die fitness: jobs and quotes at risk</Link>
+      <Link href="/dies/life" className="inline-flex min-h-10 items-center rounded-xl py-1.5 border border-neutral-300 bg-white px-3 text-sm font-semibold">Die life and replacements</Link>
+      <Link href="/profiles/development" className="inline-flex min-h-10 items-center rounded-xl py-1.5 border border-neutral-300 bg-white px-3 text-sm font-semibold">New developments</Link>
+    </nav>
     {attention ? <DieAttentionPanel data={attention} /> : null}
     {showFlags ? <DieFlagsPanel /> : null}
-    <DiesOverviewClient context={context} canCreate={can(context.role, "create", "dies")} />
+    </DiesOverviewClient>
     {health ? <section id="die-health" aria-labelledby="die-health-heading" className="space-y-3">
       <div><h2 id="die-health-heading" className="text-lg font-bold">Die health</h2><p className="text-sm text-neutral-600">Health scores, rejection, corrections, trials and die cost per kg from your die records (formerly Die Intelligence).</p></div>
       <QueryErrorNotice messages={health.errors} />

@@ -3,6 +3,7 @@
 // FS-75: the delegation-of-authority matrix. Transaction type x amount band x approving roles, a second approver from an
 // amount, leave delegations with dates, and the month's approvals under the matrix. The database enforces it in the
 // approval workflows listed as enforced; the others are recorded for when their workflow is connected.
+import { ShowMore } from "@/components/ui/show-more";
 import { formatMoney } from "@/lib/utils/format";
 import { useState } from "react";
 import { AUTHORITY_TYPES, ENFORCED_AUTHORITY_TYPES, approverRolesFor, type AuthorityType } from "@/lib/workflow/approval-authority";
@@ -56,17 +57,17 @@ export function AuthorityMatrix() {
       {data.rules.length === 0 ? <Empty>No rules yet. Every approval follows its built-in rule.</Empty> : <div className="overflow-x-auto rounded-xl border border-neutral-200">
         <table className="industrial-table min-w-[760px]">
           <thead><tr><th>Transaction</th><th>Band</th><th>Approves</th><th>Second approver</th><th>Reason</th><th /></tr></thead>
-          <tbody>{data.rules.map(r => <tr key={r.id}>
+          <tbody><ShowMore as="tr" noun="rules" initial={10}>{data.rules.map(r => <tr key={r.id}>
             <td className="font-semibold">{AUTHORITY_TYPES[r.transaction_type]} {ENFORCED_AUTHORITY_TYPES.includes(r.transaction_type) ? <Pill value="approved" label="enforced" /> : <Pill value="unknown" label="recorded only" />}</td>
-            <td className="tabular-nums">{inr(r.min_amount)} to {inr(r.max_amount)}</td>
+            <td className="whitespace-nowrap tabular-nums">{inr(r.min_amount)} to {inr(r.max_amount)}</td>
             <td>{roleText(r.approver_roles)}</td>
             <td>{r.second_approver_from === null ? "—" : `From ${inr(r.second_approver_from)}: ${roleText(r.second_approver_roles ?? r.approver_roles)}`}</td>
-            <td className="text-sm">{r.reason}<br /><span className="text-xs text-neutral-500">{r.created_by_name}, {when(r.created_at)}</span></td>
+            <td className="min-w-64 text-sm">{r.reason}<br /><span className="text-xs text-neutral-500">{r.created_by_name}, {when(r.created_at)}</span></td>
             <td>{data.can_edit_rules ? <div className="flex gap-1">
               <button type="button" className={secondaryClass} onClick={() => setRule({ transaction_type: r.transaction_type, min: String(r.min_amount), max: r.max_amount === null ? "" : String(r.max_amount), roles: r.approver_roles,
                 second: r.second_approver_from === null ? "" : String(r.second_approver_from), secondRoles: r.second_approver_roles ?? [], reason: "", replaces: r.id })}>Change</button>
               <button type="button" className={secondaryClass} disabled={busy} onClick={() => retire(r.id)}>Retire</button></div> : null}</td>
-          </tr>)}</tbody>
+          </tr>)}</ShowMore></tbody>
         </table>
       </div>}
       {data.can_edit_rules && data.rules.length > 0 ? <label className="block text-sm font-semibold">Reason for retiring a rule
@@ -105,10 +106,10 @@ export function AuthorityMatrix() {
 
     <Section title="Leave delegations" description="Someone standing in for an approver on leave, for up to 90 days.">
       {data.delegations.length === 0 ? <Empty>No current delegations.</Empty> : <ul className="divide-y divide-neutral-200 text-sm">
-        {data.delegations.map(d => <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+        <ShowMore as="li" noun="delegations" initial={10}>{data.delegations.map(d => <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <span><span className="font-bold">{d.to}</span> approves for <span className="font-bold">{d.from}</span>, {d.starts_on} to {d.ends_on}{d.types?.length ? ` (${d.types.map(t => (AUTHORITY_TYPES as Record<string, string>)[t] ?? t).join(", ")})` : " (all types)"} — {d.reason} {d.active ? <Pill value="open" label="active" /> : null}</span>
           <button type="button" className={secondaryClass} disabled={busy} onClick={() => run("revoke_delegation", { id: d.id }, "Delegation ended.")}>End now</button>
-        </li>)}
+        </li>)}</ShowMore>
       </ul>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-semibold">On leave<select className={inputClass} value={del.from} onChange={e => setDel({ ...del, from: e.target.value })}><option value="">Choose…</option>{data.people.map(p => <option key={p.id} value={p.id}>{p.name} ({p.role.replaceAll("_", " ")})</option>)}</select></label>
@@ -131,11 +132,11 @@ export function AuthorityMatrix() {
       {report.data && report.data.approvals.length === 0 ? <Empty>No approval under the matrix in this month.</Empty> : null}
       {report.data && report.data.approvals.length > 0 ? <div className="overflow-x-auto rounded-xl border border-neutral-200"><table className="industrial-table min-w-[720px]">
         <thead><tr><th>When</th><th>Transaction</th><th>Reference</th><th className="text-right">Amount</th><th>Approver</th><th>Step</th><th>Raised by</th></tr></thead>
-        <tbody>{report.data.approvals.map((a, n) => <tr key={`${a.at}-${n}`}>
+        <tbody><ShowMore as="tr" noun="approvals" initial={10}>{report.data.approvals.map((a, n) => <tr key={`${a.at}-${n}`}>
           <td>{when(a.at)}</td><td>{(AUTHORITY_TYPES as Record<string, string>)[a.type] ?? a.type}</td><td>{a.reference ?? "—"}</td><td className="text-right tabular-nums">{inr(a.amount)}</td>
           <td>{a.approver} ({a.role?.replaceAll("_", " ")}){a.delegated ? <> <Pill value="held" label="stand-in" /></> : null}</td>
           <td>{a.step === 1 && !a.completes ? "First of two" : a.step === 2 ? "Second" : "Final"}</td><td>{a.requester ?? "—"}</td>
-        </tr>)}</tbody></table></div> : null}
+        </tr>)}</ShowMore></tbody></table></div> : null}
       {report.data ? <p className="text-xs text-neutral-600">{report.data.delegated_count} approval(s) by a stand-in this month.</p> : null}
     </Section>
     <Message value={message} />

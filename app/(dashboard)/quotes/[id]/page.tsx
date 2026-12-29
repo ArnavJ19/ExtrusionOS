@@ -1,4 +1,5 @@
 import { RestrictionPanel } from "@/components/modules/approvals/exception-requests";
+import { labelize } from "@/types/app";
 import { RecordHistory } from "@/components/modules/fs-batch4/record-history";
 import { RecordHistory as AccessRecordHistory } from "@/components/modules/shared/record-history";
 import { canRequestException } from "@/lib/workflow/exception-requests";
@@ -180,8 +181,6 @@ export default async function QuoteDetailPage({
 
   return (
     <div className="space-y-6">
-      <RecordNextAction context={context} record={{ kind: "quote", id, status: quote.status, linkedOrderId: linkedOrder?.id, completeCosting: items.length > 0 && items.every((item: any) => item.costing_complete === true) }} />
-      <CommercialServiceLinks links={serviceLinks} />
       <div className="flex flex-col items-start justify-between gap-4 xl:flex-row">
         <PageHeader 
           title={`Quote ${quote.quote_number}`} 
@@ -192,8 +191,8 @@ export default async function QuoteDetailPage({
           {["owner", "admin"].includes(context.role) && can(context.role, "create", "quotes") ? <Link href={`/quotes/new?repeat_from=${encodeURIComponent(quote.id)}`} className="rounded-xl border border-neutral-200 px-3 py-2 text-sm font-bold">Repeat quotation</Link> : null}
           {!linkedOrder && !expiredForOrder && quote.status === "customer_approved" && !context.dealerId && can(context.role, "create", "orders") ? <Link href={`/orders/new?quoteId=${quote.id}`} className="flex items-center gap-2 rounded-xl bg-charcoal px-3 py-2 text-sm font-bold text-white transition hover:bg-charcoal/90">Review &amp; Create Order</Link> : null}
           {!linkedOrder && !expiredForOrder && quote.status === "customer_approved" && context.dealerId && can(context.role, "create", "dealer_orders") ? <Link href={`/dealer-orders/new?quoteId=${quote.id}`} className="flex items-center gap-2 rounded-xl bg-charcoal px-3 py-2 text-sm font-bold text-white transition hover:bg-charcoal/90">Create Dealer Order</Link> : null}
-          {can(context.role, "update", "quotes") && quote.status !== "converted_to_order" ? <Link href={`/quotes/${quote.id}/edit`} className="flex items-center gap-2 rounded-xl bg-orange px-3 py-2 text-sm font-bold text-white shadow-lg shadow-orange/20 transition hover:bg-orange/90"><Pencil className="h-4 w-4" /> {expiredForOrder || statusErrorCode === "reprice" ? "Reprice quote" : "Edit"}</Link> : null}
-          <a 
+          {can(context.role, "update", "quotes") && quote.status !== "converted_to_order" ? <Link href={`/quotes/${quote.id}/edit`} className="flex items-center gap-2 rounded-xl bg-neutral-950 px-3 py-2 text-sm font-bold text-white shadow-lg transition hover:bg-neutral-800"><Pencil className="h-4 w-4" /> {expiredForOrder || statusErrorCode === "reprice" ? "Reprice quote" : "Edit"}</Link> : null}
+          <a
             href={`/api/pdf/quote/${quote.id}`} 
             target="_blank" 
             className="flex items-center gap-2 rounded-xl bg-orange/10 px-3 py-2 text-sm font-bold text-orange transition hover:bg-orange hover:text-white"
@@ -203,6 +202,8 @@ export default async function QuoteDetailPage({
           </a>
         </div>
       </div>
+      <RecordNextAction context={context} record={{ kind: "quote", id, status: quote.status, linkedOrderId: linkedOrder?.id, completeCosting: items.length > 0 && items.every((item: any) => item.costing_complete === true) }} />
+      <CommercialServiceLinks links={serviceLinks} />
       {metalTerms.data || opportunity ? <div className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl border border-slate-200 bg-white p-3 text-sm">
         {opportunity ? <Link href={`/crm?opportunity=${opportunity.id}`} className="font-bold underline">CRM · {opportunity.name} ({opportunity.stage.replaceAll("_", " ")})</Link> : null}
         {opportunity?.enquiry_id ? <Link href={`/quotes/enquiries/${opportunity.enquiry_id}`} className="font-bold underline">Source enquiry</Link> : null}
@@ -250,17 +251,17 @@ export default async function QuoteDetailPage({
                   <tbody>
                     {items.map((item: any) => (
                       <tr key={item.id} className="hover:bg-slate-50/50">
-                        <td className="font-medium text-slate-900">
+                        <td className="min-w-52 font-medium text-slate-900">
                           {item.section_code || item.aluminium_profiles?.profile_code || "-"}
                           <br/>
                           <span className="text-xs text-slate-500 font-normal">{item.component_description || item.item_description}</span>
                         </td>
                         <td>{item.order_quantity ?? item.quantity_pieces ?? "-"}</td>
                         <td>{(item.cut_length ?? item.length_per_piece_m) != null ? `${item.cut_length ?? item.length_per_piece_m}m` : "-"}</td>
-                        <td>{formatWeight(item.quantity_kg ?? item.billing_weight_kg)}</td>
+                        <td className="whitespace-nowrap">{formatWeight(item.quantity_kg ?? item.billing_weight_kg)}</td>
                         <td>{item.finishing_type?.replace(/_/g, " ") ?? "-"}</td>
                         <td>{formatCurrency(item.net_rate ?? item.price_per_kg)}/kg actual</td>
-                        <td className="font-bold text-slate-900">{formatCurrency(item.final_line_value ?? item.line_total_before_gst)}</td>
+                        <td className="whitespace-nowrap font-bold text-slate-900">{formatCurrency(item.final_line_value ?? item.line_total_before_gst)}</td>
                         <td>
                           <PcdaLineReportControls
                             templateKey="quote_line"
@@ -332,7 +333,7 @@ export default async function QuoteDetailPage({
                 <span className="font-bold">{formatCurrency(quote.subtotal)}</span>
               </div>
               <div className="flex justify-between items-center pb-4 border-b border-white/10">
-                <span className="text-slate-400 font-medium">GST (line rates)</span>
+                <span className="text-slate-500 font-medium">GST (line rates)</span>
                 <span className="font-bold">{formatCurrency(quote.gst_amount)}</span>
               </div>
               <div className="flex justify-between items-center pt-2 text-lg">
@@ -354,14 +355,14 @@ export default async function QuoteDetailPage({
           {can(context.role, "update", "quotes") ? (
             <Card className="border-orange/30 bg-orange/5">
               <CardHeader>
-                <h3 id="quote-workflow" className="font-bold tracking-tight text-slate-900">Change the Status of The Quote</h3>
+                <h3 id="quote-workflow" className="font-bold tracking-tight text-slate-900">Change quote status</h3>
               </CardHeader>
               <CardContent>
                 {allowedQuoteStatuses.length ? <form action={changeQuoteStatus} className="space-y-3">
                   <label className="block space-y-1.5">
                     <span className="form-label">Quick status</span>
                     <select name="status" defaultValue={allowedQuoteStatuses[0]} className="form-input">
-                      {allowedQuoteStatuses.map((status) => <option key={status} value={status}>{status.replace(/_/g, " ")}</option>)}
+                      {allowedQuoteStatuses.map((status) => <option key={status} value={status}>{labelize(status)}</option>)}
                     </select>
                   </label>
                   <button type="submit" className="w-full rounded-xl bg-charcoal px-4 py-2.5 text-sm font-black text-white transition hover:bg-charcoal/90">Update Quote Status</button>

@@ -17,7 +17,7 @@ export function displayValue(row: Record<string, any>, path: string, type?: stri
     const currency = typeof row.currency === "string" && row.currency ? row.currency : "INR";
     const kind = numericKindForField(path, type as NumericKind);
     const formatted = formatNumeric(value, kind, currency);
-    return <span className="tabular-nums" title={value == null ? undefined : `${String(value)}${kind === "sectionWeight" ? " kg/m" : kind === "weight" ? " kg" : type === "currency" ? ` ${currency}` : ""}`}>{formatted}</span>;
+    return <span className="whitespace-nowrap tabular-nums" title={value == null ? undefined : `${String(value)}${kind === "sectionWeight" ? " kg/m" : kind === "weight" ? " kg" : type === "currency" ? ` ${currency}` : ""}`}>{formatted}</span>;
   }
   if (typeof value === "boolean") return value ? "Yes" : "No";
   return value == null || value === "" ? "-" : String(value);
