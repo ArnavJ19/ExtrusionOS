@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createPhase4Fixture } from "../scripts/lib/fs-phase4-fixture.mjs";
+import { createPhase4Fixture, ids } from "../scripts/lib/fs-phase4-fixture.mjs";
 
 // Owner decisions of 28 Dec 2026: FS-65 (invoice weight basis) and FS-84 (8-year retention), recorded by migration
 // 20261229100000_owner_decisions_28dec.sql. Expected values are the decisions themselves, not read back from the migration.
@@ -11,13 +11,18 @@ test.after(async () => { await f?.close(); });
 // The fixture creates its company after the migration chain has run, so the migration found no company when the chain
 // replayed. Run the migration file itself again inside this test's transaction, now that the company exists.
 const migration = readFileSync(new URL("../supabase/migrations/20261229100000_owner_decisions_28dec.sql", import.meta.url), "utf8");
-test.beforeEach(async () => { await f.start(); await f.seed(migration); });
+test.beforeEach(async () => {
+  await f.start();
+  await f.seed("update companies set name = 'Omalco Extrusion' where id = $1", [ids.company]);
+  await f.seed(migration);
+});
 test.afterEach(async () => { await f.rollback(); });
 const one = async (sql, params = []) => (await f.db.query(sql, params)).rows[0];
 
 test("FS-65 invoices bill actual weighed kg with a 3% allowed difference, recorded as the owner's decision", async () => {
-  const p = await one("select invoice_basis, default_tolerance_percent::float8 tol, decided_by_name, reason from public.weight_basis_policy");
+  const p = await one("select company_id, invoice_basis, default_tolerance_percent::float8 tol, decided_by_name, reason from public.weight_basis_policy");
   assert.ok(p, "policy row exists");
+  assert.equal(p.company_id, ids.company, "recorded for Omalco, not another company");
   assert.equal(p.invoice_basis, "actual_weighed");
   assert.equal(p.tol, 3);
   assert.match(p.decided_by_name, /Owner/);
