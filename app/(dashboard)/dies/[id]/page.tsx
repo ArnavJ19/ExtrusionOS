@@ -38,7 +38,7 @@ function DetailItem({ label, value }: { label: string; value: React.ReactNode })
   return (
     <div>
       <p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500">{label}</p>
-      <div className="mt-1 text-sm font-bold text-slate-950">{value || <span className="text-slate-400">Not Captured</span>}</div>
+      <div className="mt-1 text-sm font-bold text-slate-950">{value || <span className="text-slate-500">Not Captured</span>}</div>
     </div>
   );
 }
@@ -86,10 +86,6 @@ export default async function DieDetailPage({ params, searchParams }: { params: 
 
   return (
     <div className="space-y-6">
-      {!context.dealerId ? <AccessRecordHistory type="dies" id={id} anchor="audit-history" title="Detailed audit history" /> : null}
-      <div className="flex flex-wrap gap-3">
-        <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/dies/${id}`} label={die.die_number} moduleKey="dies" recordId={id} />
-      </div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <Link href="/dies" className="mb-3 inline-flex items-center gap-2 text-sm font-black text-slate-500 transition hover:text-orange"><ArrowLeft className="h-4 w-4" /> Back to Dies</Link>
@@ -105,12 +101,16 @@ export default async function DieDetailPage({ params, searchParams }: { params: 
         <div className="flex flex-wrap gap-2">
         <Link href={`/dies/${die.id}/passport`} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-900 transition hover:border-orange/60">Engineering passport</Link>
         {can(context.role, "update", "dies") && (
-          <Link href={`/dies/${die.id}/edit`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange/20 transition hover:bg-orange/90"><Pencil className="h-4 w-4" /> Edit Die</Link>
+          <Link href={`/dies/${die.id}/edit`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-neutral-800"><Pencil className="h-4 w-4" /> Edit Die</Link>
         )}
         </div>
       </div>
 
       <RecordNextAction context={context} record={{ kind: "die", id, status: die.die_status }} />
+      <div className="flex flex-wrap gap-3">
+        <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/dies/${id}`} label={die.die_number} moduleKey="dies" recordId={id} />
+      </div>
+      {!context.dealerId ? <AccessRecordHistory type="dies" id={id} anchor="audit-history" title="Detailed audit history" /> : null}
       {/* Metrics */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <div className="metric-card"><p className="relative z-[1] text-xs font-black uppercase tracking-[0.14em] text-slate-500">Total Production</p><p className="relative z-[1] mt-3 text-2xl font-black text-slate-950">{formatWeight(die.total_production_kg)}</p></div>
@@ -200,7 +200,7 @@ export default async function DieDetailPage({ params, searchParams }: { params: 
             <CardContent className="space-y-3">
               <DetailItem label="Revision" value={die.drawing_revision} />
               <DetailItem label="Approval" value={die.drawing_approval_status ? <Badge value={die.drawing_approval_status} /> : null} />
-              {die.drawing_url ? <a href={die.drawing_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-black text-orange hover:bg-orange/5">Open Drawing</a> : <p className="text-sm text-slate-400">No drawing uploaded</p>}
+              {die.drawing_url ? <a href={die.drawing_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-black text-orange hover:bg-orange/5">Open Drawing</a> : <p className="text-sm text-slate-500">No drawing uploaded</p>}
             </CardContent>
           </Card>
 

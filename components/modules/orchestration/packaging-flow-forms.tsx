@@ -11,7 +11,7 @@ import { floorText, type FloorLanguage } from "@/lib/i18n/floor";
 import { formatWeight } from "@/lib/utils/format";
 import { fgReceiveSchema, fgTransferSchema, selectedNetKg, tagSchema, MAX_TRANSFER_BUNDLES, type FgCandidate } from "@/lib/workflow/packaging-flow";
 
-const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
+const input = "mt-1 field-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 const Message = ({ message }: { message: { ok: boolean; text: string } | null }) => message
   ? <p role={message.ok ? "status" : "alert"} className={`text-sm font-semibold [overflow-wrap:anywhere] ${message.ok ? "text-emerald-800" : "text-red-800"}`}>{message.text}</p> : null;
 

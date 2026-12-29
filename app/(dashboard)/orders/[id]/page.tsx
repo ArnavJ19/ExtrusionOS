@@ -209,33 +209,34 @@ export default async function OrderDetailPage({ params, searchParams }: { params
     <div className="space-y-6">
       {/* FS-36: who else has this order open, and a refresh when it changes. */}
       {!context.dealerId ? <div className="flex flex-wrap items-center justify-between gap-2"><EditingPresence recordKey={`order:${id}`} me={{ id: context.userId, name: context.fullName ?? "Employee" }} /><LiveRefresh name={`order-${id}`} tables={["orders", "production_jobs", "dispatches"]} /></div> : null}
-      {!context.dealerId ? <AccessRecordHistory type="orders" id={id} anchor="audit-history" title="Detailed audit history" /> : null}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <PageHeader 
+          title={`Order ${order.order_number}`} 
+          description={`Placed on ${formatDate(order.order_date)} for ${order.customers?.company_name || order.customers?.customer_name}`}
+        />
+        <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:pt-2">
+          <Badge value={order.current_stage} />
+          {!context.dealerId && ["owner", "admin"].includes(context.role) ? <Link href={`/quotes/new?repeat_order=${order.id}`} className="inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">Quote again</Link> : null}
+          {!context.dealerId ? <Link href={`/orders/${order.id}/lifecycle`} className="inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">Lifecycle</Link> : null}
+          {can(context.role, "update", "orders") ? <Link href={`/orders/${order.id}/edit`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-neutral-950 px-3 py-2 text-sm font-bold text-white shadow-lg transition hover:bg-neutral-800"><Pencil className="h-4 w-4" /> Edit</Link> : null}
+        </div>
+      </div>
       <RecordNextAction context={context} record={{ kind: "order", id, status: order.current_stage }} />
-      <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/orders/${id}`} label={order.order_number} moduleKey="orders" recordId={id} />
-      <RecordContextLinks role={context.role} links={[
-        { href: `/profitability/orders/${id}`, label: "Order profitability" },
-      ]} />
+      <div className="flex flex-wrap items-center gap-2">
+        <RecordShortcut companyId={context.companyId} userId={context.userId} href={`/orders/${id}`} label={order.order_number} moduleKey="orders" recordId={id} />
+        <RecordContextLinks role={context.role} links={[
+          { href: `/profitability/orders/${id}`, label: "Order profitability" },
+        ]} />
+        {!context.dealerId && ["owner","admin","production_manager","production","factory_manager","inventory_manager"].includes(context.role) ? <Link href={`/orders/${id}/cutting`} className="inline-flex min-h-11 items-center rounded-xl border border-neutral-200 bg-white px-4 text-sm font-bold hover:bg-neutral-50">Plan and record stock cutting</Link> : null}
+        {!context.dealerId && ["owner","admin","production_manager","factory_manager","inventory_manager"].includes(context.role) ? <Link href={`/orders/${id}/stock-plan`} className="inline-flex min-h-11 items-center rounded-xl border border-neutral-200 bg-white px-4 text-sm font-bold hover:bg-neutral-50">Check available stock before producing</Link> : null}
+      </div>
       <CommercialServiceLinks links={serviceLinks} />
-      {!context.dealerId && ["owner","admin","production_manager","production","factory_manager","inventory_manager"].includes(context.role) ? <Link href={`/orders/${id}/cutting`} className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Plan and record stock cutting</Link> : null}
-      {!context.dealerId && ["owner","admin","production_manager","factory_manager","inventory_manager"].includes(context.role) ? <Link href={`/orders/${id}/stock-plan`} className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-bold">Check available stock before producing</Link> : null}
+      {!context.dealerId ? <AccessRecordHistory type="orders" id={id} anchor="audit-history" title="Detailed audit history" /> : null}
       {!context.dealerId && !context.role.startsWith("dealer") ? <TransactionProgressPanel key={`${context.companyId}:${context.userId}:${context.role}:${id}`} orderId={id} scope={`${context.companyId}:${context.userId}:${context.role}`} /> : null}
       {!context.dealerId && !context.role.startsWith("dealer") ? <LinkedDocumentsPanel key={`documents:${context.companyId}:${context.userId}:${context.role}:${id}`} entityType="order" entityId={id} canLink={["owner","admin"].includes(context.role)}/> : null}
       {!context.dealerId && canFollow(context.role, "order") ? <RecordFollow entityType="order" entityId={id} /> : null}
       {!context.dealerId && canRequestException(context.role, "overdue_dispatch") ? <RestrictionPanel exceptionType="overdue_dispatch" entityId={id} /> : null}
       {!context.dealerId ? WORK_STAGES.filter(stage => canReviewRequirements(context.role, stage)).map(stage => <WorkRequirementsPanel key={stage} companyId={context.companyId} role={context.role} stage={stage} orderId={id} />) : null}
-      <div className="flex justify-between items-start">
-        <PageHeader 
-          title={`Order ${order.order_number}`} 
-          description={`Placed on ${formatDate(order.order_date)} for ${order.customers?.company_name || order.customers?.customer_name}`}
-        />
-        <div className="flex items-center gap-2 pt-2">
-          <Badge value={order.current_stage} />
-          {!context.dealerId && ["owner", "admin"].includes(context.role) ? <Link href={`/quotes/new?repeat_order=${order.id}`} className="inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">Quote again</Link> : null}
-          {!context.dealerId ? <Link href={`/orders/${order.id}/lifecycle`} className="inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">Lifecycle</Link> : null}
-          {can(context.role, "update", "orders") ? <Link href={`/orders/${order.id}/edit`} className="inline-flex items-center gap-2 rounded-xl bg-orange px-3 py-2 text-sm font-bold text-white shadow-lg shadow-orange/20 transition hover:bg-orange/90"><Pencil className="h-4 w-4" /> Edit</Link> : null}
-        </div>
-      </div>
-
       <Suspense fallback={null}><FactoryAssistantDraftLink kind="follow_up" id={order.id}>Draft order follow-up</FactoryAssistantDraftLink></Suspense>
       <ErpControlPanel title="Delivery closure" actions={deliveryControls} />
       {showProgress ? <Suspense fallback={<p role="status">Loading order timeline...</p>}>

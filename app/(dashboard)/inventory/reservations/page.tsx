@@ -80,5 +80,5 @@ function Quantity({ weight, length, pieces }: { weight: number; length: number |
 }
 
 function Metric({ label, value, detail }: { label: string; value: string; detail: string }) {
-  return <Card><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-400">{label}</p><p className="mt-2 text-2xl font-black text-slate-950">{value}</p><p className="mt-1 text-xs text-slate-500">{detail}</p></CardContent></Card>;
+  return <Card className="stat-tile"><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">{label}</p><p className="mt-2 text-2xl font-black text-slate-950">{value}</p><p className="mt-1 text-xs text-slate-500">{detail}</p></CardContent></Card>;
 }

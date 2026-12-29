@@ -53,7 +53,7 @@ function MobileTitle({ icon: Icon, title, subtitle }: { icon: typeof Factory; ti
 }
 
 function Mini({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-2xl bg-aluminium p-3"><p className="text-[10px] font-black uppercase text-slate-500">{label}</p><p className="mt-1 font-black text-slate-950">{value}</p></div>;
+  return <div className="rounded-2xl bg-aluminium p-3"><p className="text-xs font-black uppercase text-slate-500">{label}</p><p className="mt-1 font-black text-slate-950">{value}</p></div>;
 }
 
 function totalScrapWeight(records: Record<string, any>[] | null | undefined) {

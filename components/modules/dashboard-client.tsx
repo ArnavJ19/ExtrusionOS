@@ -91,16 +91,16 @@ export function DashboardTabs({
 
       {activeTab === "owner" ? (
         <div className="animate-in fade-in space-y-6">
-          <div className="grid gap-6 xl:grid-cols-[1.45fr_1fr]">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
             <Card>
               <CardContent>
                 <SectionHeading title="Activity Counts" action="MTD" />
-                <div className="mt-7 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                <div className="mt-7 flex flex-col gap-8 2xl:flex-row 2xl:items-end 2xl:justify-between">
                   <div>
                     <p className="text-5xl font-bold tracking-tight text-neutral-950"><NumberTicker value={monthlyQuoteCount + monthlyOrderCount + dispatchCount} duration={1000} /></p>
                     <p className="mt-3 text-sm font-medium text-neutral-500">Quote, order and shipment events through today; one order can have several events</p>
                   </div>
-                  <div className="grid w-full gap-5 sm:grid-cols-3 lg:w-[26rem] lg:shrink-0">
+                  <div className="grid w-full gap-5 sm:grid-cols-3 2xl:w-[26rem] 2xl:shrink-0">
                     <ActivityGrid title="Quotes" active={monthlyQuoteCount} />
                     <ActivityGrid title="Orders" active={monthlyOrderCount} />
                     <ActivityGrid title="Dispatch" active={dispatchCount} />
@@ -112,7 +112,7 @@ export function DashboardTabs({
             <Card>
               <CardContent>
                 <SectionHeading title="Order Stage Distribution" action="Current" />
-                <div className="mt-6 grid gap-6 sm:grid-cols-[190px_1fr] sm:items-center">
+                <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-[190px_minmax(0,1fr)] sm:items-center">
                   <DonutChart total={orderDistributionTotal} segments={orderStageDistribution.map((row: { count: number }) => row.count)} />
                   <div className="space-y-4">
                     {orderStageDistribution.map((row: { stage: string; count: number }) => <ProgressItem key={row.stage} icon={FileText} label={row.stage.replaceAll("_", " ")} value={row.count} total={totalStatus} color="bg-neutral-950" />)}
@@ -125,7 +125,7 @@ export function DashboardTabs({
 
           <StockPosition stock={stock} />
 
-          <div className="grid gap-6 xl:grid-cols-[0.8fr_1.25fr_1fr]">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.25fr)_minmax(0,1fr)]">
             <Card>
               <CardContent>
                 <SectionHeading title="Tasks / Approvals" />
@@ -173,7 +173,7 @@ export function DashboardTabs({
       ) : null}
 
       {activeTab === "sales" ? (
-        <div className="animate-in fade-in grid gap-6 xl:grid-cols-[1fr_1fr]">
+        <div className="animate-in fade-in grid grid-cols-1 gap-6 xl:grid-cols-2">
           <Card>
             <CardContent>
               <SectionHeading title="Sales Pipeline" href="/quotes" />
@@ -207,7 +207,7 @@ export function DashboardTabs({
       ) : null}
 
       {activeTab === "operations" ? (
-        <div className="animate-in fade-in grid gap-6 xl:grid-cols-[1fr_1fr]">
+        <div className="animate-in fade-in grid grid-cols-1 gap-6 xl:grid-cols-2">
           <Card>
             <CardContent>
               <SectionHeading title="Operations Snapshot" href={operationsHref} />
@@ -230,7 +230,7 @@ export function DashboardTabs({
                         <p className="truncate text-sm font-semibold text-neutral-950">{item.item_code}</p>
                         <p className="mt-1 truncate text-xs font-medium text-neutral-500">{item.item_name}</p>
                       </div>
-                      <Boxes className="h-4 w-4 text-neutral-400" />
+                      <Boxes className="h-4 w-4 text-neutral-500" />
                     </div>
                     <div className="mt-4 h-2 rounded-full bg-neutral-100">
                       <div className="h-full max-w-full rounded-full bg-[#f43f5e]" style={{ width: `${barPercent(item.current_stock ?? 0, Math.max(Number(item.reorder_level ?? 1), 1), 8)}%` }} />
@@ -337,7 +337,7 @@ function StatCard({ icon: Icon, label, rawValue, change, comparison, tone }: { i
       </div>
       <div className="mt-8 flex items-end gap-3">
         <p className="text-4xl font-bold tracking-tight text-neutral-950"><NumberTicker value={rawValue} duration={1000} /></p>
-        <span className={cn("mb-1 rounded-full px-2 py-1 text-[11px] font-bold", toneClass)}>{change}</span>
+        <span className={cn("mb-1 rounded-full px-2 py-1 text-xs font-bold", toneClass)}>{change}</span>
       </div>
       <p className="mt-3 text-sm font-medium text-neutral-500">{comparison}</p>
     </div>
@@ -379,7 +379,7 @@ function DonutChart({ total, segments }: { total: number; segments: number[] }) 
   return (
     <div className="mx-auto flex h-44 w-44 items-center justify-center rounded-full" style={{ background: `conic-gradient(${gradient || "#eeeeee 0% 100%"})` }}>
       <div className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-white shadow-inner">
-        <p className="text-xs font-semibold text-neutral-400">Total</p>
+        <p className="text-xs font-semibold text-neutral-500">Total</p>
         <p className="text-4xl font-bold tracking-tight text-neutral-950"><NumberTicker value={total} duration={800} /></p>
       </div>
     </div>
@@ -419,7 +419,7 @@ function EventItem({ time, title, meta, accent }: { time: string; title: string;
   return (
     <div className="relative rounded-2xl border border-neutral-100 bg-white p-4 pl-5 transition hover:border-neutral-200 hover:bg-neutral-50">
       <span className={cn("absolute left-0 top-4 h-10 w-1 rounded-r-full", accent)} />
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">{time}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500">{time}</p>
       <p className="mt-2 text-sm font-semibold text-neutral-950">{title}</p>
       <p className="mt-1 text-xs font-medium text-neutral-500">{meta}</p>
     </div>
@@ -430,7 +430,7 @@ function MiniMetric({ label, value }: { label: string; value: string | number })
   const isNumeric = typeof value === "number";
   return (
     <div className="rounded-2xl border border-neutral-100 bg-neutral-50/70 p-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500">{label}</p>
       <p className="mt-3 text-3xl font-bold tracking-tight text-neutral-950">{isNumeric ? <NumberTicker value={value} /> : value}</p>
     </div>
   );

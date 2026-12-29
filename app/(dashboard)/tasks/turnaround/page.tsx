@@ -46,7 +46,7 @@ export default async function TurnaroundPage({ searchParams }: { searchParams: P
           </thead>
           <tbody className="divide-y divide-slate-100">
             {targets.data.map((target) => (
-              <tr key={target.task_kind} className={target.is_active ? "" : "text-slate-400"}>
+              <tr key={target.task_kind} className={target.is_active ? "" : "text-slate-500"}>
                 <td className="px-4 py-3 font-bold">{taskKindLabel(target.task_kind)}{target.is_active ? "" : " (inactive)"}</td>
                 <td className="px-4 py-3">{target.response_minutes === null ? "-" : formatMinutes(target.response_minutes)}</td>
                 <td className="px-4 py-3">{formatMinutes(target.completion_minutes)}</td>

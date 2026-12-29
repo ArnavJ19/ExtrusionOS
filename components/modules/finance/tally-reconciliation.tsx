@@ -5,10 +5,15 @@ import { useState, useTransition } from "react";
 import { fmtWhen, inr } from "@/lib/order-to-cash/commands";
 import { buttonClass, Empty, Failure, inputClass, Loading, Message, Pager, Pill, Section, useApRead } from "@/components/modules/order-to-cash/ui";
 
+type Row = {
+  ledger: string | null; eos: number; tally: number | null; difference: number | null; state: string;
+} & ({ party_kind: "customer" | "supplier"; party_id: string; party_name: string } |
+  { party_kind?: undefined; customer_id: string; customer: string });
+
 type Read = {
   imported: boolean; total_count: number; differences: number; export_changed: boolean;
   recorded_at: string; recorded_by: string; file_sha256: string;
-  rows: { customer_id: string; customer: string; ledger: string | null; eos: number; tally: number | null; difference: number | null; state: string }[];
+  rows: Row[];
 };
 
 export type TrialBalanceUpload = (form: FormData) => Promise<{ success: true } | { success: false; error: string }>;
@@ -20,7 +25,7 @@ export function TallyReconciliation({ initialDate, revision, upload }: { initial
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const read = useApRead<Read>("fs_finance_tally", "reconciliation", { period_end: period, page }, [revision]);
   const data = read.data;
-  return <Section id="tally-reconciliation" title="Tally trial balance reconciliation" description="Compare closing customer ledger balances as of the selected date."
+  return <Section id="tally-reconciliation" title="Tally trial balance reconciliation" description="Compare closing customer and purchase-linked supplier balances as of the selected date. Debit balances are positive and credit balances are negative. Other supplier expenses need separate review."
     actions={<Link href="/invoices/periods" className="inline-flex min-h-11 items-center text-sm font-bold underline">Month close</Link>}>
     <form className="grid gap-2 sm:grid-cols-3 sm:items-end" onSubmit={event => {
       event.preventDefault();
@@ -48,13 +53,19 @@ export function TallyReconciliation({ initialDate, revision, upload }: { initial
       {data.export_changed ? <p className="text-sm font-semibold text-amber-900">Vouchers changed after this import. Refresh the trial balance in Tally and import it again.</p> : null}
       <div className="overflow-x-auto rounded-xl border">
         <table className="w-full min-w-[620px] text-left text-sm">
-          <thead className="bg-neutral-50 text-neutral-700"><tr>{["Customer", "Tally ledger", "ExtrusionOS", "Tally", "Difference", "Result"].map(h => <th className="p-2" key={h}>{h}</th>)}</tr></thead>
-          <tbody>{data.rows.map(row => <tr key={row.customer_id} className="border-t">
-            <td className="p-2"><Link className="font-semibold underline" href={`/customers/${row.customer_id}`}>{row.customer}</Link></td>
-            <td className="p-2">{row.ledger ?? "Unmapped"}</td><td className="p-2">{inr(row.eos)}</td>
-            <td className="p-2">{row.tally == null ? "Missing" : inr(row.tally)}</td><td className="p-2">{row.difference == null ? "—" : inr(row.difference)}</td>
-            <td className="p-2"><Pill value={row.state === "Matched" ? "posted" : "blocked"} label={row.state} /></td>
-          </tr>)}</tbody>
+          <thead className="bg-neutral-50 text-neutral-700"><tr>{["Customer / supplier", "Tally ledger", "ExtrusionOS", "Tally", "Difference", "Result"].map(h => <th className="p-2" key={h}>{h}</th>)}</tr></thead>
+          <tbody>{data.rows.map(row => {
+            const isSupplier = row.party_kind === "supplier";
+            const partyId = row.party_kind ? row.party_id : row.customer_id;
+            const partyName = row.party_kind ? row.party_name : row.customer;
+            const partial = isSupplier && ["Other supplier expenses need review", "Supplier bill history needs review"].includes(row.state);
+            return <tr key={`${isSupplier ? "supplier" : "customer"}:${partyId}`} className="border-t">
+              <td className="p-2"><Link className="font-semibold underline" href={`/${isSupplier ? "vendors" : "customers"}/${partyId}`}>{partyName}</Link></td>
+              <td className="p-2">{row.ledger ?? "Unmapped"}</td><td className="p-2">{inr(row.eos)}{partial ? <span className="block text-xs">Partial balance</span> : null}</td>
+              <td className="p-2">{row.tally == null ? "Missing" : inr(row.tally)}</td><td className="p-2">{row.difference == null ? "—" : inr(row.difference)}</td>
+              <td className="p-2"><Pill value={row.state === "Matched" ? "posted" : "blocked"} label={row.state} /></td>
+            </tr>;
+          })}</tbody>
         </table>
       </div>
       <Pager page={page} total={data.total_count} onPage={setPage} />

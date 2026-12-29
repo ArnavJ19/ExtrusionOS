@@ -67,7 +67,7 @@ export function DraftJobsClient() {
         : <ul className="space-y-2">{data.rows.map(d => <li key={d.id} className="rounded-xl border border-neutral-200 p-3">
           <button type="button" onClick={() => setOpenId(openId === d.id ? null : d.id)} className="flex w-full flex-wrap items-center justify-between gap-2 text-left" aria-expanded={openId === d.id}>
             <span className="min-w-0"><span className="font-bold">{d.die_number ? `Die ${d.die_number}` : "Die to choose"}</span> · {d.profile} · {d.alloy ?? "—"} {d.temper ?? ""}
-              <span className="block text-sm text-neutral-600">{d.open_lines} line(s) · {kg(d.open_kg)} · earliest due {fmtDay(d.earliest_due)} · {d.orders.join(", ")}{d.held_orders ? ` · ${d.held_orders} on credit hold` : ""}</span></span>
+              <span className="block text-sm text-neutral-600">{d.open_lines} line(s) · {kg(d.open_kg)} {d.earliest_due ? ` · earliest due ${fmtDay(d.earliest_due)}` : ""}{d.orders.length ? ` · ${d.orders.join(", ")}` : ""}{d.held_orders ? ` · ${d.held_orders} on credit hold` : ""}</span></span>
             <span className="text-sm font-semibold underline">{openId === d.id ? "Close" : "Review"}</span>
           </button>
           {openId === d.id ? <div className="mt-2"><DraftDetail id={d.id} onChanged={() => void reload()} /></div> : null}

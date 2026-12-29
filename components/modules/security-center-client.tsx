@@ -58,5 +58,5 @@ function EventTable({ rows, columns, render }: { rows: Record<string, any>[]; co
 }
 
 function Metric({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
-  return <Card className={highlight ? "border-orange/40" : undefined}><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-400">{label}</p><p className={`mt-2 text-2xl font-black ${highlight ? "text-orange" : "text-slate-950"}`}>{value}</p></CardContent></Card>;
+  return <Card className={highlight ? "stat-tile border-orange/40" : "stat-tile"}><CardContent><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">{label}</p><p className={`mt-2 text-2xl font-black ${highlight ? "text-orange" : "text-slate-950"}`}>{value}</p></CardContent></Card>;
 }

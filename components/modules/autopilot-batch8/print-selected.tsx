@@ -58,7 +58,7 @@ export function PrintSelectedBar({ kind, selection, pageRows, singleDay }: { kin
     if (!result.ok) setError({ text: result.error, problems: result.problems });
   }
   const dayLabel = singleDay ? new Date(`${singleDay}T00:00:00Z`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", timeZone: "UTC" }) : null;
-  return <div className="flex flex-wrap items-center gap-2 px-4 pt-3 text-sm" aria-label={`Print ${PRINT_LABEL[kind].many}`}>
+  return <div className="flex flex-wrap items-center gap-2 px-4 py-3 text-sm" aria-label={`Print ${PRINT_LABEL[kind].many}`}>
     <label className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3"><input type="checkbox" checked={allOnPage} disabled={!pageRows.length} onChange={e => selection.setMany(pageRows, e.target.checked)} /> Select this page</label>
     <button type="button" disabled={busy || !count} onClick={() => void print({ kind, ids: [...selection.selected.keys()] })} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-neutral-950 px-3 font-semibold text-white disabled:opacity-50">
       <Printer className="h-4 w-4" />{busy ? "Preparing…" : `Print selected${count ? ` (${count})` : ""}`}</button>

@@ -590,3 +590,82 @@ do $$ declare v text; begin
     and not exists (select 1 from private.fs_state_columns s where (s.table_name, s.column_name) = (c.table_name, c.column_name) and s.free_text_reason is not null);
   if v is not null then raise exception 'FS-104 contract: state columns without a list: %', v; end if;
 end $$;
+
+-- Core pilot quote approval coverage.
+do $$
+begin
+  if has_function_privilege('anon', 'private.pilot_missing_quote_approval_types(uuid)', 'execute')
+     or has_function_privilege('authenticated', 'private.pilot_missing_quote_approval_types(uuid)', 'execute')
+     or has_function_privilege('service_role', 'private.pilot_missing_quote_approval_types(uuid)', 'execute') then
+    raise exception 'Core pilot contract: quote approval coverage is private to the acceptance gate';
+  end if;
+  if has_function_privilege('authenticated', 'private.exact_quote_invoice_goods_amount(public.packing_list_items,text,numeric,numeric,numeric)', 'execute')
+     or has_function_privilege('authenticated', 'private.lock_exact_quote_invoice_order(uuid,uuid)', 'execute')
+     or has_function_privilege('anon', 'private.exact_quote_invoice_goods_amount(public.packing_list_items,text,numeric,numeric,numeric)', 'execute') then
+    raise exception 'Core pilot contract: quote-based allocation and its order lock are private to invoice workflows';
+  end if;
+  if strpos(pg_get_functiondef('private.save_invoice_atomic(uuid,jsonb,jsonb,boolean)'::regprocedure), 'private.lock_exact_quote_invoice_order') = 0
+     or strpos(pg_get_functiondef('private.save_reviewed_invoice_atomic(uuid,jsonb,jsonb,boolean)'::regprocedure), 'private.lock_exact_quote_invoice_order') = 0 then
+    raise exception 'Core pilot contract: invoice review and save must share the accepted-quote order lock';
+  end if;
+  if has_function_privilege('authenticated','private.issue_work_order_spare(uuid,uuid,jsonb)','execute')
+     or has_function_privilege('anon','private.issue_work_order_spare(uuid,uuid,jsonb)','execute')
+     or not (select relrowsecurity from pg_class where oid='private.work_order_spare_issue_requests'::regclass)
+     or has_table_privilege('authenticated','private.work_order_spare_issue_requests','insert') then
+    raise exception 'Core pilot contract: actual work-order spare issue must use the authenticated engineering gateway';
+  end if;
+  if has_function_privilege('anon','private.pilot_purchase_receipt_match(uuid,uuid,uuid)','execute')
+     or has_function_privilege('authenticated','private.pilot_purchase_receipt_match(uuid,uuid,uuid)','execute')
+     or has_function_privilege('service_role','private.pilot_purchase_receipt_match(uuid,uuid,uuid)','execute') then
+    raise exception 'Core pilot contract: certified receipt matching is private to the purchase lifecycle';
+  end if;
+  if has_table_privilege('authenticated','public.foundry_batches','update')
+     or has_function_privilege('anon','public.save_foundry_record(text,uuid,uuid,timestamptz,jsonb)','execute')
+     or strpos(pg_get_functiondef('public.save_foundry_record(text,uuid,uuid,timestamptz,jsonb)'::regprocedure),'''charge_basis''')=0 then
+    raise exception 'Core pilot contract: weighed heat creation and progression use the scoped foundry save command';
+  end if;
+  if has_function_privilege('anon','private.pilot_tally_supplier_rows(uuid,date,jsonb)','execute')
+     or has_function_privilege('authenticated','private.pilot_tally_supplier_rows(uuid,date,jsonb)','execute')
+     or has_function_privilege('service_role','private.pilot_tally_supplier_rows(uuid,date,jsonb)','execute')
+     or strpos(pg_get_functiondef('private.ap5_close_checklist(uuid,date)'::regprocedure),'private.pilot_tally_supplier_rows')=0 then
+    raise exception 'Core pilot contract: supplier comparison is private and feeds the month close';
+  end if;
+  if has_table_privilege('authenticated','public.accounting_period_locks','insert')
+     or has_table_privilege('authenticated','public.accounting_period_locks','update')
+     or has_table_privilege('authenticated','public.accounting_period_locks','delete')
+     or strpos(pg_get_functiondef('private.set_books_locked_through(date,text)'::regprocedure),'The books lock cannot move back')=0 then
+    raise exception 'Core pilot contract: lifetime books lock advances only and history is closed to direct client writes';
+  end if;
+  if has_function_privilege('authenticated','private.core_pilot_press_move_hold(public.production_plan_slots)','execute')
+     or has_function_privilege('anon','private.core_pilot_guard_released_slot_move()','execute')
+     or has_function_privilege('service_role','private.core_pilot_guard_released_slot_move()','execute')
+     or has_table_privilege('authenticated','public.schedule_change_requests','update')
+     or (select count(*) from pg_trigger where tgrelid='public.production_plan_slots'::regclass and tgenabled<>'D'
+          and tgname in ('ab_core_pilot_guard_released_slot_move','ab_core_pilot_guard_released_slot_delete'))<>2
+     or strpos(pg_get_functiondef('public.aps_command(text,jsonb)'::regprocedure),'private.core_pilot_press_move_hold')=0 then
+    raise exception 'Core pilot contract: released press revisions require an active hold, approved request and protected application proof';
+  end if;
+  if has_function_privilege('authenticated','private.core_pilot_post_finishing_explanation()','execute')
+     or has_function_privilege('anon','private.core_pilot_keep_finishing_explanation()','execute')
+     or has_function_privilege('service_role','private.core_pilot_post_finishing_explanation()','execute')
+     or has_table_privilege('authenticated','public.finishing_custody_adjustments','update')
+     or has_table_privilege('service_role','public.finishing_custody_adjustments','insert')
+     or (select count(*) from pg_trigger where tgrelid='public.finishing_custody_adjustments'::regclass and tgenabled<>'D'
+          and tgname in ('core_pilot_finishing_explanation_post','core_pilot_finishing_explanation_history'))<>2 then
+    raise exception 'Core pilot contract: finishing settlement and reversal must post through the protected custody journal';
+  end if;
+  if has_function_privilege('authenticated','private.core_pilot_sync_vendor_settlement()','execute')
+     or has_function_privilege('service_role','private.fs_post_vendor_ledger_balance(uuid,uuid,text,date,uuid)','execute')
+     or has_table_privilege('authenticated','private.fs_vendor_custody_rows','select')
+     or not exists (select 1 from pg_trigger where tgrelid='public.finishing_custody_adjustments'::regclass
+          and tgname='zz_core_pilot_sync_vendor_settlement' and tgenabled<>'D') then
+    raise exception 'Core pilot contract: the vendor stock projection must follow the posted custody settlement only';
+  end if;
+  if strpos(pg_get_functiondef('private.enforce_accounting_period_lock()'::regprocedure),'from public.companies where id = v_company for key share')=0
+     or strpos(pg_get_functiondef('private.ap5_previous_period(text,jsonb)'::regprocedure),'from public.companies where id = c.company_id for update')=0
+     or strpos(pg_get_functiondef('private.ap_open_reopen(uuid,date)'::regprocedure),'clock_timestamp()')=0
+     or has_function_privilege('authenticated','private.ap_open_reopen(uuid,date)','execute')
+     or (select count(*) from pg_trigger where tgfoid='private.enforce_accounting_period_lock()'::regprocedure and tgenabled='O')<>8 then
+    raise exception 'Core pilot contract: dated finance postings wait for month close and reclose, and expired correction windows stay closed';
+  end if;
+end $$;

@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { acceptanceAction } from "@/lib/actions/acceptance";
 import type { GateKey } from "@/lib/go-live/acceptance";
 
-const field = "min-h-11 w-full rounded-xl border px-3";
+const field = "min-h-11 field-full rounded-xl border px-3";
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 
 function useSubmit() {

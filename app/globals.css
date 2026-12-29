@@ -25,7 +25,7 @@
   --graphite: #2f3137;
   --aluminium: #f3f3f4;
   --aluminium-deep: #e5e7eb;
-  --orange: #8b5cf6;
+  --orange: #7c3aed;
   /* NOV-082 density tokens. Compact only applies where a precise pointer exists; touch screens keep comfortable controls. */
   --density-control-y: 0.625rem;
   --density-row-y: 1rem;
@@ -53,9 +53,17 @@ body {
   box-sizing: border-box;
 }
 
+@layer base {
+  /* Browser-default 13px checkboxes are hard to hit and to see; sized utilities still override this. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply h-4 w-4 shrink-0;
+  }
+}
+
 @layer components {
   .form-label {
-    @apply text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500;
+    @apply text-xs font-semibold uppercase tracking-[0.06em] text-neutral-600;
   }
 
   .form-input {
@@ -87,6 +95,104 @@ body {
 
   .form-input[type="checkbox"] {
     @apply h-4 w-4 rounded border-neutral-300 text-neutral-950 shadow-none focus:ring-neutral-950/10;
+  }
+
+  .action-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-900 transition hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .action-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* A wide table or chart inside a grid cell scrolls in its own box instead of stretching the page. */
+  .grid > * {
+    min-width: 0;
+  }
+
+  /* Hidden labels inside a scrolling table stay inside it instead of widening the page. */
+  .overflow-x-auto {
+    position: relative;
+  }
+
+  /* Status pills keep their shape beside long text. */
+  .flex > span.rounded-full {
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+
+  /* Plain tables often pad only the first cell; the rest of the row lines up with it. */
+  tr > :is(td, th):first-child:is(.py-1, .py-2) ~ :is(td, th):not([class*="py-"], [class*="p-"]) {
+    padding-block: 0.5rem;
+  }
+  tr > .py-1:first-child ~ :is(td, th):not([class*="py-"], [class*="p-"]) {
+    padding-block: 0.25rem;
+  }
+  tr > :is(td, th):first-child:is(.py-1, .py-2):not([class*="px-"], [class*="pr-"]),
+  tr > :is(td, th):first-child:is(.py-1, .py-2) ~ :is(td, th):not([class*="px-"], [class*="p-"], [class*="pr-"], :last-child) {
+    padding-inline-end: 0.75rem;
+  }
+
+  /* Fields in one form row line up at the bottom when one label wraps to two lines. */
+  .grid:not(:has(> label > textarea, > label > :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select):not(:last-child)))
+    > label:has(> :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select):last-child) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  /* A text link beside fields and buttons sits on their middle line, not under it. */
+  .items-end > a[class~="underline"] {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+  }
+
+  /* Default field width. It sits in the components layer so a page can still narrow the field with w-40, w-auto and so on. */
+  .field-full {
+    width: 100%;
+  }
+
+  /* A field sits under its label, buttons beside labelled fields line up with the field, and icons keep their size. */
+  :where(label:not(.flex, .inline-flex, .grid)) > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), select, textarea) {
+    display: block;
+  }
+
+  form.flex:not(.flex-col):has(> label) > button,
+  form.grid:has(> label) > button {
+    align-self: end;
+    min-height: 2.75rem;
+  }
+
+  /* Text on a pale tint of its own colour stays readable. */
+  :is(.bg-emerald-50, .bg-emerald-100, .bg-green-50).text-emerald-600, :is(.bg-emerald-50, .bg-green-50).text-green-600 { color: #065f46; }
+  :is(.bg-sky-50, .bg-blue-50).text-sky-600, .bg-blue-50.text-blue-600 { color: #075985; }
+  :is(.bg-yellow-50, .bg-amber-50).text-yellow-600, .bg-amber-50.text-amber-600 { color: #854d0e; }
+  .bg-orange-50.text-orange-600 { color: #9a3412; }
+  :is(.bg-rose-50, .bg-red-50):is(.text-rose-600, .text-red-600) { color: #9f1239; }
+
+  :where(.flex, .inline-flex) > :where(svg) {
+    flex-shrink: 0;
+  }
+
+  /* Pagers: the page number sits level with its buttons, and text links are easy to tap. */
+  .flex:has(> button:first-child + span:nth-child(2) + button:last-child) {
+    align-items: center;
+  }
+
+  nav[aria-label$="pages" i] > a {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+  }
+
+  /* Every page starts at the same left edge as the rest of the app, however wide it is. */
+  .page-body > .mx-auto:is(.max-w-3xl, .max-w-4xl, .max-w-5xl, .max-w-6xl, .max-w-7xl) {
+    margin-inline: 0;
+  }
+
+  .page-body > .mx-auto.max-w-5xl {
+    max-width: 72rem;
   }
 
   .surface-panel {
@@ -155,3 +261,43 @@ body {
 .floor-high-contrast .bg-slate-950 *, .floor-high-contrast .bg-slate-900 * { color: #fff !important; }
 .floor-high-contrast .bg-amber-500 { background-color: #ffb000 !important; }
 .floor-high-contrast .bg-amber-500 * { color: #000 !important; }
+
+/* A plain "not available" message under a page's links reads as a notice, not as a line stuck to them. */
+.page-body :is(nav, a) + p[role="alert"]:not([class]),
+.page-body > p[role="alert"]:not([class]), .page-body :is(main, section) > p[role="alert"]:not([class]):first-child {
+  margin-top: 1rem; border: 1px solid #fde68a; border-radius: 1rem; background: #fffbeb; padding: 0.875rem 1rem;
+  font-size: 0.875rem; font-weight: 600; line-height: 1.375rem; color: #78350f;
+}
+.page-body p[role="alert"]:not([class]) + :is(section, a) { margin-top: 1rem; }
+.page-body p[role="alert"]:not([class]) + a { display: inline-block; }
+
+/* Long ids may break anywhere; the ordinary words beside them may not. */
+.page-body .break-all { word-break: normal; overflow-wrap: anywhere; }
+
+/* Phones: figures sit two to a row, and wide tables keep readable columns and scroll sideways instead of being crushed. */
+@media (max-width: 639px) {
+  .metric-card { padding: 0.875rem 1rem; border-radius: 1.125rem; }
+  .grid:has(> :is(.metric-card, .stat-tile)):not(:has(> :not(.metric-card, .stat-tile))) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .grid:has(> :is(.metric-card, .stat-tile)):not(:has(> :not(.metric-card, .stat-tile))) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .stat-tile > div:only-child { padding: 0.875rem 1rem; }
+  .metric-card > p:nth-of-type(2) { margin-top: 0.375rem; font-size: 1.25rem; line-height: 1.75rem; overflow-wrap: anywhere; }
+  /* A wrapping row never squeezes its text or fields to a sliver: they take a new line instead. */
+  .flex-wrap > .flex-1 { flex-basis: 12rem; }
+  .flex-wrap > label:has(> :is(input:not([type="checkbox"], [type="radio"]), select, textarea)) { flex: 1 1 8.5rem; min-width: 0; }
+  .flex-wrap > label > :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { width: 100%; margin-inline: 0; }
+  /* An empty table shows its message on screen, not half-way along the scroll. */
+  .overflow-x-auto > table:has(> tbody > tr:only-child > td[colspan]:only-child) { min-width: 0 !important; }
+  .overflow-x-auto > table > tbody > tr:only-child > td[colspan]:only-child { text-align: left; }
+  .overflow-x-auto > table:has(tr > :nth-child(4)) { min-width: 34rem; }
+  .overflow-x-auto > table:has(tr > :nth-child(4)) :is(td, th):not(:has(input[type="checkbox"]), :empty) { min-width: 5.5rem; }
+  .overflow-x-auto > table:has(tr > :nth-child(4)) :is(td, th):first-child:not(:has(input[type="checkbox"]), :empty) { min-width: 8rem; }
+  .overflow-x-auto > table:has(tr > :nth-child(6)) { min-width: 46rem; }
+  .overflow-x-auto > table:has(tr > :nth-child(8)) { min-width: 60rem; }
+  .overflow-x-auto > table:has(tr > :nth-child(11)) { min-width: 78rem; }
+  /* Short tables that hold a form in a row become one card per row. */
+  .overflow-x-auto > table.table-cards { min-width: 0 !important; }
+  .table-cards thead { display: none; }
+  .table-cards :is(tbody, tr, td) { display: block; }
+  .table-cards tr { padding: 0.75rem; }
+  .table-cards td { padding: 0.25rem 0 !important; }
+}

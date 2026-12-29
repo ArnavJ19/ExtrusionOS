@@ -11,7 +11,7 @@ import { formatWeight } from "@/lib/utils/format";
 import { COMPLAINT_CATEGORIES, COMPLAINT_CATEGORY_LABELS, QUALITY_CATEGORIES, SEVERITIES, SEVERITY_DUE_DAYS, complaintCandidatesSchema, complaintDetailSchema,
   receiptDiscrepancy, type ComplaintCandidates } from "@/lib/workflow/delivery-closure";
 
-const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
+const input = "mt-1 field-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 type Message = { ok: boolean; text: string } | null;
 const Note = ({ message }: { message: Message }) => message
   ? <p role={message.ok ? "status" : "alert"} className={`text-sm font-semibold [overflow-wrap:anywhere] ${message.ok ? "text-emerald-800" : "text-red-800"}`}>{message.text}</p> : null;

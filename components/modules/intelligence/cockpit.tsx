@@ -25,7 +25,7 @@ type Trend = { weeks: Record<string, { days: number; production_kg: number; disp
 function Tile({ href, label, value, metric, hint, hintMetric, bad }: { href: string; label: string; value: string; metric?: MetricDefinition; hint?: string; hintMetric?: MetricDefinition; bad?: boolean }) {
   return <div className="relative min-w-0 rounded-2xl border border-neutral-200 bg-white p-3 hover:border-orange/60">
     <div className="text-xs font-bold uppercase text-neutral-500">{metric ? <KpiInfo metric={metric} label={label} /> : label}</div>
-    <Link href={href} aria-label={`${label} ${value}`} className={`mt-1 block text-xl font-black tabular-nums after:absolute after:inset-0 ${bad ? "text-rose-700" : ""}`}>{value}</Link>
+    <Link href={href} aria-label={`${label} ${value}`} className={`mt-1 block text-base font-black tabular-nums [overflow-wrap:anywhere] sm:text-xl after:absolute after:inset-0 ${bad ? "text-rose-700" : ""}`}>{value}</Link>
     {hint ? <div className="mt-0.5 text-xs text-neutral-600">{hintMetric ? <KpiInfo metric={hintMetric} label={hint} /> : hint}</div> : null}
   </div>;
 }
@@ -46,7 +46,7 @@ export function CockpitClient() {
       <button type="button" className={secondaryClass} onClick={async () => { try { await navigator.clipboard.writeText(brief); setMessage({ tone: "ok", text: "Brief copied." }); } catch { setMessage({ tone: "error", text: "Copy is not available in this browser; select the text below." }); } }}>Copy brief</button>
     </div>
     <Message value={message} />
-    <Section title="Yesterday" description={`From the morning digest of ${fmtDay(v.digest_date)}, generated ${new Date(v.digest_generated_at).toLocaleString("en-IN")}. Every figure follows the KPI dictionary, so it matches Command Center, analytics and the MIS pack.`}>
+    <Section title="Yesterday" description={`From the morning digest of ${fmtDay(v.digest_date)}, generated ${new Date(v.digest_generated_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}. Every figure follows the KPI dictionary, so it matches Command Center, analytics and the MIS pack.`}>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Tile href="/production" label="Completed production" metric={METRICS.production_completed_kg} value={y.production_kg === null ? "—" : tonnes(y.production_kg)} hintMetric={METRICS.recovery} hint={y.recovery_percent === null ? `Recovery unknown (${y.recovery_missing_jobs} job(s) without billet input)` : `Recovery ${pct(y.recovery_percent)}`} />
         <Tile href="/dispatches" label="Shipped weight" metric={METRICS.shipped_kg} value={tonnes(y.dispatch_kg)} hintMetric={METRICS.invoiced_value} hint={`Net invoiced ${inr(y.invoiced)}`} />
@@ -54,7 +54,7 @@ export function CockpitClient() {
         <Tile href="/payments/reminders" label="Overdue receivables" metric={METRICS.receivables_overdue} value={inr(y.overdue)} bad={Number(y.overdue) > 0} />
       </div>
     </Section>
-    <Section title="Now" description={`Live as of ${new Date(v.as_of).toLocaleTimeString("en-IN")}.`}>
+    <Section title="Now" description={`Live as of ${new Date(v.as_of).toLocaleTimeString("en-IN", { timeStyle: "short", timeZone: "Asia/Kolkata" })}.`}>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Tile href="/insights/order-book" label="Order book" value={tonnes(v.order_book.open_kg)} hint={v.order_book.presses.filter(p => p.days_of_load !== null).map(p => `${p.press} ${p.days_of_load} d`).join(" · ") || "Press capacity not set"} />
         <Tile href="/production/material-plan" label="Billet stock" value={v.billet.days === null ? kgText(v.billet.free_kg) : `${v.billet.days} days`} hint={v.billet.daily_use_kg ? `${kgText(v.billet.free_kg)} at ${kgText(v.billet.daily_use_kg)}/day` : "No completed jobs with billet input in 30 days"} bad={v.billet.days !== null && v.billet.days < 3} />

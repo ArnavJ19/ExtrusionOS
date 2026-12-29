@@ -33,7 +33,7 @@ export function MaterialPlanClient({ canApprove }: { canApprove: boolean }) {
         {v.lines.length ? <ul className="divide-y rounded-xl border text-sm">{v.lines.map(l => <li key={l.line_key} className="flex flex-wrap items-center justify-between gap-2 p-3">
           <span><Pill value={l.action === "cast" ? "prepared" : "open"} label={l.action === "cast" ? "Cast" : "Buy"} /> <b>{l.label}</b>{l.need_by ? ` · needed from the week of ${fmtDay(l.need_by)}` : ""}</span>
           <span className="tabular-nums font-bold">{l.unit === "kg" ? kgText(l.quantity) : `${l.quantity} ${l.unit}`}</span></li>)}</ul> : <Empty>Nothing to buy or cast: stock and incoming cover the next {v.weeks} weeks.</Empty>}
-        {v.approved ? <p className="text-sm">Approved by {v.approved.approved_by} on {new Date(v.approved.approved_at).toLocaleString("en-IN")}{v.approved.current ? "." : <span className="font-bold text-amber-800"> — requirements have changed since; review and approve again.</span>}</p> : null}
+        {v.approved ? <p className="text-sm">Approved by {v.approved.approved_by} on {new Date(v.approved.approved_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}{v.approved.current ? "." : <span className="font-bold text-amber-800"> — requirements have changed since; review and approve again.</span>}</p> : null}
         {canApprove && v.lines.length && !(v.approved?.current) ? <div className="flex flex-wrap items-end gap-2">
           <label className="min-w-0 flex-1 text-xs font-bold">Note<input className={inputClass} value={note} onChange={e => setNote(e.target.value)} placeholder="Optional" /></label>
           <button type="button" className={buttonClass} onClick={async () => {
@@ -108,7 +108,7 @@ function History({ refresh }: { refresh: number }) {
   return <Section id="history" title="Approved plans">
     {d.loading && !d.data ? <Loading what="plans" /> : d.error ? <Failure text={d.error} /> : d.data ? <>
       {d.data.rows.length ? <ul className="divide-y rounded-xl border text-sm">{d.data.rows.map(r => <li key={r.id} className="flex flex-wrap justify-between gap-2 p-2">
-        <span>Week of {fmtDay(r.week_start)} · {r.approved_by} · {new Date(r.approved_at).toLocaleDateString("en-IN")}</span><span>{r.actioned}/{r.lines} actioned · <Pill value={r.status === "approved" ? "approved" : "superseded"} /></span></li>)}</ul> : <Empty>No plan approved yet.</Empty>}
+        <span>Week of {fmtDay(r.week_start)} · {r.approved_by} · {new Date(r.approved_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })}</span><span>{r.actioned}/{r.lines} actioned · <Pill value={r.status === "approved" ? "approved" : "superseded"} /></span></li>)}</ul> : <Empty>No plan approved yet.</Empty>}
       <Pager page={page} total={d.data.total_count} onPage={setPage} />
     </> : null}
   </Section>;

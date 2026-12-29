@@ -96,7 +96,7 @@ export function PressJobPanel({ jobId, role, today }: { jobId: string; role: str
     </div>
     <div className="space-y-2"><h3 className="font-bold">Recent pushes</h3>
       {view.recent.length ? <div className="overflow-x-auto"><table className="w-full min-w-[30rem] text-sm"><thead><tr className="text-left text-xs uppercase text-neutral-500"><th>#</th><th>Time</th><th>Billet</th><th>By</th><th></th></tr></thead>
-        <tbody className="divide-y">{view.recent.map(push => <tr key={push.id} className={push.voided ? "text-neutral-400 line-through" : ""}>
+        <tbody className="divide-y">{view.recent.map(push => <tr key={push.id} className={push.voided ? "text-neutral-500 line-through" : ""}>
           <td className="py-1.5">{push.seq}</td><td>{fmtTime(push.at)}</td><td>{fmtKg(push.billet_kg, 3)}{push.basis === "estimated" ? " (est.)" : ""}</td>
           <td>{push.operator ?? "—"}{push.source === "backfill" ? " · added" : ""}</td>
           <td className="text-right">{supervisor && running && !push.voided ? <button type="button" className="min-h-9 rounded-lg border px-2 text-xs font-bold no-underline" onClick={() => setVoiding(voiding === push.id ? null : push.id)}>Void</button> : null}</td></tr>)}</tbody></table></div>

@@ -53,7 +53,7 @@ function Evidence({ value }: { value: unknown }) {
 
 export function Stat({ label, value, tone }: { label: string; value: ReactNode; tone?: "bad" | "warn" | "ok" }) {
   const colour = tone === "bad" ? "text-rose-700" : tone === "warn" ? "text-amber-800" : tone === "ok" ? "text-emerald-700" : "text-neutral-950";
-  return <div className="min-w-0 rounded-xl border border-neutral-200 bg-white p-3"><p className="text-xs font-semibold text-neutral-500">{label}</p><p className={`mt-1 break-words text-lg font-bold ${colour}`}>{value}</p></div>;
+  return <div className="stat-tile min-w-0 rounded-xl border border-neutral-200 bg-white p-3"><p className="text-xs font-semibold text-neutral-500">{label}</p><p className={`mt-1 break-words text-lg font-bold ${colour}`}>{value}</p></div>;
 }
 
 export function Filters({ search, setSearch, show, setShow, options = [["attention", "Needs attention"], ["all", "All"]], sort, setSort }: {

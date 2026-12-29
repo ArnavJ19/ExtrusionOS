@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatDateTime } from "@/lib/utils/format";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -61,7 +62,7 @@ export function DealerOrderCollaborationClient({ context, order, comments, histo
       <Card>
         <CardHeader><h2 className="text-lg font-bold">Dealer - Factory Thread</h2></CardHeader>
         <CardContent className="space-y-4">
-          <div className="space-y-3">{comments.map((row) => <div key={row.id} className="rounded-2xl border border-slate-200 p-4"><div className="flex items-center justify-between gap-3"><Badge value={row.created_by_role ?? "user"} /><span className="text-xs font-bold text-slate-400">{row.created_at}</span></div><p className="mt-2 text-sm font-semibold text-slate-700">{row.comment_text}</p></div>)}{!comments.length ? <p className="rounded-2xl border border-dashed border-slate-200 p-4 text-sm font-semibold text-slate-500">No comments yet.</p> : null}</div>
+          <div className="space-y-3">{comments.map((row) => <div key={row.id} className="rounded-2xl border border-slate-200 p-4"><div className="flex items-center justify-between gap-3"><Badge value={row.created_by_role ?? "user"} /><span className="text-xs font-bold text-slate-500">{formatDateTime(row.created_at)}</span></div><p className="mt-2 text-sm font-semibold text-slate-700">{row.comment_text}</p></div>)}{!comments.length ? <p className="rounded-2xl border border-dashed border-slate-200 p-4 text-sm font-semibold text-slate-500">No comments yet.</p> : null}</div>
           <label className="block space-y-1.5"><span className="form-label">Add comment</span><textarea className="form-input min-h-20" value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Clarification, ETA note, dispatch instruction" /></label>
           <Button type="button" disabled={!comment.trim()} onClick={addComment}>Add Comment</Button>
         </CardContent>
@@ -69,12 +70,12 @@ export function DealerOrderCollaborationClient({ context, order, comments, histo
 
       <Card className="xl:col-span-2">
         <CardHeader><h2 className="text-lg font-bold">Read-only Milestone Timeline</h2></CardHeader>
-        <CardContent><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{history.map((row) => <div key={row.id} className="rounded-2xl border border-slate-200 p-4"><Badge value={row.new_status} /><p className="mt-2 text-sm font-semibold text-slate-600">{row.notes ?? "No notes"}</p><p className="mt-1 text-xs font-bold text-slate-400">{row.created_at}</p></div>)}{!history.length ? <p className="text-sm font-semibold text-slate-500">No factory milestones yet.</p> : null}</div></CardContent>
+        <CardContent><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{history.map((row) => <div key={row.id} className="rounded-2xl border border-slate-200 p-4"><Badge value={row.new_status} /><p className="mt-2 text-sm font-semibold text-slate-600">{row.notes ?? "No notes"}</p><p className="mt-1 text-xs font-bold text-slate-500">{formatDateTime(row.created_at)}</p></div>)}{!history.length ? <p className="text-sm font-semibold text-slate-500">No factory milestones yet.</p> : null}</div></CardContent>
       </Card>
     </div>
   );
 }
 
 function ReadOnly({ label, value, badge }: { label: string; value: string; badge?: boolean }) {
-  return <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3"><p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">{label}</p><div className="mt-1 text-sm font-black text-slate-950">{badge ? <Badge value={value} /> : value}</div></div>;
+  return <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3"><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">{label}</p><div className="mt-1 text-sm font-black text-slate-950">{badge ? <Badge value={value} /> : value}</div></div>;
 }

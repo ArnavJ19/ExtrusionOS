@@ -35,8 +35,9 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ to
       <p className="text-sm text-neutral-600">{o.customer} · ordered {day(o.order_date)} · expected dispatch {day(o.expected_dispatch_date)}</p>
       <p className="mt-2 inline-flex rounded-full bg-neutral-900 px-3 py-1 text-sm font-bold text-white">{o.stage}</p></header>
     <section className="space-y-2"><h2 className="text-lg font-black">Items</h2>
+      {o.lines.length ? null : <p className="text-sm text-neutral-600">No item lines are recorded on this order.</p>}
       <ul className="space-y-2">{o.lines.map((l, i) => <li key={i} className="rounded-2xl border border-neutral-200 p-3 text-sm">
-        <p className="font-bold">{l.profile || "Profile"} <span className="font-normal text-neutral-500">· {l.finish}</span></p>
+        <p className="font-bold">{l.profile || "Profile"} <span className="font-normal text-neutral-500">· {l.finish?.replace(/_/g, " ")}</span></p>
         <p>Ordered {l.ordered_pieces ? `${l.ordered_pieces} pcs / ` : ""}{kg(l.ordered_kg)}</p>
         <p className="text-neutral-700">Produced {kg(l.produced_kg)} · packed {kg(l.packed_kg)} · dispatched {kg(l.dispatched_kg)}{l.dispatched_pieces ? ` (${l.dispatched_pieces} pcs)` : ""}</p></li>)}</ul></section>
     <section className="space-y-2"><h2 className="text-lg font-black">Dispatches</h2>

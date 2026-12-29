@@ -22,7 +22,7 @@ function Steps({ step }: { step: 1 | 2 | 3 }) {
   return <ol className="grid grid-cols-3 gap-2" aria-label="Receiving steps">
     {names.map((name, index) => <li key={name} aria-current={index + 1 === step ? "step" : undefined}
       className={`rounded-xl border px-3 py-2 text-xs font-bold ${index + 1 === step ? "border-neutral-950 bg-neutral-950 text-white" : index + 1 < step ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-neutral-200 bg-white text-neutral-500"}`}>
-      <span className="block text-[11px] font-black uppercase tracking-wide">Step {index + 1}</span>{name}</li>)}
+      <span className="block text-xs font-black uppercase tracking-wide">Step {index + 1}</span>{name}</li>)}
   </ol>;
 }
 

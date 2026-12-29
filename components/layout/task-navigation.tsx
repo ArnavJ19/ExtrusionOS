@@ -90,7 +90,7 @@ export function TaskNavigation({ model, desktopShortcuts, mobileShortcuts }: { m
 
   return (
     <div className="relative flex min-w-0 flex-1 flex-col lg:flex-none" ref={rootRef}>
-      <nav aria-label="Primary task navigation" className="flex min-w-0 gap-1.5 overflow-x-auto lg:block lg:space-y-2 lg:overflow-visible">
+      <nav aria-label="Primary task navigation" className="grid min-w-0 auto-cols-fr grid-flow-col gap-1 lg:block lg:space-y-2">
         {model.primary.map((item) => <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon as NavIconName} aliases={item.aliases} compact />)}
         {model.more.length ? (
           <button
@@ -98,11 +98,13 @@ export function TaskNavigation({ model, desktopShortcuts, mobileShortcuts }: { m
             type="button"
             aria-expanded={open}
             aria-controls={panelId}
+            aria-label="More"
+            title="More"
             onClick={() => setOpen((value) => !value)}
-            className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-2xl border border-neutral-200 bg-white/80 px-3 py-2.5 text-sm font-semibold text-neutral-600 shadow-sm transition hover:border-neutral-300 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange lg:mt-5 lg:min-h-12 lg:w-full lg:justify-between lg:px-4"
+            className="flex min-h-14 min-w-0 flex-col items-center justify-center rounded-2xl text-xs font-semibold text-neutral-700 transition lg:flex-row lg:gap-2 lg:border lg:border-neutral-200 lg:bg-white/80 lg:py-2.5 lg:text-sm lg:text-neutral-600 lg:shadow-sm hover:border-neutral-300 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange lg:mt-5 lg:min-h-12 lg:w-full lg:justify-between lg:px-4 lg:group-data-[sidebar=collapsed]/shell:justify-center lg:group-data-[sidebar=collapsed]/shell:px-0"
           >
-            <span className="flex items-center gap-2"><Ellipsis className="h-4 w-4" /><span>More</span></span>
-            <ChevronDown className={`hidden h-4 w-4 transition-transform lg:block ${open ? "rotate-180" : ""}`} />
+            <span className="flex flex-col items-center gap-0.5 lg:flex-row lg:gap-2"><span className="flex h-8 w-8 items-center justify-center lg:h-auto lg:w-auto"><Ellipsis className="h-5 w-5 lg:h-4 lg:w-4" /></span><span className="lg:group-data-[sidebar=collapsed]/shell:hidden">More</span></span>
+            <ChevronDown className={`hidden h-4 w-4 transition-transform lg:block lg:group-data-[sidebar=collapsed]/shell:hidden ${open ? "rotate-180" : ""}`} />
           </button>
         ) : null}
       </nav>
@@ -121,7 +123,7 @@ export function TaskNavigation({ model, desktopShortcuts, mobileShortcuts }: { m
           }}>
             {model.more.map((group) => (
               <section key={group.label} aria-label={group.label}>
-                <h2 className="px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-400">{group.label}</h2>
+                <h2 className="px-2 pb-1 text-xs font-bold uppercase tracking-[0.16em] text-neutral-500">{group.label}</h2>
                 <div className="space-y-1">{group.items.map((item) => <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon as NavIconName} aliases={item.aliases} />)}</div>
               </section>
             ))}

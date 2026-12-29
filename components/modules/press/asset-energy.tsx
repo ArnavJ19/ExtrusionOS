@@ -1,5 +1,6 @@
 "use client";
 
+import { ShowMore } from "@/components/ui/show-more";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { autopilotAction } from "@/lib/actions/autopilot";
 import { ASSET_STAGES, formatRatio, optionalReading, type AssetEnergyRow } from "@/lib/press/asset-performance";
@@ -107,7 +108,7 @@ export function AssetEnergy({ today, canWrite }: { today: string; canWrite: bool
     {!day ? <p className="text-sm text-slate-600">Choose a meter day.</p>
       : !view && !error ? <p role="status" className="text-sm">Loading meter readings…</p>
       : view && !view.rows.length ? <p className="rounded-xl border border-dashed p-3 text-sm text-slate-600">No closed meter readings for this day.</p>
-      : <ul className="grid gap-3 xl:grid-cols-2">{view?.rows.map(row => <li key={row.id} className="min-w-0 space-y-2 rounded-xl border p-3">
+      : <ul className="grid gap-3 xl:grid-cols-2"><ShowMore as="li" noun="assets" initial={6}>{view?.rows.map(row => <li key={row.id} className="min-w-0 space-y-2 rounded-xl border p-3">
         <h3 className="font-bold">{row.machine} · {ASSET_STAGES[row.stage]}</h3>
         <p className="text-sm text-slate-600">{row.shift_name ?? "Whole day"} · {row.energy_type === "natural_gas" ? "Natural gas" : "Electricity"} · {formatRatio(row.consumption, ` ${row.unit}`)}</p>
         <dl className="grid gap-2 text-sm sm:grid-cols-3">
@@ -116,6 +117,6 @@ export function AssetEnergy({ today, canWrite }: { today: string; canWrite: bool
           <div><dt className="text-slate-600">Estimated CO₂</dt><dd className="font-semibold">{formatRatio(row.estimated_kg_co2_per_tonne, " kg/t")}</dd></div>
         </dl>
         {row.throughput_source || row.factor_source ? <p className="text-xs text-slate-600 [overflow-wrap:anywhere]">{[row.throughput_source, row.factor_source].filter(Boolean).join(" · ")}</p> : null}
-      </li>)}</ul>}
+      </li>)}</ShowMore></ul>}
   </section>;
 }

@@ -3,6 +3,7 @@
 // AP-022: who is working which press, from sign-ins at the press station. The operator signs in once at the start of
 // the shift; a supervisor can add crew who have no device. Crew per shift and per job is derived from the sign-ins.
 // This is press assignment, not an attendance or payroll record.
+import { ShowMore } from "@/components/ui/show-more";
 import { useState } from "react";
 import { CREW_WORK, type CrewWork } from "@/lib/autopilot-batch10/commands";
 import { fmtDay, fmtWhen } from "@/lib/order-to-cash/commands";
@@ -61,12 +62,12 @@ export function CrewShiftReport({ today }: { today: string }) {
   const read = useApRead<{ day: string; rows: ShiftRow[]; label: string }>("ap_crew", "shift", { day }, []);
   return <Section title="Crew and output by shift" description={NOT_ATTENDANCE}>
     <label className="block text-sm font-semibold sm:w-56">Day<input type="date" className={`${inputClass} mt-1`} value={day} max={today} onChange={e => { if (e.target.value) setDay(e.target.value); }} /></label>
-    {read.loading && !read.data ? <Loading what="shifts" /> : read.error ? <Failure text={read.error} /> : read.data ? read.data.rows.length ? <ul className="space-y-3">{read.data.rows.map(r => <li key={`${r.machine_id}:${r.shift_name}`} className="rounded-xl border border-neutral-200 p-3 text-sm">
+    {read.loading && !read.data ? <Loading what="shifts" /> : read.error ? <Failure text={read.error} /> : read.data ? read.data.rows.length ? <ul className="space-y-3"><ShowMore as="li" noun="shifts" initial={6}>{read.data.rows.map(r => <li key={`${r.machine_id}:${r.shift_name}`} className="rounded-xl border border-neutral-200 p-3 text-sm">
       <p className="font-bold">{r.machine_name} · {r.shift_name} · {fmtDay(read.data!.day)}</p>
       <p className="text-neutral-700">{r.pushes} push(es) · {r.pushes ? kg(r.billet_kg) : "no output recorded"}{r.jobs.length ? ` · ${r.jobs.map(j => j.job_number ?? "job").join(", ")}` : ""}</p>
       {r.crew.length ? <ul className="mt-2 divide-y">{r.crew.map(m => <li key={`${m.user_id}:${m.crew_role}`} className="py-1.5">{m.name} · {CREW_WORK[m.crew_role]} · {hours(m.minutes)}<Flag value={m.competent} /></li>)}</ul>
         : <p className="mt-1 text-neutral-500">No one signed in on this press in the shift.</p>}
-    </li>)}</ul> : <Empty>No active extrusion press is set up.</Empty> : null}
+    </li>)}</ShowMore></ul> : <Empty>No active extrusion press is set up.</Empty> : null}
   </Section>;
 }
 

@@ -148,7 +148,7 @@ export function ProfileRoutingClient({ context, profileId, canEdit }: { context:
           <div className="space-y-2">
             {steps.map((step, index) => (
               <div key={step.id} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
-                <GripVertical className="h-4 w-4 text-slate-400" />
+                <GripVertical className="h-4 w-4 text-slate-500" />
                 <span className="w-8 text-center text-xs font-black text-slate-500">{index + 1}</span>
                 <select disabled={!canEdit} className="form-input w-48" value={step.stage_name} onChange={(e) => updateStep(index, "stage_name", e.target.value)}>
                   <option value="">Select stage...</option>
@@ -160,7 +160,7 @@ export function ProfileRoutingClient({ context, profileId, canEdit }: { context:
                 <label className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
                   <input disabled={!canEdit} type="checkbox" checked={step.is_required} onChange={(e) => updateStep(index, "is_required", e.target.checked)} className="h-3.5 w-3.5 rounded" /> Required
                 </label>
-                {canEdit && <button type="button" onClick={() => removeStep(index)} className="ml-auto text-slate-400 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>}
+                {canEdit && <button type="button" onClick={() => removeStep(index)} className="ml-auto text-slate-500 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>}
               </div>
             ))}
           </div>

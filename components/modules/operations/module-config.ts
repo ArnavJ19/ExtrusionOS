@@ -74,7 +74,7 @@ function options(values: string[]) {
 
 const customerLookup = { table: "customers", select: "id, customer_name, company_name, gst_number, city, phone, is_active", labelFields: ["company_name", "customer_name"], searchFields: ["customer_name", "company_name", "gst_number", "city", "phone"], orderBy: "customer_name" };
 const profileLookup = { table: "aluminium_profiles", select: "id, profile_code, profile_name, alloy, temper, billet_diameter_required_inch, section_weight_kg_per_m, weight_tolerance_percent, hardness_requirement, is_active", labelFields: ["profile_code", "profile_name"], searchFields: ["profile_code", "profile_name", "alloy", "temper"], orderBy: "profile_code" };
-const orderLookup = { table: "orders", select: "id, order_number, customer_po_number, priority, billets_required, billets_allocated, billets_short, billet_allocation_status, billet_diameter_required_inch", labelFields: ["order_number"], searchFields: ["order_number", "customer_po_number"], orderBy: "order_date" };
+const orderLookup = { table: "orders", select: "id, order_number, priority, billets_required, billets_allocated, billets_short, billet_allocation_status, billet_diameter_required_inch", labelFields: ["order_number"], searchFields: ["order_number"], orderBy: "order_date" };
 const vendorLookup = { table: "vendors", select: "id, vendor_name, vendor_type, phone", labelFields: ["vendor_name", "vendor_type"], orderBy: "vendor_name" };
 const scrapLookup = { table: "foundry_aluminium_scrap", select: "id, scrap_number, scrap_quality, available_weight_kg, weight_kg, status", labelFields: ["scrap_number", "scrap_quality"], orderBy: "scrap_number", filter: { status: "available" } };
 const externalSourceLookup = { table: "foundry_external_aluminium_sources", select: "id, source_number, item_type, alloy, available_weight_kg, weight_kg, status", labelFields: ["source_number", "item_type", "alloy"], orderBy: "source_number", filter: { status: "available" } };
@@ -121,7 +121,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     defaultValues: { customer_id: "", quote_id: "", production_profile_id: "", production_die_id: "", production_quantity_kg: 0, production_pieces: 0, billet_diameter_required_inch: "", order_date: businessToday(), expected_dispatch_date: "", priority: "normal", current_stage: "order_confirmed", order_value: 0, production_notes: "", notes: "" },
     fields: [
       { name: "customer_id", label: "Customer", type: "select", required: true, readOnly: true, lookup: customerLookup },
-      { name: "quote_id", label: "Approved quote", type: "select", readOnly: true, lookup: { table: "quotes", select: "id, quote_number", labelFields: ["quote_number"], orderBy: "quote_date" } },
+      { name: "quote_id", label: "Approved quote", type: "select", readOnly: true, lookup: { table: "quotes_authorized", select: "id, quote_number", labelFields: ["quote_number"], orderBy: "quote_date" } },
       { name: "production_profile_id", label: "Production profile", type: "select", readOnly: true, lookup: profileLookup },
       { name: "production_die_id", label: "Production die", type: "select", readOnly: true, lookup: { table: "dies", select: "id, die_number, profile_id, die_status, rack_location, billet_diameter_required_inch", labelFields: ["die_number"], searchFields: ["die_number", "rack_location"], orderBy: "die_number" } },
       { name: "production_quantity_kg", label: "Production qty kg", type: "number", step: "0.001", readOnly: true },
@@ -770,7 +770,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     databaseTitle: "Quality Database",
     description: "Inspect completed production output before it is released for packaging and dispatch.",
     table: "quality_inspections",
-    joins: "aluminium_profiles(profile_code, profile_name), production_jobs(job_number), finishing_jobs(finishing_type, status)",
+    joins: "aluminium_profiles(profile_code, profile_name), production_jobs!quality_inspections_production_job_id_fkey(job_number), finishing_jobs(finishing_type, status)",
     basePath: "/quality",
     resource: "quality",
     primaryAction: "Add Inspection",
@@ -822,7 +822,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     key: "tasks", title: "Tasks", databaseTitle: "Tasks Database", description: "Manage dealer and internal tasks.", table: "tasks", basePath: "/tasks", resource: "orders", primaryAction: "Create Task", databaseAction: "View Tasks Database", groupField: "status", groups: ["open", "in_progress", "completed", "cancelled"], searchPlaceholder: "Search task title, description...", searchFields: ["title", "description", "status"], dateFilterField: "due_date", defaultSort: { column: "created_at", direction: "desc" }, columns: [{ id: "title", header: "Title", path: "title", sortable: true }, { id: "status", header: "Status", path: "status", type: "badge", sortable: true }, { id: "priority", header: "Priority", path: "priority", type: "badge", sortable: true }, { id: "due_date", header: "Due Date", path: "due_date", type: "date", sortable: true }], card: { titlePath: "title", badgePath: "status", meta: [{ label: "Due", path: "due_date", type: "date" }] }, defaultValues: { title: "", description: "", priority: "normal", status: "open", due_date: "" }, fields: [{ name: "title", label: "Title", required: true }, { name: "description", label: "Description", type: "textarea" }, { name: "priority", label: "Priority", type: "select", options: options(["low", "normal", "high", "urgent"]) }, { name: "status", label: "Status", type: "select", options: options(["open", "in_progress", "completed", "cancelled"]) }, { name: "due_date", label: "Due date", type: "date" }]
   },
   payments: {
-    key: "payments", title: "Dealer Payments", databaseTitle: "Dealer Payments", description: "Manage payments and receipts.", table: "payments", basePath: "/payments", resource: "financials", primaryAction: "Record Payment", databaseAction: "View Payments", groupField: "payment_status", groups: ["PENDING", "PAID", "PARTIALLY_PAID", "FAILED", "REFUNDED", "CANCELLED"], searchPlaceholder: "Search reference, method...", searchFields: ["reference_number", "payment_method", "notes"], dateFilterField: "payment_date", defaultSort: { column: "payment_date", direction: "desc" }, columns: [{ id: "payment_date", header: "Date", path: "payment_date", type: "date", sortable: true }, { id: "amount", header: "Amount", path: "amount", type: "currency", sortable: true }, { id: "payment_method", header: "Method", path: "payment_method", sortable: true }, { id: "payment_type", header: "Type", path: "payment_type", type: "badge", sortable: true }, { id: "payment_status", header: "Status", path: "payment_status", type: "badge", sortable: true }], card: { titlePath: "payment_method", badgePath: "payment_status", meta: [{ label: "Date", path: "payment_date", type: "date" }, { label: "Amount", path: "amount", type: "currency" }] }, defaultValues: { payment_date: businessToday(), amount: 0, payment_method: "bank_transfer", payment_status: "PENDING", reference_number: "", notes: "" }, fields: [{ name: "payment_date", label: "Date", type: "date", required: true }, { name: "amount", label: "Amount", type: "number", required: true }, { name: "payment_method", label: "Method", type: "select", options: options(["bank_transfer", "upi", "cheque", "cash", "credit_note", "other"]) }, { name: "payment_type", label: "Type", type: "select", options: options(["CUSTOMER_TO_DEALER", "DEALER_TO_FACTORY", "ADVANCE_PAYMENT", "PARTIAL_PAYMENT", "FINAL_PAYMENT", "REFUND", "ADJUSTMENT"]) }, { name: "payment_status", label: "Status", type: "select", options: options(["PENDING", "PAID", "PARTIALLY_PAID", "FAILED", "REFUNDED", "CANCELLED"]) }, { name: "reference_number", label: "Reference" }, { name: "notes", label: "Notes", type: "textarea" }]
+    key: "payments", title: "Dealer Payments", databaseTitle: "Dealer Payments", description: "Manage payments and receipts.", table: "payments", basePath: "/payments", resource: "financials", primaryAction: "Record Payment", databaseAction: "View Payments", groupField: "payment_status", groups: ["PENDING", "PAID", "PARTIALLY_PAID", "FAILED", "REFUNDED", "CANCELLED"], searchPlaceholder: "Search reference, method...", searchFields: ["reference_number", "payment_method", "notes"], dateFilterField: "payment_date", defaultSort: { column: "payment_date", direction: "desc" }, columns: [{ id: "payment_date", header: "Date", path: "payment_date", type: "date", sortable: true }, { id: "amount", header: "Amount", path: "amount", type: "currency", sortable: true }, { id: "payment_method", header: "Method", path: "payment_method", type: "badge", sortable: true }, { id: "payment_type", header: "Type", path: "payment_type", type: "badge", sortable: true }, { id: "payment_status", header: "Status", path: "payment_status", type: "badge", sortable: true }], card: { titlePath: "payment_method", badgePath: "payment_status", meta: [{ label: "Date", path: "payment_date", type: "date" }, { label: "Amount", path: "amount", type: "currency" }] }, defaultValues: { payment_date: businessToday(), amount: 0, payment_method: "bank_transfer", payment_status: "PENDING", reference_number: "", notes: "" }, fields: [{ name: "payment_date", label: "Date", type: "date", required: true }, { name: "amount", label: "Amount", type: "number", required: true }, { name: "payment_method", label: "Method", type: "select", options: options(["bank_transfer", "upi", "cheque", "cash", "credit_note", "other"]) }, { name: "payment_type", label: "Type", type: "select", options: options(["CUSTOMER_TO_DEALER", "DEALER_TO_FACTORY", "ADVANCE_PAYMENT", "PARTIAL_PAYMENT", "FINAL_PAYMENT", "REFUND", "ADJUSTMENT"]) }, { name: "payment_status", label: "Status", type: "select", options: options(["PENDING", "PAID", "PARTIALLY_PAID", "FAILED", "REFUNDED", "CANCELLED"]) }, { name: "reference_number", label: "Reference" }, { name: "notes", label: "Notes", type: "textarea" }]
   },
   expenses: {
     key: "expenses",
@@ -938,7 +938,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     databaseTitle: "Expense Payments Ledger",
     description: "Capture supplier payments against expense entries, including method, reference, and posting date.",
     table: "expense_payments",
-    joins: "expense_ledger(expense_number, description, total_amount)",
+    joins: "expense_ledger!expense_payments_expense_ledger_id_fkey(expense_number, description, total_amount)",
     basePath: "/expenses/payments",
     resource: "financials",
     primaryAction: "Record Expense Payment",
@@ -952,7 +952,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
       { id: "expense", header: "Expense", path: "expense_ledger.expense_number" },
       { id: "description", header: "Description", path: "expense_ledger.description" },
       { id: "amount_paid", header: "Amount Paid", path: "amount_paid", type: "currency", sortable: true },
-      { id: "payment_method", header: "Method", path: "payment_method", sortable: true },
+      { id: "payment_method", header: "Method", path: "payment_method", type: "badge", sortable: true },
       { id: "reference_number", header: "Reference", path: "reference_number", sortable: true },
       { id: "status", header: "Status", path: "status", type: "badge", sortable: true }
     ],
@@ -963,7 +963,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
       meta: [
         { label: "Date", path: "payment_date", type: "date" },
         { label: "Paid", path: "amount_paid", type: "currency" },
-        { label: "Method", path: "payment_method" }
+        { label: "Method", path: "payment_method", type: "badge" }
       ]
     },
     // Supplier payments are posted by ExpensePaymentFormClient through record_expense_payment_atomic;

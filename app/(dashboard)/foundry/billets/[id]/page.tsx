@@ -2,7 +2,7 @@ import { RecordDetailClient } from "@/components/modules/operations/record-detai
 import { BilletAllocationClient } from "@/components/modules/foundry/billet-allocation-client";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ErpControlPanel } from "@/components/modules/erp-control-panel";
 import { billetControls } from "@/lib/workflow/erp-control-panels";
@@ -12,7 +12,8 @@ export default async function FoundryBilletDetailPage(props: { params: Promise<{
   const context = await getSessionContext();
   if (!can(context.role, "read", "foundry")) redirect("/dashboard");
   const supabase = await createClient();
-  const { data: billet } = await supabase.from("foundry_billets").select("id, status, production_job_id").eq("company_id", context.companyId).eq("id", params.id).maybeSingle();
+  const { data: billet, error } = await supabase.from("foundry_billets").select("id, status, production_job_id").eq("company_id", context.companyId).eq("id", params.id).maybeSingle();
+  if (!billet && !error) notFound();
   const controls = billet ? billetControls(context, billet as any) : [];
   return (
     <div className="space-y-6">

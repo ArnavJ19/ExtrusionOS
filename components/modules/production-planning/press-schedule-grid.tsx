@@ -1,5 +1,6 @@
 "use client";
 
+import { ShowMore } from "@/components/ui/show-more";
 import { barPercent } from "@/lib/calculations/share";
 import { useEffect, useMemo, useState, useTransition, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -255,24 +256,24 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
         </div>
 
         <div className="mt-5 grid gap-4 lg:grid-cols-6">
-          <label className="block space-y-1.5 lg:col-span-2">
+          <label className="block space-y-1.5 lg:col-span-3">
             <span className="form-label">Production job</span>
             <select className="form-input" value={selectedJobId} onChange={(event) => selectJob(event.target.value)} disabled={!canUpdate || isPending || !!editing}>
               {editing ? <option value={editing.production_job_id}>{jobsById.get(editing.production_job_id)?.job_number ?? "Scheduled job"}</option>
                 : schedulableJobs.map((job) => <option key={job.id} value={job.id}>{job.job_number} · {job.order?.order_number ?? "Order"} · {job.profile?.profile_code ?? "Profile"}</option>)}
             </select>
           </label>
-          <label className="block space-y-1.5 lg:col-span-2">
+          <label className="block space-y-1.5 lg:col-span-3">
             <span className="form-label">Extrusion press</span>
             <select className="form-input" value={selectedPressId} onChange={(event) => { setSelectedPressId(event.target.value); setNotice(null); }} disabled={!canUpdate || isPending}>
               {presses.map((press) => <option key={press.id} value={press.id}>{press.machine_name} · {press.status}{advice?.ok && advice.recommended === press.id ? " · recommended" : ""}</option>)}
             </select>
           </label>
-          <label className="block space-y-1.5">
+          <label className="block space-y-1.5 lg:col-span-2">
             <span className="form-label">Start</span>
             <input className="form-input" type="datetime-local" value={plannedStart} onChange={(event) => setPlannedStart(event.target.value)} disabled={!canUpdate || isPending} />
           </label>
-          <label className="block space-y-1.5">
+          <label className="block space-y-1.5 lg:col-span-2">
             <span className="form-label">End</span>
             <input className="form-input" type="datetime-local" value={plannedEnd} onChange={(event) => setPlannedEnd(event.target.value)} required disabled={!canUpdate || isPending} />
           </label>
@@ -284,7 +285,7 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
             <span className="form-label">Sequence</span>
             <input className="form-input" type="number" min="0" value={sequence} onChange={(event) => setSequence(event.target.value)} disabled={!canUpdate || isPending} />
           </label>
-          <div className="flex flex-wrap items-end gap-2 lg:col-span-4">
+          <div className="flex flex-wrap items-end gap-2 lg:col-span-6">
             {canSuggest && <Button type="button" variant="secondary" onClick={suggestSlot} disabled={isPending || !selectedJobId || !selectedPressId}>Find feasible slot</Button>}
             <Button type="button" onClick={scheduleJob} disabled={!canUpdate || isPending || (!editing && !schedulableJobs.length) || !presses.length}>
               {editing ? "Save slot move" : "Schedule Job"}
@@ -299,7 +300,7 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
       {notice && <p role={notice.error ? "alert" : "status"} className={`rounded-xl border bg-white p-3 text-sm font-bold ${notice.error ? "text-rose-700" : "text-emerald-800"}`}>{notice.text}</p>}
 
       <section className={`grid gap-4 ${presses.length > 1 ? "md:grid-cols-2" : ""} ${presses.length > 2 ? "xl:grid-cols-3" : ""}`}>
-        {presses.map((press) => {
+        <ShowMore as="div" noun="presses" initial={6}>{[...presses].sort((a, b) => Number(Boolean(slotsByPress.get(b.id)?.length)) - Number(Boolean(slotsByPress.get(a.id)?.length))).map((press) => {
           const pressSlots = slotsByPress.get(press.id) ?? [];
           return (
             <div key={press.id} aria-label={press.machine_name}
@@ -313,7 +314,7 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
                 <ReadinessBadge status={press.status} />
               </div>
               <div className="mt-4 space-y-3">
-                {pressSlots.length ? pressSlots.map((slot) => {
+                {pressSlots.length ? <ShowMore as="div" noun="slots" initial={5}>{pressSlots.map((slot) => {
                   const job = jobsById.get(slot.production_job_id);
                   const duration = slotDuration(slot);
                   const movable = canUpdate && !isPending && slot.status === "scheduled" && Boolean(slot.planned_end_at);
@@ -368,13 +369,13 @@ export function PressScheduleGrid({ presses, jobs, slots, activeSlotJobIds, canU
                       </div>
                     </div>
                   );
-                }) : (
+                })}</ShowMore> : (
                   <div className="rounded-2xl border border-dashed border-slate-200 p-4 text-sm font-semibold text-slate-500">No scheduled slots in the selected planning window.</div>
                 )}
               </div>
             </div>
           );
-        })}
+        })}</ShowMore>
       </section>
 
       <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">

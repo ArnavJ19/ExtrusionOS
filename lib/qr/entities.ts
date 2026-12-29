@@ -71,6 +71,23 @@ export const QR_ENTITY_LABELS: Record<QrEntityType, string> = {
   bundle: "Bundle",
 };
 
+/** The number or name printed on each record, used to find it when making a label. */
+const QR_ENTITY_NUMBER: Record<QrEntityType, string> = {
+  profile: "profile_code", die: "die_number", billet_batch: "batch_number", inventory_batch: "bundle_number", inventory_item: "item_code",
+  order: "order_number", quote: "quote_number", production_job: "job_number", dispatch_package: "bundle_number", dispatch: "dispatch_number",
+  certificate: "file_name", machine: "machine_code", maintenance: "maintenance_type", document: "file_name", bundle: "bundle_number",
+};
+
+export async function searchQrEntities(supabase: any, entityType: QrEntityType, search: string, companyId: string): Promise<{ id: string; label: string }[]> {
+  const column = QR_ENTITY_NUMBER[entityType];
+  let query = supabase.from(QR_ENTITY_TABLES[entityType]).select(`id, ${column}`).eq("company_id", companyId).not(column, "is", null);
+  const term = search.trim().replace(/[\\%_]/g, "\\$&");
+  if (term) query = query.ilike(column, `%${term}%`);
+  const { data, error } = await query.order(column).limit(10);
+  if (error) throw error;
+  return (data ?? []).map((row: Record<string, unknown>) => ({ id: String(row.id), label: String(row[column]) }));
+}
+
 export async function fetchQrEntityDetails(supabase: any, entityType: QrEntityType, entityId: string, companyId: string) {
   const table = QR_ENTITY_TABLES[entityType];
   const select = QR_ENTITY_SELECT[entityType];

@@ -75,9 +75,9 @@ function BadgeIssuer() {
     <p className="text-sm text-slate-600">Print a badge for each operator. Scanning it on a floor tablet identifies them; if they also set a PIN, the tablet asks for it too.</p>
     <input aria-label="Find employee" placeholder="Find employee" className="form-input min-h-11" value={search} maxLength={80} onChange={e => { setSearch(e.target.value); setPage(1); }} />
     {list.error ? <Flash tone="fail">{list.error}</Flash> : null}
-    <table className="industrial-table w-full"><thead><tr><th>Employee</th><th>Role</th><th>PIN</th><th>Badge</th><th /></tr></thead>
+    <div className="overflow-x-auto"><table className="industrial-table w-full"><thead><tr><th>Employee</th><th>Role</th><th>PIN</th><th>Badge</th><th><span className="sr-only">Action</span></th></tr></thead>
       <tbody>{(list.data?.rows ?? []).map(p => <tr key={p.user_id}><td>{p.name}</td><td>{p.role.replaceAll("_", " ")}</td><td>{p.has_pin ? "Set" : "—"}</td><td>{p.has_badge ? "Issued" : "—"}</td>
-        <td><button type="button" className="min-h-11 rounded-xl border px-3 font-bold" onClick={() => void issue(p)}>{p.has_badge ? "Reissue" : "Issue badge"}</button></td></tr>)}</tbody></table>
+        <td><button type="button" className="min-h-11 rounded-xl border px-3 font-bold" onClick={() => void issue(p)}>{p.has_badge ? "Reissue" : "Issue badge"}</button></td></tr>)}</tbody></table></div>
     {list.data ? <Pager page={page} total={list.data.total_count} onPage={setPage} /> : null}
     {issued ? <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed p-4 print:border-solid"><QRCodeSVG value={issued.badge_code} size={180} /><p className="text-lg font-black">{issued.name}</p><p className="font-mono">{issued.badge_code}</p>
       <button type="button" className="min-h-11 rounded-xl border px-3 font-bold print:hidden" onClick={() => window.print()}>Print badge</button></div> : null}

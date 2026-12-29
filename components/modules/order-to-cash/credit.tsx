@@ -3,6 +3,7 @@
 // AP-032: credit limits on the customer, the credit check on the order (at confirmation, recheck and dispatch), and the
 // queue of orders on credit hold for the authorised approver. A hold never blocks confirmation itself; it stops draft-job
 // release and dispatch until another person approves.
+import { labelize } from "@/types/app";
 import { useState } from "react";
 import Link from "next/link";
 import { fmtDay, fmtWhen, inr, APPROVER_ROLES } from "@/lib/order-to-cash/commands";
@@ -140,7 +141,7 @@ function CreditSettings() {
   }
   return <Section title="Order-to-cash settings" description="Who approves credit and validity extensions, reminder steps (days from due date; negative = before), and the duplicate warning window.">
     <fieldset disabled={!data.can_edit} className="space-y-3">
-      <div><p className="text-sm font-semibold">Credit approvers</p><div className="mt-1 flex flex-wrap gap-2">{APPROVER_ROLES.map(role => <label key={role} className="flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm"><input type="checkbox" checked={d.approvers.split(",").includes(role)} onChange={() => toggle("approvers", role)} />{role.replace("_", " ")}</label>)}</div></div>
+      <div><p className="text-sm font-semibold">Credit approvers</p><div className="mt-1 flex flex-wrap gap-2">{APPROVER_ROLES.map(role => <label key={role} className="flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm"><input type="checkbox" checked={d.approvers.split(",").includes(role)} onChange={() => toggle("approvers", role)} />{labelize(role)}</label>)}</div></div>
       <div className="grid gap-2 sm:grid-cols-4">
         <label className="text-sm font-semibold">Approval valid (hours)<input value={d.hours} onChange={e => setDraft({ ...d, hours: e.target.value })} className={`${inputClass} mt-1`} inputMode="numeric" /></label>
         <label className="text-sm font-semibold sm:col-span-2">Reminder steps (days)<input value={d.steps} onChange={e => setDraft({ ...d, steps: e.target.value })} className={`${inputClass} mt-1`} /></label>

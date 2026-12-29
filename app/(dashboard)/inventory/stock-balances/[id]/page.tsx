@@ -46,12 +46,12 @@ export default async function StockBalanceDetailPage({ params, searchParams }: {
 
   return (
     <div className="space-y-5">
-      {["owner", "admin", "inventory_manager", "factory_manager", "production_manager", "accounts"].includes(context.role) ? <QuantityTrace table="profile_stock_batches" id={id} /> : null}
       <PageHeader
         title={`Bundle ${data.batch.bundle_number ?? "unnumbered"}`}
-        description={`${data.batch.profile_code ?? "Profile"} ${data.batch.profile_name ?? ""} · ${data.batch.finish ?? "finish not set"} · ${data.batch.location ?? "no location"} · QC ${data.batch.qc_status.replace(/_/g, " ")}`}
+        description={`${data.batch.profile_code ?? "Profile"} ${data.batch.profile_name ?? ""} · ${data.batch.finish?.replace(/_/g, " ") ?? "finish not set"} · ${data.batch.location ?? "no location"} · QC ${data.batch.qc_status.replace(/_/g, " ")}`}
         actions={<Link href="/inventory/stock-balances" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700">All balances</Link>}
       />
+      {["owner", "admin", "inventory_manager", "factory_manager", "production_manager", "accounts"].includes(context.role) ? <QuantityTrace table="profile_stock_batches" id={id} /> : null}
       {!context.dealerId ? <RecordHistory type="profile_stock_batches" id={id} /> : null}
       {!context.dealerId && (can(context.role, "read", "quality") || canRunErpControl(context.role, "stock_qc_release")) ? <StockQualityHistory batchId={id} companyId={context.companyId}
         mayInspect={canRunErpControl(context.role, "stock_qc_release") && data.batch.qc_status !== "not_required" && data.on_hand.weight_kg > 0

@@ -47,7 +47,8 @@ export function WedgeScanner() {
       finally { busy.current = false; }
     }
     function onKey(event: KeyboardEvent) {
-      if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      // Browser autofill sends keydown events that carry no key.
+      if (!event.key || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
       const step = feedWedge(state.current, event.key, event.timeStamp || performance.now());
       state.current = step.state;
       if (step.scan) {

@@ -1,8 +1,108 @@
 // Phase 17 (§52): helpers shared by the backup and restore scripts. PostgreSQL client programs are taken from
 // EOS_PSQL, EOS_PG_DUMP and EOS_PG_RESTORE when set (full paths on Windows), otherwise from PATH.
 import { spawn, spawnSync } from "node:child_process";
+import { createReadStream } from "node:fs";
 
 export function program(name) { return process.env[`EOS_${name.toUpperCase()}`] || name; }
+
+const verifiedDockerContainers = new Map();
+const localPostgresHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const connectionOverrideFlags = new Set([
+  "--host", "--hostaddr", "--port", "--username", "--service", "--service-file", "--conninfo", "-h", "-p", "-U", "-d",
+]);
+
+function inspectDockerContainer(docker, container) {
+  const inspected = spawnSync(docker, ["inspect", "--format={{json .}}", container], { encoding: "utf8", windowsHide: true });
+  if (inspected.error || inspected.status !== 0) throw new Error("The configured disposable PostgreSQL container could not be inspected.");
+  try { return JSON.parse(inspected.stdout.trim()); }
+  catch { throw new Error("Docker returned an invalid container inspection result."); }
+}
+
+function validatedContainerId(state) {
+  const ports = [state.NetworkSettings?.Ports, state.HostConfig?.PortBindings].filter(Boolean);
+  const networkMode = state.HostConfig?.NetworkMode ?? state.NetworkSettings?.NetworkMode ?? "bridge";
+  const hasPublishedPorts = ports.some((bindings) => Object.values(bindings).some((value) =>
+    value !== null && (!Array.isArray(value) || value.length > 0)));
+  if (state.State?.Running !== true || state.Config?.Labels?.["codex.fs-replay"] !== "true" || hasPublishedPorts
+    || ["host"].includes(networkMode) || /^container:/i.test(networkMode)
+    || typeof state.Id !== "string" || !/^[a-f0-9]{64}$/i.test(state.Id)) {
+    throw new Error("Docker client mode requires the same running codex.fs-replay=true container with no published ports.");
+  }
+  return state.Id;
+}
+
+function dockerDatabaseName(raw) {
+  let dbUrl;
+  try { dbUrl = new URL(raw); }
+  catch { throw new Error("Docker DR database URLs must point to the local PostgreSQL container."); }
+
+  let username;
+  let database;
+  try {
+    username = decodeURIComponent(dbUrl.username);
+    const path = dbUrl.pathname;
+    if (!path.startsWith("/") || path.slice(1).includes("/")) throw new Error();
+    database = decodeURIComponent(path.slice(1));
+  } catch {
+    throw new Error("Docker DR database URLs must use one valid database name.");
+  }
+  if (!["postgres:", "postgresql:"].includes(dbUrl.protocol) || !localPostgresHosts.has(dbUrl.hostname)
+    || dbUrl.search !== "" || dbUrl.hash !== "" || !["", "5432"].includes(dbUrl.port)
+    || !["", "postgres"].includes(username)) {
+    throw new Error("Docker DR database URLs must use the local PostgreSQL container without connection overrides.");
+  }
+  return database;
+}
+
+function hasConnectionOverride(arg) {
+  const option = arg.split("=", 1)[0];
+  return connectionOverrideFlags.has(option) || /^-(?:h|p|U|d).+/.test(arg);
+}
+
+export function pgClient(name, argv, options = {}) {
+  const env = options.env ?? process.env;
+  const container = env.EOS_PG_DOCKER_CONTAINER;
+  if (!container || !["psql", "pg_dump", "pg_restore"].includes(name)) return { command: program(name), argv, inputPath: null };
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/.test(container)) throw new Error("EOS_PG_DOCKER_CONTAINER must be a simple container name or id.");
+
+  const docker = env.EOS_DOCKER_BIN || "docker";
+  const inspect = options.inspectContainer ?? inspectDockerContainer;
+  const state = inspect(docker, container);
+  const containerId = validatedContainerId(state);
+  const verified = options.verifiedContainers ?? verifiedDockerContainers;
+  const previousId = verified.get(container);
+  if (previousId && previousId !== containerId) throw new Error("The inspected Docker container identity changed during this DR run.");
+  verified.set(container, containerId);
+
+  const forwarded = [...argv];
+  if (forwarded.some(hasConnectionOverride)) {
+    throw new Error("Docker DR client arguments cannot override the local database connection.");
+  }
+  let inputPath = null;
+  const dbIndexes = forwarded.map((arg, index) => arg === "--dbname" || arg.startsWith("--dbname=") ? index : -1).filter((index) => index >= 0);
+  if (dbIndexes.length > 1) throw new Error("Docker DR client arguments must contain a single database URL.");
+  if (dbIndexes.length === 1) {
+    const dbIndex = dbIndexes[0];
+    const raw = forwarded[dbIndex] === "--dbname" ? forwarded[dbIndex + 1] : forwarded[dbIndex].slice("--dbname=".length);
+    if (typeof raw !== "string" || !raw || raw.startsWith("-")) throw new Error("Docker DR client requires a valid local database URL.");
+    const database = dockerDatabaseName(raw);
+    if (database !== "fs_replay" && !/^restore_drill_[a-z0-9_-]+$/i.test(database)) {
+      throw new Error("Docker DR checks are restricted to fs_replay and fresh restore_drill_* databases.");
+    }
+  } else if (name !== "pg_restore") {
+    throw new Error("Docker DR database clients require a local database URL.");
+  }
+  if (name === "pg_restore" && forwarded.length > 0 && !forwarded.at(-1).startsWith("-")) {
+    inputPath = forwarded.at(-1);
+    forwarded.pop();
+  }
+
+  return {
+    command: docker,
+    argv: ["exec", ...(name === "pg_restore" || name === "psql" ? ["-i"] : []), "--env", "PGPASSWORD", "--user", "postgres", containerId, name, ...forwarded],
+    inputPath,
+  };
+}
 
 export function args(argv = process.argv.slice(2)) {
   const out = {};
@@ -33,20 +133,69 @@ export function connectionEnv(url) {
 }
 const withConnection = (url) => ({ ...process.env, ...connectionEnv(url) });
 
+/** The program to run on the database at `url`: inside the disposable container when one is configured, otherwise directly. */
+function connect(name, argv, url, options = {}) {
+  const docker = Boolean((options.env ?? process.env).EOS_PG_DOCKER_CONTAINER);
+  if (docker) {
+    // The password goes through PGPASSWORD here too; pgClient refuses anything but the local container.
+    const address = url ? new URL(url) : null, password = address?.password ? connectionEnv(url).PGPASSWORD : null;
+    if (address) address.password = "";
+    return { ...pgClient(name, address ? ["--dbname", address.href, ...argv] : argv, options), env: password ? { ...process.env, PGPASSWORD: password } : process.env };
+  }
+  return { ...pgClient(name, argv, options), env: url ? withConnection(url) : process.env };
+}
+
 /** Runs a query and returns its single text cell (psql -At). */
 export function psql(url, query) {
-  const r = spawnSync(program("psql"), ["-X", "-qAt", "--set=ON_ERROR_STOP=on"], { input: query, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, windowsHide: true, env: withConnection(url) });
+  const client = connect("psql", ["-X", "-qAt", "--set=ON_ERROR_STOP=on"], url);
+  const r = spawnSync(client.command, client.argv, { input: query, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, windowsHide: true, env: client.env });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(`psql failed: ${(r.stderr || "").split("\n").find(Boolean) ?? r.status}`);
   return r.stdout.trim();
 }
 
 /** Starts a PostgreSQL client program, on the database at `url` when given, and returns the child (stdout piped, stderr collected). */
-export function start(name, argv, url) {
-  const child = spawn(program(name), argv, { stdio: ["ignore", "pipe", "pipe"], windowsHide: true, env: url ? withConnection(url) : process.env });
+export function start(name, argv, url = null, options = {}) {
+  const client = connect(name, argv, url, options);
+  const launch = options.spawnClient ?? spawn;
+  const readStream = options.createReadStream ?? createReadStream;
+  const child = launch(client.command, client.argv, { stdio: [client.inputPath ? "pipe" : "ignore", "pipe", "pipe"], windowsHide: true, env: client.env });
   child.stderrText = "";
   child.stderr.on("data", (d) => { child.stderrText += d; });
-  child.done = new Promise((resolve, reject) => { child.on("error", reject); child.on("close", (code) => resolve(code)); });
+  let inputError = null;
+  let inputDone = Promise.resolve();
+  if (client.inputPath) {
+    inputDone = new Promise((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      const source = readStream(client.inputPath);
+      source.once("error", () => {
+        inputError = new Error("Could not read the restore archive input.");
+        source.destroy();
+        if (!child.killed) child.kill();
+        finish();
+      });
+      source.once("end", finish);
+      child.stdin.on("error", (error) => {
+        if (error.code !== "EPIPE") {
+          inputError = new Error("Could not stream the restore archive to the PostgreSQL client.");
+          source.destroy();
+          if (!child.killed) child.kill();
+        }
+        finish();
+      });
+      source.pipe(child.stdin);
+    });
+  }
+  const closed = new Promise((resolve, reject) => { child.on("error", reject); child.on("close", (code) => resolve(code)); });
+  child.done = Promise.all([closed, inputDone]).then(([code]) => {
+    if (inputError) throw inputError;
+    return code;
+  });
   return child;
 }
 
@@ -68,7 +217,8 @@ export const KEY_TABLES = ["companies", "app_users", "customers", "quotes", "ord
  * exactly the same database state. Needs a direct or session connection (not a transaction-mode pooler).
  */
 export async function holdSnapshot(url) {
-  const child = spawn(program("psql"), ["-X", "-qAt", "--set=ON_ERROR_STOP=on"], { stdio: ["pipe", "pipe", "pipe"], windowsHide: true, env: withConnection(url) });
+  const client = connect("psql", ["-X", "-qAt", "--set=ON_ERROR_STOP=on"], url);
+  const child = spawn(client.command, client.argv, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true, env: client.env });
   let out = "", err = "";
   child.stdout.on("data", (d) => { out += d; });
   child.stderr.on("data", (d) => { err += d; });

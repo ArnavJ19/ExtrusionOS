@@ -206,7 +206,7 @@ export function LoadingStation({ sessionId, today, companyId = "local", userId =
         <span className="flex items-center gap-2 text-xs text-neutral-500">{fmtWhen(s.scanned_at)}
           {open && s.outcome === "loaded" && !s.removed_at ? removing?.id === s.id ? <span className="flex gap-1"><input aria-label="Why remove" className="h-9 rounded-lg border px-2 text-sm" value={removing.reason} onChange={e => setRemoving({ id: s.id, reason: e.target.value })} />
             <button type="button" className="underline" onClick={async () => { const r = await apWrite<Session>("ap_dispatch", "remove", { scan_id: s.id, reason: removing.reason.trim() }, setMessage, "Bundle taken off the vehicle."); if (r) { setSession(r); setRemoving(null); } }}>Remove</button></span>
-            : <button type="button" aria-label={`Remove ${s.tag}`} onClick={() => setRemoving({ id: s.id, reason: "" })}><Trash2 className="h-4 w-4" aria-hidden="true" /></button> : null}</span>
+            : <button className="inline-flex min-h-6 min-w-6 items-center justify-center" type="button" aria-label={`Remove ${s.tag}`} onClick={() => setRemoving({ id: s.id, reason: "" })}><Trash2 className="h-4 w-4" aria-hidden="true" /></button> : null}</span>
       </li>)}</ul> : <Empty>No bundle scanned yet.</Empty>}
     </Section>
 

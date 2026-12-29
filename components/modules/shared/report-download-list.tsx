@@ -68,7 +68,7 @@ export function ReportDownloadList({ context, entityType, entityId }: { context:
                   <p className="text-xs text-slate-500">{formatDate(report.generated_at)}</p>
                 </div>
               </div>
-              <Download className="h-4 w-4 text-slate-400" />
+              <Download className="h-4 w-4 text-slate-500" />
             </button>
           ))}
         </div>

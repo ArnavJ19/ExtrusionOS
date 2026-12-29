@@ -56,18 +56,19 @@ export default async function DispatchDetailPage({ params, searchParams }: {
   return <div className="space-y-6">
     {/* FS-36: who else has this dispatch open, and a refresh when it changes. */}
     {!context.dealerId ? <div className="flex flex-wrap items-center justify-between gap-2"><EditingPresence recordKey={`dispatch:${id}`} me={{ id: context.userId, name: context.fullName ?? "Employee" }} /><LiveRefresh name={`dispatch-${id}`} tables={["dispatches"]} /></div> : null}
-    {!context.dealerId && ["owner","admin","inventory_manager","dispatch_manager","accounts"].includes(context.role) ? <Link href={`/dispatches/${id}/returns`} className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-semibold">Receive and inspect a connected return</Link> : null}
-    {!context.dealerId && ["owner","admin","dispatch_manager","inventory_manager","factory_manager","accounts"].includes(context.role) ? <Link href={`/tasks/changes?source_type=dispatch&source_id=${id}`} className="inline-flex rounded-xl border bg-white px-4 py-3 text-sm font-semibold">Reconcile this dispatch boundary</Link> : null}
-    <RecordDetailClient moduleKey="dispatches" context={context} recordId={id} canEdit={false} />
+    <RecordDetailClient moduleKey="dispatches" context={context} recordId={id} canEdit={false} headerLinks={<>
+      {!context.dealerId && ["owner","admin","inventory_manager","dispatch_manager","accounts"].includes(context.role) ? <Link href={`/dispatches/${id}/returns`} className="inline-flex min-h-11 items-center rounded-xl border border-neutral-200 bg-white px-4 text-sm font-semibold hover:bg-neutral-50">Receive and inspect a connected return</Link> : null}
+      {!context.dealerId && ["owner","admin","dispatch_manager","inventory_manager","factory_manager","accounts"].includes(context.role) ? <Link href={`/tasks/changes?source_type=dispatch&source_id=${id}`} className="inline-flex min-h-11 items-center rounded-xl border border-neutral-200 bg-white px-4 text-sm font-semibold hover:bg-neutral-50">Reconcile this dispatch boundary</Link> : null}
+    </>} />
     {!context.dealerId && traceReaders.includes(context.role) && <Link href={traceHref(id, "dispatch")} className={qualityLink}>Trace the packed shipment</Link>}
     <DispatchPartyPanel dispatchId={id} />
     {!context.dealerId ? <WorkRequirementsPanel companyId={context.companyId} role={context.role} stage="dispatch" source={{ type: "dispatch", id }} /> : null}
     {!context.dealerId && canFollow(context.role, "dispatch") ? <RecordFollow entityType="dispatch" entityId={id} /> : null}
     <div id="delivery-history"><DispatchDeliveryPanel dispatchId={id} canUpdate={canUpdate} /></div>
     {!context.dealerId ? <div className="flex flex-wrap gap-3 text-sm font-semibold">
-      <Link className="underline" href={`/api/pdf/shipment/${id}?document=packing-list`}>Print packing list</Link>
-      <Link className="underline" href={`/api/pdf/challan/${id}`}>Print delivery challan</Link>
-      <Link className="underline" href={`/api/pdf/shipment/${id}`}>Print shipment documents</Link>
+      <a className="underline" href={`/api/pdf/shipment/${id}?document=packing-list`}>Print packing list</a>
+      <a className="underline" href={`/api/pdf/challan/${id}`}>Print delivery challan</a>
+      <a className="underline" href={`/api/pdf/shipment/${id}`}>Print shipment documents</a>
     </div> : null}
     {!context.dealerId && [...DISPATCH_FLOOR_ROLES,"accounts","quality"].some(role => role === context.role)
       ? <DispatchEvidence companyId={context.companyId} dispatchId={id} /> : null}
@@ -187,7 +188,7 @@ async function DispatchEvidence({ companyId, dispatchId }: { companyId: string; 
   return <Card id="shipment-evidence"><CardHeader><h2 className="font-bold">Shipment evidence</h2></CardHeader><CardContent>
     {evidence.error ? <p role="alert" className="text-sm">Attachments could not be loaded.</p> : evidence.data?.length
       ? <ul className="space-y-1">{evidence.data.map((file: { id: string; kind: keyof typeof shipmentKinds }) => <li className="text-sm" key={file.id}>
-        <Link className="font-semibold underline" href={`/api/dispatch-evidence/${dispatchId}?file=${file.id}`}>{shipmentKinds[file.kind]}</Link>
+        <a className="font-semibold underline" href={`/api/dispatch-evidence/${dispatchId}?file=${file.id}`}>{shipmentKinds[file.kind]}</a>
       </li>)}</ul>
       : <p className="text-sm">No shipment evidence attached.</p>}
     <ShipmentEvidenceForm dispatchId={dispatchId} canAddPhoto={dispatch.data.delivery_status === "dispatched"} />

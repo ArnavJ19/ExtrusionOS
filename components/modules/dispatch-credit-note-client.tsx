@@ -68,5 +68,5 @@ export function DispatchCreditNoteClient({ dispatchId, deliveryStatus, invoice, 
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <div><p className="text-[11px] font-black uppercase tracking-wider text-slate-400">{label}</p><p className="mt-1 text-base font-black">{value}</p></div>;
+  return <div><p className="text-xs font-black uppercase tracking-wider text-slate-500">{label}</p><p className="mt-1 text-base font-black">{value}</p></div>;
 }

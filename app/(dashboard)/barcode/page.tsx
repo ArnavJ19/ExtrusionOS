@@ -6,9 +6,12 @@ import { QRCodeSVG } from "qrcode.react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { createClient } from "@/lib/supabase/browser";
+import { loadPeople, recordReference } from "@/lib/ui/record-reference";
+import { labelize } from "@/types/app";
 import type { QrEntityType } from "@/lib/qr/payload";
-import { fetchQrEntityDetails, QR_ENTITY_LABELS, QR_ENTITY_TABLES, QR_ENTITY_TYPES } from "@/lib/qr/entities";
+import { fetchQrEntityDetails, searchQrEntities, QR_ENTITY_LABELS, QR_ENTITY_TABLES, QR_ENTITY_TYPES } from "@/lib/qr/entities";
 
 type EntityType = QrEntityType;
 
@@ -58,6 +61,10 @@ export default function QRGeneratorPage() {
   const [scanEvents, setScanEvents] = useState<ScanRow[]>([]);
   const [entityType, setEntityType] = useState<EntityType>("die");
   const [entityId, setEntityId] = useState("");
+  const [entitySearch, setEntitySearch] = useState("");
+  const [entityOptions, setEntityOptions] = useState<{ value: string; label: string }[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [people, setPeople] = useState<Record<string, string>>({});
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedQr, setSelectedQr] = useState<QrRow | null>(null);
   const [selectedEntityDetails, setSelectedEntityDetails] = useState<Record<string, unknown> | null>(null);
@@ -77,6 +84,7 @@ export default function QRGeneratorPage() {
     if (scanResult.error) setErrorMessage((prev) => prev || scanResult.error.message);
     setQrs((qrResult.data ?? []) as any[]);
     setScanEvents((scanResult.data ?? []) as any[]);
+    setPeople(await loadPeople(supabase, (scanResult.data ?? []).map((row: any) => row.scanned_by)));
   };
 
   useEffect(() => {
@@ -96,6 +104,24 @@ export default function QRGeneratorPage() {
     loadDetails();
   }, [selectedQr, supabase]);
 
+  useEffect(() => {
+    if (!isGenerating) return;
+    let current = true;
+    setSearching(true);
+    const timer = setTimeout(async () => {
+      try {
+        const actor = await getActor(supabase);
+        const found = actor ? await searchQrEntities(supabase, entityType, entitySearch, actor.companyId) : [];
+        if (current) setEntityOptions(found.map((row) => ({ value: row.id, label: row.label })));
+      } catch {
+        if (current) setEntityOptions([]);
+      } finally {
+        if (current) setSearching(false);
+      }
+    }, 250);
+    return () => { current = false; clearTimeout(timer); };
+  }, [isGenerating, entityType, entitySearch, supabase]);
+
   const activeCount = useMemo(
     () => qrs.filter((row) => row.expires_at ? new Date(row.expires_at) >= new Date() : row.status === "active").length,
     [qrs],
@@ -105,7 +131,7 @@ export default function QRGeneratorPage() {
     event.preventDefault();
     setErrorMessage("");
     if (!isUuid(entityId)) {
-      setErrorMessage("Enter a valid entity UUID.");
+      setErrorMessage("Choose the record this label belongs to.");
       return;
     }
 
@@ -117,7 +143,7 @@ export default function QRGeneratorPage() {
 
     const entityDetails = await fetchQrEntityDetails(supabase, entityType, entityId, actor.companyId);
     if (!entityDetails) {
-      setErrorMessage(`No ${QR_ENTITY_LABELS[entityType]} found for this UUID.`);
+      setErrorMessage(`No ${QR_ENTITY_LABELS[entityType]} matches this choice.`);
       return;
     }
 
@@ -142,13 +168,8 @@ export default function QRGeneratorPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between">
-        <PageHeader title="QR and Barcode Generator" description="Generate 60-day QR codes linked to live scoped operational records." />
-        <Button onClick={() => setIsGenerating(true)} className="gap-2 bg-orange text-white hover:bg-orange/90">
-          <Plus className="h-4 w-4" />
-          Generate QR
-        </Button>
-      </div>
+      <PageHeader title="QR and Barcode Generator" description="Make 60-day QR labels for dies, bundles, orders and other factory records."
+        actions={<Button onClick={() => setIsGenerating(true)}><Plus className="h-4 w-4" aria-hidden="true" />Generate QR</Button>} />
 
       {errorMessage ? <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{errorMessage}</div> : null}
 
@@ -156,7 +177,7 @@ export default function QRGeneratorPage() {
         <Metric label="Total QR" value={qrs.length.toString()} />
         <Metric label="Active" value={activeCount.toString()} />
         <Metric label="Recent Scans" value={scanEvents.length.toString()} />
-        <Metric label="Entity Types" value={String(Object.keys(QR_ENTITY_TABLES).length)} />
+        <Metric label="Record Types" value={String(Object.keys(QR_ENTITY_TABLES).length)} />
       </div>
 
       {isGenerating ? (
@@ -167,8 +188,8 @@ export default function QRGeneratorPage() {
           <CardContent>
             <form onSubmit={handleGenerate} className="grid items-end gap-4 md:grid-cols-4">
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">Entity Type</label>
-                <select value={entityType} onChange={(event) => setEntityType(event.target.value as EntityType)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                <label htmlFor="qr-type" className="mb-1 block text-xs font-bold text-slate-700">Record type</label>
+                <select id="qr-type" value={entityType} onChange={(event) => { setEntityType(event.target.value as EntityType); setEntityId(""); setEntitySearch(""); }} className="form-input">
                   {QR_ENTITY_TYPES.map((type) => (
                     <option key={type} value={type}>
                       {QR_ENTITY_LABELS[type]}
@@ -177,8 +198,8 @@ export default function QRGeneratorPage() {
                 </select>
               </div>
               <div className="md:col-span-2">
-                <label className="mb-1 block text-xs font-bold text-slate-700">Entity UUID</label>
-                <input value={entityId} onChange={(event) => setEntityId(event.target.value)} placeholder="Paste linked record UUID" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" required />
+                <label htmlFor="qr-record" className="mb-1 block text-xs font-bold text-slate-700">Record number or name</label>
+                <SearchableSelect key={entityType} inputId="qr-record" value={entityId} options={entityOptions} onChange={setEntityId} onSearchChange={setEntitySearch} searching={searching} recentKey={false} placeholder={`Search ${QR_ENTITY_LABELS[entityType].toLowerCase()}`} emptyText="No matching record" required />
               </div>
               <div className="flex gap-2">
                 <Button type="button" variant="secondary" onClick={() => setIsGenerating(false)} className="w-full">
@@ -218,19 +239,19 @@ export default function QRGeneratorPage() {
                         </button>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
                           <Icon className="h-3 w-3" />
                           {QR_ENTITY_LABELS[qr.entity_type]}
                         </span>
                         <button onClick={() => setSelectedQr(qr)} className="mt-1 flex items-center gap-1 text-xs font-bold text-slate-900 transition hover:text-orange">
-                          {qr.label ?? qr.entity_id}
+                          {recordReference(qr.label ?? qr.entity_id)}
                           <ExternalLink className="h-3 w-3" />
                         </button>
                       </td>
-                      <td className="px-6 py-4 text-xs font-mono text-slate-700">{qr.qr_value}</td>
+                      <td className="max-w-56 truncate px-6 py-4 font-mono text-xs text-slate-700" title={qr.qr_value}>{qr.qr_value}</td>
                       <td className="px-6 py-4">
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${isExpired ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>{isExpired ? "Expired" : "Active"}</span>
-                        <p className="mt-1 text-xs text-slate-500">{qr.expires_at ? new Date(qr.expires_at).toLocaleDateString() : "-"}</p>
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${isExpired ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>{isExpired ? "Expired" : "Active"}</span>
+                        <p className="mt-1 text-xs text-slate-500">{qr.expires_at ? new Date(qr.expires_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }) : "-"}</p>
                       </td>
                       <td className="px-6 py-4 text-right">
                         <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => downloadQrSvg(qr.id, qr.label ?? qr.entity_id)}>
@@ -277,14 +298,14 @@ export default function QRGeneratorPage() {
               <tbody className="divide-y divide-slate-100">
                 {scanEvents.map((row) => (
                   <tr key={row.id}>
-                    <td className="px-4 py-3 text-xs font-black text-slate-900">{row.action_type}</td>
+                    <td className="px-4 py-3 text-xs font-black text-slate-900">{labelize(row.action_type)}</td>
                     <td className="px-4 py-3 text-xs">
-                      {row.entity_type}
-                      <p className="text-[10px] text-slate-500">{row.entity_id}</p>
+                      {labelize(row.entity_type)}
+                      <p className="text-xs text-slate-500">{recordReference(row.entity_id)}</p>
                     </td>
                     <td className="px-4 py-3 text-xs">{row.scan_location || "-"}</td>
-                    <td className="px-4 py-3 text-xs">{row.scanned_by || "-"}</td>
-                    <td className="px-4 py-3 text-xs">{new Date(row.created_at).toLocaleString()}</td>
+                    <td className="px-4 py-3 text-xs">{row.scanned_by ? people[row.scanned_by] ?? "Employee" : "-"}</td>
+                    <td className="px-4 py-3 text-xs">{new Date(row.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}</td>
                   </tr>
                 ))}
                 {!scanEvents.length ? (
@@ -306,7 +327,7 @@ export default function QRGeneratorPage() {
             <div className="flex items-center justify-between rounded-t-3xl bg-slate-900 p-5 text-white">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-400">QR Detail</p>
-                <p className="text-lg font-black">{selectedQr.label ?? selectedQr.entity_id}</p>
+                <p className="text-lg font-black">{recordReference(selectedQr.label ?? selectedQr.entity_id)}</p>
               </div>
               <button onClick={() => setSelectedQr(null)} className="rounded-lg p-2 transition hover:bg-white/10">
                 <X className="h-5 w-5" />
@@ -317,19 +338,19 @@ export default function QRGeneratorPage() {
                 <QRCodeSVG value={selectedQr.qr_value} size={180} level="H" />
               </div>
               <div className="space-y-2 text-xs">
-                <Field label="Entity Type" value={QR_ENTITY_LABELS[selectedQr.entity_type]} />
-                <Field label="Entity UUID" value={selectedQr.entity_id} />
+                <Field label="Record type" value={QR_ENTITY_LABELS[selectedQr.entity_type]} />
+                <Field label="Record" value={recordReference(selectedQr.label ?? selectedQr.entity_id)} />
                 <Field label="QR Value" value={selectedQr.qr_value} mono />
-                <Field label="Expires" value={selectedQr.expires_at ? new Date(selectedQr.expires_at).toLocaleString() : "-"} />
+                <Field label="Expires" value={selectedQr.expires_at ? new Date(selectedQr.expires_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : "-"} />
               </div>
               {selectedEntityDetails ? (
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Linked Entity Snapshot</p>
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Linked record</p>
                   <div className="grid grid-cols-2 gap-2">
-                    {Object.entries(selectedEntityDetails).map(([key, value]) => (
+                    {Object.entries(selectedEntityDetails).filter(([key]) => key !== "id" && !key.endsWith("_id") && key !== "display_label").map(([key, value]) => (
                       <div key={key}>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{key.replace(/_/g, " ")}</p>
-                        <p className="text-xs text-slate-800">{String(value)}</p>
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{key.replace(/_/g, " ")}</p>
+                        <p className="text-xs text-slate-800">{value === null || value === "" ? "Not recorded" : String(value)}</p>
                       </div>
                     ))}
                   </div>
@@ -383,7 +404,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   return (
     <Card>
       <CardContent className="p-4">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
         <p className="mt-1 text-2xl font-black text-slate-900">{value}</p>
       </CardContent>
     </Card>
@@ -393,7 +414,7 @@ function Metric({ label, value }: { label: string; value: string }) {
 function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div>
-      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
       <p className={`text-xs text-slate-800 ${mono ? "font-mono" : ""}`}>{value}</p>
     </div>
   );

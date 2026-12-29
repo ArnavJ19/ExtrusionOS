@@ -121,7 +121,7 @@ export function CutoverClient({ initial }: { initial: { plan: CutoverPlan | null
         : <p className="text-sm text-neutral-600">The owner, an admin or accounts starts the cut-over plan.</p>}
     </section> : <>
       <section className="space-y-2 rounded-2xl border border-neutral-200 bg-white p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold">Cut-over on {new Date(`${plan.cutover_date}T00:00:00`).toLocaleDateString("en-IN", { dateStyle: "long" })}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold">Cut-over on {new Date(`${plan.cutover_date}T00:00:00Z`).toLocaleDateString("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" })}</h2>
           <span className={`rounded-full px-3 py-1 text-xs font-bold ${plan.status === "signed_off" ? "bg-emerald-50 text-emerald-800" : "bg-sky-50 text-sky-800"}`}>{plan.status === "signed_off" ? `Signed off by ${plan.signed_off_by}` : `${plan.sections.filter(s => s.status === "signed_off").length} of 7 sections signed off`}</span></div>
         <p className="text-sm text-neutral-600">Books closed through: <strong>{plan.locked_through ?? "not yet"}</strong>. Opening entries cannot be edited after sign-off; a section can be reversed with a reason only until the plan is signed off and only while nothing has used its entries.</p>
         {plan.status === "draft" && state.can_start ? <div className="flex flex-wrap items-center gap-3 pt-2">

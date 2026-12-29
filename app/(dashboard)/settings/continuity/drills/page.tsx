@@ -10,7 +10,7 @@ type Kind = (typeof DRILL_KINDS)[number];
 type Sort = (typeof DRILL_SORTS)[number];
 const SORT_LABEL: Record<Sort, string> = { newest: "Newest first", oldest: "Oldest first", slowest: "Longest downtime first" };
 const alert = "rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900";
-const when = (value: string) => new Date(value).toLocaleString("en-IN");
+const when = (value: string) => new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 const OUTCOME = { passed: "bg-emerald-100 text-emerald-900", partial: "bg-amber-500 text-white", failed: "bg-rose-600 text-white" } as const;
 
 // Phase 17 (§52): recovery drills with measured data loss (RPO) and downtime (RTO). A drill counts only after a

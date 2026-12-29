@@ -39,7 +39,7 @@ export function Pager({ page, total, onPage, size = 10 }: { page: number; total:
 
 export function Tile({ label, value, tone = "plain", hint }: { label: string; value: ReactNode; tone?: "plain" | "good" | "warn" | "bad"; hint?: string }) {
   const cls = { plain: "border-slate-200 bg-white", good: "border-emerald-300 bg-emerald-50", warn: "border-amber-300 bg-amber-50", bad: "border-rose-300 bg-rose-50" }[tone];
-  return <div className={`rounded-3xl border-2 p-4 ${cls}`}><p className="text-xs font-black uppercase tracking-wider text-slate-600">{label}</p><p className="mt-1 text-3xl font-black tabular-nums">{value}</p>{hint ? <p className="mt-1 text-xs text-slate-600">{hint}</p> : null}</div>;
+  return <div className={`stat-tile rounded-3xl border-2 p-4 ${cls}`}><p className="text-xs font-black uppercase tracking-wider text-slate-600">{label}</p><p className="mt-1 text-3xl font-black tabular-nums">{value}</p>{hint ? <p className="mt-1 text-xs text-slate-600">{hint}</p> : null}</div>;
 }
 
 const STATE_CLS: Record<string, string> = {
@@ -54,4 +54,4 @@ export { UrgencyBadge } from "./ack";
 
 export const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-bold disabled:opacity-50";
 export const btnDark = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-black text-white disabled:opacity-50";
-export const input = "min-h-11 w-full rounded-xl border px-3 text-sm";
+export const input = "min-h-11 field-full rounded-xl border px-3 text-sm";

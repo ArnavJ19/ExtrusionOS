@@ -9,7 +9,7 @@ import { Section } from "@/components/modules/order-to-cash/ui";
 import { fmtWhen } from "@/lib/order-to-cash/commands";
 import { createClient } from "@/lib/supabase/server";
 
-const inputClass = "mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm";
+const inputClass = "mt-1 block field-full rounded-xl border border-slate-300 px-3 py-2 text-sm";
 const secondaryClass = "inline-flex min-h-10 items-center rounded-xl border border-slate-300 px-3 text-sm font-bold";
 
 type Visit = {

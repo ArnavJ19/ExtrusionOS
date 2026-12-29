@@ -30,7 +30,7 @@ import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 
 
 type Mode = "receipts" | "eligibility";
-type Props = { mode: Mode };
+type Props = { mode: Mode; children?: React.ReactNode };
 
 type OrderOption = {
   id: string;
@@ -127,10 +127,10 @@ function csvDefaultMapping(headers: string[]): ReceiptCsvMapping {
   };
 }
 
-export function FinancialWorkflowReviewClient({ mode }: Props) {
+export function FinancialWorkflowReviewClient({ mode, children }: Props) {
   return mode === "eligibility"
     ? <InvoiceEligibilityReview />
-    : <ReceiptsReview />;
+    : <ReceiptsReview>{children}</ReceiptsReview>;
 }
 
 function InvoiceEligibilityReview() {
@@ -278,7 +278,7 @@ function InvoiceEligibilityReview() {
           </div>
           <div className="flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950 sm:flex-row sm:items-center sm:justify-between">
             <div><p className="font-bold">Source fingerprint checked again when you save</p><p className="mt-1 break-all font-mono text-xs">{review.source_fingerprint}</p></div>
-            <Link href={createUrl} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-orange px-4 py-2.5 font-bold text-white">Prepare invoice <ArrowRight className="h-4 w-4" /></Link>
+            <Link href={createUrl} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 font-bold text-white">Prepare invoice <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </CardContent>
       </Card> : null}
@@ -286,7 +286,7 @@ function InvoiceEligibilityReview() {
   );
 }
 
-function ReceiptsReview() {
+function ReceiptsReview({ children }: { children?: React.ReactNode }) {
   const router = useRouter();
   const [invoiceSearch, setInvoiceSearch] = useState("");
   const [invoices, setInvoices] = useState<Receivable[]>([]);
@@ -431,6 +431,8 @@ function ReceiptsReview() {
         <Link href="/invoices/eligibility" className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-700">Invoice eligibility <ArrowRight className="h-4 w-4" /></Link>
       </div>
 
+      {children}
+
       <Card>
         <CardHeader className="flex flex-row items-start gap-3"><ReceiptText className="mt-1 h-5 w-5 text-orange" /><div><h2 className="section-title">Record an actual receipt</h2><p className="mt-1 text-sm text-neutral-500">The total must be allocated fully across open invoices before posting.</p></div></CardHeader>
         <CardContent className="space-y-5">
@@ -529,7 +531,7 @@ function ReceiptsReview() {
           </div>
           {correctionError ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{correctionError}</p> : null}
           {correctionPreview ? <div className="space-y-4 rounded-xl border border-neutral-200 p-4">
-            <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" /><div><p className="font-bold text-neutral-900">{correctionPreview.state.replaceAll("_", " ")}</p><p className="mt-1 text-sm text-neutral-600">{correctionPreview.summary}</p><p className="mt-2 break-all font-mono text-[11px] text-neutral-500">Preview fingerprint {correctionPreview.fingerprint}</p></div></div>
+            <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" /><div><p className="font-bold text-neutral-900">{correctionPreview.state.replaceAll("_", " ")}</p><p className="mt-1 text-sm text-neutral-600">{correctionPreview.summary}</p><p className="mt-2 break-all font-mono text-xs text-neutral-500">Preview fingerprint {correctionPreview.fingerprint}</p></div></div>
             {correctionPreview.route === "edit_draft" && correctionPreview.edit_url ? <Link className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 px-4 py-2.5 text-sm font-bold" href={correctionPreview.edit_url}>Edit draft invoice <ArrowRight className="h-4 w-4" /></Link> : null}
             {correctionPreview.route === "reverse_receipt" || correctionPreview.route === "credit_adjustment" ? <>
               {correctionPreview.route === "credit_adjustment" ? <><label className="block max-w-xs space-y-1.5"><span className="form-label">Credit adjustment (INR), up to {formatCurrency(correctionPreview.adjustment_limit || 0)}</span><input className="form-input" type="number" min="0.01" max={correctionPreview.adjustment_limit ?? undefined} step="0.01" value={correctionAmount} onChange={(event) => { setCorrectionAmount(event.target.value); setCorrectionKey(""); }} /></label><p className="text-xs text-amber-800">This reduces the open receivable using the existing credit adjustment ledger. It does not create a GST credit note document.</p></> : null}

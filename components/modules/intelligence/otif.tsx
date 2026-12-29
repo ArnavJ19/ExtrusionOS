@@ -84,7 +84,7 @@ function LineHistory({ line, canEdit, onChange }: { line: Line; canEdit: boolean
     {h.loading && !h.data ? <Loading what="promise history" /> : h.error ? <Failure text={h.error} /> : h.data ? <>
       <p className="text-xs">First promise {h.data.first ? `${fmtDay(h.data.first.first_promised_date)} (${h.data.first.source === "captured" ? "captured when set" : "reconstructed at upgrade"})` : "none"}.</p>
       {h.data.changes.length ? <ul className="space-y-1 text-xs">{h.data.changes.map(c => <li key={c.id} className="rounded-lg bg-white p-2">
-        <b>{c.previous_date ? fmtDay(c.previous_date) : "none"} → {c.new_date ? fmtDay(c.new_date) : "none"}</b> · {c.source === "line_schedule" ? "line date" : "order date"} · {c.changed_by ?? "system"} {new Date(c.changed_at).toLocaleString("en-IN")}
+        <b>{c.previous_date ? fmtDay(c.previous_date) : "none"} → {c.new_date ? fmtDay(c.new_date) : "none"}</b> · {c.source === "line_schedule" ? "line date" : "order date"} · {c.changed_by ?? "system"} {new Date(c.changed_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}
         {c.reason ? <> · “{c.reason}”</> : null} · cause {causeLabel(c.cause)}{c.agreed_with ? ` · agreed with ${c.agreed_with}` : ""}{c.annotated_by ? ` (recorded by ${c.annotated_by})` : ""}
         {canEdit && c.cause === "not_recorded" ? <div className="mt-1 flex flex-wrap items-end gap-2">
           <select aria-label="Cause of this change" className={`${inputClass} w-auto`} value={annot[c.id]?.cause ?? ""} onChange={e => setAnnot(a => ({ ...a, [c.id]: { cause: e.target.value, agreed: a[c.id]?.agreed ?? "" } }))}>
@@ -110,7 +110,7 @@ function Tolerance({ onSaved }: { onSaved: () => void }) {
   const s = useFsRead<{ in_full_tolerance_percent: number; set: { reason: string; updated_by: string; updated_at: string } | null }>("fs_otif", "settings", {}, [key]);
   return <Section id="tolerance" title="In-full tolerance" description="The confirmed delivered weight may fall this far below the ordered weight and still count as in full. Every change is recorded.">
     <Message value={message} />
-    {s.data ? <p className="text-sm">Now {s.data.in_full_tolerance_percent}%{s.data.set ? ` · set by ${s.data.set.updated_by} on ${new Date(s.data.set.updated_at).toLocaleDateString("en-IN")} (“${s.data.set.reason}”)` : " · never set"}.</p> : null}
+    {s.data ? <p className="text-sm">Now {s.data.in_full_tolerance_percent}%{s.data.set ? ` · set by ${s.data.set.updated_by} on ${new Date(s.data.set.updated_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })} (“${s.data.set.reason}”)` : " · never set"}.</p> : null}
     <div className="flex flex-wrap items-end gap-2">
       <label className="text-xs font-bold">Tolerance %<input className={`${inputClass} w-28`} inputMode="decimal" value={value} onChange={e => setValue(e.target.value)} /></label>
       <label className="min-w-0 flex-1 text-xs font-bold">Reason<input className={inputClass} value={reason} onChange={e => setReason(e.target.value)} placeholder="Decision reference" /></label>

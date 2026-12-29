@@ -65,12 +65,12 @@ export function SavedViewsMenu({ pageKey, query, onApply, onSaved, appliedDefaul
             if (await act(() => view.is_default ? clearDefaultViewAction(pageKey) : setDefaultViewAction(view.id), message)) offerUndo({ kind: "saved_view.default", target: pageKey, message,
               undo: async () => { const r = previous ? await setDefaultViewAction(previous.id) : await clearDefaultViewAction(pageKey); if (r.success) { setNote("Default view restored."); await load(); } return r; } });
           }}
-          className={`rounded-lg p-1.5 ${view.is_default ? "text-amber-600" : "text-neutral-400"}`}><Star className="h-4 w-4" fill={view.is_default ? "currentColor" : "none"} /></button>
+          className={`rounded-lg p-1.5 ${view.is_default ? "text-amber-600" : "text-neutral-500"}`}><Star className="h-4 w-4" fill={view.is_default ? "currentColor" : "none"} /></button>
         <button type="button" disabled={busy} aria-label={`Remove ${view.name}`} onClick={async () => {
           // AP-093: a removed view can be saved again with the same name, filters and default for a few seconds.
           if (await act(() => deleteViewAction(view.id), "View removed.")) offerUndo({ kind: "saved_view.delete", target: pageKey, message: `View "${view.name}" removed.`,
             undo: async () => { const r = await saveViewAction({ page_key: pageKey, name: view.name, query: view.query, make_default: view.is_default }); if (r.success) { setNote("View restored."); await load(); } return r; } });
-        }} className="rounded-lg p-1.5 text-neutral-400 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
+        }} className="rounded-lg p-1.5 text-neutral-500 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
       </li>)}</ul> : null}
       <form className="space-y-2" onSubmit={async e => {
         e.preventDefault(); if (!name.trim()) return;

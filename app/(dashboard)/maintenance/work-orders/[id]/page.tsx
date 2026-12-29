@@ -6,7 +6,7 @@ import { WorkOrderActions } from "@/components/modules/dies/engineering";
 import { box, day, when } from "@/components/modules/dies/engineering-display";
 import { getSessionContext } from "@/lib/auth";
 import { dieEngineeringAction } from "@/lib/actions/die-engineering";
-import { MAINTENANCE_READERS, SOURCE_LABEL, STATUS_LABEL, WORK_ORDER_PLANNERS, inr, technicianSchema, workOrderActions, workOrderSchema } from "@/lib/dies/engineering";
+import { MAINTENANCE_READERS, SOURCE_LABEL, STATUS_LABEL, WORK_ORDER_PLANNERS, canIssueWorkOrderSpare, inr, technicianSchema, workOrderActions, workOrderSchema } from "@/lib/dies/engineering";
 import { createClient } from "@/lib/supabase/server";
 import { RecordHistory } from "@/components/modules/shared/record-history";
 
@@ -43,7 +43,7 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
       actions={assetHref ? <Link className="rounded-xl border bg-white px-4 py-2 text-sm font-bold" href={assetHref}>Die passport</Link> : null} />
     <section className={`${box} space-y-2`}>
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">{facts.map(([k, v]) => <div key={k} className="flex min-w-0 justify-between gap-3 border-b border-slate-100 py-1">
-        <dt className="text-slate-500">{k}</dt><dd className="min-w-0 break-words text-right font-semibold capitalize">{v}</dd></div>)}</dl>
+        <dt className="text-slate-500">{k}</dt><dd className="min-w-0 break-words text-right font-semibold first-letter:uppercase">{v}</dd></div>)}</dl>
       {w.outcome_note ? <p className="text-sm"><span className="font-semibold">Work done:</span> {w.outcome_note}</p> : null}
       {w.cancel_reason ? <p className="text-sm"><span className="font-semibold">Cancelled:</span> {w.cancel_reason}</p> : null}
     </section>
@@ -54,9 +54,9 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
     </section>
     <section className={`${box} space-y-2`}><h2 className="font-bold">Spare parts required</h2>
       {w.parts.length ? <div className="overflow-x-auto"><table className="w-full min-w-[30rem] text-left text-sm"><thead><tr className="text-xs uppercase text-slate-500">
-        <th>Part</th><th>Required</th><th>In stock</th><th>Short</th></tr></thead><tbody>{w.parts.map((p) => <tr key={p.id} className="border-t">
+        <th>Part</th><th>Required</th><th>Issued to breakdown</th><th>In stock</th><th>Short</th></tr></thead><tbody>{w.parts.map((p) => <tr key={p.id} className="border-t">
           <td>{p.part_code} {p.part_name}{p.critical ? <span className="ml-1 text-xs font-bold text-rose-800">critical</span> : null}</td>
-          <td>{p.quantity_required} {p.unit}</td><td>{p.current_stock ?? 0}</td>
+          <td>{p.quantity_required} {p.unit}</td><td>{p.quantity_issued ?? "—"}</td><td>{p.current_stock ?? 0}</td>
           <td className={p.shortage > 0 ? "font-bold text-rose-800" : ""}>{p.shortage > 0 ? `${p.shortage} ${p.unit ?? ""}` : "—"}</td></tr>)}</tbody></table></div>
         : <p className="text-sm text-slate-500">No parts listed.</p>}
     </section>
@@ -66,7 +66,7 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
       {!w.cost.labour_rate_set ? <p className="text-xs text-amber-800">No labour rate was set when this work order was completed, so its labour is not costed. Set the rate on the reliability page.</p> : null}
     </section> : null}
     <WorkOrderActions workOrder={w} role={context.role} technicians={techOptions} parts={partOptions} />
-    {!planner && !w.is_technician ? <p className="text-sm text-slate-500">Only the assigned technician or maintenance management can update this work order.</p> : null}
+    {!planner && !w.is_technician && !canIssueWorkOrderSpare(w, context.role) ? <p className="text-sm text-slate-500">Only authorized staff can update this work order.</p> : null}
     <RecordHistory type="maintenance_work_order" id={id} />
   </div>;
 }

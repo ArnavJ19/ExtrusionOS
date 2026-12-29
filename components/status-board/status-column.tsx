@@ -38,8 +38,8 @@ export function StatusColumn({ status, count, emptyText, viewMoreHref, defaultEx
       >
         <div className="flex items-center gap-2">
           {expanded
-            ? <ChevronDown className="h-4 w-4 shrink-0 text-neutral-400" />
-            : <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" />
+            ? <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500" />
+            : <ChevronRight className="h-4 w-4 shrink-0 text-neutral-500" />
           }
           <h3 className="text-sm font-bold text-neutral-950">{labelize(status)}</h3>
         </div>

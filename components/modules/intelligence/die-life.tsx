@@ -101,7 +101,7 @@ export function DieHistory({ dieId, loop, onChange }: { dieId: string; loop: Die
     <div className="space-y-2"><p className="font-bold">Corrections</p>
       {v.corrections.length ? v.corrections.map(c => <article key={c.id} className="rounded-lg bg-white p-2">
         <p className="text-xs"><b>{(DIE_DEFECTS as Record<string, string>)[c.reason] ?? c.reason}</b> · {fmtDay(c.date)}{c.vendor ? ` · ${c.vendor}` : ""} · <Pill value={c.result === "pending" || !c.result ? "open" : c.result === "failed" ? "rejected" : "approved"} label={c.result === "pending" || !c.result ? STEP_LABEL[c.stage] ?? "Open" : c.result} /></p>
-        <ol className="mt-1 space-y-0.5 text-xs">{c.steps.map(s => <li key={s.id}>{STEP_LABEL[s.step]}{s.trial_result ? ` (${s.trial_result})` : ""} · {s.by} · {new Date(s.at).toLocaleString("en-IN")} — {s.note}{s.has_photo ? <> · <PhotoLink stepId={s.id} /></> : null}</li>)}</ol>
+        <ol className="mt-1 space-y-0.5 text-xs">{c.steps.map(s => <li key={s.id}>{STEP_LABEL[s.step]}{s.trial_result ? ` (${s.trial_result})` : ""} · {s.by} · {new Date(s.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })} — {s.note}{s.has_photo ? <> · <PhotoLink stepId={s.id} /></> : null}</li>)}</ol>
       </article>) : <p className="text-xs text-neutral-600">No corrections recorded.</p>}
       {open ? <LoopStep correction={open} dieId={dieId} trials={v.trials} loop={loop} setMessage={setMessage} done={done} />
         : loop.canReport ? <ReportDefect dieId={dieId} companyId={loop.companyId} setMessage={setMessage} done={done} /> : null}

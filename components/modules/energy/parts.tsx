@@ -71,7 +71,7 @@ export function Metric({ label, value, icon: Icon }: { label: string; value: str
       <CardContent className="p-4">
         <div className="mb-1 flex items-center gap-2">
           <Icon className="h-4 w-4 text-slate-700" />
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
         </div>
         <p className="text-2xl font-black text-slate-900">{value}</p>
       </CardContent>

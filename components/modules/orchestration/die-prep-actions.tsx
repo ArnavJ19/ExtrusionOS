@@ -7,7 +7,7 @@ import { diePreparationAction } from "@/lib/actions/orchestration";
 import { floorText, type FloorKey, type FloorLanguage } from "@/lib/i18n/floor";
 import { DIE_CHECKS, nextPrepSteps, type DieCheck, type PrepDetail } from "@/lib/workflow/orchestration";
 
-const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
+const input = "mt-1 field-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 const localNow = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 
 /** The tool room records each die step with its evidence; the database checks the order of steps and the preheat standard. */

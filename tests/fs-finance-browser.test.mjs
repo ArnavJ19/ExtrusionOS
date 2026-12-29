@@ -108,13 +108,31 @@ test("finance workstream keeps receipts, cash, Tally and close connected on desk
       await page.getByLabel("Trial balance CSV").setInputFiles({ name: "trial.csv", mimeType: "text/csv",
         buffer: Buffer.from("Ledger,Closing Debit,Closing Credit\nSharma Fabricators,35000,0\n") });
       await page.getByRole("button", { name: "Import and reconcile" }).click();
+      await expect(page.getByText(width === 1280 ? "Unmapped supplier" : "Ledger missing from file", { exact: true })).toBeVisible();
+      await expect(page.getByText("Reconciled", { exact: true })).toHaveCount(0);
+
+      if (width === 1280) await f.tally("save_mapping", { kind: "vendor", entity_id: i.vendor, ledger_name: "Shree Nitriding Works" });
+      await page.getByLabel("Trial balance CSV").setInputFiles({ name: "trial.csv", mimeType: "text/csv",
+        buffer: Buffer.from("Ledger,Closing Debit,Closing Credit\nSharma Fabricators,35000,0\nShree Nitriding Works,0,52968\n") });
+      await page.getByRole("button", { name: "Import and reconcile" }).click();
       await expect(page.getByText("Reconciled", { exact: true })).toBeVisible();
-      await expect(page.getByText("Matched", { exact: true })).toBeVisible();
+      await expect(page.getByText("Matched", { exact: true })).toHaveCount(2);
+      const supplierRow = page.getByRole("row").filter({ hasText: "Shree Nitriding Works" });
+      await expect(supplierRow.getByText("Matched", { exact: true })).toBeVisible();
       await capture("tally");
 
       await open("close", { month: "2026-10" });
       await expect(page.getByText(/blocking item\(s\)/)).toBeVisible();
-      await expect(page.getByRole("link", { name: "Tally trial balance needs reconciliation" })).toBeVisible();
+      const checklist = await f.finance("ap_accounts", "close_checklist", { month: "2026-10" });
+      const trialBalanceBlockers = checklist.items.filter(item => /trial balance needs reconciliation/i.test(item.label));
+      assert.ok(trialBalanceBlockers.length > 0, "the imported trial balance leaves a customer or supplier reconciliation blocker");
+      const expectedTallyHref = "/invoices/tally?period_end=2026-10-31#tally-reconciliation";
+      assert.ok(trialBalanceBlockers.some(item => item.href === expectedTallyHref), "the month-close blocker points to the October trial balance reconciliation");
+      for (const blocker of trialBalanceBlockers) {
+        const link = page.getByRole("link", { name: blocker.label, exact: true });
+        await expect(link).toBeVisible();
+        await expect(link).toHaveAttribute("href", expectedTallyHref);
+      }
       await page.getByLabel("Reason or approval note").fill("Reviewed live month-close checks for the fixture.");
       await expect(page.getByRole("button", { name: "Close checked month", exact: true })).toBeDisabled();
       await capture("month-close");

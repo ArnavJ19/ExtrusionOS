@@ -62,7 +62,7 @@ export function GrantForm({ competencies, employees }: { competencies: Option[];
         <label className="space-y-1"><span className="form-label">Evidence (optional)</span><input className="form-input" maxLength={300} placeholder="e.g. Observed 5 releases on 21 Oct" value={form.note} disabled={busy} onChange={(event) => setForm({ ...form, note: event.target.value })} /></label>
         <div className="flex flex-wrap items-center gap-2 md:col-span-4">
           <Button type="submit" disabled={busy || !form.employee_id || !form.competency_id}>{busy ? "Saving…" : "Record grant"}</Button>
-          <input className="form-input max-w-xs" maxLength={300} placeholder="Reason, to withdraw instead" value={form.reason} disabled={busy} onChange={(event) => setForm({ ...form, reason: event.target.value })} />
+          <input aria-label="Reason, to withdraw instead" className="form-input max-w-xs" maxLength={300} placeholder="Reason, to withdraw instead" value={form.reason} disabled={busy} onChange={(event) => setForm({ ...form, reason: event.target.value })} />
           <Button type="button" variant="danger" disabled={busy || !form.employee_id || form.reason.trim().length < 3} onClick={() => void run({ command: "grant.revoke", competency_id: form.competency_id, employee_id: form.employee_id, reason: form.reason }, "Competency withdrawn.")}>Withdraw</Button>
         </div>
       </form>

@@ -97,7 +97,7 @@ export function CommandCenterClient({ metrics, delayedOrders, overdueInvoices, l
               Open Reports
             </Link>
           </div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
             <AttentionTile label="Delayed Orders" value={m.delayedOrderCount} href="/orders" tone={m.delayedOrderCount > 0 ? "critical" : "ok"} />
             <AttentionTile label="Low Stock" value={m.lowStockCount} href="/inventory" tone={m.lowStockCount > 3 ? "critical" : m.lowStockCount > 0 ? "warning" : "ok"} />
             <AttentionTile label="QC Holds" value={m.qualityHoldCount} href="/quality" tone={m.qualityHoldCount > 0 ? "critical" : "ok"} />
@@ -354,10 +354,10 @@ function HeroCard({ label, metric, rawValue, sub, growth, dark, alert, isPercent
           : <CompactTicker value={rawValue} duration={1000} />
         }
       </p>
-      <div className="relative z-[1] mt-2 flex items-center gap-2">
+      <div className="relative z-[1] mt-2 flex flex-wrap items-center gap-2">
         {sub ? <p className={`text-sm font-medium ${dark ? "text-slate-300" : "text-slate-500"}`}>{sub}</p> : null}
         {growth !== undefined && growth !== 0 && (
-          <span title="Month to date compared with last month's total" className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-black ${growth > 0 ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
+          <span title="Month to date compared with last month's total" className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-black ${growth > 0 ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
             {growth > 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
             {formatFixedDecimal(Math.abs(growth), 0)}%
           </span>

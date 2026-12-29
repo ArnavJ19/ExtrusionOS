@@ -72,7 +72,7 @@ export function PostPressStages({ jobId, role }: { jobId: string; role: string }
     </form> : null}
     {view && (view.recipe_id || view.ageing.length) ? <div className="space-y-2">
       <div className="flex flex-wrap items-baseline justify-between gap-3"><h3 className="font-bold">Ageing loads</h3>
-        <Link href="/tasks/specialist/treatment" className="text-sm font-semibold underline">Oven and recipe register</Link></div>
+        <Link href="/production/workflows/heat-treatment" className="text-sm font-semibold underline">Oven and recipe register</Link></div>
       {!view.ageing.length ? <p className="text-sm text-slate-600">Load the cut output using the approved ageing recipe.</p> : null}
       {view.ageing.map(row => <article key={row.id} className="space-y-2 rounded-xl border p-3 text-sm">
         <p><Link className="font-bold underline" href={`/tasks/specialist/treatment/${row.batch_id}`}>{row.batch_number}</Link> · {row.machine_name} · {row.recipe_name} · {row.status.replaceAll("_", " ")}</p>

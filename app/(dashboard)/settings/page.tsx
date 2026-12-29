@@ -31,18 +31,22 @@ export default async function SettingsPage() {
     supabase.rpc("get_books_locked_through")
   ]);
   const controls = controlsResult.data;
+  const accountingActions = booksLockControls(context, lockResult.data ? String(lockResult.data) : null);
   return (
     <div className="space-y-6">
-      <OperationalWorkLinks area="settings" role={context.role} dealer={!!context.dealerId}/>
+      <SettingsClient context={context} company={companyResult.data ?? { id: context.companyId, name: context.companyName }} settings={settingsResult.data} />
       {["owner", "admin"].includes(context.role) ? <section aria-label="Go-live and automation" className="rounded-2xl border border-neutral-200 bg-white p-4"><h2 className="text-sm font-bold">Go-live and automation</h2>
         <ul className="mt-2 flex flex-wrap gap-2">{AUTOPILOT_LINKS.map(link => <li key={link.href}><Link href={link.href} className="inline-flex min-h-10 items-center rounded-xl border border-neutral-300 px-3 text-sm font-semibold hover:bg-neutral-50">{link.label}</Link></li>)}</ul></section> : null}
-      <SettingsClient context={context} company={companyResult.data ?? { id: context.companyId, name: context.companyName }} settings={settingsResult.data} />
+      <OperationalWorkLinks area="settings" role={context.role} dealer={!!context.dealerId}/>
       {controls ? <CompanyControlsForm canEdit={["owner", "admin"].includes(context.role)} initial={{
         delivery_completion_tolerance_percent: Number(controls.delivery_completion_tolerance_percent ?? 0),
         metal_receipt_max_kg: Number(controls.metal_receipt_max_kg ?? 60000),
         metal_receipt_weighbridge_threshold_kg: Number(controls.metal_receipt_weighbridge_threshold_kg ?? 10000)
       }} /> : null}
-      <ErpControlPanel title="Accounting period" actions={booksLockControls(context, lockResult.data ? String(lockResult.data) : null)} />
+      <ErpControlPanel title="Accounting period" actions={accountingActions} />
+      {accountingActions.length > 0 ? <Link href="/invoices/periods" className="inline-flex min-h-10 items-center text-sm font-semibold underline">
+        Open Month close and correction requests
+      </Link> : null}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 // FS-78 scheduled reports: any database list (module + saved view) sent daily, weekly or monthly as an Excel file by
 // email or WhatsApp to chosen employees. The rows are read as each recipient when it is sent, so a role change stops
 // a report the person may no longer see. The list, the form (from "Schedule this view" or blank) and one schedule.
+import { ShowMore } from "@/components/ui/show-more";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -90,11 +91,11 @@ export function ScheduleForm({ modules, initial, me }: { modules: ModuleOption[]
       <label className="text-sm font-bold">At (India time)<select className={input} value={hour} onChange={e => setHour(Number(e.target.value))}>{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}</select></label>
       <fieldset className="text-sm font-bold"><legend>Send by</legend><div className="mt-1 flex gap-2">{(["email", "whatsapp"] as const).map(c => <label key={c} className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 ${channel === c ? "border-slate-900 bg-slate-900 text-white" : ""}`}><input type="radio" name="channel" checked={channel === c} onChange={() => setChannel(c)} />{c === "email" ? "Email (Excel attached)" : "WhatsApp (download link, 7 days)"}</label>)}</div></fieldset>
     </div>
-    <fieldset className="space-y-2"><legend className="text-sm font-bold">Recipients (1 to 20)</legend>
+    <fieldset className="space-y-2"><legend className="text-sm font-bold">Recipients (1 to 20) · {recipients.length} chosen</legend>
       {people.loading && !people.data ? <Loading /> : null}
       {people.error ? <Notice tone="fail">{people.error}</Notice> : null}
-      <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">{(people.data ?? []).map(p => <label key={p.id} className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm"><input type="checkbox" checked={recipients.includes(p.id)}
-        onChange={() => setRecipients(r => r.includes(p.id) ? r.filter(x => x !== p.id) : [...r, p.id])} /><span><b>{p.name}</b> <span className="capitalize text-slate-600">{p.role.replace(/_/g, " ")}</span></span></label>)}</div>
+      <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3"><ShowMore as="div" initial={12} noun="people">{(people.data ?? []).map(p => <label key={p.id} className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm"><input type="checkbox" checked={recipients.includes(p.id)}
+        onChange={() => setRecipients(r => r.includes(p.id) ? r.filter(x => x !== p.id) : [...r, p.id])} /><span><b>{p.name}</b> <span className="capitalize text-slate-600">{p.role.replace(/_/g, " ")}</span></span></label>)}</ShowMore></div>
       {unreachable.length ? <Notice tone="warn">{unreachable.map(p => p.name).join(", ")} {channel === "email" ? "has no email address" : "has not opted in to WhatsApp"} — their copy will be marked failed.</Notice> : null}
       <p className="text-xs text-slate-600">Each recipient gets only the rows and columns their own role can see on that list when it is sent.</p>
     </fieldset>
@@ -119,7 +120,7 @@ export function ScheduleDetail({ id, modules, me }: { id: string; modules: Modul
       <h2 className="text-xl font-black">{s.name} {s.is_active ? null : <span className="ml-2 rounded-full bg-slate-200 px-2 py-0.5 text-xs">Paused</span>}</h2>
       <p>{describeSchedule(s)} IST by {s.channel === "email" ? "email with the Excel file attached" : "WhatsApp with a download link"}.</p>
       <p className="text-sm">{s.is_active ? <>Next: <b>{indianDateTime(s.next_run_at)}</b></> : "Paused — nothing is sent."}{s.last_run_at ? ` · last queued ${indianDateTime(s.last_run_at)}` : ""}</p>
-      <p className="text-sm">View: {s.view_query ? viewWords(s.view_query) : "all records"} · <Link className="underline" href={`/api/exports/database?module=${s.module}${s.view_query ? `&${s.view_query}` : ""}`}>Download now as Excel</Link></p>
+      <p className="text-sm">View: {s.view_query ? viewWords(s.view_query) : "all records"} · <a className="underline" href={`/api/exports/database?module=${s.module}${s.view_query ? `&${s.view_query}` : ""}`}>Download now as Excel</a></p>
       <p className="text-sm">To: {(s.recipients ?? []).map(p => `${p.name}${p.active ? "" : " (inactive)"}`).join(", ")}</p>
       {s.can_edit ? <div className="flex flex-wrap gap-2 pt-1"><button type="button" className={btnDark} onClick={() => setEditing(true)}>Edit</button>
         <button type="button" className={btn} onClick={async () => { const res = await commsCall("schedule_toggle", { id: s.id, is_active: !s.is_active }); setMessage(res.success ? { tone: "ok", text: s.is_active ? "Paused." : "Resumed." } : { tone: "fail", text: res.error }); void r.reload(); }}>{s.is_active ? "Pause" : "Resume"}</button></div> : null}
