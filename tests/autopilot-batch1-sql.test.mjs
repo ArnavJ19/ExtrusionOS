@@ -165,7 +165,7 @@ test("AP-002 stale and expired proposals cannot be accepted, and a rejected prop
   const fresh = (await f.call("ap_proposals", "list", { type: "navigation.role_layout", status: "open" })).rows[0];
   await assert.rejects(() => f.call("ap_proposals", "decide", { id: fresh.id, decision: "reject" }, i.owner), /Note is required/);
   assert.equal((await f.call("ap_proposals", "decide", { id: fresh.id, decision: "reject", note: "Sales also needs WhatsApp" }, i.owner)).state, "rejected");
-  await f.db.query("update system_job_runs set window_key='manual:20260102T0000' where window_key like 'manual:2026%' and window_key<>'manual:20260101T0000'");
+  await f.db.query("update system_job_runs set window_key='manual:20260102T0000' where window_key like 'manual:%' and window_key<>'manual:20260101T0000'");
   assert.equal((await f.call("ap_jobs", "run_now", { job_key: "navigation.propose" })).result.proposals, 0);
   // Expiry.
   await f.db.query("update proposals set status='open',decided_by=null,decided_at=null,decision_note=null,expires_at=now()-interval '1 minute' where id=$1", [fresh.id]);
