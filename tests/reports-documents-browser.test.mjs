@@ -50,7 +50,7 @@ test("a print is only done when a person says the paper came out", { timeout: 12
 test("PDF, spreadsheet, CSV and ZIP downloads are real files", { timeout: 120000 }, async () => {
   const page = await open(i.owner, "/documents"), get = async query => { const r = await page.request.get(`${p.base}/api/pdf/documents?${query}`); assert.equal(r.status(), 200, `${query}: ${r.status()} ${(await r.text()).slice(0, 200)}`); return r.body(); };
   assert.equal((await get(`id=${s.approved}`)).subarray(0, 4).toString(), "%PDF"); assert.equal((await get(`id=${s.approved}&lang=en`)).subarray(0, 4).toString(), "%PDF");
-  assert.equal((await get(`id=${s.approved}&format=xlsx`)).subarray(0, 2).toString(), "PK"); assert.match((await get(`id=${s.approved}&format=csv`)).toString(), /EXT-10-2026/);
+  assert.equal((await get(`id=${s.approved}&format=xlsx`)).subarray(0, 2).toString(), "PK"); assert.match((await get(`id=${s.approved}&format=csv`)).toString(), /EXT-10-20\d\d-/);
   assert.equal((await get(`package=production&id=${s.jobs[0]}&format=zip`)).subarray(0, 2).toString(), "PK"); assert.equal((await get("code=EXT-02")).subarray(0, 4).toString(), "%PDF"); await done(page);
 });
 
