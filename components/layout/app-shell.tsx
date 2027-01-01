@@ -16,6 +16,7 @@ import { SidebarFrame, SidebarShortcuts, SidebarToggle } from "./sidebar-frame";
 import { SIDEBAR_COOKIE, sidebarCollapsed } from "@/lib/preferences/sidebar";
 import { TaskNavigation } from "./task-navigation";
 import { WorkspaceShortcuts } from "./workspace-shortcuts";
+import { canOpenDestination } from "@/lib/auth/module-access";
 import { hasRouteAccess } from "@/lib/auth/route-permissions";
 import { can, type Resource } from "@/lib/auth/permissions";
 import { buildTaskNavigation } from "@/lib/navigation/task-navigation";
@@ -52,7 +53,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     items: [...APP_DESTINATIONS],
     role: context.role,
     featureFlags,
-    hasRouteAccess,
+    // The page itself must let the person in too, or the entry only leads back to the Dashboard.
+    hasRouteAccess: canOpenDestination,
     isFeatureEnabled,
     primaryLimit: 4,
     approvedItems

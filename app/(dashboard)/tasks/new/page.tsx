@@ -3,12 +3,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { TaskCreateForm } from "@/components/modules/task-create-form";
 import { getSessionContext } from "@/lib/auth";
 import { can } from "@/lib/auth/permissions";
+import { canCreateManualTask } from "@/lib/workflow/manual-task";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
 export default async function NewTaskPage() {
   const context = await getSessionContext();
-  if (!can(context.role, "create", "tasks")) redirect("/tasks");
+  if (!can(context.role, "create", "tasks") || !canCreateManualTask(context)) redirect("/tasks");
   const supabase = await createClient();
   const userQuery = supabase.from("app_users").select("id, full_name, email, role, dealer_id").eq("company_id", context.companyId).eq("is_active", true).order("full_name").limit(1000);
   const dealerQuery = supabase.from("dealers").select("id, dealer_name, dealer_code").eq("company_id", context.companyId).order("dealer_name").limit(500);

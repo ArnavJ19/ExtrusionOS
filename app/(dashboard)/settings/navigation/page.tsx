@@ -5,7 +5,7 @@ import { NavigationClient } from "@/components/modules/autopilot/navigation-clie
 import { ProposalCards } from "@/components/modules/autopilot/proposal-cards";
 import { autopilotAction } from "@/lib/actions/autopilot";
 import { getSessionContext } from "@/lib/auth";
-import { hasRouteAccess } from "@/lib/auth/route-permissions";
+import { canOpenDestination } from "@/lib/auth/module-access";
 import { APP_DESTINATIONS } from "@/lib/navigation/app-destinations";
 import { NAV_ROLES, navigationUsageSchema } from "@/lib/navigation/role-navigation";
 import { proposalListSchema } from "@/lib/proposals/proposals";
@@ -18,7 +18,7 @@ export default async function NavigationSettingsPage() {
   const parsed = usage.success ? navigationUsageSchema.safeParse(usage.data) : null;
   const parsedProposals = proposals.success ? proposalListSchema.safeParse(proposals.data) : null;
   // Only destinations the role can open are offered; the shell filters again by feature flag when it renders.
-  const destinations = Object.fromEntries(NAV_ROLES.map(role => [role, APP_DESTINATIONS.filter(item => (item.roles as readonly string[]).includes(role) && hasRouteAccess(item.href, role)).map(({ href, label }) => ({ href, label }))]));
+  const destinations = Object.fromEntries(NAV_ROLES.map(role => [role, APP_DESTINATIONS.filter(item => (item.roles as readonly string[]).includes(role) && canOpenDestination(item.href, role)).map(({ href, label }) => ({ href, label }))]));
   return <div className="space-y-5">
     <PageHeader title="Navigation" description="Keep each role's main navigation to the places it actually uses."
       actions={<Link href="/settings" className="rounded-xl border bg-white px-4 py-3 text-sm font-bold">Back to settings</Link>} />

@@ -75,8 +75,11 @@ export function can(role: UserRole, action: Action, resource: Resource): boolean
   if (role === "owner") return true;
   if (role === "admin") return true;
 
+  // A person may move the tasks assigned to them; the database checks whose task it is. Creating stays with owner and admin.
+  if (resource === "tasks" && action === "update" && role !== "viewer") return true;
+
   if (role === "sales_manager") {
-    if (resource === "tasks" && ["read", "create", "update"].includes(action)) return true;
+    if (resource === "profiles" && action === "read") return true;
     if (["quotes", "customers", "orders", "dies", "vendors", "ai_assistant", "systems_configurator"].includes(resource)) {
       if (action === "delete") return false;
       return true;
@@ -87,7 +90,7 @@ export function can(role: UserRole, action: Action, resource: Resource): boolean
     if (["quotes", "customers"].includes(resource) && ["create", "read", "update"].includes(action)) return true;
     if (resource === "systems_configurator" && action === "read") return true;
     if (resource === "ai_assistant" && ["create", "read"].includes(action)) return true;
-    if (["orders", "dies"].includes(resource) && action === "read") return true;
+    if (["orders", "dies", "profiles"].includes(resource) && action === "read") return true;
   }
 
   if (role === "production_manager") {
@@ -99,7 +102,6 @@ export function can(role: UserRole, action: Action, resource: Resource): boolean
   }
 
   if (role === "factory_manager") {
-    if (resource === "tasks" && ["read", "create", "update"].includes(action)) return true;
     if (resource === "systems_configurator" && action === "read") return true;
     if (["production", "foundry", "packaging", "orders", "inventory", "dealer_orders", "shipments", "dispatches"].includes(resource) && action !== "delete") return true;
     if (["customers", "profiles"].includes(resource) && action === "read") return true;
@@ -128,7 +130,7 @@ export function can(role: UserRole, action: Action, resource: Resource): boolean
     if (resource === "production" && ["read", "update"].includes(action)) return true;
     if (resource === "foundry" && ["read", "create", "update"].includes(action)) return true;
     if (resource === "packaging" && ["read", "create", "update"].includes(action)) return true;
-    if (["orders", "dies", "machine_maintenance"].includes(resource) && action === "read") return true;
+    if (["orders", "dies", "profiles", "machine_maintenance"].includes(resource) && action === "read") return true;
   }
 
   if (role === "dispatch_manager") {
@@ -150,7 +152,7 @@ export function can(role: UserRole, action: Action, resource: Resource): boolean
 
   if (role === "quality") {
     if (resource === "quality" && action !== "delete") return true;
-    if (["orders", "production", "foundry"].includes(resource) && action === "read") return true;
+    if (["orders", "production", "foundry", "dies", "profiles"].includes(resource) && action === "read") return true;
   }
 
   if (role === "viewer") {

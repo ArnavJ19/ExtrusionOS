@@ -73,7 +73,7 @@ describe("intra-module navigation", () => {
       readFile(new URL("../components/layout/module-navigator.tsx", import.meta.url), "utf8"),
     ]);
 
-    assert.match(shell, /buildTaskNavigation\(\{[\s\S]*?role: context\.role,[\s\S]*?featureFlags,[\s\S]*?hasRouteAccess,[\s\S]*?isFeatureEnabled,/);
+    assert.match(shell, /buildTaskNavigation\(\{[\s\S]*?role: context\.role,[\s\S]*?featureFlags,[\s\S]*?hasRouteAccess: canOpenDestination,[\s\S]*?isFeatureEnabled,/);
     assert.match(shell, /moduleNavigation = visibleDestinations\.map/);
     const catalog = [
       { href: "/orders", label: "Orders", icon: "FileText", roles: ["production", "accounts"] },
