@@ -1,13 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import postcss from "postcss";
+import tailwindcss from "tailwindcss";
+import loadConfig from "tailwindcss/loadConfig.js";
 import { chromium } from "@playwright/test";
 
-// Small controls corrected after the pull request review, drawn with the built stylesheet of the application.
+// Small controls corrected after the pull request review, drawn with the application's own stylesheet, compiled here so that no build is needed.
 const root = fileURLToPath(new URL("..", import.meta.url));
 const stub = { name: "next-stubs", setup(b) {
   b.onResolve({ filter: /^next\/(link|navigation)$/ }, (args) => ({ path: args.path, namespace: "stub" }));
@@ -44,8 +47,9 @@ test.before(async () => {
     function Moves() { const [, draw] = useState(0); (window as any).go = (path: string) => { (window as any).__path = path; draw(n => n + 1); }; return <ModuleNavigator items={[item("/orders", "Orders")] as any} />; }
     createRoot(document.getElementById("app")!).render(views[location.pathname.slice(1)]);` },
     bundle: true, write: false, format: "iife", platform: "browser", jsx: "automatic", tsconfig: `${root}/tsconfig.json`, plugins: [stub], define: { "process.env.NODE_ENV": '"production"' } });
-  const folder = resolve(root, process.env.NEXT_DIST_DIR || ".next", "static", "chunks");
-  const css = readdirSync(folder).filter((name) => name.endsWith(".css")).map((name) => readFileSync(resolve(folder, name), "utf8")).join("\n");
+  const config = loadConfig(resolve(root, "tailwind.config.ts"));
+  const sources = [...config.content.map((glob) => resolve(root, glob).replaceAll("\\", "/")), { raw: readFileSync(fileURLToPath(import.meta.url), "utf8"), extension: "tsx" }];
+  const { css } = await postcss([tailwindcss({ ...config, content: sources })]).process(readFileSync(resolve(root, "app/globals.css"), "utf8"), { from: resolve(root, "app/globals.css") });
   server = createServer((request, response) => request.url === "/fixture.js" ? response.setHeader("Content-Type", "application/javascript").end(bundle.outputFiles[0].contents)
     : request.url === "/fixture.css" ? response.setHeader("Content-Type", "text/css").end(css)
     : response.setHeader("Content-Type", "text/html").end(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/fixture.css"></head><body><div id="app"></div><script src="/fixture.js"></script></body></html>`));
