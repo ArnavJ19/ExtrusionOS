@@ -70,6 +70,9 @@ test("AP-086 date chips use IST days, Monday weeks and the April financial year"
   assert.deepEqual(presetRange("this_fy", "2026-04-01"), { from: "2026-04-01", to: "2026-04-01" });
   assert.equal(activePreset({ from: "2026-11-01", to: "2026-11-14" }, "2026-11-14"), "this_month");
   assert.equal(activePreset({ from: "", to: "" }, "2026-11-14"), null);
+  // On the 1st, "Today" and "This month" are the same day: the chip that was pressed stays active.
+  assert.equal(activePreset({ from: "2027-01-01", to: "2027-01-01" }, "2027-01-01", "this_month"), "this_month");
+  assert.equal(activePreset({ from: "2027-01-01", to: "2027-01-01" }, "2027-01-01"), "today");
   assert.equal(istDate(new Date("2026-11-14T19:00:00Z")), "2026-11-15", "after 18:30 UTC it is already tomorrow in India");
   assert.doesNotMatch(readFileSync(new URL("../components/modules/operations/module-database-client.tsx", import.meta.url), "utf8"), /type="date"/, "database pages use the shared filter");
 });

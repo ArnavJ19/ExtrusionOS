@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DATE_PRESETS, activePreset, presetRange } from "@/lib/utils/date-ranges";
+import { DATE_PRESETS, activePreset, presetRange, type DatePresetKey } from "@/lib/utils/date-ranges";
 
 type DataTableToolbarProps = {
   search: string;
@@ -42,7 +42,9 @@ export function StatusFilter({ value, options, onChange, label = "Status" }: { v
 
 /** AP-086: one shared date-range filter with chips (IST days, Monday weeks, April financial year) above the two dates. */
 export function DateRangeFilter({ from, to, onFromChange, onToChange, onRangeChange, fromLabel = "From date", toLabel = "To date", className, clearable = true }: { from: string; to: string; onFromChange: (value: string) => void; onToChange: (value: string) => void; onRangeChange?: (from: string, to: string) => void; fromLabel?: string; toLabel?: string; className?: string; clearable?: boolean }) {
-  const active = activePreset({ from, to });
+  // Early in a month or week several chips mean the same days, so the one that was pressed stays lit.
+  const [pressed, setPressed] = useState<DatePresetKey | null>(null);
+  const active = activePreset({ from, to }, undefined, pressed);
   const apply = (range: { from: string; to: string }) => {
     if (onRangeChange) onRangeChange(range.from, range.to);
     else { onFromChange(range.from); onToChange(range.to); }
@@ -53,7 +55,7 @@ export function DateRangeFilter({ from, to, onFromChange, onToChange, onRangeCha
         {DATE_PRESETS.map((preset) => (
           <button key={preset.key} type="button" aria-pressed={active === preset.key}
             className={`min-h-9 rounded-full border px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange ${active === preset.key ? "border-neutral-950 bg-neutral-950 text-white" : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400"}`}
-            onClick={() => apply(active === preset.key && clearable ? { from: "", to: "" } : presetRange(preset.key))}>{preset.label}</button>
+            onClick={() => { setPressed(preset.key); apply(active === preset.key && clearable ? { from: "", to: "" } : presetRange(preset.key)); }}>{preset.label}</button>
         ))}
       </div>
       <div className="grid w-full grid-cols-2 gap-2 sm:w-80">
