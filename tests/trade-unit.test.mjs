@@ -61,7 +61,7 @@ test("OU-U07 lengths, scan links and refusals", () => {
   assert.equal(toMm("16", "ft"), 4876.8); assert.equal(toMm("4.8", "m"), 4800); assert.equal(toMm("0", "m"), null); assert.equal(toMm("5", "yard"), null);
   assert.equal(scanCode("https://old.invalid/scan/abc123?x=1"), "abc123"); assert.equal(scanCode(" OU-B-2026-000001 "), "OU-B-2026-000001");
   assert.equal(tradeError({ code: "23514", message: "Only 4 is free" }).error, "Only 4 is free");
-  assert.ok(!/trade_lots|constraint/.test(tradeError({ code: "23514", message: 'new row for relation "trade_lots" violates check constraint "x"' }).error)); assert.match(tradeError({ code: "PGRST202" }).error, /upgrade/);
+  assert.ok(!/trade_lots|constraint/.test(tradeError({ code: "23514", message: 'new row for relation "trade_lots" violates check constraint "x"' }).error)); assert.match(tradeError({ code: "PGRST202" }).error, /not available yet/);
   assert.match(tradeError({ code: "42501", message: "permission denied for table trade_lots" }).error, /role/);
 });
 const line = { line_no: 1, sku: "OM-2045", name: "Sliding track", kind: "profile", finish: "Mill", length_mm: 5000, qty: 4, kg: 19, billed_kg: 19, rate: 300, rate_basis: "kg", hsn_code: "7604", gst_percent: 18, taxable: 5700, discount_pct: 0, status: "open", data: {}, lot_code: "OU-B-1" };

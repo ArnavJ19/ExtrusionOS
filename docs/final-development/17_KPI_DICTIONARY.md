@@ -499,7 +499,7 @@ minimum coverage is reported as not reliable, never as a number. Money figures a
 | Time basis | Indian business dates (Asia/Kolkata) inside the selected period (job completion date) |
 | Business owner | Production manager |
 | Required evidence | Billets issued to each job; QC decisions |
-| Missing data | Not captured while any completed job lacks billet input (EXOS-AUD-014) |
+| Missing data | Not captured while any completed job lacks billet input |
 | Calculation version | FS77.1 |
 | Department | Production |
 | Computed by | private.kpi_values (fs_kpi, analytics, control tower, MIS pack, KPI workspace) |

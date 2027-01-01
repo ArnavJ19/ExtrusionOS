@@ -64,5 +64,5 @@ test("P9 pages reach the database only through the server action and never send 
   }
   const action = readFileSync(new URL("../lib/actions/die-engineering.ts", import.meta.url), "utf8");
   assert.match(action, /dieEngineeringCommandSchema\.safeParse/);
-  assert.match(action, /20261215300000/);
+  assert.match(action, /This feature is not available yet/);
 });

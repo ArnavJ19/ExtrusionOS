@@ -5,10 +5,10 @@ import { RecordGateResultForm, ReviewGateResultForm } from "@/components/modules
 import { getSessionContext } from "@/lib/auth";
 import { acceptanceAction } from "@/lib/actions/acceptance";
 import {
-import { SHOW_INTERNAL_SCREENS } from "@/lib/internal-screens";
   ACCEPTANCE_ROLES, BASIS_LABEL, GATE_GUIDANCE, GATE_KEYS, GATE_STATE_LABEL, TRACK_LABEL, acceptanceHistorySchema, acceptanceStatusSchema,
   currentRelease, type AcceptanceEvidence, type GateKey,
 } from "@/lib/go-live/acceptance";
+import { SHOW_INTERNAL_SCREENS } from "@/lib/internal-screens";
 
 const alert = "rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900";
 const OUTCOME = { passed: "Passed", failed: "Failed", not_applicable: "Not applicable" } as const;

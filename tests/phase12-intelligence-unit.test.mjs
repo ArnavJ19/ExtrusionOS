@@ -95,5 +95,5 @@ test("P12 pages reach the database only through the server action and never send
   const action = read("lib/actions/operational-intelligence.ts");
   assert.match(action, /intelligenceCommandSchema\.safeParse/);
   assert.match(action, /context\.dealerId/);
-  assert.match(action, /20261215600000/);
+  assert.match(action, /This feature is not available yet/);
 });

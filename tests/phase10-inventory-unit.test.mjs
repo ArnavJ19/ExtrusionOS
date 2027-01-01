@@ -63,5 +63,5 @@ test("P10 pages reach the database only through the server action and never send
   const action = readFileSync(new URL("../lib/actions/inventory-authority.ts", import.meta.url), "utf8");
   assert.match(action, /inventoryAuthorityCommandSchema\.safeParse/);
   assert.match(action, /context\.dealerId/);
-  assert.match(action, /20261215400000/);
+  assert.match(action, /This feature is not available yet/);
 });
