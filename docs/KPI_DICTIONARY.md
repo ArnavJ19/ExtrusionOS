@@ -11,7 +11,7 @@ One definition per management metric (EXOS-AUD-028, AP-044). The code copy is th
 | Production planned kg (MTD) | Planned kg of jobs whose planned date is in the month | Cancelled jobs | All Insights roles |
 | Production completed kg (MTD) | Actual kg of jobs completed in the month (throughput) | — | All Insights roles |
 | Production attainment % | Month to date: actual kg of jobs completed in the month ÷ planned kg of jobs planned in the month. On a job page: that job's actual ÷ planned kg | Cancelled jobs | All Insights roles |
-| Recovery % | (Actual output − QC-rejected kg) ÷ billet input kg, over completed jobs. Billet input uses the measured billet weight when recorded, else the theoretical weight | Shown as "not captured" if any job in scope has no linked billet input (input-exception jobs, EXOS-AUD-014) | All Insights roles |
+| Recovery % | (Actual output − QC-rejected kg) ÷ billet input kg, over completed jobs. Billet input uses the measured billet weight when recorded, else the theoretical weight | Shown as "not captured" if any job in scope has no linked billet input (input-exception jobs) | All Insights roles |
 | Scrap kg (month) | Weight of scrap postings in the month | Reversed postings (`scrap_record_reversals`) | All Insights roles |
 | Recoverable scrap kg | Weight of `production_scrap_lines` with `recoverable = true` (butt end, front/back end, saw cut, rejects) | Unrecoverable loss and unclassified scrap | All Insights roles |
 | Die usage | `dies.total_production_kg` = opening (pre-system) kg + completed actual kg of the die's jobs; runs and last-used date likewise | Manual edits (only owner/admin can change the opening balance) | All Insights roles |
@@ -23,9 +23,9 @@ One definition per management metric (EXOS-AUD-028, AP-044). The code copy is th
 | Process scrap % | Process scrap kg recorded on completed jobs (`production_scrap_lines`) ÷ billet input kg of the same jobs | Jobs without billet input | All Insights roles |
 | QC-rejected kg | Kg on rejected quality inspections of jobs completed in the period | Rework that was accepted | All Insights roles |
 | OEE quality % | Good kg (output − QC-rejected kg) ÷ output kg of jobs completed in the period | — | All Insights roles |
-| OEE availability % | Press run-segment hours ÷ planned shift hours of the presses that ran. Not reliable below 95 % of completed kg covered by run segments (Phase 18) | — | All Insights roles |
-| OEE performance % | Actual kg ÷ (run hours × the segment's standard kg per hour). Not reliable below 95 % of completed kg covered by run segments (Phase 18) | — | All Insights roles |
-| OEE % | Availability × performance × quality. Reported only when all three are measured (Phase 18) | — | All Insights roles |
+| OEE availability % | Press run-segment hours ÷ planned shift hours of the presses that ran. Not reliable below 95 % of completed kg covered by run segments | — | All Insights roles |
+| OEE performance % | Actual kg ÷ (run hours × the segment's standard kg per hour). Not reliable below 95 % of completed kg covered by run segments | — | All Insights roles |
+| OEE % | Availability × performance × quality. Reported only when all three are measured | — | All Insights roles |
 | kWh per tonne | Electricity consumption readings dated in the period ÷ tonnes completed in the period | Non-electric energy (gas, diesel) | All Insights roles |
 | Conversion cost per tonne | Press conversion (press hours x press rate, or the approved conversion rate per kg) + energy + die amortisation of jobs completed in the period ÷ their good tonnes, from actual job costing. Not captured while any of those jobs lacks one of the three | Metal, finishing, packing, freight and the recoverable-scrap credit | Finance roles only |
 | Net invoicing | Invoices dated in the period (generated, sent, partly paid, paid, overdue, credited) less credit notes issued in the period | Draft and cancelled invoices; reversed credit notes | Finance roles only |

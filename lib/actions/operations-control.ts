@@ -24,7 +24,7 @@ export async function controlAction(input: unknown): Promise<ControlResult> {
     const result = await supabase.rpc("control_command", { p_command: command, p_payload: payload });
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Operational controls require the November batch 4 database upgrade. Existing workflows remain available." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "42501") return { success: false, error: "This record or action is not available to your current session." };
       // Only messages intentionally raised by this module are safe to show.
       if (code === "P0001" && result.error.message.startsWith("NOV: ")) return { success: false, error: result.error.message.slice(5) };
@@ -51,7 +51,7 @@ export async function orderLedgerAction(input: unknown): Promise<ControlResult<F
     if (!parsed.success || context.dealerId || !canReadControl(context.role, "ledger")) return { success: false, error: "The order ledger is unavailable for this request." };
     const result = await (await createClient()).rpc("order_fulfilment_ledger", { p_order_id: parsed.data.order_id });
     if (result.error) {
-      if (["PGRST202", "42883"].includes(result.error.code ?? "")) return { success: false, unavailable: true, error: "The fulfilment ledger requires the November batch 4 database upgrade." };
+      if (["PGRST202", "42883"].includes(result.error.code ?? "")) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       return { success: false, error: "The fulfilment ledger could not be verified. Refresh before relying on these balances." };
     }
     return { success: true, data: ledgerSchema.parse(result.data) };

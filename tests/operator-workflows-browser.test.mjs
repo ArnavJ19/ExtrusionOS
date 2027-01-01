@@ -87,7 +87,7 @@ test("notification source resolution updates in place while personal read receip
 
 test("missing migration is explicit and a read-only role sees no write forms", async () => {
   f.controls.unavailable = true; await page.goto(`${f.base}/production`);
-  await expect(page.getByRole("alert")).toContainText("not available on this database yet");
+  await expect(page.getByRole("alert")).toContainText("not available yet");
   await page.getByText("Record an exception", { exact: true }).click(); await expect(page.getByRole("button", { name: "Record exception", exact: true })).toBeDisabled();
   f.controls.unavailable = false; await page.goto(`${f.base}/customer?role=viewer`);
   await expect(page.getByRole("heading", { name: "Customer commitments", exact: true })).toBeVisible();

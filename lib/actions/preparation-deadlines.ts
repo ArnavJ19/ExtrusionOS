@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { canReadOrchestration, presentableDatabaseMessage, type ActionResult } from "@/lib/workflow/orchestration";
 import { deadlinesSchema, preparationCommandSchema, type PreparationDeadlines } from "@/lib/workflow/preparation-deadlines";
 
-const UNAVAILABLE = "Preparation deadlines need the database upgrade 20261213600000 to be applied first.";
+const UNAVAILABLE = "This feature is not available yet. Existing workflows remain available.";
 
 /** Company, actor and role come from the session; the database rechecks the role for every command. */
 export async function preparationAction(input: unknown): Promise<ActionResult<PreparationDeadlines>> {

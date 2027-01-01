@@ -37,7 +37,7 @@ export default async function ShiftHandoverListPage({ searchParams }: { searchPa
       </nav>
       {!list ? (
         <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
-          {unavailable ? "Shift handovers are not available on this database yet. The database upgrade must be applied first." : "Handovers could not be loaded. Refresh to retry."}
+          {unavailable ? "This feature is not available yet. Existing workflows remain available." : "Handovers could not be loaded. Refresh to retry."}
         </p>
       ) : !list.rows.length ? (
         <EmptyState title="No handovers yet" description={status ? "No handovers match this filter." : "Prepare the first handover at the end of a shift."} />

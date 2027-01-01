@@ -33,7 +33,7 @@ export async function exceptionAction(input: unknown): Promise<ExceptionActionRe
     if (result.error) {
       const code = result.error.code ?? "";
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Exception requests are not available on this database yet. The database upgrade must be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       if (businessErrors.includes(message) || DYNAMIC_EXCEPTION_MESSAGES.some((pattern) => pattern.test(message))) return { success: false, error: message };
       if (code === "42501" && message.startsWith("AP: ")) return { success: false, error: message.slice(4) };
       if (code === "42501") return { success: false, error: "This action is not permitted for your current session." };

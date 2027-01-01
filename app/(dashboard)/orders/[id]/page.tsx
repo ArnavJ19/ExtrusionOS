@@ -96,7 +96,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
 
   const [itemsResult, billetRequirementsResult, billetsResult, historyResult, fulfillmentsResult, dispatchesResult] = await Promise.all([
     supabase.from("order_items_authorized")
-      .select("id, profile_id, section_code, component_description, item_description, finishing_type, cut_length, length_per_piece_m, quantity_pieces, order_quantity, quantity_kg, total_meters, net_rate, invoice_calc_uom")
+      .select("id, order_id, profile_id, section_code, component_description, item_description, finishing_type, cut_length, length_per_piece_m, quantity_pieces, order_quantity, quantity_kg, total_meters, net_rate, invoice_calc_uom")
       .eq("company_id", context.companyId).eq("order_id", id),
     supabase.from("order_billet_requirements").select("id, alloy, temper, billet_diameter_inch, required_weight_kg, billets_required, billets_allocated, billets_short, status, profile_id").eq("company_id", context.companyId).eq("order_id", id),
     supabase.from("foundry_billets").select("id, billet_code, source_type, alloy, billet_diameter_inch, status, production_job_id").eq("company_id", context.companyId).eq("order_id", id),

@@ -1,21 +1,25 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { RecordDrillForm, ReviewDrillForm, type BackupChoice } from "@/components/modules/operations/continuity-forms";
 import { getSessionContext } from "@/lib/auth";
 import { continuityAction } from "@/lib/actions/continuity";
 import { BACKUP_KIND_LABEL, CONTINUITY_ROLES, DRILL_KIND_LABEL, DRILL_KINDS, DRILL_SORTS, RECOVERY_OBJECTIVES, backupListSchema, drillListSchema } from "@/lib/continuity/continuity";
+import { SHOW_INTERNAL_SCREENS } from "@/lib/internal-screens";
 
 type Kind = (typeof DRILL_KINDS)[number];
 type Sort = (typeof DRILL_SORTS)[number];
 const SORT_LABEL: Record<Sort, string> = { newest: "Newest first", oldest: "Oldest first", slowest: "Longest downtime first" };
 const alert = "rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900";
+/** With seconds: two backups taken in the same minute must not look the same in the list. */
+const whenExact = (value: string) => new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "medium", timeZone: "Asia/Kolkata" });
 const when = (value: string) => new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 const OUTCOME = { passed: "bg-emerald-100 text-emerald-900", partial: "bg-amber-500 text-white", failed: "bg-rose-600 text-white" } as const;
 
 // Phase 17 (§52): recovery drills with measured data loss (RPO) and downtime (RTO). A drill counts only after a
 // second person confirms it; the objectives are met only by a confirmed, passed database restore within target.
 export default async function ContinuityDrillsPage({ searchParams }: { searchParams: Promise<{ page?: string; kind?: string; new?: string; q?: string; sort?: string; backup_q?: string }> }) {
+  if (!SHOW_INTERNAL_SCREENS) notFound();
   const context = await getSessionContext();
   if (context.dealerId || !(CONTINUITY_ROLES as readonly string[]).includes(context.role)) redirect("/dashboard");
   const params = await searchParams;
@@ -34,7 +38,7 @@ export default async function ContinuityDrillsPage({ searchParams }: { searchPar
   ]);
   const data = result?.success ? drillListSchema.safeParse(result.data).data : undefined;
   const choices: BackupChoice[] = [dbBackups, fileBackups].flatMap((r) => r?.success ? (backupListSchema.safeParse(r.data).data?.rows ?? []) : [])
-    .map((b) => ({ id: b.id, kind: b.kind, label: `${BACKUP_KIND_LABEL[b.kind]} · ${when(b.taken_at)} · ${b.location_label}` }));
+    .map((b) => ({ id: b.id, kind: b.kind, label: `${BACKUP_KIND_LABEL[b.kind]} · ${whenExact(b.taken_at)} · ${b.location_label}` }));
   const pages = data ? Math.max(1, Math.ceil(data.total / 10)) : 1;
   const href = (next: { page?: number; kind?: Kind | null }) => {
     const k = next.kind === null ? undefined : next.kind ?? kind;

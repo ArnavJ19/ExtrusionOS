@@ -19,7 +19,7 @@ async function run<T>(command: keyof typeof viewCommands, payload: unknown): Pro
     const supabase = await createClient();
     const result = await supabase.rpc("ap_views", { p_command: command, p_payload: parsed.data });
     if (result.error) {
-      if (["PGRST202", "42883"].includes(result.error.code ?? "")) return { success: false, unavailable: true, error: "Saved views need the Autopilot database upgrade." };
+      if (["PGRST202", "42883"].includes(result.error.code ?? "")) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       return { success: false, error: result.error.code === "P0001" && result.error.message.startsWith("AP: ") ? result.error.message.slice(4) : "The view could not be saved. Retry in a moment." };
     }
     return { success: true, data: result.data as T };

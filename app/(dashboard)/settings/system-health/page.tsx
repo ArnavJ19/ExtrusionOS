@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { SystemHealth } from "@/components/modules/fs-batch4/system-health";
+import { isInternalScreen } from "@/lib/internal-screens";
 import { getSessionContext } from "@/lib/auth";
 import { operationsHealthAction } from "@/lib/actions/operations-health";
 import { AREA_LABEL, HEALTH_AREAS, OPERATIONS_HEALTH_ROLES, operationsHealthSchema, orderSignals } from "@/lib/operations/health";
@@ -25,8 +26,6 @@ export default async function SystemHealthPage() {
       actions={<div className="flex flex-wrap gap-3 text-sm font-bold">
         <Link href="/settings/system-health/incidents" className="underline">Incidents</Link>
         <Link href="/settings/system-health/latency" className="underline">Database call times</Link>
-        <Link href="/settings/continuity" className="underline">Business continuity</Link>
-        <Link href="/settings/about" className="underline">Release identity</Link>
         <Link href="/settings" className="underline">Settings</Link></div>} />
     {!result.success ? <p role="alert" className={alert}>{result.error}</p> : !data ? <p role="alert" className={alert}>Health could not be read. Refresh and retry.</p> : <>
       <p role="status" className={`rounded-2xl border p-4 text-sm font-semibold ${attention.length ? "border-amber-300 bg-amber-50 text-amber-950" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
@@ -38,7 +37,7 @@ export default async function SystemHealthPage() {
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${BADGE[s.state]}`}>{STATE_LABEL[s.state]}</span></div>
           <p className="mt-1 text-sm text-slate-700">{s.detail}</p>
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
-            {s.href ? <Link href={s.href} className="font-semibold underline">Open</Link> : null}
+            {s.href && !isInternalScreen(s.href) ? <Link href={s.href} className="font-semibold underline">Open</Link> : null}
             {s.state === "fail" || s.state === "warn" ? <Link href={`/settings/system-health/incidents?signal=${s.key}`} className="underline">Record an incident</Link> : null}</div>
         </li>)}</ul></section>)}
       <section aria-labelledby="h-perf" className="space-y-2"><h2 id="h-perf" className="text-sm font-bold uppercase tracking-wide text-slate-600">Database structure</h2>

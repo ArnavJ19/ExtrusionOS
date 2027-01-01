@@ -55,14 +55,14 @@ export function ModuleNavigator({ items, workflowAreas = [] }: { items: ModuleNa
 function HistoryLink({ direction, href, moduleLabel }: { direction: "previous" | "next"; href: string | null; moduleLabel: string }) {
   const isPrevious = direction === "previous";
   const label = isPrevious ? `Previous in ${moduleLabel}` : `Next in ${moduleLabel}`;
-  const alignment = isPrevious ? "justify-start text-left" : "justify-end text-right";
+  const alignment = isPrevious ? "justify-center text-left lg:justify-start" : "justify-center text-right lg:justify-end";
 
   if (!href) return null;
 
   return (
-    <Link href={href} title={label} className={`group hidden min-h-11 min-w-0 max-w-full items-center gap-2.5 rounded-xl px-3 py-1 transition lg:flex hover:bg-neutral-950 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange ${alignment}`}>
+    <Link href={href} title={label} className={`group flex min-h-11 min-w-11 max-w-full shrink-0 items-center gap-2.5 rounded-xl px-3 py-1 transition lg:min-w-0 lg:shrink hover:bg-neutral-950 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange ${alignment}`}>
       {isPrevious ? <ArrowLeft className="h-4 w-4 shrink-0 transition group-hover:-translate-x-0.5" /> : null}
-      <span className="min-w-0">
+      <span className="sr-only lg:not-sr-only lg:min-w-0">
         <span className="block text-xs font-medium text-neutral-600 group-hover:text-neutral-300">{label}</span>
         <span className="block truncate text-sm font-bold">{shortPath(href)}</span>
       </span>

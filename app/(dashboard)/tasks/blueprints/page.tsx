@@ -37,7 +37,7 @@ export default async function BlueprintsPage({ searchParams }: { searchParams: P
         actions={<div className="flex flex-wrap gap-2">{manager ? <Link href="/tasks/blueprints/new" className="rounded-xl bg-charcoal px-4 py-2.5 text-sm font-bold text-white">New blueprint</Link> : null}<Link href="/tasks" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700">All tasks</Link></div>} />
       <WorkListControls key={`${search}:${sort}:${active}`} search={search} sort={sort} sorts={[{ value: "kind", label: "Task kind" }, { value: "title", label: "Title" }, { value: "updated", label: "Recently updated" }]} filter={active} filterName="active" filters={[{ value: "all", label: "All blueprints" }, { value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]} hidden={{ status }} />
       {!list?.success ? (
-        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "Task blueprints are not available on this database yet. The database upgrade must be applied first." : "Task blueprints could not be loaded. Refresh to retry."}</p>
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "This feature is not available yet. Existing workflows remain available." : "Task blueprints could not be loaded. Refresh to retry."}</p>
       ) : (
         <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="font-bold text-slate-900">Blueprints</h2>

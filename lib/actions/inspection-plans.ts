@@ -32,7 +32,7 @@ export async function inspectionPlanAction(input: unknown): Promise<PlanActionRe
     if (result.error) {
       const code = result.error.code ?? "";
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Inspection plans are not available on this database yet. The database upgrade must be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       // Per-characteristic messages name the characteristic; show them as written.
       if (businessErrors.includes(message) || /^(Characteristic \d+ needs|Enter the measured value for |Record pass or fail for )/.test(message)) return { success: false, error: message };
       if (code === "42501") return { success: false, error: "This action is not permitted for your current session." };

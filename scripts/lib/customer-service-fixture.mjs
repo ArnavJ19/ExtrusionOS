@@ -140,7 +140,7 @@ export async function createCustomerServiceFixture() {
           packing === i.packing ? "BDL-0701" : "BDL-0702"]);
         await q(`insert into invoices(id,company_id,customer_id,order_id,dispatch_id,invoice_number,invoice_date,due_date,status,
           subtotal,tax_total,grand_total,amount_paid,supplier_state_code,place_of_supply_state_code,cgst_amount,sgst_amount,supplier_snapshot,customer_snapshot)
-          values($1,$2,$3,$4,$5,$6,current_date-2,current_date+15,'generated',
+          values($1,$2,$3,$4,$5,$6,greatest(private.ist_today()-2,date_trunc('quarter',private.ist_today())::date),current_date+15,'generated',
             100000,18000,118000,25000,'24','24',9000,9000,$7,$8)`, [invoice, i.company, customer, order, dispatch, label,
           { company_name: "Omalco Pilot", billing_address: "Industrial Estate, Gujarat", notes: "INTERNAL-SUPPLIER-NOTE" },
           { company_name: "Westline Fabricators", billing_address: "Ring Road, Gujarat", notes: "INTERNAL-CUSTOMER-NOTE" }]);

@@ -52,7 +52,7 @@ export function StatusDistributionChart({ data, total }: { data: BarData[]; tota
   if (total === 0 || nonEmpty.length === 0) return null;
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
+    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:justify-center items-center gap-6 py-2">
       <div className="relative shrink-0 flex items-center justify-center h-32 w-32 md:h-36 md:w-36 rounded-full shadow-[inset_0_-2px_10px_rgba(0,0,0,0.05)]" style={{ background: `conic-gradient(${conicGradient})` }}>
         {/* Inner circle to make it a donut */}
         <div className="absolute inset-0 m-auto h-24 w-24 md:h-28 md:w-28 rounded-full bg-white flex flex-col items-center justify-center shadow-[0_2px_10px_rgba(0,0,0,0.05)]">
@@ -61,7 +61,7 @@ export function StatusDistributionChart({ data, total }: { data: BarData[]; tota
         </div>
       </div>
 
-      <div className="grid w-full flex-1 grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-x-4 gap-y-3">
+      <div className="grid w-full flex-1 sm:min-w-[7.5rem] grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-x-4 gap-y-3">
         {nonEmpty.map((item, i) => (
           <div key={item.status} className="flex flex-col">
             <div className="flex items-center gap-1.5">

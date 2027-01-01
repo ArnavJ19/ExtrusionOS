@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { getSessionContext } from "@/lib/auth";
 import { continuityAction } from "@/lib/actions/continuity";
 import { CONTINUITY_CAPABILITIES, CONTINUITY_ROLES, continuityStatusSchema, orderContinuitySignals } from "@/lib/continuity/continuity";
+import { SHOW_INTERNAL_SCREENS } from "@/lib/internal-screens";
 
 const alert = "rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900";
 const STATE_STYLE = { fail: "border-rose-300 bg-rose-50", warn: "border-amber-300 bg-amber-50", unknown: "border-slate-200 bg-slate-50", ok: "border-slate-200 bg-white" } as const;
@@ -19,6 +20,7 @@ const CAPABILITY = {
 // What is not backed up or not drilled comes first; the recovery objectives are not claimed as met until a reviewed
 // drill measures them.
 export default async function ContinuityPage() {
+  if (!SHOW_INTERNAL_SCREENS) notFound();
   const context = await getSessionContext();
   if (context.dealerId || !(CONTINUITY_ROLES as readonly string[]).includes(context.role)) redirect("/dashboard");
   const result = await continuityAction({ command: "status", payload: {} });

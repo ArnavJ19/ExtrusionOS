@@ -81,6 +81,18 @@ export function ModuleOverviewClient({
   async function loadOverview() {
     setLoading(true);
     setError(null);
+    try {
+      await readOverview();
+    } catch (err) {
+      const message = getErrorMessage(err, `Could not load ${config.title.toLowerCase()}`);
+      setError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function readOverview() {
     // Modules without workflow groups still list their latest records.
     const groupValues = config.groups ?? ["recent"];
     const grouped = await Promise.all(groupValues.map(async (status) => {
@@ -110,11 +122,7 @@ export function ModuleOverviewClient({
   }
 
   useEffect(() => {
-    loadOverview().catch((err) => {
-      const message = getErrorMessage(err, `Could not load ${config.title.toLowerCase()}`);
-      setError(message);
-      toast.error(message);
-    }).finally(() => setLoading(false));
+    void loadOverview();
   }, [moduleKey]);
 
   const records = groups.flatMap((group) => group.rows);

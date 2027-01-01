@@ -6,6 +6,7 @@ import { getSessionContext } from "@/lib/auth";
 import { formatFixedDecimal } from "@/lib/utils/fixed-decimal";
 import { continuityAction } from "@/lib/actions/continuity";
 import { BACKUP_KIND_LABEL, BACKUP_KINDS, BACKUP_MEDIUM_LABEL, BACKUP_SORTS, CONTINUITY_ROLES, backupListSchema } from "@/lib/continuity/continuity";
+import { SHOW_INTERNAL_SCREENS } from "@/lib/internal-screens";
 
 type Kind = (typeof BACKUP_KINDS)[number];
 type Sort = (typeof BACKUP_SORTS)[number];
@@ -16,6 +17,8 @@ const size = (bytes: number | null) => bytes === null ? null : bytes >= 1e9 ? `$
 
 // Phase 17 (§52): receipts of every database and private-file backup, newest first. Receipts are never edited.
 export default async function ContinuityBackupsPage({ searchParams }: { searchParams: Promise<{ page?: string; kind?: string; new?: string; q?: string; sort?: string }> }) {
+  // The missed-backup alert links here; its status is also on the weekly page.
+  if (!SHOW_INTERNAL_SCREENS) redirect("/settings/continuity/weekly");
   const context = await getSessionContext();
   if (context.dealerId || !(CONTINUITY_ROLES as readonly string[]).includes(context.role)) redirect("/dashboard");
   const params = await searchParams;

@@ -190,7 +190,7 @@ test("AP-093 only low-risk kinds are undoable; nothing that posts stock, money o
   assert.equal(taskUndoTarget("weird", "open"), null);
   // The toast helper and the screens that use it bundle no server module.
   for (const file of ["components/ui/undo-toast.ts", "components/modules/autopilot-batch8/saved-views.tsx"]) assert.doesNotMatch(code(file), /from "@\/lib\/actions\//, `${file} imports no server action`);
-  assert.match(code("components/modules/tasks-dashboard-client.tsx"), /offerUndo\(\{ kind: "task\.status"/);
+  assert.match(code("components/modules/task-status-control.tsx"), /offerUndo\(\{ kind: "task\.status"/);
   assert.match(code("components/modules/notifications-client.tsx"), /kind: "notification\.read"/);
 });
 

@@ -38,6 +38,7 @@ import { JobCrewPanel } from "@/components/modules/autopilot-batch10/crew";
 import { JobCutPanel } from "@/components/modules/autopilot-batch10/cut-combine";
 import { CREW_ROLES, CUT_ROLES, ENERGY_ROLES } from "@/lib/autopilot-batch10/commands";
 import Link from "next/link";
+import { databaseReturnTo } from "@/lib/preferences/workspace-preferences";
 import { qualityLink, sharedJobReaders, traceHref, traceReaders } from "@/lib/quality/workstream";
 import { JobLineEvidence } from "@/components/modules/production/job-line-evidence";
 import { JobLinePlan } from "@/components/modules/production/job-line-plan";
@@ -50,8 +51,9 @@ import { listActiveStaff } from "@/lib/data/record-reads";
 
 const SCRAP_RECORD_LIMIT = 200;
 
-export default async function ProductionJobDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProductionJobDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<{ returnTo?: string | string[] }> }) {
   const { id } = await params;
+  const backHref = databaseReturnTo((await searchParams)?.returnTo, "/production");
   const context = await getSessionContext();
   if (!can(context.role, "read", "production")) redirect("/dashboard");
 
@@ -164,16 +166,19 @@ export default async function ProductionJobDetailPage({ params }: { params: Prom
     const parsed = readinessResponseSchema.safeParse(readinessResult.data);
     if (readinessResult.error) {
       readinessMessage = ["PGRST202", "42883", "42P01"].includes(readinessResult.error.code ?? "")
-        ? "Readiness and hold tools are not available on this database yet. The database upgrade must be applied first."
+        ? "This feature is not available yet. Existing workflows remain available."
         : "Readiness could not be checked. Refresh before starting this job.";
     } else if (parsed.success) readiness = parsed.data;
     people = (peopleResult.data ?? []).map((person: { id: string; full_name: string | null }) => ({ id: person.id, name: person.full_name || "Employee" }));
   }
   return (
     <div id="production-readiness" className="space-y-6">
-      <PageHeader title={`Job ${job.job_number}`} backHref="/production" backLabel="Back to Production" status={<Badge value={String(job.status)} />}
+      <PageHeader title={`Job ${job.job_number}`} backHref={backHref} backLabel="Back to Production" status={<Badge value={String(job.status)} />}
         description={[job.planned_quantity_kg == null ? null : `Planned ${formatWeight(job.planned_quantity_kg)}`, job.pieces == null ? null : `${job.pieces} pieces`].filter(Boolean).join(" · ") || undefined}
-        actions={<a href="#job-details" className="inline-flex min-h-11 items-center rounded-xl border border-neutral-200 bg-white px-4 text-sm font-bold">Job details</a>} />
+        actions={<>
+          <a href="#job-details" className="inline-flex min-h-11 items-center rounded-xl border border-neutral-200 bg-white px-4 text-sm font-bold">Job details</a>
+          {canUpdate ? <Link href={`/production/${id}/edit`} className="inline-flex min-h-11 items-center rounded-xl bg-neutral-950 px-4 text-sm font-bold text-white hover:bg-neutral-800">Edit</Link> : null}
+        </>} />
       {!context.dealerId && (PRESS_PLANNING_ROLES as readonly string[]).includes(context.role) &&
         <div id="process-recipe"><JobRecipePanel jobId={id} canRecord={(OVEN_OPERATORS as readonly string[]).includes(context.role)} /></div>}
       {/* AP-096: a paper job card with a QR, for a press without a tablet. AP-065: a die that is away is flagged on the job. */}

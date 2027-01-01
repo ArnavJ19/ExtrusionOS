@@ -10,7 +10,7 @@ import type { InstanceView, TypeView } from "./views";
 import { EMPTY_CONTENT } from "./values";
 
 export type ReadResult<T> = { ok: true; data: T } | { ok: false; error: string; code: string };
-export const NEEDS_UPGRADE = "The Reports & Documents Centre needs the database upgrade 20261222120000 to be applied first.";
+export const NEEDS_UPGRADE = "This feature is not available yet. Existing workflows remain available.";
 
 /** One view of the document gateway. The database checks the person, the company and each document type. */
 export async function readDocuments<T>(view: string, payload: Record<string, unknown> = {}): Promise<ReadResult<T>> {

@@ -8,7 +8,7 @@ test("every staff and dealer role opens a guide with an existing workflow", () =
     "dispatch_manager", "dispatch", "inventory_manager", "accounts", "quality", "viewer", "dealer_admin", "dealer_staff"];
   for (const role of roles) {
     const { guide } = roleGuideFor(role);
-    assert.equal(guide.steps.length, 3);
+    assert.equal(guide.steps.length, guide === roleGuides.management ? 2 : 3);
     const candidates = [`../app/(dashboard)${guide.href}/page.tsx`, `../app${guide.href}/page.tsx`];
     assert.ok(candidates.some(path => existsSync(new URL(path, import.meta.url))), `The ${role} guide must lead to a real workflow`);
   }

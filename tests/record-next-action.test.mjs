@@ -31,7 +31,8 @@ test('master record next actions use the current record and the permitted read o
   assert.equal(nextRecordAction('sales', record('customer', 'active')).href, `/crm/customer/${id}`);
   assert.equal(nextRecordAction('accounts', record('customer', 'active')).href, `/orders/database?customer_id=${id}`);
   assert.equal(nextRecordAction('production_manager', record('die', 'active')).href, `/die-intelligence?die=${id}`);
-  assert.equal(nextRecordAction('quality', record('die', 'active')), null);
+  assert.equal(nextRecordAction('quality', record('die', 'active')).href, `/die-intelligence?die=${id}`);
+  assert.equal(nextRecordAction('dispatch', record('die', 'active')), null);
   assert.equal(nextRecordAction('sales', record('die', 'active')).href, `/dies/${id}#die-identity`);
   assert.equal(nextRecordAction('owner', record('profile', 'approved')).href, `/profiles/${id}/specifications`);
   assert.equal(nextRecordAction('owner', record('machine', 'active')).href, `/machines/${id}/maintenance`);

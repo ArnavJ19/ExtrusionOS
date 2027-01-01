@@ -3,13 +3,15 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { getSessionContext } from "@/lib/auth";
 import { inventoryAuthorityAction } from "@/lib/actions/inventory-authority";
+import { recordReference } from "@/lib/ui/record-reference";
 import { INTEGRITY_CODES, INTEGRITY_LABEL, INVENTORY_READERS, integrityPageSchema } from "@/lib/inventory/authority";
 
 const alert = "rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900";
 const recordHref = (type: string, id: string) => type === "profile_stock_batch" ? `/inventory/retail/${id}` : type === "stock_transfer" ? `/inventory/warehouse?view=transfers` : null;
 const readable = (v: string) => /^\d{4}-\d\d-\d\dT/.test(v) ? new Date(v).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : /^[a-z]+(_[a-z]+)+$/.test(v) ? v.replaceAll("_", " ") : v;
-const detailText = (detail: Record<string, unknown>) => Object.entries(detail).filter(([k, v]) => v !== null && v !== undefined && v !== "" && !/(^|_)id$/.test(k))
-  .map(([k, v]) => `${k.replace(/_/g, " ")}: ${typeof v === "number" ? v.toLocaleString("en-IN", { maximumFractionDigits: 3 }) : readable(String(v))}`).join(" · ");
+const detailText = (detail: Record<string, unknown>) => Object.entries(detail).filter(([, v]) => v !== null && v !== undefined && v !== "")
+  // Linked records show as the short reference support can match, so two similar rows can be told apart.
+  .map(([k, v]) => `${k.replace(/_id$/, "").replace(/_/g, " ")}: ${/(^|_)id$/.test(k) ? recordReference(String(v)) : typeof v === "number" ? v.toLocaleString("en-IN", { maximumFractionDigits: 3 }) : readable(String(v))}`).join(" · ");
 
 export default async function InventoryIntegrityPage({ searchParams }: { searchParams: Promise<{ code?: string; page?: string }> }) {
   const context = await getSessionContext();

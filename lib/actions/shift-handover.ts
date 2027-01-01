@@ -32,7 +32,7 @@ export async function shiftHandoverAction(input: unknown): Promise<HandoverActio
     if (result.error) {
       const code = result.error.code ?? "";
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Shift handovers are not available on this database yet. The database upgrade must be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "42501") return { success: false, error: "This action is not permitted for your current session." };
       if (code === "P0001" || code === "23514" || code === "23505") return { success: false, error: businessErrors.includes(message) ? message : "The handover was rejected by current rules. Refresh and review it." };
       if (code === "22P02") return { success: false, error: "The handover reference is not valid." };

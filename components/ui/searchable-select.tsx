@@ -39,9 +39,11 @@ type SearchableSelectProps = {
   scanAccept?: readonly string[];
   /** For line rows: the selection is not repeated under the field, and the list may be wider than its column. */
   compact?: boolean;
+  /** Typing a new search drops the current choice, so an old record can never be saved by mistake. */
+  clearOnSearch?: boolean;
 };
 
-export function SearchableSelect({ value, options, onChange, placeholder = "Select", disabled, className, emptyText = "No matching options", onSearchChange, searching = false, ariaLabel, inputId, ariaDescribedBy, invalid, required, error, onRetry, recentKey, scanAccept, compact = false }: SearchableSelectProps) {
+export function SearchableSelect({ value, options, onChange, placeholder = "Select", disabled, className, emptyText = "No matching options", onSearchChange, searching = false, ariaLabel, inputId, ariaDescribedBy, invalid, required, error, onRetry, recentKey, scanAccept, compact = false, clearOnSearch = false }: SearchableSelectProps) {
   const id = useId();
   const listId = `${id}-options`;
   const selected = options.find((option) => option.value === value) ?? null;
@@ -173,7 +175,8 @@ export function SearchableSelect({ value, options, onChange, placeholder = "Sele
           onChange={(event) => {
             setScanNote(null);
             setQuery(event.target.value);
-            setQuerySelection(value);
+            setQuerySelection(clearOnSearch ? "" : value);
+            if (clearOnSearch && value) onChange("");
             setOpen(true);
             setActiveIndex(-1);
             onSearchChange?.(event.target.value);

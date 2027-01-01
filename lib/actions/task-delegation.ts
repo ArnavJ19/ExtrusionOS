@@ -34,7 +34,7 @@ export async function taskDelegationAction(input: unknown): Promise<DelegationAc
     if (result.error) {
       const code = result.error.code ?? "";
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Task delegation is not available on this database yet. The database upgrade must be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       if (businessErrors.includes(message)) return { success: false, error: message };
       if (code === "42501") return { success: false, error: "This action is not permitted for your current session." };
       return { success: false, uncertain: mutation, error: mutation ? "Confirmation is unavailable. Retry the same request to check whether it was recorded." : "Delegations could not be loaded. Retry." };

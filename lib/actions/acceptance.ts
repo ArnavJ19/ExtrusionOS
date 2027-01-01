@@ -26,7 +26,7 @@ export async function acceptanceAction(input: unknown): Promise<Result> {
     const result = await (await createClient()).rpc("acceptance_command" as never, { p_command: command, p_payload: payload } as never);
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, code: "missing", error: "This needs the database upgrade 20261216500000 to be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, code: "missing", error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "40001") return { success: false, code: "stale", error: "This gate has a newer result. Reload and review it before recording another." };
       if (code === "22023") return { success: false, error: result.error.message };
       if (code === "42501") return { success: false, code: "denied", error: "Only an owner or administrator can open this." };

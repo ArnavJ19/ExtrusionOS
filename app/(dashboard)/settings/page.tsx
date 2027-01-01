@@ -6,10 +6,11 @@ import { createClient } from "@/lib/supabase/server";
 import { booksLockControls } from "@/lib/workflow/erp-control-panels";
 import { OperationalWorkLinks } from "@/components/modules/shared/operational-work-links";
 import { GO_LIVE_READINESS_PATH } from "@/lib/go-live/readiness";
+import { hideInternal } from "@/lib/internal-screens";
 import Link from "next/link";
 
 // Autopilot batch 1 setup pages.
-const AUTOPILOT_LINKS = [
+const AUTOPILOT_LINKS = hideInternal([
   { href: GO_LIVE_READINESS_PATH, label: "Go-live gates" },
   { href: "/settings/master-cleanup", label: "Master data governance" }, { href: "/settings/data-health", label: "Reference health" },
   { href: "/settings/about", label: "About this release" }, { href: "/settings/access", label: "Staff access" },
@@ -18,8 +19,8 @@ const AUTOPILOT_LINKS = [
   { href: "/quality/alloy-specifications", label: "Approved alloy specifications" },
   { href: "/settings/data/import", label: "Import masters from Excel" }, { href: "/settings/data/cutover", label: "Opening balances and cut-over" },
   { href: "/settings/navigation", label: "Navigation by role" }, { href: "/settings/workspaces", label: "Workspaces by person" }, { href: "/invoices/numbering", label: "Document numbering" }, { href: "/invoices/periods", label: "Month close" },
-  { href: "/production/calendar", label: "Factory calendar" }, { href: "/automation", label: "Scheduled jobs" }, { href: "/settings/automation-quality", label: "Automation quality" }, { href: "/settings/system-health", label: "System health" }, { href: "/settings/continuity", label: "Business continuity" }, { href: "/settings/authority", label: "Approval authority" }, { href: "/settings/weight-basis", label: "Weight basis" }
-];
+  { href: "/production/calendar", label: "Factory calendar" }, { href: "/automation", label: "Scheduled jobs" }, { href: "/settings/automation-quality", label: "Automation quality" }, { href: "/settings/system-health", label: "System health" }, { href: "/settings/continuity", label: "Business continuity" }, { href: "/settings/continuity/weekly", label: "Weekly pen drive copy" }, { href: "/settings/authority", label: "Approval authority" }, { href: "/settings/weight-basis", label: "Weight basis" }
+]);
 
 export default async function SettingsPage() {
   const context = await getSessionContext();

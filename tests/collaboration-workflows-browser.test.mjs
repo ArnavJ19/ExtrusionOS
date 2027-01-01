@@ -71,7 +71,7 @@ test("stale routine context refuses completion and refresh requires renewed ackn
   assert.equal((await f.db.query("select count(*)::int n from daily_routine_completions")).rows[0].n, 0);
 });
 test("read failures, missing migrations and viewer screens fail explicitly", async () => {
-  f.controls.unavailable = true; await page.goto(`${f.base}/discussion`); await expect(page.getByRole("alert").first()).toContainText("database upgrade");
+  f.controls.unavailable = true; await page.goto(`${f.base}/discussion`); await expect(page.getByRole("alert").first()).toContainText("not available yet");
   await page.getByText("Add an internal message", { exact: true }).click(); await expect(page.getByRole("button", { name: "Post internal message", exact: true })).toBeDisabled();
   f.controls.unavailable = false; f.controls.failRead = true; await page.goto(`${f.base}/tasks/procedures`); await expect(page.getByRole("alert")).toContainText("unavailable");
   f.controls.failRead = false; await page.goto(`${f.base}/discussion?role=viewer`); await expect(page.getByText("No messages recorded.", { exact: true })).toBeVisible(); await expect(page.getByText("Add an internal message", { exact: true })).toHaveCount(0);

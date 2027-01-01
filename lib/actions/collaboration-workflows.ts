@@ -18,7 +18,7 @@ export async function collaborationWorkflowAction(input: unknown): Promise<Colla
     const client = await createClient(); submitted = true;
     const result = await client.rpc("collaboration_workflow_command", { p_command: command, p_payload: payload });
     if (result.error) {
-      if (["PGRST202", "42883", "42P01"].includes(result.error.code ?? "")) return { success: false, unavailable: true, error: "These collaboration tools require the database upgrade before they can be used." };
+      if (["PGRST202", "42883", "42P01"].includes(result.error.code ?? "")) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       if (result.error.code === "42501") return { success: false, error: "This action is not permitted for your current session." };
       if (result.error.code === "P0001") return { success: false, error: businessErrors.has(result.error.message.slice(10)) && result.error.message.startsWith("WORKFLOW: ") ? result.error.message.slice(10) : "Current workflow rules rejected this action. Refresh and review the record." };
       if (["23505", "23503", "23514", "22P02", "22007", "22008"].includes(result.error.code ?? "")) return { success: false, error: "The details conflict with current records. Refresh and review them." };

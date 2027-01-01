@@ -17,7 +17,7 @@ export async function commercialControlAction(input: unknown): Promise<Result> {
     if (result.error) {
       const code = result.error.code ?? "";
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "This needs the database upgrade 20261215500000 to be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "This feature is not available yet. Existing workflows remain available." };
       if (message.startsWith("AP: ")) return { success: false, error: message.slice(4) };
       if (["23514", "22023", "P0002"].includes(code)) return { success: false, error: message };
       if (code === "42501") return { success: false, error: "Your role cannot do this, or the record is not in your company." };

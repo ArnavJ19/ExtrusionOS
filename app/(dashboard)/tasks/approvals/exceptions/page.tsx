@@ -27,7 +27,7 @@ export default async function ExceptionPoliciesPage({ searchParams }: { searchPa
       <PageHeader title="Exception Policies" description="Restrictions employees may ask to lift, who approves, and for how long. An approval covers only the record and content it was requested for; hard limits are never lifted by exception."
         actions={<Link href="/tasks/approvals#exceptions" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold">Approval inbox</Link>} />
       {!policies?.success ? (
-        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "Exception requests are not available on this database yet. The database upgrade must be applied first." : "Policies could not be loaded. Refresh to retry."}</p>
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "This feature is not available yet. Existing workflows remain available." : "Policies could not be loaded. Refresh to retry."}</p>
       ) : (
         <div className="grid gap-4">
           {(Object.keys(EXCEPTION_TYPES) as ExceptionType[]).map((type) => <ExceptionPolicyForm key={type} type={type} initial={policies.data.find((p) => p.exception_type === type)} />)}

@@ -56,7 +56,7 @@ test("dashboard defaults operational roles to non-commercial operations views", 
 
 test("search resources are derived from read permissions and results open exact records", () => {
   assert.deepEqual(getSearchResourceKeys("dispatch"), ["orders", "dispatches"]);
-  assert.deepEqual(getSearchResourceKeys("quality"), ["orders"]);
+  assert.deepEqual(getSearchResourceKeys("quality"), ["profiles", "dies", "orders"]);
   assert.deepEqual(getSearchResourceKeys("inventory_manager"), ["profiles", "orders", "dispatches"]);
   assert.equal(getSearchResourceKeys("production").includes("quotes"), false);
   assert.equal(getSearchResourceKeys("sales").includes("quality"), false);

@@ -15,7 +15,7 @@ Keep these decisions separate:
 | Factory pilot accepted | Omalco owners approve the measured parallel run and controlled live pilot. | Pending factory execution and sign-off. |
 | Production system-of-record approved | The owner authorizes replacing the existing source of truth after reconciliation and rollback acceptance. | Not authorized or evidenced. |
 
-Synthetic tests can establish software behavior. They cannot pass a measured or recorded gate that requires Omalco master data, staff, equipment, approvals, accounting, a physical drill or a second person. Phase 20's acceptance mechanism is append-only: an owner or admin records evidence, then a different owner or admin confirms it. A gate stays open without that record and independent confirmation.
+Synthetic tests can establish software behavior. They cannot pass a measured or recorded gate that requires Omalco master data, staff, equipment, approvals, accounting, a physical drill or a second person. Phase 20's acceptance mechanism is append-only: an owner or admin records evidence, then a different owner or admin confirms it. This applies to every gate with a recorded part, which stays open without that record and independent confirmation. A gate that the system only measures takes no recorded evidence: the command refuses it, and the gate passes when the measurement does.
 
 ## Engineering gates
 
@@ -46,7 +46,7 @@ These are the six engineering gates from private.p20_gates() and [the Phase 20 c
 
 | Gate | Required acceptance evidence | Current status |
 | --- | --- | --- |
-| fin_pricing_policies | Owner-approved price list and active approved pricing rule; approver differs from author. | Pending owner policy and staff action. |
+| fin_pricing_policies | Owner-approved price list and active approved pricing rule; approver differs from author. Published authority bands that cover every amount for both standard and low-margin quotations; the gate fails while either type has a gap. | Pending owner policy and staff action. |
 | fin_opening_balances | Signed cutover; trial balance and ledgers reconcile. | Pending accounting cutover. |
 | fin_tally | One month of vouchers round-trips with matching trial balance, or an authorized confirmed not-applicable decision. | Pending Tally reconciliation or authorized exception. |
 | fin_payment_controls | Published payment authority and release tests. | Pending published Omalco authority policy and acceptance. |
@@ -60,7 +60,7 @@ These are the six engineering gates from private.p20_gates() and [the Phase 20 c
 | fac_accounts | Active owner, admin, sales, accounts, production manager, production, quality, inventory manager and dispatch accounts. | Pending account provisioning and access review. |
 | fac_walkthroughs | Passed walkthrough for every required role and every role in use. | Pending role-by-role walkthrough. |
 | fac_training | Training register signed by trainees and trainer. | Pending approved training. |
-| fac_equipment | Enabled devices commissioned and in calibration, or authorized confirmed not-applicable decision. | Pending equipment register, calibration or exception. |
+| fac_equipment | Enabled devices commissioned and in calibration, with a confirmed result. A confirmed not-applicable decision covers only the recorded part: the gate still fails while an enabled device is not commissioned or is past calibration, so commission, calibrate or disable that device first. | Pending equipment register, calibration or exception. |
 | fac_offline | Floor outage drill passed and independently confirmed within the last 365 days. | Pending physical floor outage drill. |
 | fac_qr | Station labels printed and successfully scanned, or authorized confirmed not-applicable decision. | Pending station trial or exception. |
 | fac_parallel_run | Signed stock, metal and cash reconciliation over the approved parallel period. | Pending physical and financial parallel run. |

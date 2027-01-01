@@ -30,7 +30,7 @@ export default async function TurnaroundPage({ searchParams }: { searchParams: P
     return (
       <div className="space-y-5">
         <PageHeader title="Turnaround Targets" description="Agreed start and completion times for each kind of work, and escalations when they are missed." />
-        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "Turnaround targets are not available on this database yet. The database upgrade must be applied first." : "Targets could not be loaded. Refresh to retry."}</p>
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "This feature is not available yet. Existing workflows remain available." : "Targets could not be loaded. Refresh to retry."}</p>
       </div>
     );
   }

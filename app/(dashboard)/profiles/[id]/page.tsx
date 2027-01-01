@@ -105,6 +105,8 @@ export default async function ProfileDetailPage({ params, searchParams }: { para
     loadPressSpecs(supabase, context.companyId),
     profile.primary_die_id ? supabase.from("dies").select("number_of_cavities").eq("company_id", context.companyId).eq("id", profile.primary_die_id).maybeSingle() : null
   ]) : [null, null];
+  // Sales, production and quality read the technical record; rates and costs stay with the roles that saw them before.
+  const seesProfileCosts = !["sales", "sales_manager", "production", "quality"].includes(context.role);
   const canEditProfileConfiguration = can(context.role, "update", "profiles");
 
   return (
@@ -223,7 +225,7 @@ export default async function ProfileDetailPage({ params, searchParams }: { para
             </CardContent>
           </Card>
 
-          <Card>
+          {seesProfileCosts ? <Card>
             <CardHeader><h2 className="section-title">Costing</h2></CardHeader>
             <CardContent className="space-y-3">
               <DetailItem label="Base rate" value={profile.base_rate_per_kg ? formatCurrency(profile.base_rate_per_kg) + "/kg" : null} />
@@ -232,7 +234,7 @@ export default async function ProfileDetailPage({ params, searchParams }: { para
               <DetailItem label="Energy cost" value={profile.energy_cost_per_kg ? formatCurrency(profile.energy_cost_per_kg) + "/kg" : null} />
               <DetailItem label="Min order qty" value={profile.minimum_order_quantity_kg ? formatWeight(profile.minimum_order_quantity_kg) : null} />
             </CardContent>
-          </Card>
+          </Card> : null}
 
           <Card>
             <CardHeader><h2 className="section-title">Drawing & Documents</h2></CardHeader>

@@ -161,7 +161,6 @@ export default function QRGeneratorPage() {
       return;
     }
 
-    setEntityId("");
     setIsGenerating(false);
     await loadData();
   };
@@ -169,7 +168,7 @@ export default function QRGeneratorPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="QR and Barcode Generator" description="Make 60-day QR labels for dies, bundles, orders and other factory records."
-        actions={<Button onClick={() => setIsGenerating(true)}><Plus className="h-4 w-4" aria-hidden="true" />Generate QR</Button>} />
+        actions={<Button onClick={() => { setEntityId(""); setEntitySearch(""); setIsGenerating(true); }}><Plus className="h-4 w-4" aria-hidden="true" />Generate QR</Button>} />
 
       {errorMessage ? <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{errorMessage}</div> : null}
 
@@ -199,7 +198,7 @@ export default function QRGeneratorPage() {
               </div>
               <div className="md:col-span-2">
                 <label htmlFor="qr-record" className="mb-1 block text-xs font-bold text-slate-700">Record number or name</label>
-                <SearchableSelect key={entityType} inputId="qr-record" value={entityId} options={entityOptions} onChange={setEntityId} onSearchChange={setEntitySearch} searching={searching} recentKey={false} placeholder={`Search ${QR_ENTITY_LABELS[entityType].toLowerCase()}`} emptyText="No matching record" required />
+                <SearchableSelect key={entityType} inputId="qr-record" value={entityId} options={entityOptions} onChange={setEntityId} onSearchChange={setEntitySearch} clearOnSearch searching={searching} recentKey={false} placeholder={`Search ${QR_ENTITY_LABELS[entityType].toLowerCase()}`} emptyText="No matching record" required />
               </div>
               <div className="flex gap-2">
                 <Button type="button" variant="secondary" onClick={() => setIsGenerating(false)} className="w-full">

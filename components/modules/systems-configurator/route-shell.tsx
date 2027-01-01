@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, Calculator, FileText, FolderKanban, Library, Ruler, Settings2, TableProperties } from "lucide-react";
+import { ArrowRight, Calculator, FileText, FolderKanban, Library, Ruler, Settings2 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/page-header";
-import { labelize } from "@/types/app";
 
 export const systemsConfiguratorRoutes = [
   { href: "/systems-configurator/new", label: "New Configuration", description: "Create a door/window design with dimensions, layout, series, glass, finish, hardware, and costing.", icon: Ruler },
@@ -85,41 +84,6 @@ export function SystemsConfiguratorOverview() {
           );
         })}
       </section>
-    </div>
-  );
-}
-
-type PreparedShellProps = {
-  title: string;
-  description: string;
-  mode?: "workspace" | "table" | "report" | "formula";
-  projectId?: string;
-};
-
-export function SystemsConfiguratorPreparedShell({ title, description, mode = "workspace", projectId }: PreparedShellProps) {
-  const Icon = mode === "table" ? TableProperties : mode === "report" ? FileText : mode === "formula" ? Settings2 : Calculator;
-  return (
-    <div className="space-y-6">
-      <PageHeader title={title} description={description} />
-      <Card>
-        <CardContent className="grid gap-6 p-6 lg:grid-cols-[0.75fr_1.25fr]">
-          <div className="rounded-3xl bg-charcoal p-6 text-white">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange text-white"><Icon className="h-5 w-5" /></div>
-            <h2 className="mt-5 text-2xl font-black tracking-tight">Prepared Route</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-300">This page is not an operational screen yet. It is routed now so the reviewed database-backed workspace can be attached without changing navigation later.</p>
-            {projectId ? <p className="mt-4 rounded-2xl bg-white/10 px-3 py-2 text-xs font-bold text-slate-200">Project ID: {projectId}</p> : null}
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {["data model", "RLS isolation", "engine contracts", "UI shell"].map((item) => (
-              <div key={item} className="rounded-2xl border border-slate-200 bg-white p-4">
-                <p className="text-xs font-black uppercase tracking-[0.14em] text-orange">Ready</p>
-                <p className="mt-2 font-black text-slate-950">{labelize(item)}</p>
-                <p className="mt-2 text-sm leading-6 text-slate-600">Prepared for the next implementation phase; no calculations, exports, or customer-facing outputs run from this shell.</p>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

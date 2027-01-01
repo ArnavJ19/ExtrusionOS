@@ -142,7 +142,7 @@ export function CostJobDetail({ id }: { id: string }) {
         </dl>
         <Link href={`/production/${data.job_id}`} className="text-sm font-bold underline">Open the production job</Link>
       </Section>
-      <Section title="Energy share" description="The job's share of each electricity reading on its press, by press time that day (FS-123).">
+      <Section title="Energy share" description="The job's share of each electricity reading on its press, by press time that day.">
         {data.energy.length ? <ul className="space-y-1 text-sm">{data.energy.map((e, n) => <li key={n} className="flex justify-between gap-2 rounded-lg bg-neutral-50 px-2 py-1">
           <span>{e.day} · {e.source === "meter" ? "shift meter" : "reading"} · {e.basis.replaceAll("_", " ")}{e.share !== null ? ` · ${pct(e.share * 100)}` : ""}</span><span className="tabular-nums">{kwh(e.kwh)} · {inr(e.cost)}</span></li>)}</ul>
           : <Empty>No energy reading or shift meter covers this job&apos;s press days.</Empty>}

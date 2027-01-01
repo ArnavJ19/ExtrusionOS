@@ -16,6 +16,7 @@ import { SidebarFrame, SidebarShortcuts, SidebarToggle } from "./sidebar-frame";
 import { SIDEBAR_COOKIE, sidebarCollapsed } from "@/lib/preferences/sidebar";
 import { TaskNavigation } from "./task-navigation";
 import { WorkspaceShortcuts } from "./workspace-shortcuts";
+import { canOpenDestination } from "@/lib/auth/module-access";
 import { hasRouteAccess } from "@/lib/auth/route-permissions";
 import { can, type Resource } from "@/lib/auth/permissions";
 import { buildTaskNavigation } from "@/lib/navigation/task-navigation";
@@ -52,7 +53,8 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     items: [...APP_DESTINATIONS],
     role: context.role,
     featureFlags,
-    hasRouteAccess,
+    // The page itself must let the person in too, or the entry only leads back to the Dashboard.
+    hasRouteAccess: canOpenDestination,
     isFeatureEnabled,
     primaryLimit: 4,
     approvedItems
@@ -85,16 +87,15 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
       <main className="min-w-0 pb-24 lg:pb-0">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-neutral-200/70 bg-[#fafafa]/85 px-4 py-2 backdrop-blur-xl sm:py-3 lg:px-8">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-neutral-200/70 bg-[#fafafa]/85 px-4 py-2 backdrop-blur-xl sm:py-3 lg:px-8">
           <Link href="/dashboard" aria-label="Omalco Extrusion home" className="flex min-h-11 shrink-0 items-center lg:hidden">
             <Image src="/brand/omalco-logo.png" alt="" width={1000} height={226} className="h-auto w-24 sm:w-28" />
           </Link>
-          <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+          <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-2">
             <GlobalFind placeholder="Search by record number, tag, or name" shortcuts={shortcuts} />
-            {/* Spacing only changes for a mouse or trackpad, so phones do not show the choice. */}
-            <div className="hidden xl:block"><DensityControl scope={{ companyId: context.companyId, userId: context.userId }} /></div>
+            <DensityControl inHeader scope={{ companyId: context.companyId, userId: context.userId }} />
             {!context.dealerId && canUseImprovementAction(context.role, "suggestion.submit") ? <SuggestImprovementLink /> : null}
-            <Link href="/notifications" aria-label="Notifications" className="relative inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-neutral-200 bg-white text-neutral-600 shadow-sm transition hover:border-neutral-300 hover:text-neutral-950">
+            <Link href="/notifications" aria-label="Notifications" className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-neutral-200 bg-white text-neutral-600 shadow-sm transition hover:border-neutral-300 hover:text-neutral-950">
               <Bell className="h-4 w-4" aria-hidden="true" />
               {notificationCount + taskCount > 0 ? <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#f43f5e] ring-2 ring-white" /> : null}
             </Link>

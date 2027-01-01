@@ -35,8 +35,9 @@ export function presetRange(key: DatePresetKey, today: string = istDate()): Date
   }
 }
 
-/** The chip whose range equals the current filter, if any. */
-export function activePreset(range: DateRange, today: string = istDate()): DatePresetKey | null {
+/** The chip whose range equals the current filter, if any. When several do, the one named in `prefer` wins. */
+export function activePreset(range: DateRange, today: string = istDate(), prefer: DatePresetKey | null = null): DatePresetKey | null {
   if (!range.from && !range.to) return null;
-  return DATE_PRESETS.find(p => { const r = presetRange(p.key, today); return r.from === range.from && r.to === range.to; })?.key ?? null;
+  const same = DATE_PRESETS.filter(p => { const r = presetRange(p.key, today); return r.from === range.from && r.to === range.to; });
+  return (same.find(p => p.key === prefer) ?? same[0])?.key ?? null;
 }

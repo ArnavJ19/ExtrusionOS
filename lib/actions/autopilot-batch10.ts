@@ -17,7 +17,7 @@ import { buildSystemOrderLines, hardwareNote, type SystemCut, type SystemOrderLi
 type Result<T> = { success: true; data: T } | { success: false; error: string };
 const message = (error: { code?: string; message?: string } | null) => error?.code === "P0001" && error.message?.startsWith("AP: ") ? error.message.slice(4)
   : error?.code === "42501" ? "This action is not available to your role."
-  : ["PGRST202", "42883", "42P01"].includes(error?.code ?? "") ? "This needs the Autopilot batch 10 database upgrade." : "The request could not be completed. Retry in a moment.";
+  : ["PGRST202", "42883", "42P01"].includes(error?.code ?? "") ? "This feature is not available yet. Existing workflows remain available." : "The request could not be completed. Retry in a moment.";
 function refresh(path: string) { try { revalidatePath(path); } catch { /* the database outcome stands */ } }
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 

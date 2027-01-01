@@ -12,7 +12,7 @@ export async function loadQuoteComparison(supabase: Pick<SupabaseClient, "rpc" |
   const result = await supabase.rpc("quote_revision_compare", { p_quote_id: quoteId, p_from: from, p_to: to });
   if (result.error) {
     const code = result.error.code ?? "";
-    if (unavailableCodes.has(code)) return { status: "error", message: "Version comparison is not available on this database yet. The database upgrade must be applied first." };
+    if (unavailableCodes.has(code)) return { status: "error", message: "This feature is not available yet. Existing workflows remain available." };
     if (code === "42501") return { status: "error", message: "You do not have permission to compare versions of this quotation." };
     if (code === "P0001" && ["Choose two different recorded versions", "That version was not recorded", "That recorded version cannot be compared", "Quotation is unavailable"].includes(result.error.message)) {
       return { status: "error", message: result.error.message };

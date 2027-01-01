@@ -31,7 +31,7 @@ export async function competencyAction(input: unknown): Promise<CompetencyAction
     if (result.error) {
       const code = result.error.code ?? "";
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Competencies are not available on this database yet. The database upgrade must be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       if (businessErrors.includes(message)) return { success: false, error: message };
       if (code === "42501") return { success: false, error: "This action is not permitted for your current session." };
       return { success: false, error: "The competency request could not be completed. Refresh and retry." };

@@ -1,10 +1,8 @@
 "use client";
 
 import { ShowMore } from "@/components/ui/show-more";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { offerUndo } from "@/components/ui/undo-toast";
-import { taskUndoTarget } from "@/lib/undo/registry";
+import { TaskStatusControl } from "@/components/modules/task-status-control";
+import { canCreateManualTask, manualTaskStatuses } from "@/lib/workflow/manual-task";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { TaskCreateForm, type TaskDealerOption as DealerOption, type TaskUserOption as UserOption } from "@/components/modules/task-create-form";
@@ -15,25 +13,9 @@ type TaskTotals = { dueToday: number | null; completedDueToday: number | null; o
   priorities: { priority: string; count: number | null }[] };
 
 export function TasksDashboardClient({ context, tasks, users, dealers, totals }: { context: SessionContext; tasks: TaskRow[]; users: UserOption[]; dealers: DealerOption[]; totals: TaskTotals }) {
-  const router = useRouter();
+  const canCreate = canCreateManualTask(context);
   const visibleUsers = context.dealerId ? users.filter((user) => user.dealer_id === context.dealerId) : users;
   const peopleStats = visibleUsers.map((user) => ({ user, assigned: tasks.filter((task) => task.assigned_to === user.id).length, completed: tasks.filter((task) => task.assigned_to === user.id && task.status === "completed").length })).filter((row) => row.assigned > 0 || row.completed > 0);
-
-  async function patchStatus(id: string, status: string) {
-    const response = await fetch("/api/tasks", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status }) });
-    const payload = await response.json().catch(() => ({}));
-    return response.ok ? { success: true } : { success: false, error: String(payload.error ?? "Could not update task") };
-  }
-  async function updateStatus(id: string, status: string) {
-    const task = tasks.find(row => row.id === id);
-    const result = await patchStatus(id, status);
-    if (!result.success) return toast.error(result.error);
-    // AP-093: a status move can be put back for a few seconds through the same task update.
-    const previous = task ? taskUndoTarget(task.status, status) : null;
-    if (previous) offerUndo({ kind: "task.status", target: id, message: `Task moved to ${labelize(status)}`, undo: async () => { const back = await patchStatus(id, previous); if (back.success) router.refresh(); return back; } });
-    else toast.success("Task updated");
-    router.refresh();
-  }
 
   return (
     <div className="space-y-6">
@@ -46,16 +28,16 @@ export function TasksDashboardClient({ context, tasks, users, dealers, totals }:
 
       <Card>
         <CardHeader><h2 className="section-title">Task Board</h2></CardHeader>
-        <CardContent><div className="overflow-x-auto"><table className="industrial-table min-w-[1000px]"><thead><tr>{["Task", "Assignee", "Dealer", "Due", "Priority", "Status", "Action"].map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody><ShowMore as="tr" noun="tasks" initial={10}>{tasks.map((task) => <tr key={task.id}><td className="font-black text-slate-950">{task.title}<p className="mt-0.5 line-clamp-2 max-w-md text-xs font-medium text-slate-500" title={task.description ?? undefined}>{task.description ?? ""}</p></td><td>{task.assignee?.full_name || task.assignee?.email || "Unassigned"}</td><td>{task.dealers?.dealer_name ?? "Factory"}</td><td>{task.due_date ?? "-"}</td><td><Badge value={task.priority} /></td><td><Badge value={task.status} /></td><td><select aria-label={`Status of ${task.title}`} className="form-input min-w-36" value={task.status} onChange={(event) => updateStatus(task.id, event.target.value)}><option value="open">Open</option><option value="in_progress">In Progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></td></tr>)}</ShowMore>{!tasks.length ? <tr><td colSpan={7} className="px-4 py-12 text-center font-semibold text-slate-500">No tasks found.</td></tr> : null}</tbody></table></div></CardContent>
+        <CardContent><div className="overflow-x-auto"><table className="industrial-table min-w-[1000px]"><thead><tr>{["Task", "Assignee", "Dealer", "Due", "Priority", "Status", "Action"].map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody><ShowMore as="tr" columns={7} noun="tasks" initial={10}>{tasks.map((task) => <tr key={task.id}><td className="font-black text-slate-950">{task.title}<p className="mt-0.5 max-w-md text-xs font-medium text-slate-500 [overflow-wrap:anywhere]">{task.description ?? ""}</p></td><td>{task.assignee?.full_name || task.assignee?.email || "Unassigned"}</td><td>{task.dealers?.dealer_name ?? "Factory"}</td><td>{task.due_date ?? "-"}</td><td><Badge value={task.priority} /></td><td><Badge value={task.status} /></td><td><TaskStatusControl id={task.id} title={task.title} status={task.status} statuses={manualTaskStatuses(context, task)} /></td></tr>)}</ShowMore>{!tasks.length ? <tr><td colSpan={7} className="px-4 py-12 text-center font-semibold text-slate-500">No tasks found.</td></tr> : null}</tbody></table></div></CardContent>
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_1.4fr]">
-        <Card>
+      <div className={canCreate ? "grid gap-6 xl:grid-cols-[1fr_1.4fr]" : "grid gap-6"}>
+        {canCreate ? <Card>
           <CardHeader><h2 className="section-title">Create Task</h2></CardHeader>
           <CardContent>
             <TaskCreateForm context={context} users={users} dealers={dealers} />
           </CardContent>
-        </Card>
+        </Card> : null}
 
         <Card>
           <CardHeader><h2 className="section-title">Task Analytics</h2></CardHeader>

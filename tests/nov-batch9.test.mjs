@@ -287,6 +287,6 @@ test("source audit: the hub is server-guarded, client files never touch privileg
   assert.match(read("components/data/business-workflow-table.tsx"), /<RegisterTable/);
   assert.match(read("components/data/register-table.tsx"), /<DataTable/);
   assert.match(read("app/globals.css"), /\.industrial-table td\s*{[^}]*var\(--density-row-y\)/);
-  assert.match(read("components/layout/app-shell.tsx"), /<DensityControl scope=/);
+  assert.match(read("components/layout/app-shell.tsx"), /<DensityControl inHeader scope=/);
   assert.equal(COMMERCIAL_ROLES.includes("dealer_admin"), false);
 });

@@ -97,8 +97,10 @@ test("the index refuses restricted roles and exposes only approved fields throug
 
 test("search results require the permission checked by the exact detail page", () => {
   assert.equal(searchRecordLink("profile", profile, "owner")?.href, `/profiles/${profile}`);
-  assert.equal(searchRecordLink("profile", profile, "sales"), null);
-  assert.equal(searchRecordLink("die", die, "quality"), null);
+  assert.equal(searchRecordLink("profile", profile, "sales")?.href, `/profiles/${profile}`);
+  assert.equal(searchRecordLink("profile", profile, "dispatch"), null);
+  assert.equal(searchRecordLink("die", die, "quality")?.href, `/dies/${die}`);
+  assert.equal(searchRecordLink("die", die, "dispatch"), null);
   assert.equal(searchRecordLink("lab_request", lab, "sales"), null);
   assert.equal(searchRecordLink("lab_request", lab, "quality")?.href, `/quality/workflows/lab/${lab}`);
   assert.equal(searchRecordLink("invoice", invoice, "accounts")?.href, `/invoices/${invoice}`);

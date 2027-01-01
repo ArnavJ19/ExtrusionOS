@@ -32,7 +32,7 @@ export async function productionHoldAction(input: unknown): Promise<HoldActionRe
     if (result.error) {
       const code = result.error.code ?? "";
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Hold and readiness tools are not available on this database yet. The database upgrade must be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       // UPGRADE_EOS feature 76: competency refusals explain what is missing.
       if (code === "42501" && (message.startsWith("You are not authorised for ") || message.includes(" requires supervision for you"))) return { success: false, error: message };
       if (code === "42501") return { success: false, error: "This action is not permitted for your current session." };

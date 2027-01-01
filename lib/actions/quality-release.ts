@@ -16,7 +16,7 @@ export async function qualityReleaseAction(input: unknown): Promise<Result> {
     const result = await (await createClient()).rpc("quality_release_command", { p_command: command, p_payload: payload });
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "This needs the database upgrade 20261215100000 to be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "23505") return { success: false, error: "That record already exists: the same restriction is open, or that document revision is registered." };
       if (code === "23514" || code === "22023") return { success: false, error: result.error.message };
       if (code === "42501") return { success: false, error: /different person/.test(result.error.message) ? result.error.message : "Your role cannot do this, or the record is not in your company." };

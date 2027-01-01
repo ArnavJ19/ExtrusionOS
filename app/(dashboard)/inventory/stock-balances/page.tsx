@@ -51,7 +51,7 @@ export default async function StockBalancesPage({ searchParams }: { searchParams
       </form>
       {!list ? (
         <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
-          {unavailable ? "Stock balance explanations are not available on this database yet. The database upgrade must be applied first." : "Stock balances could not be loaded or did not reconcile. Refresh to retry."}
+          {unavailable ? "This feature is not available yet. Existing workflows remain available." : "Stock balances could not be loaded or did not reconcile. Refresh to retry."}
         </p>
       ) : !list.rows.length ? (
         <EmptyState title="No matching batches" description="Try another filter or search." />

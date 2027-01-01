@@ -16,7 +16,7 @@ export async function dieEngineeringAction(input: unknown): Promise<Result> {
     const result = await (await createClient()).rpc("die_engineering_command", { p_command: command, p_payload: payload });
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "This needs the database upgrade 20261215300000 to be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "23505") return { success: false, error: "That already exists: the approval is active, or an open work order already comes from that source." };
       if (["23514", "22023", "P0002"].includes(code)) return { success: false, error: result.error.message };
       if (code === "42501") return { success: false, error: /different person|technician|this company/.test(result.error.message) ? result.error.message : "Your role cannot do this, or the record is not in your company." };

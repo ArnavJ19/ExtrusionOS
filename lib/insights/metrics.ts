@@ -55,7 +55,7 @@ export const METRICS = {
   recovery: {
     key: "recovery", label: "Recovery %", unit: "%", area: "production", financial: false,
     definition: "(Actual output − QC-rejected kg) ÷ billet input kg, over completed jobs. Billet input uses the measured billet weight when recorded, else the theoretical weight",
-    excludes: "Shown as \"not captured\" if any job in scope has no linked billet input (input-exception jobs, EXOS-AUD-014)",
+    excludes: "Shown as \"not captured\" if any job in scope has no linked billet input (input-exception jobs)",
     source: "public.fs_kpi (private.kpi_values) for periods; recoveryPercentOf in lib/insights/metrics.ts for one job", shownOn: ["/command-center", "/production/[id]", "/production/floor", "/dies"], kpiKey: "recovery"
   },
   scrap_kg: {
@@ -116,17 +116,17 @@ export const METRICS = {
   },
   oee_availability: {
     key: "oee_availability", label: "OEE availability %", unit: "%", area: "production", financial: false,
-    definition: "Press run-segment hours ÷ planned shift hours of the presses that ran. Not reliable below 95 % of completed kg covered by run segments (Phase 18)", excludes: "—",
+    definition: "Press run-segment hours ÷ planned shift hours of the presses that ran. Not reliable below 95 % of completed kg covered by run segments", excludes: "—",
     source: "public.fs_kpi (private.kpi_values)", shownOn: ["/insights/kpis"], kpiKey: "oee_availability"
   },
   oee_performance: {
     key: "oee_performance", label: "OEE performance %", unit: "%", area: "production", financial: false,
-    definition: "Actual kg ÷ (run hours × the segment's standard kg per hour). Not reliable below 95 % of completed kg covered by run segments (Phase 18)", excludes: "—",
+    definition: "Actual kg ÷ (run hours × the segment's standard kg per hour). Not reliable below 95 % of completed kg covered by run segments", excludes: "—",
     source: "public.fs_kpi (private.kpi_values)", shownOn: ["/insights/kpis"], kpiKey: "oee_performance"
   },
   oee: {
     key: "oee", label: "OEE %", unit: "%", area: "production", financial: false,
-    definition: "Availability × performance × quality. Reported only when all three are measured (Phase 18)", excludes: "—",
+    definition: "Availability × performance × quality. Reported only when all three are measured", excludes: "—",
     source: "public.fs_kpi (private.kpi_values)", shownOn: ["/insights/kpis"], kpiKey: "oee"
   },
   kwh_per_tonne: {
