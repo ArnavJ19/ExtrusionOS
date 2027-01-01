@@ -25,7 +25,7 @@ export default async function InspectionPlansPage({ searchParams }: { searchPara
       <PageHeader title="Inspection Plans" description="The tests, limits and sampling that quality entry loads for each profile. An inspection with an applicable plan is approved only when every result is recorded and within limits."
         actions={canEditPlans(context.role) ? <Link href="/quality/plans/new" className="rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-bold text-white">New plan</Link> : null} />
       {!list ? (
-        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "Inspection plans are not available on this database yet. The database upgrade must be applied first." : "Plans could not be loaded. Refresh to retry."}</p>
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "This feature is not available yet. Existing workflows remain available." : "Plans could not be loaded. Refresh to retry."}</p>
       ) : !list.rows.length ? <EmptyState title="No inspection plans yet" description="Create a company default plan or one for a specific profile." /> : (
         <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
           {list.rows.map((row) => (

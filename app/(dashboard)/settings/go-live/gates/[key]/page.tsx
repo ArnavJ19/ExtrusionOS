@@ -5,6 +5,7 @@ import { RecordGateResultForm, ReviewGateResultForm } from "@/components/modules
 import { getSessionContext } from "@/lib/auth";
 import { acceptanceAction } from "@/lib/actions/acceptance";
 import {
+import { SHOW_INTERNAL_SCREENS } from "@/lib/internal-screens";
   ACCEPTANCE_ROLES, BASIS_LABEL, GATE_GUIDANCE, GATE_KEYS, GATE_STATE_LABEL, TRACK_LABEL, acceptanceHistorySchema, acceptanceStatusSchema,
   currentRelease, type AcceptanceEvidence, type GateKey,
 } from "@/lib/go-live/acceptance";
@@ -14,6 +15,7 @@ const OUTCOME = { passed: "Passed", failed: "Failed", not_applicable: "Not appli
 
 // Phase 20 (§55): one gate. What it measures, its latest result and review, and every earlier result (10 a page).
 export default async function GatePage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<{ page?: string }> }) {
+  if (!SHOW_INTERNAL_SCREENS) notFound();
   const context = await getSessionContext();
   if (context.dealerId || !(ACCEPTANCE_ROLES as readonly string[]).includes(context.role)) redirect("/dashboard");
   const { key } = await params;

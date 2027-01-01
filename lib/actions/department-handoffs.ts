@@ -23,7 +23,7 @@ export async function departmentHandoffAction(input: unknown): Promise<HandoffAc
     if (result.error) {
       const code = result.error.code ?? "";
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Department handoffs are not available on this database yet. The database upgrade must be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "42501") return { success: false, error: message === "This handoff belongs to another team" ? message : "This action is not permitted for your current session." };
       if (code === "P0001") return { success: false, error: businessErrors.includes(message) ? message : "The handoff action was rejected. Refresh and retry." };
       // UPGRADE_EOS feature 61: a task blueprint's start prerequisites, generated from current records.
@@ -66,7 +66,7 @@ export async function handoffAcceptanceAction(input: unknown): Promise<HandoffAc
     if (result.error) {
       const code = result.error.code ?? "";
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Handoff acceptance is not available on this database yet. The database upgrade must be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       // Prerequisite and quantity messages are generated from current records; show them as written.
       if (code === "23514" && (message.startsWith("Cannot accept yet:") || message.startsWith("Received "))) return { success: false, error: message };
       if (acceptanceErrors.includes(message)) return { success: false, error: message };

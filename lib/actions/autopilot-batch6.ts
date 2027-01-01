@@ -22,7 +22,7 @@ const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 
 function dbMessage(error: DbError, fallback: string) {
   const message = error?.message ?? "";
-  if (["PGRST202", "42883", "42P01"].includes(error?.code ?? "")) return "This needs the Autopilot database upgrade.";
+  if (["PGRST202", "42883", "42P01"].includes(error?.code ?? "")) return "This feature is not available yet. Existing workflows remain available.";
   if (error?.code === "42501") return "This action is not available to your current session.";
   if (message.startsWith("AP: ")) return message.slice(4);
   return fallback;

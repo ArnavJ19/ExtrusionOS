@@ -70,7 +70,7 @@ export default async function CostingRatesPage({ searchParams }: { searchParams:
       </nav>
 
       {!list ? (
-        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "Approved costing rates are not available on this database yet. The database upgrade must be applied first." : "Rates could not be loaded. Refresh to retry."}</p>
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "This feature is not available yet. Existing workflows remain available." : "Rates could not be loaded. Refresh to retry."}</p>
       ) : !list.rows.length ? <EmptyState title="No rates here" description={status === "current" ? "Add a billet, conversion or finishing rate. Until a rate is approved, quotation lines show no approved rate." : "Nothing in this list."} /> : (
         <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
           {list.rows.map((row) => (

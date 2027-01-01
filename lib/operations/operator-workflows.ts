@@ -98,5 +98,5 @@ export function parseOperatorData(value: unknown, command?: OperatorCommandName)
 }
 
 export function operatorUnavailableMessage() {
-  return "These workflow tools are not available on this database yet. The database upgrade must be applied before they can be used.";
+  return "This feature is not available yet. Existing workflows remain available.";
 }

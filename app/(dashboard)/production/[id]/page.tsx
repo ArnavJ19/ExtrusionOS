@@ -166,7 +166,7 @@ export default async function ProductionJobDetailPage({ params, searchParams }: 
     const parsed = readinessResponseSchema.safeParse(readinessResult.data);
     if (readinessResult.error) {
       readinessMessage = ["PGRST202", "42883", "42P01"].includes(readinessResult.error.code ?? "")
-        ? "Readiness and hold tools are not available on this database yet. The database upgrade must be applied first."
+        ? "This feature is not available yet. Existing workflows remain available."
         : "Readiness could not be checked. Refresh before starting this job.";
     } else if (parsed.success) readiness = parsed.data;
     people = (peopleResult.data ?? []).map((person: { id: string; full_name: string | null }) => ({ id: person.id, name: person.full_name || "Employee" }));

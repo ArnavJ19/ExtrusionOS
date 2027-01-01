@@ -37,7 +37,7 @@ export default async function KpiDetailPage({ params, searchParams }: { params: 
     ["Source records", entry.sources.join(", ")], ["Inclusion", entry.inclusion], ["Exclusion", entry.exclusion], ["Time basis", entry.timeBasis],
     ["Business owner", entry.owner], ["Required evidence", entry.evidence],
     ["Missing data", entry.missingData + (entry.minCoverage ? ` Minimum coverage ${entry.minCoverage} %.` : "")],
-    ["Calculation version", entry.version], ["Department", KPI_DEPARTMENT_LABELS[entry.department] + (entry.financial ? " (money: owner, admin and accounts)" : "")],
+    ["Department", KPI_DEPARTMENT_LABELS[entry.department] + (entry.financial ? " (money: owner, admin and accounts)" : "")],
     ["Computed by", ENGINE[entry.engine]],
   ];
 

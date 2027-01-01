@@ -152,7 +152,7 @@ test("server action: database errors map to safe messages and uncertain finalizi
   assert.equal(hidden.success, false); assert.equal(hidden.uncertain, true); assert.doesNotMatch(hidden.error, /internal detail/);
   f.state.error = { code: "PGRST202", message: "missing" };
   const unavailable = await f.action({ command: "list", view: "journeys" });
-  assert.equal(unavailable.unavailable, true); assert.match(unavailable.error, /November batch 6 database upgrade/);
+  assert.equal(unavailable.unavailable, true); assert.match(unavailable.error, /not available yet/);
   f.state.error = { code: "42501", message: "Not permitted" };
   assert.match((await f.action({ command: "list", view: "journeys" })).error, /not available/);
   f.reset(); f.state.throws = true;

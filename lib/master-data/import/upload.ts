@@ -16,7 +16,7 @@ function sheetFrom(fileName: string, buffer: Buffer) {
 function rpcError(error: { code?: string; message?: string }): UploadOutcome<never> {
   if (error.code === "42501") return { ok: false, status: 403, error: "Only the owner or an admin can import masters." };
   if (error.code === "P0001" && error.message?.startsWith("AP: ")) return { ok: false, status: 400, error: error.message.slice(4) };
-  if (["PGRST202", "42883"].includes(error.code ?? "")) return { ok: false, status: 503, error: "This needs the Autopilot batch 1 database upgrade." };
+  if (["PGRST202", "42883"].includes(error.code ?? "")) return { ok: false, status: 503, error: "This feature is not available yet. Existing workflows remain available." };
   return { ok: false, status: 500, error: "The sheet could not be checked against current records. Retry." };
 }
 

@@ -25,7 +25,7 @@ export default async function ProcedureVersionsPage({ params, searchParams }: { 
       <div className="space-y-5">
         <PageHeader title="Procedure versions" description="Released instructions and their effective dates." actions={back} />
         <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
-          {unavailable ? "Procedure versions are not available on this database yet. The database upgrade must be applied first."
+          {unavailable ? "This feature is not available yet. Existing workflows remain available."
             : result.error?.message === "Procedure is unavailable" ? "This procedure is unavailable." : "Procedure versions could not be loaded. Refresh to retry."}
         </p>
       </div>

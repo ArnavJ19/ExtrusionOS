@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { RecordDrillForm, ReviewDrillForm, type BackupChoice } from "@/components/modules/operations/continuity-forms";
 import { getSessionContext } from "@/lib/auth";
 import { continuityAction } from "@/lib/actions/continuity";
 import { BACKUP_KIND_LABEL, CONTINUITY_ROLES, DRILL_KIND_LABEL, DRILL_KINDS, DRILL_SORTS, RECOVERY_OBJECTIVES, backupListSchema, drillListSchema } from "@/lib/continuity/continuity";
+import { SHOW_INTERNAL_SCREENS } from "@/lib/internal-screens";
 
 type Kind = (typeof DRILL_KINDS)[number];
 type Sort = (typeof DRILL_SORTS)[number];
@@ -18,6 +19,7 @@ const OUTCOME = { passed: "bg-emerald-100 text-emerald-900", partial: "bg-amber-
 // Phase 17 (§52): recovery drills with measured data loss (RPO) and downtime (RTO). A drill counts only after a
 // second person confirms it; the objectives are met only by a confirmed, passed database restore within target.
 export default async function ContinuityDrillsPage({ searchParams }: { searchParams: Promise<{ page?: string; kind?: string; new?: string; q?: string; sort?: string; backup_q?: string }> }) {
+  if (!SHOW_INTERNAL_SCREENS) notFound();
   const context = await getSessionContext();
   if (context.dealerId || !(CONTINUITY_ROLES as readonly string[]).includes(context.role)) redirect("/dashboard");
   const params = await searchParams;

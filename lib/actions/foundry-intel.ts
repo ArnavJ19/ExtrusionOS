@@ -8,7 +8,7 @@ import { READ_COMMANDS, foundryIntelCommandSchema } from "@/lib/workflow/foundry
 type Result<T = unknown> = { success: true; data: T } | { success: false; error: string };
 const KNOWN = [/Heat cost is incomplete:[^\n]*/i, /already costed[^.]*/i, /already carries a metal value/i, /purchase bill/i, /different person[^.]*/i,
   /no longer awaiting a decision/i, /total no more than 100/i, /Charge material is unavailable[^.]*/i, /Choose an alloy/i, /credit is given only once/i];
-const MIGRATION = "Foundry costing and the charge advisor need the database upgrade 20261213950000 to be applied first.";
+const MIGRATION = "This feature is not available yet. Existing workflows remain available.";
 
 function explain(error: { code?: string; message: string }): string {
   if (["PGRST202", "42883", "42P01"].includes(error.code ?? "")) return MIGRATION;

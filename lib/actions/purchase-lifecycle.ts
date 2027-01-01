@@ -84,7 +84,7 @@ export async function purchasePriceAction(command: (typeof PRICE_COMMANDS)[numbe
     const result = await supabase.rpc("ap_price", { p_command: command, p_payload: parsed.data });
     if (result.error) {
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(result.error.code ?? "")) return { success: false, error: "Price checks need the Autopilot database upgrade." };
+      if (["PGRST202", "42883", "42P01"].includes(result.error.code ?? "")) return { success: false, error: "This feature is not available yet. Existing workflows remain available." };
       return { success: false, error: message.startsWith("AP: ") ? message.slice(4) : "The price check could not be read." };
     }
     if (command === "justify") revalidatePath("/vendors/purchasing");

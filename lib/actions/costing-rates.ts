@@ -28,7 +28,7 @@ export async function costingRateAction(input: unknown): Promise<CostingRateActi
     if (result.error) {
       const code = result.error.code ?? "";
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Approved costing rates are not available on this database yet. The database upgrade must be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       if (businessErrors.includes(message) || /^A rate for the same scope already starts on or after \d{4}-\d{2}-\d{2}\. Withdraw it or choose a later start$/.test(message)) return { success: false, error: message };
       if (code === "42501") return { success: false, error: "This action is not permitted for your current session." };
       return { success: false, error: "The costing rate request could not be completed. Refresh and retry." };

@@ -45,7 +45,7 @@ export default async function DelegationsPage({ searchParams }: { searchParams: 
         ))}
       </nav>
       {!list ? (
-        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "Task delegation is not available on this database yet. The database upgrade must be applied first." : "Delegations could not be loaded. Refresh to retry."}</p>
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "This feature is not available yet. Existing workflows remain available." : "Delegations could not be loaded. Refresh to retry."}</p>
       ) : !list.rows.length ? <EmptyState title="No delegations here" description={status === "current" ? "Nobody's work is being covered right now." : "No delegation has ended yet."} /> : (
         <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
           {list.rows.map((row) => (

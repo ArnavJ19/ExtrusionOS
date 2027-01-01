@@ -1,11 +1,13 @@
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/layout/page-header";
 import { releaseStateSchema, releaseAgreement } from "@/lib/releases/release-state";
 import { ReleaseApproval } from "@/components/modules/settings/release-approval";
+import { SHOW_INTERNAL_SCREENS } from "@/lib/internal-screens";
 
 export default async function AboutPage() {
+  if (!SHOW_INTERNAL_SCREENS) notFound();
   const context = await getSessionContext();
   if (!["owner", "admin"].includes(context.role)) redirect("/dashboard");
   const db = await createClient();

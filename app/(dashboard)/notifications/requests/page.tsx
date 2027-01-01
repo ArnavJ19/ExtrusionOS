@@ -43,7 +43,7 @@ export default async function ActionRequestsPage({ searchParams }: { searchParam
         <Link href={href({ state: "resolved" })} className={tab(state === "resolved")}>Resolved</Link>
       </nav>
       {!list ? (
-        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "Action requests are not available on this database yet. The database upgrade must be applied first." : "Requests could not be loaded. Refresh to retry."}</p>
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "This feature is not available yet. Existing workflows remain available." : "Requests could not be loaded. Refresh to retry."}</p>
       ) : !list.rows.length ? <EmptyState title="Nothing here" description={box === "inbox" ? "No one is waiting on you." : "Ask a colleague to act from any order, quotation, dispatch, inspection or invoice."} /> : (
         <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">{list.rows.map((request) => <RequestRow key={request.id} request={request} box={box} />)}</ul>
       )}

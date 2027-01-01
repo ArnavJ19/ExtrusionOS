@@ -42,7 +42,7 @@ export default async function FollowingPage({ searchParams }: { searchParams: Pr
       <PageHeader title="Following" description="Records you follow and how their updates reach you. Repeated changes to a record are grouped into one line; your own changes are never sent back to you."
         actions={<Link href="/notifications/requests" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold">Action requests</Link>} />
       {!follows?.success || !prefs?.success ? (
-        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "Following records is not available on this database yet. The database upgrade must be applied first." : "Your subscriptions could not be loaded. Refresh to retry."}</p>
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "This feature is not available yet. Existing workflows remain available." : "Your subscriptions could not be loaded. Refresh to retry."}</p>
       ) : (
         <>
           <PreferencesForm initial={prefs.data} />

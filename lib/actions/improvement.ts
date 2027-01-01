@@ -23,7 +23,7 @@ export async function improvementAction(input: unknown): Promise<ImprovementResu
     const result = await supabase.rpc("improvement_command", { p_command: command, p_payload: payload });
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Improvement workflows require the November batch 7 database upgrade. Existing workflows remain available." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "42501") return { success: false, error: "This record or action is not available to your current session." };
       // Only messages intentionally raised by this module are safe to show.
       if (code === "P0001" && result.error.message.startsWith("NOV: ")) return { success: false, error: result.error.message.slice(5) };

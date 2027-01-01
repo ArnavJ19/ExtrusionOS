@@ -18,7 +18,7 @@ export async function sopCoverageAction(input: unknown): Promise<Result> {
     const result = await (await createClient()).rpc("sop_coverage_command", { p_command: command, p_payload: payload });
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "Procedure coverage needs the database upgrade 20261213800000 to be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "42501") return { success: false, error: "Only the process owner, backup or administrator can set the department." };
       return { success: false, error: command === "area.set" ? "The department could not be saved. Refresh and retry." : "Coverage could not be loaded. Retry." };
     }

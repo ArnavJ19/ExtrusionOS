@@ -26,7 +26,7 @@ export default async function CompetenciesPage({ searchParams }: { searchParams:
     return (
       <div className="space-y-5">
         <PageHeader title="Competencies" description="Who may perform restricted steps." />
-        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "Competencies are not available on this database yet. The database upgrade must be applied first." : "Competencies could not be loaded. Refresh to retry."}</p>
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "This feature is not available yet. Existing workflows remain available." : "Competencies could not be loaded. Refresh to retry."}</p>
       </div>
     );
   }

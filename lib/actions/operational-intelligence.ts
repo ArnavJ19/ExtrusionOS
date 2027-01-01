@@ -16,7 +16,7 @@ export async function intelligenceAction(input: unknown): Promise<Result> {
     const result = await (await createClient()).rpc("intelligence_command", { p_command: command, p_payload: payload });
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "This needs the database upgrade 20261215600000 to be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "This feature is not available yet. Existing workflows remain available." };
       if (["23514", "22023", "P0002"].includes(code)) return { success: false, error: result.error.message };
       if (code === "42501") return { success: false, error: "Your role cannot do this." };
       return { success: false, error: "The request could not be completed. Refresh and retry." };

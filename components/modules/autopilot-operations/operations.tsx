@@ -275,7 +275,7 @@ function StockPolicy() {
 export function QuantityTrace({ table, id }: { table: string; id: string }) {
   const [page, setPage] = useState(1);
   const read = useApRead<Queue<{ id: number; field: string; kind: string; before_qty: number | null; after_qty: number | null; delta: number; recorded_at: string; evidence: unknown }> & { rebuilt: Record<string, number> | null }>("ap_stock", "trace", { table, id, page });
-  return <Section title="Quantity history" description="The baseline records stock at the AP-047 migration boundary. Later signed changes rebuild the current balance.">
+  return <Section title="Quantity history" description="The baseline records stock at the cut-over date. Later signed changes rebuild the current balance.">
     {read.error ? <Failure text={read.error} /> : read.loading ? <Loading what="quantity history" /> : read.data ? <>
       <Why value={{ rebuilt: read.data.rebuilt }} />{!read.data.rows.length ? <Empty>No quantity events have been recorded.</Empty> : read.data.rows.map(e => <div className="border-b py-3 text-sm" key={e.id}><p>{fmtWhen(e.recorded_at)} | {e.field}: {e.before_qty ?? "unknown"} to {e.after_qty ?? "unknown"} ({e.kind}; delta {e.delta})</p><Why value={e.evidence} /></div>)}
       <Pager page={page} total={read.data.total_count} onPage={setPage} />

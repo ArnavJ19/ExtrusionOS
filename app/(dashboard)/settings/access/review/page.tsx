@@ -23,7 +23,7 @@ export default async function StaffAccessReviewPage({searchParams}:{searchParams
     &&parsed.data.latest.snapshot_hash===parsed.data.hash;
   return <div className="space-y-5"><PageHeader title="Quarterly access review" description="Review the current staff roster and invitation grants, then sign the exact snapshot."/>
     <Link href="/settings/access" className="font-bold underline">Back to access management</Link>
-    {result.error||!parsed.success?<p role="alert">Access review is unavailable. Reload after checking the migration and connection.</p>:<>
+    {result.error||!parsed.success?<p role="alert">Access review is unavailable. Reload and try again.</p>:<>
       <p className="text-sm">Quarter beginning {formatDate(parsed.data.quarter_start)}. {parsed.data.user_count} staff accounts and {parsed.data.invitation_count} pending invitation records.
         {parsed.data.latest?` Last signed ${formatDate(parsed.data.latest.reviewed_at)} for the quarter beginning ${formatDate(parsed.data.latest.quarter_start)}.`:" No signed review is recorded."}
         {currentSignature?" The current snapshot is signed.":" The current snapshot needs a signature."}</p>

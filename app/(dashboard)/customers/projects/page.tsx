@@ -49,7 +49,7 @@ export default async function CustomerProjectsPage({ searchParams }: { searchPar
       </form>
       {!list ? (
         <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
-          {unavailable ? "Projects are not available on this database yet. The database upgrade must be applied first." : "Projects could not be loaded. Refresh to retry."}
+          {unavailable ? "This feature is not available yet. Existing workflows remain available." : "Projects could not be loaded. Refresh to retry."}
         </p>
       ) : !list.rows.length ? (
         <EmptyState title={search || status ? "No matching projects" : "No projects yet"} description={search || status ? "Try a different search or status." : "Create a project to group a customer's site work."} />

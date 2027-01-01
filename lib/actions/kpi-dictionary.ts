@@ -19,7 +19,7 @@ export async function kpiDictionaryValuesAction(input: unknown): Promise<Result>
   const { data, error } = await supabase.rpc("kpi_command", { p_command: "values", p_payload: period.data });
   if (error) {
     const code = (error as { code?: string }).code;
-    if (code === "PGRST202" || code === "42883") return { success: false, error: "KPI values need the database upgrade 20261216400000 to be applied first." };
+    if (code === "PGRST202" || code === "42883") return { success: false, error: "This feature is not available yet. Existing workflows remain available." };
     if (code === "22023") return { success: false, error: error.message.replace(/^KPI: /, "") };
     if (code === "42501") return { success: false, error: "Your role has no KPI departments." };
     logEvent("error", "kpi.values_failed", { code });

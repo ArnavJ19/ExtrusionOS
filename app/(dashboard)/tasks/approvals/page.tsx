@@ -65,7 +65,7 @@ export default async function ApprovalInboxPage({ searchParams }: { searchParams
       </nav>
       {!inbox ? (
         <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
-          {unavailable ? "The approval inbox is not available on this database yet. The database upgrade must be applied first." : "The approval inbox could not be loaded. Refresh to retry."}
+          {unavailable ? "This feature is not available yet. Existing workflows remain available." : "The approval inbox could not be loaded. Refresh to retry."}
         </p>
       ) : !inbox.rows.length ? (
         <EmptyState title="Nothing waiting for your decision" description="New requests appear here when a quotation goes to internal review or an expense needs approval." />

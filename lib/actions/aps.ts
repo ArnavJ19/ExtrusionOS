@@ -21,7 +21,7 @@ export async function apsAction(input: unknown): Promise<Result> {
     const result = await (await createClient()).rpc("aps_command", { p_command: command, p_payload: payload });
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "Schedule control needs the database upgrade 20261213900000 to be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, error: "This feature is not available yet. Existing workflows remain available." };
       const known = KNOWN.map(r => result.error!.message.match(r)?.[0]).find(Boolean);
       if (known) return { success: false, error: known };
       if (code === "42501") return { success: false, error: "Your role cannot do this." };

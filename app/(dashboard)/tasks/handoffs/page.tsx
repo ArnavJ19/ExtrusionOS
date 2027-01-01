@@ -76,7 +76,7 @@ export default async function DepartmentHandoffsPage({ searchParams }: { searchP
       </nav>
       {!queue ? (
         <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
-          {unavailable ? "Department handoffs are not available on this database yet. The database upgrade must be applied first." : "The handoff queue could not be loaded. Refresh to retry."}
+          {unavailable ? "This feature is not available yet. Existing workflows remain available." : "The handoff queue could not be loaded. Refresh to retry."}
         </p>
       ) : !queue.rows.length ? (
         <EmptyState title="No handoffs here" description="New work appears automatically when the previous department confirms its step." />

@@ -18,7 +18,7 @@ const MAX_DXF = 8 * 1024 * 1024; const MAX_PHOTO = 10 * 1024 * 1024;
 
 const message = (error: { code?: string; message?: string } | null) => error?.code === "P0001" && error.message?.startsWith("AP: ") ? error.message.slice(4)
   : error?.code === "42501" ? "This action is not available to your role."
-  : ["PGRST202", "42883"].includes(error?.code ?? "") ? "This needs the Autopilot batch 9 database upgrade." : "The request could not be completed. Retry in a moment.";
+  : ["PGRST202", "42883"].includes(error?.code ?? "") ? "This feature is not available yet. Existing workflows remain available." : "The request could not be completed. Retry in a moment.";
 function refresh(path: string) { try { revalidatePath(path); } catch { /* the database outcome stands */ } }
 
 const pasteSchema = z.object({ text: z.string().min(3, "Paste the enquiry").max(20000, "The enquiry is longer than 20,000 characters"), customer_id: z.string().guid().optional() }).strict();

@@ -23,7 +23,7 @@ export async function specialistAction(input: unknown): Promise<SpecialistResult
     const result = await supabase.rpc("specialist_command", { p_command: command, p_payload: payload });
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Specialist workflows require the November batch 10 database upgrade. Existing workflows remain available." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "42501") return { success: false, error: "This record or action is not available to your current session." };
       // Only messages intentionally raised by this module are safe to show.
       if (code === "P0001" && result.error.message.startsWith("NOV: ")) return { success: false, error: result.error.message.slice(5) };

@@ -12,7 +12,7 @@ export type FsResult<T = unknown> = { success: true; data: T } | { success: fals
 
 function friendly(error: { code?: string; message?: string } | null | undefined): FsResult<never> {
   const code = error?.code ?? "", message = error?.message ?? "";
-  if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Apply the database migration for this workflow, then reload." };
+  if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Reload the page or try again later." };
   if (code === "42501") return { success: false, error: "This record or action is not available to your current session." };
   if ((code === "P0001" || code === "23514") && message.startsWith("AP: ")) return { success: false, error: message.slice(4) };
   if (code === "23514" && message.startsWith("Soak of ")) return { success: false, error: message };

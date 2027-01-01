@@ -30,7 +30,7 @@ export default async function CompletionCriteriaPage({ searchParams }: { searchP
       <PageHeader title="Completion Criteria" description="The business outcome a task must reach before it can be completed, checked against current records. Standard criteria attach to new tasks of a kind; supervisors can add or remove criteria on one task."
         actions={canManageTemplates(context.role) ? <Link href="/tasks/criteria/new" className="rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-bold text-white">New standard criterion</Link> : null} />
       {!templates ? (
-        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "Completion criteria are not available on this database yet. The database upgrade must be applied first." : "Criteria could not be loaded. Refresh to retry."}</p>
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "This feature is not available yet. Existing workflows remain available." : "Criteria could not be loaded. Refresh to retry."}</p>
       ) : (
         <>
           <section className="space-y-2">

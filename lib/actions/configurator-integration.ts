@@ -15,7 +15,7 @@ export async function configuratorIntegrationAction(input: unknown): Promise<Res
     const result = await (await createClient()).rpc("configurator_integration_command" as never, { p_command: command, p_payload: payload } as never);
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, code: "missing", error: "This needs the database upgrade 20261215800000 to be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, code: "missing", error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "P0002") return { success: false, code: "not_found", error: "Configuration not found." };
       if (code === "22023") return { success: false, error: result.error.message };
       if (code === "42501") return { success: false, code: "denied", error: "Your role cannot open this." };

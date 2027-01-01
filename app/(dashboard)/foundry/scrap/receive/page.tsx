@@ -18,7 +18,7 @@ export default async function ReceiveScrapPage({ searchParams }: { searchParams:
   return <div className="mx-auto max-w-4xl space-y-5">
     <PageHeader title={receiptId ? "Continue receiving scrap" : "Start receiving scrap"} description="Follow every step. After you confirm presence at the site the receipt can only be closed by completing it, or with the factory manager's approval."
       actions={<Link href="/foundry/scrap/receipts" className="text-sm font-bold underline">All receipts</Link>} />
-    {current.error ? <p role="alert" className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">Scrap receiving needs the foundry receiving database upgrade. Ask the administrator to apply it.</p>
+    {current.error ? <p role="alert" className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">Scrap receiving is not available yet. Ask the administrator.</p>
       : <ReceiveWizard companyId={context.companyId} initialReceiptId={receiptId} initialRequestId={requestId} />}
   </div>;
 }

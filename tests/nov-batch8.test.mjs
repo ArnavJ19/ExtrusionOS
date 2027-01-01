@@ -193,7 +193,7 @@ test("execution server action keeps unsafe database text private, reports a miss
   assert.deepEqual((await f.actions.executionAction({ command: "list", view: "appointments" })).data, list);
   f.state.rpcHandler = () => ({ data: null, error: { code: "PGRST202", message: "function missing" } });
   const missing = await f.actions.executionAction({ command: "list", view: "wip" });
-  assert.equal(missing.unavailable, true); assert.match(missing.error, /batch 8 database upgrade/);
+  assert.equal(missing.unavailable, true); assert.match(missing.error, /not available yet/);
   f.state.rpcHandler = () => ({ data: null, error: { code: "P0001", message: "NOV: The appointment is unavailable." } });
   assert.equal((await f.actions.executionAction({ command: "detail", view: "appointments", id: n7(1) })).error, "The appointment is unavailable.");
   f.state.rpcHandler = () => ({ data: null, error: { code: "XX000", message: "internal relation private.secret" } });

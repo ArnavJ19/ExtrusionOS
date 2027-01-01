@@ -22,7 +22,7 @@ export async function continuityAction(input: unknown): Promise<Result> {
     const result = await (await createClient()).rpc("continuity_command" as never, { p_command: command, p_payload: payload } as never);
     if (result.error) {
       const code = result.error.code ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, code: "missing", error: "This needs the database upgrades up to 20261228100000 to be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, code: "missing", error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "22023") return { success: false, error: result.error.message };
       if (code === "42501") return { success: false, code: "denied", error: "Only an owner or administrator can open this." };
       logEvent("error", "continuity.failed", { command, code, ms: Date.now() - started });

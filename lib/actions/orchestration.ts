@@ -17,7 +17,7 @@ import {
 } from "@/lib/workflow/delivery-closure";
 import { EXCEPTION_MUTATIONS, exceptionCommandSchema } from "@/lib/workflow/exception-register";
 
-const UNAVAILABLE = "Order lifecycle orchestration needs the database upgrade 20261120100000 to be applied first. Existing workflows remain available.";
+const UNAVAILABLE = "This feature is not available yet. Existing workflows remain available.";
 
 function mapError(code: string, message: string, mutation: boolean): ActionResult<never> {
   if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: UNAVAILABLE };
@@ -106,7 +106,7 @@ async function runCommand(rpc: string, schema: Schema, mutations: Set<string>, i
     return { success: false, uncertain: mutation && submitted, error: mutation && submitted ? "Confirmation is unavailable. Refresh to check whether the change was recorded before retrying." : "The request could not be completed. Check your session and retry." };
   }
 }
-const UNAVAILABLE_B2 = "This workflow needs the database upgrade 20261120200000 to be applied first. Existing workflows remain available.";
+const UNAVAILABLE_B2 = "This feature is not available yet. Existing workflows remain available.";
 
 export async function containmentAction(input: unknown): Promise<ActionResult> {
   return runCommand("quality_containment_command", containmentCommandSchema as unknown as Schema, CONTAINMENT_MUTATIONS, input,
@@ -120,7 +120,7 @@ export async function priorityAction(input: unknown): Promise<ActionResult> {
 }
 
 // Orchestration batch 3 (migration 20261122100000): dispatch finance clearance and customer dispatch updates.
-const UNAVAILABLE_B3 = "This workflow needs the database upgrade 20261122100000 to be applied first. Existing workflows remain available.";
+const UNAVAILABLE_B3 = "This feature is not available yet. Existing workflows remain available.";
 export async function dispatchFinanceAction(input: unknown): Promise<ActionResult> {
   return runCommand("dispatch_finance_command", dispatchFinanceCommandSchema as unknown as Schema, DISPATCH_FINANCE_MUTATIONS, input,
     ["/dispatches/clearance", "/dispatches", "/orders/lifecycle", "/tasks/orchestration"], UNAVAILABLE_B3);
@@ -131,21 +131,21 @@ export async function dispatchCommAction(input: unknown): Promise<ActionResult> 
 }
 
 // Orchestration Phase 4 (migration 20261123100000): QC reversal of an earlier approval.
-const UNAVAILABLE_P4 = "QC reversal needs the database upgrade 20261123100000 to be applied first. Existing workflows remain available.";
+const UNAVAILABLE_P4 = "This feature is not available yet. Existing workflows remain available.";
 export async function qualityReversalAction(input: unknown): Promise<ActionResult> {
   return runCommand("quality_reversal_command", reversalCommandSchema as unknown as Schema, REVERSAL_MUTATIONS, input,
     ["/quality/reversals", "/quality", "/quality/containment", "/foundry/remelt", "/orders/lifecycle", "/tasks/orchestration"], UNAVAILABLE_P4);
 }
 
 // Orchestration Phase 5 (migration 20261124100000): final QC after ageing.
-const UNAVAILABLE_P5 = "Final QC after ageing needs the database upgrade 20261124100000 to be applied first. Existing workflows remain available.";
+const UNAVAILABLE_P5 = "This feature is not available yet. Existing workflows remain available.";
 export async function finalQcAction(input: unknown): Promise<ActionResult> {
   return runCommand("final_qc_command", finalQcCommandSchema as unknown as Schema, FINAL_QC_MUTATIONS, input,
     ["/quality/final-qc", "/quality", "/quality/reversals", "/foundry/remelt", "/orders/lifecycle", "/tasks/orchestration", "/packaging"], UNAVAILABLE_P5);
 }
 
 // Orchestration Phase 6 (migration 20261125100000): packaging release, bundle trace and finished-goods transfers.
-const UNAVAILABLE_P6 = "Packaging release, bundle trace and finished-goods transfers need the database upgrade 20261125100000 to be applied first. Existing workflows remain available.";
+const UNAVAILABLE_P6 = "This feature is not available yet. Existing workflows remain available.";
 export async function packagingFlowAction(input: unknown): Promise<ActionResult> {
   return runCommand("packaging_flow_command", packagingFlowCommandSchema as unknown as Schema, PACKAGING_FLOW_MUTATIONS, input,
     ["/packaging", "/packaging/release", "/packaging/bundles", "/packaging/fg-transfers", "/dispatches/loading", "/orders/lifecycle", "/tasks/orchestration"], UNAVAILABLE_P6);
@@ -153,7 +153,7 @@ export async function packagingFlowAction(input: unknown): Promise<ActionResult>
 
 // Orchestration Phase 7 (migration 20261126100000): delivery and closure. Each RPC rechecks the role; receivables are
 // finance only in the database.
-const UNAVAILABLE_P7 = "Delivery tracking, complaints, payment follow-up and closure need the database upgrade 20261126100000 to be applied first. Existing workflows remain available.";
+const UNAVAILABLE_P7 = "This feature is not available yet. Existing workflows remain available.";
 export async function deliveryTrackingAction(input: unknown): Promise<ActionResult> {
   return runCommand("delivery_tracking_command", deliveryCommandSchema as unknown as Schema, DELIVERY_MUTATIONS, input,
     ["/dispatches/deliveries", "/dispatches", "/orders/lifecycle", "/orders/closure", "/tasks/orchestration"], UNAVAILABLE_P7);
@@ -173,7 +173,7 @@ export async function orderClosureAction(input: unknown): Promise<ActionResult> 
 
 // Orchestration Phase 8 (migration 20261127100000): the exception register. The RPC rechecks the role; records change
 // only through the engine, acknowledgements and notes.
-const UNAVAILABLE_P8 = "The exception register needs the database upgrade 20261127100000 to be applied first. Existing workflows remain available.";
+const UNAVAILABLE_P8 = "This feature is not available yet. Existing workflows remain available.";
 export async function exceptionRegisterAction(input: unknown): Promise<ActionResult> {
   return runCommand("exception_register_command", exceptionCommandSchema as unknown as Schema, EXCEPTION_MUTATIONS, input,
     ["/orders/exceptions", "/orders/lifecycle", "/orders/closure"], UNAVAILABLE_P8);

@@ -10,7 +10,7 @@ const refused = (error: string): PendingResult<never> => ({ success: false, erro
 
 function friendly(error: { code?: string; message?: string }) {
   const code = error.code ?? "", message = error.message ?? "";
-  if (["PGRST202", "42883", "42P01"].includes(code)) return "This needs the 24 December 2026 database upgrade first.";
+  if (["PGRST202", "42883", "42P01"].includes(code)) return "This feature is not available yet. Existing workflows remain available.";
   if (message.startsWith("AP: ")) return message.slice(4);
   if (code === "42501") return message && !/permission denied|not permitted/i.test(message) ? message : "Your role cannot do this, or the record is not in your company.";
   if (code === "23514" && !/violates/.test(message)) return message;

@@ -5,6 +5,7 @@ import { RecordBackupForm } from "@/components/modules/operations/continuity-for
 import { getSessionContext } from "@/lib/auth";
 import { continuityAction } from "@/lib/actions/continuity";
 import { CONTINUITY_ROLES, continuityStatusSchema } from "@/lib/continuity/continuity";
+import { SHOW_INTERNAL_SCREENS } from "@/lib/internal-screens";
 
 const alert = "rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900";
 const STEPS = [
@@ -23,7 +24,7 @@ export default async function WeeklyBackupPage({ searchParams }: { searchParams:
   const status = result?.success ? continuityStatusSchema.safeParse(result.data).data : undefined;
   const nightly = status?.signals.find((s) => s.key === "database_backup"), weekly = status?.signals.find((s) => s.key === "removable_copy");
   return <div className="space-y-5">
-    <PageHeader title="Weekly pen drive copy" description="Once a week, keep a copy of the backup that no computer or online account can delete." backHref="/settings/continuity" backLabel="Business continuity" density="compact" />
+    <PageHeader title="Weekly pen drive copy" description="Once a week, keep a copy of the backup that no computer or online account can delete." backHref={SHOW_INTERNAL_SCREENS ? "/settings/continuity" : "/settings"} backLabel={SHOW_INTERNAL_SCREENS ? "Business continuity" : "Settings"} density="compact" />
     {manual ? <><RecordBackupForm medium="removable" /><Link href="/settings/continuity/weekly" className="text-sm font-semibold underline">Back to the steps</Link></> : <>
       {result && !result.success ? <p role="alert" className={alert}>{result.error}</p> : !nightly || !weekly ? <p role="alert" className={alert}>Backups could not be read. Refresh and retry.</p>
         : <ul className="grid gap-3 md:grid-cols-2">{[nightly, weekly].map((s) => <li key={s.key} className={`rounded-2xl border p-4 text-sm ${s.state === "ok" ? "border-emerald-200 bg-emerald-50" : s.state === "warn" ? "border-amber-300 bg-amber-50" : "border-rose-300 bg-rose-50"}`}>

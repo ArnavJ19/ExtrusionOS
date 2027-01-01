@@ -60,7 +60,7 @@ export default async function ReferenceHealthPage({ searchParams }: {
   return <div className="space-y-5"><PageHeader title="Structural reference health" description="Live checks for the FS-116 reference repairs. Historical unresolved links are retained for reconciliation." />
     <ReferenceValidation />
     <Link className="font-bold underline" href="/settings/data-health/entities">Review task, notification, and document source links</Link>
-    {result.error || !parsed.success ? <p role="alert">Reference health could not be loaded. Check the migration and retry.</p> : <div className="space-y-3">{parsed.data.map(row => <article key={row.constraint} className="space-y-2 rounded-2xl border bg-white p-4">
+    {result.error || !parsed.success ? <p role="alert">Reference health could not be loaded. Try again.</p> : <div className="space-y-3">{parsed.data.map(row => <article key={row.constraint} className="space-y-2 rounded-2xl border bg-white p-4">
       <h2 className="break-all font-bold">{row.table}.{row.column}</h2><p className="text-sm">{row.parent ? `References ${row.parent}; ${row.validated ? "all historical rows validated" : "new rows protected; historical validation pending"}.` : "Canonical parent requires a decision."} Unresolved in this company: {row.unresolved}.</p>
       {row.blocker ? <p role="status" className="text-sm text-amber-800">{row.blocker}</p> : null}
       {row.unresolved > 0 ? <Link className="text-sm font-bold underline" href={`?${new URLSearchParams({ constraint: row.constraint })}`}>Review unresolved records</Link> : null}

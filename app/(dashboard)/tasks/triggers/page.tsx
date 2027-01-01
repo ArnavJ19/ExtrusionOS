@@ -46,7 +46,7 @@ export default async function TaskTriggersPage({ searchParams }: { searchParams:
         actions={canManageTriggerRules(context.role) ? <Link href="/tasks/triggers/new" className="rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-bold text-white">New rule</Link> : null} />
 
       {!rules ? (
-        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "Task triggers are not available on this database yet. The database upgrade must be applied first." : "Trigger rules could not be loaded. Refresh to retry."}</p>
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">{unavailable ? "This feature is not available yet. Existing workflows remain available." : "Trigger rules could not be loaded. Refresh to retry."}</p>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm">

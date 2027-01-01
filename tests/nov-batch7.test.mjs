@@ -295,7 +295,7 @@ test("hub server action keeps unsafe database text private and reports a missing
   assert.deepEqual((await f.actions.improvementAction({ command: "list", view: "suggestions" })).data, list);
   f.state.rpcHandler = () => ({ data: null, error: { code: "PGRST202", message: "function missing" } });
   const missing = await f.actions.improvementAction({ command: "list", view: "problems" });
-  assert.equal(missing.unavailable, true); assert.match(missing.error, /batch 7 database upgrade/);
+  assert.equal(missing.unavailable, true); assert.match(missing.error, /not available yet/);
   f.state.rpcHandler = () => ({ data: null, error: { code: "P0001", message: "NOV: The problem is unavailable." } });
   assert.equal((await f.actions.improvementAction({ command: "detail", view: "problems", id: n7(1) })).error, "The problem is unavailable.");
   f.state.rpcHandler = () => ({ data: null, error: { code: "XX000", message: "internal relation private.secret" } });

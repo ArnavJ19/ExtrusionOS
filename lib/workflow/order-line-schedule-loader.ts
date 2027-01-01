@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { lineListSchema, lineQueueSchema, type LineQueue, type LineRequirement } from "./order-line-schedule.ts";
 
 const UNAVAILABLE = ["PGRST202", "42883", "42P01"];
-const unavailableText = "Line delivery requirements are not available on this database yet. The database upgrade must be applied first.";
+const unavailableText = "This feature is not available yet. Existing workflows remain available.";
 
 /** Server-side first load for the order page. Never throws: the page still renders without it. */
 export async function loadOrderLineSchedule(client: Pick<SupabaseClient, "rpc">, orderId: string): Promise<{ data: { rows: LineRequirement[]; today: string } | null; message: string | null }> {

@@ -29,7 +29,7 @@ export default async function KpiDictionaryPage({ searchParams }: { searchParams
   const measured = result.success ? entries.filter((e) => result.data.items[e.key]?.status === "measured").length : 0;
 
   return <div className="space-y-5">
-    <PageHeader title="KPI dictionary" description="Every KPI defined once, with its formula, sources, owner and calculation version."
+    <PageHeader title="KPI dictionary" description="Every KPI defined once, with its formula, sources and owner."
       actions={<div className="flex flex-wrap gap-3 text-sm font-bold">
         <Link href="/insights/kpis" className="underline">KPI values</Link>
         <Link href="/dashboard/kpis" className="underline">KPI workspace</Link>
@@ -56,7 +56,7 @@ export default async function KpiDictionaryPage({ searchParams }: { searchParams
         <caption className="sr-only">{KPI_DEPARTMENT_LABELS[department]} KPIs</caption>
         <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600"><tr>
           <th scope="col" className="min-w-56 px-4 py-2">KPI</th><th scope="col" className="px-4 py-2">Value</th><th scope="col" className="px-4 py-2">Status</th>
-          <th scope="col" className="px-4 py-2">Coverage</th><th scope="col" className="px-4 py-2">Version</th></tr></thead>
+          <th scope="col" className="px-4 py-2">Coverage</th></tr></thead>
         <tbody>{entries.map((e) => {
           const item = result.success ? result.data.items[e.key] : undefined;
           const readable = canReadKpi(context.role, e);
@@ -69,7 +69,6 @@ export default async function KpiDictionaryPage({ searchParams }: { searchParams
               {item?.note && item.status !== "measured" ? <p className="mt-0.5 max-w-xs whitespace-normal text-xs font-normal text-slate-600">{item.note}</p> : null}</td>
             <td className="px-4 py-3">{item ? <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${TONE[statusTone(item.status)]}`}>{item.status.charAt(0).toUpperCase() + item.status.slice(1).replaceAll("_", " ")}</span> : <span className="text-slate-500">—</span>}</td>
             <td className="px-4 py-3">{item?.coverage !== null && item?.coverage !== undefined ? `${item.coverage} %` : e.minCoverage ? `needs ${e.minCoverage} %` : "—"}</td>
-            <td className="px-4 py-3 text-slate-600">{e.version}</td>
           </tr>;
         })}</tbody>
       </table>

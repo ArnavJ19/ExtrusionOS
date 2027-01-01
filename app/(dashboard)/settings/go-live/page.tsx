@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { GoLiveEvidenceForm } from "@/components/modules/settings/go-live-evidence-form";
 import { getSessionContext } from "@/lib/auth";
@@ -7,6 +7,7 @@ import { acceptanceAction } from "@/lib/actions/acceptance";
 import { BASIS_LABEL, GATE_STATE_LABEL, acceptanceStatusSchema, groupGates, verdicts, type AcceptanceStatus, type GateState } from "@/lib/go-live/acceptance";
 import { buildReadinessChecklist, goLiveReadinessSchema } from "@/lib/go-live/readiness";
 import { createClient } from "@/lib/supabase/server";
+import { SHOW_INTERNAL_SCREENS } from "@/lib/internal-screens";
 
 const actionClass = "inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold hover:bg-slate-50";
 const alert = "rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900";
@@ -17,6 +18,7 @@ const BADGE: Record<GateState, string> = {
 // Phase 20 (§55): every gate is mandatory. Software release (engineering) and factory acceptance are shown apart;
 // production release needs both. The setup detail below supports the gates and does not decide release.
 export default async function GoLiveReadinessPage() {
+  if (!SHOW_INTERNAL_SCREENS) notFound();
   const context = await getSessionContext();
   if (context.dealerId || !["owner", "admin"].includes(context.role)) redirect("/dashboard");
 

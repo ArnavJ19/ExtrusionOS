@@ -36,7 +36,7 @@ export async function taskBlueprintAction(input: unknown): Promise<TaskBlueprint
     if (result.error) {
       const code = result.error.code ?? "";
       const message = result.error.message ?? "";
-      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "Task blueprints are not available on this database yet. The database upgrade must be applied first." };
+      if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
       if (code === "42501") return { success: false, error: PASSED_REFUSALS.has(message) ? message : "This action is not permitted for your current session." };
       if (taskBlueprintBusinessErrors.includes(message)) return { success: false, error: message };
       return { success: false, error: "The blueprint request could not be completed. Refresh and retry." };

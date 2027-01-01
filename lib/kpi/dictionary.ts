@@ -171,7 +171,7 @@ const entries = [
     definition: "Good output (output less QC-rejected kg) per kg of billet issued, over completed jobs.",
     formula: "(Σ actual kg − Σ rejected kg) ÷ Σ billet input kg (measured weight, else theoretical)", sources: ["production_jobs", "foundry_billets", "quality_inspections"],
     inclusion: "Jobs completed in the period", exclusion: "None: any completed job without billet input makes the period not captured", timeBasis: PERIOD + " (job completion date)",
-    owner: "Production manager", evidence: "Billets issued to each job; QC decisions", missingData: "Not captured while any completed job lacks billet input (EXOS-AUD-014)", version: "FS77.1", engine: "kpi_values", financial: false, href: "/insights/kpis" },
+    owner: "Production manager", evidence: "Billets issued to each job; QC decisions", missingData: "Not captured while any completed job lacks billet input", version: "FS77.1", engine: "kpi_values", financial: false, href: "/insights/kpis" },
   { key: "process_scrap_percent", label: "Process scrap", department: "production", unit: "%", better: "lower",
     definition: "Process scrap recorded on completed jobs per kg of billet issued to them.",
     formula: "Σ process scrap kg ÷ Σ billet input kg", sources: ["production_scrap_lines", "foundry_billets"],

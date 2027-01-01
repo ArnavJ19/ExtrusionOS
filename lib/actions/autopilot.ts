@@ -149,7 +149,7 @@ const REVALIDATE: Record<string, string[]> = {
 
 function friendly(error: { code?: string; message?: string } | null | undefined): ApResult<never> {
   const code = error?.code ?? "", message = error?.message ?? "";
-  if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This needs the Autopilot database upgrade. Existing workflows remain available." };
+  if (["PGRST202", "42883", "42P01"].includes(code)) return { success: false, unavailable: true, error: "This feature is not available yet. Existing workflows remain available." };
   if (code === "42501") return { success: false, error: "This record or action is not available to your current session." };
   if (code === "P0001" && message.startsWith("AP: ")) return { success: false, error: message.slice(4) };
   if (code === "55P03" && message.startsWith("AP: ")) return { success: false, error: message.slice(4) };
