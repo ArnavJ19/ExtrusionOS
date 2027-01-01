@@ -47,7 +47,7 @@ The trial-balance overlay compares signed balances for posted purchase-linked su
 
 The legacy Settings command could lower the historical books lock at the request of one owner. The additive repair keeps the lock moving forward and directs closed-month corrections to independent approval in Month close. The synthetic regression blocked direct, stale and cross-company actions, used an exact independently approved close exception, allowed one audited supplier correction during the approved window and restored the closed-period hold on reclose. During the window the books lock and its history stayed at the same date.
 
-Concurrent financial posting and period close/reclose require a separate native check. The source currently takes a company row lock in the close command, while the common posting trigger reads the books lock and approved reopen window without that same lock. The historical reopen lookup tests expiry against the transaction start time. These are unresolved concurrency and expiry concerns requiring an explicit two-session test; the one-session synthetic correction run establishes the ordinary control and audit behavior.
+Financial posting and period close or reclose run one after the other. `20261228132000_core_pilot_period_posting_serialization` makes a dated posting take the shared company lock before it reads the books lock and the approved reopen window; close and reclose take the exclusive lock. The reopen window now expires by the actual time, not by the time the transaction started. `scripts/verify-core-pilot-period-postgres.mjs` proves the close, reclose and expiry races on separate PostgreSQL sessions.
 
 ### Foundry and press identity
 

@@ -68,7 +68,9 @@ export default function DocumentIntelligencePage() {
       ]);
       if (drawingsResult.error) setErrorMessage(drawingsResult.error.message);
       const people = await loadPeople(supabase, (drawingsResult.data ?? []).map((row: any) => row.uploaded_by));
-      setDrawings((drawingsResult.data ?? []).map((row: any) => ({ ...row, uploaded_by: people[row.uploaded_by] ?? "Employee", related_entity_id: row.related_entity_id ?? "" })));
+      const loaded: Drawing[] = (drawingsResult.data ?? []).map((row: any) => ({ ...row, uploaded_by: people[row.uploaded_by] ?? "Employee", related_entity_id: row.related_entity_id ?? "" }));
+      // A drawing registered while the names were loading stays in the list.
+      setDrawings((current) => [...current, ...loaded.filter((row) => !current.some((drawing) => drawing.id === row.id))]);
       setTqs((tqsResult.data ?? []).map((row: any) => ({ ...row, drawing_number: row.related_drawing_id ?? "-", assigned_to: "-", raised_by: "-" })));
     };
     load();

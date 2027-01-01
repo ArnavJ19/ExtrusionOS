@@ -1,4 +1,6 @@
 import type { QrEntityType } from "./payload";
+import { recordReference } from "../ui/record-reference.ts";
+import { formatDate } from "../utils/format.ts";
 
 export const QR_ENTITY_TYPES = [
   "profile",
@@ -80,12 +82,44 @@ const QR_ENTITY_NUMBER: Record<QrEntityType, string> = {
 
 export async function searchQrEntities(supabase: any, entityType: QrEntityType, search: string, companyId: string): Promise<{ id: string; label: string }[]> {
   const column = QR_ENTITY_NUMBER[entityType];
-  let query = supabase.from(QR_ENTITY_TABLES[entityType]).select(`id, ${column}`).eq("company_id", companyId).not(column, "is", null);
-  const term = search.trim().replace(/[\\%_]/g, "\\$&");
-  if (term) query = query.ilike(column, `%${term}%`);
-  const { data, error } = await query.order(column).limit(10);
+  const columns = entityType === "maintenance" ? `id, ${column}, machine_id, next_due_date` : `id, ${column}`;
+  const base = () => supabase.from(QR_ENTITY_TABLES[entityType]).select(columns).eq("company_id", companyId);
+  const text = search.trim();
+  // The full record ID finds one record exactly, including a stock batch that has no bundle number yet.
+  if (UUID.test(text)) return labelled(supabase, entityType, await rowsOf(base().eq("id", text).limit(1)), companyId);
+  if (entityType === "maintenance") {
+    // A schedule is told apart by its machine, so the search covers the machine as well as the kind of work.
+    const machines = text ? await rowsOf(supabase.from("machines").select("id").eq("company_id", companyId).ilike("machine_name", like(text)).limit(50)) : [];
+    const found = text ? (await Promise.all([
+      rowsOf(base().ilike(column, like(text)).order("next_due_date").limit(10)),
+      rowsOf(base().ilike("machine_id", like(text)).order("next_due_date").limit(10)),
+      machines.length ? rowsOf(base().in("machine_id", machines.map((row) => String(row.id))).order("next_due_date").limit(10)) : [],
+    ])).flat() : await rowsOf(base().order("next_due_date").limit(10));
+    return labelled(supabase, entityType, [...new Map(found.map((row) => [row.id, row])).values()].slice(0, 10), companyId);
+  }
+  let query = base().not(column, "is", null);
+  if (text) query = query.ilike(column, like(text));
+  return labelled(supabase, entityType, await rowsOf(query.order(column).limit(10)), companyId);
+}
+
+type Row = Record<string, unknown>;
+const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const like = (text: string) => `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+async function rowsOf(query: any): Promise<Row[]> {
+  const { data, error } = await query;
   if (error) throw error;
-  return (data ?? []).map((row: Record<string, unknown>) => ({ id: String(row.id), label: String(row[column]) }));
+  return data ?? [];
+}
+
+async function labelled(supabase: any, entityType: QrEntityType, rows: Row[], companyId: string) {
+  const column = QR_ENTITY_NUMBER[entityType];
+  if (entityType !== "maintenance") return rows.map((row) => ({ id: String(row.id), label: row[column] ? String(row[column]) : `No number, ${recordReference(String(row.id))}` }));
+  // Schedules hold either the machine's record ID or the name typed for it.
+  const ids = [...new Set(rows.map((row) => String(row.machine_id ?? "")).filter((id) => UUID.test(id)))];
+  const machines = ids.length ? await rowsOf(supabase.from("machines").select("id, machine_name").eq("company_id", companyId).in("id", ids)) : [];
+  const names = new Map(machines.map((row) => [String(row.id), String(row.machine_name ?? "")]));
+  return rows.map((row) => ({ id: String(row.id), label: [names.get(String(row.machine_id)) || recordReference(String(row.machine_id ?? ""), "Machine not recorded"),
+    String(row[column] ?? "maintenance").replaceAll("_", " "), row.next_due_date ? `due ${formatDate(String(row.next_due_date))}` : null].filter(Boolean).join(", ") }));
 }
 
 export async function fetchQrEntityDetails(supabase: any, entityType: QrEntityType, entityId: string, companyId: string) {

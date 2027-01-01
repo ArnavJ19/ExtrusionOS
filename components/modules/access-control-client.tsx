@@ -194,7 +194,7 @@ function InvitesTable({ rows, actorRole }: { rows: Record<string, any>[]; actorR
 }
 
 function Table({ columns, rows, render }: { columns: string[]; rows: Record<string, any>[]; render: (row: Record<string, any>) => React.ReactNode[] }) {
-  return <div className="overflow-x-auto"><table className="industrial-table min-w-[760px]"><thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody><ShowMore as="tr" noun="rows" initial={10}>{rows.map((row, index) => <tr key={row.id ?? index}>{render(row).map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</ShowMore>{!rows.length ? <tr><td colSpan={columns.length} className="px-4 py-12 text-center font-semibold text-neutral-500">No records found.</td></tr> : null}</tbody></table></div>;
+  return <div className="overflow-x-auto"><table className="industrial-table min-w-[760px]"><thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody><ShowMore as="tr" columns={columns.length} noun="rows" initial={10}>{rows.map((row, index) => <tr key={row.id ?? index}>{render(row).map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</ShowMore>{!rows.length ? <tr><td colSpan={columns.length} className="px-4 py-12 text-center font-semibold text-neutral-500">No records found.</td></tr> : null}</tbody></table></div>;
 }
 
 function Metric({ label, value }: { label: string; value: string }) {

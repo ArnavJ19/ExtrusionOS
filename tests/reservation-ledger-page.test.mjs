@@ -21,7 +21,7 @@ Module._load = function (request, parent, isMain) {
     async rpc(name, args) { state.calls.push({ name, args }); return state.result; },
     from(table) {
       state.tables.push(table);
-      return { select() { return this; }, eq() { return this; }, order() { return this; }, or() { return this; }, limit() { return this; },
+      return { select() { return this; }, eq() { return this; }, order() { return this; }, or() { return this; }, limit() { return this; }, range() { return this; },
         then(resolve, reject) { return Promise.resolve({ data: table === "profile_stock_reservations" ? state.legacyRows : [],
           error: table === "profile_stock_reservations" ? state.homeError : null,
           count: table === "profile_stock_reservations" ? state.homeCount : 0 }).then(resolve, reject); } };

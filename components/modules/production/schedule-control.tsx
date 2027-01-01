@@ -8,6 +8,8 @@ import { roundHalfUp } from "@/lib/calculations/pcda/rounding";
 import { MACHINE_TYPE_LABEL, loadBand, type ApsCommand, type Forecast, type ScheduleRequest } from "@/lib/workflow/aps";
 
 const ist = (value: string | null | undefined) => value ? new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+/** The form asks for factory time, whatever time zone the browser is set to. */
+const fromIst = (value: FormDataEntryValue | null) => new Date(`${String(value ?? "").slice(0, 16)}:00+05:30`);
 const kg = (value: number) => `${value.toLocaleString("en-IN", { maximumFractionDigits: 1 })} kg`;
 
 function useSend() {
@@ -47,13 +49,13 @@ export function FrozenSlots({ forecast }: { forecast: Forecast }) {
         </div>
         {open === slot.id ? <form className="mt-2 grid gap-2 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); const d = new FormData(e.currentTarget); const reason = String(d.get("reason") ?? "");
           if (d.get("kind") === "cancel") { s.send({ command: "request.create", slot_id: slot.id, kind: "cancel", reason }, "Request sent for approval."); return; }
-          const start = new Date(String(d.get("start"))), end = new Date(String(d.get("end")));
+          const start = fromIst(d.get("start")), end = fromIst(d.get("end"));
           if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
           s.send({ command: "request.create", slot_id: slot.id, kind: "move", planned_start_at: start.toISOString(), planned_end_at: end.toISOString(), reason }, "Request sent for approval."); }}>
           <label>Change<select name="kind" className="form-input"><option value="move">Move to a new time</option>{slot.held_released ? null : <option value="cancel">Cancel the slot</option>}</select></label>
           <label>Reason<input name="reason" required minLength={5} maxLength={500} className="form-input" /></label>
-          <label>New start<input name="start" type="datetime-local" className="form-input" /></label>
-          <label>New end<input name="end" type="datetime-local" className="form-input" /></label>
+          <label>New start (IST)<input name="start" type="datetime-local" className="form-input" /></label>
+          <label>New end (IST)<input name="end" type="datetime-local" className="form-input" /></label>
           <Button disabled={s.busy} className="sm:col-span-2">Send for manager approval</Button>
         </form> : null}
       </li>)}</ShowMore></ul>
@@ -92,7 +94,7 @@ export function CapacityForecast({ forecast }: { forecast: Forecast }) {
     <div className="space-y-4">{weeks.map(week => <div key={week} className="min-w-0 overflow-x-auto">
       <h3 className="mb-1 text-sm font-bold">Week of {new Date(`${week}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}</h3>
       <table className="w-full min-w-[640px] text-left text-sm"><thead className="text-xs text-slate-500"><tr><th className="py-1">Resource</th><th>Recorded capacity</th><th>Scheduled</th><th>Planned, not scheduled</th><th>Load</th></tr></thead>
-        <tbody><ShowMore as="tr" noun="resources" initial={10}>{forecast.rows.filter(r => r.week_start === week).map(r => { const band = loadBand(r.utilisation); return <tr key={r.machine_id} className="border-t border-slate-100">
+        <tbody><ShowMore as="tr" columns={5} noun="resources" initial={10}>{forecast.rows.filter(r => r.week_start === week).map(r => { const band = loadBand(r.utilisation); return <tr key={r.machine_id} className="border-t border-slate-100">
           <td className="py-1.5">{r.machine_name}<span className="block text-xs text-slate-500">{MACHINE_TYPE_LABEL[r.machine_type] ?? r.machine_type}{r.press_capacity_ton ? ` · ${r.press_capacity_ton} T` : ""}</span></td>
           <td>{r.measured ? kg(r.capacity_kg) : "Not recorded"}</td><td>{kg(r.scheduled_kg)}{r.unsized_slots ? <span className="block text-xs text-amber-900">{r.unsized_slots} slot(s) without kg</span> : null}</td>
           <td>{kg(r.unscheduled_kg)}</td>

@@ -90,11 +90,12 @@ export async function createFsBrowserFixture({ maintenance = false, attachments 
           const query = new URLSearchParams({actor:window.actor, table});
           const commercial=${communications} && ['app_users','whatsapp_templates','message_campaigns','outbound_messages','customers'].includes(table);
           const catalog=${catalog} && ['dies','aluminium_profiles','technical_drawings','technical_queries'].includes(table);
-          const path=catalog?'/catalog-data':commercial?'/commercial-data':table==='profitability_alerts'?'/profitability-data':
+          let path=catalog?'/catalog-data':commercial?'/commercial-data':table==='profitability_alerts'?'/profitability-data':
             table.startsWith('energy_')||table==='app_users'?'/energy-data':'/maintenance-data';
           const builder = {
             select() { return this; }, order() { return this; }, limit(value) { query.set('limit',value); return this; },
             eq(field,value) { query.set(field,value); return this; },
+            in(field,values) { query.set('in_'+field,values.join(',')); if(${catalog} && table==='app_users') path='/catalog-data'; return this; },
             single() { query.set('single','true'); return this; },
             maybeSingle() { return this.single(); },
             then(resolve,reject) { return fetch(path+'?'+query).then(response=>response.json()).then(resolve,reject); }
@@ -197,6 +198,7 @@ export async function createFsBrowserFixture({ maintenance = false, attachments 
           aluminium_profiles:['select * from public.aluminium_profiles where company_id=$1 and id=$2',[company,url.searchParams.get('id')]],
           technical_drawings:['select * from public.technical_drawings order by created_at desc limit 100',[]],
           technical_queries:['select * from public.technical_queries order by created_at desc limit 100',[]],
+          app_users:['select id,full_name from public.app_users where id=any($1::uuid[])',[(url.searchParams.get('in_id')??'').split(',').filter(Boolean)]],
         };
         if(!Object.hasOwn(queries,table))return json(response,400,{data:null,error:{message:'Unsupported catalog fixture table'}});
         const rows=await serialized(()=>f.asUser(...queries[table],actor));

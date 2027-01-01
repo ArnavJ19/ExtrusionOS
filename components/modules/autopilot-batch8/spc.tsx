@@ -22,7 +22,9 @@ const n = (v: number | null | undefined, d = 3) => v === null || v === undefined
 
 /** One control chart: plan limits (dashed), centre line, readings in time order; readings outside limits in red. */
 export function SpcChart({ chart }: { chart: SpcChartData }) {
-  const W = 640, H = 180, L = 46, R = 10, T = 10, B = 22;
+  // The left margin grows with the longest limit label, so its first digits are never cut off.
+  const labelLength = Math.max(...[chart.upper_limit, chart.lower_limit, chart.center].map(v => v === null ? 0 : n(v).length));
+  const W = 640, H = 180, L = Math.max(46, 10 + labelLength * 7.5), R = 10, T = 10, B = 22;
   const values = chart.points.map(p => Number(p.value));
   const limits = { nominal: chart.nominal, lower: chart.lower_limit, upper: chart.upper_limit };
   const { min, max } = spcScale(values, limits);

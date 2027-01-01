@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { dieEngineeringAction } from "@/lib/actions/die-engineering";
 import {
   APPROVAL_KINDS, APPROVAL_LABEL, CONDITION_METRICS, FAILURE_LABEL, FAILURE_MODES, FAILURE_OUTCOMES, METRIC_LABEL, OUTCOME_LABEL, PRIORITIES, SOURCE_KINDS,
-  SOURCE_LABEL, canIssueWorkOrderSpare, fitnessSchema, fitnessSummary, kg, workOrderActions, type DieFitness, type DiePassport, type WorkOrder,
+  SOURCE_LABEL, canIssueWorkOrderSpare, dieEngineeringCommandSchema, fitnessSchema, fitnessSummary, kg, workOrderActions, type DieFitness, type DiePassport, type WorkOrder,
 } from "@/lib/dies/engineering";
 import { box, day, when } from "./engineering-display";
 import type { z } from "zod";
@@ -23,7 +23,7 @@ function useCommand() {
     setMessage(r.success ? done : r.error);
     if (r.success) { after?.(r.data); router.refresh(); }
   });
-  return { busy, message, run };
+  return { busy, message, run, setMessage };
 }
 function Message({ text }: { text: string }) {
   return text ? <p role="status" aria-live="polite" className="text-sm font-semibold text-slate-700">{text}</p> : null;
@@ -198,7 +198,7 @@ export function WorkOrderActions({ workOrder, role, technicians, parts }: { work
   const [v, setV] = useState<Record<string, string>>({ technician_id: workOrder.technician_id ?? "" });
   const [issueRequest, setIssueRequest] = useState<Record<string, string> | null>(null);
   const set = (k: string) => (value: string) => setV((s) => ({ ...s, [k]: value }));
-  const { busy, message, run } = useCommand();
+  const { busy, message, run, setMessage } = useCommand();
   const id = workOrder.id;
   if (!Object.values(can).some(Boolean) && !canIssue) return null;
   return <section className={`${box} space-y-4`}>
@@ -231,6 +231,9 @@ export function WorkOrderActions({ workOrder, role, technicians, parts }: { work
         onClick={() => {
           const request = issueRequest ?? { command: "work_order.issue", id, request_id: crypto.randomUUID(), spare_part_id: v.issue_part,
             quantity_used: v.issue_quantity, note: v.issue_note };
+          // A value the form itself can refuse was never sent, so it stays open for correction. A sent request keeps its identity.
+          const checked = dieEngineeringCommandSchema.safeParse(request);
+          if (!checked.success) { setMessage(checked.error.issues[0]?.message ?? "Check the quantity and the reason."); return; }
           setIssueRequest(request);
           run(request, "Spare issue recorded or previously confirmed. Review the stock ledger.", () => {
             setIssueRequest(null);

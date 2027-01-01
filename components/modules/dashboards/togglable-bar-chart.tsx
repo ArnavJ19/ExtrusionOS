@@ -115,6 +115,9 @@ export function TogglableBarChart({ data, title, subtitle, valueType, color = "#
     const barWidth = chartData.length > 0 ? Math.min(slotWidth * 0.64, isEnlarged ? 54 : 48) : 20;
     const startOffset = (chartWidth - slotWidth * chartData.length) / 2;
 
+    // Month names are wider than a narrow slot: name every second or third bar then, and keep every bar.
+    const labelEvery = Math.max(1, Math.ceil((Math.max(0, ...chartData.map((d) => d.label.length)) * 7 + 6) / slotWidth));
+
     // Y ticks
     const yTicks = 4;
     const yTickValues = Array.from({ length: yTicks + 1 }).map((_, i) => (maxValue / yTicks) * i);
@@ -162,14 +165,14 @@ export function TogglableBarChart({ data, title, subtitle, valueType, color = "#
                 />
                 
                 {/* X axis Label */}
-                <text
+                {index % labelEvery === 0 ? <text
                   x={x + barWidth / 2}
                   y={height - paddingBottom + 16}
                   textAnchor="middle"
                   className="text-xs font-semibold fill-slate-500 font-sans"
                 >
                   {d.label}
-                </text>
+                </text> : null}
               </g>
             );
           })}
