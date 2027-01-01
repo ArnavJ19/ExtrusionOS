@@ -11,6 +11,7 @@ test.after(async () => { await f?.close(); });
 // The fixture creates its company after the migration chain has run, so the migration found no company when the chain
 // replayed. Run the migration file itself again inside this test's transaction, now that the company exists.
 const migration = readFileSync(new URL("../supabase/migrations/20261229160000_owner_decisions_28dec_fix.sql", import.meta.url), "utf8");
+const first = readFileSync(new URL("../supabase/migrations/20261229100000_owner_decisions_28dec.sql", import.meta.url), "utf8");
 test.beforeEach(async () => {
   await f.start();
   await f.seed("update companies set name = 'Omalco Extrusion' where id = $1", [ids.company]);
@@ -40,6 +41,33 @@ test("FS-65 a tolerance the owner already saved is kept, and an unchanged tolera
   assert.equal(p.tol, 5, "the owner's 5% stays");
   const after = await one("select count(*)::int n from public.weight_basis_events");
   assert.equal(after.n - before.n, 1, "only the basis change is logged; the tolerance did not change");
+});
+
+const undecided = (tolerance) => f.seed(`update public.weight_basis_policy set invoice_basis = null, default_tolerance_percent = ${tolerance}, decided_by = null, decided_by_name = null where company_id = $1`, [ids.company]);
+const tolerance = async () => (await one("select default_tolerance_percent::float8 tol from public.weight_basis_policy where company_id = $1", [ids.company])).tol;
+
+test("FS-65 both files in order: a saved tolerance the first file replaced is put back once, with an audit entry", async () => {
+  await undecided(5);
+  await f.seed(first);
+  assert.equal(await tolerance(), 3, "the first file replaces the saved 5%");
+  const events = async () => (await one("select count(*)::int n from public.weight_basis_events")).n, before = await events();
+  await f.seed(migration);
+  assert.equal(await tolerance(), 5, "the saved 5% is back");
+  assert.equal(await events() - before, 1);
+  await f.seed(migration);
+  assert.equal(await tolerance(), 5);
+  assert.equal(await events() - before, 1, "a second run changes nothing");
+});
+
+test("FS-65 both files in order: 3% stays where nothing was saved, and where someone has decided since", async () => {
+  await undecided("null");
+  await f.seed(first); await f.seed(migration);
+  assert.equal(await tolerance(), 3, "no earlier tolerance to put back");
+  await undecided(5);
+  await f.seed(first);
+  await f.seed("update public.weight_basis_policy set decided_by = $2, decided_by_name = 'Owner in the app' where company_id = $1", [ids.company, ids.owner]);
+  await f.seed(migration);
+  assert.equal(await tolerance(), 3, "a later decision in the app is kept");
 });
 
 test("FS-84 business records are kept 8 years and nothing is purged automatically", async () => {
